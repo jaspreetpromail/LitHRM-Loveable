@@ -8,6 +8,7 @@ import { authRoutes } from '@/features/auth/auth.routing';
 import { dashboardRoutes } from '@/features/dashboard/dashboard.routing';
 import { useAuthStore } from '@/stores';
 import { lazyLoad } from '@/utils/loadable';
+import { employeeRoutes } from '@/features/employees/employeeRoutes.routing';
 
 const PageNotFound = lazyLoad(
   () => import('@/features/errors/not-found.page'),
@@ -50,12 +51,12 @@ const App = () => {
 
   return (
     <Router>
-      <Routes>{renderRoutes(authRoutes, user!, isAuthenticated)}</Routes>
-      <Routes>{renderRoutes(dashboardRoutes, user!, isAuthenticated)}</Routes>
-
-      {/* <Routes>
-      <Route element={<PageNotFound/>} path='*'></Route>
-      </Routes> */}
+      <Routes>
+        {renderRoutes(authRoutes, user!, isAuthenticated)}
+        {renderRoutes(dashboardRoutes, user!, isAuthenticated)}
+        {renderRoutes(employeeRoutes, user!, isAuthenticated)}
+        <Route path="*" element={<PageNotFound />} />
+      </Routes>
       {!isOnline && <NoInternetConnection />}
     </Router>
   );

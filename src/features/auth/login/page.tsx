@@ -14,9 +14,6 @@ import logo from '../../../assets/images/bCoder Logo.png';
 import AuthTextField from '../components/auth-text-field';
 import emailIcon from '@/assets/images/ic_email.svg';
 import passwordIcon from '@/assets/images/ic_password.svg';
-import eyeIcon from '@/assets/images/ic_eye.svg';
-import eyeOff from '@/assets/images/eye-off.svg';
-import { useToggle } from '@/hooks';
 
 const schema = z.object({
   email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
@@ -28,7 +25,7 @@ export type LoginInput = z.TypeOf<typeof schema>;
 const Login = () => {
   const { login } = useAuthStore();
 
-  const [value, toggle] = useToggle();
+  console.log('Form render');
 
   const form = useForm<LoginInput>({
     resolver: zodResolver(schema),
@@ -61,16 +58,16 @@ const Login = () => {
 
             <AuthTextField
               iconPath={passwordIcon}
-              iconRight={value ? eyeOff : eyeIcon}
-              type={value ? 'text' : 'password'}
+              type="password"
               name="password"
-              toggle={toggle}
               control={form.control}
               label="Password"
               placeholder="Enter password"
             />
             <span className="text-xs font-medium w-max ml-auto block text-primary">
-              <Link className='text-base1' to={Paths.FORGOT_PASSWORD}>Forgot Password ?</Link>
+              <Link className="text-base1" to={Paths.FORGOT_PASSWORD}>
+                Forgot Password ?
+              </Link>
             </span>
             <div className="flex items-center justify-center">
               <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">

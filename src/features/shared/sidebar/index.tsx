@@ -4,19 +4,60 @@ import { Menu } from 'lucide-react';
 import cn from '@/utils/cn';
 import { useSidebarStore } from '@/stores/sidebar';
 import { Paths } from '@/constants';
-import { useAuthStore } from '@/stores';
 import './../shared.scss';
+import logo from '@/assets/images/logos/bCoderLogo@2x.png';
 
 const SIDEBAR_ITEMS = [
   {
     path: Paths.DASHBOARD,
     title: 'Dashboard',
     extras: false,
-    options: [],
-    roles: ['SUPER_ADMIN', 'SUB_ADMIN', 'CUSTOMER'],
-    account: 'both',
   },
-
+  {
+    path: Paths.EMPLOYEES,
+    title: 'Employees',
+    extras: false,
+  },
+  {
+    path: Paths.TIMELINES,
+    title: 'Timelines',
+    extras: false,
+  },
+  {
+    path: Paths.LEAVES,
+    title: 'Leaves',
+    extras: false,
+  },
+  {
+    path: Paths.MY_RATING,
+    title: 'My Rating',
+    extras: false,
+  },
+  {
+    path: Paths.SALARY,
+    title: 'Salary',
+    extras: false,
+  },
+  {
+    path: Paths.NOTICE_BOARD,
+    title: 'Notice Board',
+    extras: false,
+  },
+  {
+    path: Paths.POLICIES,
+    title: 'Policies',
+    extras: false,
+  },
+  {
+    path: Paths.CALENDAR,
+    title: 'Calendar',
+    extras: false,
+  },
+  {
+    path: Paths.OUR_RULES,
+    title: 'Our Rules',
+    extras: false,
+  },
 ];
 
 const Sidebar = (): JSX.Element => {
@@ -27,83 +68,29 @@ const Sidebar = (): JSX.Element => {
   return (
     <aside
       className={cn(
-        'bg-[#222431] relative min-h-screen duration-500 text-primary-foreground overflow-y-scroll no-scrollbar select-none space-y-4',
-        expanded ? 'w-80' : 'w-16',
+        'bg-[#222431] h-full rounded-[34px] p-5 relative duration-500 text-primary-foreground select-none',
+        expanded ? 'w-72' : 'w-16',
       )}
     >
       <button
         onClick={toggleExpanded}
-        className="px-[7px] py-1 absolute right-[-20px] z-10 top-10 border border-white rounded-2xl bg-[#222431] flex justify-center"
+        className="px-2 py-2 absolute -right-4 top-10 border border-white rounded-2xl bg-[#222431] flex justify-center"
       >
         <Menu />
       </button>
-      <div className="relative ">
-        <img src="/images/bCoderLogo2.png" className="w-[100%] p-10" alt="" />
+      <div className={cn(expanded ? 'visible' : 'invisible', 'h-24 flex justify-center p-5 m-0')}>
+        <img src={logo} />
       </div>
-      {tabs.length > 0 &&
-        tabs.map((menu, index) => (
-          <Fragment key={index}>
-            {menu.extras ? (
-              <span
-                onClick={() => setExpandedMenus(index)}
-                className={cn(
-                  'cursor-pointer group flex items-center gap-3.5 font-medium py-4 px-5 border-l-2 border-transparent',
-                  {
-                    'bg-gray-200/20 active': expandedMenus[index],
-                    'hover:bg-gray-100/5': !expandedMenus[index],
-                  },
-                )}
-              >
-                <img
-                  src={`/images/sidebar-inactive/${menu.title}.svg`}
-                  className="inactive block w-4 flex-shrink-0 group-hover:hidden"
-                  alt={menu.title}
-                />
-                <img
-                  src={`/images/sidebar-active/${menu.title}.svg`}
-                  className="active hidden w-4 flex-shrink-0 group-hover:block"
-                  alt={menu.title}
-                />
-                <h2
-                  className={cn(
-                    'text-sm whitespace-pre duration-500 transition-opacity text-gray-400 group-hover:hidden',
-                    !expanded && 'opacity-0 overflow-hidden',
-                  )}
-                >
-                  {menu?.title}
-                </h2>
-                <h2
-                  className={cn(
-                    'text-sm hidden whitespace-pre duration-500 transition-opacity text-white group-hover:block',
-                    !expanded && 'opacity-0 overflow-hidden',
-                  )}
-                >
-                  {menu?.title}
-                </h2>
-                <img
-                  src="/images/sidebar-inactive/Chevron Right.svg"
-                  className={cn(
-                    'ml-4 inactive block w-2 flex-shrink-0 group-hover:hidden transition-all duration-100',
-                    expandedMenus[index] && 'rotate-90',
-                  )}
-                  alt="Chevron Right"
-                />
-                <img
-                  src="/images/sidebar-active/Chevron Right.svg"
-                  className={cn(
-                    'ml-4 active hidden w-2 flex-shrink-0 group-hover:block transition-all duration-100',
-                    expandedMenus[index] && 'rotate-90',
-                  )}
-                  alt="Chevron Right"
-                />
-              </span>
-            ) : (
+      <div className="flex gap-4 pt-4 flex-col overflow-scroll h-[calc(100dvh-169px)] no-scrollbar ">
+        {tabs.length > 0 &&
+          tabs.map((menu, index) => (
+            <Fragment key={index}>
               <NavLink
                 to={menu.path}
                 className={({ isActive }) =>
-                  cn('group flex items-center gap-3.5 font-medium border-l-2 py-4 px-5', {
-                    'border-yellow-300 bg-gray-200/20 active': isActive,
-                    'border-transparent hover:bg-gray-100/5': !isActive,
+                  cn('group flex items-center gap-3.5 font-medium border-l-2 py-4 px-5 rounded-md', {
+                    'bg-white active': isActive,
+                    'border-transparent bg-[#393A46]': !isActive,
                   })
                 }
               >
@@ -119,7 +106,7 @@ const Sidebar = (): JSX.Element => {
                 />
                 <h2
                   className={cn(
-                    'text-sm whitespace-pre duration-500 transition-opacity text-gray-400 group-hover:hidden',
+                    'text-sm whitespace-pre duration-500 transition-opacity text-[#B3B8BD] group-hover:hidden',
                     !expanded && 'opacity-0 overflow-hidden',
                   )}
                 >
@@ -127,18 +114,15 @@ const Sidebar = (): JSX.Element => {
                 </h2>
                 <h2
                   className={cn(
-                    'text-sm hidden whitespace-pre duration-500 transition-opacity text-white group-hover:block',
+                    'text-sm hidden whitespace-pre duration-500 transition-opacity text-[#B3B8BD] group-hover:block',
                     !expanded && 'opacity-0 overflow-hidden',
                   )}
                 >
                   {menu?.title}
                 </h2>
               </NavLink>
-            )}
-          </Fragment>
-        ))}
-      <div className="text-[#c9c9c7] text-center border-white">
-        <p>Powered by BTeams</p>
+            </Fragment>
+          ))}
       </div>
     </aside>
   );

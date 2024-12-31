@@ -3,7 +3,9 @@ import { FieldValues, FieldPath, Control } from 'react-hook-form';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import cn from '@/utils/cn';
-
+import { useToggle } from '@/hooks';
+import eyeIcon from '@/assets/images/ic_eye.svg';
+import eyeOff from '@/assets/images/eye-off.svg';
 /**
  * Props for the AuthTextField component.
  */
@@ -37,7 +39,6 @@ type AuthTextFieldProps<TFieldValues extends FieldValues, TFieldName extends Fie
    */
   iconPath?: string;
   iconRight?: string;
-  toggle?: () => void;
 };
 
 /**
@@ -54,8 +55,9 @@ const AuthTextField = <TFieldValues extends FieldValues, TFieldName extends Fiel
   disabled,
   iconPath,
   iconRight,
-  toggle,
 }: AuthTextFieldProps<TFieldValues, TFieldName>): JSX.Element => {
+  const [value, toggle] = useToggle();
+
   return (
     <FormField
       control={control}
@@ -66,7 +68,7 @@ const AuthTextField = <TFieldValues extends FieldValues, TFieldName extends Fiel
           <div
             className={cn(
               'h-10 flex items-center bg-white border-b border-input-border',
-              iconPath && iconRight ? 'px-0' : iconPath && !iconRight ? 'pl-0 pr-4' : 'px-4',
+              iconPath && name === 'password' ? 'px-0' : iconPath && name !== 'password' ? 'pl-0 pr-4' : 'px-4',
               disabled && 'opacity-70',
             )}
           >
@@ -76,11 +78,16 @@ const AuthTextField = <TFieldValues extends FieldValues, TFieldName extends Fiel
               </div>
             )}
             <FormControl className="w-full">
-              <Input {...field} type={type} placeholder={placeholder} disabled={disabled} />
+              <Input
+                {...field}
+                type={type === 'password' ? (value ? 'text' : 'password') : type}
+                placeholder={placeholder}
+                disabled={disabled}
+              />
             </FormControl>
-            {iconRight && (
+            {name === 'password' && (
               <div onClick={toggle} className="px-2">
-                <img src={iconRight} alt={`${label} icon`} className="size-6" />
+                <img src={value ? eyeIcon : eyeOff} alt={`${label} icon`} className="size-6" />
               </div>
             )}
           </div>
