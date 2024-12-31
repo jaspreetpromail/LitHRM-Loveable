@@ -1,0 +1,53 @@
+import { lazyLoad } from '@/utils/loadable';
+import { Paths } from '@/constants';
+import ModuleLoader from '@/components/common/loaders/module-loader';
+import { UserModel } from '@/types/auth';
+import MainLayout from '@/features/layouts/main-layout';
+
+const DashboardPage = lazyLoad(
+  () => import('@/features/dashboard/page'),
+  (module) => module.default,
+  {
+    fallback: <ModuleLoader />,
+  },
+);
+
+export const dashboardRoutes = [
+  {
+    path: Paths.DASHBOARD,
+    element: <DashboardPage />,
+    layout: MainLayout,
+    guard: (user: UserModel, isAuthenticated: boolean) =>
+      isAuthenticated && !!user,
+    redirectRoute: Paths.LOGIN,
+  },
+  // {
+  //   path: Paths.DASHBOARD,
+  //   element: <DashboardPage />,
+  //   layout: MainLayout,
+  //   guard: (user: UserModel, isAuthenticated: boolean) =>
+  //     isAuthenticated && ['SUPER_ADMIN', 'SUB_ADMIN', 'CUSTOMER'].includes(user?.role?.code ?? ''),
+  //   redirectRoute: Paths.LOGIN,
+  //   children: [
+  //     {
+  //       path: Paths.PROFILE,
+  //       element: lazyLoad(
+  //         () => import('@/features/profile/page'),
+  //         (module) => module.default,
+  //       ),
+  //       redirectRoute: Paths.LOGIN,
+  //       guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated,
+  //     },
+  //     {
+  //       path: Paths.SETTINGS,
+  //       element: lazyLoad(
+  //         () => import('@/features/settings/page'),
+  //         (module) => module.default,
+  //       ),
+  //       redirectRoute: Paths.LOGIN,
+  //       guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated,
+  //     },
+  //   ],
+  // },
+  // {
+];

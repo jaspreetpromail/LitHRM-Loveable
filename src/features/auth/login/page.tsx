@@ -1,0 +1,91 @@
+import { Fragment, useState } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { SubmitHandler, useForm } from 'react-hook-form';
+import { Link } from 'react-router-dom';
+import LoadingButton from '@/components/common/loading-button';
+import SEO from '@/components/common/seo';
+import { Form } from '@/components/ui/form';
+import { Paths } from '@/constants';
+import { AuthModel } from '@/types/auth';
+import { useAuthStore } from '@/stores';
+import { create } from '@/http/generic-api';
+import logo from '../../../assets/images/bCoder Logo.png';
+import AuthTextField from '../components/auth-text-field';
+import emailIcon from '@/assets/images/ic_email.svg';
+import passwordIcon from '@/assets/images/ic_password.svg';
+import eyeIcon from '@/assets/images/ic_eye.svg';
+import eyeOff from '@/assets/images/eye-off.svg';
+import { useToggle } from '@/hooks';
+
+const schema = z.object({
+  email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
+  password: z.string().min(1, 'Password is required'),
+});
+
+export type LoginInput = z.TypeOf<typeof schema>;
+
+const Login = () => {
+  const { login } = useAuthStore();
+
+  const [value, toggle] = useToggle();
+
+  const form = useForm<LoginInput>({
+    resolver: zodResolver(schema),
+    defaultValues: { email: '', password: '' },
+  });
+
+  const onSubmit: SubmitHandler<LoginInput> = async (values) => {
+    const response = await create<LoginInput, AuthModel>('auths/login', values);
+    console.log(response);
+    login(response);
+  };
+
+  return (
+    <Fragment>
+      <SEO title="Login | Bteam" description="Login page for Bteam" name="Bteam" type="webapp" />
+      <div className=" flex flex-col justify-center items-center">
+        <div className="mb-20">
+          <img src={logo} className="h-24" alt="" />
+        </div>
+
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+            <AuthTextField
+              iconPath={emailIcon}
+              name="email"
+              control={form.control}
+              label="Email"
+              placeholder="Enter email"
+            />
+
+            <AuthTextField
+              iconPath={passwordIcon}
+              iconRight={value ? eyeOff : eyeIcon}
+              type={value ? 'text' : 'password'}
+              name="password"
+              toggle={toggle}
+              control={form.control}
+              label="Password"
+              placeholder="Enter password"
+            />
+            <span className="text-xs font-medium w-max ml-auto block text-primary">
+              <Link className='text-base1' to={Paths.FORGOT_PASSWORD}>Forgot Password ?</Link>
+            </span>
+            <div className="flex items-center justify-center">
+              <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
+                Log in
+              </LoadingButton>
+            </div>
+          </form>
+        </Form>
+
+        <div className="items-center fixed bottom-5 text-gray-400">
+          <p>Powered by BTeams</p>
+        </div>
+      </div>
+    </Fragment>
+  );
+};
+
+export default Login;

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <filter id="Ellipse_58" x="0" y="0" width="128" height="128" filterUnits="userSpaceOnUse">
+      <feOffset dy="8" input="SourceAlpha"/>
+      <feGaussianBlur stdDeviation="11" result="blur"/>
+      <feFlood flood-opacity="0.122"/>
+      <feComposite operator="in" in2="blur"/>
+      <feComposite in="SourceGraphic"/>
+    </filter>
+  </defs>
+  <g id="ic_add" transform="translate(-1196 -569)">
+    <path id="Path_12144" data-name="Path 12144" d="M34.768,0A34.768,34.768,0,1,1,0,34.768,34.768,34.768,0,0,1,34.768,0Z" transform="translate(1225.232 590.232)" fill="#fff" opacity="0.33"/>
+    <g id="Group_4766" data-name="Group 4766" transform="translate(3 -40)">
+      <g transform="matrix(1, 0, 0, 1, 1193, 609)" filter="url(#Ellipse_58)">
+        <circle id="Ellipse_58-2" data-name="Ellipse 58" cx="31" cy="31" r="31" transform="translate(33 25)" fill="#f3901d"/>
+      </g>
+      <path id="Icon_ionic-ios-add" data-name="Icon ionic-ios-add" d="M25.91,16.875H19.125V10.09a1.125,1.125,0,0,0-2.25,0v6.785H10.09a1.125,1.125,0,0,0,0,2.25h6.785V25.91a1.125,1.125,0,0,0,2.25,0V19.125H25.91a1.125,1.125,0,0,0,0-2.25Z" transform="translate(1239 647)" fill="#fff" stroke="#fff" stroke-width="1"/>
+    </g>
+  </g>
+</svg>

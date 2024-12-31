@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="124" height="124" viewBox="0 0 124 124">
+  <defs>
+    <linearGradient id="linear-gradient" x1="0.5" x2="0.5" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#ffcd5a"/>
+      <stop offset="1" stop-color="#f2a61e"/>
+    </linearGradient>
+  </defs>
+  <g id="bg_yllow" transform="translate(-426 -94)">
+    <rect id="Rectangle_2428" data-name="Rectangle 2428" width="124" height="124" rx="16" transform="translate(426 94)" fill="url(#linear-gradient)"/>
+    <rect id="ic_circ2" width="44" height="44" rx="22" transform="translate(431 162)" fill="#fff" opacity="0.1"/>
+  </g>
+</svg>

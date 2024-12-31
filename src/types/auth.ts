@@ -1,0 +1,30 @@
+interface RoleModel {
+  name: string;
+  code: string;
+}
+
+export interface SessionModel {
+  accessToken: string;
+  refreshToken: string;
+}
+
+export interface AuthModel {
+  id: string;
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  countryCode?: string;
+  ISOCode?: string;
+  imgUrl?: string;
+  phone?: string;
+  role: RoleModel;
+  email: string;
+  isEmailVerified: boolean;
+  isPhoneVerified: boolean;
+  status: string;
+  createdAt: Date;
+  updatedAt: Date;
+  session: SessionModel;
+}
+
+export interface UserModel extends Omit<AuthModel, 'session'> {}
