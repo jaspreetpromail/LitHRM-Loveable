@@ -6,7 +6,7 @@ const MainLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
   return (
     <div className="flex h-dvh w-full p-4">
       <Sidebar />
-      <div className="flex flex-col h-full max-w-screen-3xl mx-auto">
+      <div className="flex w-full flex-col h-full">
         <Header />
         <div className="w-full h-[calc(100%-56px)] px-6 pt-6 bg-whitesmoke">
           <div className="w-full h-full rounded-t-md overflow-scroll no-scrollbar">{children}</div>
@@ -15,5 +15,5 @@ const MainLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
     </div>
   );
 };
-          
+
 export default MainLayout;

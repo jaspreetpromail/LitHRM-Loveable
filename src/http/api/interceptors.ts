@@ -2,7 +2,7 @@ import { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } 
 import { resetStore, useAuthStore, useLoadingStore } from '@/stores';
 
 const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
-  request.headers['x-access-Token'] = useAuthStore.getState()?.accessToken;
+  request.headers['x-access-Token'] = useAuthStore.getState().session?.accessToken;
   useLoadingStore.getState().setRequestLoading(true);
   return request;
 };
