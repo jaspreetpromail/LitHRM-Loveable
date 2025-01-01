@@ -68,13 +68,13 @@ const Sidebar = (): JSX.Element => {
   return (
     <aside
       className={cn(
-        'bg-[#222431] h-full rounded-[34px] p-5 relative duration-500 text-primary-foreground select-none',
-        expanded ? 'w-72' : 'w-16',
+        'bg-theme-basic h-full rounded-[34px] p-5 relative duration-500 text-primary-foreground select-none',
+        expanded ? 'w-72' : 'w-24',
       )}
     >
       <button
         onClick={toggleExpanded}
-        className="px-2 py-2 absolute -right-4 top-10 border border-white rounded-2xl bg-[#222431] flex justify-center"
+        className="px-2 py-2 absolute -right-4 top-10 border border-white rounded-2xl bg-theme-basic flex justify-center"
       >
         <Menu />
       </button>
@@ -90,7 +90,7 @@ const Sidebar = (): JSX.Element => {
                 className={({ isActive }) =>
                   cn('group flex items-center gap-3.5 font-medium border-l-2 py-4 px-5 rounded-md', {
                     'bg-white active': isActive,
-                    'border-transparent bg-[#393A46]': !isActive,
+                    'border-transparent bg-[#393A46] hover:bg-white': !isActive,
                   })
                 }
               >
@@ -106,7 +106,7 @@ const Sidebar = (): JSX.Element => {
                 />
                 <h2
                   className={cn(
-                    'text-sm whitespace-pre duration-500 transition-opacity text-[#B3B8BD] group-hover:hidden',
+                    'text-sm whitespace-pre duration-500 transition-opacity text-basic group-hover:hidden',
                     !expanded && 'opacity-0 overflow-hidden',
                   )}
                 >
@@ -114,7 +114,7 @@ const Sidebar = (): JSX.Element => {
                 </h2>
                 <h2
                   className={cn(
-                    'text-sm hidden whitespace-pre duration-500 transition-opacity text-[#B3B8BD] group-hover:block',
+                    'text-sm hidden whitespace-pre duration-500 transition-opacity text-theme-basic group-hover:block',
                     !expanded && 'opacity-0 overflow-hidden',
                   )}
                 >
