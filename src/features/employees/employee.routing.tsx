@@ -19,5 +19,16 @@ export const employeeRoutes = [
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated && !!user,
     redirectRoute: Paths.LOGIN,
+    children: [
+      {
+        path: Paths.ADD_EMPLOYEE,
+        element: lazyLoad(
+          () => import('@/features/employees/add-employee/page'),
+          (module) => module.default,
+        ),
+        redirectRoute: Paths.LOGIN,
+        guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated,
+      },
+    ],
   },
 ];
