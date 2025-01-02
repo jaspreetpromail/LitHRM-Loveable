@@ -8,8 +8,8 @@ const MainLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
       <Sidebar />
       <div className="flex w-full flex-col h-full">
         <Header />
-        <div className="w-full h-[calc(100%-56px)] px-6 pt-6 bg-whitesmoke">
-          <div className="w-full h-full rounded-t-md overflow-scroll no-scrollbar">{children}</div>
+        <div className="w-full h-[calc(100dvh-89px)] pl-6 pt-6 bg-whitesmoke">
+          <div className="w-full h-[calc(100dvh-184px)] rounded-t-md ">{children}</div>
         </div>
       </div>
     </div>

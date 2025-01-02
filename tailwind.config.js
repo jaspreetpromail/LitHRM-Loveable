@@ -27,6 +27,7 @@ module.exports = {
         login: '12px 0px 0px #F2F2F2',
       },
       colors: {
+        'theme-border': '#F3901D',
         basic: '#B3B8BD',
         'theme-basic': '#222431',
         base1: '#36363680',

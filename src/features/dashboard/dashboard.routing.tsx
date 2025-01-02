@@ -17,8 +17,7 @@ export const dashboardRoutes = [
     path: Paths.DASHBOARD,
     element: <DashboardPage />,
     layout: MainLayout,
-    guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && !!user,
+    guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated && !!user,
     redirectRoute: Paths.LOGIN,
   },
   // {

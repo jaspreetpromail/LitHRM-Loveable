@@ -13,6 +13,7 @@ import { useDialogStore } from '@/stores/dialog';
 import { useAuthStore } from '@/stores/auth';
 import { Paths } from '@/constants';
 import Logout from './logout';
+import { Separator } from '@/components/ui/separator';
 
 const Header = () => {
   const navigate = useNavigate();
@@ -27,28 +28,33 @@ const Header = () => {
     onDialogChange('logout', true);
   };
   return (
-    <header className="w-full bg-white px-4 py-2 box-shadow border-b">
+    <header className="w-full bg-white px-4 py-2">
       <div className="flex justify-end items-center gap-2">
+        <div className="flex flex-col justify-end">
+          <Typography variant="small">{user?.fullName}</Typography>
+          <Typography variant="small">{user?.email}</Typography>
+        </div>
+        {/* <Separator /> */}
         <DropdownMenu>
-          <DropdownMenuTrigger>
-            <Avatar>
+          <DropdownMenuTrigger className="focus:outline-none">
+            <Avatar className="border border-theme-border">
               <AvatarImage src={user?.imgUrl} />
               <AvatarFallback>
-                <Typography variant="small">{user?.firstName}</Typography>
+                <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
               </AvatarFallback>
             </Avatar>
           </DropdownMenuTrigger>
-          <DropdownMenuContent>
+          <DropdownMenuContent className="mr-4">
             <DropdownMenuLabel>
               <div className="flex gap-2">
-                <Avatar>
+                <Avatar className="border border-theme-border">
                   <AvatarImage src={user?.imgUrl} />
                   <AvatarFallback>
-                    <Typography variant="small">{user?.firstName}</Typography>
+                    <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex flex-col justify-center">
-                  <Typography variant="small">{user?.firstName}</Typography>
+                  <Typography variant="small">{user?.fullName}</Typography>
                   <Typography variant="small">{user?.email}</Typography>
                 </div>
               </div>
