@@ -39,7 +39,7 @@ const Login = () => {
     <Fragment>
       <SEO title="Login | Bteam" description="Login page for Bteam" name="Bteam" type="webapp" />
       <div className=" flex flex-col justify-center items-center">
-        <div className="mb-20">
+        <div className="mb-20 flex items-center justify-center">
           <img src={logo} className="h-24" alt="" />
         </div>
 

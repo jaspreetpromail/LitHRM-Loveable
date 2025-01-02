@@ -34,6 +34,9 @@ const Employees = () => {
   if (isLoading) {
     return <Spinner />;
   }
+
+
+
   return (
     <Fragment>
       <div className="flex justify-between rounded-t-md p-4 bg-[#E3E5E7]">
@@ -80,7 +83,7 @@ const Employees = () => {
                       />
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-sm">{user.employeeId}</span>
+                      <span className="text-sm">{user.id.slice(0,6)}</span>
                       <span className=" text-sm ">{user.fullName || 'N/A'}</span>
                     </div>
                   </div>
