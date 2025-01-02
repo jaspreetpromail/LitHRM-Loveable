@@ -36,7 +36,6 @@ input:-webkit-autofill {
   box-shadow: 0 0 0px 1000px white inset !important;
 }
 
-
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -48,8 +47,9 @@ input:-webkit-autofill {
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
 
-    --primary: 355 64% 51%;
+    --primary: 32 89% 53%;
     --primary-foreground: 355 40% 95%;
+    --primary-light: 32 99% 72%;
 
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;

@@ -61,7 +61,7 @@ const SIDEBAR_ITEMS = [
 ];
 
 const Sidebar = (): JSX.Element => {
-  const { expanded, toggleExpanded, expandedMenus, setExpandedMenus } = useSidebarStore();
+  const { expanded, toggleExpanded } = useSidebarStore();
 
   const tabs = SIDEBAR_ITEMS;
 
@@ -74,7 +74,7 @@ const Sidebar = (): JSX.Element => {
     >
       <button
         onClick={toggleExpanded}
-        className="px-2 py-2 absolute -right-4 top-10 border border-white rounded-2xl bg-theme-basic flex justify-center"
+        className="md:flex hidden px-2 py-2 absolute -right-4 top-10 border border-white rounded-2xl bg-theme-basic  justify-center"
       >
         <Menu />
       </button>

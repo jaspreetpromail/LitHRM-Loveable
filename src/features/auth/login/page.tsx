@@ -44,7 +44,7 @@ const Login = () => {
         </div>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 w-full md:w-96" noValidate>
             <AuthTextField
               iconPath={emailIcon}
               name="email"

@@ -33,15 +33,15 @@ const DebouncedSearchInput: React.FC<DebouncedSearchInputProps> = ({
   };
 
   return (
-    <div className="flex items-center bg-white rounded-lg border border-input-border">
+    <div className="flex items-center bg-white rounded-xl">
       <Input
         type={type}
         placeholder={placeholder}
         value={input}
         onChange={handleChange}
-        className="h-10 w-full border-none px-3 placeholder:text-input-placeholder"
+        className="h-10 w-full rounded-xl border-none pl-4 placeholder:text-basic"
       />
-      <Search className="mx-4" />
+      <Search className="mx-4" stroke="#B3B8BD" />
     </div>
   );
 };
