@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Menu } from 'lucide-react';
 import cn from '@/utils/cn';
@@ -6,6 +6,7 @@ import { useSidebarStore } from '@/stores/sidebar';
 import { Paths } from '@/constants';
 import './../shared.scss';
 import logo from '@/assets/images/logos/bCoderLogo@2x.png';
+import { useEventListener } from '@/hooks';
 
 const SIDEBAR_ITEMS = [
   {
@@ -61,9 +62,17 @@ const SIDEBAR_ITEMS = [
 ];
 
 const Sidebar = (): JSX.Element => {
-  const { expanded, toggleExpanded } = useSidebarStore();
+  const { expanded, toggleExpanded, reset } = useSidebarStore();
 
   const tabs = SIDEBAR_ITEMS;
+
+  const mediaQueryList = useRef(window.matchMedia('(max-width: 768px)'));
+
+  const handleMediaQueryChange = (event: MediaQueryListEvent) => {
+    expanded && event.matches ? toggleExpanded() : reset();
+  };
+
+  useEventListener('change', handleMediaQueryChange, mediaQueryList);
 
   return (
     <aside
@@ -74,11 +83,16 @@ const Sidebar = (): JSX.Element => {
     >
       <button
         onClick={toggleExpanded}
-        className="md:flex hidden px-2 py-2 absolute -right-4 top-10 border border-white rounded-2xl bg-theme-basic  justify-center"
+        className="px-2 py-2 absolute -right-4 top-10 border border-white rounded-2xl bg-theme-basic  justify-center"
       >
         <Menu />
       </button>
-      <div className={cn(expanded ? 'visible' : 'invisible', 'h-24 flex justify-center p-5 m-0')}>
+      <div
+        className={cn(
+          !expanded && 'opacity-0 overflow-hidden',
+          'h-24 flex duration-500 transition-opacity justify-center p-5 m-0',
+        )}
+      >
         <img src={logo} />
       </div>
       <div className="flex gap-4 pt-4 flex-col overflow-scroll h-[calc(100dvh-169px)] no-scrollbar ">
