@@ -21,6 +21,7 @@ module.exports = {
         xl: '800px',
         '2xl': '960px',
         '3xl': '1280px',
+        av: '-webkit-fill-available',
       },
       dropShadow: {
         login: '12px 0px 0px #F2F2F2',

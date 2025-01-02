@@ -8,7 +8,7 @@ import { authRoutes } from '@/features/auth/auth.routing';
 import { dashboardRoutes } from '@/features/dashboard/dashboard.routing';
 import { useAuthStore } from '@/stores';
 import { lazyLoad } from '@/utils/loadable';
-import { employeeRoutes } from '@/features/employees/employeeRoutes.routing';
+import { employeeRoutes } from '@/features/employees/employee.routing';
 
 const PageNotFound = lazyLoad(
   () => import('@/features/errors/not-found.page'),

@@ -1,4 +1,36 @@
+import { useEffect } from 'react';
+import { search } from '@/http/generic-api';
+import { IEmployee } from '@/types/employee';
+import { useEmployeeStore, useLoadingStore } from '@/stores';
+import Spinner from '@/components/common/loaders/spinner';
+import Pagination from '../shared/pagination';
+
 const Employees = () => {
+  const {
+    entities,
+    pageNo,
+    pageSize,
+    filters,
+    setEntities,
+    totalRecords,
+    setPageNumber,
+    setPageSize,
+    isNextDisabled,
+    isPrevDisabled
+  } = useEmployeeStore();
+  const { requestLoading: isLoading } = useLoadingStore();
+  const fetch = async () => {
+    const response = await search<IEmployee>('users', { pageNo, pageSize, query: { ...filters } });
+    if (response) setEntities(response);
+  };
+
+  useEffect(() => {
+    fetch();
+  }, [pageNo, pageSize, filters]);
+
+  if (isLoading) {
+    return <Spinner />;
+  }
   return (
     <div className="bg-[#dee0e2] h-[100%] rounded-lg border-none">
       <div className="flex justify-between p-5">
@@ -14,14 +46,12 @@ const Employees = () => {
           </div>
         </div>
         <div>
-          <a href="/add-employee">
-            <button
-              type="submit"
-              className="bg-gradient-to-b from-[#FEBE73] to-[#F28F1C] text-white p-6 rounded-lg h-10 flex items-center font-bold text-lg"
-            >
-              + Add Employee
-            </button>
-          </a>
+          <button
+            type="submit"
+            className="bg-gradient-to-b from-[#FEBE73] to-[#F28F1C] text-white p-6 rounded-lg h-10 flex items-center font-bold text-lg"
+          >
+            + Add Employee
+          </button>
         </div>
       </div>
 
@@ -37,39 +67,47 @@ const Employees = () => {
             </tr>
           </thead>
           <tbody>
-            {/* {userData.map((user) => (
+            {entities.map((user) => (
               <tr key={user.id} className="hover:bg-[#F2F2F2]">
                 <td className=" py-4 w-14 text-sm text-bold mr-14 flex">
-                  <img src="/images/blank-profile.webp" alt="" className="h-10 w-10 rounded-full mr-3" />
+                  <img
+                    src={user.imgUrl || '/images/user.svg'}
+                    alt={user.fullName}
+                    className="h-10 w-10 rounded-full mr-3"
+                  />
                   <span className="text-[#131313] text-sm">
-                    <span className="font-bold mb-1">{user.employeeId || 'N/A'}</span>
-                    <br />
                     <span className="text-nowrap">{user.fullName || 'N/A'}</span>
                   </span>
                 </td>
                 <td>
-                  <span className="text-[#DC6465] text-sm">{user.designation || 'N/A'}</span>
+                  <span className="text-[#DC6465] text-sm">{'N/A'}</span>
                 </td>
                 <td>
-                  <span className="text-[#131313] text-xs">{user.contact || 'N/A'}</span>
-                  <br />
                   <span className="text-[#131313] text-xs">{user.email || 'N/A'}</span>
                 </td>
                 <td className="text-[#131313] items-center pb-2">
-                  <span className="material-symbols-outlined text-[#676B70] mr-2">calendar_month</span>
-                  <span className="text-[#131313] text-sm">{user.joiningDate || 'N/A'}</span>
+                  <span className="text-[#131313] text-sm">{'N/A'}</span>
                 </td>
                 <td>
-                  <span className="material-symbols-outlined text-[#7E7E7E] h-2 w-2 mr-5">edit_square</span>
-                  <button onClick={openModal}>
-                    <span className="material-symbols-outlined text-[#7E7E7E] h-5 w-3">delete</span>
-                  </button>
+                  <div className="flex gap-2">
+                    <img className="h-5 w-5" src="/images/edit.svg" alt="" />
+                    <img className="h-5 w-5" src="/images/trash.svg" alt="" />
+                  </div>
                 </td>
               </tr>
-            ))} */}
+            ))}
           </tbody>
         </table>
       </div>
+      <Pagination
+        pageNo={pageNo}
+        pageSize={pageSize}
+        totalRecords={totalRecords}
+        isNextDisabled={isNextDisabled}
+        isPrevDisabled={isPrevDisabled}
+        setPageNumber={setPageNumber}
+        setPageSize={setPageSize}
+      />
     </div>
   );
 };

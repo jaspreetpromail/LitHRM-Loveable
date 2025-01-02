@@ -4,9 +4,9 @@ import { useDialogStore } from './dialog';
 import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
 import { createEntityStore } from './base/factories';
-import { UserModel } from '@/types/auth';
+import { IEmployee } from '@/types/employee';
 
-const useCustomerStore = createEntityStore<UserModel>('customers');
+const useEmployeeStore = createEntityStore<IEmployee>('employees');
 
 const resetStore = () => {
   useAlertStore.getState().reset?.();
@@ -14,7 +14,7 @@ const resetStore = () => {
   useDialogStore.getState().reset?.();
   useLoadingStore.getState().reset?.();
   useSidebarStore.getState().reset?.();
-  useCustomerStore.getState().reset?.();
+  useEmployeeStore.getState().reset?.();
 };
 
 export {
@@ -23,6 +23,6 @@ export {
   useDialogStore,
   useLoadingStore,
   useSidebarStore,
-  useCustomerStore,
+  useEmployeeStore,
   resetStore,
 };

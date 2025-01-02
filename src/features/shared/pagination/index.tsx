@@ -23,27 +23,29 @@ const Pagination: React.FC<PaginationProps> = ({
   isNextDisabled,
   isPrevDisabled,
 }) => {
-  const pageSizes = [10, 25, 50, 100];
+  const pageSizes = [5, 10, 25, 50, 100];
   const totalPages = Math.ceil(totalRecords / pageSize);
-
+ console.log(totalRecords,pageSize)
   return (
     <div
       className={cn(
-        'bg-white absolute bottom-0 w-full items-center justify-center gap-x-4 py-2 box-shadow',
-        totalPages === 0 ? 'hidden' : 'flex',
+        'bg-white fixed bottom-0 w-av grid items-end grid-cols-2 gap-x-4 py-2 px-2',
+        totalPages === 0 ? 'hidden' : 'grid',
       )}
     >
-      <Button size="icon" onClick={() => setPageNumber(pageNo - 1)} disabled={isPrevDisabled}>
-        <ChevronLeft className="size-4" />
-      </Button>
-      <Typography variant="body-small" className="font-medium">
-        {pageNo} of {totalPages}
-      </Typography>
-      <Button size="icon" onClick={() => setPageSize(pageNo + 1)} disabled={isNextDisabled}>
-        <ChevronRight className="size-4" />
-      </Button>
+      <div className="flex gap-3 w-full justify-end items-center">
+        <Button size="icon" onClick={() => setPageNumber(pageNo - 1)} disabled={isPrevDisabled}>
+          <ChevronLeft className="size-4" />
+        </Button>
+        <Typography variant="body-small" className="font-medium">
+          {pageNo} of {totalPages}
+        </Typography>
+        <Button size="icon" onClick={() => setPageSize(pageNo + 1)} disabled={isNextDisabled}>
+          <ChevronRight className="size-4" />
+        </Button>
+      </div>
 
-      <div className="fixed right-0 mr-2 flex items-center gap-x-2">
+      <div className="flex w-full justify-end items-center gap-x-2">
         <Typography variant="small">Items per page</Typography>
         <Select
           defaultValue={pageSize.toString()}

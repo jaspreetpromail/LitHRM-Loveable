@@ -19,13 +19,13 @@ const onResponse = (response: AxiosResponse): AxiosResponse => {
 
 const onResponseError = (error: AxiosError): Promise<AxiosError> => {
   useLoadingStore.getState().setRequestLoading(false);
-
-  if (error.response!.status === 403) {
+ console.log(error)
+  if (error.response!.status === 401) {
     useAuthStore.getState().logout();
     resetStore();
   }
 
-  if ((error.response?.data as any)?.message === 'Token Expired') {
+  if ((error.response?.data as any)?.message === 'Session expired') {
     useAuthStore.getState().logout();
     resetStore();
   }

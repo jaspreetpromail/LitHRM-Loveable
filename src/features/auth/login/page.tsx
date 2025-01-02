@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -25,8 +25,6 @@ export type LoginInput = z.TypeOf<typeof schema>;
 const Login = () => {
   const { login } = useAuthStore();
 
-  console.log('Form render');
-
   const form = useForm<LoginInput>({
     resolver: zodResolver(schema),
     defaultValues: { email: '', password: '' },
@@ -34,7 +32,6 @@ const Login = () => {
 
   const onSubmit: SubmitHandler<LoginInput> = async (values) => {
     const response = await create<LoginInput, AuthModel>('auths/login', values);
-    console.log(response);
     login(response);
   };
 
