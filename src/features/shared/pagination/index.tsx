@@ -25,7 +25,7 @@ const Pagination: React.FC<PaginationProps> = ({
 }) => {
   const pageSizes = [5, 10, 25, 50, 100];
   const totalPages = Math.ceil(totalRecords / pageSize);
- console.log(totalRecords,pageSize)
+
   return (
     <div
       className={cn(
@@ -40,7 +40,7 @@ const Pagination: React.FC<PaginationProps> = ({
         <Typography variant="body-small" className="font-medium">
           {pageNo} of {totalPages}
         </Typography>
-        <Button size="icon" onClick={() => setPageSize(pageNo + 1)} disabled={isNextDisabled}>
+        <Button size="icon" onClick={() => setPageNumber(pageNo + 1)} disabled={isNextDisabled}>
           <ChevronRight className="size-4" />
         </Button>
       </div>
