@@ -20,14 +20,12 @@ interface RouteConfig {
   element: ReactNode;
   layout?: React.ComponentType<{ children: ReactNode }>;
   guard?: (user: UserModel, isAuthenticated: boolean) => boolean;
-  public?: boolean;
   redirectRoute: string;
-  children?: RouteConfig[];
 }
 
 const renderRoutes = (routesArray: RouteConfig[], user: UserModel, isAuthenticated: boolean): ReactElement[] => {
-  return routesArray.map(({ path, element, layout: Layout, guard, public: isPublic, redirectRoute, children }) => {
-    const isAccessible = isPublic || (guard ? guard(user, isAuthenticated) : true);
+  return routesArray.map(({ path, element, layout: Layout, guard, redirectRoute }) => {
+    const isAccessible = guard ? guard(user, isAuthenticated) : true;
 
     return (
       <Route
@@ -39,7 +37,6 @@ const renderRoutes = (routesArray: RouteConfig[], user: UserModel, isAuthenticat
           </RouteGuard>
         }
       >
-        {children && renderRoutes(children, user, isAuthenticated)}
       </Route>
     );
   });

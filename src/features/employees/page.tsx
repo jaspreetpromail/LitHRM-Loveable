@@ -6,6 +6,7 @@ import Spinner from '@/components/common/loaders/spinner';
 import Pagination from '../shared/pagination';
 import { dateUtil } from '@/utils/date';
 import { useNavigate } from 'react-router-dom';
+import { Paths } from '@/constants';
 
 const Employees = () => {
   const navigate = useNavigate();
@@ -51,7 +52,7 @@ const Employees = () => {
         </div>
         <div>
           <button
-            onClick={() => navigate('add-employee')}
+            onClick={() => navigate(Paths.ADD_EMPLOYEE)}
             className="bg-gradient-to-b from-[#FEBE73] to-[#F28F1C] text-white p-6 rounded-lg h-10 flex items-center font-bold text-lg"
           >
             + Add Employee
@@ -83,7 +84,7 @@ const Employees = () => {
                       />
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-sm">{user.id.slice(0,6)}</span>
+                      <span className="text-sm">{user.id.slice(0, 6)}</span>
                       <span className=" text-sm ">{user.fullName || 'N/A'}</span>
                     </div>
                   </div>

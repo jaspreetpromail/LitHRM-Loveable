@@ -20,6 +20,6 @@ export const Paths = {
   POLICIES: '/policies',
   CALENDAR: '/calendar',
   OUR_RULES: '/our-rules',
-  ADD_EMPLOYEE: 'add-employee',
+  ADD_EMPLOYEE: '/employees/add-employee',
   NOT_FOUND: '*',
 };

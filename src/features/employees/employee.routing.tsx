@@ -26,13 +26,12 @@ export const employeeRoutes = [
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated && !!user,
     redirectRoute: Paths.LOGIN,
-    children: [
-      {
-        path: Paths.ADD_EMPLOYEE,
-        element: <AddEmployeesPage />,
-        redirectRoute: Paths.LOGIN,
-        guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated,
-      },
-    ],
+  },
+  {
+    path: Paths.ADD_EMPLOYEE,
+    element: <AddEmployeesPage />,
+    layout: MainLayout,
+    guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated && !!user,
+    redirectRoute: Paths.LOGIN,
   },
 ];
