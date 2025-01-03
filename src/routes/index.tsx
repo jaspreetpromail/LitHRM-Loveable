@@ -9,6 +9,14 @@ import { dashboardRoutes } from '@/features/dashboard/dashboard.routing';
 import { useAuthStore } from '@/stores';
 import { lazyLoad } from '@/utils/loadable';
 import { employeeRoutes } from '@/features/employees/employee.routing';
+import { timelineRoutes } from '@/features/timelines/timelines.routing';
+import { calendarRoutes } from '@/features/calendar/calendar.routing';
+import { leavesRoutes } from '@/features/leaves/leaves.routing';
+import { ourRulesRoutes } from '@/features/our-rules/our-rules.routing';
+import { policiesRoutes } from '@/features/policies/policies.routing';
+import { salaryRoutes } from '@/features/salary/salary.routing';
+import { myRatingRoutes } from '@/features/my-rating/my-rating.routing';
+import { noticeBoardRoutes } from '@/features/notice-board/notice-board.routing';
 
 const PageNotFound = lazyLoad(
   () => import('@/features/errors/not-found.page'),
@@ -36,8 +44,7 @@ const renderRoutes = (routesArray: RouteConfig[], user: UserModel, isAuthenticat
             {Layout ? <Layout>{element}</Layout> : element}
           </RouteGuard>
         }
-      >
-      </Route>
+      ></Route>
     );
   });
 };
@@ -52,6 +59,14 @@ const App = () => {
         {renderRoutes(authRoutes, user!, isAuthenticated)}
         {renderRoutes(dashboardRoutes, user!, isAuthenticated)}
         {renderRoutes(employeeRoutes, user!, isAuthenticated)}
+        {renderRoutes(timelineRoutes, user!, isAuthenticated)}
+        {renderRoutes(calendarRoutes, user!, isAuthenticated)}
+        {renderRoutes(leavesRoutes, user!, isAuthenticated)}
+        {renderRoutes(ourRulesRoutes, user!, isAuthenticated)}
+        {renderRoutes(policiesRoutes, user!, isAuthenticated)}
+        {renderRoutes(salaryRoutes, user!, isAuthenticated)}
+        {renderRoutes(myRatingRoutes, user!, isAuthenticated)}
+        {renderRoutes(noticeBoardRoutes, user!, isAuthenticated)}
         <Route path="*" element={<PageNotFound />} />
       </Routes>
       {!isOnline && <NoInternetConnection />}

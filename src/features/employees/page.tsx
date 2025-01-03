@@ -44,12 +44,16 @@ const Employees = () => {
   }, [pageNo, pageSize, filters]);
 
   const onSelectChange = (value: string) => {
-    setFilters({ designation: value });
+    if (value === 'All') {
+      setFilters({});
+      return;
+    }
+    setFilters({ search: value });
   };
 
   const options = [
     { label: 'UI/UX Department', value: 'UI/UX Department' },
-    { label: 'Web Development', value: 'Web Development' },
+    { label: 'Web Development', value: 'web dev' },
     { label: 'Backend', value: 'Backend' },
     { label: 'Android', value: 'Android' },
     { label: 'IOS', value: 'IOS' },
@@ -58,14 +62,14 @@ const Employees = () => {
 
   return (
     <Fragment>
-      <div className="flex justify-between items-center rounded-t-md p-4 bg-[#E3E5E7]">
-        <div className="flex flex-1 gap-5">
-          <DebouncedSearchInput onSearch={onSearch} value={filters?.search} placeholder="Search..." />
-          <FilterSelect placeholder="Filter" options={options} onChange={onSelectChange} />
+      <div className="grid md:grid-cols-2 grid-cols-1 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md p-4 bg-[#E3E5E7]">
+        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
+        <FilterSelect className="w-full" placeholder="Filter" options={options} onChange={onSelectChange} />
+        <div className="flex justify-end w-full md:col-span-2 items-center col-span-1">
+          <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
+            + Add Employee
+          </Button>
         </div>
-        <Button variant="primary" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
-          + Add Employee
-        </Button>
       </div>
 
       {!isLoading ? (

@@ -1,0 +1,23 @@
+import { lazyLoad } from '@/utils/loadable';
+import { Paths } from '@/constants';
+import ModuleLoader from '@/components/common/loaders/module-loader';
+import { UserModel } from '@/types/auth';
+import MainLayout from '@/features/layouts/main-layout';
+
+const TimelinesPage = lazyLoad(
+  () => import('@/features/timelines/page'),
+  (module) => module.default,
+  {
+    fallback: <ModuleLoader />,
+  },
+);
+
+export const timelineRoutes = [
+  {
+    path: Paths.TIMELINES,
+    element: <TimelinesPage />,
+    layout: MainLayout,
+    guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated && !!user,
+    redirectRoute: Paths.LOGIN,
+  },
+];

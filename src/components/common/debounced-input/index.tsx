@@ -2,10 +2,12 @@ import React, { useCallback, useState } from 'react';
 import { debounce } from 'lodash';
 import { Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import cn from '@/utils/cn';
 
 type DebouncedSearchInputProps = {
   onSearch: (value: string) => void;
   value: string;
+  className?: string;
   placeholder?: string;
   type?: string;
   disabled?: boolean;
@@ -16,6 +18,7 @@ const DebouncedSearchInput: React.FC<DebouncedSearchInputProps> = ({
   onSearch,
   placeholder = 'Search...',
   type = 'text',
+  className,
 }) => {
   const [input, setInput] = useState(value ?? '');
 
@@ -33,7 +36,7 @@ const DebouncedSearchInput: React.FC<DebouncedSearchInputProps> = ({
   };
 
   return (
-    <div className="flex items-center bg-white rounded-xl">
+    <div className={cn('flex items-center bg-white rounded-xl', className)}>
       <Input
         type={type}
         placeholder={placeholder}
