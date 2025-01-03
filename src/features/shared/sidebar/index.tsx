@@ -69,6 +69,7 @@ const Sidebar = (): JSX.Element => {
   const mediaQueryList = useRef(window.matchMedia('(max-width: 768px)'));
 
   const handleMediaQueryChange = (event: MediaQueryListEvent) => {
+    console.log(window.innerWidth);
     expanded && event.matches ? toggleExpanded() : reset();
   };
 
@@ -77,8 +78,8 @@ const Sidebar = (): JSX.Element => {
   return (
     <aside
       className={cn(
-        'bg-theme-basic h-full rounded-[34px] p-5 relative duration-500 text-primary-foreground select-none',
-        expanded ? 'w-72' : 'w-24',
+        'bg-theme-basic h-full min- rounded-[34px] p-5 relative duration-500 text-primary-foreground select-none',
+        expanded ? 'w-64 min-w-64' : 'min-w-24 w-24',
       )}
     >
       <button

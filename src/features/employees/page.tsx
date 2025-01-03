@@ -1,7 +1,7 @@
 import { Fragment, useEffect } from 'react';
 import { search } from '@/http/generic-api';
 import { IEmployee } from '@/types/employee';
-import { useEmployeeStore, useLoadingStore } from '@/stores';
+import { useDialogStore, useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
 import Pagination from '../shared/pagination';
 import { dateUtil } from '@/utils/date';
 import { useNavigate } from 'react-router-dom';
@@ -10,6 +10,9 @@ import { Button } from '@/components/ui/button';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
 import FilterSelect from '@/components/common/filter-select';
+import DeleteEmployee from './components/delete-employee';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import cn from '@/utils/cn';
 
 const Employees = () => {
   const navigate = useNavigate();
@@ -27,8 +30,9 @@ const Employees = () => {
     isPrevDisabled,
     setFilters,
   } = useEmployeeStore();
-
+  const { onDialogChange } = useDialogStore();
   const { requestLoading: isLoading } = useLoadingStore();
+  const { expanded } = useSidebarStore();
 
   const fetch = async () => {
     const response = await search<IEmployee>('profiles', { pageNo, pageSize, query: { ...filters } });
@@ -60,12 +64,16 @@ const Employees = () => {
     { label: 'All', value: 'All' },
   ];
 
+  const deleteEmployee = (id: string) => {
+    onDialogChange('deleteEmployee', true, id);
+  };
+
   return (
     <Fragment>
-      <div className="grid md:grid-cols-2 grid-cols-1 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md p-4 bg-[#E3E5E7]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md p-4 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <FilterSelect className="w-full" placeholder="Filter" options={options} onChange={onSelectChange} />
-        <div className="flex justify-end w-full md:col-span-2 items-center col-span-1">
+        <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
             + Add Employee
           </Button>
@@ -74,15 +82,15 @@ const Employees = () => {
 
       {!isLoading ? (
         <Fragment>
-          <div className="bg-white shadow-lg h-[calc(100dvh-224px)] px-4 rounded-lg overflow-scroll no-scrollbar">
-            <table className="w-full table text-left">
+          <div className={cn('employee-container', expanded ? 'w-[calc(100dvw-312px)]' : 'w-[calc(100dvw-152px)]')}>
+            <table className="lg:w-full w-max text-left">
               <thead className="text-[#6D757D] text-sm">
                 <tr className="h-16 border-b">
-                  <th>Details</th>
-                  <th>Designation</th>
-                  <th>Contact Details</th>
-                  <th>Joined on</th>
-                  <th></th>
+                  <th className="p-2">Details</th>
+                  <th className="p-2">Designation</th>
+                  <th className="p-2">Contact Details</th>
+                  <th className="p-2">Joined on</th>
+                  <th className="p-2"></th>
                 </tr>
               </thead>
               <tbody>
@@ -90,13 +98,12 @@ const Employees = () => {
                   <tr key={user.id} className="hover:bg-[#F2F2F2]">
                     <td className="p-2">
                       <div className="flex gap-3 items-center">
-                        <div className="h-10 w-10 rounded-full border border-theme-border p-1">
-                          <img
-                            src={user.imgUrl || '/images/user.svg'}
-                            alt={user.fullName}
-                            className="w-full h-full rounded-full"
-                          />
-                        </div>
+                        <Avatar className="border border-theme-border">
+                          <AvatarImage className="object-cover object-top" src={user?.imgUrl} />
+                          <AvatarFallback>
+                            <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
+                          </AvatarFallback>
+                        </Avatar>
                         <div className="flex flex-col">
                           <span className="text-sm">{user.id.slice(0, 6)}</span>
                           <span className=" text-sm ">{user.fullName || 'N/A'}</span>
@@ -116,9 +123,14 @@ const Employees = () => {
                       <span className="text-sm">{dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}</span>
                     </td>
                     <td className="p-2">
-                      <div className="flex gap-2">
-                        <img className="h-5 w-5" src="/images/edit.svg" alt="" />
-                        <img className="h-5 w-5" src="/images/trash.svg" alt="" />
+                      <div className="flex gap-4">
+                        <img className="h-5 w-5 cursor-pointer" src="/images/edit.svg" alt="" />
+                        <img
+                          onClick={() => deleteEmployee(user?.id)}
+                          className="h-5 w-5 cursor-pointer"
+                          src="/images/trash.svg"
+                          alt=""
+                        />
                       </div>
                     </td>
                   </tr>
@@ -135,6 +147,7 @@ const Employees = () => {
             setPageNumber={setPageNumber}
             setPageSize={setPageSize}
           />
+          <DeleteEmployee dialogKey="deleteEmployee" />
         </Fragment>
       ) : (
         <Loader />

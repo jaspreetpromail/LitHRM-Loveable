@@ -25,6 +25,7 @@ export interface AuthModel {
   createdAt: Date;
   updatedAt: Date;
   session: SessionModel;
+  deviceType: string;
 }
 
 export interface UserModel extends Omit<AuthModel, 'session'> {}
