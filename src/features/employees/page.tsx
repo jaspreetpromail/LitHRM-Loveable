@@ -13,6 +13,7 @@ import FilterSelect from '@/components/common/filter-select';
 import DeleteEmployee from './components/delete-employee';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import cn from '@/utils/cn';
+import Header from '../shared/header';
 
 const Employees = () => {
   const navigate = useNavigate();
@@ -70,6 +71,8 @@ const Employees = () => {
 
   return (
     <Fragment>
+      <Header pageTitle="Employee's" />
+      <div className='h-6'></div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md p-4 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <FilterSelect className="w-full" placeholder="Filter" options={options} onChange={onSelectChange} />

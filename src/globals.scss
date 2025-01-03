@@ -74,7 +74,7 @@ input:-webkit-autofill {
     @apply bg-background text-foreground;
   }
   .employee-container {
-    @apply bg-white shadow-lg h-[calc(100dvh-344px)] sm:h-[calc(100dvh-224px)] md:h-[calc(100dvh-274px)] lg:h-[calc(100dvh-224px)] overflow-y-scroll overflow-x-scroll transition-all no-scrollbar;
+    @apply bg-white shadow-lg h-[calc(100dvh-370px)] sm:h-[calc(100dvh-292px)] md:h-[calc(100dvh-289px)] lg:h-[calc(100dvh-239px)] overflow-y-scroll overflow-x-scroll transition-all no-scrollbar;
   }
 }
 
