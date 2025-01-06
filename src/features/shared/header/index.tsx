@@ -13,12 +13,14 @@ import { useDialogStore } from '@/stores/dialog';
 import { useAuthStore } from '@/stores/auth';
 import { Paths } from '@/constants';
 import Logout from './logout';
+import { ChevronLeft } from 'lucide-react';
 
 type HeaderProps = {
   pageTitle?: string;
+  route?: string;
 };
 
-const Header = ({ pageTitle }: HeaderProps) => {
+const Header = ({ pageTitle, route }: HeaderProps) => {
   const navigate = useNavigate();
   const user = useAuthStore((store) => store.user);
   const onDialogChange = useDialogStore((store) => store.onDialogChange);
@@ -26,14 +28,20 @@ const Header = ({ pageTitle }: HeaderProps) => {
   const handleProfileClick = () => {
     navigate(Paths.DASHBOARD);
   };
+  const handleNavigate = (value: any) => {
+    navigate(value);
+  };
 
   const handleLogoutClick = () => {
     onDialogChange('logout', true);
   };
+
   return (
     <header className="w-full bg-white px-4 py-2">
       <div className="flex justify-between items-center gap-2">
-        <Typography variant='h3'>{pageTitle}</Typography>
+        <Typography variant="h3" className="flex gap-1 cursor-pointer items-center">
+          {route && <ChevronLeft onClick={() => handleNavigate(route)} />} {pageTitle}
+        </Typography>
         <div className="flex items-center gap-2">
           <div className="flex flex-col justify-end">
             <Typography variant="small">{user?.fullName}</Typography>

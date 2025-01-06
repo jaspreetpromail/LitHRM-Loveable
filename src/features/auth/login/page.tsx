@@ -18,6 +18,7 @@ import passwordIcon from '@/assets/images/ic_password.svg';
 const schema = z.object({
   email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
   password: z.string().min(1, 'Password is required'),
+  deviceType: z.string(),
 });
 
 export type LoginInput = z.TypeOf<typeof schema>;
@@ -27,7 +28,7 @@ const Login = () => {
 
   const form = useForm<LoginInput>({
     resolver: zodResolver(schema),
-    defaultValues: { email: '', password: '' },
+    defaultValues: { email: '', password: '', deviceType: 'web' },
   });
 
   const onSubmit: SubmitHandler<LoginInput> = async (values) => {

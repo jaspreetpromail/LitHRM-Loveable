@@ -5,3 +5,8 @@ export class ServerPageModel<TModel> {
   total: number = 0;
   items: Array<TModel> = [];
 }
+
+export class RolesModel<TModel> {
+  isSuccess: boolean = false;
+  items: Array<TModel> = [];
+}

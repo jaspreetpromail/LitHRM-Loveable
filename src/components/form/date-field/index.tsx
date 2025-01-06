@@ -18,6 +18,7 @@ interface DateFieldProps<TFieldValues extends FieldValues, TFieldName extends Fi
 
   /** An optional label for the date input field. */
   label?: string;
+  formClass?: string;
 
   /** An optional flag to disable the date input field. */
   disabled?: boolean;
@@ -37,6 +38,7 @@ const DateField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
   control,
   label,
   disabled,
+  formClass,
 }: DateFieldProps<TFieldValues, TFieldName>): JSX.Element => {
   const [open, setOpen] = React.useState(false);
 
@@ -55,7 +57,7 @@ const DateField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
           setOpen(false);
         };
         return (
-          <FormItem>
+          <FormItem className={formClass}>
             {label && <FormLabel>{label}</FormLabel>}
             <Popover open={open} onOpenChange={setOpen}>
               <PopoverTrigger asChild>

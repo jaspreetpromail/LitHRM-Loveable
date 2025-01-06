@@ -36,6 +36,7 @@ type TextFieldProps<TFieldValues extends FieldValues, TFieldName extends FieldPa
    * Source path value for the icon.
    */
   iconPath?: string;
+  formClass?: string;
 };
 
 /**
@@ -51,13 +52,14 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
   type = 'text',
   disabled,
   iconPath,
+  formClass,
 }: TextFieldProps<TFieldValues, TFieldName>): JSX.Element => {
   return (
     <FormField
       control={control}
       name={name}
       render={({ field }) => (
-        <FormItem>
+        <FormItem className={formClass}>
           {label && <FormLabel>{label}</FormLabel>}
           <div
             className={cn(

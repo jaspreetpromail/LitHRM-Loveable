@@ -7,6 +7,7 @@ type State = {
   expandedMenus: Record<number, boolean>;
   setExpanded: (value: boolean) => void;
   toggleExpanded: () => void;
+  isSmallExpanded: () => void;
   setExpandedMenus: (index: number) => void;
   reset: () => void;
 };
@@ -14,7 +15,7 @@ type State = {
 export const useSidebarStore = create(
   devtools(
     immer<State>((set) => ({
-      expanded: true,
+      expanded: false,
       setExpanded: (value) =>
         set((state) => {
           state.expanded = value;
@@ -22,6 +23,10 @@ export const useSidebarStore = create(
       toggleExpanded: () =>
         set((state) => {
           state.expanded = !state.expanded;
+        }),
+      isSmallExpanded: () =>
+        set((state) => {
+          state.expanded = false;
         }),
 
       expandedMenus: {},

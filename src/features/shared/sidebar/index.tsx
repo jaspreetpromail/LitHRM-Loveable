@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Menu } from 'lucide-react';
 import cn from '@/utils/cn';
@@ -6,7 +6,7 @@ import { useSidebarStore } from '@/stores/sidebar';
 import { Paths } from '@/constants';
 import './../shared.scss';
 import logo from '@/assets/images/logos/bCoderLogo@2x.png';
-import { useEventListener } from '@/hooks';
+import { useMediaQuery } from '@/hooks';
 
 const SIDEBAR_ITEMS = [
   {
@@ -62,18 +62,19 @@ const SIDEBAR_ITEMS = [
 ];
 
 const Sidebar = (): JSX.Element => {
-  const { expanded, toggleExpanded, reset } = useSidebarStore();
+  const { expanded, toggleExpanded, isSmallExpanded } = useSidebarStore();
 
   const tabs = SIDEBAR_ITEMS;
 
-  const mediaQueryList = useRef(window.matchMedia('(max-width: 768px)'));
+  const isAboveMediumScreens = useMediaQuery('(max-width:768px)');
 
-  const handleMediaQueryChange = (event: MediaQueryListEvent) => {
-    console.log(window.innerWidth);
-    expanded && event.matches ? toggleExpanded() : reset();
-  };
-
-  useEventListener('change', handleMediaQueryChange, mediaQueryList);
+  useEffect(() => {
+    if (isAboveMediumScreens) {
+      isSmallExpanded();
+    } else {
+      toggleExpanded();
+    }
+  }, [isAboveMediumScreens]);
 
   return (
     <aside
@@ -84,7 +85,7 @@ const Sidebar = (): JSX.Element => {
     >
       <button
         onClick={toggleExpanded}
-        className="px-2 py-2 absolute -right-4 top-10 border border-white rounded-2xl bg-theme-basic  justify-center"
+        className="md:block hidden px-2 py-2 absolute -right-4 top-10 border border-white rounded-2xl bg-theme-basic justify-center"
       >
         <Menu />
       </button>

@@ -153,12 +153,15 @@ export const uploadImages = async <TModel, RModel>(
 ): Promise<RModel> => {
   try {
     const url = buildUrl(key, { path });
-    const response: AxiosResponse<ServerDataModel<RModel>> = await axiosInstance.post(url, model, {
+    const response: AxiosResponse<any> = await axiosInstance.post(url, model, {
       headers: {
-        'Content-Type': 'multipart/form-data', // This header is typically used for file uploads
+        'Content-Type': 'multipart/form-data',
       },
     });
-    return handleResponse(response);
+    if (!response.data.isSuccess) {
+      throw new Error(response.data.error || response.data.message || response.data.code || 'failed');
+    }
+    return response.data;
   } catch (error) {
     return handleError(error);
   }

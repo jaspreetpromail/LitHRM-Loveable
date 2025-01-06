@@ -72,7 +72,7 @@ const Employees = () => {
   return (
     <Fragment>
       <Header pageTitle="Employee's" />
-      <div className='h-6'></div>
+      <div className="h-6"></div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md p-4 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <FilterSelect className="w-full" placeholder="Filter" options={options} onChange={onSelectChange} />
@@ -86,7 +86,7 @@ const Employees = () => {
       {!isLoading ? (
         <Fragment>
           <div className={cn('employee-container', expanded ? 'w-[calc(100dvw-312px)]' : 'w-[calc(100dvw-152px)]')}>
-            <table className="lg:w-full w-max text-left">
+            <table className="md:w-full w-max text-left">
               <thead className="text-[#6D757D] text-sm">
                 <tr className="h-16 border-b">
                   <th className="p-2">Details</th>

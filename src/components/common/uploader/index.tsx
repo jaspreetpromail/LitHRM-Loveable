@@ -2,11 +2,11 @@ import Cropper from 'react-cropper';
 import 'cropperjs/dist/cropper.css';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
-import { Images } from '@/constants';
 import { useRef, useState } from 'react';
-import { uploadImageFn } from '@/services/api/media';
 import { Button } from '@/components/ui/button';
 import toast from 'react-hot-toast';
+import { uploadImages } from '@/http/generic-api';
+import { Upload } from 'lucide-react';
 
 interface UploaderProps {
   openUpload: boolean;
@@ -54,7 +54,7 @@ const ImgVidUploader = ({ openUpload, setOpenUpload, setImgUrl, accept }: Upload
         const formData = new FormData();
         formData.append('media', croppedFile);
         try {
-          const { data } = await uploadImageFn(formData, setUploadProgress);
+          const data = (await uploadImages('images/upload', formData)) as any;
           if (data?.isSuccess) {
             setImgUrl(data?.data?.url);
             toast.success('File uploaded');
@@ -85,7 +85,7 @@ const ImgVidUploader = ({ openUpload, setOpenUpload, setImgUrl, accept }: Upload
       formData.append('media', file);
       setFile(null);
       try {
-        const { data } = await uploadImageFn(formData, setUploadProgress);
+        const data = (await uploadImages('images/upload', formData)) as any;
         if (data?.isSuccess) {
           setImgUrl(data?.data?.url);
           toast.success('Video Uploaded');
@@ -117,12 +117,13 @@ const ImgVidUploader = ({ openUpload, setOpenUpload, setImgUrl, accept }: Upload
           {!file && !cropper && !uploading && (
             <form className="flex flex-col items-center">
               <input type="file" hidden={true} ref={fileInputRef} onChange={setMediaFile} />
-              <img
+              {/* <img
                 src={Images.UPLOAD}
                 className="w-32 cursor-pointer object-cover"
                 alt="upload-icon"
-                onClick={() => fileInputRef.current?.click()}
-              />
+               
+              /> */}
+              <Upload onClick={() => fileInputRef.current?.click()} />
               <p className="mt-5 font-medium">Browse File to upload</p>
             </form>
           )}
