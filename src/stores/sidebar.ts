@@ -15,7 +15,7 @@ type State = {
 export const useSidebarStore = create(
   devtools(
     immer<State>((set) => ({
-      expanded: false,
+      expanded: true,
       setExpanded: (value) =>
         set((state) => {
           state.expanded = value;
@@ -26,7 +26,7 @@ export const useSidebarStore = create(
         }),
       isSmallExpanded: () =>
         set((state) => {
-          state.expanded = false;
+          state.expanded = false
         }),
 
       expandedMenus: {},

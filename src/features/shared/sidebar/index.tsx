@@ -71,9 +71,7 @@ const Sidebar = (): JSX.Element => {
   useEffect(() => {
     if (isAboveMediumScreens) {
       isSmallExpanded();
-    } else {
-      toggleExpanded();
-    }
+    } 
   }, [isAboveMediumScreens]);
 
   return (

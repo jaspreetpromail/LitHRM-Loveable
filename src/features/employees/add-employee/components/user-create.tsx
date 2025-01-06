@@ -9,7 +9,6 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useFormStore } from './user-create.store';
 import { Button } from '@/components/ui/button';
-import { useStepStore } from './user-step-store';
 
 const schema = z.object({
   imgUrl: z.string(),
@@ -27,7 +26,6 @@ const UserCreate = () => {
   const [open, setOpen] = useState<boolean>(false);
 
   const { setFormData } = useFormStore();
-  const { setStep } = useStepStore();
 
   const form = useForm<UserInput>({
     resolver: zodResolver(schema),
@@ -45,8 +43,7 @@ const UserCreate = () => {
 
   const onSubmit: SubmitHandler<UserInput> = async (values) => {
     // const response = await create<UserInput, AuthModel>('users', values);
-    setFormData(values);
-    setStep('step2');
+    setFormData({ personalInfo: values, step: 'officialInfo' });
   };
 
   const patchUrl = (url: string) => {

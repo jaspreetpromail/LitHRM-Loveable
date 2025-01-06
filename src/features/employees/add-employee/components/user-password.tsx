@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { Form } from '@/components/ui/form';
 import TextField from '@/components/form/text-field';
-import { useStepStore } from './user-step-store';
 import LoadingButton from '@/components/common/loading-button';
 
 const schema = z.object({
@@ -16,7 +15,6 @@ export type UserInput = z.TypeOf<typeof schema>;
 
 const UserPassword = () => {
   const { formData, setFormData } = useFormStore();
-  const { setStep } = useStepStore();
 
   const form = useForm<UserInput>({
     resolver: zodResolver(schema),
@@ -27,7 +25,7 @@ const UserPassword = () => {
 
   const onSubmit: SubmitHandler<UserInput> = async (values) => {
     // const response = await create<UserInput, AuthModel>('users', values);
-    setFormData({ ...values, ...formData });
+    setFormData({ password: values, step: 'password' });
   };
   console.log(formData);
   return (
