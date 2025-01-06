@@ -28,10 +28,6 @@ const Header: React.FC<CommonProps> = ({ children }) => {
   const handleProfileClick = () => {
     navigate(Paths.DASHBOARD);
   };
-  
-  const handleNavigate = (value: any) => {
-    navigate(value);
-  };
 
   const handleLogoutClick = () => {
     onDialogChange('logout', true);
@@ -40,7 +36,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
   return (
     <header className="w-full bg-white px-4 py-2">
       <div className="flex justify-between items-center gap-2">
-        {children}
+        <div className="flex gap-1 items-center">{children}</div>
         <div className="flex items-center gap-2">
           <div className="flex flex-col justify-end">
             <Typography variant="small">{user?.fullName}</Typography>
@@ -87,16 +83,13 @@ const Header: React.FC<CommonProps> = ({ children }) => {
   );
 };
 
-
-
 const HeaderPageTitle: React.FC<CommonProps> = ({ children }) => {
   return (
     <Typography variant="h3" className="flex gap-1 cursor-pointer items-center">
       {children}
     </Typography>
-  )
-
-}
+  );
+};
 
 export { HeaderPageTitle };
 export default Header;
