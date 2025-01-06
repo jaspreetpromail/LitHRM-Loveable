@@ -11,8 +11,8 @@ import { Upload } from 'lucide-react';
 interface UploaderProps {
   openUpload: boolean;
   setOpenUpload: React.Dispatch<React.SetStateAction<boolean>>;
-  setImgUrl: React.Dispatch<React.SetStateAction<string>>;
-  accept?: string;
+  setImgUrl: (url: string) => void;
+  accept?: 'image' | 'video';
 }
 
 const ImgVidUploader = ({ openUpload, setOpenUpload, setImgUrl, accept }: UploaderProps) => {
@@ -117,12 +117,6 @@ const ImgVidUploader = ({ openUpload, setOpenUpload, setImgUrl, accept }: Upload
           {!file && !cropper && !uploading && (
             <form className="flex flex-col items-center">
               <input type="file" hidden={true} ref={fileInputRef} onChange={setMediaFile} />
-              {/* <img
-                src={Images.UPLOAD}
-                className="w-32 cursor-pointer object-cover"
-                alt="upload-icon"
-               
-              /> */}
               <Upload onClick={() => fileInputRef.current?.click()} />
               <p className="mt-5 font-medium">Browse File to upload</p>
             </form>

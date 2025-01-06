@@ -1,34 +1,37 @@
 import LoadingButton from '@/components/common/loading-button';
+import ImgVidUploader from '@/components/common/uploader';
 import DateField from '@/components/form/date-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import Header from '@/features/shared/header';
+import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { search } from '@/http/generic-api';
 import { useRolesStore } from '@/stores';
 import { IRole } from '@/types/roles';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { Fragment } from 'react/jsx-runtime';
 import { z } from 'zod';
 
 const schema = z.object({
+  imgUrl: z.string().min(1, 'Img url is required'),
   fullName: z.string().min(1, 'Full Name is required'),
   phone: z.string().min(10, 'Phone number is required'),
   dateOfBirth: z.union([z.string().min(1, 'Date of birth is required'), z.date()]),
   bloodGroup: z.string().min(1, 'Blood group is required'),
-  address: z.string().min(1, 'address is required'),
+  address: z.string().min(1, 'Address is required'),
   email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
 });
 
 export type UserInput = z.TypeOf<typeof schema>;
 
 const AddEmployee = () => {
+  const [open, setOpen] = useState<boolean>(false);
   const { entities, setEntities } = useRolesStore();
   console.log(entities);
 
   const fetchRoles = async () => {
-    const response = await search<IRole>('roles',{serverPaging: false});
+    const response = await search<IRole>('roles', { serverPaging: false });
     if (response) setEntities(response);
   };
 
@@ -41,13 +44,22 @@ const AddEmployee = () => {
     console.log(values);
   };
 
+  const patchUrl = (url: string) => {
+    form.setValue('imgUrl', url);
+  }
+
   useEffect(() => {
     fetchRoles();
   }, []);
 
   return (
     <Fragment>
-      <Header route="/employees" pageTitle="Employee's" />
+      <Header>
+        <div className='flex'>
+          <div>Hello</div>
+          <HeaderPageTitle>Employees</HeaderPageTitle>
+        </div>
+      </Header>
       <div className="h-6"></div>
       <div className="grid grid-cols-1  lg:grid-cols-3 gap-4 p-4">
         <div className="col-span-2 px-14">
@@ -60,7 +72,8 @@ const AddEmployee = () => {
                     src="/images/sidebar-inactive/Employees.svg"
                   />
 
-                  <img className="top-1 right-1 absolute" src="/images/camera.svg" />
+                  <img className="top-1 right-1 absolute" src="/images/camera.svg" onClick={() => setOpen(true)} />
+                  <ImgVidUploader openUpload={open} setOpenUpload={setOpen} setImgUrl={patchUrl} accept="image" />
                 </div>
               </div>
               <div className="flex gap-4 w-full">

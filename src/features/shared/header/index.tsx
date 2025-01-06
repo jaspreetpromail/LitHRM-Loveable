@@ -14,13 +14,13 @@ import { useAuthStore } from '@/stores/auth';
 import { Paths } from '@/constants';
 import Logout from './logout';
 import { ChevronLeft } from 'lucide-react';
+import { ReactNode } from 'react';
 
-type HeaderProps = {
-  pageTitle?: string;
-  route?: string;
-};
+interface CommonProps {
+  children: ReactNode;
+}
 
-const Header = ({ pageTitle, route }: HeaderProps) => {
+const Header: React.FC<CommonProps> = ({ children }) => {
   const navigate = useNavigate();
   const user = useAuthStore((store) => store.user);
   const onDialogChange = useDialogStore((store) => store.onDialogChange);
@@ -28,6 +28,7 @@ const Header = ({ pageTitle, route }: HeaderProps) => {
   const handleProfileClick = () => {
     navigate(Paths.DASHBOARD);
   };
+  
   const handleNavigate = (value: any) => {
     navigate(value);
   };
@@ -39,9 +40,7 @@ const Header = ({ pageTitle, route }: HeaderProps) => {
   return (
     <header className="w-full bg-white px-4 py-2">
       <div className="flex justify-between items-center gap-2">
-        <Typography variant="h3" className="flex gap-1 cursor-pointer items-center">
-          {route && <ChevronLeft onClick={() => handleNavigate(route)} />} {pageTitle}
-        </Typography>
+        {children}
         <div className="flex items-center gap-2">
           <div className="flex flex-col justify-end">
             <Typography variant="small">{user?.fullName}</Typography>
@@ -88,4 +87,16 @@ const Header = ({ pageTitle, route }: HeaderProps) => {
   );
 };
 
+
+
+const HeaderPageTitle: React.FC<CommonProps> = ({ children }) => {
+  return (
+    <Typography variant="h3" className="flex gap-1 cursor-pointer items-center">
+      {children}
+    </Typography>
+  )
+
+}
+
+export { HeaderPageTitle };
 export default Header;
