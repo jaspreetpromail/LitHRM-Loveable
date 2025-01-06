@@ -6,9 +6,11 @@ import { useSidebarStore } from './sidebar';
 import { createEntityStore } from './base/factories';
 import { IEmployee } from '@/types/employee';
 import { IRole } from '@/types/roles';
+import { ILeave } from '@/types/leaves';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useRolesStore = createEntityStore<IRole>('roles');
+const useLeaveStore = createEntityStore<ILeave>('leaves');
 
 const resetStore = () => {
   useAlertStore.getState().reset?.();
@@ -18,6 +20,7 @@ const resetStore = () => {
   useSidebarStore.getState().reset?.();
   useEmployeeStore.getState().reset?.();
   useRolesStore.getState().reset?.();
+  useLeaveStore.getState().reset?.();
 };
 
 export {
@@ -28,5 +31,6 @@ export {
   useSidebarStore,
   useEmployeeStore,
   useRolesStore,
+  useLeaveStore,
   resetStore,
 };

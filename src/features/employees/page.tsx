@@ -87,7 +87,12 @@ const Employees = () => {
 
       {!isLoading ? (
         <Fragment>
-          <div className={cn('bg-white shadow-lg h-[calc(100dvh-370px)] sm:h-[calc(100dvh-292px)] md:h-[calc(100dvh-289px)] lg:h-[calc(100dvh-239px)] overflow-y-scroll overflow-x-scroll transition-all no-scrollbar', expanded ? 'w-[calc(100dvw-312px)]' : 'w-[calc(100dvw-152px)]')}>
+          <div
+            className={cn(
+              'bg-white shadow-lg h-[calc(100dvh-370px)] sm:h-[calc(100dvh-292px)] md:h-[calc(100dvh-289px)] lg:h-[calc(100dvh-239px)] overflow-y-scroll overflow-x-scroll transition-all no-scrollbar',
+              expanded ? 'w-[calc(100dvw-312px)]' : 'w-[calc(100dvw-152px)]',
+            )}
+          >
             <table className="md:w-full w-max text-left">
               <thead className="text-[#6D757D] text-sm">
                 <tr className="h-16 border-b">

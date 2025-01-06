@@ -1,35 +1,13 @@
-const STATUS_FILTERS = [
-  {
-    label: 'Active',
-    value: 'active',
-  },
-  {
-    label: 'Inactive',
-    value: 'inactive',
-  },
+ 
+const options = [
+  { label: 'UI/UX Department', value: 'UI/UX Department' },
+  { label: 'Web Development', value: 'web dev' },
+  { label: 'Backend', value: 'Backend' },
+  { label: 'Android', value: 'Android' },
+  { label: 'IOS', value: 'IOS' },
+  { label: 'All', value: 'All' },
 ];
 
-const ROLES = [
-  {
-    label: 'Admin',
-    value: 'admin',
-  },
-  {
-    label: 'Manager',
-    value: 'manager',
-  },
-  {
-    label: 'Employee',
-    value: 'employee',
-  },
-];
+ 
 
-const DEPARTMENTS = [
-  { label: 'Accounting & Finance', value: 'accounting_finance' },
-  { label: 'Media Creator', value: 'media_creator' },
-  { label: 'Media Editor', value: 'media_editor' },
-  { label: 'Client Relationship - Sales', value: 'client_relationship_sales' },
-  { label: 'Client Relationship - Deal Management', value: 'client_relationship_deal_management' },
-];
-
-export default { ROLES, DEPARTMENTS, STATUS_FILTERS };
+export default {options   };

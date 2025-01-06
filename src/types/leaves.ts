@@ -1,0 +1,66 @@
+export interface ILeave {
+  id: string;
+  fromDate: string; // ISO date string
+  toDate: string; // ISO date string
+  leaveDaysCount: number;
+  subject: string;
+  reason: string;
+  type: string; // e.g., 'casual'
+  status: string; // e.g., 'pending'
+  duration: string; // e.g., 'full'
+  createdAt: string; // ISO date string
+  updatedAt: string; // ISO date string
+  createdBy: CreatedBy;
+}
+
+export interface CreatedBy {
+  id: string;
+  fullName: string;
+  phone: string;
+  imgUrl: string;
+  dob: string; // ISO date string
+  bloodGroup: string; // e.g., 'b+'
+  address: string;
+  employeeId: string;
+  employeeType: string; // e.g., 'dev'
+  designation: string; // e.g., 'web developer'
+  department: string; // e.g., 'web'
+  dateOfJoining: string; // ISO date string
+  taxInformation: TaxInformation;
+  salaryInformation: SalaryInformation;
+  leaveDetails: LeaveDetails;
+  leaveBalance: number;
+  createdAt: string; // ISO date string
+  updatedAt: string; // ISO date string
+  user: User;
+  role: Role;
+}
+
+export interface TaxInformation {
+  esiNumber: string;
+  pfNo: string;
+}
+
+export interface SalaryInformation {
+  basicPay: number;
+  hra: number;
+  medicalAllowance: number;
+  otherAllowance: number;
+  professionalTax: number;
+  epf: number;
+  esi: number;
+}
+
+export interface LeaveDetails {
+  casualLeaveCount: number;
+  halfLeaveCount: number;
+  shortLeaveCount: number;
+}
+
+export interface User {
+  id: string;
+}
+
+export interface Role {
+  id: string;
+}
