@@ -1,3 +1,7 @@
+import { Fragment, useEffect, useState } from 'react';
+import { SubmitHandler, useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
 import LoadingButton from '@/components/common/loading-button';
 import ImgVidUploader from '@/components/common/uploader';
 import DateField from '@/components/form/date-field';
@@ -7,11 +11,6 @@ import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { search } from '@/http/generic-api';
 import { useRolesStore } from '@/stores';
 import { IRole } from '@/types/roles';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
-import { SubmitHandler, useForm } from 'react-hook-form';
-import { Fragment } from 'react/jsx-runtime';
-import { z } from 'zod';
 
 const schema = z.object({
   imgUrl: z.string().min(1, 'Img url is required'),
@@ -37,7 +36,7 @@ const AddEmployee = () => {
 
   const form = useForm<UserInput>({
     resolver: zodResolver(schema),
-    defaultValues: { email: '', phone: '', dateOfBirth: '', bloodGroup: '', address: '', fullName: '' },
+    defaultValues: { imgUrl: '', email: '', phone: '', dateOfBirth: '', bloodGroup: '', address: '', fullName: '' },
   });
 
   const onSubmit: SubmitHandler<UserInput> = async (values) => {
@@ -60,8 +59,9 @@ const AddEmployee = () => {
           <HeaderPageTitle>Employees</HeaderPageTitle>
         </div>
       </Header>
+
       <div className="h-6"></div>
-      <div className="grid grid-cols-1  lg:grid-cols-3 gap-4 p-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 p-4">
         <div className="col-span-2 px-14">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 w-full" noValidate>
@@ -71,8 +71,10 @@ const AddEmployee = () => {
                     className="object-cover w-28 h-28 rounded-full object-top"
                     src="/images/sidebar-inactive/Employees.svg"
                   />
-
                   <img className="top-1 right-1 absolute" src="/images/camera.svg" onClick={() => setOpen(true)} />
+                  {form.formState.errors.imgUrl && (
+                    <span className="text-red-500 text-xs">{form.formState.errors.imgUrl.message}</span>
+                  )}
                   <ImgVidUploader openUpload={open} setOpenUpload={setOpen} setImgUrl={patchUrl} accept="image" />
                 </div>
               </div>

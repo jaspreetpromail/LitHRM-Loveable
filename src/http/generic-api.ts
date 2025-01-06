@@ -144,23 +144,32 @@ export const remove = async <RModel>(
   }
 };
 
-// Upload Images function
 export const uploadImages = async <TModel, RModel>(
   key: string,
   model: TModel,
-  path?: string,
+  setUploadProgress: (progress: number) => void,
   axiosInstance: AxiosInstance = instance,
+  path?: string,
 ): Promise<RModel> => {
   try {
     const url = buildUrl(key, { path });
+
     const response: AxiosResponse<any> = await axiosInstance.post(url, model, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
+      onUploadProgress: (progressEvent) => {
+        if (progressEvent.total) {
+          const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+          setUploadProgress(progress);
+        }
+      },
     });
+
     if (!response.data.isSuccess) {
       throw new Error(response.data.error || response.data.message || response.data.code || 'failed');
     }
+
     return response.data;
   } catch (error) {
     return handleError(error);

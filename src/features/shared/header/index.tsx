@@ -1,3 +1,4 @@
+import { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   DropdownMenu,
@@ -13,8 +14,6 @@ import { useDialogStore } from '@/stores/dialog';
 import { useAuthStore } from '@/stores/auth';
 import { Paths } from '@/constants';
 import Logout from './logout';
-import { ChevronLeft } from 'lucide-react';
-import { ReactNode } from 'react';
 
 interface CommonProps {
   children: ReactNode;
@@ -23,7 +22,7 @@ interface CommonProps {
 const Header: React.FC<CommonProps> = ({ children }) => {
   const navigate = useNavigate();
   const user = useAuthStore((store) => store.user);
-  const onDialogChange = useDialogStore((store) => store.onDialogChange);
+  const { onDialogChange } = useDialogStore();
 
   const handleProfileClick = () => {
     navigate(Paths.DASHBOARD);

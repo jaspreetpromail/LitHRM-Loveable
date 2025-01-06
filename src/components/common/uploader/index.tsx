@@ -54,7 +54,7 @@ const ImgVidUploader = ({ openUpload, setOpenUpload, setImgUrl, accept }: Upload
         const formData = new FormData();
         formData.append('media', croppedFile);
         try {
-          const data = (await uploadImages('images/upload', formData)) as any;
+          const data = (await uploadImages('images/upload', formData, setUploadProgress)) as any;
           if (data?.isSuccess) {
             setImgUrl(data?.data?.url);
             toast.success('File uploaded');
@@ -85,7 +85,7 @@ const ImgVidUploader = ({ openUpload, setOpenUpload, setImgUrl, accept }: Upload
       formData.append('media', file);
       setFile(null);
       try {
-        const data = (await uploadImages('images/upload', formData)) as any;
+        const data = (await uploadImages('images/upload', formData, setUploadProgress)) as any;
         if (data?.isSuccess) {
           setImgUrl(data?.data?.url);
           toast.success('Video Uploaded');

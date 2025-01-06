@@ -73,12 +73,10 @@ input:-webkit-autofill {
   body {
     @apply bg-background text-foreground;
   }
-  .employee-container {
-    @apply bg-white shadow-lg h-[calc(100dvh-370px)] sm:h-[calc(100dvh-292px)] md:h-[calc(100dvh-289px)] lg:h-[calc(100dvh-239px)] overflow-y-scroll overflow-x-scroll transition-all no-scrollbar;
-  }
 }
 
 input[type='number'] {
+
   &::-webkit-outer-spin-button,
   &::-webkit-inner-spin-button {
     appearance: none;
