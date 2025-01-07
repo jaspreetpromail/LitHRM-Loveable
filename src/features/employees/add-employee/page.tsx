@@ -43,6 +43,25 @@ const AddEmployee = () => {
     }
   };
 
+  const renderStepName = () => {
+    switch (currentStep) {
+      case EmployeeFormSteps.PersonalInfo:
+        return 'Personal Information';
+      case EmployeeFormSteps.OfficialInfo:
+        return 'Official Information';
+      case EmployeeFormSteps.TaxInfo:
+        return 'Tax Information';
+      case EmployeeFormSteps.SetPassword:
+        return 'Set Password';
+      case EmployeeFormSteps.SalaryDetails:
+        return 'Salary Details';
+      case EmployeeFormSteps.LeaveDetails:
+        return 'Leave Details';
+      default:
+        return 'Personal Information';
+    }
+  };
+
   const handleStepChange = (stepName: EmployeeFormSteps) => {
     if (completedSteps.includes(stepName)) {
       setFormData({ currentStep: stepName });
@@ -55,25 +74,28 @@ const AddEmployee = () => {
         <HeaderPageTitle>Add Employee's</HeaderPageTitle>
       </Header>
 
-      <div className="h-6"></div>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 p-4">
+      <div className="h-4"></div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Step Component */}
-        <div className="order-2 lg:order-1  lg:col-span-2 px-14">{renderStepComponent()}</div>
+        <div className="order-2 lg:order-1  lg:col-span-2 px-0 lg:px-14">{renderStepComponent()}</div>
 
         {/* Sidebar Steps */}
-        <div
-          className={cn(
-            'order-1 lg:order-2 flex gap-3 flex-col',
-            expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-144px)]',
-          )}
-        >
-          <div className="h-20 flex px-4 items-center bg-light-pink rounded-md">Add Employee</div>
-          <div className="flex gap-2 flex-col">
+        <div className="order-1 lg:order-2 flex gap-3 flex-col box-shadow">
+          <div className="h-20 lg:flex hidden px-4 items-center bg-light-pink rounded-md">Add Employee</div>
+          <div className="h-20 flex px-4 lg:hidden items-center bg-light-pink rounded-md">
+            {steps?.find((step) => step.stepName === currentStep)?.name}
+          </div>
+          <div
+            className={cn(
+              'flex gap-2 flex-row lg:flex-col overflow-x-scroll no-scrollbar p-4',
+              expanded ? 'lg:w-full w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-144px)] lg:w-full',
+            )}
+          >
             {steps.map((step, index) => {
               const isActive = completedSteps.includes(step.stepName);
               return (
-                <div key={step.step} className="flex gap-4">
-                  <div className="flex flex-col gap-1 items-center">
+                <div key={step.step} className="flex flex-col lg:flex-row gap-4">
+                  <div className="flex flex-row lg:flex-col gap-1 items-center">
                     <div
                       className={cn(
                         'h-10 w-10 text-basic border rounded-sm flex items-center justify-center cursor-pointer',
@@ -86,12 +108,17 @@ const AddEmployee = () => {
                       0{index + 1}
                     </div>
                     {step.stepName !== EmployeeFormSteps.LeaveDetails && (
-                      <div className={cn('border-r-2 h-12', isActive ? 'border-primary ' : '')} />
+                      <div
+                        className={cn(
+                          'border-b-2 w-12 lg:w-0 lg:border-b-0 lg:border-r-2 lg:h-12',
+                          isActive ? 'border-primary ' : '',
+                        )}
+                      />
                     )}
                   </div>
                   <div>
                     <div className={cn('text-xs', isActive ? 'text-primary' : '')}>{step.step}</div>
-                    <div className="text-sm">{step.name}</div>
+                    <div className="lg:block hidden text-sm">{step.name}</div>
                   </div>
                 </div>
               );

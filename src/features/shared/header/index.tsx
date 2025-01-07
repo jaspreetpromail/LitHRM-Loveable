@@ -33,7 +33,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
   };
 
   return (
-    <header className="w-full bg-white px-4 py-2">
+    <header className="w-full z-50 bg-white sticky top-0 py-2">
       <div className="flex justify-between items-center gap-2">
         <div className="flex gap-1 items-center">{children}</div>
         <div className="flex items-center gap-2">
