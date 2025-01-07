@@ -90,7 +90,7 @@ const Dashboard = () => {
                   {leaves?.map((leave: ILeave) => (
                     <tr key={leave?.id}>
                       <td className="py-2 pl-2 w-14">
-                        <img src="public/images/blank-profile.webp" alt="" className="h-10 w-10 rounded-full" />
+                        <img src="/images/blank-profile.webp" alt="" className="h-10 w-10 rounded-full" />
                       </td>
                       <td>
                         <span className="text-sm text-[#131313] font-bold">{leave.id.slice(0, 6)}</span>
@@ -120,7 +120,7 @@ const Dashboard = () => {
                   {leaves?.map((request) => (
                     <tr key={request?.id}>
                       <td className="pl-2 py-2 w-14">
-                        <img src="public/images/blank-profile.webp" alt="" className="h-10 w-10 rounded-full" />
+                        <img src="/images/blank-profile.webp" alt="" className="h-10 w-10 rounded-full" />
                       </td>
                       <td>
                         <span className="text-sm text-[#131313] font-bold">{request?.createdBy?.employeeId}</span>
@@ -186,7 +186,7 @@ const Dashboard = () => {
             <div className="flex justify-between items-center pb-6 border-b-2 mb-10 relative">
               <h2 className="font-bold">Projects Timeline Overview</h2>
               <button>
-                <img src="public/images/ic_filter_black.svg" alt="" />
+                <img src="/images/ic_filter_black.svg" alt="" />
               </button>
             </div>
             <div>

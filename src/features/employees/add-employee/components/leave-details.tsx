@@ -1,37 +1,89 @@
-import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { SubmitHandler, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import { useAddEmployeeFormStore } from '../add-employee-form.store';
+import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 import { Typography } from '@/components/common/typography';
+import { create } from '@/http/generic-api';
+import { IAddEmployee, IEmployee } from '@/types/employee';
+import { Paths } from '@/constants';
+import { useNavigate } from 'react-router-dom';
 
-const schema = z.object({
-  casualLeaveCount: z.string().min(1, 'Casual Leave is required'),
-  halfLeaveCount: z.string().min(1, 'Half Leave is required'),
-  emergencyLeaveCount: z.string().min(1, 'Emergency Leave is required'),
-  shortLeaveCount: z.string().min(1, 'Short Leave is required'),
+const Schema = z.object({
+  casualLeaveCount: z.union([
+    z.string().min(1, 'Casual Leave is required'),
+    z.number().min(1, 'Casual Leave is required'),
+  ]),
+  halfLeaveCount: z.union([z.string().min(1, 'Half Leave is required'), z.number().min(1, 'Half Leave is required')]),
+  emergencyLeaveCount: z.union([
+    z.string().min(1, 'Emergency Leave is required'),
+    z.number().min(1, 'Emergency Leave is required'),
+  ]),
+  shortLeaveCount: z.union([
+    z.string().min(1, 'Short Leave is required'),
+    z.number().min(1, 'Short Leave is required'),
+  ]),
 });
 
-export type UserInput = z.TypeOf<typeof schema>;
+export type LeaveDetailsInput = z.TypeOf<typeof Schema>;
 
 const LeaveDetails = () => {
-  const { personalInfo, officialInfo, password, salary, taxInfo, leaveDetails, setFormData } = useAddEmployeeFormStore();
+  const navigate = useNavigate();
+  const {
+    personalInfo,
+    officialInfo,
+    salary,
+    taxInfo,
+    leaveDetails,
+    password,
+    setFormData,
+    completeStep,
+    resetFormData,
+  } = useAddEmployeeFormStore();
 
-  const form = useForm<UserInput>({
-    resolver: zodResolver(schema),
+  const form = useForm<LeaveDetailsInput>({
+    resolver: zodResolver(Schema),
     defaultValues: {
-      casualLeaveCount: '',
-      halfLeaveCount: '',
-      emergencyLeaveCount: '',
-      shortLeaveCount: '',
+      casualLeaveCount: leaveDetails?.casualLeaveCount || '',
+      halfLeaveCount: leaveDetails?.halfLeaveCount || '',
+      emergencyLeaveCount: leaveDetails?.emergencyLeaveCount || '',
+      shortLeaveCount: leaveDetails?.shortLeaveCount || '',
     },
   });
 
-  const onSubmit: SubmitHandler<UserInput> = async (values) => {
+  const onSubmit: SubmitHandler<LeaveDetailsInput> = async (values) => {
     setFormData({ leaveDetails: values });
-    console.log({ personalInfo, officialInfo, password, salary, taxInfo, leaveDetails, })
+    completeStep(EmployeeFormSteps.LeaveDetails);
+    const payload = {
+      user: {
+        fullName: personalInfo?.fullName,
+        phone: personalInfo?.phone,
+        email: personalInfo?.email,
+        authMethod: 'email',
+        password: password?.password,
+      },
+      profile: {
+        // imgUrl: personalInfo?.imgUrl,
+        dob: personalInfo?.dob,
+        address: personalInfo?.address,
+        bloodGroup: personalInfo?.bloodGroup,
+        ...officialInfo,
+        salaryInformation: {
+          ...salary,
+        },
+        taxInformation: {
+          ...taxInfo,
+        },
+        leaveDetails: {
+          ...values,
+        },
+      },
+    };
+
+    const response = await create<IAddEmployee, IEmployee>('users', payload);
+    navigate(Paths.EMPLOYEES);
   };
 
   return (
@@ -42,6 +94,7 @@ const LeaveDetails = () => {
         <div className="grid grid-cols-2 gap-4 w-full">
           <TextField
             formClass="w-full"
+            type="number"
             name="casualLeaveCount"
             control={form.control}
             label="Casual Leaves"
@@ -49,6 +102,7 @@ const LeaveDetails = () => {
           />
           <TextField
             formClass="w-full"
+            type="number"
             name="halfLeaveCount"
             control={form.control}
             label="Half Leave"
@@ -58,6 +112,7 @@ const LeaveDetails = () => {
         <div className="grid grid-cols-2 gap-4 w-full">
           <TextField
             formClass="w-full"
+            type="number"
             name="emergencyLeaveCount"
             control={form.control}
             label="Emergency Leaves"
@@ -67,6 +122,7 @@ const LeaveDetails = () => {
         <div className="grid grid-cols-2 gap-4 w-full">
           <TextField
             formClass="w-full"
+            type="number"
             name="shortLeaveCount"
             control={form.control}
             label="Short Leaves"

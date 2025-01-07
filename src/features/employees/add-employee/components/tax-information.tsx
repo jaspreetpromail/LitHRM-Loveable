@@ -11,21 +11,22 @@ const schema = z.object({
   pfNo: z.string().min(1, 'PF No Type is required'),
 });
 
-export type UserInput = z.TypeOf<typeof schema>;
+export type TaxInformationInput = z.TypeOf<typeof schema>;
 
 const TaxInformation = () => {
-  const { setFormData } = useAddEmployeeFormStore();
+  const { taxInfo, setFormData, completeStep } = useAddEmployeeFormStore();
 
-  const form = useForm<UserInput>({
+  const form = useForm<TaxInformationInput>({
     resolver: zodResolver(schema),
     defaultValues: {
-      esiNumber: '',
-      pfNo: '',
+      esiNumber: taxInfo?.esiNumber || '',
+      pfNo: taxInfo?.pfNo || '',
     },
   });
 
-  const onSubmit: SubmitHandler<UserInput> = async (values) => {
+  const onSubmit: SubmitHandler<TaxInformationInput> = async (values) => {
     setFormData({ taxInfo: values, currentStep: EmployeeFormSteps.SetPassword });
+    completeStep(EmployeeFormSteps.TaxInfo);
   };
 
   return (
@@ -34,11 +35,19 @@ const TaxInformation = () => {
         <TextField
           formClass="w-full"
           name="esiNumber"
+          type="number"
           control={form.control}
           label="ESINumber"
           placeholder="ESINumber"
         />
-        <TextField formClass="w-full" name="pfNo" control={form.control} label="PFNo" placeholder="PFNo" />
+        <TextField
+          formClass="w-full"
+          type="number"
+          name="pfNo"
+          control={form.control}
+          label="PFNo"
+          placeholder="PFNo"
+        />
 
         <div className="flex items-center justify-center">
           <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">

@@ -14,6 +14,7 @@ import DeleteEmployee from './components/delete-employee';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import cn from '@/utils/cn';
 import Header, { HeaderPageTitle } from '../shared/header';
+import { DESIGNATION } from '@/constants/select-options';
 
 const Employees = () => {
   const navigate = useNavigate();
@@ -44,10 +45,6 @@ const Employees = () => {
     setFilters({ search: value });
   };
 
-  useEffect(() => {
-    fetch();
-  }, [pageNo, pageSize, filters]);
-
   const onSelectChange = (value: string) => {
     if (value === 'All') {
       setFilters({});
@@ -56,18 +53,14 @@ const Employees = () => {
     setFilters({ search: value });
   };
 
-  const options = [
-    { label: 'UI/UX Department', value: 'UI/UX Department' },
-    { label: 'Web Development', value: 'web dev' },
-    { label: 'Backend', value: 'Backend' },
-    { label: 'Android', value: 'Android' },
-    { label: 'IOS', value: 'IOS' },
-    { label: 'All', value: 'All' },
-  ];
-
   const deleteEmployee = (id: string) => {
     onDialogChange('deleteEmployee', true, id);
   };
+  console.log('urur');
+
+  useEffect(() => {
+    fetch();
+  }, [pageNo, pageSize, filters]);
 
   return (
     <Fragment>
@@ -77,7 +70,7 @@ const Employees = () => {
       <div className="h-2"></div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
-        <FilterSelect className="w-full" placeholder="Filter" options={options} onChange={onSelectChange} />
+        <FilterSelect className="w-full" placeholder="Filter" options={DESIGNATION} onChange={onSelectChange} />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
             + Add Employee
@@ -89,7 +82,7 @@ const Employees = () => {
         <Fragment>
           <div
             className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll transition-all no-scrollbar',
+              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
               expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-144px)]',
             )}
           >
@@ -115,8 +108,8 @@ const Employees = () => {
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col">
-                          <span className="text-sm">{user.id.slice(0, 6)}</span>
-                          <span className=" text-sm ">{user.fullName || 'N/A'}</span>
+                          <span className="text-sm">{user.employeeId}</span>
+                          <span className=" text-sm ">{user?.user?.fullName || 'N/A'}</span>
                         </div>
                       </div>
                     </td>
@@ -125,7 +118,7 @@ const Employees = () => {
                     </td>
                     <td className="p-2">
                       <div className="flex flex-col">
-                        <span className="text-[#131313] text-xs">{user?.phone || 'N/A'}</span>
+                        <span className="text-[#131313] text-xs">{user?.user?.phone || 'N/A'}</span>
                         <span className="text-[#131313] text-xs">{user?.user?.email || 'N/A'}</span>
                       </div>
                     </td>

@@ -9,8 +9,10 @@ import SetPassword from './components/set-password';
 import SalaryDetails from './components/salary-details';
 import LeaveDetails from './components/leave-details';
 import { EmployeeFormSteps } from './add-employee-form.store';
+import { useSidebarStore } from '@/stores';
 
 const AddEmployee = () => {
+  const { expanded } = useSidebarStore();
   const { currentStep, setFormData, completedSteps } = useAddEmployeeFormStore();
 
   const steps = [
@@ -56,10 +58,15 @@ const AddEmployee = () => {
       <div className="h-6"></div>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 p-4">
         {/* Step Component */}
-        <div className="col-span-2 px-14">{renderStepComponent()}</div>
+        <div className="order-2 lg:order-1  lg:col-span-2 px-14">{renderStepComponent()}</div>
 
         {/* Sidebar Steps */}
-        <div className="flex gap-3 flex-col">
+        <div
+          className={cn(
+            'order-1 lg:order-2 flex gap-3 flex-col',
+            expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-144px)]',
+          )}
+        >
           <div className="h-20 flex px-4 items-center bg-light-pink rounded-md">Add Employee</div>
           <div className="flex gap-2 flex-col">
             {steps.map((step, index) => {
@@ -69,7 +76,7 @@ const AddEmployee = () => {
                   <div className="flex flex-col gap-1 items-center">
                     <div
                       className={cn(
-                        'h-10 w-10 text-basic border rounded-sm flex items-center justify-center',
+                        'h-10 w-10 text-basic border rounded-sm flex items-center justify-center cursor-pointer',
                         step.stepName === currentStep || completedSteps.includes(step.stepName)
                           ? 'border-primary text-primary'
                           : '',

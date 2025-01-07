@@ -8,11 +8,13 @@ import DateField from '@/components/form/date-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
+import SelectField from '@/components/form/select-field';
+import { BLOOD_GROUP } from '@/constants/select-options';
 
 const schema = z.object({
   imgUrl: z.string(),
   fullName: z.string().min(1, 'Full Name is required'),
-  phone: z.string().min(10, 'Phone number is required'),
+  phone: z.string().min(10, 'Phone number is required').max(10, 'The phone number must be correct'),
   dob: z.union([z.string().min(1, 'Date of birth is required'), z.date()]),
   bloodGroup: z.string().min(1, 'Blood group is required'),
   address: z.string().min(1, 'Address is required'),
@@ -20,14 +22,14 @@ const schema = z.object({
   authMethod: z.string(),
 });
 
-export type UserInput = z.TypeOf<typeof schema>;
+export type PersonalInformationInput = z.TypeOf<typeof schema>;
 
 const PersonalInformation = () => {
   const [open, setOpen] = useState<boolean>(false);
 
   const { personalInfo, setFormData, completeStep } = useAddEmployeeFormStore();
 
-  const form = useForm<UserInput>({
+  const form = useForm<PersonalInformationInput>({
     resolver: zodResolver(schema),
     defaultValues: {
       imgUrl:
@@ -43,7 +45,7 @@ const PersonalInformation = () => {
     },
   });
 
-  const onSubmit: SubmitHandler<UserInput> = async (values) => {
+  const onSubmit: SubmitHandler<PersonalInformationInput> = async (values) => {
     setFormData({ personalInfo: values, currentStep: EmployeeFormSteps.OfficialInfo });
     completeStep(EmployeeFormSteps.PersonalInfo);
   };
@@ -79,6 +81,7 @@ const PersonalInformation = () => {
           <TextField
             formClass="w-full"
             name="phone"
+            type="number"
             control={form.control}
             label="Contact Number"
             placeholder="Contact number"
@@ -87,10 +90,10 @@ const PersonalInformation = () => {
         <TextField formClass="w-full" name="email" control={form.control} label="Email" placeholder="Enter email" />
         <div className="flex gap-4 w-full">
           <DateField formClass="w-full" name="dob" control={form.control} label="Date Of Birth" />
-          <TextField
-            formClass="w-full"
+          <SelectField
             name="bloodGroup"
             control={form.control}
+            options={BLOOD_GROUP}
             label="Blood Group"
             placeholder="Blood group"
           />

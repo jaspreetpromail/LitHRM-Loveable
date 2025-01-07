@@ -64,7 +64,7 @@ const SelectField = <TFieldValues extends FieldValues, TFieldName extends FieldP
       control={control}
       name={name}
       render={({ field }) => (
-        <FormItem>
+        <FormItem className='w-full'>
           {label && <FormLabel>{label}</FormLabel>}
           <Select
             onValueChange={(value) => {

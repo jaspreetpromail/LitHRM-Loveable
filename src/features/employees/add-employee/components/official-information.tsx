@@ -7,6 +7,7 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import SelectField from '@/components/form/select-field';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
+import { DEPARTMENT, DESIGNATION, EMPLOYEE_TYPE } from '@/constants/select-options';
 
 const schema = z.object({
   employeeType: z.string().min(1, 'Employee Type is required'),
@@ -16,37 +17,37 @@ const schema = z.object({
   department: z.string().min(1, 'Department is required.'),
 });
 
-export type UserInput = z.TypeOf<typeof schema>;
+export type OfficialInformationInput = z.TypeOf<typeof schema>;
 
 const OfficialInformation = () => {
-  const { setFormData } = useAddEmployeeFormStore();
+  const { officialInfo, setFormData, completeStep } = useAddEmployeeFormStore();
 
-  const form = useForm<UserInput>({
+  const getEmployeeId = () => {
+    return 'BC0000';
+  };
+
+  const form = useForm<OfficialInformationInput>({
     resolver: zodResolver(schema),
     defaultValues: {
-      employeeType: '',
-      dateOfJoining: '',
-      employeeId: '',
-      designation: '',
-      department: '',
+      employeeType: officialInfo?.employeeType || '',
+      dateOfJoining: officialInfo?.dateOfJoining || '',
+      employeeId: officialInfo?.employeeId || getEmployeeId(),
+      designation: officialInfo?.designation || '',
+      department: officialInfo?.department || '',
     },
   });
 
-  const onSubmit: SubmitHandler<UserInput> = async (values) => {
+  const onSubmit: SubmitHandler<OfficialInformationInput> = async (values) => {
     setFormData({ officialInfo: values, currentStep: EmployeeFormSteps.TaxInfo });
+    completeStep(EmployeeFormSteps.OfficialInfo);
   };
-
-  const selectOption = [
-    { value: 'internal', label: 'Intern' },
-    { value: 'fullTime', label: 'Full Time' },
-  ];
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 w-full" noValidate>
         <div className="grid grid-cols-2 gap-4 w-full">
           <SelectField
-            options={selectOption}
+            options={EMPLOYEE_TYPE}
             name="employeeType"
             control={form.control}
             label="Employee Type"
@@ -61,17 +62,17 @@ const OfficialInformation = () => {
           />
         </div>
         <div className="grid grid-cols-2 gap-4 w-full">
-          <TextField
-            formClass="w-full"
+          <SelectField
             name="designation"
             control={form.control}
+            options={DESIGNATION}
             label="Designation"
             placeholder="Designation"
           />
-          <TextField
-            formClass="w-full"
+          <SelectField
             name="department"
             control={form.control}
+            options={DEPARTMENT}
             label="Department"
             placeholder="Department"
           />

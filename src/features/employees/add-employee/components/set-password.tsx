@@ -6,25 +6,40 @@ import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form
 import TextField from '@/components/form/text-field';
 import LoadingButton from '@/components/common/loading-button';
 
-const schema = z.object({
-  password: z.string().min(1, 'Password is required'),
-  confirmPassword: z.string().min(1, 'Password is required'),
-});
+const schema = z
+  .object({
+    password: z
+      .string()
+      .min(1, 'Password is required')
+      .regex(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/, {
+        message: 'At least 8 characters with uppercase, lowercase, number, and special character.',
+      }),
+    confirmPassword: z.string().min(1, 'Confirm Password is required'),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Passwords must match',
+    path: ['confirmPassword'],
+  });
 
-export type UserInput = z.TypeOf<typeof schema>;
+export type SetPasswordInput = z.TypeOf<typeof schema>;
 
 const SetPassword = () => {
-  const { setFormData } = useAddEmployeeFormStore();
+  const { setFormData, completeStep, password } = useAddEmployeeFormStore();
 
-  const form = useForm<UserInput>({
+  const form = useForm<SetPasswordInput>({
     resolver: zodResolver(schema),
     defaultValues: {
-      password: '',
+      password: password?.password || '',
+      confirmPassword: password?.confirmPassword || '',
     },
   });
 
-  const onSubmit: SubmitHandler<UserInput> = async (values) => {
-    setFormData({ password: values, currentStep: EmployeeFormSteps.SalaryDetails });
+  const onSubmit: SubmitHandler<SetPasswordInput> = async (values) => {
+    setFormData({
+      password: values,
+      currentStep: EmployeeFormSteps.SalaryDetails,
+    });
+    completeStep(EmployeeFormSteps.SetPassword);
   };
 
   return (

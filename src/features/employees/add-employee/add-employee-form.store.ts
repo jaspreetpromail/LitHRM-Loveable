@@ -1,14 +1,22 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
+import {
+  ILeaveDetails,
+  IOfficialInfo,
+  IPersonalInfo,
+  ISalaryInformation,
+  ISetPassword,
+  ITaxInformation,
+} from '@/types/employee';
 
 type FormData = {
-  personalInfo?: Record<string, any> | null;
-  officialInfo?: Record<string, any> | null;
-  taxInfo?: Record<string, any> | null;
-  password?: Record<string, any> | null;
-  salary?: Record<string, any> | null;
-  leaveDetails?: Record<string, any> | null;
+  personalInfo: IPersonalInfo | null;
+  officialInfo: IOfficialInfo | null;
+  taxInfo: ITaxInformation | null;
+  password: ISetPassword | null;
+  salary: ISalaryInformation | null;
+  leaveDetails: ILeaveDetails | null;
   currentStep: EmployeeFormSteps;
   completedSteps: EmployeeFormSteps[];
 };

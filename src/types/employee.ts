@@ -4,7 +4,6 @@ export interface IEmployee {
   createdAt: string;
   updatedAt: string;
   imgUrl?: string;
-  user?: User;
   fullName?: string;
   phone?: string;
   dob?: string;
@@ -15,13 +14,13 @@ export interface IEmployee {
   designation?: string;
   department?: string;
   dateOfJoining?: string;
-  taxInformation?: TaxInformation;
-  salaryInformation?: SalaryInformation;
-  leaveDetails?: LeaveDetails;
-  role?: Role;
+  taxInformation?: ITaxInformation;
+  salaryInformation?: ISalaryInformation;
+  leaveDetails?: ILeaveDetails;
+  user?: IUser;
 }
 
-export interface User {
+export interface IUser {
   id: string;
   fullName: string;
   email: string;
@@ -30,31 +29,84 @@ export interface User {
   status: string;
   createdAt: string;
   updatedAt: string;
-  imgUrl?: string;
   phone?: string;
+  role?: IRole;
 }
 
-export interface TaxInformation {
-  esiNumber: string;
-  pfNo: string;
-}
-
-export interface SalaryInformation {
-  basicPay: number;
-  hra: number;
-  medicalAllowance: number;
-  otherAllowance: number;
-  professionalTax: number;
-  epf: number;
-  esi: number;
-}
-
-export interface LeaveDetails {
-  casualLeaveCount: number;
-  halfLeaveCount: number;
-  shortLeaveCount: number;
-}
-
-export interface Role {
+export interface IRole {
   id: string;
+  code: string;
+  name: string;
+}
+
+export interface IPersonalInfo {
+  imgUrl?: string;
+  fullName?: string;
+  phone?: string;
+  dob?: Date | string;
+  bloodGroup?: string;
+  address?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
+}
+
+export interface IOfficialInfo {
+  employeeType: string;
+  dateOfJoining: Date | string;
+  employeeId: string;
+  designation: string;
+  department: string;
+}
+
+export interface ITaxInformation {
+  esiNumber?: string;
+  pfNo?: string;
+}
+export interface ISetPassword {
+  password: string;
+  confirmPassword: string;
+}
+
+export interface ISalaryInformation {
+  basicPay?: string | number;
+  hra?: string | number;
+  medicalAllowance?: string | number;
+  otherAllowance?: string | number;
+  professionalTax?: string | number;
+  epf?: string | number;
+  esi?: string | number;
+}
+
+export interface ILeaveDetails {
+  casualLeaveCount: string | number;
+  halfLeaveCount: string | number;
+  shortLeaveCount: string | number;
+  emergencyLeaveCount: string | number;
+}
+
+export interface IAddEmployee {
+  user: IEUser;
+  profile: IProfile;
+}
+
+export interface IEUser {
+  fullName?: string;
+  phone?: string;
+  email?: string;
+  password?: string;
+}
+export interface IProfile {
+  imgUrl?: string;
+  dob?: Date | string;
+  bloodGroup?: string;
+  address?: string;
+  employeeType?: string;
+  dateOfJoining?: Date | string;
+  employeeId?: string;
+  designation?: string;
+  department?: string;
+  taxInformation: ITaxInformation;
+  salaryInformation: ISalaryInformation;
+  leaveDetails: ILeaveDetails;
 }
