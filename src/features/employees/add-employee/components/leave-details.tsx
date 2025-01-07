@@ -1,12 +1,10 @@
-import LoadingButton from '@/components/common/loading-button';
-
-import TextField from '@/components/form/text-field';
-import { Form } from '@/components/ui/form';
 import { zodResolver } from '@hookform/resolvers/zod';
-
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { useFormStore } from './user-create.store';
+import LoadingButton from '@/components/common/loading-button';
+import TextField from '@/components/form/text-field';
+import { Form } from '@/components/ui/form';
+import { useAddEmployeeFormStore } from '../add-employee-form.store';
 import { Typography } from '@/components/common/typography';
 
 const schema = z.object({
@@ -19,7 +17,7 @@ const schema = z.object({
 export type UserInput = z.TypeOf<typeof schema>;
 
 const LeaveDetails = () => {
-  const { setFormData } = useFormStore();
+  const { personalInfo, officialInfo, password, salary, taxInfo, leaveDetails, setFormData } = useAddEmployeeFormStore();
 
   const form = useForm<UserInput>({
     resolver: zodResolver(schema),
@@ -34,6 +32,7 @@ const LeaveDetails = () => {
   const onSubmit: SubmitHandler<UserInput> = async (values) => {
     // const response = await create<UserInput, AuthModel>('users', values);
     setFormData({ leaveDetails: values, step: 'leaveDetails' });
+    console.log({ personalInfo, officialInfo, password, salary, taxInfo, leaveDetails, })
   };
 
   return (

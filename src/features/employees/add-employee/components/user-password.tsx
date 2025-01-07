@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { useFormStore } from './user-create.store';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { Form } from '@/components/ui/form';
+import { useAddEmployeeFormStore } from '../add-employee-form.store';
 import TextField from '@/components/form/text-field';
 import LoadingButton from '@/components/common/loading-button';
 
@@ -14,7 +14,7 @@ const schema = z.object({
 export type UserInput = z.TypeOf<typeof schema>;
 
 const UserPassword = () => {
-  const { formData, setFormData } = useFormStore();
+  const { setFormData } = useAddEmployeeFormStore();
 
   const form = useForm<UserInput>({
     resolver: zodResolver(schema),
@@ -27,7 +27,7 @@ const UserPassword = () => {
     // const response = await create<UserInput, AuthModel>('users', values);
     setFormData({ password: values, step: 'salary' });
   };
-  console.log(formData);
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 w-full" noValidate>

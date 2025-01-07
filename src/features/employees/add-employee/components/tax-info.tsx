@@ -1,10 +1,10 @@
+import { SubmitHandler, useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
 import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { SubmitHandler, useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { useFormStore } from './user-create.store';
+import { useAddEmployeeFormStore } from '../add-employee-form.store';
 
 const schema = z.object({
   esiNumber: z.string().min(1, 'ESINumber Type is required'),
@@ -14,7 +14,7 @@ const schema = z.object({
 export type UserInput = z.TypeOf<typeof schema>;
 
 const TaxInfo = () => {
-  const { setFormData } = useFormStore();
+  const { setFormData } = useAddEmployeeFormStore();
 
   const form = useForm<UserInput>({
     resolver: zodResolver(schema),

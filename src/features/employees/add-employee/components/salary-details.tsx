@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { useFormStore } from './user-create.store';
+import { useAddEmployeeFormStore } from '../add-employee-form.store';
 import { Typography } from '@/components/common/typography';
 
 const schema = z.object({
@@ -22,7 +22,7 @@ const schema = z.object({
 export type UserInput = z.TypeOf<typeof schema>;
 
 const SalaryDetails = () => {
-  const { setFormData } = useFormStore();
+  const { setFormData } = useAddEmployeeFormStore();
 
   const form = useForm<UserInput>({
     resolver: zodResolver(schema),
