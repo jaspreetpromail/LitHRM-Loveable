@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { Form } from '@/components/ui/form';
-import { useAddEmployeeFormStore } from '../add-employee-form.store';
+import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 import TextField from '@/components/form/text-field';
 import LoadingButton from '@/components/common/loading-button';
 
@@ -13,7 +13,7 @@ const schema = z.object({
 
 export type UserInput = z.TypeOf<typeof schema>;
 
-const UserPassword = () => {
+const SetPassword = () => {
   const { setFormData } = useAddEmployeeFormStore();
 
   const form = useForm<UserInput>({
@@ -24,8 +24,7 @@ const UserPassword = () => {
   });
 
   const onSubmit: SubmitHandler<UserInput> = async (values) => {
-    // const response = await create<UserInput, AuthModel>('users', values);
-    setFormData({ password: values, step: 'salary' });
+    setFormData({ password: values, currentStep: EmployeeFormSteps.SalaryDetails });
   };
 
   return (
@@ -58,4 +57,4 @@ const UserPassword = () => {
   );
 };
 
-export default UserPassword;
+export default SetPassword;

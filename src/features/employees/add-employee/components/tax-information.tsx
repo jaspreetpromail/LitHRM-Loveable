@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import { useAddEmployeeFormStore } from '../add-employee-form.store';
+import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 
 const schema = z.object({
   esiNumber: z.string().min(1, 'ESINumber Type is required'),
@@ -13,7 +13,7 @@ const schema = z.object({
 
 export type UserInput = z.TypeOf<typeof schema>;
 
-const TaxInfo = () => {
+const TaxInformation = () => {
   const { setFormData } = useAddEmployeeFormStore();
 
   const form = useForm<UserInput>({
@@ -25,8 +25,7 @@ const TaxInfo = () => {
   });
 
   const onSubmit: SubmitHandler<UserInput> = async (values) => {
-    // const response = await create<UserInput, AuthModel>('users', values);
-    setFormData({ taxInfo: values, step: 'password' });
+    setFormData({ taxInfo: values, currentStep: EmployeeFormSteps.SetPassword });
   };
 
   return (
@@ -51,4 +50,4 @@ const TaxInfo = () => {
   );
 };
 
-export default TaxInfo;
+export default TaxInformation;

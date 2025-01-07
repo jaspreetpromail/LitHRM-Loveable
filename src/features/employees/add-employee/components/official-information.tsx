@@ -6,7 +6,7 @@ import DateField from '@/components/form/date-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import SelectField from '@/components/form/select-field';
-import { useAddEmployeeFormStore } from '../add-employee-form.store';
+import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 
 const schema = z.object({
   employeeType: z.string().min(1, 'Employee Type is required'),
@@ -18,7 +18,7 @@ const schema = z.object({
 
 export type UserInput = z.TypeOf<typeof schema>;
 
-const OfficialInfo = () => {
+const OfficialInformation = () => {
   const { setFormData } = useAddEmployeeFormStore();
 
   const form = useForm<UserInput>({
@@ -33,8 +33,7 @@ const OfficialInfo = () => {
   });
 
   const onSubmit: SubmitHandler<UserInput> = async (values) => {
-    // const response = await create<UserInput, AuthModel>('users', values);
-    setFormData({ officialInfo: values, step: 'taxInfo' });
+    setFormData({ officialInfo: values, currentStep: EmployeeFormSteps.TaxInfo });
   };
 
   const selectOption = [
@@ -91,4 +90,4 @@ const OfficialInfo = () => {
   );
 };
 
-export default OfficialInfo;
+export default OfficialInformation;

@@ -7,7 +7,7 @@ import ImgVidUploader from '@/components/common/uploader';
 import DateField from '@/components/form/date-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import { useAddEmployeeFormStore } from '../add-employee-form.store';
+import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 
 const schema = z.object({
   imgUrl: z.string(),
@@ -22,10 +22,10 @@ const schema = z.object({
 
 export type UserInput = z.TypeOf<typeof schema>;
 
-const UserCreate = () => {
+const PersonalInformation = () => {
   const [open, setOpen] = useState<boolean>(false);
 
-  const { personalInfo, setFormData, addCompletedStep } = useAddEmployeeFormStore();
+  const { personalInfo, setFormData, completeStep } = useAddEmployeeFormStore();
 
   const form = useForm<UserInput>({
     resolver: zodResolver(schema),
@@ -44,9 +44,8 @@ const UserCreate = () => {
   });
 
   const onSubmit: SubmitHandler<UserInput> = async (values) => {
-    // const response = await create<UserInput, AuthModel>('users', values);
-    setFormData({ personalInfo: values, step: 'officialInfo' });
-    addCompletedStep('personalInfo');
+    setFormData({ personalInfo: values, currentStep: EmployeeFormSteps.OfficialInfo });
+    completeStep(EmployeeFormSteps.PersonalInfo);
   };
 
   const patchUrl = (url: string) => {
@@ -108,4 +107,4 @@ const UserCreate = () => {
   );
 };
 
-export default UserCreate;
+export default PersonalInformation;

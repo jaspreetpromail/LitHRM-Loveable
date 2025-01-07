@@ -1,6 +1,6 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
 import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
@@ -30,8 +30,7 @@ const LeaveDetails = () => {
   });
 
   const onSubmit: SubmitHandler<UserInput> = async (values) => {
-    // const response = await create<UserInput, AuthModel>('users', values);
-    setFormData({ leaveDetails: values, step: 'leaveDetails' });
+    setFormData({ leaveDetails: values });
     console.log({ personalInfo, officialInfo, password, salary, taxInfo, leaveDetails, })
   };
 

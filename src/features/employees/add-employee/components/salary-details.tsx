@@ -1,12 +1,10 @@
 import LoadingButton from '@/components/common/loading-button';
-
+import { SubmitHandler, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import { zodResolver } from '@hookform/resolvers/zod';
-
-import { SubmitHandler, useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { useAddEmployeeFormStore } from '../add-employee-form.store';
+import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 import { Typography } from '@/components/common/typography';
 
 const schema = z.object({
@@ -38,8 +36,7 @@ const SalaryDetails = () => {
   });
 
   const onSubmit: SubmitHandler<UserInput> = async (values) => {
-    // const response = await create<UserInput, AuthModel>('users', values);
-    setFormData({ salary: values, step: 'leaveDetails' });
+    setFormData({ salary: values, currentStep: EmployeeFormSteps.LeaveDetails });
   };
 
   return (

@@ -1,47 +1,50 @@
 import { Fragment } from 'react';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
-import UserCreate from './components/user-create';
-import UserPassword from './components/user-password';
 import { useAddEmployeeFormStore } from './add-employee-form.store';
 import cn from '@/utils/cn';
-import OfficialInfo from './components/official-info';
-import TaxInfo from './components/tax-info';
+import PersonalInformation from './components/personal-information';
+import OfficialInformation from './components/official-information';
+import TaxInformation from './components/tax-information';
+import SetPassword from './components/set-password';
 import SalaryDetails from './components/salary-details';
 import LeaveDetails from './components/leave-details';
+import { EmployeeFormSteps } from './add-employee-form.store';
 
 const AddEmployee = () => {
-  const { step: currentStep, setFormData, completedSteps } = useAddEmployeeFormStore();
+  const { currentStep, setFormData, completedSteps } = useAddEmployeeFormStore();
 
   const steps = [
-    { name: 'Personal Information', step: 'STEP 1', stepName: 'personalInfo' },
-    { name: 'Official Information', step: 'STEP 2', stepName: 'officialInfo' },
-    { name: 'Tax Information', step: 'STEP 3', stepName: 'taxInfo' },
-    { name: 'Set Password', step: 'STEP 4', stepName: 'password' },
-    { name: 'Salary Details', step: 'STEP 5', stepName: 'salary' },
-    { name: 'Add Leave Details', step: 'STEP 6', stepName: 'leaveDetails' },
+    { name: 'Personal Information', step: 'STEP 1', stepName: EmployeeFormSteps.PersonalInfo },
+    { name: 'Official Information', step: 'STEP 2', stepName: EmployeeFormSteps.OfficialInfo },
+    { name: 'Tax Information', step: 'STEP 3', stepName: EmployeeFormSteps.TaxInfo },
+    { name: 'Set Password', step: 'STEP 4', stepName: EmployeeFormSteps.SetPassword },
+    { name: 'Salary Details', step: 'STEP 5', stepName: EmployeeFormSteps.SalaryDetails },
+    { name: 'Leave Details', step: 'STEP 6', stepName: EmployeeFormSteps.LeaveDetails },
   ];
 
   const renderStepComponent = () => {
     switch (currentStep) {
-      case 'personalInfo':
-        return <UserCreate />;
-      case 'officialInfo':
-        return <OfficialInfo />;
-      case 'taxInfo':
-        return <TaxInfo />;
-      case 'password':
-        return <UserPassword />;
-      case 'salary':
+      case EmployeeFormSteps.PersonalInfo:
+        return <PersonalInformation />;
+      case EmployeeFormSteps.OfficialInfo:
+        return <OfficialInformation />;
+      case EmployeeFormSteps.TaxInfo:
+        return <TaxInformation />;
+      case EmployeeFormSteps.SetPassword:
+        return <SetPassword />;
+      case EmployeeFormSteps.SalaryDetails:
         return <SalaryDetails />;
-      case 'leaveDetails':
+      case EmployeeFormSteps.LeaveDetails:
         return <LeaveDetails />;
       default:
-        return null;
+        return <PersonalInformation />;
     }
   };
 
-  const handleStepBack = (stepName: string) => {
-    setFormData({ step: stepName });
+  const handleStepChange = (stepName: EmployeeFormSteps) => {
+    if (completedSteps.includes(stepName)) {
+      setFormData({ currentStep: stepName });
+    }
   };
 
   return (
@@ -67,13 +70,13 @@ const AddEmployee = () => {
                     <div
                       className={cn(
                         'h-10 w-10 text-basic border rounded-sm flex items-center justify-center',
-                        isActive ? 'border-primary text-primary' : '',
+                        step.stepName === currentStep || completedSteps.includes(step.stepName) ? 'border-primary text-primary' : '',
                       )}
-                      onClick={() => handleStepBack(step.stepName)}
+                      onClick={() => handleStepChange(step.stepName)}
                     >
                       0{index + 1}
                     </div>
-                    {step.name !== 'Add Leave Details' && (
+                    {step.stepName !== EmployeeFormSteps.LeaveDetails && (
                       <div className={cn('border-r-2 h-12', isActive ? 'border-primary ' : '')} />
                     )}
                   </div>

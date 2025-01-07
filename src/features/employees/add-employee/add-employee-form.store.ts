@@ -9,15 +9,24 @@ type FormData = {
   password?: Record<string, any> | null;
   salary?: Record<string, any> | null;
   leaveDetails?: Record<string, any> | null;
-  step: string;
-  completedSteps: string[];
+  currentStep: EmployeeFormSteps;
+  completedSteps: EmployeeFormSteps[];
 };
 
 type State = FormData & {
   setFormData: (formData: Partial<FormData>) => void;
   resetFormData: () => void;
-  addCompletedStep: (state: string) => void;
+  completeStep: (step: EmployeeFormSteps) => void;
 };
+
+export enum EmployeeFormSteps {
+  PersonalInfo = 'personalInfo',
+  OfficialInfo = 'officialInfo',
+  TaxInfo = 'taxInfo',
+  SetPassword = 'setPassword',
+  SalaryDetails = 'salaryDetails',
+  LeaveDetails = 'leaveDetails',
+}
 
 export const useAddEmployeeFormStore = create<State>()(
   devtools(
@@ -28,13 +37,13 @@ export const useAddEmployeeFormStore = create<State>()(
       password: null,
       salary: null,
       leaveDetails: null,
-      step: 'personalInfo',
+      currentStep: EmployeeFormSteps.PersonalInfo,
       completedSteps: [],
       setFormData: (formData) =>
         set((state) => {
           Object.assign(state, formData);
         }),
-      addCompletedStep: (step: string) =>
+      completeStep: (step: EmployeeFormSteps) =>
         set((state) => {
           if (!state.completedSteps.includes(step)) {
             state.completedSteps.push(step);
@@ -48,8 +57,8 @@ export const useAddEmployeeFormStore = create<State>()(
           password: null,
           salary: null,
           leaveDetails: null,
-          step: 'personalInfo',
-          completedSteps: ['personalInfo'],
+          step: EmployeeFormSteps.PersonalInfo,
+          completedSteps: [],
         })),
     })),
     { name: 'add-employee-form' },
