@@ -25,7 +25,7 @@ const UserPassword = () => {
 
   const onSubmit: SubmitHandler<UserInput> = async (values) => {
     // const response = await create<UserInput, AuthModel>('users', values);
-    setFormData({ password: values, step: 'password' });
+    setFormData({ password: values, step: 'salary' });
   };
   console.log(formData);
   return (

@@ -6,6 +6,10 @@ import { Button } from '@/components/ui/button';
 import UserPassword from './components/user-password';
 import { useFormStore } from './components/user-create.store';
 import cn from '@/utils/cn';
+import OfficialInfo from './components/official-info';
+import TaxInfo from './components/tax-info';
+import SalaryDetails from './components/salary-details';
+import LeaveDetails from './components/leave-details';
 
 const AddEmployee = () => {
   const { formData } = useFormStore();
@@ -16,7 +20,7 @@ const AddEmployee = () => {
     { name: 'tax Information', step: 'STEP 3', stepName: 'taxInfo' },
     { name: 'Set Password', step: 'STEP 4', stepName: 'password' },
     { name: 'Salary Details', step: 'STEP 5', stepName: 'salary' },
-    { name: 'Add Leave Details', step: 'STEP 6', stepName: 'LeaveDetails' },
+    { name: 'Add Leave Details', step: 'STEP 6', stepName: 'leaveDetails' },
   ];
 
   return (
@@ -29,14 +33,14 @@ const AddEmployee = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 p-4">
         <div className="col-span-2 px-14">
           {formData.step === 'personalInfo' && <UserCreate />}
-          {formData.step === 'officialInfo' && <UserCreate />}
-          {formData.step === 'taxInfo' && <UserCreate />}
+          {formData.step === 'officialInfo' && <OfficialInfo />}
+          {formData.step === 'taxInfo' && <TaxInfo />}
           {formData.step === 'password' && <UserPassword />}
-          {formData.step === 'salary' && <UserCreate />}
-          {formData.step === 'LeaveDetails' && <UserCreate />}
+          {formData.step === 'salary' && <SalaryDetails />}
+          {formData.step === 'leaveDetails' && <LeaveDetails />}
         </div>
         <div className="flex gap-3 flex-col">
-          <div className="h-20 flex px-4 items-center bg-base1 rounded-md">Add Employee</div>
+          <div className="h-20 flex px-4 items-center bg-light-pink rounded-md">Add Employee</div>
           <div className="h-full flex gap-2 flex-col">
             {steps.map((step, i) => (
               <div key={step?.step} className="flex gap-4">
