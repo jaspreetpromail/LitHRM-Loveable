@@ -37,7 +37,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
       <div className="flex justify-between items-center gap-2">
         <div className="flex gap-1 items-center">{children}</div>
         <div className="flex items-center gap-2">
-          <div className="flex flex-col justify-end">
+          <div className="hidden sm:flex flex-col justify-end">
             <Typography variant="small">{user?.fullName}</Typography>
             <Typography variant="small">{user?.email}</Typography>
           </div>

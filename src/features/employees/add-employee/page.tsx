@@ -50,7 +50,7 @@ const AddEmployee = () => {
   return (
     <Fragment>
       <Header>
-        <HeaderPageTitle>Employees</HeaderPageTitle>
+        <HeaderPageTitle>Add Employee's</HeaderPageTitle>
       </Header>
 
       <div className="h-6"></div>
@@ -70,7 +70,9 @@ const AddEmployee = () => {
                     <div
                       className={cn(
                         'h-10 w-10 text-basic border rounded-sm flex items-center justify-center',
-                        step.stepName === currentStep || completedSteps.includes(step.stepName) ? 'border-primary text-primary' : '',
+                        step.stepName === currentStep || completedSteps.includes(step.stepName)
+                          ? 'border-primary text-primary'
+                          : '',
                       )}
                       onClick={() => handleStepChange(step.stepName)}
                     >

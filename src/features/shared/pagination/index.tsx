@@ -29,11 +29,11 @@ const Pagination: React.FC<PaginationProps> = ({
   return (
     <div
       className={cn(
-        'bg-white fixed bottom-2 w-av grid items-end grid-cols-2 gap-x-4 py-2 px-4',
+        'bg-white bottom-2 w-av grid items-center md:items-end grid-cols-1 md:grid-cols-2 gap-x-4 py-2 px-4',
         totalPages === 0 ? 'hidden' : 'grid',
       )}
     >
-      <div className="flex gap-3 w-full justify-end items-center">
+      <div className="flex gap-3 w-full justify-center md:justify-end items-center">
         <Button size="icon" onClick={() => setPageNumber(pageNo - 1)} disabled={isPrevDisabled}>
           <ChevronLeft className="size-4" />
         </Button>
@@ -45,7 +45,7 @@ const Pagination: React.FC<PaginationProps> = ({
         </Button>
       </div>
 
-      <div className="flex w-full justify-end items-center gap-x-2">
+      <div className="w-full hidden md:flex justify-end items-center gap-x-2">
         <Typography variant="small">Items per page</Typography>
         <Select
           defaultValue={pageSize.toString()}
