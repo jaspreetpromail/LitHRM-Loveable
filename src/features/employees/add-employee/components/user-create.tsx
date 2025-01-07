@@ -17,6 +17,7 @@ const schema = z.object({
   bloodGroup: z.string().min(1, 'Blood group is required'),
   address: z.string().min(1, 'Address is required'),
   email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
+  authMethod: z.string(),
 });
 
 export type UserInput = z.TypeOf<typeof schema>;
@@ -24,25 +25,28 @@ export type UserInput = z.TypeOf<typeof schema>;
 const UserCreate = () => {
   const [open, setOpen] = useState<boolean>(false);
 
-  const { setFormData } = useAddEmployeeFormStore();
+  const { personalInfo, setFormData, addCompletedStep } = useAddEmployeeFormStore();
 
   const form = useForm<UserInput>({
     resolver: zodResolver(schema),
     defaultValues: {
       imgUrl:
+        personalInfo?.imgUrl ||
         'https://images.unsplash.com/photo-1506863530036-1efeddceb993?q=80&w=1944&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-      email: '',
-      phone: '',
-      dob: '',
-      bloodGroup: '',
-      address: '',
-      fullName: '',
+      email: personalInfo?.email || '',
+      phone: personalInfo?.phone || '',
+      dob: personalInfo?.dob || '',
+      bloodGroup: personalInfo?.bloodGroup || '',
+      address: personalInfo?.address || '',
+      fullName: personalInfo?.fullName || '',
+      authMethod: 'email',
     },
   });
 
   const onSubmit: SubmitHandler<UserInput> = async (values) => {
     // const response = await create<UserInput, AuthModel>('users', values);
     setFormData({ personalInfo: values, step: 'officialInfo' });
+    addCompletedStep('personalInfo');
   };
 
   const patchUrl = (url: string) => {

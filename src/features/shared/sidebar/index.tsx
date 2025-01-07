@@ -5,7 +5,7 @@ import cn from '@/utils/cn';
 import { useSidebarStore } from '@/stores/sidebar';
 import { Paths } from '@/constants';
 import './../shared.scss';
-import logo from '@/assets/images/logos/bCoderLogo@2x.png';
+import logo from '@/images/logo/logo.svg';
 import { useMediaQuery } from '@/hooks';
 
 const SIDEBAR_ITEMS = [
@@ -71,13 +71,13 @@ const Sidebar = (): JSX.Element => {
   useEffect(() => {
     if (isAboveMediumScreens) {
       isSmallExpanded();
-    } 
+    }
   }, [isAboveMediumScreens]);
 
   return (
     <aside
       className={cn(
-        'bg-theme-basic h-full min- rounded-[34px] p-5 relative duration-500 text-primary-foreground select-none',
+        'bg-theme-basic h-full p-5 relative duration-500 text-primary-foreground select-none',
         expanded ? 'w-64 min-w-64' : 'min-w-24 w-24',
       )}
     >
@@ -90,19 +90,19 @@ const Sidebar = (): JSX.Element => {
       <div
         className={cn(
           !expanded && 'opacity-0 overflow-hidden',
-          'h-24 flex duration-500 transition-opacity justify-center p-5 m-0',
+          'h-16 flex duration-500 transition-opacity justify-center px-5 pb-5 m-0',
         )}
       >
-        <img src={logo} />
+        <img src="/images/logo/logo.svg" />
       </div>
-      <div className="flex gap-4 pt-4 flex-col overflow-scroll h-[calc(100dvh-169px)] no-scrollbar ">
+      <div className="flex gap-4 pt-4 flex-col overflow-scroll h-[calc(100dvh-104px)] no-scrollbar ">
         {tabs.length > 0 &&
           tabs.map((menu, index) => (
             <Fragment key={index}>
               <NavLink
                 to={menu.path}
                 className={({ isActive }) =>
-                  cn('group flex items-center gap-3.5 font-medium border-l-2 py-4 px-5 rounded-md', {
+                  cn('group flex items-center gap-3.5 font-medium border-l-2 py-3 px-5 rounded-md', {
                     'bg-white active': isActive,
                     'border-transparent bg-[#393A46] hover:bg-white': !isActive,
                   })

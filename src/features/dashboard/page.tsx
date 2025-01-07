@@ -66,7 +66,7 @@ const Dashboard = () => {
       <Header>
         <HeaderPageTitle>Dashboard</HeaderPageTitle>
       </Header>
-      <div className="h-6"></div>
+      <div className="h-2"></div>
       <div className="lg:flex h-[calc(100dvh-142px)] bg-white overflow-y-scroll no-scrollbar">
         <div className="flex-[1.3]">
           <div className="bg-gradient-to-b py-7 from-primary-light to-primary text-white p-6 rounded-3xl mb-10">

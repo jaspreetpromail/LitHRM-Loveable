@@ -10,11 +10,13 @@ type FormData = {
   salary?: Record<string, any> | null;
   leaveDetails?: Record<string, any> | null;
   step: string;
+  completedSteps: string[];
 };
 
 type State = FormData & {
   setFormData: (formData: Partial<FormData>) => void;
   resetFormData: () => void;
+  addCompletedStep: (state: string) => void;
 };
 
 export const useAddEmployeeFormStore = create<State>()(
@@ -27,9 +29,16 @@ export const useAddEmployeeFormStore = create<State>()(
       salary: null,
       leaveDetails: null,
       step: 'personalInfo',
+      completedSteps: [],
       setFormData: (formData) =>
         set((state) => {
           Object.assign(state, formData);
+        }),
+      addCompletedStep: (step: string) =>
+        set((state) => {
+          if (!state.completedSteps.includes(step)) {
+            state.completedSteps.push(step);
+          }
         }),
       resetFormData: () =>
         set(() => ({
@@ -40,8 +49,9 @@ export const useAddEmployeeFormStore = create<State>()(
           salary: null,
           leaveDetails: null,
           step: 'personalInfo',
+          completedSteps: ['personalInfo'],
         })),
     })),
-    { name: 'add-employee-form' }
-  )
+    { name: 'add-employee-form' },
+  ),
 );

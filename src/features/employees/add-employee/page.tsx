@@ -10,7 +10,7 @@ import SalaryDetails from './components/salary-details';
 import LeaveDetails from './components/leave-details';
 
 const AddEmployee = () => {
-  const { step: currentStep } = useAddEmployeeFormStore();
+  const { step: currentStep, setFormData, completedSteps } = useAddEmployeeFormStore();
 
   const steps = [
     { name: 'Personal Information', step: 'STEP 1', stepName: 'personalInfo' },
@@ -40,6 +40,10 @@ const AddEmployee = () => {
     }
   };
 
+  const handleStepBack = (stepName: string) => {
+    setFormData({ step: stepName });
+  };
+
   return (
     <Fragment>
       <Header>
@@ -56,19 +60,22 @@ const AddEmployee = () => {
           <div className="h-20 flex px-4 items-center bg-light-pink rounded-md">Add Employee</div>
           <div className="flex gap-2 flex-col">
             {steps.map((step, index) => {
-              const isActive = step.stepName === currentStep;
+              const isActive = completedSteps.includes(step.stepName);
               return (
                 <div key={step.step} className="flex gap-4">
                   <div className="flex flex-col gap-1 items-center">
                     <div
                       className={cn(
                         'h-10 w-10 text-basic border rounded-sm flex items-center justify-center',
-                        isActive ? 'border-primary text-primary' : ''
+                        isActive ? 'border-primary text-primary' : '',
                       )}
+                      onClick={() => handleStepBack(step.stepName)}
                     >
                       0{index + 1}
                     </div>
-                    {step.name !== 'Add Leave Details' && <div className="border-r-2 h-12" />}
+                    {step.name !== 'Add Leave Details' && (
+                      <div className={cn('border-r-2 h-12', isActive ? 'border-primary ' : '')} />
+                    )}
                   </div>
                   <div>
                     <div className={cn('text-xs', isActive ? 'text-primary' : '')}>{step.step}</div>

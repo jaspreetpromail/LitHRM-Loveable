@@ -1,7 +1,7 @@
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import LoadingButton from '@/components/common/loading-button'
+import LoadingButton from '@/components/common/loading-button';
 import DateField from '@/components/form/date-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
@@ -11,7 +11,7 @@ import { useAddEmployeeFormStore } from '../add-employee-form.store';
 const schema = z.object({
   employeeType: z.string().min(1, 'Employee Type is required'),
   dateOfJoining: z.union([z.string().min(1, 'Date Of Joining is required'), z.date()]),
-  employeeCode: z.string().min(1, 'Employee Code is required'),
+  employeeId: z.string().min(1, 'Employee Code is required'),
   designation: z.string().min(1, 'Designation is required'),
   department: z.string().min(1, 'Department is required.'),
 });
@@ -26,7 +26,7 @@ const OfficialInfo = () => {
     defaultValues: {
       employeeType: '',
       dateOfJoining: '',
-      employeeCode: '',
+      employeeId: '',
       designation: '',
       department: '',
     },
@@ -55,7 +55,7 @@ const OfficialInfo = () => {
           />
           <TextField
             formClass="w-full"
-            name="employeeCode"
+            name="employeeId"
             control={form.control}
             label="Employee Code"
             placeholder="Employee Code"

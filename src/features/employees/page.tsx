@@ -74,8 +74,8 @@ const Employees = () => {
       <Header>
         <HeaderPageTitle>Employees</HeaderPageTitle>
       </Header>
-      <div className="h-6"></div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md p-4 bg-[#E3E5E7]">
+      <div className="h-2"></div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <FilterSelect className="w-full" placeholder="Filter" options={options} onChange={onSelectChange} />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
@@ -89,13 +89,13 @@ const Employees = () => {
         <Fragment>
           <div
             className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-370px)] sm:h-[calc(100dvh-292px)] md:h-[calc(100dvh-289px)] lg:h-[calc(100dvh-239px)] overflow-y-scroll overflow-x-scroll transition-all no-scrollbar',
-              expanded ? 'w-[calc(100dvw-312px)]' : 'w-[calc(100dvw-152px)]',
+              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll transition-all no-scrollbar',
+              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-144px)]',
             )}
           >
             <table className="md:w-full w-max text-left">
               <thead className="text-[#6D757D] text-sm">
-                <tr className="h-16 border-b">
+                <tr className="h-14 border-b">
                   <th className="p-2">Details</th>
                   <th className="p-2">Designation</th>
                   <th className="p-2">Contact Details</th>
