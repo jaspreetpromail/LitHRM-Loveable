@@ -22,6 +22,7 @@ interface DateFieldProps<TFieldValues extends FieldValues, TFieldName extends Fi
 
   /** An optional flag to disable the date input field. */
   disabled?: boolean;
+  toYear?: number;
 }
 
 /**
@@ -39,6 +40,7 @@ const DateField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
   label,
   disabled,
   formClass,
+  toYear,
 }: DateFieldProps<TFieldValues, TFieldName>): JSX.Element => {
   const [open, setOpen] = React.useState(false);
 
@@ -78,9 +80,7 @@ const DateField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
                           handleClearDate();
                         }}
                       />
-                      <Typography variant="small">
-                        {dateUtil(field.value).format('dd/MM/yyyy')}
-                      </Typography>
+                      <Typography variant="small">{dateUtil(field.value).format('dd/MM/yyyy')}</Typography>
                     </div>
                   ) : (
                     <Typography variant="small" className="text-input-placeholder">
@@ -92,6 +92,7 @@ const DateField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
                 <Calendar
+                  toYear={toYear}
                   mode="single"
                   selected={field.value}
                   onSelect={handleDateSelect}

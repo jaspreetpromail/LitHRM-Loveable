@@ -54,6 +54,10 @@ const PersonalInformation = () => {
     form.setValue('imgUrl', url);
   };
 
+  const calculateTeen = () => {
+    return new Date().getFullYear() - 18;
+  };
+  calculateTeen();
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 w-full" noValidate>
@@ -89,7 +93,13 @@ const PersonalInformation = () => {
         </div>
         <TextField formClass="w-full" name="email" control={form.control} label="Email" placeholder="Enter email" />
         <div className="flex gap-4 w-full">
-          <DateField formClass="w-full" name="dob" control={form.control} label="Date Of Birth" />
+          <DateField
+            toYear={calculateTeen()}
+            formClass="w-full"
+            name="dob"
+            control={form.control}
+            label="Date Of Birth"
+          />
           <SelectField
             name="bloodGroup"
             control={form.control}

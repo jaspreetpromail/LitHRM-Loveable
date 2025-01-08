@@ -89,8 +89,8 @@ const LeaveDetails = () => {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 w-full" noValidate>
-        <Typography variant="h4">Add Salary Info</Typography>
-        <Typography variant="small">Add your salary details below to add employee</Typography>
+        <Typography variant="h4">Add Leave Details</Typography>
+        <Typography variant="small">Add your leave details below to add employee</Typography>
         <div className="grid grid-cols-2 gap-4 w-full">
           <TextField
             formClass="w-full"
@@ -130,7 +130,7 @@ const LeaveDetails = () => {
           />
         </div>
 
-        <div className="flex items-center justify-center">
+        <div className="flex items-center gap-4 justify-center">
           <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
             Add Employee
           </LoadingButton>

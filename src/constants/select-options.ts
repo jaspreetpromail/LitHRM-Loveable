@@ -8,6 +8,12 @@ const EMPLOYEE_TYPE = [
   { value: 'fullTime', label: 'Full Time' },
 ];
 
+const STATUS_LEAVES = [
+  { value: 'approved', label: 'Approved' },
+  { value: 'cancelled', label: 'Cancelled' },
+  { value: 'rejected', label: 'Rejected' },
+];
+
 const DESIGNATION = [
   { label: 'UI/UX Department', value: 'UI/UX Department' },
   { label: 'Web Development', value: 'web dev' },
@@ -28,4 +34,4 @@ const BLOOD_GROUP = [
   { label: 'AB-', value: 'AB-' },
 ];
 
-export { EMPLOYEE_TYPE, DESIGNATION, DEPARTMENT, BLOOD_GROUP };
+export { EMPLOYEE_TYPE, DESIGNATION, DEPARTMENT, BLOOD_GROUP, STATUS_LEAVES };

@@ -1,0 +1,47 @@
+import cn from '@/utils/cn';
+import { Typography } from '../../common/typography';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+type Item = Record<'value' | 'label', string>;
+
+type CustomSelectProps = {
+  options: Item[];
+  placeholder: string;
+  disabled?: boolean;
+  iconPath?: string;
+  className?: string;
+  onChange?: (value: string) => void;
+};
+
+const CustomSelect = ({
+  options = [],
+  placeholder,
+  disabled,
+  iconPath,
+  onChange,
+  className,
+}: CustomSelectProps): JSX.Element => {
+  return (
+    <Select onValueChange={onChange} disabled={disabled}>
+      <SelectTrigger disabled={disabled} className={cn('rounded-xl border-none w-80', className)}>
+        <div className="flex items-center">
+          {iconPath && <img src={iconPath} className="mr-2 size-5" />}
+          <SelectValue placeholder={placeholder} />
+        </div>
+      </SelectTrigger>
+      <SelectContent>
+        {options.length > 0 ? (
+          options.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
+            </SelectItem>
+          ))
+        ) : (
+          <Typography variant="small">No item found</Typography>
+        )}
+      </SelectContent>
+    </Select>
+  );
+};
+
+export default CustomSelect;

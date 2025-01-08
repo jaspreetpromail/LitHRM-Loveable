@@ -5,6 +5,7 @@ import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
+import { Button } from '@/components/ui/button';
 
 const schema = z.object({
   esiNumber: z.string().min(1, 'ESINumber Type is required'),
@@ -49,10 +50,13 @@ const TaxInformation = () => {
           placeholder="PFNo"
         />
 
-        <div className="flex items-center justify-center">
+        <div className="flex items-center gap-4 justify-center">
           <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
             Continue
           </LoadingButton>
+          <Button type="submit" variant={'outline'} className="rounded-sm text-xs font-bold">
+            Skip
+          </Button>
         </div>
       </form>
     </Form>

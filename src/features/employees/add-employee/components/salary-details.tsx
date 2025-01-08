@@ -6,6 +6,7 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 import { Typography } from '@/components/common/typography';
+import { Button } from '@/components/ui/button';
 
 const schema = z.object({
   basicPay: z.union([z.string().min(1, 'BasicPay is required'), z.number().min(1, 'BasicPay is required')]),
@@ -97,10 +98,13 @@ const SalaryDetails = () => {
           <TextField type="number" formClass="w-full" name="esi" control={form.control} label="ESI" placeholder="ESI" />
         </div>
 
-        <div className="flex items-center justify-center">
+        <div className="flex items-center gap-4 justify-center">
           <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
             Continue
           </LoadingButton>
+          <Button type="submit" variant={'outline'} className="rounded-sm text-xs font-bold">
+            Skip
+          </Button>
         </div>
       </form>
     </Form>
