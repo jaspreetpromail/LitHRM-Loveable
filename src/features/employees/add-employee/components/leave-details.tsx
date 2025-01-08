@@ -65,7 +65,7 @@ const LeaveDetails = () => {
         password: password?.password,
       },
       profile: {
-        // imgUrl: personalInfo?.imgUrl,
+        imgUrl: personalInfo?.imgUrl,
         dob: personalInfo?.dob,
         address: personalInfo?.address,
         bloodGroup: personalInfo?.bloodGroup,
