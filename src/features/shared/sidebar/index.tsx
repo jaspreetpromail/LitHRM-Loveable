@@ -5,7 +5,6 @@ import cn from '@/utils/cn';
 import { useSidebarStore } from '@/stores/sidebar';
 import { Paths } from '@/constants';
 import './../shared.scss';
-import logo from '@/images/logo/logo.svg';
 import { useMediaQuery } from '@/hooks';
 
 const SIDEBAR_ITEMS = [
@@ -77,8 +76,8 @@ const Sidebar = (): JSX.Element => {
   return (
     <aside
       className={cn(
-        'bg-theme-basic h-full p-5 relative duration-500 text-primary-foreground select-none',
-        expanded ? 'w-64 min-w-64' : 'min-w-24 w-24',
+        'bg-theme-basic h-full p-4 relative duration-500 text-primary-foreground select-none',
+        expanded ? 'w-64 min-w-64' : 'min-w-20 w-20',
       )}
     >
       <button
@@ -95,14 +94,14 @@ const Sidebar = (): JSX.Element => {
       >
         <img src="/images/logo/logo.svg" />
       </div>
-      <div className="flex gap-4 pt-4 flex-col overflow-scroll h-[calc(100dvh-104px)] no-scrollbar ">
+      <div className="flex gap-3 pt-4 flex-col overflow-scroll h-[calc(100dvh-104px)] no-scrollbar ">
         {tabs.length > 0 &&
           tabs.map((menu, index) => (
             <Fragment key={index}>
               <NavLink
                 to={menu.path}
                 className={({ isActive }) =>
-                  cn('group flex items-center gap-3.5 font-medium border-l-2 py-3 px-5 rounded-md', {
+                  cn('group flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md', {
                     'bg-white active': isActive,
                     'border-transparent bg-[#393A46] hover:bg-white': !isActive,
                   })

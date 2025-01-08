@@ -117,7 +117,7 @@ const Leaves = () => {
         </div>
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
+          <Button variant="primary" className="w-max">
             Leave Balance
           </Button>
         </div>
@@ -128,7 +128,7 @@ const Leaves = () => {
           <div
             className={cn(
               'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-144px)]',
+              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
             )}
           >
             <table className="md:w-full w-max text-left">
@@ -188,20 +188,20 @@ const Leaves = () => {
                     </td>
                     <td align="center">
                       {action === 'pending' ? (
-                        <div className="flex gap-3">
-                          <div
+                        <>
+                          <span
                             onClick={() => approveRejectLeave('reject', leave?.id)}
-                            className="px-4 py-1 rounded-md cursor-pointer bg-white text-red-500"
+                            className="px-4 py-1 mr-2 rounded-md font-medium cursor-pointer bg-white text-red-500"
                           >
-                            rejected
-                          </div>
-                          <div
+                            Disapprove
+                          </span>
+                          <span
                             onClick={() => approveRejectLeave('approve', leave?.id)}
                             className="px-4 py-1 rounded-md cursor-pointer bg-green-500 text-white"
                           >
-                            approved
-                          </div>
-                        </div>
+                            Approve
+                          </span>
+                        </>
                       ) : (
                         <span
                           className={cn(
