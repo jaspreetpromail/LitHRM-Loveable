@@ -76,7 +76,7 @@ const Leaves = () => {
   return (
     <Fragment>
       <Header>
-        <HeaderPageTitle>Employees</HeaderPageTitle>
+        <HeaderPageTitle>Leaves</HeaderPageTitle>
       </Header>
       <div className="h-2"></div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
