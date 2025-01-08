@@ -3,7 +3,7 @@ name: Deploy React.js to Dev Server
 on:
   push:
     branches:
-      - develop
+      - v2
 
 jobs:
   build:
