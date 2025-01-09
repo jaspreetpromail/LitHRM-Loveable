@@ -10,6 +10,7 @@ import { Form } from '@/components/ui/form';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 import SelectField from '@/components/form/select-field';
 import { BLOOD_GROUP } from '@/constants/select-options';
+import DateYearField from '@/components/common/date-year-picker';
 
 const schema = z.object({
   imgUrl: z.string(),
@@ -60,56 +61,57 @@ const PersonalInformation = () => {
   calculateTeen();
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 w-full" noValidate>
-        <div className="flex justify-center">
-          <div className="border w-28 h-28 rounded-full relative">
-            <img
-              className="object-cover w-28 h-28 rounded-full object-top"
-              src="/images/sidebar-inactive/Employees.svg"
-            />
-            <img className="top-1 right-1 absolute" src="/images/camera.svg" onClick={() => setOpen(true)} />
-            {form.formState.errors.imgUrl && (
-              <span className="text-red-500 text-xs">{form.formState.errors.imgUrl.message}</span>
-            )}
-            <ImgVidUploader openUpload={open} setOpenUpload={setOpen} setImgUrl={patchUrl} accept="image" />
+      <form onSubmit={form.handleSubmit(onSubmit)} className=" flex flex-col justify-between w-full h-3/4" noValidate>
+        <div className="space-y-4">
+          <div className="flex justify-center">
+            <div className="border w-28 h-28 rounded-full relative">
+              <img
+                className="object-cover w-28 h-28 rounded-full object-top"
+                src="/images/sidebar-inactive/Employees.svg"
+              />
+              <img className="top-1 right-1 absolute" src="/images/camera.svg" onClick={() => setOpen(true)} />
+              {form.formState.errors.imgUrl && (
+                <span className="text-red-500 text-xs">{form.formState.errors.imgUrl.message}</span>
+              )}
+              <ImgVidUploader openUpload={open} setOpenUpload={setOpen} setImgUrl={patchUrl} accept="image" />
+            </div>
           </div>
+          <div className="flex gap-4 w-full">
+            <TextField
+              formClass="w-full"
+              name="fullName"
+              control={form.control}
+              label="Full Name"
+              placeholder="Full name"
+            />
+            <TextField
+              formClass="w-full"
+              name="phone"
+              type="number"
+              control={form.control}
+              label="Contact Number"
+              placeholder="Contact number"
+            />
+          </div>
+          <TextField formClass="w-full" name="email" control={form.control} label="Email" placeholder="Enter email" />
+          <div className="flex gap-4 w-full">
+            <DateYearField
+              toYear={calculateTeen()}
+              formClass="w-full"
+              name="dob"
+              control={form.control}
+              label="Date Of Birth"
+            />
+            <SelectField
+              name="bloodGroup"
+              control={form.control}
+              options={BLOOD_GROUP}
+              label="Blood Group"
+              placeholder="Blood group"
+            />
+          </div>
+          <TextField formClass="w-full" name="address" control={form.control} label="Address" placeholder="Address" />
         </div>
-        <div className="flex gap-4 w-full">
-          <TextField
-            formClass="w-full"
-            name="fullName"
-            control={form.control}
-            label="Full Name"
-            placeholder="Full name"
-          />
-          <TextField
-            formClass="w-full"
-            name="phone"
-            type="number"
-            control={form.control}
-            label="Contact Number"
-            placeholder="Contact number"
-          />
-        </div>
-        <TextField formClass="w-full" name="email" control={form.control} label="Email" placeholder="Enter email" />
-        <div className="flex gap-4 w-full">
-          <DateField
-            toYear={calculateTeen()}
-            formClass="w-full"
-            name="dob"
-            control={form.control}
-            label="Date Of Birth"
-          />
-          <SelectField
-            name="bloodGroup"
-            control={form.control}
-            options={BLOOD_GROUP}
-            label="Blood Group"
-            placeholder="Blood group"
-          />
-        </div>
-        <TextField formClass="w-full" name="address" control={form.control} label="Address" placeholder="Address" />
-
         <div className="flex items-center justify-center">
           <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
             Continue

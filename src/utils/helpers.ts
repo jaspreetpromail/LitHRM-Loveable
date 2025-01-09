@@ -77,3 +77,9 @@ export const storage = {
     }
   },
 };
+
+export const removeEmptyKeysValues = (obj: { [key: string]: any }) => {
+  return Object.entries(obj)
+    .filter(([_, v]) => v !== '' && v !== null && v !== undefined)
+    .reduce((acc, [k, v]) => ({ ...acc, [k]: v }), {});
+};

@@ -48,7 +48,7 @@ const Pagination: React.FC<PaginationProps> = ({
       <div className="w-full hidden md:flex justify-end items-center gap-x-2">
         <Typography variant="small">Items per page</Typography>
         <Select
-          defaultValue={pageSize.toString()}
+          defaultValue={pageSize?.toString()}
           onValueChange={(value) => setPageSize(Number(value))}
           disabled={pageNo === 1 && totalRecords === 0}
         >
@@ -57,7 +57,7 @@ const Pagination: React.FC<PaginationProps> = ({
           </SelectTrigger>
           <SelectContent className="w-auto">
             {pageSizes.map((size) => (
-              <SelectItem key={size} value={size.toString()}>
+              <SelectItem key={size} value={size?.toString()}>
                 {size}
               </SelectItem>
             ))}

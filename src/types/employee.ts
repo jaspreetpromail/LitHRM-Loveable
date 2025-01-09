@@ -79,10 +79,10 @@ export interface ISalaryInformation {
 }
 
 export interface ILeaveDetails {
-  casualLeaveCount: string | number;
-  halfLeaveCount: string | number;
-  shortLeaveCount: string | number;
-  emergencyLeaveCount: string | number;
+  casualLeaveCount?: string | number;
+  halfLeaveCount?: string | number;
+  shortLeaveCount?: string | number;
+  emergencyLeaveCount?: string | number;
 }
 
 export interface IAddEmployee {
@@ -106,7 +106,7 @@ export interface IProfile {
   employeeId?: string;
   designation?: string;
   department?: string;
-  taxInformation: ITaxInformation;
-  salaryInformation: ISalaryInformation;
-  leaveDetails: ILeaveDetails;
+  taxInformation?: ITaxInformation;
+  salaryInformation?: ISalaryInformation;
+  leaveDetails?: ILeaveDetails;
 }

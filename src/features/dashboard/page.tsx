@@ -65,6 +65,21 @@ const Dashboard = () => {
     <Fragment>
       <Header>
         <HeaderPageTitle>Dashboard</HeaderPageTitle>
+        <div className="hidden sm:flex items-center gap-2 border-r-2 pr-4 justify-center">
+          <div className="flex justify-end">
+            <div className="flex items-center gap-2">
+              <div>
+                <h3 className="text-[#52575D] text-xs text-end">Last In </h3>
+                <p className="text-primary text-xs">Today | 10:15 AM</p>
+              </div>
+              <div>
+                <img src="/images/logout.svg" className="h-6 w-6" alt="" />
+              </div>
+            </div>
+          </div>
+
+          <img src="/images/ic_notify.svg" className="h-4 w-4" alt="" />
+        </div>
       </Header>
       <div className="h-2"></div>
       <div className="lg:flex h-[calc(100dvh-142px)] bg-white overflow-y-scroll no-scrollbar">

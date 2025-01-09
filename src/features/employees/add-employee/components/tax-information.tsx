@@ -6,10 +6,11 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 import { Button } from '@/components/ui/button';
+import { Typography } from '@/components/common/typography';
 
 const schema = z.object({
-  esiNumber: z.string().min(1, 'ESINumber Type is required'),
-  pfNo: z.string().min(1, 'PF No Type is required'),
+  esiNumber: z.string(),
+  pfNo: z.string(),
 });
 
 export type TaxInformationInput = z.TypeOf<typeof schema>;
@@ -32,24 +33,26 @@ const TaxInformation = () => {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 w-full" noValidate>
-        <TextField
-          formClass="w-full"
-          name="esiNumber"
-          type="number"
-          control={form.control}
-          label="ESINumber"
-          placeholder="ESINumber"
-        />
-        <TextField
-          formClass="w-full"
-          type="number"
-          name="pfNo"
-          control={form.control}
-          label="PFNo"
-          placeholder="PFNo"
-        />
-
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between w-full h-3/4" noValidate>
+        <div className="space-y-4">
+          <Typography variant="h4">Tax Information</Typography>
+          <TextField
+            formClass="w-full"
+            name="esiNumber"
+            type="number"
+            control={form.control}
+            label="ESINumber"
+            placeholder="ESINumber"
+          />
+          <TextField
+            formClass="w-full"
+            type="number"
+            name="pfNo"
+            control={form.control}
+            label="PFNo"
+            placeholder="PFNo"
+          />
+        </div>
         <div className="flex items-center gap-4 justify-center">
           <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
             Continue

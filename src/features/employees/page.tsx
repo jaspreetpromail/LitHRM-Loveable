@@ -55,6 +55,7 @@ const Employees = () => {
 
   const deleteEmployee = (id: string) => {
     onDialogChange('deleteEmployee', true, id);
+    fetch();
   };
   console.log('urur');
 
@@ -91,8 +92,8 @@ const Employees = () => {
                 <tr className="h-14 border-b">
                   <th className="p-2">Details</th>
                   <th className="p-2">Designation</th>
-                  <th className="p-2">Contact Details</th>
-                  <th className="p-2">Joined on</th>
+                  <th className="p-2 w-max">Contact Details</th>
+                  <th className="p-2 w-max">Joined on</th>
                   <th className="p-2"></th>
                 </tr>
               </thead>
@@ -108,29 +109,29 @@ const Employees = () => {
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col">
-                          <span className="text-sm">{user.employeeId}</span>
-                          <span className=" text-sm ">{user?.user?.fullName || 'N/A'}</span>
+                          <span className="text-sm w-max">{user.employeeId}</span>
+                          <span className="text-sm w-max">{user?.user?.fullName || 'N/A'}</span>
                         </div>
                       </div>
                     </td>
                     <td className="p-2">
-                      <span className="text-[#DC6465] text-sm">{user?.designation || 'N/A'}</span>
+                      <span className="text-[#DC6465] capitalize text-sm w-max">{user?.designation || 'N/A'}</span>
                     </td>
                     <td className="p-2">
                       <div className="flex flex-col">
-                        <span className="text-[#131313] text-xs">{user?.user?.phone || 'N/A'}</span>
-                        <span className="text-[#131313] text-xs">{user?.user?.email || 'N/A'}</span>
+                        <span className="text-[#131313] text-xs w-max">{user?.user?.phone || 'N/A'}</span>
+                        <span className="text-[#131313] text-xs w-max">{user?.user?.email || 'N/A'}</span>
                       </div>
                     </td>
                     <td className="p-2">
-                      <span className="text-sm">{dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}</span>
+                      <span className="text-sm w-max">{dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}</span>
                     </td>
                     <td className="p-2">
                       <div className="flex gap-4">
-                        <img className="h-5 w-5 cursor-pointer" src="/images/edit.svg" alt="" />
+                        <img className="h-4 w-4 cursor-pointer" src="/images/edit.svg" alt="" />
                         <img
                           onClick={() => deleteEmployee(user?.id)}
-                          className="h-5 w-5 cursor-pointer"
+                          className="h-4 w-4 cursor-pointer"
                           src="/images/trash.svg"
                           alt=""
                         />

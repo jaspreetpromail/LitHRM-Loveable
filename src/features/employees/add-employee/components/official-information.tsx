@@ -7,7 +7,8 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import SelectField from '@/components/form/select-field';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
-import { DEPARTMENT, DESIGNATION, EMPLOYEE_TYPE } from '@/constants/select-options';
+import { DEPARTMENT, DESIGNATION_OFFICIAL, EMPLOYEE_TYPE } from '@/constants/select-options';
+import { Typography } from '@/components/common/typography';
 
 const schema = z.object({
   employeeType: z.string().min(1, 'Employee Type is required'),
@@ -44,43 +45,45 @@ const OfficialInformation = () => {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 w-full" noValidate>
-        <div className="grid grid-cols-2 gap-4 w-full">
-          <SelectField
-            options={EMPLOYEE_TYPE}
-            name="employeeType"
-            control={form.control}
-            label="Employee Type"
-            placeholder="Employee Type"
-          />
-          <TextField
-            formClass="w-full"
-            name="employeeId"
-            control={form.control}
-            label="Employee Code"
-            placeholder="Employee Code"
-          />
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between w-full h-3/4" noValidate>
+        <div className="space-y-4">
+        <Typography variant="h4">Employee Official Details</Typography>
+          <div className="grid grid-cols-2 gap-4 w-full">
+            <SelectField
+              options={EMPLOYEE_TYPE}
+              name="employeeType"
+              control={form.control}
+              label="Employee Type"
+              placeholder="Employee Type"
+            />
+            <TextField
+              formClass="w-full"
+              name="employeeId"
+              control={form.control}
+              label="Employee Code"
+              placeholder="Employee Code"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4 w-full">
+            <SelectField
+              name="designation"
+              control={form.control}
+              options={DESIGNATION_OFFICIAL}
+              label="Designation"
+              placeholder="Designation"
+            />
+            <SelectField
+              name="department"
+              control={form.control}
+              options={DEPARTMENT}
+              label="Department"
+              placeholder="Department"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4 w-full">
+            <DateField formClass="w-full" name="dateOfJoining" control={form.control} label="Date of Joining" />
+          </div>
         </div>
-        <div className="grid grid-cols-2 gap-4 w-full">
-          <SelectField
-            name="designation"
-            control={form.control}
-            options={DESIGNATION}
-            label="Designation"
-            placeholder="Designation"
-          />
-          <SelectField
-            name="department"
-            control={form.control}
-            options={DEPARTMENT}
-            label="Department"
-            placeholder="Department"
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-4 w-full">
-          <DateField formClass="w-full" name="dateOfJoining" control={form.control} label="Date of Joining" />
-        </div>
-
         <div className="flex items-center justify-center">
           <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
             Continue

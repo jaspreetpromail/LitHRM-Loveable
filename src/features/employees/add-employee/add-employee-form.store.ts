@@ -65,7 +65,7 @@ export const useAddEmployeeFormStore = create<State>()(
           password: null,
           salary: null,
           leaveDetails: null,
-          step: EmployeeFormSteps.PersonalInfo,
+          currentStep: EmployeeFormSteps.PersonalInfo,
           completedSteps: [],
         })),
     })),

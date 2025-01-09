@@ -34,8 +34,8 @@ const Header: React.FC<CommonProps> = ({ children }) => {
 
   return (
     <header className="w-full z-50 bg-white sticky top-0 py-2">
-      <div className="flex justify-between items-center gap-2">
-        <div className="flex gap-1 items-center">{children}</div>
+      <div className="flex justify-between items-center gap-3">
+        <div className="flex gap-1 items-center justify-between w-full">{children}</div>
         <div className="flex items-center gap-2">
           <div className="hidden sm:flex flex-col justify-end">
             <Typography variant="small">{user?.fullName}</Typography>

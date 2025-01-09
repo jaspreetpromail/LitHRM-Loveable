@@ -1,11 +1,8 @@
-import { act, Fragment, useEffect } from 'react';
-import { create, search, update } from '@/http/generic-api';
-import { IEmployee } from '@/types/employee';
-import { useDialogStore, useLeaveStore, useLoadingStore, useSidebarStore } from '@/stores';
+import { Fragment, useEffect } from 'react';
+import { create, search } from '@/http/generic-api';
+import { useLeaveStore, useLoadingStore, useSidebarStore } from '@/stores';
 import Pagination from '../shared/pagination';
 import { dateUtil } from '@/utils/date';
-import { useNavigate } from 'react-router-dom';
-import { Paths } from '@/constants';
 import { Button } from '@/components/ui/button';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
@@ -14,11 +11,8 @@ import cn from '@/utils/cn';
 import Header, { HeaderPageTitle } from '../shared/header';
 import { ILeave } from '@/types/leaves';
 import { useActionStore } from './components/toggle-store';
-import FilterSelect from '@/components/common/filter-select';
-import { DESIGNATION, STATUS_LEAVES } from '@/constants/select-options';
+import { STATUS_LEAVES } from '@/constants/select-options';
 import CustomSelect from '@/components/common/custom-select';
-import { string } from 'zod';
-import CommonSelect from '@/components/common/select-option';
 import EntitiesNotFound from '../shared/entities-not-found';
 import { Check, Info, X } from 'lucide-react';
 
@@ -27,8 +21,9 @@ interface ILeaveStatus {
 }
 
 const Leaves = () => {
-  const navigate = useNavigate();
+  const { expanded } = useSidebarStore();
   const { action, setAction } = useActionStore();
+  const { requestLoading: isLoading } = useLoadingStore();
   const {
     entities,
     pageNo,
@@ -42,14 +37,6 @@ const Leaves = () => {
     isPrevDisabled,
     setFilters,
   } = useLeaveStore();
-  const { onDialogChange } = useDialogStore();
-  const { requestLoading: isLoading } = useLoadingStore();
-  const { expanded } = useSidebarStore();
-
-  const fetch = async () => {
-    const response = await search<ILeave>('leaves', { pageNo, pageSize, query: { status: 'pending', ...filters } });
-    if (response) setEntities(response);
-  };
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -62,6 +49,11 @@ const Leaves = () => {
 
   const handleStatusFilter = (value: string) => {
     setFilters({ status: value });
+  };
+
+  const fetch = async () => {
+    const response = await search<ILeave>('leaves', { pageNo, pageSize, query: { status: 'pending', ...filters } });
+    if (response) setEntities(response);
   };
 
   const approveRejectLeave = async (path: string, leaveId: string) => {
@@ -156,15 +148,15 @@ const Leaves = () => {
                   <tr key={leave.id} className="hover:bg-[#F2F2F2]">
                     <td className="p-2">
                       <div className="flex gap-3 items-center">
-                        <Avatar className="border border-theme-border">
+                        <Avatar className="border border-primary">
                           <AvatarImage className="object-cover object-top" src={leave?.createdBy?.imgUrl} />
                           <AvatarFallback>
                             <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col">
-                          <span className="text-sm">{leave?.createdBy?.employeeId}</span>
-                          <span className="text-xs">{leave?.createdBy?.fullName || 'N/A'}</span>
+                          <span className="text-sm w-max">{leave?.createdBy?.employeeId}</span>
+                          <span className="text-xs w-max">{leave?.createdBy?.fullName || 'N/A'}</span>
                         </div>
                       </div>
                     </td>
@@ -172,18 +164,18 @@ const Leaves = () => {
                       <div className="flex items-center gap-3">
                         <img className="w-5 h-5" src="/images/sidebar-inactive/Calendar.svg" />
                         <div className="flex flex-col">
-                          <span className="text-sm ">
+                          <span className="text-sm w-max">
                             {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
                           </span>
-                          <span className="text-xs text-basic">{leave?.reason}</span>
+                          <span className="text-xs text-basic w-max">{leave?.reason}</span>
                         </div>
                       </div>
                     </td>
 
                     <td className="p-2">
                       <div className="flex gap-1 items-center">
-                        <span className=" text-sm">{leave?.type || 'N/A'}</span> -
-                        <span className=" text-sm">{leave?.duration || 'N/A'}</span>
+                        <span className=" text-sm w-max">{leave?.type || 'N/A'}</span> -
+                        <span className=" text-sm w-max">{leave?.subject || 'N/A'}</span>
                       </div>
                     </td>
                     <td align="center">

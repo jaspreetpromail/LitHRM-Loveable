@@ -7,24 +7,16 @@ import { Form } from '@/components/ui/form';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 import { Typography } from '@/components/common/typography';
 import { create } from '@/http/generic-api';
-import { IAddEmployee, IEmployee } from '@/types/employee';
+import { IAddEmployee, IEmployee, ILeaveDetails, ISalaryInformation, ITaxInformation } from '@/types/employee';
 import { Paths } from '@/constants';
 import { useNavigate } from 'react-router-dom';
+import { removeEmptyKeysValues } from '@/utils/helpers';
 
 const Schema = z.object({
-  casualLeaveCount: z.union([
-    z.string().min(1, 'Casual Leave is required'),
-    z.number().min(1, 'Casual Leave is required'),
-  ]),
-  halfLeaveCount: z.union([z.string().min(1, 'Half Leave is required'), z.number().min(1, 'Half Leave is required')]),
-  emergencyLeaveCount: z.union([
-    z.string().min(1, 'Emergency Leave is required'),
-    z.number().min(1, 'Emergency Leave is required'),
-  ]),
-  shortLeaveCount: z.union([
-    z.string().min(1, 'Short Leave is required'),
-    z.number().min(1, 'Short Leave is required'),
-  ]),
+  casualLeaveCount: z.union([z.string(), z.number()]),
+  halfLeaveCount: z.union([z.string(), z.number()]),
+  emergencyLeaveCount: z.union([z.string(), z.number()]),
+  shortLeaveCount: z.union([z.string(), z.number()]),
 });
 
 export type LeaveDetailsInput = z.TypeOf<typeof Schema>;
@@ -70,66 +62,77 @@ const LeaveDetails = () => {
         address: personalInfo?.address,
         bloodGroup: personalInfo?.bloodGroup,
         ...officialInfo,
-        salaryInformation: {
-          ...salary,
-        },
-        taxInformation: {
-          ...taxInfo,
-        },
-        leaveDetails: {
-          ...values,
-        },
+
+        ...(Object.keys(removeEmptyKeysValues(salary as ISalaryInformation)).length > 0 && {
+          salaryInformation: removeEmptyKeysValues(salary as ISalaryInformation),
+        }),
+        ...(Object.keys(removeEmptyKeysValues(taxInfo as ITaxInformation)).length > 0 && {
+          taxInformation: removeEmptyKeysValues(taxInfo as ITaxInformation),
+        }),
+        ...(Object.keys(removeEmptyKeysValues(values as ILeaveDetails)).length > 0 && {
+          leaveDetails: removeEmptyKeysValues(values as ILeaveDetails),
+        }),
       },
     };
 
-    const response = await create<IAddEmployee, IEmployee>('users', payload);
+    await create<IAddEmployee, IEmployee>('users', payload);
+    resetFormData();
     navigate(Paths.EMPLOYEES);
   };
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 w-full" noValidate>
-        <Typography variant="h4">Add Leave Details</Typography>
-        <Typography variant="small">Add your leave details below to add employee</Typography>
-        <div className="grid grid-cols-2 gap-4 w-full">
-          <TextField
-            formClass="w-full"
-            type="number"
-            name="casualLeaveCount"
-            control={form.control}
-            label="Casual Leaves"
-            placeholder="Casual Leaves"
-          />
-          <TextField
-            formClass="w-full"
-            type="number"
-            name="halfLeaveCount"
-            control={form.control}
-            label="Half Leave"
-            placeholder="Half Leave"
-          />
+      <form onSubmit={form.handleSubmit(onSubmit)} className=" flex flex-col justify-between w-full h-3/4" noValidate>
+        <div className="space-y-4">
+          <div className="flex justify-between">
+            <div>
+              <Typography variant="h4">Add Leave Details</Typography>
+              <Typography variant="small">Add Employee Leave Details</Typography>
+            </div>
+            <div className=" bg-[#058BF7] rounded-lg text-center pt-2 px-4">
+              <h3 className="text-white text-sm font-bold">12</h3>
+              <h4 className="text-white text-xs">Total Leaves</h4>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4 w-full">
+            <TextField
+              formClass="w-full"
+              type="number"
+              name="casualLeaveCount"
+              control={form.control}
+              label="Casual Leaves"
+              placeholder="Casual Leaves"
+            />
+            <TextField
+              formClass="w-full"
+              type="number"
+              name="halfLeaveCount"
+              control={form.control}
+              label="Half Leave"
+              placeholder="Half Leave"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4 w-full">
+            <TextField
+              formClass="w-full"
+              type="number"
+              name="emergencyLeaveCount"
+              control={form.control}
+              label="Emergency Leaves"
+              placeholder="Emergency Leaves"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4 w-full">
+            <TextField
+              formClass="w-full"
+              type="number"
+              name="shortLeaveCount"
+              control={form.control}
+              label="Short Leaves"
+              placeholder="Short Leaves"
+            />
+          </div>
         </div>
-        <div className="grid grid-cols-2 gap-4 w-full">
-          <TextField
-            formClass="w-full"
-            type="number"
-            name="emergencyLeaveCount"
-            control={form.control}
-            label="Emergency Leaves"
-            placeholder="Emergency Leaves"
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-4 w-full">
-          <TextField
-            formClass="w-full"
-            type="number"
-            name="shortLeaveCount"
-            control={form.control}
-            label="Short Leaves"
-            placeholder="Short Leaves"
-          />
-        </div>
-
         <div className="flex items-center gap-4 justify-center">
           <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
             Add Employee

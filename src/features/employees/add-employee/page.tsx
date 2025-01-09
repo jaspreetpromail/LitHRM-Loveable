@@ -80,14 +80,14 @@ const AddEmployee = () => {
         <div className="order-2 lg:order-1  lg:col-span-2 px-0 lg:px-14">{renderStepComponent()}</div>
 
         {/* Sidebar Steps */}
-        <div className="order-1 lg:order-2 flex gap-3 flex-col box-shadow">
-          <div className="h-20 lg:flex hidden px-4 items-center bg-light-pink rounded-md">Add Employee</div>
-          <div className="h-20 flex px-4 lg:hidden items-center bg-light-pink rounded-md">
+        <div className="order-1 lg:order-2 flex gap-3 flex-col rounded-lg box-shadow">
+          <div className="h-16 lg:flex hidden px-4 text-sm items-center bg-light-pink rounded-t-lg">Add Employee</div>
+          <div className="h-16 flex px-4 lg:hidden items-center bg-light-pink rounded-t-md ">
             {steps?.find((step) => step.stepName === currentStep)?.name}
           </div>
           <div
             className={cn(
-              'flex gap-2 flex-row lg:flex-col overflow-x-scroll no-scrollbar p-4',
+              'flex gap-1 flex-row lg:flex-col overflow-y-scroll lg:h-[calc(100dvh-170px)] rounded-b-lg lg:overflow-x-scroll no-scrollbar px-6 py-4',
               expanded ? 'lg:w-full w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-144px)] lg:w-full',
             )}
           >
@@ -98,7 +98,7 @@ const AddEmployee = () => {
                   <div className="flex flex-row lg:flex-col gap-1 items-center">
                     <div
                       className={cn(
-                        'h-10 w-10 text-basic border rounded-sm flex items-center justify-center cursor-pointer',
+                        'h-8 w-8 text-basic border rounded-sm flex items-center justify-center cursor-pointer ',
                         step.stepName === currentStep || completedSteps.includes(step.stepName)
                           ? 'border-primary text-primary'
                           : '',

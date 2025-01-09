@@ -23,6 +23,14 @@ const DESIGNATION = [
   { label: 'All', value: 'All' },
 ];
 
+const DESIGNATION_OFFICIAL = [
+  { label: 'UI/UX Department', value: 'UI/UX Department' },
+  { label: 'Web Development', value: 'web dev' },
+  { label: 'Backend', value: 'Backend' },
+  { label: 'Android', value: 'Android' },
+  { label: 'IOS', value: 'IOS' },
+];
+
 const BLOOD_GROUP = [
   { label: 'A+', value: 'A+' },
   { label: 'A-', value: 'A-' },
@@ -34,4 +42,4 @@ const BLOOD_GROUP = [
   { label: 'AB-', value: 'AB-' },
 ];
 
-export { EMPLOYEE_TYPE, DESIGNATION, DEPARTMENT, BLOOD_GROUP, STATUS_LEAVES };
+export { EMPLOYEE_TYPE, DESIGNATION, DEPARTMENT, BLOOD_GROUP, STATUS_LEAVES, DESIGNATION_OFFICIAL };
