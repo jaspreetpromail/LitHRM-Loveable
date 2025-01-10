@@ -1,6 +1,19 @@
 const DEPARTMENT = [
-  { label: 'Web', value: 'web' },
-  { label: 'Mobile', value: 'mobile' },
+  { label: 'Web Development', value: 'Web Development' },
+  { label: 'Mobile Development', value: 'mobile development' },
+  { label: 'UI/UX Design', value: 'ui ux design' },
+  { label: 'Backend Development', value: 'backend development' },
+  { label: 'Quality Assurance', value: 'quality assurance' },
+  { label: 'DevOps Engineering', value: 'devops engineering' },
+  { label: 'Human Resources', value: 'human resources' },
+  { label: 'Sales and Marketing', value: 'sales and marketing' },
+  { label: 'Business Development', value: 'business development' },
+  { label: 'Product Management', value: 'product management' },
+  { label: 'Data Science', value: 'data science' },
+  { label: 'Customer Support', value: 'customer support' },
+  { label: 'IT Support', value: 'it support' },
+  { label: 'Administration', value: 'administration' },
+  { label: 'Content Writing', value: 'content writing' },
 ];
 
 const EMPLOYEE_TYPE = [
@@ -29,6 +42,18 @@ const DESIGNATION_OFFICIAL = [
   { label: 'Backend', value: 'Backend' },
   { label: 'Android', value: 'Android' },
   { label: 'IOS', value: 'IOS' },
+  { label: 'Quality Assurance', value: 'QA' },
+  { label: 'Project Manager', value: 'PM' },
+  { label: 'Human Resources', value: 'HR' },
+  { label: 'Sales and Marketing', value: 'Sales & Marketing' },
+  { label: 'Business Analyst', value: 'BA' },
+  { label: 'DevOps', value: 'DevOps' },
+  { label: 'Product Management', value: 'Product Management' },
+  { label: 'Data Science', value: 'Data Science' },
+  { label: 'Customer Support', value: 'Customer Support' },
+  { label: 'IT Support', value: 'IT Support' },
+  { label: 'Administration', value: 'Administration' },
+  { label: 'Content Writing', value: 'Content Writing' },
 ];
 
 const BLOOD_GROUP = [
