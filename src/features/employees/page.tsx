@@ -15,6 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import cn from '@/utils/cn';
 import Header, { HeaderPageTitle } from '../shared/header';
 import { DESIGNATION } from '@/constants/select-options';
+import EntitiesNotFound from '../shared/entities-not-found';
 
 const Employees = () => {
   const navigate = useNavigate();
@@ -139,6 +140,13 @@ const Employees = () => {
                     </td>
                   </tr>
                 ))}
+                  {entities.length === 0 && (
+                  <tr>
+                    <td align="center" colSpan={4}>
+                      <EntitiesNotFound name="Employees" />
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
