@@ -167,15 +167,15 @@ const Leaves = () => {
                           <span className="text-sm w-max">
                             {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
                           </span>
-                          <span className="text-xs text-basic w-max">{leave?.reason}</span>
+                          <span className="text-xs text-basic">{leave?.reason}</span>
                         </div>
                       </div>
                     </td>
 
                     <td className="p-2">
                       <div className="flex gap-1 items-center">
-                        <span className=" text-sm w-max">{leave?.type || 'N/A'}</span> -
-                        <span className=" text-sm w-max">{leave?.subject || 'N/A'}</span>
+                        <span className="text-sm w-max">{leave?.type || 'N/A'}</span> -
+                        <span className="text-sm w-max">{leave?.subject || 'N/A'}</span>
                       </div>
                     </td>
                     <td align="center">
