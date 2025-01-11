@@ -3,13 +3,14 @@ import { Control, FieldPath, FieldValues } from 'react-hook-form';
 import { FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
-import { CalendarDays, X } from 'lucide-react';
+import { CalendarDays, ChevronLeft, X } from 'lucide-react';
 
 import { Typography } from '@/components/common/typography';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import YearPicker from './components/year-picker';
 import { Calendar } from './components/calander';
+import { ChevronRight } from 'lucide-react';
 
 interface DateFieldProps<TFieldValues extends FieldValues, TFieldName extends FieldPath<TFieldValues>> {
   /** The name of the date field, used for form identification. */
@@ -47,6 +48,7 @@ const DateYearField = <TFieldValues extends FieldValues, TFieldName extends Fiel
   const [open, setOpen] = React.useState(false);
   const [date, setDate] = React.useState<Date>();
   const [year, setYear] = React.useState<number>(1999);
+  const [selectedMonth, setSelectedMonth] = React.useState<number>(1);
 
   return (
     <FormField
@@ -62,20 +64,50 @@ const DateYearField = <TFieldValues extends FieldValues, TFieldName extends Fiel
           setDate(selectedDate);
         };
         const selectYear = (year: number) => {
-          if (!date) return;
-
-          const updatedDate = new Date(date);
-          updatedDate.setFullYear(year);
-
-          field.onChange(updatedDate);
           setYear(year);
-          setDate(updatedDate);
-          setOpen(false);
+
+          if (!date) {
+            const updatedDate = new Date(year, 0, 1);
+            setDate(updatedDate);
+            field.onChange(updatedDate);
+          } else {
+            const updatedDate = new Date(date);
+            updatedDate.setFullYear(year);
+            setDate(updatedDate);
+            field.onChange(updatedDate);
+          }
         };
+
+        const handlePrevMonth = () => {
+          setSelectedMonth((prev) => {
+            if (prev === 0) {
+              setYear((y) => y - 1);
+              return 11;
+            }
+            return prev - 1;
+          });
+        };
+
+        const handleNextMonth = () => {
+          setSelectedMonth((prev) => {
+            if (prev === 11) {
+              setYear((y) => y + 1);
+              return 0;
+            }
+            return prev + 1;
+          });
+        };
+
         const handleClearDate = () => {
           field.onChange('');
           setOpen(false);
         };
+
+        React.useEffect(() => {
+          if (date) {
+            setSelectedMonth(date.getMonth());
+          }
+        }, [date]);
         return (
           <FormItem className={formClass}>
             {label && <FormLabel>{label}</FormLabel>}
@@ -111,11 +143,14 @@ const DateYearField = <TFieldValues extends FieldValues, TFieldName extends Fiel
               <PopoverContent className="w-auto p-0" align="start">
                 <Calendar
                   components={{
+                    IconLeft: () => <ChevronLeft onClick={handlePrevMonth} className="h-4 w-4" />,
+                    IconRight: () => <ChevronRight onClick={handleNextMonth} className="h-4 w-4" />,
                     CaptionLabel: ({ displayMonth }) => (
                       <YearPicker displayMonth={displayMonth} initialState={year} callback={selectYear} />
                     ),
                   }}
                   toYear={year}
+                  month={new Date(year, selectedMonth)}
                   mode="single"
                   selected={field.value}
                   onSelect={handleDateSelect}
