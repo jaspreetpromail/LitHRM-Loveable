@@ -117,7 +117,12 @@ const ImgVidUploader = ({ openUpload, setOpenUpload, setImgUrl, accept }: Upload
           {!file && !cropper && !uploading && (
             <form className="flex flex-col items-center">
               <input type="file" hidden={true} ref={fileInputRef} onChange={setMediaFile} />
-              <Upload onClick={() => fileInputRef.current?.click()} />
+              <img
+                className="w-20 h-20"
+                src="/images/upload-file.png"
+                alt="upload file"
+                onClick={() => fileInputRef.current?.click()}
+              />
               <p className="mt-5 font-medium">Browse File to upload</p>
             </form>
           )}

@@ -74,7 +74,7 @@ const Leaves = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
 
-        <div className="w-full flex bg-white gap-1 rounded-full relative p-1">
+        <div className="w-full h-10 flex bg-white gap-1 rounded-full relative p-1">
           <span
             className={cn(
               'h-8 z-10 absolute w-[48.5%] duration-300 bg-primary transition-all rounded-full',

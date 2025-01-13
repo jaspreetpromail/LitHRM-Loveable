@@ -9,6 +9,9 @@ import SelectField from '@/components/form/select-field';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 import { DEPARTMENT, DESIGNATION_OFFICIAL, EMPLOYEE_TYPE } from '@/constants/select-options';
 import { Typography } from '@/components/common/typography';
+import { useParams } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { current } from 'immer';
 
 const schema = z.object({
   employeeType: z.string().min(1, 'Employee Type is required'),
@@ -21,6 +24,8 @@ const schema = z.object({
 export type OfficialInformationInput = z.TypeOf<typeof schema>;
 
 const OfficialInformation = () => {
+  const { id } = useParams();
+
   const { officialInfo, setFormData, completeStep } = useAddEmployeeFormStore();
 
   const getEmployeeId = () => {
@@ -43,11 +48,32 @@ const OfficialInformation = () => {
     completeStep(EmployeeFormSteps.OfficialInfo);
   };
 
+  const handleContinue = () => {
+    setFormData({ currentStep: EmployeeFormSteps.TaxInfo });
+    completeStep(EmployeeFormSteps.OfficialInfo);
+  };
+
+  if (id) {
+    return (
+      <div className="flex flex-col justify-between w-full h-3/4">
+        <Typography variant="h4">Employee Official Details</Typography>
+        <div className="flex items-center justify-center">
+          <Button
+            onClick={() => handleContinue()}
+            className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400"
+          >
+            Continue
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between w-full h-3/4" noValidate>
         <div className="space-y-4">
-        <Typography variant="h4">Employee Official Details</Typography>
+          <Typography variant="h4">Employee Official Details</Typography>
           <div className="grid grid-cols-2 gap-4 w-full">
             <SelectField
               options={EMPLOYEE_TYPE}

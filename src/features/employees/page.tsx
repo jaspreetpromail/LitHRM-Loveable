@@ -1,5 +1,5 @@
 import { Fragment, useEffect } from 'react';
-import { search } from '@/http/generic-api';
+import { get, search } from '@/http/generic-api';
 import { IEmployee } from '@/types/employee';
 import { useDialogStore, useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
 import Pagination from '../shared/pagination';
@@ -16,6 +16,7 @@ import cn from '@/utils/cn';
 import Header, { HeaderPageTitle } from '../shared/header';
 import { DESIGNATION } from '@/constants/select-options';
 import EntitiesNotFound from '../shared/entities-not-found';
+import { useAddEmployeeFormStore } from './add-employee/add-employee-form.store';
 
 const Employees = () => {
   const navigate = useNavigate();
@@ -36,6 +37,8 @@ const Employees = () => {
   const { onDialogChange } = useDialogStore();
   const { requestLoading: isLoading } = useLoadingStore();
   const { expanded } = useSidebarStore();
+
+  const { setFormData, resetFormData } = useAddEmployeeFormStore();
 
   const fetch = async () => {
     const response = await search<IEmployee>('profiles', { pageNo, pageSize, query: { ...filters } });
@@ -58,10 +61,35 @@ const Employees = () => {
     onDialogChange('deleteEmployee', true, id);
     fetch();
   };
-  console.log('urur');
+
+  const handleEditEmployee = async (id?: string) => {
+    if (id) {
+      const response = await get<IEmployee>('profiles', { id });
+
+      const data = {
+        personal: {
+          fullName: response?.fullName,
+          email: response.user?.email,
+          phone: response.user?.phone,
+          bloodGroup: response.bloodGroup,
+          dob: response.dob,
+          address: response.address,
+        },
+        taxInfo: {
+          ...response.taxInformation,
+        },
+      };
+
+      setFormData({ personalInfo: data.personal, taxInfo: data.taxInfo });
+      navigate('edit-employee' + '/' + id);
+    } else {
+      resetFormData();
+    }
+  };
 
   useEffect(() => {
     fetch();
+    handleEditEmployee();
   }, [pageNo, pageSize, filters]);
 
   return (
@@ -140,7 +168,7 @@ const Employees = () => {
                     </td>
                   </tr>
                 ))}
-                  {entities.length === 0 && (
+                {entities.length === 0 && (
                   <tr>
                     <td align="center" colSpan={4}>
                       <EntitiesNotFound name="Employees" />

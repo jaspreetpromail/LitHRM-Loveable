@@ -21,5 +21,6 @@ export const Paths = {
   CALENDAR: '/calendar',
   OUR_RULES: '/our-rules',
   ADD_EMPLOYEE: '/employees/add-employee',
+  EDIT_EMPLOYEE: '/employees/edit-employee/:id',
   NOT_FOUND: '*',
 };
