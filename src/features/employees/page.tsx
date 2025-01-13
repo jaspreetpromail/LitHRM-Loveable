@@ -69,7 +69,6 @@ const Employees = () => {
       <Header>
         <HeaderPageTitle>Employees</HeaderPageTitle>
       </Header>
-      <div className="h-2"></div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <FilterSelect className="w-full" placeholder="Filter" options={DESIGNATION} onChange={onSelectChange} />
@@ -129,7 +128,11 @@ const Employees = () => {
                     </td>
                     <td className="p-2">
                       <div className="flex gap-4">
-                        <img className="h-4 w-4 cursor-pointer" src="/images/edit.svg" alt="" />
+                        <img className="h-4 w-4 cursor-pointer" 
+                        src="/images/edit.svg" 
+                        alt="" 
+                        onClick={()=>navigate(Paths.EMPLOYEE_DETAILS)}
+                        />
                         <img
                           onClick={() => deleteEmployee(user?.id)}
                           className="h-4 w-4 cursor-pointer"

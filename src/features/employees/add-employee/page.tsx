@@ -74,7 +74,6 @@ const AddEmployee = () => {
         <HeaderPageTitle>Add Employee's</HeaderPageTitle>
       </Header>
 
-      <div className="h-4"></div>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Step Component */}
         <div className="order-2 lg:order-1  lg:col-span-2 px-0 lg:px-14">{renderStepComponent()}</div>

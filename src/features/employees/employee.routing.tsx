@@ -18,6 +18,13 @@ const AddEmployeesPage = lazyLoad(
     fallback: <ModuleLoader />,
   },
 );
+const EmployeeDetails = lazyLoad(
+  () => import('@/features/employees/employee-details/page'),
+  (module) => module.default,
+  {
+    fallback: <ModuleLoader />,
+  },
+);
 
 export const employeeRoutes = [
   {
@@ -34,4 +41,11 @@ export const employeeRoutes = [
     guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated && !!user,
     redirectRoute: Paths.LOGIN,
   },
+  {
+    path: Paths.EMPLOYEE_DETAILS,
+    element: <EmployeeDetails />,
+    layout: MainLayout,
+    guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated && !!user,
+    redirectRoute: Paths.LOGIN, 
+  }
 ];

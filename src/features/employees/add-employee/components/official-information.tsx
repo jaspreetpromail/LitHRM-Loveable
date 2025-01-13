@@ -81,9 +81,14 @@ const OfficialInformation = () => {
             />
           </div>
           <div className="grid grid-cols-2 gap-4 w-full">
-            <DateField formClass="w-full" name="dateOfJoining" control={form.control} label="Date of Joining" />
+            <DateField 
+            formClass="w-full" 
+            name="dateOfJoining" 
+            control={form.control} 
+            label="Date of Joining" />
           </div>
         </div>
+        
         <div className="flex items-center justify-center">
           <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
             Continue
