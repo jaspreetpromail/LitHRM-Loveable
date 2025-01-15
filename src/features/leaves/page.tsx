@@ -14,7 +14,10 @@ import { useActionStore } from './components/toggle-store';
 import { STATUS_LEAVES } from '@/constants/select-options';
 import CustomSelect from '@/components/common/custom-select';
 import EntitiesNotFound from '../shared/entities-not-found';
-import { Check, Info, X } from 'lucide-react';
+import { Check, Info, Option, X } from 'lucide-react';
+import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
+import { Typography } from '@/components/common/typography';
 
 interface ILeaveStatus {
   leaveId: string;
@@ -81,7 +84,7 @@ const Leaves = () => {
             )}
           ></span>
 
-          <label className="flex z-20 w-full justify-center items-center">
+          <label className="flex z-20 text-sm w-full justify-center items-center">
             <input
               onChange={() => actionToggle('pending')}
               type="radio"
@@ -93,7 +96,7 @@ const Leaves = () => {
               Pending
             </span>
           </label>
-          <label className="flex z-20 w-full justify-center items-center">
+          <label className="flex text-sm z-20 w-full justify-center items-center">
             <input
               onChange={() => actionToggle('actioned')}
               type="radio"
@@ -123,12 +126,13 @@ const Leaves = () => {
             )}
           >
             <table className="md:w-full w-max text-left">
-              <thead className="text-[#6D757D] text-sm">
-                <tr className="h-14 border-b">
-                  <th className="p-2">Employee details</th>
-                  <th className="p-2">Duration</th>
-                  <th className="p-2">Type</th>
-                  <th align="center" className="p-2">
+              <thead className="text-[#a9abac] text-xs">
+                <tr className="h-12 border-b">
+                  <th className="pl-5 font-thin">Employee details</th>
+                  <th className="pl-2 font-thin">Duration</th>
+                  <th className="pl-2 font-thin">Description</th>
+                  <th className="pl-2 font-thin">Type</th>
+                  <th align="center" className="p-2 font-thin">
                     {action !== 'pending' ? (
                       <CustomSelect
                         className="w-24"
@@ -145,7 +149,7 @@ const Leaves = () => {
               <tbody>
                 {entities.map((leave) => (
                   <tr key={leave.id} className="hover:bg-[#F2F2F2]">
-                    <td className="p-2">
+                    <td className="p-2 px-4">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-primary">
                           <AvatarImage className="object-cover object-top" src={leave?.createdBy?.imgUrl} />
@@ -154,49 +158,54 @@ const Leaves = () => {
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col">
-                          <span className="text-sm w-max">{leave?.createdBy?.employeeId}</span>
-                          <span className="text-xs w-max">{leave?.createdBy?.fullName || 'N/A'}</span>
+                          <span className="text-xs font-bold w-max">{leave?.createdBy?.employeeId}</span>
+                          <span className="text-xs text-[#5c5b5b] w-max">{leave?.createdBy?.fullName || 'N/A'}</span>
                         </div>
                       </div>
                     </td>
                     <td className="p-2">
                       <div className="flex items-center gap-3">
-                        <img className="w-5 h-5" src="/images/sidebar-inactive/Calendar.svg" />
+                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                         <div className="flex flex-col">
-                          <span className="text-sm w-max">
+                          <span className="text-xs text-[#4a4949] w-max">
                             {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
                           </span>
-                          <span className="text-xs text-basic">{leave?.reason}</span>
+                          <span className="text-xs text-basic">{leave?.subject}</span>
                         </div>
                       </div>
                     </td>
 
                     <td className="p-2">
-                      <div className="flex gap-1 items-center">
-                        <span className="text-sm w-max">{leave?.type || 'N/A'}</span> -
-                        <span className="text-sm w-max">{leave?.subject || 'N/A'}</span>
-                      </div>
+                      <span className="text-xs text-ellipsis text-[#4a4949]">{leave.reason || 'N/A'}</span>
                     </td>
-                    <td align="center">
+                    <td className="p-2">
+                      <span className="text-xs capitalize text-[#4a4949]">{leave?.type || 'N/A'}</span>
+                    </td>
+
+                    <td className="p-2" align="center">
                       {action === 'pending' ? (
                         <>
-                          <span
-                            onClick={() => approveRejectLeave('reject', leave?.id)}
-                            className="px-4 py-1 mr-2 rounded-md font-medium cursor-pointer bg-white text-red-500"
-                          >
-                            Disapprove
-                          </span>
-                          <span
-                            onClick={() => approveRejectLeave('approve', leave?.id)}
-                            className="px-4 py-1 rounded-md cursor-pointer bg-green-500 text-white"
-                          >
-                            Approve
-                          </span>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger className="focus:outline-none">
+                              <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
+                              <DropdownMenuItem onClick={() => approveRejectLeave('reject', leave?.id)}>
+                                <Typography variant="small">Disapprove</Typography>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => approveRejectLeave('approve', leave?.id)}>
+                                <Typography variant="small">Approve</Typography>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => approveRejectLeave('cancelled', leave?.id)}>
+                                <Typography variant="small">Cancelled</Typography>
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </>
                       ) : (
                         <span
                           className={cn(
-                            'text-sm px-2 text-white rounded-md flex gap-1 items-center capitalize w-28 py-1',
+                            'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-28 py-1',
                             leave?.status === 'approved'
                               ? 'bg-green-600'
                               : leave.status === 'cancelled'

@@ -84,7 +84,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
 
 const HeaderPageTitle: React.FC<CommonProps> = ({ children }) => {
   return (
-    <Typography variant="h4" className="flex gap-1 cursor-pointer items-center">
+    <Typography variant="h4" className="flex py-5 gap-1 cursor-pointer items-center">
       {children}
     </Typography>
   );
