@@ -40,7 +40,16 @@ const Employees = () => {
   const fetch = async () => {
     const response = await search<IEmployee>('profiles', { pageNo, pageSize, query: { ...filters } });
     if (response) setEntities(response);
+    console.log(response)
   };
+
+
+  // const fetchEmployeeDetails = async (employeeId) => {
+  //   const response = await getEmployeeDetails(employeeId);
+  //   if (response) {
+  //     console.log('Employee Details:', response);
+  //   }
+  // };
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -130,8 +139,8 @@ const Employees = () => {
                       <div className="flex gap-4">
                         <img className="h-4 w-4 cursor-pointer" 
                         src="/images/edit.svg" 
-                        alt="" 
-                        onClick={()=>navigate(Paths.EMPLOYEE_DETAILS)}
+                        alt="edit-button" 
+                        onClick={()=>navigate("/employees/employee-details/"+user.id)}
                         />
                         <img
                           onClick={() => deleteEmployee(user?.id)}
