@@ -47,13 +47,6 @@ const Employees = () => {
   };
 
 
-  // const fetchEmployeeDetails = async (employeeId) => {
-  //   const response = await getEmployeeDetails(employeeId);
-  //   if (response) {
-  //     console.log('Employee Details:', response);
-  //   }
-  // };
-
   const onSearch = (value: string) => {
     setFilters({ search: value });
   };
@@ -116,7 +109,7 @@ const Employees = () => {
         </div>
       </div>
 
-      {!isLoading ? (
+      {!isLoading ? (  
         <Fragment>
           <div
             className={cn(
@@ -125,19 +118,19 @@ const Employees = () => {
             )}
           >
             <table className="md:w-full w-max text-left">
-              <thead className="text-[#6D757D] text-sm">
-                <tr className="h-14 border-b">
-                  <th className="p-2">Details</th>
-                  <th className="p-2">Designation</th>
-                  <th className="p-2 w-max">Contact Details</th>
-                  <th className="p-2 w-max">Joined on</th>
-                  <th className="p-2"></th>
+              <thead className="text-[#a9abac] text-xs">
+                <tr className="h-12 border-b">
+                  <th className="pl-6 font-thin">Details</th>
+                  <th className="pl-2 font-thin">Designation</th>
+                  <th className="pl-2 font-thin">Contact Details</th>
+                  <th className="pl-2 font-thin">Joined on</th>
+                  <th className="pl-2 font-thin"></th>
                 </tr>
               </thead>
               <tbody>
                 {entities.map((user) => (
                   <tr key={user.id} className="hover:bg-[#F2F2F2]">
-                    <td className="p-2">
+                    <td className="p-2 px-4">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-theme-border">
                           <AvatarImage className="object-cover object-top" src={user?.imgUrl} />
@@ -146,33 +139,33 @@ const Employees = () => {
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col">
-                          <span className="text-sm w-max">{user.employeeId}</span>
-                          <span className="text-sm w-max">{user?.user?.fullName || 'N/A'}</span>
+                          <span className="text-xs font-bold w-max">{user.employeeId}</span>
+                          <span className="text-xs text-[#5c5b5b] w-max">{user?.user?.fullName || 'N/A'}</span>
                         </div>
                       </div>
                     </td>
                     <td className="p-2">
-                      <span className="text-[#DC6465] capitalize text-sm w-max">{user?.designation || 'N/A'}</span>
+                      <span className="text-[#DC6465] capitalize text-xs w-max">{user?.designation || 'N/A'}</span>
                     </td>
                     <td className="p-2">
                       <div className="flex flex-col">
-                        <span className="text-[#131313] text-xs w-max">{user?.user?.phone || 'N/A'}</span>
-                        <span className="text-[#131313] text-xs w-max">{user?.user?.email || 'N/A'}</span>
+                        <span className="text-[#4a4949] text-xs w-max">{user?.user?.phone || 'N/A'}</span>
+                        <span className="text-[#4a4949] text-xs w-max">{user?.user?.email || 'N/A'}</span>
                       </div>
                     </td>
-                    <td className="p-2">
-                      <span className="text-sm w-max">{dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}</span>
+                    <td className="p-2">  
+                      <span className="text-xs w-max text-[#4a4949]">{dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}</span>
                     </td>
                     <td className="p-2">
                       <div className="flex gap-4">
-                        <img className="h-4 w-4 cursor-pointer" 
+                        <img className="h-3 w-3 cursor-pointer" 
                         src="/images/edit.svg" 
                         alt="edit-button" 
                         onClick={()=>navigate("/employees/employee-details/"+user.id)}
                         />
                         <img
                           onClick={() => deleteEmployee(user?.id)}
-                          className="h-4 w-4 cursor-pointer"
+                          className="h-3 w-3 cursor-pointer"
                           src="/images/trash.svg"
                           alt=""
                         />

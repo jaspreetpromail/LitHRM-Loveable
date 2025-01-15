@@ -68,6 +68,28 @@ const Leaves = () => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
+  const getStatusBasedActions = (status: string) => {
+    switch (status) {
+      case 'approved':
+        return [
+          { label: 'Reject', action: 'reject' },
+          { label: 'Cancel', action: 'cancel' },
+        ];
+      case 'cancelled':
+        return [
+          { label: 'Approve', action: 'approve' },
+          { label: 'Reject', action: 'reject' },
+        ];
+      case 'rejected':
+        return [
+          { label: 'Approve', action: 'approve' },
+          { label: 'Cancel', action: 'cancel' },
+        ];
+      default:
+        return [];
+    }
+  };
+
   return (
     <Fragment>
       <Header>
@@ -128,22 +150,21 @@ const Leaves = () => {
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
-                  <th className="pl-5 font-thin">Employee details</th>
+                  <th className="pl-6 font-thin">Employee details</th>
                   <th className="pl-2 font-thin">Duration</th>
                   <th className="pl-2 font-thin">Description</th>
                   <th className="pl-2 font-thin">Type</th>
-                  <th align="center" className="p-2 font-thin">
-                    {action !== 'pending' ? (
+                  {action !== 'pending' && (
+                    <th align="center" className="p-2 font-thin">
                       <CustomSelect
                         className="w-24"
                         placeholder="Status"
                         options={STATUS_LEAVES}
                         onChange={handleStatusFilter}
                       />
-                    ) : (
-                      ''
-                    )}
-                  </th>
+                    </th>
+                  )}
+                  <th className="pl-2 font-thin"></th>
                 </tr>
               </thead>
               <tbody>
@@ -182,30 +203,11 @@ const Leaves = () => {
                       <span className="text-xs capitalize text-[#4a4949]">{leave?.type || 'N/A'}</span>
                     </td>
 
-                    <td className="p-2" align="center">
-                      {action === 'pending' ? (
-                        <>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger className="focus:outline-none">
-                              <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                              <DropdownMenuItem onClick={() => approveRejectLeave('reject', leave?.id)}>
-                                <Typography variant="small">Disapprove</Typography>
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => approveRejectLeave('approve', leave?.id)}>
-                                <Typography variant="small">Approve</Typography>
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => approveRejectLeave('cancelled', leave?.id)}>
-                                <Typography variant="small">Cancelled</Typography>
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </>
-                      ) : (
+                    {action !== 'pending' && (
+                      <td className="p-2" align="center">
                         <span
                           className={cn(
-                            'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-28 py-1',
+                            'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1',
                             leave?.status === 'approved'
                               ? 'bg-green-600'
                               : leave.status === 'cancelled'
@@ -222,8 +224,47 @@ const Leaves = () => {
                           )}
                           {leave?.status || 'N/A'}
                         </span>
-                      )}
-                    </td>
+                      </td>
+                    )}
+                    {action === 'pending' && (
+                      <td className="p-2" align="center">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger className="focus:outline-none">
+                            <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
+                            <DropdownMenuItem onClick={() => approveRejectLeave('disapprove', leave?.id)}>
+                              <Typography variant="small">Disapprove</Typography>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => approveRejectLeave('approve', leave?.id)}>
+                              <Typography variant="small">Approve</Typography>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => approveRejectLeave('cancel', leave?.id)}>
+                              <Typography variant="small">Cancelled</Typography>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </td>
+                    )}
+                    {action === 'actioned' && (
+                      <td className="pr-2" align="center">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger className="focus:outline-none">
+                            <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
+                            {getStatusBasedActions(leave?.status).map((option) => (
+                              <DropdownMenuItem
+                                key={option.action}
+                                onClick={() => approveRejectLeave(option.action, leave?.id)}
+                              >
+                                <Typography variant="small">{option.label}</Typography>
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </td>
+                    )}
                   </tr>
                 ))}
 

@@ -12,7 +12,7 @@ interface DeleteEmployeeProps {
 const DeleteEmployee: React.FC<DeleteEmployeeProps> = ({ dialogKey }) => {
   const { data, dialogs, onDialogChange } = useDialogStore();
 
-  const DeleteEmployee = async () => {
+  const DeleteEmployee = async () => {  
     await remove('profiles', data);
     onDialogChange(dialogKey, false);
   };

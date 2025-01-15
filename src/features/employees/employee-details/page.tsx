@@ -7,18 +7,26 @@ import { get, search } from '@/http/generic-api';
 import { Employee, IEmployee } from '@/types/employee';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { DropdownMenu, DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
+import { DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Typography } from '@/components/common/typography';
+import ChangePassword from './components/change-password';
 
 const EmployeeDetails = () => {
- 
-  const [data,setData]= useState<Employee>()
+  const [data, setData] = useState<Employee>();
+  const { onDialogChange } = useDialogStore();
 
   const { expanded } = useSidebarStore();
-  const {id}=useParams();
+  const { id } = useParams();
 
   const fetch = async () => {
-    const response = await get<Employee>("profiles",{id});
+    const response = await get<Employee>('profiles', { id });
     if (response) setData(response);
     console.log(response);
+  };
+
+  const changePassword = (id?: string) => {
+    onDialogChange('changePassword', true, id);
   };
 
   useEffect(() => {
@@ -36,7 +44,7 @@ const EmployeeDetails = () => {
           expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
         )}
       >
-        
+        <div className="flex justify-between">
           <div className="flex gap-8 mb-10 px-10 pt-10">
             <div className="h-28 w-28 border rounded-full">
               <img src={data?.imgUrl} className="w-28 h-28 rounded-full object-cover" />
@@ -71,51 +79,74 @@ const EmployeeDetails = () => {
               </div>
             </div>
           </div>
-         
+
+          <div>
+            <>
+              <DropdownMenu>
+                <DropdownMenuTrigger className="focus:outline-none px-5">
+                  <img src="/images/options.svg" className="w-6 h-6 mt-5" alt="" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
+                  <DropdownMenuItem>
+                    <Typography variant="small">Edit Profile</Typography>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => changePassword(data?.id)}>
+                    <div className='text-xs'>
+                      Change Password
+                    </div>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <Typography variant="small">Deactivate User</Typography>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          </div>
+        </div>
 
         <div className="flex px-5 gap-3">
           <div className="bg-orange-500 h-2 w-2 rounded-full mt-1"></div>
           <h3 className="text-sm font-bold">Other Details</h3>
         </div>
-        
-          <div className="md:w-full px-10">
-            <ul className="flex text-xs ">
-              <li className="pt-5">
-                <h5 className="text-[#8a8a8b] mb-2"> Employee Type</h5>
-                {data?.employeeType}
-              </li>
-              <li className="p-5">
-                <h5 className="text-[#8a8a8b] mb-2"> Employee Code</h5>
-                {"N/A"}
-              </li>
-              <li className="p-5">
-                <h5 className="text-[#8a8a8b] mb-2">Designation</h5>
-                {data?.designation}
-              </li>
-              <li className="p-5">
-                <h5 className="text-[#8a8a8b] mb-2">Department</h5>
-                {data?.department}
-              </li>
-              <li className="p-5">
-                <h5 className="text-[#8a8a8b] mb-2"> Date of Joining</h5>
-                {data?.dateOfJoining}
-              </li>
-              <li className="p-5">
-                <h5 className="text-[#8a8a8b] mb-2"> ESI Number</h5>
-                {/* {user?.user?.esiNumber || 'N/A'} */}
-              </li>
-              <li className="p-5">
-                <h5 className="text-[#8a8a8b] mb-2"> PF No</h5>
-                {/* {user?.user?.pfNumber || "N/A"} */}
-              </li>
-            </ul>
-          </div>
-         
+
+        <div className="md:w-full px-10">
+          <ul className="flex text-xs ">
+            <li className="pt-5">
+              <h5 className="text-[#8a8a8b] mb-2"> Employee Type</h5>
+              {data?.employeeType}
+            </li>
+            <li className="p-5">
+              <h5 className="text-[#8a8a8b] mb-2"> Employee Code</h5>
+              {'N/A'}
+            </li>
+            <li className="p-5">
+              <h5 className="text-[#8a8a8b] mb-2">Designation</h5>
+              {data?.designation}
+            </li>
+            <li className="p-5">
+              <h5 className="text-[#8a8a8b] mb-2">Department</h5>
+              {data?.department}
+            </li>
+            <li className="p-5">
+              <h5 className="text-[#8a8a8b] mb-2"> Date of Joining</h5>
+              {data?.dateOfJoining}
+            </li>
+            <li className="p-5">
+              <h5 className="text-[#8a8a8b] mb-2"> ESI Number</h5>
+              {/* {user?.user?.esiNumber || 'N/A'} */}
+            </li>
+            <li className="p-5">
+              <h5 className="text-[#8a8a8b] mb-2"> PF No</h5>
+              {/* {user?.user?.pfNumber || "N/A"} */}
+            </li>
+          </ul>
+        </div>
 
         <div className="max-w-m mt-5 px-5">
           <EmployeeDetailsTabs />
         </div>
       </div>
+      <ChangePassword dialogKey='changePassword'/>
     </Fragment>
   );
 };
