@@ -127,8 +127,8 @@ export interface User {
   isEmailVerified: boolean;
   isPhoneVerified: boolean;
   status: string;
-  createdAt: string; // ISO date string
-  updatedAt: string; // ISO date string
+  createdAt: string;
+  updatedAt: string;
   role: Role;
 }
 
@@ -136,19 +136,19 @@ export interface Employee {
   id: string;
   fullName: string;
   imgUrl: string;
-  dob: string; // ISO date string
+  dob: string;
   bloodGroup: string;
   address: string;
   employeeId: string;
-  employeeType: "fullTime" | "partTime" | "contract"; // Use enums for consistency
+  employeeType: string;
   designation: string;
   department: string;
-  dateOfJoining: string; // ISO date string
-  taxInformation: Record<string, any>; // Extend with specific fields as needed
-  salaryInformation: Record<string, any>; // Extend with specific fields as needed
-  leaveDetails: Record<string, any>; // Extend with specific fields as needed
+  dateOfJoining: string;
+  taxInformation: ITaxInformation;
+  salaryInformation: ISalaryInformation;
+  leaveDetails: ILeaveDetails;
   leaveBalance: number;
-  createdAt: string; // ISO date string
-  updatedAt: string; // ISO date string
+  createdAt: string;
+  updatedAt: string;
   user: User;
 }

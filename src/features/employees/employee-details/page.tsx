@@ -1,28 +1,27 @@
-import Header, { HeaderPageTitle } from '@/features/shared/header';
-import { Fragment } from 'react/jsx-runtime';
-import cn from '@/utils/cn';
-import { useDialogStore, useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
-import EmployeeDetailsTabs from './employee-details-tabs';
-import { get, search } from '@/http/generic-api';
-import { Employee, IEmployee } from '@/types/employee';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { Fragment } from 'react/jsx-runtime';
 import { DropdownMenu, DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
-import { DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Typography } from '@/components/common/typography';
+import cn from '@/utils/cn';
+import { get } from '@/http/generic-api';
+import { Employee } from '@/types/employee';
+import EmployeeDetailsTabs from './employee-details-tabs';
 import ChangePassword from './components/change-password';
+import { useDialogStore, useSidebarStore } from '@/stores';
+import { Typography } from '@/components/common/typography';
+import Header, { HeaderPageTitle } from '@/features/shared/header';
+import { DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useEmployeeStore } from './components/employee-store';
 
 const EmployeeDetails = () => {
-  const [data, setData] = useState<Employee>();
   const { onDialogChange } = useDialogStore();
-
+  const { employee, setEmployee } = useEmployeeStore();
   const { expanded } = useSidebarStore();
   const { id } = useParams();
 
   const fetch = async () => {
     const response = await get<Employee>('profiles', { id });
-    if (response) setData(response);
-    console.log(response);
+    if (response) setEmployee(response);
   };
 
   const changePassword = (id?: string) => {
@@ -47,34 +46,34 @@ const EmployeeDetails = () => {
         <div className="flex justify-between">
           <div className="flex gap-8 mb-10 px-10 pt-10">
             <div className="h-28 w-28 border rounded-full">
-              <img src={data?.imgUrl} className="w-28 h-28 rounded-full object-cover" />
+              <img src={employee?.imgUrl} className="w-28 h-28 rounded-full object-cover" />
             </div>
             <div>
-              <h3 className="text-sm font-bold mb-3">{data?.fullName}</h3>
+              <h3 className="text-sm font-bold mb-3">{employee?.fullName}</h3>
               <div className="flex gap-5 text-[#707070]">
                 <div className="text-xs">
                   <div className="flex gap-2 mb-4">
                     <img src="/images/phone.svg" />
-                    <p className="pt-1">{data?.user?.phone}</p>
+                    <p className="pt-1">{employee?.user?.phone}</p>
                   </div>
                   <div className="flex gap-2">
                     <img src="/images/email.svg" />
-                    <p>{data?.user?.email}</p>
+                    <p>{employee?.user?.email}</p>
                   </div>
                 </div>
                 <div className="text-xs">
                   <div className="flex gap-2 mb-4">
                     <img src="/images/dob.svg" />
-                    <p>{data?.dob}</p>
+                    <p>{employee?.dob}</p>
                   </div>
                   <div className="flex gap-2">
                     <img src="/images/address.svg" />
-                    <p className="truncate">{data?.address}</p>
+                    <p className="truncate">{employee?.address}</p>
                   </div>
                 </div>
                 <div className="flex gap-2">
                   <img src="/images/blood group.svg" className="h-5 w-5" />
-                  <p className="text-xs">{data?.bloodGroup}</p>
+                  <p className="text-xs">{employee?.bloodGroup}</p>
                 </div>
               </div>
             </div>
@@ -90,10 +89,8 @@ const EmployeeDetails = () => {
                   <DropdownMenuItem>
                     <Typography variant="small">Edit Profile</Typography>
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => changePassword(data?.id)}>
-                    <div className='text-xs'>
-                      Change Password
-                    </div>
+                  <DropdownMenuItem onClick={() => changePassword(employee?.id)}>
+                    <div className="text-xs">Change Password</div>
                   </DropdownMenuItem>
                   <DropdownMenuItem>
                     <Typography variant="small">Deactivate User</Typography>
@@ -113,31 +110,31 @@ const EmployeeDetails = () => {
           <ul className="flex text-xs ">
             <li className="pt-5">
               <h5 className="text-[#8a8a8b] mb-2"> Employee Type</h5>
-              {data?.employeeType}
+              {employee?.employeeType}
             </li>
             <li className="p-5">
               <h5 className="text-[#8a8a8b] mb-2"> Employee Code</h5>
-              {'N/A'}
+              {employee?.employeeId || 'N/A'}
             </li>
             <li className="p-5">
               <h5 className="text-[#8a8a8b] mb-2">Designation</h5>
-              {data?.designation}
+              {employee?.designation}
             </li>
             <li className="p-5">
               <h5 className="text-[#8a8a8b] mb-2">Department</h5>
-              {data?.department}
+              {employee?.department}
             </li>
             <li className="p-5">
               <h5 className="text-[#8a8a8b] mb-2"> Date of Joining</h5>
-              {data?.dateOfJoining}
+              {employee?.dateOfJoining}
             </li>
             <li className="p-5">
               <h5 className="text-[#8a8a8b] mb-2"> ESI Number</h5>
-              {/* {user?.user?.esiNumber || 'N/A'} */}
+              {employee?.taxInformation?.esiNumber || 'N/A'}
             </li>
             <li className="p-5">
               <h5 className="text-[#8a8a8b] mb-2"> PF No</h5>
-              {/* {user?.user?.pfNumber || "N/A"} */}
+              {employee?.taxInformation?.pfNo || 'N/A'}
             </li>
           </ul>
         </div>
@@ -146,7 +143,7 @@ const EmployeeDetails = () => {
           <EmployeeDetailsTabs />
         </div>
       </div>
-      <ChangePassword dialogKey='changePassword'/>
+      <ChangePassword dialogKey="changePassword" />
     </Fragment>
   );
 };

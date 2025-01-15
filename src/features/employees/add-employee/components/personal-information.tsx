@@ -4,7 +4,6 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import LoadingButton from '@/components/common/loading-button';
 import ImgVidUploader from '@/components/common/uploader';
-import DateField from '@/components/form/date-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
@@ -27,15 +26,14 @@ export type PersonalInformationInput = z.TypeOf<typeof schema>;
 
 const PersonalInformation = () => {
   const [open, setOpen] = useState<boolean>(false);
+  const [imgUrl, setImgUrl] = useState<string>('');
 
   const { personalInfo, setFormData, completeStep } = useAddEmployeeFormStore();
 
   const form = useForm<PersonalInformationInput>({
     resolver: zodResolver(schema),
     defaultValues: {
-      imgUrl:
-        personalInfo?.imgUrl ||
-        'https://images.unsplash.com/photo-1506863530036-1efeddceb993?q=80&w=1944&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+      imgUrl: personalInfo?.imgUrl || '',
       email: personalInfo?.email || '',
       phone: personalInfo?.phone || '',
       dob: personalInfo?.dob || '',
@@ -53,12 +51,13 @@ const PersonalInformation = () => {
 
   const patchUrl = (url: string) => {
     form.setValue('imgUrl', url);
+    setImgUrl(url);
   };
 
   const calculateTeen = () => {
     return new Date().getFullYear() - 18;
   };
-  calculateTeen();
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className=" flex flex-col justify-between w-full h-3/4" noValidate>
@@ -67,7 +66,7 @@ const PersonalInformation = () => {
             <div className="border w-28 h-28 rounded-full relative">
               <img
                 className="object-cover w-28 h-28 rounded-full object-top"
-                src="/images/sidebar-inactive/Employees.svg"
+                src={imgUrl ? imgUrl : '/images/sidebar-inactive/Employees.svg'}
               />
               <img className="top-1 right-1 absolute" src="/images/camera.svg" onClick={() => setOpen(true)} />
               {form.formState.errors.imgUrl && (
