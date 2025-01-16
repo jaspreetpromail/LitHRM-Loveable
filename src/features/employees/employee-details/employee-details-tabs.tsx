@@ -42,11 +42,11 @@ const EmployeeDetailsTabs = () => {
         <TabsTrigger value="password">Leaves</TabsTrigger>
         <TabsTrigger value="salary details">Salary Details</TabsTrigger>
       </TabsList>
-      <TabsContent value="documents">Hardeeep kaur</TabsContent>
+      <TabsContent value="documents">Document</TabsContent>
       <TabsContent value="password">
         <EmployeeLeaveDetails />
       </TabsContent>
-      <TabsContent value="salary details">kamboj</TabsContent>
+      <TabsContent value="salary details">salary details</TabsContent>
     </Tabs>
   );
 };

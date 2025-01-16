@@ -142,7 +142,7 @@ const Employees = () => {
                           <span className="text-xs font-bold w-max">{user.employeeId}</span>
                           <span className="text-xs text-[#5c5b5b] w-max">{user?.user?.fullName || 'N/A'}</span>
                         </div>
-                      </div>
+                      </div>  
                     </td>
                     <td className="p-2">
                       <span className="text-[#DC6465] capitalize text-xs w-max">{user?.designation || 'N/A'}</span>

@@ -51,7 +51,7 @@ const ResetPassword = () => {
   });
 
   const onSubmit: SubmitHandler<ResetPasswordInput> = async (data) => {
-    await create<ResetPasswordPayload, unknown>('auths/resetPassword', {
+    await create<ResetPasswordPayload, unknown>('auths/ChangePassword', {
       password: data.password,
       userId: state.userId,
     });

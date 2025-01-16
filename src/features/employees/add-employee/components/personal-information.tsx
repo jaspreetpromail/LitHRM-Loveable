@@ -61,7 +61,7 @@ const PersonalInformation = () => {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className=" flex flex-col justify-between w-full h-3/4" noValidate>
-        <div className="space-y-4">
+        <div className="space-y-4 mb-10">
           <div className="flex justify-center">
             <div className="border w-28 h-28 rounded-full relative">
               <img

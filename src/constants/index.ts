@@ -23,5 +23,6 @@ export const Paths = {
   ADD_EMPLOYEE: '/employees/add-employee',
   EDIT_EMPLOYEE: '/employees/edit-employee/:id',
   EMPLOYEE_DETAILS: '/employees/employee-details/:id',
+  CHANGE_PASSWORD: "/change-password",
   NOT_FOUND: '*',
 };
