@@ -74,16 +74,19 @@ const Leaves = () => {
         return [
           { label: 'Reject', action: 'reject' },
           { label: 'Cancel', action: 'cancel' },
+          { label: 'Delete', action: 'delete' },
         ];
       case 'cancelled':
         return [
           { label: 'Approve', action: 'approve' },
           { label: 'Reject', action: 'reject' },
+          { label: 'Delete', action: 'reject' },
         ];
       case 'rejected':
         return [
           { label: 'Approve', action: 'approve' },
           { label: 'Cancel', action: 'cancel' },
+          { label: 'Delete', action: 'reject' },
         ];
       default:
         return [];
@@ -94,6 +97,7 @@ const Leaves = () => {
     <Fragment>
       <Header>
         <HeaderPageTitle>Leaves</HeaderPageTitle>
+        <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
@@ -141,7 +145,7 @@ const Leaves = () => {
 
       {!isLoading ? (
         <Fragment>
-          <div   
+          <div
             className={cn(
               'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
               expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
@@ -164,6 +168,7 @@ const Leaves = () => {
                       />
                     </th>
                   )}
+                  <th className="pl-2 font-thin"></th>
                   <th className="pl-2 font-thin"></th>
                 </tr>
               </thead>
@@ -242,10 +247,18 @@ const Leaves = () => {
                             <DropdownMenuItem onClick={() => approveRejectLeave('cancel', leave?.id)}>
                               <Typography variant="small">Cancelled</Typography>
                             </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => approveRejectLeave('delete', leave?.id)}>
+                              <Typography variant="small">Delete</Typography>
+                            </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </td>
                     )}
+                    {/* <td>
+                      <Button className='h-7 w-16'>
+                        Delete
+                      </Button>
+                    </td> */}
                     {action === 'actioned' && (
                       <td className="pr-2" align="center">
                         <DropdownMenu>

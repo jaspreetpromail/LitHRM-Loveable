@@ -2,10 +2,12 @@ import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
-import { useEmployeeStore, useSidebarStore } from '@/stores';
+import { useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
 import { DESIGNATION } from '@/constants/select-options';
 import { Button } from '@/components/ui/button';
 import cn from '@/utils/cn';
+import Loader from '@/components/common/loaders/loader';
+import Pagination from '../shared/pagination';
 
 const Timelines = () => {
   const {
@@ -22,6 +24,7 @@ const Timelines = () => {
     setFilters,
   } = useEmployeeStore();
   const { expanded } = useSidebarStore();
+  const {requestLoading: isLoading}= useLoadingStore();
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -62,7 +65,8 @@ const Timelines = () => {
   return (
     <Fragment>
       <Header>
-        <HeaderPageTitle>Leaves</HeaderPageTitle>
+        <HeaderPageTitle>Timelines</HeaderPageTitle>
+        <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
@@ -74,57 +78,71 @@ const Timelines = () => {
         </div>
       </div>
 
-      <div
-        className={cn(
-          'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-          expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-        )}
-      >
-        <table className="md:w-full w-max text-left">
-          <thead className="text-[#a9abac] text-xs">
-            <tr className="h-12 border-b">
-              <th className='pl-6 font-thin'>Project</th>
-              <th className='pl-2 font-thin'>Description</th>
-              <th className='pl-2 font-thin'>Completion Date</th>
-              <th className='pl-2 font-thin'>Status</th>
-              <th className='pl-2 font-thin'></th>
-            </tr>
-          </thead>
-          <tbody>
-            {userData.map((user) => (
-              <tr key={user.id} className="hover:bg-[#F2F2F2]">
-                <td className="p-2 px-">
-                  <div className="font-bold text-[#131313] text-sm">{user.project}</div>
-                </td>
+      {!isLoading ? (
+        <Fragment>
+          <div
+            className={cn(
+              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
+            )}
+          >
+            <table className="md:w-full w-max text-left">
+              <thead className="text-[#a9abac] text-xs">
+                <tr className="h-12 border-b">
+                  <th className="pl-5 font-thin">Project</th>
+                  <th className="pl-3 font-thin">Description</th>
+                  <th className="pl-1 font-thin">Completion Date</th>
+                  <th className="pl-1 font-thin">Status</th>
+                  <th className="pl-2"></th>
+                  <th className='pl-2'></th>
+                </tr>
+              </thead>
+              <tbody>
+                {userData.map((user) => (
+                  <tr key={user.id} className="hover:bg-[#F2F2F2]">
+                    <td className="p-4 px-5">
+                      <div className="font-bold text-xs">{user.project}</div>
+                    </td>
 
-                <td>
-                  <span className="text-[#131313] text-sm">{user.description}</span>
-                </td>
+                    <td className="p-4 truncate">
+                      <span className="text-[#4a4949] text-xs">{user.description}</span>
+                    </td>
 
-                <td className="flex">
-                  <div>
-                    <span className="material-symbols-outlined text-[#676B70] pt-2">calendar_month</span>
-                  </div>
-                  <div className="pt-2">
-                    <span className="text-[#131313] text-sm">{user.date}</span>
-                  </div>
-                </td>
+                    <td className="flex items-center gap-2 pt-4">
+                      <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                      <div>
+                        <span className="text-[#4a4949] text-xs">{user.date}</span>
+                      </div>
+                    </td>
 
-                <td>
-                  <h3 className={`text-[#1C1D1E] text-xs status-dot status-${user.status}`}>{user.status}</h3>
-                </td>
+                    <td>
+                      <h3 className="text-[#4a4949] text-xs">{user.status}</h3>
+                    </td>
 
-                <td className="flex">
-                  <span className="material-symbols-outlined text-[#7E7E7E] h-2 w-2 mr-5">edit_square</span>
-                  <button>
-                    <span className="material-symbols-outlined text-[#7E7E7E] h-5 w-3">delete</span>
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                    <td className="p-2">
+                      <div className="flex gap-4">
+                        <img className="h-3 w-3 cursor-pointer" src="/images/edit.svg" alt="edit-button" />
+                        <img className="h-3 w-3 cursor-pointer" src="/images/trash.svg" alt="" />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pagination
+          pageNo={pageNo}
+          pageSize={pageSize}
+          totalRecords={totalRecords}
+          isNextDisabled={isNextDisabled}
+          isPrevDisabled={isPrevDisabled}
+          setPageNumber={setPageNumber}
+          setPageSize={setPageSize}
+          />
+        </Fragment>
+      ) : (
+        <Loader />
+      )}
     </Fragment>
   );
 };

@@ -1,7 +1,131 @@
-import React from 'react';
+import React, { Fragment } from 'react';
+import Header, { HeaderPageTitle } from '../shared/header';
+import DebouncedSearchInput from '@/components/common/debounced-input';
+import FilterSelect from '@/components/common/filter-select';
+import { Button } from '@/components/ui/button';
+import { DESIGNATION } from '@/constants/select-options';
+import { useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
+import cn from '@/utils/cn';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 const MyRating = () => {
-  return <div>MyRating</div>;
+  const { filters, setFilters } = useEmployeeStore();
+  const { expanded } = useSidebarStore();
+  const { requestLoading: isLoading } = useLoadingStore();
+
+  const onSearch = (value: string) => {
+    setFilters({ search: value });
+  };
+
+  const onSelectChange = (value: string) => {
+    if (value === 'All') {
+      setFilters({});
+      return;
+    }
+    setFilters({ search: value });
+  };
+
+  const userData = [
+    {
+      employeeId: '6600311',
+      fullName: 'Johnson Swiss',
+      designation: 'Designer',
+      rating: '4.3',
+      skill: '5 Skills',
+      comments: 'Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor.. View more',
+    },
+    {
+      employeeId: '6600312',
+      fullName: 'Lavern Simonis',
+      designation: 'Web Developer',
+      rating: '4.3',
+      skill: '5 Skills',
+      comments: 'Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor.. View more',
+    },
+    {
+      employeeId: '6600313',
+      fullName: 'Laury Waters',
+      designation: 'IOS Developer',
+      rating: '4.3',
+      skill: '5 Skills',
+      comments: 'Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor.. View more',
+    },
+  ];
+
+  return (
+    <Fragment>
+      <Header>
+        <HeaderPageTitle>Ratings</HeaderPageTitle>
+        <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
+      </Header>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
+        <FilterSelect className="w-full" placeholder="Filter" options={DESIGNATION} onChange={onSelectChange} />
+        <div className="gap-3 flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+        <Button variant="primary" className="w-max">
+          + Log
+          </Button>
+          <Button variant="primary" className="w-max">
+            + Rate Employee
+          </Button>
+        </div>
+      </div>
+
+      <div
+        className={cn(
+          'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+          expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
+        )}
+      >
+         <table className="md:w-full w-max text-left">
+         <thead className="text-[#a9abac] text-xs">
+         <tr className="h-12 border-b">
+              <th className='pl-5 font-thin'>Employee</th>
+              <th className='pl-1 font-thin'>Designation</th>
+              <th className='pl-1 font-thin'>Current Rating</th>
+              <th className='pl-1 font-thin'>Comments</th>
+            </tr>
+          </thead>
+          <tbody>
+            {userData.map((user) => (
+              <tr key={user.id} className="hover:bg-[#F2F2F2]">
+                    <td className="p-2 px-4">
+                      <div className="flex gap-3 items-center">
+                        <Avatar className="border border-primary">
+                          {/* <AvatarImage className="object-cover object-top" src={user.imgUrl} /> */}
+                          <AvatarFallback>
+                            <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex flex-col">
+                          <span className="text-xs font-bold w-max">{user.employeeId}</span>
+                          <span className="text-xs text-[#5c5b5b] w-max">{user.fullName || 'N/A'}</span>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td className="p-2">
+                      <span className="text-[#DC6465] capitalize text-xs w-max">{user?.designation || 'N/A'}</span>
+                    </td>
+
+                <td className="p-2 mr-8 flex">
+                  <img src="/images/ic_star.svg" alt="star" className="mr-2" />
+                  <span className="text-[#131313] mr-2 mb-2 text-sm font-bold pt-3">{user.rating}</span>
+                  <div className='h-1 w-1 bg-gray-400 rounded-full mt-5 mx-3'></div>
+
+                  <span className="text-[#508FF4] w-16 font-bold pt-3 text-xs">{user.skill}</span>
+                </td>
+
+                <td className="text-[#131313]">
+                  <span className="text-[#4a4949] text-xs">{user.comments}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Fragment>
+  );
 };
 
 export default MyRating;

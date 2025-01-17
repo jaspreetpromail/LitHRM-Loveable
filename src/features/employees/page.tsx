@@ -46,7 +46,6 @@ const Employees = () => {
     console.log(response)
   };
 
-
   const onSearch = (value: string) => {
     setFilters({ search: value });
   };
@@ -98,6 +97,7 @@ const Employees = () => {
     <Fragment>
       <Header>
         <HeaderPageTitle>Employees</HeaderPageTitle>
+        <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
@@ -126,7 +126,7 @@ const Employees = () => {
                   <th className="pl-2 font-thin">Joined on</th>
                   <th className="pl-2 font-thin"></th>
                 </tr>
-              </thead>
+              </thead> 
               <tbody>
                 {entities.map((user) => (
                   <tr key={user.id} className="hover:bg-[#F2F2F2]">
@@ -153,7 +153,8 @@ const Employees = () => {
                         <span className="text-[#4a4949] text-xs w-max">{user?.user?.email || 'N/A'}</span>
                       </div>
                     </td>
-                    <td className="p-2">  
+                    <td className="p-2 flex items-center gap-2 pt-5">  
+                    <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                       <span className="text-xs w-max text-[#4a4949]">{dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}</span>
                     </td>
                     <td className="p-2">

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 
-type State = {
+type State = {   
   data?: any;
   dialogs: Record<string, boolean>;
   onDialogChange: (key: string, value: boolean, data?: any) => void;

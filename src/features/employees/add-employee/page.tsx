@@ -72,6 +72,7 @@ const AddEmployee = () => {
     <Fragment>
       <Header>
         <HeaderPageTitle>Add Employee's</HeaderPageTitle>
+        <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
