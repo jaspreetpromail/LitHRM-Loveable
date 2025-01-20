@@ -7,6 +7,7 @@ import { DESIGNATION } from '@/constants/select-options';
 import { useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import Loader from '@/components/common/loaders/loader';
 
 const MyRating = () => {
   const { filters, setFilters } = useEmployeeStore();
@@ -27,30 +28,42 @@ const MyRating = () => {
 
   const userData = [
     {
+      id: '1',
       employeeId: '6600311',
       fullName: 'Johnson Swiss',
       designation: 'Designer',
       rating: '4.3',
       skill: '5 Skills',
-      comments: 'Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor.. View more',
+      comments: 'Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor...',
     },
     {
+      id: '2',
       employeeId: '6600312',
       fullName: 'Lavern Simonis',
       designation: 'Web Developer',
       rating: '4.3',
       skill: '5 Skills',
-      comments: 'Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor.. View more',
+      comments: 'Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor...',
     },
     {
+      id: '3',
       employeeId: '6600313',
       fullName: 'Laury Waters',
       designation: 'IOS Developer',
       rating: '4.3',
       skill: '5 Skills',
-      comments: 'Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor.. View more',
+      comments: 'Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor...',
     },
   ];
+
+  const designationColor = (designation) => {
+    const colorMap = {
+      Designer: 'text-[#DC6465]',
+      'Web Developer': 'text-[#13BE54]',
+      'IOS Developer': 'text-[#2236CB]',
+    };
+    return colorMap[designation] || 'text-gray-600';
+  };
 
   return (
     <Fragment>
@@ -62,8 +75,8 @@ const MyRating = () => {
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <FilterSelect className="w-full" placeholder="Filter" options={DESIGNATION} onChange={onSelectChange} />
         <div className="gap-3 flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-        <Button variant="primary" className="w-max">
-          + Log
+          <Button variant="primary" className="w-max">
+            + Log
           </Button>
           <Button variant="primary" className="w-max">
             + Rate Employee
@@ -71,24 +84,26 @@ const MyRating = () => {
         </div>
       </div>
 
-      <div
-        className={cn(
-          'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-          expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-        )}
-      >
-         <table className="md:w-full w-max text-left">
-         <thead className="text-[#a9abac] text-xs">
-         <tr className="h-12 border-b">
-              <th className='pl-5 font-thin'>Employee</th>
-              <th className='pl-1 font-thin'>Designation</th>
-              <th className='pl-1 font-thin'>Current Rating</th>
-              <th className='pl-1 font-thin'>Comments</th>
-            </tr>
-          </thead>
-          <tbody>
-            {userData.map((user) => (
-              <tr key={user.id} className="hover:bg-[#F2F2F2]">
+      {!isLoading ? (
+        <Fragment>
+          <div
+            className={cn(
+              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
+            )}
+          >
+            <table className="md:w-full w-max text-left">
+              <thead className="text-[#a9abac] text-xs">
+                <tr className="h-12 border-b">
+                  <th className="pl-6 font-thin">Employee</th>
+                  <th className="pl-2 font-thin">Designation</th>
+                  <th className="pl-7 font-thin">Current Rating</th>
+                  <th className="pl-2 font-thin">Comments</th>
+                </tr>
+              </thead>
+              <tbody>
+                {userData.map((user) => (
+                  <tr key={user.id} className="hover:bg-[#F2F2F2]">
                     <td className="p-2 px-4">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-primary">
@@ -105,25 +120,33 @@ const MyRating = () => {
                     </td>
 
                     <td className="p-2">
-                      <span className="text-[#DC6465] capitalize text-xs w-max">{user?.designation || 'N/A'}</span>
+                      <span className={`capitalize text-xs w-max ${designationColor(user.designation)}`}>
+                        {user?.designation || 'N/A'}
+                      </span>
                     </td>
 
-                <td className="p-2 mr-8 flex">
-                  <img src="/images/ic_star.svg" alt="star" className="mr-2" />
-                  <span className="text-[#131313] mr-2 mb-2 text-sm font-bold pt-3">{user.rating}</span>
-                  <div className='h-1 w-1 bg-gray-400 rounded-full mt-5 mx-3'></div>
+                    <td className="p-2 flex items-center justify-center gap-2">
+                      <img src="/images/ic_star.svg" alt="star"/>
+                      <span className="text-[#131313] text-sm font-semibold">{user.rating}</span>
+                      <div className="mb-3 flex gap-2">
+                        <div className="h-1 w-1 bg-gray-400 rounded-full mt-4"></div>
 
-                  <span className="text-[#508FF4] w-16 font-bold pt-3 text-xs">{user.skill}</span>
-                </td>
+                        <span className="text-[#508FF4] w-16 font-semibold pt-3 text-xs">{user.skill}</span>
+                      </div>
+                    </td>
 
-                <td className="text-[#131313]">
-                  <span className="text-[#4a4949] text-xs">{user.comments}</span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                    <td className="text-[#131313] max-w-xs">
+                      <span className="text-[#4a4949] text-xs break-words">{user.comments}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Fragment>
+      ) : (
+        <Loader />
+      )}
     </Fragment>
   );
 };
