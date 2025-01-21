@@ -239,13 +239,13 @@ const Leaves = () => {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
                             <DropdownMenuItem onClick={() => approveRejectLeave('disapprove', leave?.id)}>
-                              <Typography variant="small">Disapprove</Typography>
+                              <Typography variant="small">Reject</Typography>
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => approveRejectLeave('approve', leave?.id)}>
                               <Typography variant="small">Approve</Typography>
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => approveRejectLeave('cancel', leave?.id)}>
-                              <Typography variant="small">Cancelled</Typography>
+                              <Typography variant="small">Cancel</Typography>
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => approveRejectLeave('delete', leave?.id)}>
                               <Typography variant="small">Delete</Typography>

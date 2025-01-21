@@ -132,7 +132,14 @@ const Salary = () => {
                     </td>
                     <td>
                       <div className="p-2">
-                        <button type="submit" className="bg-[#fedade] text-[#F35162] rounded-xl text-xs w-16 py-1">
+                        <button 
+                        type="submit" 
+                        className={cn(
+                          'rounded-xl text-xs w-16 py-1 text-center',
+                          user.status === 'Draft' && 'bg-[#e3e4e4] text-[#52575D]', 
+                          user.status === 'Unpaid' && 'bg-[#fedee1] text-[#F35162]',
+                          user.status === 'Paid' && 'bg-[#f7e6d4] text-[#F3901D]'
+                        )}                        >
                           {user.status}
                         </button>
                       </div>
@@ -141,7 +148,7 @@ const Salary = () => {
                     <td className="p-2" align="center">
                       <DropdownMenu>
                         <DropdownMenuTrigger className="focus:outline-none">
-                          <img src="/images/options.svg" className="w-3 h-5 pt-1" alt="" />
+                          <img src="/images/options.svg" className="w-4 h-5 pt-1" alt="" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent className="mr-4 bg-white shadow-lg rounded-md">
                           <DropdownMenuItem >

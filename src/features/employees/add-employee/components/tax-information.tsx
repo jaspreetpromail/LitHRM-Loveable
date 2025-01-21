@@ -7,10 +7,15 @@ import { Form } from '@/components/ui/form';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 import { Button } from '@/components/ui/button';
 import { Typography } from '@/components/common/typography';
+import { useState } from 'react';
 
 const schema = z.object({
   esiNumber: z.string(),
   pfNo: z.string(),
+  aadharNumber: z.string().length(12, 'Aadhar number must be exactly 12 digits.'),
+  panCard: z
+    .string()
+    .length(10, 'PAN card number must be exactly 10 characters.')
 });
 
 export type TaxInformationInput = z.TypeOf<typeof schema>;
@@ -23,6 +28,8 @@ const TaxInformation = () => {
     defaultValues: {
       esiNumber: taxInfo?.esiNumber || '',
       pfNo: taxInfo?.pfNo || '',
+      aadharNumber: taxInfo?.aadharNumber || '',
+      panCard: taxInfo?.panCard || '',
     },
   });
 
@@ -34,8 +41,27 @@ const TaxInformation = () => {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between w-full h-3/4" noValidate>
-        <div className="space-y-4">
+        <div className="space-y-4 mb-10">
           <Typography variant="h4">Tax Information</Typography>
+
+          <TextField
+            formClass="w-full"
+            type="number"
+            placeholder="Enter your Aadhar number"
+            name="aadharNumber"
+            control={form.control}
+            label="Aadhar number"
+          />
+
+          <TextField
+            formClass="w-full"
+            name="panCard"
+            type="text"
+            control={form.control}
+            label="PAN Card"
+            placeholder="Enter your PAN card number"
+          />
+
           <TextField
             formClass="w-full"
             name="esiNumber"

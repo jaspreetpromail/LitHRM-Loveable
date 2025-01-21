@@ -67,4 +67,39 @@ const BLOOD_GROUP = [
   { label: 'AB-', value: 'AB-' },
 ];
 
-export { EMPLOYEE_TYPE, DESIGNATION, DEPARTMENT, BLOOD_GROUP, STATUS_LEAVES, DESIGNATION_OFFICIAL };
+const REPORTING_MANAGER_OPTIONS = [
+  { label: 'Gurnoor', value: 'Gurnoor' },
+  { label: 'Navaan', value: 'navaan' },
+  { label: 'Aishnoor', value: 'aishnoor' },
+];
+
+const MARITAL_STATUS = [
+  { label: 'Single', value: 'single' },
+  { label: 'Married', value: 'married' },
+];
+
+const EMERGENCY_CONTACT_NUMBER = [
+  { label: 'Father', value: 'father' },
+  { label: 'Mother', value: 'mother' },
+  { label: 'Spouse', value: 'spouse' },
+  { label: 'Other', value: 'other' },
+];
+
+const HIGHEST_EDUCATION =[
+  { label: "Bachelor's Degree", value: 'bachelorsDegree' },
+  { label: "Master's Degree", value: 'mastersDegree' },
+  { label: 'Other', value: 'other' },
+]
+
+export {
+  HIGHEST_EDUCATION,
+  EMERGENCY_CONTACT_NUMBER,
+  MARITAL_STATUS,
+  EMPLOYEE_TYPE,
+  DESIGNATION,
+  DEPARTMENT,
+  BLOOD_GROUP,
+  STATUS_LEAVES,
+  DESIGNATION_OFFICIAL,
+  REPORTING_MANAGER_OPTIONS,
+};

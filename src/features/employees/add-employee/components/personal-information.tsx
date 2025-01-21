@@ -8,8 +8,9 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 import SelectField from '@/components/form/select-field';
-import { BLOOD_GROUP } from '@/constants/select-options';
+import { BLOOD_GROUP, MARITAL_STATUS, EMERGENCY_CONTACT_NUMBER, HIGHEST_EDUCATION } from '@/constants/select-options';
 import DateYearField from '@/components/common/date-year-picker';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const schema = z.object({
   imgUrl: z.string(),
@@ -18,6 +19,10 @@ const schema = z.object({
   dob: z.union([z.string().min(1, 'Date of birth is required'), z.date()]),
   bloodGroup: z.string().min(1, 'Blood group is required'),
   address: z.string().min(1, 'Address is required'),
+  permanentAddress: z.string().optional(),
+  maritalStatus: z.string().optional(),
+  emergencyContact: z.string().optional(),
+  highestEducation: z.string().optional(),
   email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
   authMethod: z.string(),
 });
@@ -39,6 +44,10 @@ const PersonalInformation = () => {
       dob: personalInfo?.dob || '',
       bloodGroup: personalInfo?.bloodGroup || '',
       address: personalInfo?.address || '',
+      permanentAddress: personalInfo?.permanentAddress || '',
+      maritalStatus: personalInfo?.maritalStatus || '',
+      emergencyContact: personalInfo?.emergencyContact || '',
+      highestEducation: personalInfo?.highestEducation || '',
       fullName: personalInfo?.fullName || '',
       authMethod: 'email',
     },
@@ -56,6 +65,12 @@ const PersonalInformation = () => {
 
   const calculateTeen = () => {
     return new Date().getFullYear() - 18;
+  };
+
+  const handleSameAsCurrent = (checked: boolean) => {
+    if (checked) {
+      form.setValue('permanentAddress', form.getValues('address'));
+    }
   };
 
   return (
@@ -109,7 +124,52 @@ const PersonalInformation = () => {
               placeholder="Blood group"
             />
           </div>
+
+          <div className='flex gap-4 w-full'>
+            <SelectField
+              name="maritalStatus"
+              control={form.control}
+              options={MARITAL_STATUS}
+              label="Marital Status"
+              placeholder="Select marital status"
+            />
+
+            <SelectField
+              name="emergencyContact"
+              control={form.control}
+              options={EMERGENCY_CONTACT_NUMBER}
+              label="Emergency Contact Number"
+              placeholder="Select contact number"
+            />
+          </div>
+
+          <SelectField
+            name="highestEducation"
+            control={form.control}
+            options={HIGHEST_EDUCATION}
+            label="Highest Education"
+            placeholder="Select highest education"
+          />
+
           <TextField formClass="w-full" name="address" control={form.control} label="Address" placeholder="Address" />
+
+          <TextField
+            formClass="w-full"
+            name="permanentAddress"
+            control={form.control}
+            label={
+              <div className="flex items-center justify-between">
+                <span>Permanent Address</span>
+                <div className="flex items-center gap-2">
+                  <Checkbox onCheckedChange={handleSameAsCurrent} id="sameAsCurrent" />
+                  <label htmlFor="sameAsCurrent" className="text-xs text-gray-950">
+                    Same as Current Address
+                  </label>
+                </div>
+              </div>
+            }
+            placeholder="Permanent address"
+          />
         </div>
         <div className="flex items-center justify-center">
           <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">

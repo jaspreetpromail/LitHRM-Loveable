@@ -46,7 +46,7 @@ const SetPassword = () => {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between w-full h-3/4" noValidate>
-        <div className="space-y-4">
+        <div className="space-y-4 mb-10">
           <div className="flex justify-center">
             <img src="/images/password.jpg" className="h-60" alt="" />
           </div>
