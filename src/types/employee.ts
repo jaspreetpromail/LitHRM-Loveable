@@ -49,19 +49,26 @@ export interface IPersonalInfo {
   email?: string;
   password?: string;
   confirmPassword?: string;
+  permanentAddress?: string;
+  maritalStatus?: string;
+  emergencyContact?: string;
+  highestEducation?: string;
 }
 
 export interface IOfficialInfo {
-  employeeType: string;
-  dateOfJoining: Date | string;
-  employeeId: string;
-  designation: string;
-  department: string;
+  employeeType?: string;
+  dateOfJoining?: Date | string;
+  employeeId?: string;
+  designation?: string;
+  department?: string;
+  reportingManager?: string;
 }
 
 export interface ITaxInformation {
   esiNumber?: string;
   pfNo?: string;
+  aadharNumber?: string;
+  panCard?: string;
 }
 export interface ISetPassword {
   password: string;

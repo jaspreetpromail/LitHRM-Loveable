@@ -7,13 +7,11 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import SelectField from '@/components/form/select-field';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
-import { DEPARTMENT, DESIGNATION_OFFICIAL, EMPLOYEE_TYPE, REPORTING_MANAGER_OPTIONS,} from '@/constants/select-options';
+import { DEPARTMENT, DESIGNATION_OFFICIAL, EMPLOYEE_TYPE, REPORTING_MANAGER_OPTIONS } from '@/constants/select-options';
 import { Typography } from '@/components/common/typography';
 import { useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { current } from 'immer';
-
-
 
 const schema = z.object({
   employeeType: z.string().min(1, 'Employee Type is required'),
@@ -114,13 +112,13 @@ const OfficialInformation = () => {
           <div className="grid grid-cols-2 gap-4 w-full">
             <DateField formClass="w-full" name="dateOfJoining" control={form.control} label="Date of Joining" />
 
-              <SelectField
-                name="reportingManager"
-                control={form.control}
-                options={REPORTING_MANAGER_OPTIONS}
-                label="Reporting Manager"
-                placeholder="Select Reporting Manager"
-              />
+            <SelectField
+              name="reportingManager"
+              control={form.control}
+              options={REPORTING_MANAGER_OPTIONS}
+              label="Reporting Manager"
+              placeholder="Select Reporting Manager"
+            />
           </div>
         </div>
 

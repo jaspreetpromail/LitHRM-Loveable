@@ -56,13 +56,18 @@ const MyRating = () => {
     },
   ];
 
-  const designationColor = (designation) => {
-    const colorMap = {
-      Designer: 'text-[#DC6465]',
-      'Web Developer': 'text-[#13BE54]',
-      'IOS Developer': 'text-[#2236CB]',
-    };
-    return colorMap[designation] || 'text-gray-600';
+  const designationColor = (designation: string) => {
+    switch (designation) {
+      case 'Web Development':
+        return 'text-[#13BE54]';
+      case 'Backend':
+        return 'text-red-500';
+      case 'Android':
+        return 'text-blue-500';
+
+      default:
+        return 'text-black';
+    }
   };
 
   return (
@@ -120,13 +125,13 @@ const MyRating = () => {
                     </td>
 
                     <td className="p-2">
-                      <span className={`capitalize text-xs w-max ${designationColor(user.designation)}`}>
+                      <span className={cn('capitalize text-xs w-max', designationColor(user.designation))}>
                         {user?.designation || 'N/A'}
                       </span>
                     </td>
 
                     <td className="p-2 flex items-center justify-center gap-2">
-                      <img src="/images/ic_star.svg" alt="star"/>
+                      <img src="/images/ic_star.svg" alt="star" />
                       <span className="text-[#131313] text-sm font-semibold">{user.rating}</span>
                       <div className="mb-3 flex gap-2">
                         <div className="h-1 w-1 bg-gray-400 rounded-full mt-4"></div>

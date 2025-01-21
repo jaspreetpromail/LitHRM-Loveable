@@ -125,7 +125,7 @@ const PersonalInformation = () => {
             />
           </div>
 
-          <div className='flex gap-4 w-full'>
+          <div className="flex gap-4 w-full">
             <SelectField
               name="maritalStatus"
               control={form.control}
@@ -157,8 +157,10 @@ const PersonalInformation = () => {
             formClass="w-full"
             name="permanentAddress"
             control={form.control}
-            label={
-              <div className="flex items-center justify-between">
+            label="Permanent Address"
+            placeholder="Permanent address"
+          />
+          {/* <div className="flex items-center justify-between">
                 <span>Permanent Address</span>
                 <div className="flex items-center gap-2">
                   <Checkbox onCheckedChange={handleSameAsCurrent} id="sameAsCurrent" />
@@ -166,10 +168,7 @@ const PersonalInformation = () => {
                     Same as Current Address
                   </label>
                 </div>
-              </div>
-            }
-            placeholder="Permanent address"
-          />
+              </div> */}
         </div>
         <div className="flex items-center justify-center">
           <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
