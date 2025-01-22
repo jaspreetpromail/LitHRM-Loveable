@@ -43,7 +43,7 @@ const Employees = () => {
   const fetch = async () => {
     const response = await search<IEmployee>('profiles', { pageNo, pageSize, query: { ...filters } });
     if (response) setEntities(response);
-    console.log(response)
+    console.log(response);
   };
 
   const onSearch = (value: string) => {
@@ -63,7 +63,7 @@ const Employees = () => {
     fetch();
   };
 
-  const handleEditEmployee = async (id?: string) => {
+  const handleEditEmployee = async (id: string) => {
     if (id) {
       const response = await get<IEmployee>('profiles', { id });
 
@@ -90,7 +90,7 @@ const Employees = () => {
 
   useEffect(() => {
     fetch();
-    handleEditEmployee();
+    // handleEditEmployee();
   }, [pageNo, pageSize, filters]);
 
   return (
@@ -109,7 +109,7 @@ const Employees = () => {
         </div>
       </div>
 
-      {!isLoading ? (  
+      {!isLoading ? (
         <Fragment>
           <div
             className={cn(
@@ -126,7 +126,7 @@ const Employees = () => {
                   <th className="pl-2 font-thin">Joined on</th>
                   <th className="pl-2 font-thin"></th>
                 </tr>
-              </thead> 
+              </thead>
               <tbody>
                 {entities.map((user) => (
                   <tr key={user.id} className="hover:bg-[#F2F2F2]">
@@ -142,7 +142,7 @@ const Employees = () => {
                           <span className="text-xs font-bold w-max">{user.employeeId}</span>
                           <span className="text-xs text-[#5c5b5b] w-max">{user?.user?.fullName || 'N/A'}</span>
                         </div>
-                      </div>  
+                      </div>
                     </td>
                     <td className="p-2">
                       <span className="text-[#DC6465] capitalize text-xs w-max">{user?.designation || 'N/A'}</span>
@@ -153,19 +153,22 @@ const Employees = () => {
                         <span className="text-[#4a4949] text-xs w-max">{user?.user?.email || 'N/A'}</span>
                       </div>
                     </td>
-                    <td className="p-2 flex items-center gap-2 pt-5">  
-                    <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                      <span className="text-xs w-max text-[#4a4949]">{dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}</span>
+                    <td className="p-2 flex items-center gap-2 pt-5">
+                      <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                      <span className="text-xs w-max text-[#4a4949]">
+                        {dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}
+                      </span>
                     </td>
                     <td className="p-2">
                       <div className="flex gap-4">
-                        <img className="h-3 w-3 cursor-pointer" 
-                        src="/images/edit.svg" 
-                        alt="edit-button" 
-                        onClick={()=>navigate("/employees/employee-details/"+user.id)}
+                        <img
+                          className="h-3 w-3 cursor-pointer"
+                          src="/images/edit.svg"
+                          alt="edit-button"
+                          onClick={() => navigate('/employees/employee-details/' + user.id)}
                         />
                         <img
-                          onClick={() => deleteEmployee(user?.id)}
+                          onClick={() => deleteEmployee(user.id)}
                           className="h-3 w-3 cursor-pointer"
                           src="/images/trash.svg"
                           alt=""

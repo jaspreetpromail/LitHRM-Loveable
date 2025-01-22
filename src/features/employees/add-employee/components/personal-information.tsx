@@ -105,7 +105,6 @@ const PersonalInformation = () => {
               control={form.control}
               label="Contact Number"
               placeholder="contact number"
-              maxLength={10}
             />
 
           </div>
