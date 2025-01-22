@@ -15,7 +15,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 const schema = z.object({
   imgUrl: z.string(),
   fullName: z.string().min(1, 'Full Name is required'),
-  phone: z.string().min(10, 'Phone number is required').max(10, 'The phone number must be correct'),
+  phone: z.string().regex(/^\d{10}$/, 'Phone number must be exactly 10 digits'),
   dob: z.union([z.string().min(1, 'Date of birth is required'), z.date()]),
   bloodGroup: z.string().min(1, 'Blood group is required'),
   address: z.string().min(1, 'Address is required'),
@@ -104,8 +104,10 @@ const PersonalInformation = () => {
               type="number"
               control={form.control}
               label="Contact Number"
-              placeholder="Contact number"
+              placeholder="contact number"
+              maxLength={10}
             />
+
           </div>
           <TextField formClass="w-full" name="email" control={form.control} label="Email" placeholder="Enter email" />
           <div className="flex gap-4 w-full">
@@ -152,23 +154,21 @@ const PersonalInformation = () => {
           />
 
           <TextField formClass="w-full" name="address" control={form.control} label="Address" placeholder="Address" />
-
+          <div className="flex items-center justify-between">
+            <span className="text-xs">Permanent Address</span>
+            <div className="flex items-center gap-2">
+              <Checkbox onCheckedChange={handleSameAsCurrent} id="sameAsCurrent" />
+              <label htmlFor="sameAsCurrent" className="text-xs text-gray-950">
+                Same as Current Address
+              </label>
+            </div>
+          </div>
           <TextField
             formClass="w-full"
             name="permanentAddress"
             control={form.control}
-            label="Permanent Address"
             placeholder="Permanent address"
           />
-          {/* <div className="flex items-center justify-between">
-                <span>Permanent Address</span>
-                <div className="flex items-center gap-2">
-                  <Checkbox onCheckedChange={handleSameAsCurrent} id="sameAsCurrent" />
-                  <label htmlFor="sameAsCurrent" className="text-xs text-gray-950">
-                    Same as Current Address
-                  </label>
-                </div>
-              </div> */}
         </div>
         <div className="flex items-center justify-center">
           <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">

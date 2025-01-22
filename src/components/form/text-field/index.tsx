@@ -37,6 +37,7 @@ type TextFieldProps<TFieldValues extends FieldValues, TFieldName extends FieldPa
    */
   iconPath?: string;
   formClass?: string;
+  maxLength?: number;
 };
 
 /**
@@ -53,6 +54,7 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
   disabled,
   iconPath,
   formClass,
+  maxLength
 }: TextFieldProps<TFieldValues, TFieldName>): JSX.Element => {
   return (
     <FormField
@@ -74,7 +76,7 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
               </div>
             )}
             <FormControl className="w-full">
-              <Input {...field} type={type} placeholder={placeholder} disabled={disabled} />
+              <Input maxLength={maxLength} {...field} type={type} placeholder={placeholder} disabled={disabled} />
             </FormControl>
           </div>
           <FormMessage />

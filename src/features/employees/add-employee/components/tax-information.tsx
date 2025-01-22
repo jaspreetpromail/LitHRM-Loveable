@@ -10,12 +10,16 @@ import { Typography } from '@/components/common/typography';
 import { useState } from 'react';
 
 const schema = z.object({
-  esiNumber: z.string(),
-  pfNo: z.string(),
-  aadharNumber: z.string().length(12, 'Aadhar number must be exactly 12 digits.'),
-  panCard: z
+  esiNumber: z
     .string()
-    .length(10, 'PAN card number must be exactly 10 characters.')
+    .length(17, 'ESI number must be exactly 17 digits.')
+    .regex(/^\d+$/, 'ESI number must be purely numeric.'),
+  pfNo: z
+    .string()
+    .length(12, 'PF number must be exactly 12 digits.')
+    .regex(/^\d+$/, 'PF number must be purely numeric.'),
+  aadharNumber: z.string().length(12, 'Aadhar number must be exactly 12 digits.'),
+  panCard: z.string().length(10, 'PAN card number must be exactly 10 characters.'),
 });
 
 export type TaxInformationInput = z.TypeOf<typeof schema>;

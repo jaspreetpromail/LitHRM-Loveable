@@ -110,7 +110,7 @@ const Salary = () => {
                         </Avatar>
                         <div className="flex flex-col">
                           <span className="text-xs font-bold w-max">{user.employeeId}</span>
-                          <span className="text-xs text-[#5c5b5b] w-max">{user?.fullName || 'N/A'}</span>
+                          <span className="text-xs text-[#4a4949] w-max">{user?.fullName || 'N/A'}</span>
                         </div>
                       </div>
                     </td>

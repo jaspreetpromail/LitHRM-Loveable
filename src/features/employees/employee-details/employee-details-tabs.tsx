@@ -8,7 +8,7 @@ const EmployeeDetailsTabs = () => {
       id: '1',
       startDate: '29 jan',
       endDate: '1 feb',
-      type: 'Emergency Leave',
+      type: 'Emergency Leave', 
       status: 'unpaid',
       deductionDays: '1',
       amount: 'INR 400.00',
