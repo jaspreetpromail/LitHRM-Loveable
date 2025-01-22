@@ -7,20 +7,25 @@ import { Form } from '@/components/ui/form';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 import { Button } from '@/components/ui/button';
 import { Typography } from '@/components/common/typography';
-import { useState } from 'react';
 
 const schema = z.object({
-  esiNumber: z
-    .string()
-    .length(17, 'ESI number must be exactly 17 digits.')
-    .regex(/^\d+$/, 'ESI number must be purely numeric.'),
-  pfNo: z
-    .string()
-    .length(12, 'PF number must be exactly 12 digits.')
-    .regex(/^\d+$/, 'PF number must be purely numeric.'),
-  aadharNumber: z.string().length(12, 'Aadhar number must be exactly 12 digits.'),
-  panCard: z.string().length(10, 'PAN card number must be exactly 10 characters.'),
+  esiNumber: z.string(),
+  pfNo: z.string(),
+  aadharNumber: z.string(),
+  panCard: z.string(),
 });
+// const schema = z.object({
+//   esiNumber: z
+//     .string()
+//     .length(17, 'ESI number must be exactly 17 digits.')
+//     .regex(/^\d+$/, 'ESI number must be purely numeric.'),
+//   pfNo: z
+//     .string()
+//     .length(12, 'PF number must be exactly 12 digits.')
+//     .regex(/^\d+$/, 'PF number must be purely numeric.'),
+//   aadharNumber: z.string().length(12, 'Aadhar number must be exactly 12 digits.'),
+//   panCard: z.string().length(10, 'PAN card number must be exactly 10 characters.'),
+// });
 
 export type TaxInformationInput = z.TypeOf<typeof schema>;
 

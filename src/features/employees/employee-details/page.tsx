@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import { DropdownMenu, DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
@@ -24,13 +24,13 @@ const EmployeeDetails = () => {
     if (response) setEmployee(response);
   };
 
-  const changePassword = (id?: string) => {
+  const changePassword = (id: string) => {
     onDialogChange('changePassword', true, id);
   };
 
   useEffect(() => {
     fetch();
-  }, []);
+  }, [id]);
 
   return (
     <Fragment>
@@ -110,7 +110,7 @@ const EmployeeDetails = () => {
           <ul className="flex text-xs ">
             <li className="pt-5">
               <h5 className="text-[#8a8a8b] mb-2"> Employee Type</h5>
-              {employee?.employeeType}
+              {employee?.employeeType || 'N/a'}
             </li>
             <li className="p-5">
               <h5 className="text-[#8a8a8b] mb-2"> Employee Code</h5>
@@ -118,15 +118,15 @@ const EmployeeDetails = () => {
             </li>
             <li className="p-5">
               <h5 className="text-[#8a8a8b] mb-2">Designation</h5>
-              {employee?.designation}
+              {employee?.designation || 'N/a'}
             </li>
             <li className="p-5">
               <h5 className="text-[#8a8a8b] mb-2">Department</h5>
-              {employee?.department}
+              {employee?.department || 'N/a'}
             </li>
             <li className="p-5">
               <h5 className="text-[#8a8a8b] mb-2"> Date of Joining</h5>
-              {employee?.dateOfJoining}
+              {employee?.dateOfJoining || 'N/a'}
             </li>
             <li className="p-5">
               <h5 className="text-[#8a8a8b] mb-2"> ESI Number</h5>
