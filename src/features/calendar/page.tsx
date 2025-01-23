@@ -2,7 +2,7 @@ import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
 import { Button } from '@/components/ui/button';
 import cn from '@/utils/cn';
-import { useLeaveStore, useSidebarStore } from '@/stores';
+import { useHolidaysStore, useSidebarStore } from '@/stores';
 import { Calendar } from '@/components/ui/calendar';
 import { search } from '@/http/generic-api';
 import { IHoliday } from '@/types/leaves';
@@ -13,64 +13,6 @@ import { dateUtil } from '@/utils/date';
 const CalendarPage = () => {
   const { expanded } = useSidebarStore();
 
-  // const items = [
-  //   {
-  //     id: '1',
-  //     date: 'Jan-01-2021',
-  //     day: 'Friday',
-  //     reason: "New Year's Day",
-  //     type: 'Holiday',
-  //   },
-  //   {
-  //     id: '2',
-  //     date: 'Feb-01-2021',
-  //     day: 'Wednesday',
-  //     reason: 'Lohri',
-  //     type: 'Office Celebration',
-  //   },
-  //   {
-  //     id: '3',
-  //     date: 'Mar-01-2021',
-  //     day: 'Tuesday',
-  //     reason: 'Republic Day',
-  //     type: 'Holiday',
-  //   },
-  //   {
-  //     id: '4',
-  //     date: 'Apr-02-2021',
-  //     day: 'Sunday',
-  //     reason: "Valentine's Day",
-  //     type: 'Early Leave',
-  //   },
-  //   {
-  //     id: '5',
-  //     date: 'May-03-2021',
-  //     day: 'Tuesday',
-  //     reason: 'Maha Shivratri',
-  //     type: 'Early Leave',
-  //   },
-  //   {
-  //     id: '6',
-  //     date: 'Jun-03-2021',
-  //     day: 'Monday',
-  //     reason: 'Holi',
-  //     type: 'Holiday',
-  //   },
-  //   {
-  //     id: '7',
-  //     date: 'Jun-04-2021',
-  //     day: 'Wednesday',
-  //     reason: 'Vaisakhi, Mesadi, Ambedkar Jayanti',
-  //     type: 'Holiday',
-  //   },
-  //   {
-  //     id: '8',
-  //     date: 'Jul-03-2021',
-  //     day: 'Monday',
-  //     reason: 'Monday',
-  //     type: 'Holiday',
-  //   },
-  // ];
   const {
     entities: items,
     pageNo,
@@ -82,7 +24,7 @@ const CalendarPage = () => {
     setPageSize,
     isNextDisabled,
     isPrevDisabled,
-  } = useLeaveStore();
+  } = useHolidaysStore();
 
   const fetch = async () => {
     try {
@@ -121,7 +63,7 @@ const CalendarPage = () => {
               </Button>
             </div>
           </div>
-          
+
           <Fragment>
             <div
               className={cn(

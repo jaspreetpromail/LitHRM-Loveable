@@ -1,6 +1,6 @@
 import { Fragment, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
-import { Menu } from 'lucide-react';
+import { ChevronRight, Menu } from 'lucide-react';
 import cn from '@/utils/cn';
 import { useSidebarStore } from '@/stores/sidebar';
 import { Paths } from '@/constants';
@@ -12,69 +12,78 @@ const SIDEBAR_ITEMS = [
     path: Paths.DASHBOARD,
     title: 'Dashboard',
     extras: false,
+    options: [],
   },
   {
     path: Paths.EMPLOYEES,
     title: 'Employees',
     extras: false,
+    options: [],
   },
   {
     path: Paths.TIMELINES,
     title: 'Timelines',
     extras: false,
+    options: [],
   },
   {
     path: Paths.LEAVES,
     title: 'Leaves',
     extras: false,
+    options: [],
   },
   {
     path: Paths.MY_RATING,
     title: 'My Rating',
     extras: false,
+    options: [],
   },
   {
     path: Paths.SALARY,
     title: 'Salary',
     extras: false,
+    options: [],
   },
   {
     path: Paths.NOTICE_BOARD,
     title: 'Notice Board',
     extras: false,
+    options: [],
   },
   {
     path: Paths.POLICIES,
     title: 'Policies',
     extras: false,
+    options: [],
   },
   {
     path: Paths.CALENDAR,
     title: 'Calendar',
     extras: false,
+    options: [],
   },
   {
     path: Paths.OUR_RULES,
     title: 'Our Rules',
     extras: false,
+    options: [],
   },
   {
     path: Paths.ADMINISTRATOR,
     title: 'Administrator',
-    extras: false,
+    extras: true,
     options: [
       {
-        path: Paths.ADMINISTRATOR + Paths.DEPARTMENT,
+        path:  Paths.DEPARTMENT,
         title: 'Department',
         extras: false,
       },
     ],
-    
   },
 ];
 
 const Sidebar = (): JSX.Element => {
-  const { expanded, toggleExpanded, isSmallExpanded } = useSidebarStore();
+  const { expanded, toggleExpanded, isSmallExpanded, expandedMenus, setExpandedMenus } = useSidebarStore();
 
   const tabs = SIDEBAR_ITEMS;
 
@@ -111,45 +120,136 @@ const Sidebar = (): JSX.Element => {
         {tabs.length > 0 &&
           tabs.map((menu, index) => (
             <Fragment key={index}>
-              <NavLink
-                to={menu.path}
-                className={({ isActive }) =>
-                  cn('group flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md', {
-                    'bg-white active': isActive,
-                    'border-transparent bg-[#393A46] hover:bg-white': !isActive,
-                  })
-                }
-              >
-                <img
-                  src={`/images/sidebar-inactive/${menu.title}.svg`}
-                  className="inactive block w-4 flex-shrink-0 group-hover:hidden"
-                  alt={menu.title}
-                />
-                <img
-                  src={`/images/sidebar-active/${menu.title}.svg`}
-                  className="active hidden w-4 flex-shrink-0 group-hover:block"
-                  alt={menu.title}
-                />
-                <h2
-                  className={cn(
-                    'text-sm whitespace-pre duration-500 transition-opacity text-basic group-hover:hidden',
-                    !expanded && 'opacity-0 overflow-hidden',
-                  )}
+              {menu.extras ? (
+                <span
+                  onClick={() => setExpandedMenus(index)}
+                  className={cn('group flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md', {
+                    'bg-white active': expandedMenus[index],
+                    'border-transparent bg-[#393A46] hover:bg-white': !expandedMenus[index],
+                  })}
                 >
-                  {menu?.title}
-                </h2>
-                <h2
-                  className={cn(
-                    'text-sm hidden whitespace-pre duration-500 transition-opacity text-theme-basic group-hover:block',
-                    !expanded && 'opacity-0 overflow-hidden',
-                  )}
+                  <img
+                    src={`/images/sidebar-inactive/${menu.title}.svg`}
+                    className="inactive block w-4 flex-shrink-0 group-hover:hidden"
+                    alt={menu.title}
+                  />
+                  <img
+                    src={`/images/sidebar-active/${menu.title}.svg`}
+                    className="active hidden w-4 flex-shrink-0 group-hover:block"
+                    alt={menu.title}
+                  />
+                  <h2
+                    className={cn(
+                      'text-sm whitespace-pre duration-500 transition-opacity text-basic group-hover:hidden',
+                      !expanded && 'opacity-0 overflow-hidden',
+                    )}
+                  >
+                    {menu?.title}
+                  </h2>
+                  <h2
+                    className={cn(
+                      'text-sm hidden whitespace-pre duration-500 transition-opacity text-theme-basic group-hover:block',
+                      !expanded && 'opacity-0 overflow-hidden',
+                    )}
+                  >
+                    {menu?.title}
+                  </h2>
+
+                  <ChevronRight
+                    color="white"
+                    className={cn(
+                      'ml-4 inactive block w-4 h-4 flex-shrink-0 group-hover:hidden transition-all duration-100',
+                      expandedMenus[index] && 'rotate-90',
+                    )}
+                  />
+                  <ChevronRight
+                    color="black"
+                    className={cn(
+                      'ml-4 active hidden w-4 h-4 flex-shrink-0 group-hover:block transition-all duration-100',
+                      expandedMenus[index] && 'rotate-90',
+                    )}
+                  />
+                </span>
+              ) : (
+                <NavLink
+                  to={menu.path}
+                  className={({ isActive }) =>
+                    cn('group flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md', {
+                      'bg-white active': isActive,
+                      'border-transparent bg-[#393A46] hover:bg-white': !isActive,
+                    })
+                  }
                 >
-                  {menu?.title}
-                </h2>
-              </NavLink>
+                  <img
+                    src={`/images/sidebar-inactive/${menu.title}.svg`}
+                    className="inactive block w-4 flex-shrink-0 group-hover:hidden"
+                    alt={menu.title}
+                  />
+                  <img
+                    src={`/images/sidebar-active/${menu.title}.svg`}
+                    className="active hidden w-4 flex-shrink-0 group-hover:block"
+                    alt={menu.title}
+                  />
+                  <h2
+                    className={cn(
+                      'text-sm whitespace-pre duration-500 transition-opacity text-basic group-hover:hidden',
+                      !expanded && 'opacity-0 overflow-hidden',
+                    )}
+                  >
+                    {menu?.title}
+                  </h2>
+                  <h2
+                    className={cn(
+                      'text-sm hidden whitespace-pre duration-500 transition-opacity text-theme-basic group-hover:block',
+                      !expanded && 'opacity-0 overflow-hidden',
+                    )}
+                  >
+                    {menu?.title}
+                  </h2>
+                </NavLink>
+              )}
 
-              
-
+              {expandedMenus[index] &&
+                menu.options.length > 0 &&
+                menu.options?.map((option) => (
+                  <NavLink
+                    key={option.title}
+                    to={option.path}
+                    className={({ isActive }) =>
+                      cn('group flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md', {
+                        'bg-white active': isActive,
+                        'border-transparent bg-[#393A46] hover:bg-white': !isActive,
+                      })
+                    }
+                  >
+                    <img
+                      src={`/images/sidebar-inactive/Administrator.svg`}
+                      className="inactive block w-4 flex-shrink-0 group-hover:hidden"
+                      alt={option.title}
+                    />
+                    <img
+                      src={`/images/sidebar-active/Administrator.svg`}
+                      className="active hidden w-4 flex-shrink-0 group-hover:block"
+                      alt={option.title}
+                    />
+                    <h2
+                      className={cn(
+                        'text-sm whitespace-pre duration-500 transition-opacity text-basic group-hover:hidden',
+                        !expanded && 'opacity-0 overflow-hidden',
+                      )}
+                    >
+                      {option?.title}
+                    </h2>
+                    <h2
+                      className={cn(
+                        'text-sm hidden whitespace-pre duration-500 transition-opacity text-theme-basic group-hover:block',
+                        !expanded && 'opacity-0 overflow-hidden',
+                      )}
+                    >
+                      {option?.title}
+                    </h2>
+                  </NavLink>
+                ))}
             </Fragment>
           ))}
       </div>
