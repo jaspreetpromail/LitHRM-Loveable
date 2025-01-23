@@ -57,7 +57,7 @@ const Leaves = () => {
   const fetch = async () => {
     const response = await search<ILeave>('leaves', { pageNo, pageSize, query: { status: 'pending', ...filters } });
     if (response) setEntities(response);
-  };
+  };  
 
   const approveRejectLeave = async (path: string, leaveId: string) => {
     await create<ILeaveStatus, ILeave>('leaves', { leaveId }, path);

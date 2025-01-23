@@ -20,6 +20,8 @@ export const Paths = {
   POLICIES: '/policies',
   CALENDAR: '/calendar',
   OUR_RULES: '/our-rules',
+  ADMINISTRATOR: '/administrator',
+  DEPARTMENT: '/administrator/department',
   ADD_EMPLOYEE: '/employees/add-employee',
   EDIT_EMPLOYEE: '/employees/edit-employee/:id',
   EMPLOYEE_DETAILS: '/employees/employee-details/:id',

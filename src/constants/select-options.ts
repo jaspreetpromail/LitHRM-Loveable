@@ -89,6 +89,10 @@ const HIGHEST_EDUCATION =[
   { label: "Bachelor's Degree", value: 'bachelorsDegree' },
   { label: "Master's Degree", value: 'mastersDegree' },
   { label: 'Other', value: 'other' },
+];
+
+const ADMINISTRATOR =[
+  { label: "Department", value: "department" },
 ]
 
 export {
@@ -102,4 +106,5 @@ export {
   STATUS_LEAVES,
   DESIGNATION_OFFICIAL,
   REPORTING_MANAGER_OPTIONS,
+  ADMINISTRATOR,
 };

@@ -58,6 +58,19 @@ const SIDEBAR_ITEMS = [
     title: 'Our Rules',
     extras: false,
   },
+  {
+    path: Paths.ADMINISTRATOR,
+    title: 'Administrator',
+    extras: false,
+    options: [
+      {
+        path: Paths.ADMINISTRATOR + Paths.DEPARTMENT,
+        title: 'Department',
+        extras: false,
+      },
+    ],
+    
+  },
 ];
 
 const Sidebar = (): JSX.Element => {
@@ -134,6 +147,9 @@ const Sidebar = (): JSX.Element => {
                   {menu?.title}
                 </h2>
               </NavLink>
+
+              
+
             </Fragment>
           ))}
       </div>

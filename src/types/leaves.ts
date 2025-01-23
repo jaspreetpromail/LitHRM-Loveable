@@ -64,3 +64,11 @@ export interface User {
 export interface Role {
   id: string;
 }
+
+export interface IHoliday{
+  id: string;          
+  date: string;       
+  day: string;        
+  type: string;        
+  reason: string;    
+} 

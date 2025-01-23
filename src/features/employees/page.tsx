@@ -27,7 +27,7 @@ const Employees = () => {
     pageSize,
     filters,
     setEntities,
-    totalRecords,
+    totalRecords, 
     setPageNumber,
     setPageSize,
     isNextDisabled,

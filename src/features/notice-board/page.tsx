@@ -46,7 +46,7 @@ const NoticeBoard = () => {
 
   return (
     <Fragment>
-      <Header>
+      <Header> 
         <HeaderPageTitle>Notice Board</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
