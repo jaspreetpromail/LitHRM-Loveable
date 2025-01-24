@@ -1,16 +1,11 @@
 import { Fragment, useEffect } from 'react';
 import { create, search } from '@/http/generic-api';
-import { useLeaveStore, useLoadingStore } from '@/stores';
-import Spinner from '@/components/common/loaders/spinner';
+import { useDialogStore, useLeaveStore, useLoadingStore } from '@/stores';
 import { dateUtil } from '@/utils/date';
 import { ILeave } from '@/types/leaves';
-import { Calendar, X } from 'lucide-react';
 import Header, { HeaderPageTitle } from '../shared/header';
 import FilterSelect from '@/components/common/filter-select';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import cn from '@/utils/cn';
-import { Check } from 'lucide-react';
-import { Info } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,6 +14,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Typography } from '@/components/common/typography';
 import { useActionStore } from '../leaves/components/toggle-store';
+import CheckInOut from './components/check-in-out';
+import NotificationsList from './components/notifications-list';
 
 interface IRequestStatus {
   leaveId: string;
@@ -59,6 +56,7 @@ const Dashboard = () => {
   const { entities: leaves, pageNo, pageSize, filters, setEntities, setFilters } = useLeaveStore();
   const { requestLoading: isLoading } = useLoadingStore();
   const { action, setAction } = useActionStore();
+  const { onDialogChange } = useDialogStore();
 
   const fetch = async () => {
     const response = await search<ILeave>('leaves', { serverPaging: false });
@@ -90,6 +88,16 @@ const Dashboard = () => {
     setFilters({ search: value });
   };
 
+  const checkInOut = () => {
+    onDialogChange('checkInOut', true);
+    fetch();
+  };
+
+  const notificationsList = () => {
+    onDialogChange('notificationsList', true);
+    fetch();
+  };
+
   return (
     <Fragment>
       <Header>
@@ -102,11 +110,19 @@ const Dashboard = () => {
                 <p className="text-primary text-xs">Today | 10:15 AM</p>
               </div>
               <div>
-                <img src="/images/logout.svg" className="h-6 w-6" alt="" />
+                <img 
+                onClick={checkInOut} 
+                src="/images/logout.svg" 
+                className="h-6 w-6" 
+               />
               </div>
             </div>
           </div>
-          <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
+          <img
+          onClick={notificationsList}
+          src="/images/ic_notify.svg" 
+          className="h-4 w-4 mr-2" 
+          />
         </div>
       </Header>
 
@@ -115,15 +131,15 @@ const Dashboard = () => {
         <div className="flex-[1.3]">
           <div className=" flex justify-between items-center bg-gradient-to-b from-primary-light to-primary text-white px-5 rounded-3xl mb-6">
             <div>
-            <div className="flex gap-2 pb-4">
-              <img className="w-4 h-4" src="/images/sidebar-inactive/whiteCalendar.svg" />
-              <h3 className="text-xs">07 Oct, 2020 10:30 AM</h3>
-            </div>
-            <h4 className="pb-2 text-xs">Hello, Johnson Marshall</h4>
-            <p className="text-sm font-bold">Manage all task related activities</p>
+              <div className="flex gap-2 pb-4">
+                <img className="w-4 h-4" src="/images/sidebar-inactive/whiteCalendar.svg" />
+                <h3 className="text-xs">07 Oct, 2020 10:30 AM</h3>
+              </div>
+              <h4 className="pb-2 text-xs">Hello, Johnson Marshall</h4>
+              <p className="text-sm font-bold">Manage all task related activities</p>
             </div>
             <div>
-              <img src='/images/2206 (1) copy.png' className='h-28 w-40' />
+              <img src="/images/2206 (1) copy.png" className="h-28 w-40" />
             </div>
           </div>
 
@@ -240,10 +256,9 @@ const Dashboard = () => {
             </div>
           </div>
         </div>
-        
+
         <div className="right flex-1 ml-6">
           <div className="flex mb-6">
-
             <div className="flex-1 bg-[#FF7476] bg-cover bg-center text-[#FFFFFF] px-4 pt-4 mr-4 h-24 rounded-2xl">
               <div className="flex justify-between items-end mb-4">
                 <h2 className="text-2xl font-bold">27</h2>
@@ -274,11 +289,11 @@ const Dashboard = () => {
             </div>
           </div>
           <div className="bg-white shadow-md shadow-[#0000001C] mb-6 rounded-lg ">
-          <div className="flex justify-between items-center pl-5 p-1 border-b">
+            <div className="flex justify-between items-center pl-5 p-1 border-b">
               <h2 className="text-[#1C1D1E] text-sm font-bold">Projects Timeline Overview</h2>
               <FilterSelect className="w-24 pr-5" placeholder="Filter" options={options} onChange={onSelectChange} />
             </div>
-            <div className='h-[calc(100dvh-270px)] overflow-y-scroll no-scrollbar'>
+            <div className="h-[calc(100dvh-270px)] overflow-y-scroll no-scrollbar">
               {projects.map((project) => (
                 <div key={project.title} className="p-3 px-4 flex border-b">
                   <div className="flex h-10 w-10 text-center bg-gradient-to-b from-[#058BF7] to-[#1AADFD] shadow-lg shadow-[#0A93F83B] text-white rounded-lg">
@@ -294,8 +309,8 @@ const Dashboard = () => {
                       <p className="text-xs text-[#7e7f80]">{project.message}</p>
                     </div>
                     <div className="flex items-center gap-2">
-                    <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                    <p className="text-xs text-[#222431]">{project.date}</p>
+                      <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                      <p className="text-xs text-[#222431]">{project.date}</p>
                     </div>
                   </div>
                 </div>
@@ -307,6 +322,8 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+      <CheckInOut dialogKey="checkInOut" />
+      <NotificationsList dialogKey='notificationsList'/>
     </Fragment>
   );
 };

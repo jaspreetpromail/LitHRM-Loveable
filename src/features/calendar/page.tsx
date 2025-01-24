@@ -91,7 +91,7 @@ const CalendarPage = () => {
                         <span className="text-[#4a4949] text-xs w-max">{item.day}</span>
                       </td>
 
-                      <td>
+                      <td className='break-words w-1/4'>
                         <span className="text-[#4a4949] text-xs">{item.reason}</span>
                       </td>
 

@@ -72,3 +72,8 @@ export interface IHoliday{
   type: string;        
   reason: string;    
 } 
+export interface IDepartment{
+  id: string
+  name: string
+  
+}

@@ -60,7 +60,7 @@ export interface IOfficialInfo {
   dateOfJoining?: Date | string;
   employeeId?: string;
   designation?: string;
-  department?: string;
+  departmentId?: string;
   reportingManager?: string;
 }
 

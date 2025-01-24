@@ -102,8 +102,8 @@ const MyRating = () => {
                 <tr className="h-12 border-b">
                   <th className="pl-6 font-thin">Employee</th>
                   <th className="pl-2 font-thin">Designation</th>
-                  <th className="pl-7 font-thin">Current Rating</th>
-                  <th className="pl-2 font-thin">Comments</th>
+                  <th className="pl-4 font-thin">Current Rating</th>
+                  <th className="pl-1 font-thin">Comments</th>
                 </tr>
               </thead>
               <tbody>
@@ -140,7 +140,7 @@ const MyRating = () => {
                       </div>
                     </td>
 
-                    <td className="text-[#131313] max-w-xs">
+                    <td className="text-[#131313] w-1/3">
                       <span className="text-[#4a4949] text-xs break-words">{user.comments}</span>
                     </td>
                   </tr>
