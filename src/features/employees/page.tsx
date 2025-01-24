@@ -28,10 +28,10 @@ const Employees = () => {
     filters,
     setEntities,
     totalRecords, 
-    setPageNumber,
+    setPageNumber, 
     setPageSize,
     isNextDisabled,
-    isPrevDisabled,
+    isPrevDisabled,  
     setFilters,
   } = useEmployeeStore();
   const { onDialogChange } = useDialogStore();
@@ -129,7 +129,7 @@ const Employees = () => {
               </thead>
               <tbody>
                 {entities.map((user) => (
-                  <tr key={user.id} className="hover:bg-[#F2F2F2]">
+                  <tr key={user.id} className="hover:bg-[#F2F2F2] w-max">
                     <td className="p-2 px-4">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-theme-border">
@@ -144,16 +144,16 @@ const Employees = () => {
                         </div>
                       </div>
                     </td>
-                    <td className="p-2">
+                    <td className="p-2"> 
                       <span className="text-[#DC6465] capitalize text-xs w-max">{user?.designation || 'N/A'}</span>
                     </td>
-                    <td className="p-2">
-                      <div className="flex flex-col">
+                    <td className="p-2 w-28">
+                      <div className="flex flex-col break-words w-1/2">
                         <span className="text-[#4a4949] text-xs w-max">{user?.user?.phone || 'N/A'}</span>
-                        <span className="text-[#4a4949] text-xs w-max">{user?.user?.email || 'N/A'}</span>
+                        <span className="text-[#4a4949] text-xs">{user?.user?.email || 'N/A'}</span>
                       </div>
                     </td>
-                    <td className="p-2 flex items-center gap-2 pt-5">
+                    <td className=" flex items-center gap-2 pt-5">
                       <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                       <span className="text-xs w-max text-[#4a4949]">
                         {dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}

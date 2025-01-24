@@ -6,12 +6,14 @@ import { useSidebarStore } from './sidebar';
 import { createEntityStore } from './base/factories';
 import { IEmployee } from '@/types/employee';
 import { IRole } from '@/types/roles';
-import { IHoliday, ILeave } from '@/types/leaves';
+import { IDepartment, IHoliday, ILeave } from '@/types/leaves';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useRolesStore = createEntityStore<IRole>('roles');
 const useLeaveStore = createEntityStore<ILeave>('leaves');
 const useHolidaysStore = createEntityStore<IHoliday>('holidays');
+const useDepartmentsStore = createEntityStore<IDepartment>('department');
+
 
 const resetStore = () => {
   useAlertStore.getState().reset?.();
@@ -23,9 +25,11 @@ const resetStore = () => {
   useRolesStore.getState().reset?.();
   useLeaveStore.getState().reset?.();
   useHolidaysStore.getState().reset?.();
+  useDepartmentsStore.getState().reset?.();
 };
 
 export {
+  useDepartmentsStore,
   useAlertStore,
   useAuthStore,
   useDialogStore,

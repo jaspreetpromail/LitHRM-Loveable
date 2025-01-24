@@ -62,14 +62,14 @@ const SIDEBAR_ITEMS = [
     extras: false,
     options: [],
   },
+  // {
+  //   path: Paths.OUR_RULES,
+  //   title: 'Our Rules',
+  //   extras: false,
+  //   options: [],
+  // },
   {
-    path: Paths.OUR_RULES,
-    title: 'Our Rules',
-    extras: false,
-    options: [],
-  },
-  {
-    path: Paths.ADMINISTRATOR,
+    path: Paths.ADMINISTRATOR,  
     title: 'Administrator',
     extras: true,
     options: [
@@ -223,12 +223,12 @@ const Sidebar = (): JSX.Element => {
                     }
                   >
                     <img
-                      src={`/images/sidebar-inactive/Administrator.svg`}
+                      src={`/images/sidebar-inactive/${option.title}.svg`}
                       className="inactive block w-4 flex-shrink-0 group-hover:hidden"
                       alt={option.title}
                     />
                     <img
-                      src={`/images/sidebar-active/Administrator.svg`}
+                      src={`/images/sidebar-active/${option.title}.svg`}
                       className="active hidden w-4 flex-shrink-0 group-hover:block"
                       alt={option.title}
                     />

@@ -100,22 +100,22 @@ const Timelines = () => {
               <tbody>
                 {userData.map((user) => (
                   <tr key={user.id} className="hover:bg-[#F2F2F2]">
-                    <td className="p-4 px-5">
-                      <div className="font-bold text-xs">{user.project}</div>
+                    <td className="p-2">
+                      <div className="font-bold w-max text-xs">{user.project}</div>
                     </td>
 
-                    <td className="p-4 truncate">
+                    <td className="break-words w-1/3">
                       <span className="text-[#4a4949] text-xs">{user.description}</span>
                     </td>
 
-                    <td className="flex items-center gap-2 pt-4">
+                    <td className="flex items-center gap-2 p-4 w-max">
                       <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                       <div>
                         <span className="text-[#4a4949] text-xs">{user.date}</span>
                       </div>
                     </td>
 
-                    <td>
+                    <td className='w-max'>
                       <h3 className="text-[#4a4949] text-xs">{user.status}</h3>
                     </td>
 

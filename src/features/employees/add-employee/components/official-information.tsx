@@ -12,13 +12,17 @@ import { Typography } from '@/components/common/typography';
 import { useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { current } from 'immer';
+import { useDepartmentsStore } from '@/stores';
+import { search } from '@/http/generic-api';
+import { IDepartment } from '@/types/leaves';
+import { useEffect } from 'react';
 
 const schema = z.object({
   employeeType: z.string().min(1, 'Employee Type is required'),
   dateOfJoining: z.union([z.string().min(1, 'Date Of Joining is required'), z.date()]),
   employeeId: z.string().min(1, 'Employee Code is required'),
   designation: z.string().min(1, 'Designation is required'),
-  department: z.string().min(1, 'Department is required.'),
+  departmentId: z.string().min(1, 'Department is required.'),
   reportingManager: z.string().optional(),
 });
 
@@ -40,7 +44,7 @@ const OfficialInformation = () => {
       dateOfJoining: officialInfo?.dateOfJoining || '',
       employeeId: officialInfo?.employeeId || getEmployeeId(),
       designation: officialInfo?.designation || '',
-      department: officialInfo?.department || '',
+      departmentId: officialInfo?.department || '',
       reportingManager: officialInfo?.reportingManager || '',
     },
   });
@@ -70,6 +74,40 @@ const OfficialInformation = () => {
       </div>
     );
   }
+
+  const {
+    entities,
+    
+    setEntities,
+   
+  } = useDepartmentsStore();
+
+  const fetch = async () => {
+    try {
+      const response = await search<IDepartment>('departments', {
+        serverPaging:false
+      });
+      if (response) {
+        setEntities(response);
+        console.log('departments', response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    }
+  };
+
+    const depOptions = entities.map((item)=>(
+        {
+          label:item.name,
+          value:item.id
+        }
+    ))
+
+  useEffect(() => {
+    fetch();
+  }, []);
+
+
 
   return (
     <Form {...form}>
@@ -101,9 +139,9 @@ const OfficialInformation = () => {
               placeholder="Designation"
             />
             <SelectField
-              name="department"
+              name="departmentId"
               control={form.control}
-              options={DEPARTMENT}
+              options={depOptions}
               label="Department"
               placeholder="Department"
             />
