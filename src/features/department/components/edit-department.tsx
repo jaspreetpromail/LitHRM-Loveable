@@ -1,12 +1,11 @@
 import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
-import { create, search } from '@/http/generic-api';
+import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
-import { IAddDepartment, IDepartment, IEditDepartment } from '@/types/employee';
+import { IDepartment, IEditDepartment } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
@@ -30,7 +29,7 @@ const EditDepartment: React.FC<EditDepartmentProps> = ({ dialogKey }) => {
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
-      name: name || '',
+      name: '',
     },
   });
 
@@ -43,10 +42,10 @@ const EditDepartment: React.FC<EditDepartmentProps> = ({ dialogKey }) => {
     navigate(Paths.DEPARTMENT);
   };
 
-  const fetch = async () => {
-      const response = await search<IDepartment>('leaves');
-      if (response);
-    };  
+  // const fetch = async () => {
+  //     const response = await search<IDepartment>('leaves');
+  //     if (response);
+  //   };  
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
