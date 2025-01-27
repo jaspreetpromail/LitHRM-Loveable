@@ -10,7 +10,7 @@ export const Paths = {
   OTP: '/verify',
   RESET_PASSWORD: '/reset-password',
   DASHBOARD: '/dashboard',
-  NO_ACCESS: '/permission-revoked',
+  NO_ACCESS: '/permission-revokadministratored',
   EMPLOYEES: '/employees',
   TIMELINES: '/timelines',
   LEAVES: '/leaves',
@@ -22,9 +22,12 @@ export const Paths = {
   OUR_RULES: '/our-rules',
   ADMINISTRATOR: '/administrator',
   DEPARTMENT: '/administrator/department',
+  RATING: '/administrator/rating',
+  ADD_DEPARTMENT: '/administrator/department/add-department',
   ADD_EMPLOYEE: '/employees/add-employee',
   EDIT_EMPLOYEE: '/employees/edit-employee/:id',
   EMPLOYEE_DETAILS: '/employees/employee-details/:id',
   CHANGE_PASSWORD: "/change-password",
   NOT_FOUND: '*',
+
 };

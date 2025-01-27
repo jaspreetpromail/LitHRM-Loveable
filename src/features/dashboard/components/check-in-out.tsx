@@ -12,14 +12,14 @@ const CheckInOut: React.FC<CheckInOutProps> = ({ dialogKey }) => {
   const { dialogs, onDialogChange } = useDialogStore();
 
   const CheckInOut = async () => {
-    onDialogChange(dialogKey, false);
+    onDialogChange(dialogKey, false);   
   };
 
   const [data, setData] = useState({ time: '' });
 
   const handleChange = (e:any) => {
     const { name, value } = e.target;
-    setData({ ...data, [name]: value });
+    setData({ ...data, [name]: value }); 
   };
 
   return (

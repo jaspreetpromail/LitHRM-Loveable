@@ -13,7 +13,7 @@ const useRolesStore = createEntityStore<IRole>('roles');
 const useLeaveStore = createEntityStore<ILeave>('leaves');
 const useHolidaysStore = createEntityStore<IHoliday>('holidays');
 const useDepartmentsStore = createEntityStore<IDepartment>('department');
-
+const useRatingStore = createEntityStore<any>('rating');
 
 const resetStore = () => {
   useAlertStore.getState().reset?.();
@@ -26,6 +26,7 @@ const resetStore = () => {
   useLeaveStore.getState().reset?.();
   useHolidaysStore.getState().reset?.();
   useDepartmentsStore.getState().reset?.();
+  useRatingStore.getState().reset?.();
 };
 
 export {
@@ -39,5 +40,6 @@ export {
   useRolesStore,
   useLeaveStore,
   useHolidaysStore,
+  useRatingStore,
   resetStore,
 };
