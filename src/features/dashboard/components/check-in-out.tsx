@@ -17,7 +17,7 @@ const CheckInOut: React.FC<CheckInOutProps> = ({ dialogKey }) => {
 
   const [data, setData] = useState({ time: '' });
 
-  const handleChange = (e) => {
+  const handleChange = (e:any) => {
     const { name, value } = e.target;
     setData({ ...data, [name]: value });
   };

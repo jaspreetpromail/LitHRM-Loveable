@@ -19,7 +19,7 @@ export const Paths = {
   NOTICE_BOARD: '/notice-board',
   POLICIES: '/policies',
   CALENDAR: '/calendar',
-  // OUR_RULES: '/our-rules',
+  OUR_RULES: '/our-rules',
   ADMINISTRATOR: '/administrator',
   DEPARTMENT: '/administrator/department',
   ADD_EMPLOYEE: '/employees/add-employee',

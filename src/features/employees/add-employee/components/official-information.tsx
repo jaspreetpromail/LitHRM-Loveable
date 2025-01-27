@@ -44,7 +44,7 @@ const OfficialInformation = () => {
       dateOfJoining: officialInfo?.dateOfJoining || '',
       employeeId: officialInfo?.employeeId || getEmployeeId(),
       designation: officialInfo?.designation || '',
-      departmentId: officialInfo?.department || '',
+      departmentId: officialInfo?.departmentId || '',
       reportingManager: officialInfo?.reportingManager || '',
     },
   });
