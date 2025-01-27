@@ -95,7 +95,14 @@ const ADMINISTRATOR =[
   { label: "Department", value: "department" },
 ]
 
+const ADD_DEPARTMENT =[
+  { label: "Engineering", value: 'Engineering' },
+  { label: "Marketing", value: 'Marketing' },
+  { label: "Sales", value: 'Sales' },
+]
+
 export {
+  ADD_DEPARTMENT,
   HIGHEST_EDUCATION,
   EMERGENCY_CONTACT_NUMBER,
   MARITAL_STATUS,

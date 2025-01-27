@@ -11,11 +11,26 @@ const DepartmentPage = lazyLoad(
     fallback: <ModuleLoader />,
   },
 );
+const AddDepartment = lazyLoad(
+  () => import('@/features/department/components/add-department'),
+  (module) => module.default,
+  {
+    fallback: <ModuleLoader />,
+  },
+);
 
-export const departmentRoutes = [
+export const departmentRoutes = [  
   {
     path: Paths.DEPARTMENT,
     element: <DepartmentPage />,
+    layout: MainLayout,
+    guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated && !!user,
+    redirectRoute: Paths.LOGIN,
+  },
+  
+  {
+    path: Paths.ADD_DEPARTMENT,
+    element: <AddDepartment />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated && !!user,
     redirectRoute: Paths.LOGIN,

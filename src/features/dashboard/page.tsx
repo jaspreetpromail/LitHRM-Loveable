@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
+  DropdownMenuItem,   
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Typography } from '@/components/common/typography';

@@ -1,3 +1,4 @@
+import { IEUser } from './employee';
 export interface IEmployee {
   id: string;
   leaveBalance: number;
@@ -18,6 +19,10 @@ export interface IEmployee {
   salaryInformation?: ISalaryInformation;
   leaveDetails?: ILeaveDetails;
   user?: IUser;
+}
+
+export interface IDepartment{
+  name?: string;
 }
 
 export interface IUser {
@@ -91,10 +96,20 @@ export interface ILeaveDetails {
   shortLeaveCount?: string | number;
   emergencyLeaveCount?: string | number;
 }
+export interface IDepartmentDetails {
+  departmentName?: string;
+}
 
 export interface IAddEmployee {
   user: IEUser;
   profile: IProfile;
+}
+
+export interface IAddDepartment {
+  name: string;
+}
+export interface IEditDepartment {
+  name: string
 }
 
 export interface IEUser {

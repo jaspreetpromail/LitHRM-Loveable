@@ -2,13 +2,20 @@ import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
 import { Button } from '@/components/ui/button';
 import cn from '@/utils/cn';
-import { useDepartmentsStore, useSidebarStore } from '@/stores';
+import { useDepartmentsStore, useDialogStore, useSidebarStore } from '@/stores';
 import { useEffect } from 'react';
 import { search } from '@/http/generic-api';
 import { IDepartment } from '@/types/leaves';
 import Pagination from '../shared/pagination';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { Paths } from '@/constants';
+import DeleteEmployee from './components/delete-employee';
+import AddDepartment from './components/add-department';
+import EditDepartment from './components/edit-department';
 
 const Department = () => {
+  const navigate = useNavigate();
+  const { onDialogChange } = useDialogStore();
   const { expanded } = useSidebarStore();
 
   const {
@@ -33,18 +40,32 @@ const Department = () => {
       });
       if (response) {
         setEntities(response);
-        console.log('departments', response);
+        console.log('departments', response);  
       }
     } catch (error) {
       console.error('Error', error);
     }
   };
 
+  const deleteEmployee = (id: string) => {
+    onDialogChange('deleteEmployee', true, id);
+    fetch();
+  };
+
+  const addDepartment = () => {
+    onDialogChange('addDepartment', true);
+    fetch();
+  };
+
+  const editDepartment = (id: string) => {
+    onDialogChange('editDepartment', true, id);
+    fetch();
+  };
+
   useEffect(() => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
-  
   return (
     <Fragment>
       <Header>
@@ -53,7 +74,7 @@ const Department = () => {
       </Header>
       <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max">
+          <Button variant="primary" className="w-max" onClick={addDepartment}>
             + Add Department
           </Button>
         </div>
@@ -70,22 +91,39 @@ const Department = () => {
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
                 <th className="pl-6 font-thin">Sr.No</th>
-                <th className="pl-2 font-thin">Department Name</th>
+                <th className="pl-2 font-thin w-1/3">Department Name</th>
+                <th className="pl-2 font-thin w-1/4"></th>
               </tr>
             </thead>
-            <tbody>
-              {items.map((item,index) => (
-                <tr key={item.id} className="hover:bg-[#F2F2F2]">
+            <tbody className="w-max">
+              {items.map((item, index) => (
+                <tr key={item.id} className="hover:bg-[#F2F2F2] ">
                   <td className="p-2 pl-8">
                     <span className="text-[#4a4949] w-max text-xs">{index + 1}</span>
                   </td>
                   <td className="p-2">
                     <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
                   </td>
+                  <td className="p-2">
+                    <div className="flex gap-5">
+                      <img
+                        onClick={() => editDepartment(item.id)}
+                        className="h-3 w-3 cursor-pointer"
+                        src="/images/edit.svg"
+                        alt="edit-button"
+                      />
+                      <img
+                        onClick={() => deleteEmployee(item.id)}
+                        className="h-3 w-3 cursor-pointer"
+                        src="/images/trash.svg"
+                        alt=""
+                      />
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
-          </table> 
+          </table>
         </div>
       </Fragment>
       <Pagination
@@ -97,6 +135,9 @@ const Department = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
+      <EditDepartment dialogKey="editDepartment" />
+      <DeleteEmployee dialogKey="deleteEmployee" />
+      <AddDepartment dialogKey="addDepartment" />
     </Fragment>
   );
 };

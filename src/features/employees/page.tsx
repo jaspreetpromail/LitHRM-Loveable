@@ -90,11 +90,10 @@ const Employees = () => {
 
   useEffect(() => {
     fetch();
-    // handleEditEmployee();
-  }, [pageNo, pageSize, filters]);
+  }, [pageNo, pageSize, filters]);  
 
   return (
-    <Fragment>
+    <Fragment>  
       <Header>
         <HeaderPageTitle>Employees</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />

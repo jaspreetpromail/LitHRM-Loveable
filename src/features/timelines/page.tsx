@@ -2,12 +2,13 @@ import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
-import { useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
 import { DESIGNATION } from '@/constants/select-options';
 import { Button } from '@/components/ui/button';
 import cn from '@/utils/cn';
 import Loader from '@/components/common/loaders/loader';
 import Pagination from '../shared/pagination';
+import SelectProject from './components/select-project';
 
 const Timelines = () => {
   const {
@@ -24,7 +25,8 @@ const Timelines = () => {
     setFilters,
   } = useEmployeeStore();
   const { expanded } = useSidebarStore();
-  const {requestLoading: isLoading}= useLoadingStore();
+  const { requestLoading: isLoading } = useLoadingStore();
+  const { onDialogChange } = useDialogStore();
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -62,6 +64,10 @@ const Timelines = () => {
     },
   ];
 
+  const selectProject = () => {
+    onDialogChange('selectProject',true);
+  };
+
   return (
     <Fragment>
       <Header>
@@ -72,7 +78,7 @@ const Timelines = () => {
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <FilterSelect className="w-full" placeholder="Filter" options={DESIGNATION} onChange={onSelectChange} />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max">
+          <Button variant="primary" className="w-max" onClick={selectProject}>
             + Create Timelines
           </Button>
         </div>
@@ -94,7 +100,7 @@ const Timelines = () => {
                   <th className="pl-1 font-thin">Completion Date</th>
                   <th className="pl-1 font-thin">Status</th>
                   <th className="pl-2"></th>
-                  <th className='pl-2'></th>
+                  <th className="pl-2"></th>
                 </tr>
               </thead>
               <tbody>
@@ -115,7 +121,7 @@ const Timelines = () => {
                       </div>
                     </td>
 
-                    <td className='w-max'>
+                    <td className="w-max">
                       <h3 className="text-[#4a4949] text-xs">{user.status}</h3>
                     </td>
 
@@ -131,18 +137,19 @@ const Timelines = () => {
             </table>
           </div>
           <Pagination
-          pageNo={pageNo}
-          pageSize={pageSize}
-          totalRecords={totalRecords}
-          isNextDisabled={isNextDisabled}
-          isPrevDisabled={isPrevDisabled}
-          setPageNumber={setPageNumber}
-          setPageSize={setPageSize}
+            pageNo={pageNo}
+            pageSize={pageSize}
+            totalRecords={totalRecords}
+            isNextDisabled={isNextDisabled}
+            isPrevDisabled={isPrevDisabled}
+            setPageNumber={setPageNumber}
+            setPageSize={setPageSize}
           />
         </Fragment>
       ) : (
         <Loader />
       )}
+      <SelectProject dialogKey='selectProject' />
     </Fragment>
   );
 };

@@ -78,6 +78,11 @@ const SIDEBAR_ITEMS = [
         title: 'Department',
         extras: false,
       },
+      {
+        path:  Paths.RATING,
+        title: 'Rating',
+        extras: false,
+      },
     ],
   },
 ];
