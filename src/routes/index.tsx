@@ -19,6 +19,7 @@ import { myRatingRoutes } from '@/features/my-rating/my-rating.routing';
 import { noticeBoardRoutes } from '@/features/notice-board/notice-board.routing';
 import { departmentRoutes } from '@/features/department/department.routing';
 import { RatingRoutes } from '@/features/rating-factors/rating.routing';
+import { ValuesRoutes } from '@/features/values/values.routing';
 
 const PageNotFound = lazyLoad(
   () => import('@/features/errors/not-found.page'),
@@ -71,6 +72,7 @@ const App = () => {
         {renderRoutes(noticeBoardRoutes, user!, isAuthenticated)}
         {renderRoutes(departmentRoutes, user!, isAuthenticated)}
         {renderRoutes(RatingRoutes, user!, isAuthenticated)}
+        {renderRoutes(ValuesRoutes, user!, isAuthenticated)}
         <Route path="*" element={<PageNotFound />} />
       </Routes>
       {!isOnline && <NoInternetConnection />}

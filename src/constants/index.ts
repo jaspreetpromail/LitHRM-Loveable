@@ -23,6 +23,7 @@ export const Paths = {
   ADMINISTRATOR: '/administrator',
   DEPARTMENT: '/administrator/department',
   RATING_FACTORS: '/administrator/rating-factors',
+  VALUES:'/administrator/values',
   ADD_DEPARTMENT: '/administrator/department/add-department',
   ADD_EMPLOYEE: '/employees/add-employee',
   EDIT_EMPLOYEE: '/employees/edit-employee/:id',

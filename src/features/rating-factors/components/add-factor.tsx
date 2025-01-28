@@ -44,7 +44,7 @@ const AddFactor: React.FC<AddFactorProps> = ({ dialogKey }) => {
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent>
+      <DialogContent  className='max-w-[500px]'>
         <DialogHeader>
           <h2 className="text-base font-semibold text-[#36393c] mb-8">Add Factor</h2>
         </DialogHeader>

@@ -30,10 +30,14 @@ const Department = () => {
     setPageSize,
     isNextDisabled,
     isPrevDisabled,
-  } = useDepartmentsStore();
+  } = useDepartmentsStore();  
 
   const onSearch = (value: string) => {
-    setFilters({ search: value });
+    if (value === 'All') {
+      setFilters({});
+    } else {
+      setFilters({ search: value });
+    }
   };
 
   const fetch = async () => {
@@ -59,7 +63,7 @@ const Department = () => {
   const addDepartment = () => {
     onDialogChange('addDepartment', true);
   };
-
+  
   const editDepartment = (item: IDepartment) => {
     onDialogChange('editDepartment', true, item);
   };
@@ -75,8 +79,8 @@ const Department = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
-        <div></div>
+      <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
+      <div></div>
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           <Button variant="primary" className="w-max" onClick={addDepartment}>
             + Add Department

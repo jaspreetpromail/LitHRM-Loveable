@@ -83,6 +83,11 @@ const SIDEBAR_ITEMS = [
         title: 'Rating Factors',
         extras: false,
       },
+      {
+        path:  Paths.VALUES,
+        title: 'Values',
+        extras: false,
+      },
     ],
   },
 ];

@@ -1,0 +1,73 @@
+import LoadingButton from '@/components/common/loading-button';
+import TextField from '@/components/form/text-field';
+import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
+import { Form } from '@/components/ui/form';
+import { update } from '@/http/generic-api';
+import { useDialogStore } from '@/stores';
+import { IEditFactor, IEditValue, IFactor, IValue } from '@/types/employee';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect } from 'react';
+import { SubmitHandler, useForm } from 'react-hook-form';
+import { z } from 'zod';
+
+interface EditValueProps {
+  dialogKey: string;
+}
+
+const Schema = z.object({
+  name: z.string(),
+});
+
+export type ValueDetailsInput = z.TypeOf<typeof Schema>;
+
+const EditValue: React.FC<EditValueProps> = ({ dialogKey }) => {
+  const { dialogs, onDialogChange, data } = useDialogStore();
+
+  const form = useForm({
+    resolver: zodResolver(Schema),
+    defaultValues: {
+      name: '',
+    },
+  });
+
+  const onSubmit: SubmitHandler<ValueDetailsInput> = async (values) => {
+    const payload = {
+      name: values.name,
+    };
+
+    await update<IEditValue, IValue>('values', data.id, payload);
+    onDialogChange('editValue', false);
+  };
+
+  useEffect(() => {
+    if (data) {
+      form.setValue("name", data.name);
+    }
+  }, [data]);
+
+  return (
+    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
+      <DialogContent className='max-w-[500px]'>
+        <DialogHeader>
+          <h2 className="text-base font-semibold text-[#36393c] mb-8">Edit Value</h2>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
+            <div className="space-y-4">
+              <div className=" w-full">
+                <TextField name="name" control={form.control} type="text" placeholder="Edit Factor" />
+              </div>
+            </div>
+            <div className=" flex justify-center ml-1 gap-3 mt-4">
+              <LoadingButton className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400">
+                Save
+              </LoadingButton>
+            </div>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default EditValue;

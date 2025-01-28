@@ -27,6 +27,10 @@ export interface IFactor {
   name?: string;
 }
 
+export interface IValue {
+  name?: string;
+}
+
 export interface IUser {
   id: string;
   fullName: string;
@@ -120,6 +124,9 @@ export interface IEditDepartment {
 }
 
 export interface IEditFactor {
+  name: string
+}
+export interface IEditValue {
   name: string
 }
 

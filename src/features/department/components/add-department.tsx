@@ -1,15 +1,12 @@
 import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
-import { Paths } from '@/constants';
-import { create, remove } from '@/http/generic-api';
+import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { IAddDepartment, IDepartment } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 
 interface AddDepartmentProps {
@@ -44,7 +41,7 @@ const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey }) => {
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent>
+      <DialogContent className='max-w-[500px]'>
         <DialogHeader>
           <h2 className="text-base font-semibold text-[#36393c] mb-8">Add Department</h2>
         </DialogHeader>

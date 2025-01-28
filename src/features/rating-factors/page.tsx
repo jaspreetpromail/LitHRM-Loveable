@@ -71,8 +71,8 @@ const RatingFactors = () => {
 
   const factors = [
     {
-      id:1,
-      srNo:1,
+      id: 1,
+      srNo: 1,
       name: 'Timeliness: Meeting deadlines and managing schedules well.',
     },
   ];
@@ -103,40 +103,38 @@ const RatingFactors = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
-                <th className="pl-6 font-thin">Sr.No</th>
-                <th className="pl-2 font-thin w-1/3">Factors</th>
-                <th className="pl-2 font-thin w-1/4"></th>
+                <th className="pl-2 pr-10 font-thin">Sr.No</th>
+                <th className="font-thin w-2/4">Factors</th>
+                <th className="pl-2 font-thin"></th>
               </tr>
             </thead>
             <tbody className="w-max">
-            {items.map((item, index) => (
-                <tr key={item} className="hover:bg-[#F2F2F2] ">
-                  <td className="p-2 pl-8">
+              {items.map((item, index) => (
+                <tr key={item.id || index} className="hover:bg-[#F2F2F2] ">
+                  <td className="p-2 pl-4">
                     <span className="text-[#4a4949] w-max text-xs">{index + 1}</span>
                   </td>
-                  {factors.map((factor)=>(
-                    <td key={factor.id} className="p-2 pr-10 break-words w-1/3">
-                    <span className="text-[#4a4949] w-max text-xs">{factor.name}</span>
-                  </td>
-                  ))}
-                  
-
-                    <td className="p-2 pl-28">
-                      <div className="flex gap-5">
-                        <img
-                          onClick={() => editFactor(item.id)}
-                          className="h-3 w-3 cursor-pointer"
-                          src="/images/edit.svg"
-                          alt="edit-button"
-                        />
-                        <img
-                          onClick={() => deleteFactor(item.id)}
-                          className="h-3 w-3 cursor-pointer"
-                          src="/images/trash.svg"
-                          alt=""
-                        />
-                      </div>
+                  {factors.map((factor) => (
+                    <td key={`${item.id}-${factor.id}`} className="">
+                      <span className="text-[#4a4949] w-max text-xs">{factor.name}</span>
                     </td>
+                  ))}
+                  <td className="p-2 pl-40">
+                    <div className="flex gap-5">
+                      <img
+                        onClick={() => editFactor(item.id)}
+                        className="h-3 w-3 cursor-pointer"
+                        src="/images/edit.svg"
+                        alt="edit-button"
+                      />
+                      <img
+                        onClick={() => deleteFactor(item.id)}
+                        className="h-3 w-3 cursor-pointer"
+                        src="/images/trash.svg"
+                        alt=""
+                      />
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -154,7 +152,7 @@ const RatingFactors = () => {
       />
       <DeleteEmployee dialogKey="deleteFactor" />
       <EditFactor dialogKey="editFactor" />
-      <AddFactor dialogKey='addFactor'/>
+      <AddFactor dialogKey="addFactor" />
     </Fragment>
   );
 };

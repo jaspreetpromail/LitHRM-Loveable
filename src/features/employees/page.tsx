@@ -47,7 +47,7 @@ const Employees = () => {
   };
 
   const onSearch = (value: string) => {
-    setFilters({ search: value });
+    setFilters({ search: value }); 
   };
 
   const onSelectChange = (value: string) => {
