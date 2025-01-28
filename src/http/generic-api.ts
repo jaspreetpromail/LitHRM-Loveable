@@ -80,7 +80,7 @@ export const update = async <TModel, RModel>(
   }
 };
 
-// Get function
+// Get functionkey
 export const get = async <RModel>(
   key: string,
   input?: IGetParams,

@@ -8,9 +8,11 @@ import { useEffect } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
-import AddDepartment from './components/add-department';
+import { useNavigate } from 'react-router-dom';
 import DeleteEmployee from './components/delete-employee';
+import AddDepartment from './components/add-department';
 import EditDepartment from './components/edit-department';
+import DebouncedSearchInput from '@/components/common/debounced-input';
 
 const Department = () => {
   const { onDialogChange } = useDialogStore();
@@ -21,6 +23,7 @@ const Department = () => {
     pageNo,
     pageSize,
     filters,
+    setFilters,
     setEntities,
     totalRecords,
     setPageNumber,
@@ -28,6 +31,10 @@ const Department = () => {
     isNextDisabled,
     isPrevDisabled,
   } = useDepartmentsStore();
+
+  const onSearch = (value: string) => {
+    setFilters({ search: value });
+  };
 
   const fetch = async () => {
     try {
@@ -47,17 +54,14 @@ const Department = () => {
 
   const deleteEmployee = (id: string) => {
     onDialogChange('deleteEmployee', true, id);
-    fetch();
   };
 
   const addDepartment = () => {
     onDialogChange('addDepartment', true);
-    fetch();
   };
 
-  const editDepartment = (id: string) => {
-    onDialogChange('editDepartment', true, id);
-    fetch();
+  const editDepartment = (item: IDepartment) => {
+    onDialogChange('editDepartment', true, item);
   };
 
   useEffect(() => {
@@ -70,7 +74,9 @@ const Department = () => {
         <HeaderPageTitle>Department</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
-      <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
+        <div></div>
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           <Button variant="primary" className="w-max" onClick={addDepartment}>
             + Add Department
@@ -105,7 +111,7 @@ const Department = () => {
                   <td className="p-2">
                     <div className="flex gap-5">
                       <img
-                        onClick={() => editDepartment(item.id)}
+                        onClick={() => editDepartment(item)}
                         className="h-3 w-3 cursor-pointer"
                         src="/images/edit.svg"
                         alt="edit-button"

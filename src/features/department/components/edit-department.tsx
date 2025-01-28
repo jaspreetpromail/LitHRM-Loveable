@@ -2,13 +2,12 @@ import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
-import { Paths } from '@/constants';
-import { create } from '@/http/generic-api';
+import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { IDepartment, IEditDepartment } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 
 interface EditDepartmentProps {
@@ -22,9 +21,7 @@ const Schema = z.object({
 export type DepartmentDetailsInput = z.TypeOf<typeof Schema>;
 
 const EditDepartment: React.FC<EditDepartmentProps> = ({ dialogKey }) => {
-  const { dialogs, onDialogChange } = useDialogStore();
-
-  const navigate = useNavigate();
+  const { dialogs, onDialogChange, data } = useDialogStore();
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -38,14 +35,15 @@ const EditDepartment: React.FC<EditDepartmentProps> = ({ dialogKey }) => {
       name: values.name,
     };
 
-    await create<IEditDepartment, IDepartment>('departments', payload);
-    navigate(Paths.DEPARTMENT);
+    await update<IEditDepartment, IDepartment>('departments', data.id, payload);
+    onDialogChange('editDepartment', false);
   };
 
-  // const fetch = async () => {
-  //     const response = await search<IDepartment>('leaves');
-  //     if (response);
-  //   };  
+  useEffect(() => {
+    if (data) {
+      form.setValue("name", data.name);
+    }
+  }, [data]);
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
