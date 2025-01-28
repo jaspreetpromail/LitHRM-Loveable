@@ -79,8 +79,8 @@ const SIDEBAR_ITEMS = [
         extras: false,
       },
       {
-        path:  Paths.RATING,
-        title: 'Rating',
+        path:  Paths.RATING_FACTORS,
+        title: 'Rating Factors',
         extras: false,
       },
     ],

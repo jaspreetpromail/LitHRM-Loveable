@@ -1,3 +1,4 @@
+import { IAddDepartment } from '@/types/employee';
 export interface ILeave {
   id: string;
   fromDate: string; // ISO date string
@@ -65,15 +66,14 @@ export interface Role {
   id: string;
 }
 
-export interface IHoliday{
-  id: string;          
-  date: string;       
-  day: string;        
-  type: string;        
-  reason: string;    
-} 
-export interface IDepartment{
-  id: string
-  name: string
-  
+export interface IHoliday {
+  id: string;
+  date: string;
+  day: string;
+  type: string;
+  reason: string;
+}
+export interface IDepartment {
+  id: string;
+  name: string;
 }

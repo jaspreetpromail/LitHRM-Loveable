@@ -22,7 +22,7 @@ export const Paths = {
   OUR_RULES: '/our-rules',
   ADMINISTRATOR: '/administrator',
   DEPARTMENT: '/administrator/department',
-  RATING: '/administrator/rating',
+  RATING_FACTORS: '/administrator/rating-factors',
   ADD_DEPARTMENT: '/administrator/department/add-department',
   ADD_EMPLOYEE: '/employees/add-employee',
   EDIT_EMPLOYEE: '/employees/edit-employee/:id',

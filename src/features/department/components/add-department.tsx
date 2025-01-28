@@ -25,7 +25,6 @@ export type DepartmentDetailsInput = z.TypeOf<typeof Schema>;
 const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey }) => {
   const { dialogs, onDialogChange } = useDialogStore();
 
-  const navigate = useNavigate();
 
   const form = useForm({
     resolver: zodResolver(Schema),

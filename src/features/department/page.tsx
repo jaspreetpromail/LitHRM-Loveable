@@ -8,11 +8,11 @@ import { useEffect } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
-import { useNavigate } from 'react-router-dom';
-import DeleteEmployee from './components/delete-employee';
 import AddDepartment from './components/add-department';
 import EditDepartment from './components/edit-department';
 import DebouncedSearchInput from '@/components/common/debounced-input';
+import DeleteDepartment from './components/delete-employee';
+import DeleteEmployee from './components/delete-employee';
 
 const Department = () => {
   const { onDialogChange } = useDialogStore();
@@ -52,8 +52,8 @@ const Department = () => {
     }
   };
 
-  const deleteEmployee = (id: string) => {
-    onDialogChange('deleteEmployee', true, id);
+  const deleteDepartment = (id: string) => {
+    onDialogChange('deleteDepartment', true, id);
   };
 
   const addDepartment = () => {
@@ -117,7 +117,7 @@ const Department = () => {
                         alt="edit-button"
                       />
                       <img
-                        onClick={() => deleteEmployee(item.id)}
+                        onClick={() => deleteDepartment(item.id)}
                         className="h-3 w-3 cursor-pointer"
                         src="/images/trash.svg"
                         alt=""
@@ -140,7 +140,7 @@ const Department = () => {
         setPageSize={setPageSize}
       />
       <EditDepartment dialogKey="editDepartment" />
-      <DeleteEmployee dialogKey="deleteEmployee" />
+      <DeleteEmployee dialogKey="deleteDepartment" />
       <AddDepartment dialogKey="addDepartment" />
     </Fragment>
   );

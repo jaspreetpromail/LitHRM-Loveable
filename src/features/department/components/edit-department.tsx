@@ -55,7 +55,7 @@ const EditDepartment: React.FC<EditDepartmentProps> = ({ dialogKey }) => {
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
             <div className="space-y-4">
               <div className=" w-full">
-                <TextField name="name" control={form.control} type="text" placeholder="select department" />
+                <TextField name="name" control={form.control} type="text" placeholder="Edit department" />
               </div>
             </div>
             <div className=" flex justify-center ml-1 gap-3 mt-4">

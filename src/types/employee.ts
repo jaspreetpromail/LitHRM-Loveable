@@ -23,6 +23,9 @@ export interface IEmployee {
 export interface IDepartment{
   name?: string;
 }
+export interface IFactor {
+  name?: string;
+}
 
 export interface IUser {
   id: string;
@@ -107,7 +110,16 @@ export interface IAddEmployee {
 export interface IAddDepartment {
   name: string;
 }
+
+export interface IAddFactor {
+  name: string;
+}
+
 export interface IEditDepartment {
+  name: string
+}
+
+export interface IEditFactor {
   name: string
 }
 

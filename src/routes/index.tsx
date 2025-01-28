@@ -18,7 +18,7 @@ import { salaryRoutes } from '@/features/salary/salary.routing';
 import { myRatingRoutes } from '@/features/my-rating/my-rating.routing';
 import { noticeBoardRoutes } from '@/features/notice-board/notice-board.routing';
 import { departmentRoutes } from '@/features/department/department.routing';
-import { RatingRoutes } from '@/features/rating/rating.routing';
+import { RatingRoutes } from '@/features/rating-factors/rating.routing';
 
 const PageNotFound = lazyLoad(
   () => import('@/features/errors/not-found.page'),
