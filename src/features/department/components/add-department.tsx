@@ -40,7 +40,7 @@ const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey }) => {
     };
 
     await create<IAddDepartment, IDepartment>('departments', payload);
-    navigate(Paths.DEPARTMENT);
+    onDialogChange('addDepartment', false);
   };
 
   return (
@@ -67,7 +67,7 @@ const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey }) => {
             </div>
             <div className=" flex justify-center ml-1 gap-3 mt-4">
               <LoadingButton className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400">
-                OK
+                Save
               </LoadingButton>
             </div>
           </form>
