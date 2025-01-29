@@ -4,31 +4,31 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useDialogStore } from '@/stores/dialog';
 import { remove } from '@/http/generic-api';
 
-interface DeleteEmployeeProps {
+interface DeleteValueProps {
   dialogKey: string;
 }
 
-const DeleteEmployee: React.FC<DeleteEmployeeProps> = ({ dialogKey }) => {
+const DeleteValue: React.FC<DeleteValueProps> = ({ dialogKey }) => {
   const { data, dialogs, onDialogChange } = useDialogStore();
 
-  const DeleteEmployee = async () => {  
-    await remove('factors', data);
-    onDialogChange(dialogKey, false);
+  const DeleteValue = async () => {  
+    await remove('ratingValues', data);
+    onDialogChange(dialogKey, false); 
   };
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete Factor</DialogTitle>
+          <DialogTitle>Delete value</DialogTitle>
         </DialogHeader>
         <div className="flex items-center gap-2">
-          <DialogDescription>Are you sure you really wanna Delete Factor ?</DialogDescription>
-          <Button onClick={DeleteEmployee}>Yes</Button>
+          <DialogDescription>Are you sure you really wanna Delete value ?</DialogDescription>
+          <Button onClick={DeleteValue}>Yes</Button>
         </div>
       </DialogContent>
     </Dialog>
   );
 };
 
-export default DeleteEmployee;
+export default DeleteValue;

@@ -1,15 +1,12 @@
 import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
-import { Paths } from '@/constants';
-import { create, remove } from '@/http/generic-api';
+import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
-import { IAddDepartment, IDepartment, IFactor, IValue } from '@/types/employee';
+import { IAddValue, IValue } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 
 interface AddValueProps {
@@ -17,7 +14,8 @@ interface AddValueProps {
 }
 
 const Schema = z.object({
-  name: z.string(),
+  ratingName: z.string().min(1, 'Rating name is required'),
+  ratingValue: z.number(),
 });
 
 export type ValueDetailsInput = z.TypeOf<typeof Schema>;
@@ -25,39 +23,35 @@ export type ValueDetailsInput = z.TypeOf<typeof Schema>;
 const AddValue: React.FC<AddValueProps> = ({ dialogKey }) => {
   const { dialogs, onDialogChange } = useDialogStore();
 
-
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
-      name: '',
+      ratingName: '',
+      ratingValue: 0,
     },
   });
 
   const onSubmit: SubmitHandler<ValueDetailsInput> = async (values) => {
     const payload = {
-      name: values.name,  
+      ratingName: values.ratingName,
+      ratingValue: 1,
     };
 
-    await create<IValue, IValue>('value', payload);
-    onDialogChange('addValue', false);
+    await create<IAddValue, IValue>('ratingValues', payload);
+    onDialogChange(dialogKey, false);
   };
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className='max-w-[500px]'>
+      <DialogContent className="max-w-[500px]">
         <DialogHeader>
-          <h2 className="text-base font-semibold text-[#36393c] mb-8">Add Value</h2>
+          <DialogTitle>Add Value</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
             <div className="space-y-4">
-              <div>
-                <TextField 
-                name="name" 
-                control={form.control} 
-                type="text" 
-                placeholder="add Value" 
-                />
+              <div className=" w-full">
+                <TextField name="ratingName" control={form.control} type="text" placeholder="select value" />
               </div>
             </div>
             <div className=" flex justify-center ml-1 gap-3 mt-4">

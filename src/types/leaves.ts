@@ -77,3 +77,9 @@ export interface IDepartment {
   id: string;
   name: string;
 }
+
+export interface IRatingFactor {
+  id: string;
+  name: string;
+  description: string;
+}

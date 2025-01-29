@@ -1,15 +1,12 @@
 import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
-import { Paths } from '@/constants';
-import { create, remove } from '@/http/generic-api';
+import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
-import { IAddDepartment, IDepartment, IFactor } from '@/types/employee';
+import { IAddFactor, IRatingFactor } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 
 interface AddFactorProps {
@@ -18,29 +15,33 @@ interface AddFactorProps {
 
 const Schema = z.object({
   name: z.string(),
+  description: z.string(),
 });
 
 export type FactorDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddFactor: React.FC<AddFactorProps> = ({ dialogKey }) => {
-  const { dialogs, onDialogChange } = useDialogStore();
+  const { dialogs, onDialogChange,data } = useDialogStore();
 
 
-  const form = useForm({
-    resolver: zodResolver(Schema),
-    defaultValues: {
-      name: '',
-    },
-  });
-
-  const onSubmit: SubmitHandler<FactorDetailsInput> = async (values) => {
-    const payload = {
-      name: values.name,
+  const form = useForm({ 
+      resolver: zodResolver(Schema),
+      defaultValues: {
+        name: '',
+        description: ''
+      },
+    });
+  
+    const onSubmit: SubmitHandler<FactorDetailsInput> = async (values) => {
+      const payload = {
+        name: values.name,
+        description: 'hello'
+      };
+  
+      await create<IAddFactor, IRatingFactor>('ratingFactors', payload);
+      onDialogChange('addFactor', false);
     };
 
-    await create<IFactor, IFactor>('factors', payload);
-    onDialogChange('addFactor', false);
-  };
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
@@ -51,13 +52,8 @@ const AddFactor: React.FC<AddFactorProps> = ({ dialogKey }) => {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
             <div className="space-y-4">
-              <div>
-                <TextField 
-                name="name" 
-                control={form.control} 
-                type="text" 
-                placeholder="add Fctor" 
-                />
+              <div className=" w-full">
+                <TextField name="name" control={form.control} type="text" placeholder="select department" />
               </div>
             </div>
             <div className=" flex justify-center ml-1 gap-3 mt-4">

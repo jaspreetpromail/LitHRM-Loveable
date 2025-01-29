@@ -9,7 +9,8 @@ import { useEffect } from 'react';
 import cn from '@/utils/cn';
 import AddValue from './components/add-value';
 import EditValue from './components/edit-value';
-import DeleteEmployee from './components/delete-employee';
+import DeleteValue from './components/delete-value';
+import { IValue } from '@/types/employee';
 
 const Values = () => {
   const { onDialogChange } = useDialogStore();
@@ -30,26 +31,29 @@ const Values = () => {
   } = useValuesStore();
 
   const onSearch = (value: string) => {
-    setFilters({ search: value });
+    if (value === 'All') {
+      setFilters({});
+    } else {
+      setFilters({ search: value });
+    }
   };
 
   const fetch = async () => {
     try {
-      const response = await search('departments', {
-        pageNo,
-        pageSize,
+      const response = await search('ratingValues', {
+
         query: { ...filters },
       });
       if (response) {
         setEntities(response);
-        // console.log('departments', response);
+        console.log('ratingValues', response);
       }
     } catch (error) {
       console.error('Error', error);
     }
   };
 
-  const deleteValue = (id: string) => {
+  const deleteValue = (id: number) => {
     onDialogChange('deleteValue', true, id);
     fetch();
   };
@@ -59,22 +63,47 @@ const Values = () => {
     fetch();
   };
 
-  const editValue = (id: string) => {
-    onDialogChange('editValue', true, id);
-    fetch();
+  const editValue = (item: IValue) => {
+    onDialogChange('editValue', true, item);
+    // fetch();
   };
 
   useEffect(() => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
-  const factors = [
-    {
-      id: 1,
-      srNo: 1,
-      name: 'Timeliness: Meeting deadlines and managing schedules well.',
-    },
-  ];
+  // const values = [
+  //   {
+  //     id: 1,
+  //     srNo: 1,
+  //     name: 'Excellent',
+  //   },
+  //   {
+  //     id: 2,
+  //     srNo: 2,
+  //     name: 'Very Good',
+  //   },
+  //   {
+  //     id: 3,
+  //     srNo: 3,
+  //     name: 'Good',
+  //   },
+  //   {
+  //     id: 4,
+  //     srNo: 4,
+  //     name: 'Average',
+  //   },
+  //   {
+  //     id: 5,
+  //     srNo: 5,
+  //     name: 'Below Average',
+  //   },
+  //   {
+  //     id: 6,
+  //     srNo: 6,
+  //     name: 'Worst',
+  //   },
+  // ];
 
   return (
     <Fragment>
@@ -103,31 +132,29 @@ const Values = () => {
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
                 <th className="pl-6 pr-10 font-thin">Sr.No</th>
-                <th className="font-thin w-2/4">Values</th>
+                <th className=" pl-2 font-thin">Values</th>
                 <th className="pl-2 font-thin"></th>
               </tr>
             </thead>
             <tbody className="w-max">
               {items.map((item, index) => (
-                <tr key={item.id} className="hover:bg-[#F2F2F2] ">
+                <tr key={item.id} className="hover:bg-[#F2F2F2] w-max ">
                   <td className="p-2 pl-8">
-                    <span className="text-[#4a4949] w-max text-xs">{index + 1}</span>
+                    <span className="text-[#4a4949] text-xs">{index + 1}</span>
                   </td>
-                  {factors.map((factor) => (
-                    <td key={factor.id} className="">
-                      <span className="text-[#4a4949] w-max text-xs">{factor.name}</span>
-                    </td>
-                  ))}
+                  <td>
+                    <span className="text-[#4a4949] text-xs">{item.ratingName}</span>
+                  </td>
                   <td className="p-2 pl-40">
                     <div className="flex gap-5">
                       <img
-                        onClick={() => editValue(item.id)}
+                        onClick={() => editValue(item)}
                         className="h-3 w-3 cursor-pointer"
                         src="/images/edit.svg"
                         alt="edit-button"
                       />
                       <img
-                        onClick={() => deleteValue(item.id)}
+                        onClick={() => deleteValue(item?.id)}
                         className="h-3 w-3 cursor-pointer"
                         src="/images/trash.svg"
                         alt=""
@@ -151,7 +178,7 @@ const Values = () => {
       />
       <EditValue dialogKey="editValue" />
       <AddValue dialogKey="addValue" />
-      <DeleteEmployee dialogKey='deleteValue'/>
+      <DeleteValue dialogKey="deleteValue" />
     </Fragment>
   );
 };

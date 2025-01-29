@@ -20,15 +20,20 @@ export interface IEmployee {
   user?: IUser;
 }
 
-export interface IDepartment{
-  name?: string;
-}
-export interface IFactor {
+export interface IDepartment {
   name?: string;
 }
 
+export interface IRatingFactor {
+  id: string;
+  name: string;
+  description: string;
+}
+
 export interface IValue {
-  name?: string;
+  id?: string;
+  ratingName?: string;
+  ratingValue?: number;
 }
 
 export interface IUser {
@@ -119,15 +124,23 @@ export interface IAddFactor {
   name: string;
 }
 
+export interface IAddValue {
+  ratingName?: string;
+  ratingValue?: number;
+}
+
 export interface IEditDepartment {
-  name: string
+  id: string;
+  name: string;
+  description: string;
 }
 
 export interface IEditFactor {
-  name: string
+  name: string;
 }
 export interface IEditValue {
-  name: string
+  ratingName?: string;
+  ratingValue?: number;
 }
 
 export interface IEUser {
