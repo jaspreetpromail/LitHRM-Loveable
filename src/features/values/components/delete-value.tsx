@@ -6,14 +6,16 @@ import { remove } from '@/http/generic-api';
 
 interface DeleteValueProps {
   dialogKey: string;
+  fetchAgain: () => void;
 }
 
-const DeleteValue: React.FC<DeleteValueProps> = ({ dialogKey }) => {
+const DeleteValue: React.FC<DeleteValueProps> = ({ dialogKey,fetchAgain }) => {
   const { data, dialogs, onDialogChange } = useDialogStore();
 
-  const DeleteValue = async () => {  
+  const DeleteValue = async () => {
     await remove('ratingValues', data);
-    onDialogChange(dialogKey, false); 
+    onDialogChange(dialogKey, false);
+    fetchAgain();
   };
 
   return (

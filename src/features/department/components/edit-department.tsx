@@ -12,6 +12,7 @@ import { z } from 'zod';
 
 interface EditDepartmentProps {
   dialogKey: string;
+  fetchAgain: () => void;
 }
 
 const Schema = z.object({
@@ -20,7 +21,7 @@ const Schema = z.object({
 
 export type DepartmentDetailsInput = z.TypeOf<typeof Schema>;
 
-const EditDepartment: React.FC<EditDepartmentProps> = ({ dialogKey }) => {
+const EditDepartment: React.FC<EditDepartmentProps> = ({ dialogKey,fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
 
   const form = useForm({
@@ -28,15 +29,18 @@ const EditDepartment: React.FC<EditDepartmentProps> = ({ dialogKey }) => {
     defaultValues: {
       name: '',
     },
-  });
+  }); 
 
   const onSubmit: SubmitHandler<DepartmentDetailsInput> = async (values) => {
     const payload = {
       name: values.name,
     };
-    const id = data.id;
+
+    const id = data.id
+
     await update<IEditDepartment, IDepartment>('departments', id, payload);
     onDialogChange('editDepartment', false);
+    fetchAgain()
   };
 
   useEffect(() => {

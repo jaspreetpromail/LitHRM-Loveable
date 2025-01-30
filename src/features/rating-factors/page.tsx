@@ -41,7 +41,6 @@ const RatingFactors = () => {
   const fetch = async () => {
     try {
       const response = await search<IRatingFactor>('ratingFactors', {
-       
         query: { ...filters },
       });
       if (response) {
@@ -63,6 +62,10 @@ const RatingFactors = () => {
 
   const editFactor = (data: IRatingFactor) => {
     onDialogChange('editFactor', true, data);
+  };
+
+  const fetchAgain = () => {
+    fetch();
   };
 
   useEffect(() => {
@@ -233,9 +236,9 @@ const RatingFactors = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <DeleteFactor dialogKey="deleteFactor" />
-      <EditFactor dialogKey="editFactor" />
-      <AddFactor dialogKey="addFactor" />
+      <DeleteFactor fetchAgain={fetchAgain} dialogKey="deleteFactor" />
+      <EditFactor fetchAgain={fetchAgain} dialogKey="editFactor" />
+      <AddFactor fetchAgian={fetchAgain} dialogKey="addFactor" />
     </Fragment>
   );
 };

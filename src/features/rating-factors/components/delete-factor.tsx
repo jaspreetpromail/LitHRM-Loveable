@@ -6,14 +6,16 @@ import { remove } from '@/http/generic-api';
 
 interface DeleteFactorProps {
   dialogKey: string;
+  fetchAgain: () => void;
 }
 
-const DeleteFactor: React.FC<DeleteFactorProps> = ({ dialogKey }) => {
+const DeleteFactor: React.FC<DeleteFactorProps> = ({ dialogKey,fetchAgain }) => {
   const { data, dialogs, onDialogChange } = useDialogStore();
 
-  const DeleteFactor = async () => {  
+  const DeleteFactor = async () => {
     await remove('ratingFactors', data);
     onDialogChange(dialogKey, false);
+    fetchAgain();
   };
 
   return (

@@ -12,6 +12,7 @@ import { z } from 'zod';
 
 interface EditValueProps {
   dialogKey: string;
+  fetchAgain: () => void;
 }
 
 const Schema = z.object({
@@ -20,33 +21,33 @@ const Schema = z.object({
 
 export type ValueDetailsInput = z.TypeOf<typeof Schema>;
 
-const EditValue: React.FC<EditValueProps> = ({ dialogKey }) => {
+const EditValue: React.FC<EditValueProps> = ({ dialogKey,fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
 
-   const form = useForm({
-      resolver: zodResolver(Schema),
-      defaultValues: {
-        ratingName:data?.ratingName || '',
-        
-      },
-    });
+  const form = useForm({
+    resolver: zodResolver(Schema),
+    defaultValues: {
+      ratingName: data?.ratingName || '',
+    },
+  });
 
-   const onSubmit: SubmitHandler<ValueDetailsInput> = async (values) => {
-      const payload = {
-        ratingName:  values?.ratingName,
-        ratingValue:1
-      };
-  const id = data?.id
-      await update<IEditValue, IValue>('ratingValues',id,payload);
-      onDialogChange(dialogKey, false);
+  const onSubmit: SubmitHandler<ValueDetailsInput> = async (values) => {
+    const payload = {
+      ratingName: values?.ratingName,
+      ratingValue: 1,
     };
+    const id = data?.id;
+    await update<IEditValue, IValue>('ratingValues', id, payload);
+    onDialogChange(dialogKey, false);
+    fetchAgain();
+  };
 
-    useEffect(() => {
-      // if (data) {
-      //   form.setValue('ratingName', data.ratingName);
-      //   form.setValue('ratingValue', data.ratingValue);
-      // }
-    }, [data, form]);
+  useEffect(() => {
+    // if (data) {
+    //   form.setValue('ratingName', data.ratingName);
+    //   form.setValue('ratingValue', data.ratingValue);
+    // }
+  }, [data, form]);
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
@@ -60,7 +61,6 @@ const EditValue: React.FC<EditValueProps> = ({ dialogKey }) => {
               <div className="w-full">
                 <TextField name="ratingName" control={form.control} type="text" placeholder="Rating name" />
               </div>
-              
             </div>
             <div className=" flex justify-center ml-1 gap-3 mt-4">
               <LoadingButton className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400">

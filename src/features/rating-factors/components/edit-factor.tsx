@@ -12,6 +12,7 @@ import { z } from 'zod';
 
 interface EditFactorProps {
   dialogKey: string;
+  fetchAgain: () => void;
 }
 
 const Schema = z.object({
@@ -21,7 +22,7 @@ const Schema = z.object({
 
 export type FactorDetailsInput = z.TypeOf<typeof Schema>;
 
-const EditFactor: React.FC<EditFactorProps> = ({ dialogKey }) => {
+const EditFactor: React.FC<EditFactorProps> = ({ dialogKey,fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
 
   const form = useForm({
@@ -40,6 +41,7 @@ const EditFactor: React.FC<EditFactorProps> = ({ dialogKey }) => {
 
     await update<IEditFactor, IRatingFactor>('ratingFactors', data.id, payload);
     onDialogChange(dialogKey, false);
+    fetchAgain();
   };
 
   useEffect(() => {
