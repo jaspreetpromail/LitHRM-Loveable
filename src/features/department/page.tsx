@@ -30,8 +30,8 @@ const Department = () => {
     isPrevDisabled,
   } = useDepartmentsStore();
 
-  const onSearch = (value: string) => {
-    setFilters({ search: value });
+  const onSearch = (value: string) => {  
+      setFilters({ search: value });
   };
 
   const fetch = async () => {
@@ -62,9 +62,9 @@ const Department = () => {
     onDialogChange('editDepartment', true, item);
   };
 
-  const fetchAgain = () => {
-    fetch();
-  };
+  const fetchAgain =()=>{
+    fetch()
+  }
 
   useEffect(() => {
     fetch();
@@ -95,10 +95,11 @@ const Department = () => {
         >
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
-              <tr className="h-12 border-b">
+              <tr className="h-12 border-b w-max">
                 <th className="pl-6 font-thin">Sr.No</th>
-                <th className="pl-2 font-thin w-1/3">Department Name</th>
-                <th className="pl-2 font-thin w-1/4"></th>
+                <th className="pl-10 font-thin">Department Name</th>
+                <th className=" font-thin">Designation</th>
+                <th className="pl-20 font-thin w-1/6">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">
@@ -107,11 +108,14 @@ const Department = () => {
                   <td className="p-2 pl-8">
                     <span className="text-[#4a4949] w-max text-xs">{index + 1}</span>
                   </td>
-                  <td className="p-2">
+                  <td className="p-2 pl-10">
                     <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
                   </td>
-                  <td className="p-2">
-                    <div className="flex gap-5">
+                  <td className='pr-2'>
+                  <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
+                  </td>
+                  <td className="ml-20">
+                    <div className="flex gap-4 pl-20">
                       <img
                         onClick={() => editDepartment(item)}
                         className="h-3 w-3 cursor-pointer"
