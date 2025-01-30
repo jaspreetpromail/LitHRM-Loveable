@@ -8,7 +8,7 @@ import PoliciesTabs from './policies-tabs';
 
 const Policies: React.FC = () => {
   const { expanded } = useSidebarStore();
-
+  const [activeTab, setActiveTab] = useState('Asset');
   const tabs = ['Asset', 'Leave', 'HR', 'Increment', 'Relieving'];
 
   return (
@@ -18,14 +18,17 @@ const Policies: React.FC = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+        <div className="flex justify-end place-items-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 ">
           <Button variant="primary" className="w-max">
             + New Policy
           </Button>
         </div>
+        <div className='ml-4'>
+        <PoliciesTabs />
+        </div>
       </div>
 
-      <Fragment>
+      {/* <Fragment>
         <div
           className={cn(
             'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
@@ -33,10 +36,9 @@ const Policies: React.FC = () => {
           )}
         >
           <div className="max-w-m">
-            <PoliciesTabs />
           </div>
         </div>
-      </Fragment>
+      </Fragment> */}
     </Fragment>
   );
 };

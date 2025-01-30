@@ -41,7 +41,6 @@ const Values = () => {
   const fetch = async () => {
     try {
       const response = await search('ratingValues', {
-
         query: { ...filters },
       });
       if (response) {
@@ -55,17 +54,18 @@ const Values = () => {
 
   const deleteValue = (id: number) => {
     onDialogChange('deleteValue', true, id);
-    fetch();
   };
 
   const addValue = () => {
     onDialogChange('addValue', true);
-    fetch();
   };
 
   const editValue = (item: IValue) => {
     onDialogChange('editValue', true, item);
-    // fetch();
+  };
+
+  const fetchAgain = () => {
+    fetch();
   };
 
   useEffect(() => {
@@ -176,9 +176,9 @@ const Values = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <EditValue dialogKey="editValue" />
-      <AddValue dialogKey="addValue" />
-      <DeleteValue dialogKey="deleteValue" />
+      <EditValue fetchAgain={fetchAgain} dialogKey="editValue" />
+      <AddValue fetchAgain={fetchAgain} dialogKey="addValue" />
+      <DeleteValue fetchAgain={fetchAgain} dialogKey="deleteValue" />
     </Fragment>
   );
 };

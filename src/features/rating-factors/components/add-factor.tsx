@@ -11,6 +11,7 @@ import { z } from 'zod';
 
 interface AddFactorProps {
   dialogKey: string;
+  fetchAgian: () => void;
 }
 
 const Schema = z.object({
@@ -20,32 +21,31 @@ const Schema = z.object({
 
 export type FactorDetailsInput = z.TypeOf<typeof Schema>;
 
-const AddFactor: React.FC<AddFactorProps> = ({ dialogKey }) => {
-  const { dialogs, onDialogChange,data } = useDialogStore();
+const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgian }) => {
+  const { dialogs, onDialogChange, data } = useDialogStore();
 
+  const form = useForm({
+    resolver: zodResolver(Schema),
+    defaultValues: {
+      name: '',
+      description: '',
+    },
+  });
 
-  const form = useForm({ 
-      resolver: zodResolver(Schema),
-      defaultValues: {
-        name: '',
-        description: ''
-      },
-    });
-  
-    const onSubmit: SubmitHandler<FactorDetailsInput> = async (values) => {
-      const payload = {
-        name: values.name,
-        description: 'hello'
-      };
-  
-      await create<IAddFactor, IRatingFactor>('ratingFactors', payload);
-      onDialogChange('addFactor', false);
+  const onSubmit: SubmitHandler<FactorDetailsInput> = async (values) => {
+    const payload = {
+      name: values.name,
+      description: 'hello',
     };
 
+    await create<IAddFactor, IRatingFactor>('ratingFactors', payload);
+    onDialogChange('addFactor', false);
+    fetchAgian();
+  };
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent  className='max-w-[500px]'>
+      <DialogContent className="max-w-[500px]">
         <DialogHeader>
           <h2 className="text-base font-semibold text-[#36393c] mb-8">Add Factor</h2>
         </DialogHeader>

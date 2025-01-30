@@ -11,6 +11,7 @@ import { z } from 'zod';
 
 interface AddValueProps {
   dialogKey: string;
+  fetchAgain: () => void;
 }
 
 const Schema = z.object({
@@ -20,7 +21,7 @@ const Schema = z.object({
 
 export type ValueDetailsInput = z.TypeOf<typeof Schema>;
 
-const AddValue: React.FC<AddValueProps> = ({ dialogKey }) => {
+const AddValue: React.FC<AddValueProps> = ({ dialogKey,fetchAgain }) => {
   const { dialogs, onDialogChange } = useDialogStore();
 
   const form = useForm({
@@ -39,6 +40,7 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey }) => {
 
     await create<IAddValue, IValue>('ratingValues', payload);
     onDialogChange(dialogKey, false);
+    fetchAgain();
   };
 
   return (

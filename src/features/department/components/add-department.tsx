@@ -11,6 +11,7 @@ import { z } from 'zod';
 
 interface AddDepartmentProps {
   dialogKey: string;
+  fetchAgain: () => void;
 }
 
 const Schema = z.object({
@@ -19,9 +20,8 @@ const Schema = z.object({
 
 export type DepartmentDetailsInput = z.TypeOf<typeof Schema>;
 
-const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey }) => {
+const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey,fetchAgain }) => {
   const { dialogs, onDialogChange } = useDialogStore();
-
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -37,11 +37,12 @@ const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey }) => {
 
     await create<IAddDepartment, IDepartment>('departments', payload);
     onDialogChange('addDepartment', false);
+    fetchAgain();
   };
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className='max-w-[500px]'>
+      <DialogContent className="max-w-[500px]">
         <DialogHeader>
           <h2 className="text-base font-semibold text-[#36393c] mb-8">Add Department</h2>
         </DialogHeader>

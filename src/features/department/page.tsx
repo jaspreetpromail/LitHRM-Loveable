@@ -31,11 +31,7 @@ const Department = () => {
   } = useDepartmentsStore();
 
   const onSearch = (value: string) => {
-    if (value === 'All') {
-      setFilters({});
-    } else {
-      setFilters({ search: value });
-    }
+    setFilters({ search: value });
   };
 
   const fetch = async () => {
@@ -64,6 +60,10 @@ const Department = () => {
 
   const editDepartment = (item: IDepartment) => {
     onDialogChange('editDepartment', true, item);
+  };
+
+  const fetchAgain = () => {
+    fetch();
   };
 
   useEffect(() => {
@@ -141,9 +141,9 @@ const Department = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <EditDepartment dialogKey="editDepartment" />
-      <DeleteDepartment dialogKey="deleteDepartment" />
-      <AddDepartment dialogKey="addDepartment" />
+      <EditDepartment fetchAgain={fetchAgain} dialogKey="editDepartment" />
+      <DeleteDepartment fetchAgain={fetchAgain} dialogKey="deleteDepartment" />
+      <AddDepartment fetchAgain={fetchAgain} dialogKey="addDepartment" />
     </Fragment>
   );
 };

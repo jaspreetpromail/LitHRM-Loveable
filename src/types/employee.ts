@@ -130,9 +130,9 @@ export interface IAddValue {
 }
 
 export interface IEditDepartment {
-  id: string;
-  name: string;
-  description: string;
+  id?: string;
+  name?: string;
+  description?: string;
 }
 
 export interface IEditFactor {
