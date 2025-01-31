@@ -88,6 +88,21 @@ const SIDEBAR_ITEMS = [
         title: 'Values',
         extras: false,
       },
+      {
+        path:  Paths.DESIGNATION,
+        title: 'Designation',
+        extras: false,
+      },
+      {
+        path:  Paths.PROJECTS,
+        title: 'Projects',
+        extras: false,
+      },
+      {
+        path:  Paths.RATING_MANAGEMENT,
+        title: 'Rating Management',
+        extras: false,
+      },
     ],
   },
 ];

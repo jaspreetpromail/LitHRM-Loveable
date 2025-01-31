@@ -30,8 +30,8 @@ const Department = () => {
     isPrevDisabled,
   } = useDepartmentsStore();
 
-  const onSearch = (value: string) => {
-    setFilters({ search: value });
+  const onSearch = (value: string) => {  
+      setFilters({ search: value });
   };
 
   const fetch = async () => {
@@ -62,9 +62,9 @@ const Department = () => {
     onDialogChange('editDepartment', true, item);
   };
 
-  const fetchAgain = () => {
-    fetch();
-  };
+  const fetchAgain =()=>{
+    fetch()
+  }
 
   useEffect(() => {
     fetch();
@@ -95,23 +95,27 @@ const Department = () => {
         >
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
-              <tr className="h-12 border-b">
-                <th className="pl-6 font-thin">Sr.No</th>
-                <th className="pl-2 font-thin w-1/3">Department Name</th>
-                <th className="pl-2 font-thin w-1/4"></th>
+              <tr className="h-12 border-b w-max">
+                <th className="pl-5 font-thin">Sr.No</th>
+                <th className="font-thin">Department Name</th>
+                <th className="font-thin">Designation</th>
+                <th className="text-right font-thin pr-7">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">
               {items.map((item, index) => (
                 <tr key={item.id} className="hover:bg-[#F2F2F2] ">
-                  <td className="p-2 pl-8">
+                  <td className="p-2 pl-5">
                     <span className="text-[#4a4949] w-max text-xs">{index + 1}</span>
                   </td>
-                  <td className="p-2">
+                  <td className="py-2">
                     <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
                   </td>
+                  <td className='py-2'>
+                  <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
+                  </td>
                   <td className="p-2">
-                    <div className="flex gap-5">
+                    <div className="flex justify-end gap-4 pr-5">
                       <img
                         onClick={() => editDepartment(item)}
                         className="h-3 w-3 cursor-pointer"

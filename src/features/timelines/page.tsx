@@ -22,7 +22,7 @@ const Timelines = () => {
     setPageSize,
     isNextDisabled,
     isPrevDisabled,
-    setFilters,
+    setFilters,  
   } = useEmployeeStore();
   const { expanded } = useSidebarStore();
   const { requestLoading: isLoading } = useLoadingStore();

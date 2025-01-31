@@ -1,6 +1,6 @@
 import { Fragment, useEffect } from 'react';
 import { create, search } from '@/http/generic-api';
-import { useLeaveStore, useLoadingStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useLeaveStore, useLoadingStore, useSidebarStore } from '@/stores';
 import Pagination from '../shared/pagination';
 import { dateUtil } from '@/utils/date';
 import { Button } from '@/components/ui/button';
@@ -14,10 +14,11 @@ import { useActionStore } from './components/toggle-store';
 import { STATUS_LEAVES } from '@/constants/select-options';
 import CustomSelect from '@/components/common/custom-select';
 import EntitiesNotFound from '../shared/entities-not-found';
-import { Check, Info, Option, X } from 'lucide-react';
+import { Check, Info, X } from 'lucide-react';
 import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
 import { Typography } from '@/components/common/typography';
+import LeaveBalance from './components/leave-balance';
 
 interface ILeaveStatus {
   leaveId: string;
@@ -27,6 +28,8 @@ const Leaves = () => {
   const { expanded } = useSidebarStore();
   const { action, setAction } = useActionStore();
   const { requestLoading: isLoading } = useLoadingStore();
+  const { onDialogChange } = useDialogStore();
+
   const {
     entities,
     pageNo,
@@ -57,7 +60,7 @@ const Leaves = () => {
   const fetch = async () => {
     const response = await search<ILeave>('leaves', { pageNo, pageSize, query: { status: 'pending', ...filters } });
     if (response) setEntities(response);
-  };  
+  };
 
   const approveRejectLeave = async (path: string, leaveId: string) => {
     await create<ILeaveStatus, ILeave>('leaves', { leaveId }, path);
@@ -91,6 +94,10 @@ const Leaves = () => {
       default:
         return [];
     }
+  };
+
+  const leaveBalance = () => {
+    onDialogChange('leaveBalance', true);
   };
 
   return (
@@ -137,7 +144,7 @@ const Leaves = () => {
         </div>
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max">
+          <Button variant="primary" className="w-max" onClick={leaveBalance}>
             Leave Balance
           </Button>
         </div>
@@ -304,6 +311,7 @@ const Leaves = () => {
       ) : (
         <Loader />
       )}
+      <LeaveBalance dialogKey='leaveBalance'/>
     </Fragment>
   );
 };

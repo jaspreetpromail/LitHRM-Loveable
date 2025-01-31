@@ -192,8 +192,8 @@ const RatingFactors = () => {
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
                 <th className="pl-6 font-thin">Sr.No</th>
-                <th className="font-thin w-2/4">Factors</th>
-                <th className="pl-2 font-thin"></th>
+                <th className="pl-20 font-thin">Factors</th>
+                <th className="pl-20 font-thin">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">
@@ -203,10 +203,10 @@ const RatingFactors = () => {
                     <span className="text-[#4a4949] w-max text-xs">{index + 1}</span>
                   </td>
                   <td>
-                    <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
+                    <span className="p-2 pl-20 text-[#4a4949] w-max text-xs">{item?.name}</span>
                   </td>
-                  <td className="p-2 pl-40">
-                    <div className="flex gap-5">
+                  <td className="p-2 pl-10">
+                    <div className="flex gap-4 pl-10">
                       <img
                         onClick={() => editFactor(item)}
                         className="h-3 w-3 cursor-pointer"

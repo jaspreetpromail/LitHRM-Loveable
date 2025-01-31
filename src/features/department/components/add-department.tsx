@@ -37,7 +37,7 @@ const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey,fetchAgain }) =
 
     await create<IAddDepartment, IDepartment>('departments', payload);
     onDialogChange('addDepartment', false);
-    fetchAgain();
+    fetchAgain(); 
   };
 
   return (

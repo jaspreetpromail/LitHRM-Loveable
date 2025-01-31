@@ -72,39 +72,6 @@ const Values = () => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
-  // const values = [
-  //   {
-  //     id: 1,
-  //     srNo: 1,
-  //     name: 'Excellent',
-  //   },
-  //   {
-  //     id: 2,
-  //     srNo: 2,
-  //     name: 'Very Good',
-  //   },
-  //   {
-  //     id: 3,
-  //     srNo: 3,
-  //     name: 'Good',
-  //   },
-  //   {
-  //     id: 4,
-  //     srNo: 4,
-  //     name: 'Average',
-  //   },
-  //   {
-  //     id: 5,
-  //     srNo: 5,
-  //     name: 'Below Average',
-  //   },
-  //   {
-  //     id: 6,
-  //     srNo: 6,
-  //     name: 'Worst',
-  //   },
-  // ];
-
   return (
     <Fragment>
       <Header>
@@ -131,9 +98,9 @@ const Values = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
-                <th className="pl-6 pr-10 font-thin">Sr.No</th>
-                <th className=" pl-2 font-thin">Values</th>
-                <th className="pl-2 font-thin"></th>
+                <th className="pl-6 font-thin">Sr.No</th>
+                <th className="font-thin pr-32">Values</th>
+                <th className="pl-24 font-thin w-1/5">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">
@@ -143,10 +110,10 @@ const Values = () => {
                     <span className="text-[#4a4949] text-xs">{index + 1}</span>
                   </td>
                   <td>
-                    <span className="text-[#4a4949] text-xs">{item.ratingName}</span>
+                    <span className="text-[#4a4949] text-xs pr-32">{item.ratingName}</span>
                   </td>
-                  <td className="p-2 pl-40">
-                    <div className="flex gap-5">
+                  <td>
+                    <div className="flex gap-4 pl-24">
                       <img
                         onClick={() => editValue(item)}
                         className="h-3 w-3 cursor-pointer"
