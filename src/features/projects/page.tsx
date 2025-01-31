@@ -30,6 +30,8 @@ const Projects = () => {
     onDialogChange('editProjects', true);
   };
 
+  const fetch = () => {};
+
   const projects = [
     {
       id: 1,
@@ -132,9 +134,9 @@ const Projects = () => {
           </tbody>
         </table>
       </div>
-      <EditProjects dialogKey='editProjects' />
-      <DeleteProjects dialogKey="deleteProjects" />
-      <AddProjects dialogKey="addProjects" />
+      <EditProjects fetchAgain={fetch} dialogKey="editProjects" />
+      <DeleteProjects fetchAgain={fetch} dialogKey="deleteProjects" />
+      <AddProjects fetchAgain={fetch} dialogKey="addProjects" />
     </Fragment>
   );
 };
