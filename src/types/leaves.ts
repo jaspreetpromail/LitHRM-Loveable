@@ -78,6 +78,11 @@ export interface IDepartment {
   name: string;
 }
 
+export interface IDesignation {
+  name: string;
+  designation: string;
+}
+
 export interface IRatingFactor {
   id: string;
   name: string;

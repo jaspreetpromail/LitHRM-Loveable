@@ -72,39 +72,6 @@ const Values = () => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
-  // const values = [
-  //   {
-  //     id: 1,
-  //     srNo: 1,
-  //     name: 'Excellent',
-  //   },
-  //   {
-  //     id: 2,
-  //     srNo: 2,
-  //     name: 'Very Good',
-  //   },
-  //   {
-  //     id: 3,
-  //     srNo: 3,
-  //     name: 'Good',
-  //   },
-  //   {
-  //     id: 4,
-  //     srNo: 4,
-  //     name: 'Average',
-  //   },
-  //   {
-  //     id: 5,
-  //     srNo: 5,
-  //     name: 'Below Average',
-  //   },
-  //   {
-  //     id: 6,
-  //     srNo: 6,
-  //     name: 'Worst',
-  //   },
-  // ];
-
   return (
     <Fragment>
       <Header>

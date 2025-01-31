@@ -24,6 +24,10 @@ export interface IDepartment {
   name?: string;
 }
 
+export interface IDesignation {
+  name?: string;
+}
+
 export interface IRatingFactor {
   id: string;
   name: string;
@@ -120,6 +124,11 @@ export interface IAddDepartment {
   name: string;
 }
 
+export interface IAddDesignation {
+  name: string;
+  designation: string;
+}
+
 export interface IAddFactor {
   name: string;
 }
@@ -141,6 +150,10 @@ export interface IEditFactor {
 export interface IEditValue {
   ratingName?: string;
   ratingValue?: number;
+}
+
+export interface IEditDesignation {
+  
 }
 
 export interface IEUser {

@@ -8,7 +8,7 @@ const DepartmentPage = lazyLoad(
   () => import('@/features/department/page'),
   (module) => module.default,
   {
-    fallback: <ModuleLoader />,
+    fallback: <ModuleLoader />,  
   },
 );
 

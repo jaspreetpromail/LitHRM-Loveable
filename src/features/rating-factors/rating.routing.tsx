@@ -3,9 +3,8 @@ import { Paths } from '@/constants';
 import ModuleLoader from '@/components/common/loaders/module-loader';
 import { UserModel } from '@/types/auth';
 import MainLayout from '@/features/layouts/main-layout';
-import RatingFactors from '@/features/rating-factors/page';
 
-const RatingPage = lazyLoad(
+const RatingFactorsPage = lazyLoad(
   () => import('@/features/rating-factors/page'),
   (module) => module.default,
   {
@@ -13,13 +12,12 @@ const RatingPage = lazyLoad(
   },
 );
 
-export const RatingRoutes = [
+export const ratingRoutes = [
   {
     path: Paths.RATING_FACTORS,
-    element: <RatingFactors />,
+    element: <RatingFactorsPage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated && !!user,
     redirectRoute: Paths.LOGIN,
   },
-  
 ];

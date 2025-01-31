@@ -18,8 +18,11 @@ import { salaryRoutes } from '@/features/salary/salary.routing';
 import { myRatingRoutes } from '@/features/my-rating/my-rating.routing';
 import { noticeBoardRoutes } from '@/features/notice-board/notice-board.routing';
 import { departmentRoutes } from '@/features/department/department.routing';
-import { RatingRoutes } from '@/features/rating-factors/rating.routing';
-import { ValuesRoutes } from '@/features/values/values.routing';
+import { ratingRoutes } from '@/features/rating-factors/rating.routing';
+import { valuesRoutes } from '@/features/values/values.routing';
+import { designationRoutes } from '@/features/designation/designation.routing';
+import { projectsRoutes } from '@/features/projects/projects.routing';
+import { ratingManagementRoutes } from '@/features/rating-management/rating-management.routing';
 
 const PageNotFound = lazyLoad(
   () => import('@/features/errors/not-found.page'),
@@ -71,8 +74,11 @@ const App = () => {
         {renderRoutes(myRatingRoutes, user!, isAuthenticated)}
         {renderRoutes(noticeBoardRoutes, user!, isAuthenticated)}
         {renderRoutes(departmentRoutes, user!, isAuthenticated)}
-        {renderRoutes(RatingRoutes, user!, isAuthenticated)}
-        {renderRoutes(ValuesRoutes, user!, isAuthenticated)}
+        {renderRoutes(ratingRoutes, user!, isAuthenticated)}
+        {renderRoutes(valuesRoutes, user!, isAuthenticated)}
+        {renderRoutes(designationRoutes, user!, isAuthenticated)}
+        {renderRoutes(projectsRoutes, user!, isAuthenticated)}
+        {renderRoutes(ratingManagementRoutes, user!, isAuthenticated)}
         <Route path="*" element={<PageNotFound />} />
       </Routes>
       {!isOnline && <NoInternetConnection />}
