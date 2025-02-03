@@ -10,10 +10,12 @@ interface DeleteDesignationProps {
 }
 
 const DeleteDesignation: React.FC<DeleteDesignationProps> = ({ dialogKey,fetchAgain }) => {
-  const { dialogs, onDialogChange } = useDialogStore();
+  const { data, dialogs, onDialogChange } = useDialogStore();
 
   const DeleteDesignation = async () => {
+    await remove('designations', data);
     onDialogChange(dialogKey, false);
+    fetchAgain();
   };
 
   return (

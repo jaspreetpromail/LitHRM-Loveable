@@ -16,7 +16,7 @@ interface AddDesignationProps {
 
 const Schema = z.object({
   name: z.string(),
-  designation: z.string(),
+  description: z.string(),
 });
 
 export type DesignationDetailsInput = z.TypeOf<typeof Schema>;
@@ -28,18 +28,19 @@ const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey,fetchAgain })
     resolver: zodResolver(Schema),
     defaultValues: {
       name: '',
-      designation:'',
+      description:'',
     },
   });
 
   const onSubmit: SubmitHandler<DesignationDetailsInput> = async (values) => {
     const payload = {
       name: values.name,
-      designation: values.name,
+      description: values.name,
     };
 
-    await create<IAddDesignation, IDesignation>('designation', payload);
-    onDialogChange('addDesigantion', false);
+    await create<IAddDesignation, IDesignation>('designations', payload);
+    onDialogChange(dialogKey, false);
+    form.reset()
     fetchAgain(); 
   };
 

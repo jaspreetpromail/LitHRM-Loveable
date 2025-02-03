@@ -30,18 +30,17 @@ const Designation = () => {
     isPrevDisabled,
   } = useDesignationStore();
 
-  const onSearch = (value: string) => {  
+  const onSearch = (value: string) => {
     setFilters({ search: value });
-};
+  };
 
   const fetch = async () => {
     try {
-      const response = await search<IDesignation>('designation', {
+      const response = await search<IDesignation>('designations', {
         query: { ...filters },
       });
       if (response) {
         setEntities(response);
-        console.log('designation', response);
       }
     } catch (error) {
       console.error('Error', error);
@@ -52,13 +51,13 @@ const Designation = () => {
     onDialogChange('addDesignation', true);
   };
 
-  const deleteDesignation = ()=> {
-    onDialogChange('deleteDesignation', true);
-  }
+  const deleteDesignation = (id: string) => {
+    onDialogChange('deleteDesignation', true, id);
+  };
 
-  const editDesignation =()=>{
-    onDialogChange('editDesignation', true);
-  }
+  const editDesignation = (item: IDesignation) => {
+    onDialogChange('editDesignation', true, item);
+  };
 
   const fetchAgain = () => {
     fetch();
@@ -106,18 +105,18 @@ const Designation = () => {
                     <span className="text-[#4a4949] w-max text-xs">{index + 1}</span>
                   </td>
                   <td className="py-2">
-                    <span className="text-[#4a4949] w-max text-xs">{item?.designation}</span>
+                    <span className="text-[#4a4949] w-max text-xs">{item?.description}</span>
                   </td>
                   <td className="p-2">
                     <div className="flex justify-end gap-4 pr-5">
                       <img
-                        onClick={() => editDesignation}
+                        onClick={() => editDesignation(item)}
                         className="h-3 w-3 cursor-pointer"
                         src="/images/edit.svg"
                         alt="edit-button"
                       />
                       <img
-                        onClick={() => deleteDesignation}
+                        onClick={() => deleteDesignation(item.id)}
                         className="h-3 w-3 cursor-pointer"
                         src="/images/trash.svg"
                         alt=""
@@ -139,9 +138,9 @@ const Designation = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <EditDesignation fetchAgain={fetchAgain} dialogKey='editDesignation' />
-      <DeleteDesignation fetchAgain={fetchAgain} dialogKey='deleteDesignation'/>
-      <AddDesignation fetchAgain={fetchAgain} dialogKey='addDesignation'/>
+      <EditDesignation fetchAgain={fetchAgain} dialogKey="editDesignation" />
+      <DeleteDesignation fetchAgain={fetchAgain} dialogKey="deleteDesignation" />
+      <AddDesignation fetchAgain={fetchAgain} dialogKey="addDesignation" />
     </Fragment>
   );
 };

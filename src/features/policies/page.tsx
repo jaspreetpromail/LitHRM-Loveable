@@ -1,17 +1,23 @@
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
 import cn from '@/utils/cn';
-import { useSidebarStore } from '@/stores';
+import { useDialogStore, useSidebarStore } from '@/stores';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import PoliciesTabs from './policies-tabs';
+import NewPolicy from './components/new-policy';
 
 const Policies: React.FC = () => {
   const { expanded } = useSidebarStore();
+  const {onDialogChange}= useDialogStore();
   const [activeTab, setActiveTab] = useState('Asset');
   const tabs = ['Asset', 'Leave', 'HR', 'Increment', 'Relieving'];
 
-  return (
+const newPolicy = ()=>{
+  onDialogChange("newPolicy",true) 
+}
+
+  return ( 
     <Fragment>
       <Header>
         <HeaderPageTitle>Policies</HeaderPageTitle>
@@ -19,7 +25,7 @@ const Policies: React.FC = () => {
       </Header>
       <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <div className="flex justify-end place-items-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 ">
-          <Button variant="primary" className="w-max">
+          <Button variant="primary" className="w-max" onClick={newPolicy}>
             + New Policy
           </Button>
         </div>
@@ -39,6 +45,7 @@ const Policies: React.FC = () => {
           </div>
         </div>
       </Fragment> */}
+      <NewPolicy dialogKey='newPolicy'/>
     </Fragment>
   );
 };

@@ -3,16 +3,18 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
 import { Button } from '@/components/ui/button';
-import { DESIGNATION } from '@/constants/select-options';
-import { useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
+import { DESIGNATION, RATING } from '@/constants/select-options';
+import { useDialogStore, useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Loader from '@/components/common/loaders/loader';
+import AddEmployeeRating from './components/add-employee-rating';
 
 const MyRating = () => {
   const { filters, setFilters } = useEmployeeStore();
   const { expanded } = useSidebarStore();
   const { requestLoading: isLoading } = useLoadingStore();
+  const { onDialogChange } = useDialogStore();
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -70,6 +72,10 @@ const MyRating = () => {
     }
   };
 
+  const addEmployyeRating = () => {
+    onDialogChange('addEmployyeRating', true);
+  };
+
   return (
     <Fragment>
       <Header>
@@ -78,12 +84,12 @@ const MyRating = () => {
       </Header>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
-        <FilterSelect className="w-full" placeholder="Filter" options={DESIGNATION} onChange={onSelectChange} />
+        <FilterSelect className="w-full" placeholder="Filter" options={RATING} onChange={onSelectChange} />
         <div className="gap-3 flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           <Button variant="primary" className="w-max">
             + Log
           </Button>
-          <Button variant="primary" className="w-max">
+          <Button variant="primary" className="w-max" onClick={addEmployyeRating}>
             + Rate Employee
           </Button>
         </div>
@@ -101,15 +107,15 @@ const MyRating = () => {
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
                   <th className="pl-6 font-thin">Employee</th>
-                  <th className="pl-2 font-thin">Designation</th>
-                  <th className="pl-4 font-thin">Current Rating</th>
-                  <th className="pl-1 font-thin">Comments</th>
+                  <th className="font-thin">Designation</th>
+                  <th className="font-thin">Current Rating</th>
+                  <th className="font-thin">Comments</th>
                 </tr>
               </thead>
               <tbody>
                 {userData.map((user) => (
                   <tr key={user.id} className="hover:bg-[#F2F2F2]">
-                    <td className="p-2 px-4">
+                    <td className="p-2 pl-5">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-primary">
                           {/* <AvatarImage className="object-cover object-top" src={user.imgUrl} /> */}
@@ -124,13 +130,13 @@ const MyRating = () => {
                       </div>
                     </td>
 
-                    <td className="p-2">
+                    <td className="py-2">
                       <span className={cn('capitalize text-xs w-max', designationColor(user.designation))}>
                         {user?.designation || 'N/A'}
                       </span>
                     </td>
 
-                    <td className="p-2 flex items-center justify-center gap-2">
+                    <td className="py-2 flex items-center justify-center gap-2">
                       <img src="/images/ic_star.svg" alt="star" />
                       <span className="text-[#131313] text-sm font-semibold">{user.rating}</span>
                       <div className="mb-3 flex gap-2">
@@ -152,6 +158,7 @@ const MyRating = () => {
       ) : (
         <Loader />
       )}
+      <AddEmployeeRating dialogKey='addEmployyeRating'/>
     </Fragment>
   );
 };

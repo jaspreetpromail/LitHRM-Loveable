@@ -50,6 +50,7 @@ const Employees = () => {
     setFilters({ search: value }); 
   };
 
+
   const onSelectChange = (value: string) => {
     if (value === 'All') {
       setFilters({});
@@ -119,18 +120,18 @@ const Employees = () => {
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
-                  <th className="pl-6 font-thin">Details</th>
-                  <th className="pl-2 font-thin">Designation</th>
-                  <th className="pl-2 font-thin">Contact Details</th>
-                  <th className="pl-2 font-thin">Joined on</th>
-                  <th className="pl-2 font-thin"></th>
+                  <th className="pl-9 font-thin">Details</th>
+                  <th className="font-thin">Designation</th>
+                  <th className="font-thin">Contact Details</th>
+                  <th className="font-thin">Joined on</th>
+                  <th className="font-thin"></th>
                 </tr>
               </thead>
               <tbody>
                 {entities.map((user) => (
                   <tr key={user.id} className="hover:bg-[#F2F2F2] w-max">
-                    <td className="p-2 px-4">
-                      <div className="flex gap-3 items-center">
+                    <td className='p-2'>
+                      <div className="flex gap-3 items-center pl-5">
                         <Avatar className="border border-theme-border">
                           <AvatarImage className="object-cover object-top" src={user?.imgUrl} />
                           <AvatarFallback>
@@ -143,23 +144,23 @@ const Employees = () => {
                         </div>
                       </div>
                     </td>
-                    <td className="p-2"> 
+                    <td className='p-2'> 
                       <span className="text-[#DC6465] capitalize text-xs w-max">{user?.designation || 'N/A'}</span>
                     </td>
-                    <td className="p-2 w-28">
+                    <td className='p-2'>
                       <div className="flex flex-col break-words w-1/2">
                         <span className="text-[#4a4949] text-xs w-max">{user?.user?.phone || 'N/A'}</span>
                         <span className="text-[#4a4949] text-xs">{user?.user?.email || 'N/A'}</span>
                       </div>
                     </td>
-                    <td className=" flex items-center gap-2 pt-5">
+                    <td className="flex items-center gap-2 pt-5 p-2">
                       <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                       <span className="text-xs w-max text-[#4a4949]">
                         {dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}
                       </span>
                     </td>
                     <td className="p-2">
-                      <div className="flex gap-4">
+                      <div className="flex gap-3">
                         <img
                           className="h-3 w-3 cursor-pointer"
                           src="/images/edit.svg"
