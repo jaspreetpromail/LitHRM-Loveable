@@ -36,6 +36,15 @@ const DESIGNATION = [
   { label: 'All', value: 'All' },
 ];
 
+const RATING = [
+  { label: 'Less than 1 Star', value: 'Less than 1 Star'},
+  { label: '1 Star - 2 Star', value: '1 Star - 2 Star'},
+  { label: '2 Star - 3 Star', value: '2 Star - 3 Star'},
+  { label: '3 Star - 4 Star', value: '3 Star - 4 Star'},
+  { label: '4 Star+', value: '4 Star+'},
+  { label: 'All', value: 'All'},
+]
+
 const DESIGNATION_OFFICIAL = [
   { label: 'UI/UX Department', value: 'UI/UX Department' },
   { label: 'Web Development', value: 'web dev' },
@@ -66,6 +75,12 @@ const BLOOD_GROUP = [
   { label: 'AB+', value: 'AB+' },
   { label: 'AB-', value: 'AB-' },
 ];
+
+const POLICY_TYPE =[
+  { label: 'Assets Policy', value: 'AssetsPolicy' },
+  { label: 'Privacy Policy', value: 'privacyPolicy' },
+  { label: 'HR Policy', value: 'hrPolicy' },
+]
 
 const REPORTING_MANAGER_OPTIONS = [
   { label: 'Gurnoor', value: 'Gurnoor' },
@@ -102,6 +117,8 @@ const ADD_DEPARTMENT =[
 ]
 
 export {
+  POLICY_TYPE,
+  RATING,
   ADD_DEPARTMENT,
   HIGHEST_EDUCATION,
   EMERGENCY_CONTACT_NUMBER,

@@ -15,22 +15,13 @@ const CalendarPage = () => {
 
   const {
     entities: items,
-    pageNo,
-    pageSize,
     filters,
     setEntities,
-    totalRecords,
-    setPageNumber,
-    setPageSize,
-    isNextDisabled,
-    isPrevDisabled,
   } = useHolidaysStore();
 
   const fetch = async () => {
     try {
       const response = await search<IHoliday>('holidays', {
-        pageNo,
-        pageSize,
         query: { ...filters },
       });
       if (response) {
@@ -44,7 +35,7 @@ const CalendarPage = () => {
 
   useEffect(() => {
     fetch();
-  }, [pageNo, pageSize, filters]);
+  }, []);
 
   return (
     <Fragment>
@@ -67,7 +58,7 @@ const CalendarPage = () => {
           <Fragment>
             <div
               className={cn(
-                'bg-white shadow-lg hexpended-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+                'bg-white shadow-lg hexpended-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-160px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
                 expanded ? 'w-[calc(100dvw-600px)]' : 'w-[calc(100dvw-600px)]',
               )}
             >
@@ -80,7 +71,7 @@ const CalendarPage = () => {
                     <th className="pl-2 font-thin">Type</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className=''>
                   {items.map((item) => (
                     <tr key={item.id} className=" hover:bg-[#F2F2F2]">
                       <td className="p-2 px-6 py-4 text-[#4a4949] text-xs">
@@ -91,7 +82,7 @@ const CalendarPage = () => {
                         <span className="text-[#4a4949] text-xs w-max">{item.day}</span>
                       </td>
 
-                      <td className='break-words w-1/4'>
+                      <td className="break-words w-1/4">
                         <span className="text-[#4a4949] text-xs">{item.reason}</span>
                       </td>
 
@@ -112,15 +103,6 @@ const CalendarPage = () => {
           <Calendar />
         </div>
       </div>
-      <Pagination
-        pageNo={pageNo}
-        pageSize={pageSize}
-        totalRecords={totalRecords}
-        isNextDisabled={isNextDisabled}
-        isPrevDisabled={isPrevDisabled}
-        setPageNumber={setPageNumber}
-        setPageSize={setPageSize}
-      />
     </Fragment>
   );
 };

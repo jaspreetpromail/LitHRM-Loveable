@@ -114,7 +114,7 @@ const Leaves = () => {
             className={cn(
               'h-8 z-10 absolute w-[48.5%] duration-300 bg-primary transition-all rounded-full',
               action !== 'actioned' ? '' : 'translate-x-full',
-            )}
+            )} 
           ></span>
 
           <label className="flex z-20 text-sm w-full justify-center items-center">

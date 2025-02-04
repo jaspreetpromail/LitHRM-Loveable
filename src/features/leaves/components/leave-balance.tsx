@@ -79,7 +79,7 @@ const LeaveBalance: React.FC<LeaveBalanceProps> = ({ dialogKey }) => {
 
           <div className='flex justify-center '>
             <Button className="p-4" onClick={editLeaveBalance}>
-              Leave Balance
+              Leave Balance 
             </Button>
           </div>
         </div>

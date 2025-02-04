@@ -187,7 +187,7 @@ const Dashboard = () => {
             </div>
           </div>
 
-          <div className="bg-white shadow-md shadow-[#0000001C] rounded-lg">
+          <div className="bg-white shadow-md shadow-[#0000001C] rounded-lg mb-7">
             <div className="flex justify-between item-center pl-5 p-4 border-b">
               <h3 className="text-[#1C1D1E] text-sm font-bold">Leave Requests</h3>
             </div>
@@ -257,7 +257,7 @@ const Dashboard = () => {
           </div>
         </div>
 
-        <div className="right flex-1 ml-6">
+        <div className="flex-1 sm:ml-1 lg:ml-6 ml-auto">
           <div className="flex mb-6">
             <div className="flex-1 bg-[#FF7476] bg-cover bg-center text-[#FFFFFF] px-4 pt-4 mr-4 h-24 rounded-2xl">
               <div className="flex justify-between items-end mb-4">

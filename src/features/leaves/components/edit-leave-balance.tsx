@@ -9,10 +9,10 @@ interface EditLeaveBalanceProps {
 const EditLeaveBalance: React.FC<EditLeaveBalanceProps> = ({ dialogKey }) => {
   const { dialogs, onDialogChange } = useDialogStore();
 
-  const handleEditLeaveBalance = async () => {
+  const editLeaveBalance = async () => {
     onDialogChange(dialogKey, false);
   };
-
+  
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent className="max-w-[320px]">
@@ -25,8 +25,8 @@ const EditLeaveBalance: React.FC<EditLeaveBalanceProps> = ({ dialogKey }) => {
             <p className="text-xs mb-4 text-[#797a80]">Edit leave balance details for current month</p>
           </div>
 
-          <div className="mb-6">
-          <h4 className="text-[#222431] mb-">
+          <div className="mb-4">
+          <h4 className="text-[#222431] text-xs font-semibold mb-1">
             Total Balance
           </h4>
           <div className="flex justify-between bg-[#F1F1F1] py-2 rounded-lg hover:bg-[#222431] hover:text-[#FFFFFF]">
@@ -35,42 +35,42 @@ const EditLeaveBalance: React.FC<EditLeaveBalanceProps> = ({ dialogKey }) => {
           </div>
         </div>
 
-        <div className="mb-6">
-          <h4 className="text-[#222431] text-base font-bold mb-3">
+        <div className="mb-4">
+          <h4 className="text-[#222431] text-xs font-semibold mb-1">
             Casual Leaves
           </h4>
-          <div className="flex justify-between bg-[#F1F1F1] py-3 rounded-lg mb-5 hover:bg-[#222431] hover:text-[#FFFFFF]">
-            <span className="pl-6 text-base">5</span>
-            <span className="pr-12 text-base">Days</span>
+          <div className="flex justify-between mb-2 bg-[#F1F1F1] py-2 rounded-lg hover:bg-[#222431] hover:text-[#FFFFFF]">
+            <span className="pl-4 text-xs">5</span>
+            <span className="pr-10 text-xs">Days</span>
           </div>
-          <div className="flex justify-between bg-[#F1F1F1] py-3 rounded-lg hover:bg-[#222431] hover:text-[#FFFFFF]">
-            <span className="pl-6 text-base">5</span>
-            <span className="pr-4 text-base">Half Days</span>
+          <div className="flex justify-between bg-[#F1F1F1] py-2 rounded-lg hover:bg-[#222431] hover:text-[#FFFFFF]">
+            <span className="pl-4 text-xs">5</span>
+            <span className="pr-10 text-xs">Half Days</span>
           </div>
         </div>
 
-        <div className="mb-6">
-          <h4 className="text-[#222431] text-base font-bold mb-3">
+        <div className="mb-4">
+          <h4 className="text-[#222431] text-xs font-semibold mb-1">
           Emergency Leaves
           </h4>
-          <div className="flex justify-between bg-[#F1F1F1] py-3 rounded-lg hover:bg-[#222431] hover:text-[#FFFFFF]">
-            <span className="pl-6 text-base">0</span>
-            <span className="pr-12 text-base">Days</span>
+          <div className="flex justify-between bg-[#F1F1F1] py-2 rounded-lg hover:bg-[#222431] hover:text-[#FFFFFF]">
+            <span className="pl-4 text-xs">0</span>
+            <span className="pr-10 text-xs">Days</span>
           </div>
         </div>        
 
-        <div className="mb-16">
-          <h4 className="text-[#222431] text-base font-bold mb-3">
+        <div className="mb-8">
+          <h4 className="text-[#222431] text-xs font-semibold mb-1">
           Short Leaves
           </h4>
-          <div className="flex justify-between bg-[#F1F1F1] py-3 rounded-lg hover:bg-[#222431] hover:text-[#FFFFFF]">
-            <span className="pl-6 text-base">0</span>
-            <span className="pr-12 text-base">Days</span>
+          <div className="flex justify-between bg-[#F1F1F1] py-2 rounded-lg hover:bg-[#222431] hover:text-[#FFFFFF]">
+            <span className="pl-4 text-xs">0</span>
+            <span className="pr-10 text-xs">Days</span>
           </div>
         </div>
 
           <div className='flex justify-center '>
-            <Button className="p-4" onClick={handleEditLeaveBalance}>
+            <Button className="p-4" onClick={editLeaveBalance}>
               Edit Leave Balance
             </Button>
           </div>

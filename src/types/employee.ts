@@ -26,7 +26,7 @@ export interface IDepartment {
 
 export interface IDesignation {
   name?: string;
-}
+  description?: string;}
 
 export interface IRatingFactor {
   id: string;
@@ -125,8 +125,8 @@ export interface IAddDepartment {
 }
 
 export interface IAddDesignation {
-  name: string;
-  designation: string;
+  name?: string;
+  description?: string;
 }
 
 export interface IAddFactor {
@@ -139,7 +139,11 @@ export interface IAddValue {
 }
 
 export interface IEditDepartment {
-  id?: string;
+  name?: string;
+  description?: string;
+}
+
+export interface IEditDesignation {
   name?: string;
   description?: string;
 }
