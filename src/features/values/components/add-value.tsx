@@ -16,7 +16,7 @@ interface AddValueProps {
 
 const Schema = z.object({
   ratingName: z.string().min(1, 'Rating name is required'),
-  ratingValue: z.number(),
+  ratingValue: z.preprocess((val) => Number(val), z.number()),
 });
 
 export type ValueDetailsInput = z.TypeOf<typeof Schema>;
@@ -35,7 +35,7 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey,fetchAgain }) => {
   const onSubmit: SubmitHandler<ValueDetailsInput> = async (values) => {
     const payload = {
       ratingName: values.ratingName,
-      ratingValue: 1,
+      ratingValue: values.ratingValue,
     };
 
     await create<IAddValue, IValue>('ratingValues', payload);
@@ -52,8 +52,9 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey,fetchAgain }) => {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
             <div className="space-y-4">
-              <div className=" w-full">
-                <TextField name="ratingName" control={form.control} type="text" placeholder="select value" />
+              <div className="flex gap-4 w-full">
+                <TextField name="ratingName" control={form.control} type="text" placeholder="select name" />
+                <TextField name="ratingValue" control={form.control} type="number" placeholder="select value" />
               </div>
             </div>
             <div className=" flex justify-center ml-1 gap-3 mt-4">

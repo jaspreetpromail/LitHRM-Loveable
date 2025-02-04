@@ -2,7 +2,7 @@ import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import { Button } from '@/components/ui/button';
-import { useDesignationStore, useDialogStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useProjectsStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
 import AddProjects from './components/add-projects';
 import DeleteProjects from './components/delete-projects';
@@ -12,7 +12,7 @@ const Projects = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
 
-  const { entities: items, filters, setFilters } = useDesignationStore();
+  const { entities: items, filters, setFilters } = useProjectsStore();
 
   const onSearch = (value: string) => {
     setFilters({ search: value });

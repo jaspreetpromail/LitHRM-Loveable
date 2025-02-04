@@ -55,7 +55,6 @@ const RatingManagement = () => {
       department: "Engineering",
       designation: "Tech Lead",
     },
-  
   ];
 
   return (

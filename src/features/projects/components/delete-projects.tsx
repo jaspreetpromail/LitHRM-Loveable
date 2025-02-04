@@ -5,7 +5,7 @@ import { useDialogStore } from '@/stores/dialog';
 
 interface DeleteProjectsProps {
   dialogKey: string;
-  fetchAgain: () => void;
+  fetchAgain: () => void;  
 }
 
 const DeleteProjects: React.FC<DeleteProjectsProps> = ({ dialogKey,fetchAgain }) => {
@@ -13,7 +13,7 @@ const DeleteProjects: React.FC<DeleteProjectsProps> = ({ dialogKey,fetchAgain })
 
   const DeleteProjects = async () => {
     onDialogChange(dialogKey, false);
-  };
+  }
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>

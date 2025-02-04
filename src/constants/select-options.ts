@@ -36,6 +36,14 @@ const DESIGNATION = [
   { label: 'All', value: 'All' },
 ];
 
+const POLICIES = [
+  { label: 'Asset', value: 'asset' },
+  { label: 'Leave', value: 'leave' },
+  { label: 'HR', value: 'hr' },
+  { label: 'Increment', value: 'increment' },
+  { label: 'Relieving', value: 'relieving' },
+]
+
 const RATING = [
   { label: 'Less than 1 Star', value: 'Less than 1 Star'},
   { label: '1 Star - 2 Star', value: '1 Star - 2 Star'},
@@ -117,6 +125,7 @@ const ADD_DEPARTMENT =[
 ]
 
 export {
+  POLICIES,
   POLICY_TYPE,
   RATING,
   ADD_DEPARTMENT,

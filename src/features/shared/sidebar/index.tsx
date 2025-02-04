@@ -94,13 +94,18 @@ const SIDEBAR_ITEMS = [
         extras: false,
       },
       {
+        path:  Paths.RATING_MANAGEMENT,
+        title: 'Rating Management',
+        extras: false,
+      },
+      {
         path:  Paths.PROJECTS,
         title: 'Projects',
         extras: false,
       },
       {
-        path:  Paths.RATING_MANAGEMENT,
-        title: 'Rating Management',
+        path:  Paths.CATEGORIES,
+        title: 'Categories',
         extras: false,
       },
     ],

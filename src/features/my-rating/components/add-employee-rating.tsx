@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/taxarea';
 import { useDialogStore, useEmployeeStore } from '@/stores';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Star } from 'lucide-react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -32,6 +33,21 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
       },
     });
 
+    const [ratingsState, setRatingsState] = useState<{[key:string]:number}>({
+      'Team Player':0, 
+      'Quality Of work':0,
+       Timelines:0,
+        Commitment:0, 
+        Punctuality:0,
+    })
+
+    const handleRatingClick = (skill: string, rating: number) => {
+      setRatingsState((prev) => ({
+        ...prev,
+        [skill]: rating,
+      }));
+    };
+
   const addEmployeeRating = async () => {
     onDialogChange(dialogKey, false);
   };
@@ -40,15 +56,16 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
     setFilters({ search: value });
   };
 
-  const ratings = ['Team Player', 'Quality Of work', 'Timelines', 'Commitment', 'Punctuality'];
-
-  const renderStars = (rating: number) => {
+  const renderStars = (skill: string, rating: number) => {
     return (
       <div className="flex gap-2 shadow-md rounded-lg px-2 mb-1">
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
-            className={`h-5 w-4 cursor-pointer ${star <= rating ? 'text-yellow-400' : 'text-gray-300'}`}
+            className={`h-5 w-4 cursor-pointer ${
+              star <= rating ? 'text-yellow-400' : 'text-gray-300'
+            }`}
+            onClick={() => handleRatingClick(skill, star)}
           />
         ))}
         <span className="ml-2 text-gray-600">{rating}.0</span>
@@ -58,7 +75,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="max-w-[500px] h-[95%]">
+      <DialogContent className="max-w-[500px] h-[95%] overflow-auto no-scrollbar">
         <DialogHeader>
           <div className="text-base font-semibold text-[#36393c]"></div>
         </DialogHeader>
@@ -71,7 +88,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
             value={filters?.search}
             placeholder="Search..."
           />
-          <div className='w-full h-[65%] overflow-auto no-scrollbar'>
+          <div className='w-full h-[75%] overflow-auto no-scrollbar mb-8'>
             <div className="shadow-lg rounded-lg w-full mb-5 px-3">
               <div className="flex justify-between mb-5">
                 <div className="flex gap-3">
@@ -85,19 +102,19 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
                     <span className="text-xs text-[#5c5b5b] w-max">Johnson Swiss</span>
                   </div>
                 </div>
-                <span className="text-xs text-[#F35162] bg-[#fedde1] rounded-2xl h-7 px-4 pt-1 text-center">
+                <span className="text-xs text-[#F35162] bg-[#fedde1] rounded-2xl h-8 px-4 pt-2 text-center">
                   Active
                 </span>
               </div>
 
               <div className='pb-2'>
                 <p className="text-xs font-semibold mb-3">Add employee skills rating</p>
-                {ratings.map((skill, index) => (
+                {Object.keys(ratingsState).map((skill, index) => (
                   <div key={index} className="flex items-center justify-between py-1 last:border-none">
                     <p className="text-gray-700 text-xs">
                       {index + 1}. {skill}
                     </p>
-                    {renderStars(2)}
+                    {renderStars(skill, ratingsState[skill])}
                   </div>
                 ))}
               </div>
