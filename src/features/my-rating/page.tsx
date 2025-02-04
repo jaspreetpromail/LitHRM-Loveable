@@ -76,6 +76,9 @@ const MyRating = () => {
     onDialogChange('addEmployyeRating', true);
   };
 
+  const fetch = () =>{}
+
+
   return (
     <Fragment>
       <Header>
@@ -158,7 +161,7 @@ const MyRating = () => {
       ) : (
         <Loader />
       )}
-      <AddEmployeeRating dialogKey="addEmployyeRating" />
+      <AddEmployeeRating fetchAgain={fetch} dialogKey="addEmployyeRating" />
     </Fragment>
   );
 };
