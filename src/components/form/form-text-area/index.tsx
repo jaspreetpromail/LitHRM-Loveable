@@ -1,28 +1,84 @@
-import { FormControl } from '@/components/ui/form';
-import { Textarea } from '@/components/ui/taxarea';
+import React, { InputHTMLAttributes } from 'react';
+import { FieldValues, FieldPath, Control } from 'react-hook-form';
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
 import cn from '@/utils/cn';
-import React from 'react';
-import { FieldValues } from 'react-hook-form';
-type FormTextAreaProps = {
-  icon?: React.ReactNode;
+import { Textarea } from '@/components/ui/taxarea';
+
+/**
+ * Props for the TextField component.
+ */
+type TextFieldProps<TFieldValues extends FieldValues, TFieldName extends FieldPath<TFieldValues>> = {
+  /**
+   * Name of the field in react-hook-form.
+   */
+  name: TFieldName;
+  /**
+   * Control object from react-hook-form.
+   */
+  control: Control<TFieldValues>;
+  /**
+   * Label for the input field.
+   */
+  label?: string;
+  /**
+   * Placeholder text for the input field.
+   */
   placeholder: string;
-  field: FieldValues;
+  /**
+   * Type of input (e.g. text, email, password, etc.).
+   */
+  type?: InputHTMLAttributes<HTMLInputElement>['type'];
+  /**
+   * Boolean value indicating whether the component is disabled.
+   */
   disabled?: boolean;
-  className?: string;
+  /**
+   * Source path value for the icon.
+   */
+  iconPath?: string;
+  formClass?: string;
+  rows?: number;
 };
-const FormTextArea: React.FC<FormTextAreaProps> = ({ icon, placeholder, field, disabled, className }) => {
+
+/**
+ * A reusable component representing a text input field.
+ * @param {TextFieldProps} props - The props for the TextField component.
+ * @returns {JSX.Element} A JSX element representing the TextField component.
+ */
+const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPath<TFieldValues>>({
+  name,
+  control,
+  label,
+  placeholder,
+ 
+  disabled,
+  iconPath,
+  formClass,
+  rows
+}: TextFieldProps<TFieldValues, TFieldName>): JSX.Element => {
   return (
-    <div className={cn('flex items-center bg-accent rounded-lg border border-border')}>
-      {icon && <div className={cn('text-primary mx-2', disabled && 'opacity-50')}>{icon}</div>}
-      <FormControl className="w-full">
-        <Textarea
-          placeholder={placeholder}
-          {...field}
-          className={cn('w-full border', icon ? 'px-0' : 'px-3', className)}
-          disabled={disabled}
-        />
-      </FormControl>
-    </div>
+    <FormField
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <FormItem className={formClass}>
+          {label && <FormLabel>{label}</FormLabel>}
+          <div
+            className={cn(
+              'flex items-center rounded-lg focus:outline-none no-scrollbar',
+              disabled && 'opacity-70',
+            )}
+          >
+            <FormControl className="w-full">
+              <Textarea rows={rows} {...field} placeholder={placeholder} disabled={disabled} />
+            </FormControl>
+          </div>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
   );
 };
-export default FormTextArea;
+
+export default TextField;

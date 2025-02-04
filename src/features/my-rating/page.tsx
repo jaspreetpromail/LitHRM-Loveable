@@ -108,7 +108,7 @@ const MyRating = () => {
                 <tr className="h-12 border-b">
                   <th className="pl-6 font-thin">Employee</th>
                   <th className="font-thin">Designation</th>
-                  <th className="font-thin">Current Rating</th>
+                  <th className="pr-10 text-center font-thin">Current Rating</th>
                   <th className="font-thin">Comments</th>
                 </tr>
               </thead>
@@ -146,7 +146,7 @@ const MyRating = () => {
                       </div>
                     </td>
 
-                    <td className="text-[#131313] w-1/3">
+                    <td className="text-[#131313] break-words w-1/3">
                       <span className="text-[#4a4949] text-xs break-words">{user.comments}</span>
                     </td>
                   </tr>
@@ -158,7 +158,7 @@ const MyRating = () => {
       ) : (
         <Loader />
       )}
-      <AddEmployeeRating dialogKey='addEmployyeRating'/>
+      <AddEmployeeRating dialogKey="addEmployyeRating" />
     </Fragment>
   );
 };

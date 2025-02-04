@@ -36,6 +36,7 @@ const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey }) => {
 
   const onSubmit = (data: NewPolicyInput) => {
     onDialogChange(dialogKey, false);
+    console.log(data)
   };
 
 //   const addPolicy = async () => {
@@ -62,7 +63,7 @@ const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey }) => {
                 />
               </div>
               <div className="mb-6">
-                <FormTextArea name="policyDetails" control={form.control} placeholder="Enter policy details..." />
+                <FormTextArea rows={3} name="policyDetails" control={form.control} placeholder="Enter policy details..." />
               </div>
               <div className="mb-20">
                 <TextField name="policyLink" control={form.control} placeholder="Enter policy link..." />
