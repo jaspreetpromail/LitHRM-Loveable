@@ -19,6 +19,7 @@ import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from '@/component
 import { DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
 import { Typography } from '@/components/common/typography';
 import LeaveBalance from './components/leave-balance';
+import EditLeaveBalance from './components/edit-leave-balance';
 
 interface ILeaveStatus {
   leaveId: string;

@@ -1,16 +1,18 @@
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useDialogStore } from '@/stores/dialog';
+import { remove } from '@/http/generic-api';
 
 interface DeleteCategoriesProps {
   dialogKey: string;
-  fetchAgain?: () => void;
+  fetchAgain: () => void;
 }
 
 const DeleteCategories: React.FC<DeleteCategoriesProps> = ({ dialogKey, fetchAgain }) => {
-  const { dialogs, onDialogChange } = useDialogStore();
+  const { data, dialogs, onDialogChange } = useDialogStore();
 
-  const deleteCategories = async () => {
+  const deletecategories = async () => {
+    await remove('policyCategories', data);
     onDialogChange(dialogKey, false);
     if (fetchAgain) {
       fetchAgain();
@@ -25,7 +27,7 @@ const DeleteCategories: React.FC<DeleteCategoriesProps> = ({ dialogKey, fetchAga
         </DialogHeader>
         <div className="flex items-center gap-2">
           <DialogDescription>Are you sure you really wanna Delete Category ?</DialogDescription>
-          <Button onClick={deleteCategories}>Yes</Button>
+          <Button onClick={deletecategories}>Yes</Button>
         </div>
       </DialogContent>
     </Dialog>
