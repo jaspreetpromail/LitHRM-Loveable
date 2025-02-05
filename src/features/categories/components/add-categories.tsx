@@ -4,42 +4,63 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Form } from '@/components/ui/form';
 import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
-import { IAddDesignation, IDesignation } from '@/types/employee';
+import { IAddCategories, ICategories, } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { Schema, z } from 'zod';
+import { z } from 'zod';
 
 interface AddCategoriesProps {
   dialogKey: string;
   fetchAgain: () => void;
 }
 
-const AddCategories: React.FC<AddCategoriesProps> = ({ dialogKey, fetchAgain }) => {
+const Schema = z.object({
+  name: z.string(),
+});
+
+export type CategoriesDetailsInput = z.TypeOf<typeof Schema>;
+
+
+const AddCategories: React.FC<AddCategoriesProps> = ({ dialogKey,fetchAgain }) => {
   const { dialogs, onDialogChange } = useDialogStore();
 
-  const addCategories = async () => {
-    onDialogChange(dialogKey, false);
+  const form = useForm({
+    resolver: zodResolver(Schema),
+    defaultValues: {
+      name: '',
+    },
+  });
+
+  const onSubmit: SubmitHandler<CategoriesDetailsInput> = async (values) => {
+    const payload = {
+      name: values.name,
+    };
+
+    await create<IAddCategories, ICategories>('policyCategories', payload);
+    onDialogChange('addCategories', false);
+    fetchAgain(); 
   };
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent className="max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Add Category</DialogTitle>
+          <h2 className="text-base font-semibold text-[#36393c] mb-8">Add Category</h2>
         </DialogHeader>
-        <div className="space-y-4">
-          <div className="w-full border border-gray-400 rounded-md mt-4">
-            <input name="addCategory" type="text" placeholder="Add Category" className="py-2 px-3 w-full" />
-          </div>
-        </div>
-        <div className=" flex justify-center ml-1 gap-3 mt-4">
-          <LoadingButton
-            onClick={addCategories}
-            className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400"
-          >
-            Save
-          </LoadingButton>
-        </div>
+        <Form {...form}> 
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
+            <div className="space-y-4">
+              <div className=" w-full">
+                <TextField name="name" control={form.control} type="text" placeholder="select Category" />
+              </div>
+            </div>
+            <div className=" flex justify-center ml-1 gap-3 mt-4">
+              <LoadingButton className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400">
+                Save
+              </LoadingButton>
+            </div>
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );

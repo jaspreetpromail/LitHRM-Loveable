@@ -9,6 +9,7 @@ import { IRatings } from '@/types/leaves';
 import { useEffect } from 'react';
 import Pagination from '../shared/pagination';
 import AddRatings from './components /add-ratings';
+import DeleteRatings from './components /delete-ratings';
 
 const RatingManagement = () => {
   const { onDialogChange } = useDialogStore();
@@ -51,6 +52,9 @@ const RatingManagement = () => {
     onDialogChange('addRatings', true);
   };
 
+  const deleteRatings = (item: IRatings) => {
+    onDialogChange('deleteRatings', true, item);
+  };
 
   const fetchAgain = () => {
     fetch();
@@ -158,7 +162,12 @@ const RatingManagement = () => {
                   <td className="p-2">
                     <div className="flex justify-end gap-4 pr-5">
                       <img className="h-3 w-3 cursor-pointer" src="/images/edit.svg" alt="edit-button" />
-                      <img className="h-3 w-3 cursor-pointer" src="/images/trash.svg" alt="" />
+                      <img
+                        onClick={() => deleteRatings(item.id)}
+                        className="h-3 w-3 cursor-pointer"
+                        src="/images/trash.svg"
+                        alt="delete-btn"
+                      />
                     </div>
                   </td>
                 </tr>
@@ -176,7 +185,8 @@ const RatingManagement = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <AddRatings fetchAgain={fetchAgain} dialogKey='addRatings'/>
+      <AddRatings fetchAgain={fetchAgain} dialogKey="addRatings" />
+      <DeleteRatings fetchAgain={fetchAgain} dialogKey='deleteRatings'/>
     </Fragment>
   );
 };

@@ -7,56 +7,95 @@ import DebouncedSearchInput from '@/components/common/debounced-input';
 import AddCategories from './components/add-categories';
 import EditCategories from './components/edit-categories';
 import DeleteCategories from './components/delete-categories';
+import { useEffect } from 'react';
+import { ICategories } from '@/types/leaves';
+import { search } from '@/http/generic-api';
+import Pagination from '../shared/pagination';
 
 const Categories = () => {
-  const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
+  const { expanded } = useSidebarStore();
 
-  const { entities: items, filters, setFilters } = useCategoriesStore();
+  const {
+    entities: items,
+    pageNo,
+    pageSize,
+    filters,
+    setFilters,
+    setEntities,
+    totalRecords,
+    setPageNumber,
+    setPageSize,
+    isNextDisabled,
+    isPrevDisabled,
+  } = useCategoriesStore();
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
   };
 
-    const addCategories = () => {
-      onDialogChange('addCategories', true);
-    };
+  const fetch = async () => {
+    try {
+      const response = await search<ICategories>('policyCategories', {
+        pageNo,
+        pageSize,
+        query: { ...filters },
+      });
+      if (response) {
+        setEntities(response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    }
+  };
 
-    const deleteCategories = () => {
-      onDialogChange('deleteProjects', true);
-    };
+  const addCategories = () => {
+    onDialogChange('addCategories', true);
+  };
 
-    const editCategories = () => {
-      onDialogChange('editCategories', true);
-    };
+  const deleteCategories = (id: string) => {
+    onDialogChange('deleteProjects', true, id);
+  };
 
-  const categories = [
-    {
-      id: 1,
-      srNo: 1,
-      category: 'Asset',
-    },
-    {
-      id: 2,
-      srNo: 2,
-      category: 'Leave',
-    },
-    {
-      id: 3,
-      srNo: 3,
-      category: 'Hr',
-    },
-    {
-      id: 4,
-      srNo: 4,
-      category: 'Increment',
-    },
-    {
-      id: 5,
-      srNo: 5,
-      category: 'Relieving',
-    },
-  ];
+  const editCategories = (item: ICategories) => {
+    onDialogChange('editCategories', true, item);
+  };
+
+  const fetchAgain = () => {
+    fetch();
+  };
+
+  useEffect(() => {
+    fetch();
+  }, [pageNo, pageSize, filters]);
+
+  // const categories = [
+  //   {
+  //     id: 1,
+  //     srNo: 1,
+  //     category: 'Asset',
+  //   },
+  //   {
+  //     id: 2,
+  //     srNo: 2,
+  //     category: 'Leave',
+  //   },
+  //   {
+  //     id: 3,
+  //     srNo: 3,
+  //     category: 'Hr',
+  //   },
+  //   {
+  //     id: 4,
+  //     srNo: 4,
+  //     category: 'Increment',
+  //   },
+  //   {
+  //     id: 5,
+  //     srNo: 5,
+  //     category: 'Relieving',
+  //   },
+  // ];
 
   return (
     <Fragment>
@@ -89,28 +128,25 @@ const Categories = () => {
             </tr>
           </thead>
           <tbody className="w-max">
-            {categories.map((category) => (
-              <tr key={category.id} className="hover:bg-[#F2F2F2] ">
+            {items.map((item, index) => (
+              <tr key={item.id} className="hover:bg-[#F2F2F2] ">
                 <td className="p-2 pl-5">
-                  <span className="text-[#4a4949] w-max text-xs">{category.srNo}</span>
+                  <span className="text-[#4a4949] w-max text-xs">{index + 1}</span>
                 </td>
                 <td className="py-2">
-                  <span className="text-[#4a4949] w-max text-xs">{category?.category}</span>
+                  <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
                 </td>
                 <td className="p-2">
                   <div className="flex justify-end gap-4 pr-5">
                     <img
-                      onClick={editCategories}
+                      onClick={() => editCategories(item)}
                       className="h-3 w-3 cursor-pointer"
                       src="/images/edit.svg"
                       alt="edit-button"
                     />
-                    <img
-                        onClick={deleteCategories}
-                      className="h-3 w-3 cursor-pointer"
-                      src="/images/trash.svg"
-                      alt=""
-                    />
+                    <img 
+                        onClick={() => deleteCategories(item.id)}
+                        className="h-3 w-3 cursor-pointer" src="/images/trash.svg" alt="" />
                   </div>
                 </td>
               </tr>
@@ -118,9 +154,18 @@ const Categories = () => {
           </tbody>
         </table>
       </div>
-      <AddCategories dialogKey='addCategories'/>
-      <EditCategories dialogKey='editCategories'/>
-      <DeleteCategories dialogKey='deleteProjects' />
+      <Pagination
+        pageNo={pageNo}
+        pageSize={pageSize}
+        totalRecords={totalRecords}
+        isNextDisabled={isNextDisabled}
+        isPrevDisabled={isPrevDisabled}
+        setPageNumber={setPageNumber}
+        setPageSize={setPageSize}
+      />
+      <AddCategories fetchAgain={fetchAgain} dialogKey="addCategories" />
+      <EditCategories fetchAgain={fetchAgain} dialogKey="editCategories" />
+      <DeleteCategories fetchAgain={fetchAgain} dialogKey="deleteProjects" />
     </Fragment>
   );
 };

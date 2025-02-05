@@ -24,6 +24,10 @@ export interface IDepartment {
   name?: string;
 }
 
+export interface ICategories {
+  name?: string;
+}
+
 export interface IRatings {
   departmentId: string;
   designationId: string;
@@ -130,6 +134,11 @@ export interface IAddEmployee {
 export interface IAddDepartment {
   name: string;
 }
+
+export interface IAddCategories {
+  name: string;
+}
+
  export interface IAddRatings {
   departmentId: string;
   designationId: string;
@@ -154,6 +163,10 @@ export interface IAddValue {
 export interface IEditDepartment {
   name?: string;
   description?: string;
+}
+
+export interface IEditCategories {
+  name?: string;
 }
 
 export interface IEditDesignation {

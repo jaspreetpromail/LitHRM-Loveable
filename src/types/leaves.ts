@@ -78,6 +78,10 @@ export interface IDepartment {
   name: string;
 }
 
+export interface ICategories{
+  name:string;
+}
+
 export interface IRatings {
   departmentId: string;
   designationId: string;
