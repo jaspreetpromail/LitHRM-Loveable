@@ -1,19 +1,21 @@
-import { useAuthStore } from '@/stores/auth';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useDialogStore } from '@/stores/dialog';
 
 interface DeleteCategoriesProps {
   dialogKey: string;
-  fetchAgain: () => void;  
+  fetchAgain?: () => void;
 }
 
-const DeleteCategories: React.FC<DeleteCategoriesProps> = ({ dialogKey,fetchAgain }) => {
+const DeleteCategories: React.FC<DeleteCategoriesProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange } = useDialogStore();
 
   const deleteCategories = async () => {
     onDialogChange(dialogKey, false);
-  }
+    if (fetchAgain) {
+      fetchAgain();
+    }
+  };
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>

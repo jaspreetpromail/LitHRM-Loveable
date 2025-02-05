@@ -1,12 +1,12 @@
+import DebouncedSearchInput from '@/components/common/debounced-input';
 import { Button } from '@/components/ui/button';
 import { useCategoriesStore, useDialogStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
-import DebouncedSearchInput from '@/components/common/debounced-input';
 import AddCategories from './components/add-categories';
-import EditCategories from './components/edit-categories';
 import DeleteCategories from './components/delete-categories';
+import EditCategories from './components/edit-categories';
 
 const Categories = () => {
   const { expanded } = useSidebarStore();
@@ -18,17 +18,19 @@ const Categories = () => {
     setFilters({ search: value });
   };
 
-    const addCategories = () => {
-      onDialogChange('addCategories', true);
-    };
+  const addCategories = () => {
+    onDialogChange('addCategories', true);
+  };
 
-    const deleteCategories = () => {
-      onDialogChange('deleteProjects', true);
-    };
+  const deleteCategories = () => {
+    onDialogChange('deleteProjects', true);
+  };
 
-    const editCategories = () => {
-      onDialogChange('editCategories', true);
-    };
+  const editCategories = () => {
+    onDialogChange('editCategories', true);
+  };
+
+  const fetch = () => {};
 
   const categories = [
     {
@@ -105,12 +107,7 @@ const Categories = () => {
                       src="/images/edit.svg"
                       alt="edit-button"
                     />
-                    <img
-                        onClick={deleteCategories}
-                      className="h-3 w-3 cursor-pointer"
-                      src="/images/trash.svg"
-                      alt=""
-                    />
+                    <img onClick={deleteCategories} className="h-3 w-3 cursor-pointer" src="/images/trash.svg" alt="" />
                   </div>
                 </td>
               </tr>
@@ -118,9 +115,9 @@ const Categories = () => {
           </tbody>
         </table>
       </div>
-      <AddCategories dialogKey='addCategories'/>
-      <EditCategories dialogKey='editCategories'/>
-      <DeleteCategories dialogKey='deleteProjects' />
+      <AddCategories dialogKey="addCategories" />
+      <EditCategories dialogKey="editCategories" />
+      <DeleteCategories dialogKey="deleteProjects" />
     </Fragment>
   );
 };

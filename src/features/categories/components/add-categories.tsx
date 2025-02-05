@@ -1,17 +1,10 @@
 import LoadingButton from '@/components/common/loading-button';
-import TextField from '@/components/form/text-field';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Form } from '@/components/ui/form';
-import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
-import { IAddDesignation, IDesignation } from '@/types/employee';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { SubmitHandler, useForm } from 'react-hook-form';
-import { Schema, z } from 'zod';
 
 interface AddCategoriesProps {
   dialogKey: string;
-  fetchAgain: () => void;
+  fetchAgain?: () => void;
 }
 
 const AddCategories: React.FC<AddCategoriesProps> = ({ dialogKey, fetchAgain }) => {
@@ -19,6 +12,9 @@ const AddCategories: React.FC<AddCategoriesProps> = ({ dialogKey, fetchAgain }) 
 
   const addCategories = async () => {
     onDialogChange(dialogKey, false);
+    if (fetchAgain) {
+      fetchAgain();
+    }
   };
 
   return (
