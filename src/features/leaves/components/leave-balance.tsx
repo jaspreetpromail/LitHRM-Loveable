@@ -16,6 +16,7 @@ const LeaveBalance: React.FC<LeaveBalanceProps> = ({ dialogKey }) => {
 
   const editLeaveBalance = () => {
     onDialogChange('editleaveBalance', true);
+    onDialogChange(dialogKey,false)
   };
 
   return (
