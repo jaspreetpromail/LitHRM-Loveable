@@ -1,13 +1,13 @@
-import React, { Fragment } from 'react';
-import Header, { HeaderPageTitle } from '../shared/header';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
+import Loader from '@/components/common/loaders/loader';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { DESIGNATION, RATING } from '@/constants/select-options';
+import { RATING } from '@/constants/select-options';
 import { useDialogStore, useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import Loader from '@/components/common/loaders/loader';
+import { Fragment } from 'react';
+import Header, { HeaderPageTitle } from '../shared/header';
 import AddEmployeeRating from './components/add-employee-rating';
 
 const MyRating = () => {

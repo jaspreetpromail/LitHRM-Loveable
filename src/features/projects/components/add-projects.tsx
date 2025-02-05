@@ -28,7 +28,7 @@ const AddProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) => {
           <DialogTitle>Add Project</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
-          <div className="w-full border border-gray-400 rounded-md">
+          <div className="w-full border border-gray-400 rounded-md mt-4">
             <input name="addProject" type="text" placeholder="Add Project" className="py-2 px-3 w-full" />
           </div>
         </div>

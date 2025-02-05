@@ -26,6 +26,7 @@ export const Paths = {
   VALUES:'/administrator/values',
   DESIGNATION: '/administrator/designation',
   PROJECTS: '/administrator/projects',
+  CATEGORIES: '/administrator/categories',
   RATING_MANAGEMENT: '/administrator/rating-management',
   ADD_DEPARTMENT: '/administrator/department/add-department',
   ADD_EMPLOYEE: '/employees/add-employee',

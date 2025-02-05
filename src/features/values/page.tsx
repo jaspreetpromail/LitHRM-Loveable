@@ -99,7 +99,8 @@ const Values = () => {
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
                 <th className="pl-6 font-thin">Sr.No</th>
-                <th className="font-thin pr-32">Values</th>
+                <th className="font-thin">Name</th>
+                <th className="font-thin pr-18">Value</th>
                 <th className="pl-24 font-thin w-1/5">Action</th>
               </tr>
             </thead>
@@ -110,7 +111,10 @@ const Values = () => {
                     <span className="text-[#4a4949] text-xs">{index + 1}</span>
                   </td>
                   <td>
-                    <span className="text-[#4a4949] text-xs pr-32">{item.ratingName}</span>
+                    <span className="text-[#4a4949] text-xs">{item.ratingName}</span>
+                  </td>
+                  <td>
+                  <span className="text-[#4a4949] text-xs">{item.ratingValue}</span>
                   </td>
                   <td>
                     <div className="flex gap-4 pl-24">
