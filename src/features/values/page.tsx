@@ -10,7 +10,7 @@ import cn from '@/utils/cn';
 import AddValue from './components/add-value';
 import EditValue from './components/edit-value';
 import DeleteValue from './components/delete-value';
-import { IValue } from '@/types/employee';
+import { IValue } from '@/types/leaves';
 
 const Values = () => {
   const { onDialogChange } = useDialogStore();
@@ -40,12 +40,11 @@ const Values = () => {
 
   const fetch = async () => {
     try {
-      const response = await search('ratingValues', {
+      const response = await search<IValue>('ratingValues', {
         query: { ...filters },
       });
       if (response) {
         setEntities(response);
-        console.log('ratingValues', response);
       }
     } catch (error) {
       console.error('Error', error);

@@ -1,11 +1,21 @@
 import LoadingButton from '@/components/common/loading-button';
-import TextField from '@/components/form/text-field';
+import SelectCustomField from '@/components/form/custom-select';
+import MultiSelect from '@/components/form/multi-select';
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
-import { create } from '@/http/generic-api';
-import { useDialogStore } from '@/stores';
-import { IAddDepartment, IAddRatings, IDepartment, IRatings } from '@/types/employee';
+import { create, search } from '@/http/generic-api';
+import {
+  useDepartmentsOptionsStore,
+  useDepartmentsStore,
+  useDesignationStore,
+  useDialogStore,
+  useRatingFactorsStore,
+  useValuesStore,
+} from '@/stores';
+import { IAddRatings, IRatingFactor, IRatings } from '@/types/employee';
+import { IDepartment, IDesignation, IValue } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -18,13 +28,22 @@ const Schema = z.object({
   departmentId: z.string(),
   designationId: z.string(),
   ratingFactorId: z.string(),
-  ratingValueId: z.string(),
+  ratingValues: z.array(z.string()),
 });
 
 export type RatingsDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange } = useDialogStore();
+  const { entities: factores, pageNo, pageSize, filters, setEntities } = useRatingFactorsStore();
+  const { entities: values, setEntities: setValues } = useValuesStore();
+  const { entities: designation, setEntities: setDesignation } = useDesignationStore();
+  const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
+
+  const factorsOptions = factores.map((item) => ({ value: item?.id, label: item?.name }));
+  const valuesOptions = values.map((item) => ({ value: item?.id, label: item?.ratingName }));
+  const designationOptions = designation.map((item) => ({ value: item?.id, label: item?.description }));
+  const departmentOptions = department.map((item) => ({ value: item?.id, label: item?.name }));
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -32,43 +51,129 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
       departmentId: '',
       designationId: '',
       ratingFactorId: '',
-      ratingValueId: '',
+      ratingValues: [],
     },
   });
 
   const onSubmit: SubmitHandler<RatingsDetailsInput> = async (values) => {
+    console.log(values);
     const payload = {
-      departmentId: values.departmentId,
-      designationId: values.designationId,
-      ratingFactorId: values.ratingFactorId,
-      ratingValueId: values.ratingValueId,
+      departmentId: '6798895193564e6f8191619d',
+      designationId: '67a05ed3bdef5b7c16f2a444',
+      ratingFactors: [
+        {
+          ratingFactorId: values.ratingFactorId,
+          ratingValues: [...values.ratingValues],
+        },
+      ],
     };
-
     await create<IAddRatings, IRatings>('departmentRatingFactors', payload);
     onDialogChange('addDepartment', false);
     fetchAgain();
   };
 
+  const fetchFactors = async () => {
+    try {
+      const response = await search<IRatingFactor>('ratingFactors', {
+        query: { ...filters },
+      });
+      if (response) {
+        setEntities(response);
+        console.log('ratingFactors', response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    }
+  };
+
+  const fetchValues = async () => {
+    try {
+      const response = await search<IValue>('ratingValues', {
+        query: { ...filters },
+      });
+      if (response) {
+        setValues(response);
+        console.log('ratingValues', response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    }
+  };
+
+  const fetchDesignation = async () => {
+    try {
+      const response = await search<IDesignation>('designations', {
+        query: { ...filters },
+      });
+      if (response) {
+        setDesignation(response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    }
+  };
+
+  const fetchDepartment = async () => {
+    try {
+      const response = await search<IDepartment>('departments', {
+        serverPaging:false,
+        query: { ...filters },
+      });
+      if (response) {
+        setDepartment(response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchFactors();
+    fetchValues();
+    fetchDesignation();
+    fetchDepartment();
+  }, [pageNo, pageSize, filters]);
+
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent className="max-w-[500px]">
         <DialogHeader>
-          <h2 className="text-base font-semibold text-[#36393c] mb-8">Add Department</h2>
+          <h2 className="text-base font-semibold text-[#36393c] mb-8">Add Rating</h2>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
             <div className="space-y-4">
               <div className=" w-full">
-                <TextField name="departmentId" control={form.control} type="text" placeholder="select department" />
+                <SelectCustomField
+                  name="departmentId"
+                  control={form.control}
+                  options={departmentOptions}
+                  placeholder="department"
+                />
               </div>
               <div className=" w-full">
-                <TextField name="designationId" control={form.control} type="text" placeholder="select designation" />
+                <SelectCustomField
+                  name="designationId"
+                  control={form.control}
+                  options={designationOptions}
+                  placeholder="designation"
+                />
               </div>
               <div className=" w-full">
-                <TextField name="ratingFactorId" control={form.control} type="text" placeholder="select factor" />
+                <SelectCustomField
+                  name="ratingFactorId"
+                  control={form.control}
+                  options={factorsOptions}
+                  placeholder="ratingFactor"
+                />
               </div>
               <div className=" w-full">
-                <TextField name="ratingValueId" control={form.control} type="text" placeholder="select value" />
+                <MultiSelect
+                  name="ratingValues"
+                  control={form.control}
+                  items={valuesOptions}
+                  placeholder="ratingValue"
+                />
               </div>
             </div>
             <div className=" flex justify-center ml-1 gap-3 mt-4">

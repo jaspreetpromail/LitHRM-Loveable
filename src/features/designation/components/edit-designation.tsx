@@ -1,12 +1,11 @@
 import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
-import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
-import { IDesignation, IEditDesignation, IEditValue, IValue } from '@/types/employee';
+import { IDesignation, IEditDesignation, } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { values } from 'lodash';
 import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -17,7 +16,6 @@ interface EditDesignationProps {
 }
 
 const Schema = z.object({
-  name: z.string(),
   description: z.string(),
 });
 
@@ -25,18 +23,16 @@ export type DesignationDetailsInput = z.TypeOf<typeof Schema>;
 
 const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
-
+console.log(data)
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
-      name: data?.name || '',
-      description: data?.name || '',
+      description: data?.description || '',
     },
   });
 
   const onSubmit: SubmitHandler<DesignationDetailsInput> = async (values) => {
     const payload = {
-      name: values.name,
       description: values.description,
     };
     const id = data?.id;
@@ -45,11 +41,16 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
     fetchAgain();
   };
 
+  useEffect(()=>{
+    form.setValue('description',data?.description)
+  },[data])
+
+
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent className="max-w-[500px]">
         <DialogHeader>
-          <h2 className="text-base font-semibold text-[#36393c] mb-8">Edit Value</h2>
+          <DialogTitle className="text-base font-semibold text-[#36393c] mb-8">Edit Designation</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
