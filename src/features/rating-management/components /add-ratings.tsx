@@ -5,7 +5,6 @@ import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { create, search } from '@/http/generic-api';
 import {
-  useDepartmentsOptionsStore,
   useDepartmentsStore,
   useDesignationStore,
   useDialogStore,
@@ -116,7 +115,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   const fetchDepartment = async () => {
     try {
       const response = await search<IDepartment>('departments', {
-        serverPaging:false,
+        serverPaging: false,
         query: { ...filters },
       });
       if (response) {
