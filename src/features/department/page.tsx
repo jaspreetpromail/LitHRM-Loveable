@@ -98,7 +98,6 @@ const Department = () => {
               <tr className="h-12 border-b w-max">
                 <th className="pl-5 font-thin">Sr.No</th>
                 <th className="font-thin">Department Name</th>
-                <th className="font-thin">Designation</th>
                 <th className="text-right font-thin pr-7">Action</th>
               </tr>
             </thead>
@@ -110,9 +109,6 @@ const Department = () => {
                   </td>
                   <td className="py-2">
                     <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
-                  </td>
-                  <td className='py-2'>
-                  <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
                   </td>
                   <td className="p-2">
                     <div className="flex justify-end gap-4 pr-5">

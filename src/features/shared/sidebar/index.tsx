@@ -79,6 +79,11 @@ const SIDEBAR_ITEMS = [
         extras: false,
       },
       {
+        path:  Paths.DESIGNATION,
+        title: 'Designation',
+        extras: false,
+      },
+      {
         path:  Paths.RATING_FACTORS,
         title: 'Rating Factors',
         extras: false,
@@ -86,11 +91,6 @@ const SIDEBAR_ITEMS = [
       {
         path:  Paths.VALUES,
         title: 'Values',
-        extras: false,
-      },
-      {
-        path:  Paths.DESIGNATION,
-        title: 'Designation',
         extras: false,
       },
       {
@@ -103,11 +103,11 @@ const SIDEBAR_ITEMS = [
         title: 'Projects',
         extras: false,
       },
-      {
-        path:  Paths.CATEGORIES,
-        title: 'Categories',
-        extras: false,
-      },
+      // {
+      //   path:  Paths.CATEGORIES,
+      //   title: 'Categories',
+      //   extras: false,
+      // },
     ],
   },
 ];

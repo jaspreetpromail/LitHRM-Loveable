@@ -17,6 +17,7 @@ interface EditValueProps {
 
 const Schema = z.object({
   ratingName: z.string(),
+  ratingValue: z.string(),
 });
 
 export type ValueDetailsInput = z.TypeOf<typeof Schema>;
@@ -28,6 +29,7 @@ const EditValue: React.FC<EditValueProps> = ({ dialogKey,fetchAgain }) => {
     resolver: zodResolver(Schema),
     defaultValues: {
       ratingName: data?.ratingName || '',
+      ratingValue: data?.ratingValue || '',
     },
   });
 
@@ -57,9 +59,12 @@ const EditValue: React.FC<EditValueProps> = ({ dialogKey,fetchAgain }) => {
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-            <div className="space-y-4">
+            <div className="flex gap-5">
               <div className="w-full">
                 <TextField name="ratingName" control={form.control} type="text" placeholder="Rating name" />
+              </div>
+              <div className="w-full">
+                <TextField name="ratingValue" control={form.control} type="number" placeholder="Rating value" />
               </div>
             </div>
             <div className=" flex justify-center ml-1 gap-3 mt-4">

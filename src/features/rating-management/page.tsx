@@ -49,7 +49,7 @@ const RatingManagement = () => {
   };
 
   const addratings = () => {
-    onDialogChange('addRatings', true);
+    onDialogChange('addRatings', true,items);
   };
 
   const deleteRatings = (item: IRatings) => {
@@ -64,7 +64,7 @@ const RatingManagement = () => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
-  // const ratings = [
+
   //   {
   //     id: 1,
   //     srNo: 1,
@@ -134,10 +134,10 @@ const RatingManagement = () => {
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b w-max">
                 <th className="pl-5 font-thin">Sr.No</th>
-                <th className="font-thin">Department Name</th>
+                <th className="font-thin">Factors</th>
+                <th className="font-thin">Values</th>
                 <th className="font-thin">Designation</th>
-                <th className="font-thin">Factor</th>
-                <th className="font-thin">Value</th>
+                <th className="font-thin">Department</th>
                 <th className="text-right font-thin pr-7">Action</th>
               </tr>
             </thead>
@@ -147,17 +147,25 @@ const RatingManagement = () => {
                   <td className="p-2 pl-5">
                     <span className="text-[#4a4949] w-max text-xs">{index + 1}</span>
                   </td>
+
+                  {item?.ratingFactors?.map((item: any) => (
+                    <>
+                      <td className="py-2">
+                        <p className="text-[#4a4949] w-max text-xs truncate w-60">{item?.ratingFactor?.name}</p>
+                      </td>
+                      <td className="py-2 flex gap-1">
+                        {item?.ratingValues?.map((item: any) => (
+                          <span className="text-[#4a4949] w-max text-xs">{item?.ratingName}</span>
+                        ))}
+                      </td>
+                    </>
+                  ))}
+
                   <td className="py-2">
-                    <span className="text-[#4a4949] w-max text-xs">{item?.departmentId}</span>
+                    <span className="text-[#4a4949] w-max text-xs">{item?.designation?.name}</span>
                   </td>
                   <td className="py-2">
-                    <span className="text-[#4a4949] w-max text-xs">{item?.designationId}</span>
-                  </td>
-                  <td className="py-2">
-                    <span className="text-[#4a4949] w-max text-xs">{item?.ratingFactorId}</span>
-                  </td>
-                  <td className="py-2">
-                    <span className="text-[#4a4949] w-max text-xs">{item?.ratingValueId}</span>
+                    <span className="text-[#4a4949] w-max text-xs">{item?.designation?.department?.name}</span>
                   </td>
                   <td className="p-2">
                     <div className="flex justify-end gap-4 pr-5">
@@ -186,7 +194,7 @@ const RatingManagement = () => {
         setPageSize={setPageSize}
       />
       <AddRatings fetchAgain={fetchAgain} dialogKey="addRatings" />
-      <DeleteRatings fetchAgain={fetchAgain} dialogKey='deleteRatings'/>
+      <DeleteRatings fetchAgain={fetchAgain} dialogKey="deleteRatings" />
     </Fragment>
   );
 };

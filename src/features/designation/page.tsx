@@ -32,7 +32,7 @@ const Designation = () => {
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
-  };
+  }; 
 
   const fetch = async () => {
     try {
@@ -95,6 +95,7 @@ const Designation = () => {
               <tr className="h-12 border-b w-max">
                 <th className="pl-5 font-thin">Sr.No</th>
                 <th className="font-thin">Designation</th>
+                <th className="font-thin">Department Name</th>
                 <th className="text-right font-thin pr-7">Action</th>
               </tr>
             </thead>
@@ -103,6 +104,9 @@ const Designation = () => {
                 <tr key={item.id} className="hover:bg-[#F2F2F2] ">
                   <td className="p-2 pl-5">
                     <span className="text-[#4a4949] w-max text-xs">{index + 1}</span>
+                  </td>
+                  <td className="py-2">
+                    <span className="text-[#4a4949] w-max text-xs">{item?.description}</span>
                   </td>
                   <td className="py-2">
                     <span className="text-[#4a4949] w-max text-xs">{item?.description}</span>

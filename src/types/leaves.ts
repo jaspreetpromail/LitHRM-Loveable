@@ -82,6 +82,11 @@ export interface ICategories{
   name:string;
 }
 
+export interface IValue {
+  ratingName?: string;
+  ratingValue?: number;
+}
+
 export interface IRatings {
   departmentId: string;
   designationId: string;
@@ -90,8 +95,8 @@ export interface IRatings {
 }
 
 export interface IDesignation {
-  name: string;
-  designation: string;
+    name: string;
+    description: string;
 }
 
 export interface IRatingFactor {

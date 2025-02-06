@@ -36,8 +36,10 @@ export interface IRatings {
 }
 
 export interface IDesignation {
-  name?: string;
-  description?: string;}
+  name: string;
+  description: string;
+  departmentId: string;
+}
 
 export interface IRatingFactor {
   id: string;
@@ -140,10 +142,15 @@ export interface IAddCategories {
 }
 
  export interface IAddRatings {
-  departmentId: string;
-  designationId: string;
-  ratingFactorId: string;
-  ratingValueId: string;
+  departmentId?: string;
+  designationId?: string;
+  ratingFactors?: IratingFactors[];
+ }
+ export interface IratingFactors {
+  
+   
+  ratingValues?: string[];
+  ratingFactorId?:string
  }
 
 export interface IAddDesignation {
