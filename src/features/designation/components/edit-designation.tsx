@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Form } from '@/components/ui/form';
 import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
-import { IDesignation, IEditDesignation, } from '@/types/employee';
+import { IDepartment, IDesignation, IEditDepartment, IEditDesignation, } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -20,6 +20,7 @@ const Schema = z.object({
 });
 
 export type DesignationDetailsInput = z.TypeOf<typeof Schema>;
+// export type DepartmentDetailsInput = z.TypeOf<typeof Schema>;
 
 const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
@@ -40,6 +41,18 @@ console.log(data)
     onDialogChange(dialogKey, false);
     fetchAgain();
   };
+
+  // const onSubmit: SubmitHandler<DepartmentDetailsInput> = async (values) => {
+  //     const payload = {
+  //       name: values.name,
+  //     };
+  
+  //     const id = data.id
+  
+  //     await update<IEditDepartment, IDepartment>('departments', id, payload);
+  //     onDialogChange('editDepartment', false);
+  //     fetchAgain()
+  //   };
 
   useEffect(()=>{
     form.setValue('description',data?.description)

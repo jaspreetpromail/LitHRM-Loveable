@@ -6,7 +6,7 @@ import { useSidebarStore } from './sidebar';
 import { createEntityStore } from './base/factories';
 import { IEmployee } from '@/types/employee';
 import { IRole } from '@/types/roles';
-import { IDepartment, IHoliday, ILeave } from '@/types/leaves';
+import { IDepartment, IDesignation, IHoliday, ILeave } from '@/types/leaves';
 import { IRDepartment } from '@/types/department-response';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
@@ -19,10 +19,11 @@ const useValuesStore = createEntityStore<any>('values');
 const useDesignationStore = createEntityStore<any>('designation');
 const useProjectsStore = createEntityStore<any>('projects');
 const usePoliciesStore = createEntityStore<any>('policies');
+const usePoliciesCategoryStore = createEntityStore<any>('policiesCategory');
 const useCategoriesStore = createEntityStore<any>('categories');
 const useRatingManagementStore = createEntityStore<any>('ratingManagement');
 const useRatingFactorsStore = createEntityStore<any>('ratingFactore');
-
+const useDesignationOptionsStore = createEntityStore<IDesignation>('designationOptions');
 
 const resetStore = () => {
   useAlertStore.getState().reset?.();
@@ -43,6 +44,8 @@ const resetStore = () => {
   useCategoriesStore.getState().reset?.();
   useRatingManagementStore.getState().reset?.();
   useRatingFactorsStore.getState().reset?.();
+  useDesignationOptionsStore.getState().reset?.();
+  usePoliciesCategoryStore.getState().reset?.();
 };
 
 export {
@@ -64,5 +67,7 @@ export {
   useHolidaysStore,
   useRatingStore,
   useRatingFactorsStore,
+  useDesignationOptionsStore,
+  usePoliciesCategoryStore,
   resetStore,
 };

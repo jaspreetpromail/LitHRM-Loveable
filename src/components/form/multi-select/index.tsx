@@ -72,15 +72,17 @@ const MultiSelect = <TFieldValues extends FieldValues, TFieldName extends FieldP
                     role="combobox"
                     disabled={disabled}
                     className={cn(
-                      'text-current w-full justify-between rounded-lg h-10 px-4 border border-input-border',
+                      'text-current w-full h-10 justify-between rounded-lg px-4 border border-input-border',
                       field.value.length === 0 && '', // Empty state
                     )}
                   >
                     {field.value.length > 0 ? (
-                      items
-                        .filter((option) => field.value.includes(option.value))
-                        .map((option) => option.label)
-                        .join(', ') // Display selected options
+                      <div className="text-current py-2 w-full break-words whitespace-normal overflow-y-scroll flex-wrap text-start h-10 no-scrollbar">
+                        {items
+                          .filter((option) => field.value.includes(option.value))
+                          .map((option) => option.label)
+                          .join(',')}
+                      </div>
                     ) : (
                       <Typography variant="small" className="text-input-placeholder">
                         {placeholder}
@@ -101,7 +103,7 @@ const MultiSelect = <TFieldValues extends FieldValues, TFieldName extends FieldP
                   <Command>
                     <CommandInput placeholder="Search..." className="h-9 text-xs" />
                     <CommandEmpty>No {name} found.</CommandEmpty>
-                    <CommandGroup className="max-h-60 overflow-y-scroll no-scrollbar">
+                    <CommandGroup className="max-h-60 flex flex-wrap overflow-y-scroll no-scrollbar">
                       {items.map((option) => (
                         <CommandItem
                           key={option.value}

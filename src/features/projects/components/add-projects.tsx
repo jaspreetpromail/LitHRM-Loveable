@@ -4,7 +4,7 @@ import { useDialogStore } from '@/stores';
 
 interface AddProjectsProps {
   dialogKey: string;
-  fetchAgain: () => void;
+  fetchAgain?: () => void;
 }
 
 const AddProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) => {
@@ -12,6 +12,9 @@ const AddProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) => {
 
   const AddProjects = async () => {
     onDialogChange(dialogKey, false);
+    if (fetchAgain) {
+      fetchAgain();
+    }
   };
 
   return (

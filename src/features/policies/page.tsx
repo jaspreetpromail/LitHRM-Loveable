@@ -54,7 +54,7 @@ const Policies: React.FC = () => {
           </div>
         </div>
       </Fragment> */}
-      <NewPolicy dialogKey="newPolicy" />
+      <NewPolicy  dialogKey='newPolicy'/>
     </Fragment>
   );
 };

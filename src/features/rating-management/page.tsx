@@ -49,7 +49,7 @@ const RatingManagement = () => {
   };
 
   const addratings = () => {
-    onDialogChange('addRatings', true,items);
+    onDialogChange('addRatings', true);
   };
 
   const deleteRatings = (item: IRatings) => {

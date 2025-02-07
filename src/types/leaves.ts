@@ -78,8 +78,14 @@ export interface IDepartment {
   name: string;
 }
 
-export interface ICategories{
-  name:string;
+export interface IPolicies {
+  text: string;
+  policyCategoryId: string;
+  link: string;
+}
+
+export interface ICategories {
+  name: string;
 }
 
 export interface IValue {
@@ -95,8 +101,12 @@ export interface IRatings {
 }
 
 export interface IDesignation {
-    name: string;
-    description: string;
+  id: string;
+  name: string;
+}
+export interface IRDesignation {
+  id: string;
+  name: string;
 }
 
 export interface IRatingFactor {

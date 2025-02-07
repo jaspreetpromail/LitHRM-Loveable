@@ -72,8 +72,8 @@ const MyRating = () => {
     }
   };
 
-  const addEmployyeRating = () => {
-    onDialogChange('addEmployyeRating', true);
+  const addEmployeeRating = () => {
+    onDialogChange('addEmployeeRating', true);
   };
 
   const fetch = () =>{}
@@ -92,7 +92,7 @@ const MyRating = () => {
           <Button variant="primary" className="w-max">
             + Log
           </Button>
-          <Button variant="primary" className="w-max" onClick={addEmployyeRating}>
+          <Button variant="primary" className="w-max" onClick={addEmployeeRating}>
             + Rate Employee
           </Button>
         </div>
@@ -161,7 +161,7 @@ const MyRating = () => {
       ) : (
         <Loader />
       )}
-      <AddEmployeeRating fetchAgain={fetch} dialogKey="addEmployyeRating" />
+      <AddEmployeeRating dialogKey="addEmployeeRating" />
     </Fragment>
   );
 };

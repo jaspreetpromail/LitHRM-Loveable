@@ -5,43 +5,69 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { POLICY_TYPE } from '@/constants/select-options';
-import { useDialogStore } from '@/stores';
+import { create, search } from '@/http/generic-api';
+import { useDialogStore, usePoliciesCategoryStore } from '@/stores';
+import { IPolicies } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useEffect } from 'react';
+import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 interface NewPolicyProps {
   dialogKey: string;
-} 
+  fetchAgain?: () => void;
+}
 
 const schema = z.object({
-  policyType: z.string().min(1, 'Policy type is required'),
-  policyDetails: z.string(),
-  policyLink: z.string().url('Invalid URL'),
+  text: z.string(),
+  policyCategoryId: z.string(),
+  link: z.string(),
 });
 
 export type NewPolicyInput = z.infer<typeof schema>;
 
-const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey }) => {
+const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey, fetchAgain }) => {
+  const { entities: policiesCategory, setEntities, filters } = usePoliciesCategoryStore();
   const { dialogs, onDialogChange } = useDialogStore();
 
   const form = useForm<NewPolicyInput>({
     resolver: zodResolver(schema),
     defaultValues: {
-      policyType: '',
-      policyDetails: '',
-      policyLink: '',
+      text: '',
+      policyCategoryId: '',
+      link: '',
     },
   });
 
-  const onSubmit = (data: NewPolicyInput) => {
-    onDialogChange(dialogKey, false);
-    console.log(data)
+  const categoryOptions = policiesCategory.map((item) => ({
+    value: item?.id,
+    label: item?.name,
+  }));
+
+  const fetchPolicyCategory = async () => {
+    try {
+      const response = await search<IPolicies>('policyCategories', {
+        serverPaging: false,
+        query: { ...filters },
+      });
+      if (response) {
+        setEntities(response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    }
+  };
+  const onSubmit: SubmitHandler<NewPolicyInput> = async (values) => {
+    await create<IPolicies, IPolicies>('policies', values);
+    onDialogChange('addDepartment', false);
+    if (fetchAgain) {
+      fetchAgain();
+    }
   };
 
-//   const addPolicy = async () => {
-//     onDialogChange(dialogKey, false);
-//   };
+  useEffect(() => {
+    fetchPolicyCategory();
+  }, []);
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
@@ -56,21 +82,21 @@ const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey }) => {
               <h4 className="text-xs text-[#52575D] mb-8">Add new policy details below</h4>
               <div className="mb-6">
                 <SelectField
-                  name="policyType"
+                  name="policyCategoryId"
                   control={form.control}
-                  options={POLICY_TYPE}
+                  options={categoryOptions}
                   placeholder="Select policy type..."
                 />
               </div>
               <div className="mb-6">
-                <FormTextArea rows={3} name="policyDetails" control={form.control} placeholder="Enter policy details..." />
+                <FormTextArea rows={3} name="text" control={form.control} placeholder="Enter policy details..." />
               </div>
               <div className="mb-20">
-                <TextField name="policyLink" control={form.control} placeholder="Enter policy link..." />
+                <TextField name="link" control={form.control} placeholder="Enter policy link..." />
               </div>
               <div className="flex justify-center">
                 <Button type="submit" className="w-28">
-                  Add Policy    
+                  Add Policy
                 </Button>
               </div>
             </div>
