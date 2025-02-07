@@ -1,13 +1,11 @@
+import FilterSelect from '@/components/common/filter-select';
+import { Button } from '@/components/ui/button';
+import { POLICIES } from '@/constants/select-options';
+import { useDialogStore, usePoliciesStore, useSidebarStore } from '@/stores';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
-import cn from '@/utils/cn';
-import { useDialogStore, usePoliciesStore, useSidebarStore } from '@/stores';
-import { Button } from '@/components/ui/button';
-import { useState } from 'react';
-import PoliciesTabs from './policies-tabs';
 import NewPolicy from './components/new-policy';
-import FilterSelect from '@/components/common/filter-select';
-import { POLICIES } from '@/constants/select-options';
+import PoliciesTabs from './policies-tabs';
 
 const Policies: React.FC = () => {
   const { expanded } = useSidebarStore();
@@ -58,7 +56,7 @@ const onSelectChange = (value: string) => {
           </div>
         </div>
       </Fragment> */}
-      <NewPolicy dialogKey='newPolicy'/>
+      <NewPolicy  dialogKey='newPolicy'/>
     </Fragment>
   );
 };

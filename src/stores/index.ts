@@ -19,11 +19,11 @@ const useValuesStore = createEntityStore<any>('values');
 const useDesignationStore = createEntityStore<any>('designation');
 const useProjectsStore = createEntityStore<any>('projects');
 const usePoliciesStore = createEntityStore<any>('policies');
+const usePoliciesCategoryStore = createEntityStore<any>('policiesCategory');
 const useCategoriesStore = createEntityStore<any>('categories');
 const useRatingManagementStore = createEntityStore<any>('ratingManagement');
 const useRatingFactorsStore = createEntityStore<any>('ratingFactore');
 const useDesignationOptionsStore = createEntityStore<IDesignation>('designationOptions');
-
 
 const resetStore = () => {
   useAlertStore.getState().reset?.();
@@ -45,6 +45,7 @@ const resetStore = () => {
   useRatingManagementStore.getState().reset?.();
   useRatingFactorsStore.getState().reset?.();
   useDesignationOptionsStore.getState().reset?.();
+  usePoliciesCategoryStore.getState().reset?.();
 };
 
 export {
@@ -67,5 +68,6 @@ export {
   useRatingStore,
   useRatingFactorsStore,
   useDesignationOptionsStore,
+  usePoliciesCategoryStore,
   resetStore,
 };

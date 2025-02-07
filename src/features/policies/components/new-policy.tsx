@@ -2,17 +2,20 @@ import FormTextArea from '@/components/form/form-text-area';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { POLICY_TYPE } from '@/constants/select-options';
-import { useDialogStore } from '@/stores';
+import { create, search } from '@/http/generic-api';
+import { useDialogStore, usePoliciesCategoryStore } from '@/stores';
+import { IPolicies } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { Link } from 'react-router-dom';
 import { z } from 'zod';
 
 interface NewPolicyProps {
   dialogKey: string;
+  fetchAgain?: () => void;
 }
 
 const schema = z.object({
@@ -23,7 +26,8 @@ const schema = z.object({
 
 export type NewPolicyInput = z.infer<typeof schema>;
 
-const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey }) => {
+const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey, fetchAgain }) => {
+  const { entities: policiesCategory, setEntities, filters } = usePoliciesCategoryStore();
   const { dialogs, onDialogChange } = useDialogStore();
 
   const form = useForm<NewPolicyInput>({
@@ -35,17 +39,35 @@ const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey }) => {
     },
   });
 
+  const categoryOptions = policiesCategory.map((item) => ({
+    value: item?.id,
+    label: item?.name,
+  }));
+
+  const fetchPolicyCategory = async () => {
+    try {
+      const response = await search<IPolicies>('policyCategories', {
+        serverPaging: false,
+        query: { ...filters },
+      });
+      if (response) {
+        setEntities(response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    }
+  };
   const onSubmit: SubmitHandler<NewPolicyInput> = async (values) => {
-      const payload = {
-        text: values.name,
-        policyCategoryId: values.policyCategoryId,
-        link: values.link,
-      };
-  
-      await create<IAddDepartment, IDepartment>('departments', payload);
-      onDialogChange('addDepartment', false);
-      fetchAgain(); 
-    };
+    await create<IPolicies, IPolicies>('policies', values);
+    onDialogChange('addDepartment', false);
+    if (fetchAgain) {
+      fetchAgain();
+    }
+  };
+
+  useEffect(() => {
+    fetchPolicyCategory();
+  }, []);
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
@@ -60,19 +82,14 @@ const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey }) => {
               <h4 className="text-xs text-[#52575D] mb-8">Add new policy details below</h4>
               <div className="mb-6">
                 <SelectField
-                  name="policyType"
+                  name="policyCategoryId"
                   control={form.control}
-                  options={POLICY_TYPE}
+                  options={categoryOptions}
                   placeholder="Select policy type..."
                 />
               </div>
               <div className="mb-6">
-                <FormTextArea
-                  rows={3}
-                  name="policyDetails"
-                  control={form.control}
-                  placeholder="Enter policy details..."
-                />
+                <FormTextArea rows={3} name="text" control={form.control} placeholder="Enter policy details..." />
               </div>
               <div className="mb-20">
                 <TextField name="link" control={form.control} placeholder="Enter policy link..." />

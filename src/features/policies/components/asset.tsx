@@ -7,7 +7,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import Pagination from '@/features/shared/pagination';
 import { search } from '@/http/generic-api';
-import { useDialogStore, usePoliciesStore, useRatingStore, useSidebarStore } from '@/stores';
+import { useDialogStore, usePoliciesStore, useSidebarStore } from '@/stores';
 import { IPolicies } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';

@@ -13,13 +13,13 @@ import { z } from 'zod';
 
 interface AddEmployeeRatingProps {
   dialogKey: string;
-  fetchAgain: () => void;
+  fetchAgain?: () => void;
 }
 
 const schema = z.object({
-    reviews: z.string().min(1, "Review cannot be empty"),
+  reviews: z.string().min(1, 'Review cannot be empty'),
 });
-  
+
 export type AddEmployyeRatingInput = z.infer<typeof schema>;
 
 const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchAgain }) => {
@@ -27,29 +27,32 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
   const { filters, setFilters } = useEmployeeStore();
 
   const form = useForm<AddEmployyeRatingInput>({
-      resolver: zodResolver(schema),
-      defaultValues: {
-        reviews: '',
-      },
-    });
+    resolver: zodResolver(schema),
+    defaultValues: {
+      reviews: '',
+    },
+  });
 
-    const [ratingsState, setRatingsState] = useState<{[key:string]:number}>({
-      'Team Player':0, 
-      'Quality Of work':0,
-       Timelines:0,
-        Commitment:0, 
-        Punctuality:0,
-    })
+  const [ratingsState, setRatingsState] = useState<{ [key: string]: number }>({
+    'Team Player': 0,
+    'Quality Of work': 0,
+    Timelines: 0,
+    Commitment: 0,
+    Punctuality: 0,
+  });
 
-    const handleRatingClick = (skill: string, rating: number) => {
-      setRatingsState((prev) => ({
-        ...prev,
-        [skill]: rating,
-      }));
-    };
+  const handleRatingClick = (skill: string, rating: number) => {
+    setRatingsState((prev) => ({
+      ...prev,
+      [skill]: rating,
+    }));
+  };
 
   const addEmployeeRating = async () => {
     onDialogChange(dialogKey, false);
+    if (fetchAgain) {
+      fetchAgain();
+    }
   };
 
   const onSearch = (value: string) => {
@@ -62,9 +65,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
-            className={`h-5 w-4 cursor-pointer ${
-              star <= rating ? 'text-yellow-400' : 'text-gray-300'
-            }`}
+            className={`h-5 w-4 cursor-pointer ${star <= rating ? 'text-yellow-400' : 'text-gray-300'}`}
             onClick={() => handleRatingClick(skill, star)}
           />
         ))}
@@ -88,7 +89,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
             value={filters?.search}
             placeholder="Search..."
           />
-          <div className='w-full h-[75%] overflow-auto no-scrollbar mb-8'>
+          <div className="w-full h-[75%] overflow-auto no-scrollbar mb-8">
             <div className="shadow-lg rounded-lg w-full mb-5 px-3">
               <div className="flex justify-between mb-5">
                 <div className="flex gap-3">
@@ -107,7 +108,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
                 </span>
               </div>
 
-              <div className='pb-2'>
+              <div className="pb-2">
                 <p className="text-xs font-semibold mb-3">Add employee skills rating</p>
                 {Object.keys(ratingsState).map((skill, index) => (
                   <div key={index} className="flex items-center justify-between py-1 last:border-none">
@@ -122,9 +123,8 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
 
             <div>
               <p className="text-xs font-semibold mb-2">Comments/reviews</p>
-              <Textarea rows={5} name="reviews" placeholder="comments" className='text-xs mb-6' />
+              <Textarea rows={5} name="reviews" placeholder="comments" className="text-xs mb-6" />
             </div>
-
           </div>
 
           <LoadingButton
