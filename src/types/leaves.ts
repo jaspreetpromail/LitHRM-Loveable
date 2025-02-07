@@ -78,6 +78,12 @@ export interface IDepartment {
   name: string;
 }
 
+export interface IPolicies {
+  text: string;
+  policyCategoryId: string;
+  link: string;
+}
+
 export interface ICategories {
   name: string;
 }

@@ -7,17 +7,18 @@ import { Form } from '@/components/ui/form';
 import { POLICY_TYPE } from '@/constants/select-options';
 import { useDialogStore } from '@/stores';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { SubmitHandler, useForm } from 'react-hook-form';
+import { Link } from 'react-router-dom';
 import { z } from 'zod';
 
 interface NewPolicyProps {
   dialogKey: string;
-} 
+}
 
 const schema = z.object({
-  policyType: z.string().min(1, 'Policy type is required'),
-  policyDetails: z.string(),
-  policyLink: z.string().url('Invalid URL'),
+  text: z.string(),
+  policyCategoryId: z.string(),
+  link: z.string(),
 });
 
 export type NewPolicyInput = z.infer<typeof schema>;
@@ -28,20 +29,23 @@ const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey }) => {
   const form = useForm<NewPolicyInput>({
     resolver: zodResolver(schema),
     defaultValues: {
-      policyType: '',
-      policyDetails: '',
-      policyLink: '',
+      text: '',
+      policyCategoryId: '',
+      link: '',
     },
   });
 
-  const onSubmit = (data: NewPolicyInput) => {
-    onDialogChange(dialogKey, false);
-    console.log(data)
-  };
-
-//   const addPolicy = async () => {
-//     onDialogChange(dialogKey, false);
-//   };
+  const onSubmit: SubmitHandler<NewPolicyInput> = async (values) => {
+      const payload = {
+        text: values.name,
+        policyCategoryId: values.policyCategoryId,
+        link: values.link,
+      };
+  
+      await create<IAddDepartment, IDepartment>('departments', payload);
+      onDialogChange('addDepartment', false);
+      fetchAgain(); 
+    };
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
@@ -63,14 +67,19 @@ const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey }) => {
                 />
               </div>
               <div className="mb-6">
-                <FormTextArea rows={3} name="policyDetails" control={form.control} placeholder="Enter policy details..." />
+                <FormTextArea
+                  rows={3}
+                  name="policyDetails"
+                  control={form.control}
+                  placeholder="Enter policy details..."
+                />
               </div>
               <div className="mb-20">
-                <TextField name="policyLink" control={form.control} placeholder="Enter policy link..." />
+                <TextField name="link" control={form.control} placeholder="Enter policy link..." />
               </div>
               <div className="flex justify-center">
                 <Button type="submit" className="w-28">
-                  Add Policy    
+                  Add Policy
                 </Button>
               </div>
             </div>
