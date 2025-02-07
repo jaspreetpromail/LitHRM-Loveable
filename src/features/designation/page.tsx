@@ -106,10 +106,10 @@ const Designation = () => {
                     <span className="text-[#4a4949] w-max text-xs">{index + 1}</span>
                   </td>
                   <td className="py-2">
-                    <span className="text-[#4a4949] w-max text-xs">{item?.description}</span>
+                    <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
                   </td>
                   <td className="py-2">
-                    <span className="text-[#4a4949] w-max text-xs">{item?.description}</span>
+                    <span className="text-[#4a4949] w-max text-xs">{item?.department?.name}</span>
                   </td>
                   <td className="p-2">
                     <div className="flex justify-end gap-4 pr-5">

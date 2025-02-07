@@ -5,8 +5,8 @@ import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { create, search } from '@/http/generic-api';
 import {
-  useDepartmentsOptionsStore,
   useDepartmentsStore,
+  useDesignationOptionsStore,
   useDesignationStore,
   useDialogStore,
   useRatingFactorsStore,
@@ -27,7 +27,7 @@ interface AddRatingsProps {
 const Schema = z.object({
   departmentId: z.string(),
   designationId: z.string(),
-  ratingFactorId: z.string(),
+  ratingFactorId: z.array(z.string()),
   ratingValues: z.array(z.string()),
 });
 
@@ -37,12 +37,12 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange } = useDialogStore();
   const { entities: factores, pageNo, pageSize, filters, setEntities } = useRatingFactorsStore();
   const { entities: values, setEntities: setValues } = useValuesStore();
-  const { entities: designation, setEntities: setDesignation } = useDesignationStore();
+  const { entities: designation, setEntities: setDesignation } = useDesignationOptionsStore();
   const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
 
   const factorsOptions = factores.map((item) => ({ value: item?.id, label: item?.name }));
   const valuesOptions = values.map((item) => ({ value: item?.id, label: item?.ratingName }));
-  const designationOptions = designation.map((item) => ({ value: item?.id, label: item?.description }));
+  const designationOptions = designation.map((item) => ({ value: item.id, label: item?.name }));
   const departmentOptions = department.map((item) => ({ value: item?.id, label: item?.name }));
 
   const form = useForm({
@@ -50,7 +50,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
     defaultValues: {
       departmentId: '',
       designationId: '',
-      ratingFactorId: '',
+      ratingFactorId: [],
       ratingValues: [],
     },
   });
@@ -58,17 +58,17 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   const onSubmit: SubmitHandler<RatingsDetailsInput> = async (values) => {
     console.log(values);
     const payload = {
-      departmentId: '6798895193564e6f8191619d',
-      designationId: '67a05ed3bdef5b7c16f2a444',
+      departmentId: values.departmentId,
+      designationId: values.designationId,
       ratingFactors: [
         {
-          ratingFactorId: values.ratingFactorId,
+          ratingFactorId: [...values.ratingFactorId],
           ratingValues: [...values.ratingValues],
         },
       ],
     };
     await create<IAddRatings, IRatings>('departmentRatingFactors', payload);
-    onDialogChange('addDepartment', false);
+    onDialogChange(dialogKey, false);
     fetchAgain();
   };
 
@@ -111,7 +111,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
     } catch (error) {
       console.error('Error', error);
     }
-  };
+  }; 
 
   const fetchDepartment = async () => {
     try {
@@ -160,11 +160,12 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
                 />
               </div>
               <div className=" w-full">
-                <SelectCustomField
+                <MultiSelect
                   name="ratingFactorId"
                   control={form.control}
-                  options={factorsOptions}
+                  items={factorsOptions}
                   placeholder="ratingFactor"
+                  
                 />
               </div>
               <div className=" w-full">

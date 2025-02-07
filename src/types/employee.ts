@@ -35,6 +35,15 @@ export interface IRatings {
   ratingValueId: string;
 }
 
+export interface IEmployeeRating {
+  departmentId: string;
+  designationId: string;
+  ratingFactorId: string;
+  ratingValueId: string;
+  departmentRatingFactorId: string;
+  ratingToId: string;
+}
+
 export interface IDesignation {
   name: string;
   description: string;
@@ -141,17 +150,25 @@ export interface IAddCategories {
   name: string;
 }
 
- export interface IAddRatings {
+export interface IAddRatings {
   departmentId?: string;
   designationId?: string;
   ratingFactors?: IratingFactors[];
- }
- export interface IratingFactors {
-  
-   
+}
+
+export interface IAddEmployeeRating {
+  departmentId: string;
+  designationId: string;
+  ratingFactorId: string;
+  ratingValueId: string;
+  departmentRatingFactorId: string;
+  ratingToId: string;
+}
+
+export interface IratingFactors {
   ratingValues?: string[];
-  ratingFactorId?:string
- }
+  ratingFactorId?: string[];
+}
 
 export interface IAddDesignation {
   name?: string;
@@ -189,9 +206,7 @@ export interface IEditValue {
   ratingValue?: number;
 }
 
-export interface IEditDesignation {
-  
-}
+export interface IEditDesignation {}
 
 export interface IEUser {
   fullName?: string;

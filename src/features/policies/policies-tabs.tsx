@@ -22,20 +22,22 @@ const PoliciesTabs: React.FC = () => {
             onClick={() => setActiveTab(tab)}
           >
             {tab}
-            <div className="flex justify-end pl-6 gap-2">
-              <img
-                // onClick={() => editDepartment(item)}
-                className="h-3 w-3 cursor-pointer"
-                src="/images/edit.svg"
-                alt="edit-button"
-              />
-              <img
-                // onClick={() => deleteDepartment(item.id)}
-                className="h-3 w-3 cursor-pointer"
-                src="/images/trash.svg"
-                alt=""
-              />
-            </div>
+            {tab !== '+' && (
+              <div className="flex justify-end pl-6 gap-2">
+                <img
+                  // onClick={() => editDepartment(item)}
+                  className="h-3 w-3 cursor-pointer"
+                  src="/images/edit.svg"
+                  alt="edit-button"
+                />
+                <img
+                  // onClick={() => deleteDepartment(item.id)}
+                  className="h-3 w-3 cursor-pointer"
+                  src="/images/trash.svg"
+                  alt=""
+                />
+              </div>
+            )}
           </div>
         ))}
       </div>

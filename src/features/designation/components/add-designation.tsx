@@ -4,8 +4,9 @@ import TextField from '@/components/form/text-field';
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { create, search } from '@/http/generic-api';
-import { useDesignationStore, useDialogStore } from '@/stores';
+import { useDepartmentsStore, useDesignationStore, useDialogStore } from '@/stores';
 import { IAddDesignation, IDesignation } from '@/types/employee';
+import { IDepartment } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -17,36 +18,28 @@ interface AddDesignationProps {
 }
 
 const Schema = z.object({
-  name: z.string(),
-  description: z.string(),
-  departmentId: z.string(),
+  name: z.string().min(1, { message: 'Designation name is required' }),
+  departmentId: z.string().min(1, { message: 'Department is required' }),
 });
 
 export type DesignationDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange } = useDialogStore();
-  const { entities: designation, pageNo, pageSize, filters, setEntities } = useDesignationStore();
+  const { entities: department, pageNo, pageSize, filters, setEntities: setDepartment } = useDepartmentsStore();
 
-  const departmentOptions = designation.map((item) => ({ value: item?.id, label: item?.departmentId }));
+  const departmentOptions = department.map((item) => ({ value: item?.id, label: item?.name }));
 
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
       name: '',
-      description: '',
       departmentId: '',
     },
   });
 
   const onSubmit: SubmitHandler<DesignationDetailsInput> = async (values) => {
-    const payload = {
-      name: values.name,
-      description: values.description,
-      departmentId: values.departmentId,
-    };
-
-    await create<IAddDesignation, IDesignation>('designations', payload);
+    await create<IAddDesignation, IDesignation>('designations', values);
     onDialogChange(dialogKey, false);
     form.reset();
     fetchAgain();
@@ -54,13 +47,11 @@ const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey, fetchAgain }
 
   const fetchDepartment = async () => {
     try {
-      const response = await search<IDesignation>('depa', {
-        pageNo,
-        pageSize,
+      const response = await search<IDepartment>('departments', {
         query: { ...filters },
       });
       if (response) {
-        setEntities(response);
+        setDepartment(response);
       }
     } catch (error) {
       console.error('Error', error);
@@ -70,7 +61,6 @@ const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey, fetchAgain }
   useEffect(() => {
     fetchDepartment();
   }, [pageNo, pageSize, filters]);
-
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
@@ -82,15 +72,15 @@ const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey, fetchAgain }
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
             <div className="space-y-4">
               <div className=" w-full">
-                <TextField name="name" control={form.control} type="text" placeholder="designation" />
-              </div>
-              <div className=" w-full">
                 <SelectCustomField
                   name="departmentId"
                   control={form.control}
                   options={departmentOptions}
-                  placeholder="department"
+                  placeholder="Department"
                 />
+              </div>
+              <div className=" w-full">
+                <TextField name="name" control={form.control} type="text" placeholder="Designation" />
               </div>
             </div>
             <div className=" flex justify-center ml-1 gap-3 mt-4">
