@@ -9,25 +9,22 @@ import PoliciesTabs from './policies-tabs';
 
 const Policies: React.FC = () => {
   const { expanded } = useSidebarStore();
-  const {onDialogChange}= useDialogStore();
- 
-const newPolicy = ()=>{
-  onDialogChange("newPolicy",true) 
-}
+  const { onDialogChange } = useDialogStore()
+  const { setFilters } = usePoliciesStore();
 
-const{
-setFilters,
-} = usePoliciesStore();
+  const onSelectChange = (value: string) => {
+    if (value === 'All') {
+      setFilters({});
+      return;
+    }
+    setFilters({ search: value });
+  };
 
-const onSelectChange = (value: string) => {
-  if (value === 'All') {
-    setFilters({});
-    return;
-  }
-  setFilters({ search: value });
-};
+  const newPolicy = () => {
+    onDialogChange('newPolicy', true);
+  };
 
-  return ( 
+  return (
     <Fragment>
       <Header>
         <HeaderPageTitle>Policies</HeaderPageTitle>
@@ -35,13 +32,13 @@ const onSelectChange = (value: string) => {
       </Header>
       <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <div className="flex justify-between place-items-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 ">
-        <FilterSelect className="w-[25%]" placeholder="Filter" options={POLICIES} onChange={onSelectChange} />
+          <FilterSelect className="w-[25%]" placeholder="Filter" options={POLICIES} onChange={onSelectChange} />
           <Button variant="primary" className="w-max" onClick={newPolicy}>
             + New Policy
           </Button>
         </div>
-        <div className='ml-4'>
-        <PoliciesTabs />
+        <div className="ml-4">
+          <PoliciesTabs />
         </div>
       </div>
 
@@ -56,7 +53,7 @@ const onSelectChange = (value: string) => {
           </div>
         </div>
       </Fragment> */}
-      <NewPolicy  dialogKey='newPolicy'/>
+      <NewPolicy dialogKey="newPolicy" />
     </Fragment>
   );
 };

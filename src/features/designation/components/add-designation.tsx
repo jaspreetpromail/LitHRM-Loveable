@@ -4,7 +4,7 @@ import TextField from '@/components/form/text-field';
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { create, search } from '@/http/generic-api';
-import { useDepartmentsStore, useDesignationStore, useDialogStore } from '@/stores';
+import { useDepartmentsStore, useDialogStore } from '@/stores';
 import { IAddDesignation, IDesignation } from '@/types/employee';
 import { IDepartment } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';

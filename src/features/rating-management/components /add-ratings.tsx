@@ -90,7 +90,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   const fetchValues = async () => {
     try {
       const response = await search<IValue>('ratingValues', {
-        serverPaging:false,
+        
         query: { ...filters },
       });
       if (response) {
@@ -105,7 +105,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   const fetchDesignation = async () => {
     try {
       const response = await search<IDesignation>('designations', {
-        serverPaging:false,
+       
         query: { ...filters },
       });
       if (response) {

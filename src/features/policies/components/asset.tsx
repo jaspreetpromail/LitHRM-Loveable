@@ -7,16 +7,14 @@ import {
 } from '@/components/ui/dropdown-menu';
 import Pagination from '@/features/shared/pagination';
 import { search } from '@/http/generic-api';
-import { useDialogStore, usePoliciesStore, useSidebarStore } from '@/stores';
+import { usePoliciesStore, useSidebarStore } from '@/stores';
 import { IPolicies } from '@/types/leaves';
 import cn from '@/utils/cn';
-import { dateUtil } from '@/utils/date';
 import { useEffect } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 
 const Asset = () => {
   const { expanded } = useSidebarStore();
-  const { onDialogChange } = useDialogStore();
 
   const {
     entities: items,
@@ -55,59 +53,32 @@ const Asset = () => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
-  // const feedData = [
-  //   {
-  //     id: '1',
-  //     date: '20 sep,2020',
-  //     time: '1:30 pm',
-  //     content:
-  //       'Itaque debitis debitis eum nisi et et delectus aut. Dolores laudantium similique quia eligendi qui. Quis eum vel doloribus illum. Sed eaque illo itaque.',
-  //     link: 'https://smallbusiness.chron.com/examples-company-policies-procedures-10995.html',
-  //   },
-  //   {
-  //     id: '2',
-  //     date: '20 sep,2020',
-  //     time: '1:30 pm',
-  //     content:
-  //       'Itaque debitis debitis eum nisi et et delectus aut. Dolores laudantium similique quia eligendi qui. Quis eum vel doloribus illum. Sed eaque illo itaque.',
-  //     link: 'https://smallbusiness.chron.com/examples-company-policies-procedures-10995.html',
-  //   },
-  //   {
-  //     id: '3',
-  //     date: '20 sep,2020',
-  //     time: '1:30 pm',
-  //     content:
-  //       'Itaque debitis debitis eum nisi et et delectus aut. Dolores laudantium similique quia eligendi qui. Quis eum vel doloribus illum. Sed eaque illo itaque.',
-  //     link: 'https://smallbusiness.chron.com/examples-company-policies-procedures-10995.html',
-  //   },
-  // ];
   return (
     <Fragment>
       <div
         className={cn(
-          'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+          'flex bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-230px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
           expanded ? 'w-[calc(100dvw-360px)]' : 'w-[calc(100dvw-129px)]',
         )}
       >
-        {items?.map((item) => (
-          <div key={item} className="px-5 pb-2 hover:bg-[#F2F2F2]">
-            <div className="flex items-center mb-3 gap-2 pt-7">
+        {/* {items?.map((item,index) => (
+          <div className="px-5 pb-2 hover:bg-[#F2F2F2] flex">
+            <div className="flex items-center gap-2 pt-4">
               <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-              <div className="mr-3">
+              <div className='w-40'>
                 <h2 className="text-[#39393a] text-xs">{dateUtil(item?.createdAt).format('dd-MMM-yyyy')}</h2>
               </div>
               <div className="border-l border-[#39393a]">
-                <h3 className="text-[#39393a] text-xs ml-3">
-                  {dateUtil(item?.createdAt).format('HH:mm')}
-                </h3>
+                <h3 className="text-[#39393a] text-xs ml-2">{dateUtil(item?.createdAt).format('HH:mm')}</h3>
               </div>
-            </div>
 
-            <div className="flex mb-3 justify-between">
-              <div className="mr-8">
-                <p className="text-[#6f6e6e] text-xs mb-1">{item.text}</p>
-                <p className="text-[#1961D5] text-xs">{item.link}</p>
+            <div className="flex justify-between">
+              <div key={item.id || index}>
+                <p className="text-[#6f6e6e] text-xs px-10">{item.text}</p>
               </div>
+              </div>
+              </div>
+
               <div>
                 <DropdownMenu>
                   <DropdownMenuTrigger className="focus:outline-none">
@@ -123,9 +94,32 @@ const Asset = () => {
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
-            </div>
           </div>
-        ))}
+        ))} */}
+
+        <div>
+          {items?.map((item, index) => (
+            <div key={item.id || index} className=" pt-3 px-5">
+              <p className="text-[#6f6e6e] text-xs mb-1">{item.text}</p>
+              <p className="text-[#1961D5] text-xs break-all">{item.link}</p>
+            </div>
+          ))}
+        </div>
+        <div className="px-4 flex justify-center">
+          <DropdownMenu>
+            <DropdownMenuTrigger className="focus:outline-none">
+              <img src="/images/options.svg" className="w-18 h-24" alt="" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="bg-white shadow-lg rounded-md">
+              <DropdownMenuItem>
+                <Typography variant="small">Edit</Typography>
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <Typography variant="small">Delete</Typography>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
       <Pagination
         pageNo={pageNo}

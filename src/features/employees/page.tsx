@@ -1,22 +1,22 @@
-import { Fragment, useEffect } from 'react';
-import { get, search } from '@/http/generic-api';
-import { IEmployee } from '@/types/employee';
-import { useDialogStore, useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
-import Pagination from '../shared/pagination';
-import { dateUtil } from '@/utils/date';
-import { useNavigate } from 'react-router-dom';
-import { Paths } from '@/constants';
-import { Button } from '@/components/ui/button';
 import DebouncedSearchInput from '@/components/common/debounced-input';
-import Loader from '@/components/common/loaders/loader';
 import FilterSelect from '@/components/common/filter-select';
-import DeleteEmployee from './components/delete-employee';
+import Loader from '@/components/common/loaders/loader';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import cn from '@/utils/cn';
-import Header, { HeaderPageTitle } from '../shared/header';
+import { Button } from '@/components/ui/button';
+import { Paths } from '@/constants';
 import { DESIGNATION } from '@/constants/select-options';
+import { get, search } from '@/http/generic-api';
+import { useDialogStore, useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
+import { IEmployee } from '@/types/employee';
+import cn from '@/utils/cn';
+import { dateUtil } from '@/utils/date';
+import { Fragment, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import EntitiesNotFound from '../shared/entities-not-found';
+import Header, { HeaderPageTitle } from '../shared/header';
+import Pagination from '../shared/pagination';
 import { useAddEmployeeFormStore } from './add-employee/add-employee-form.store';
+import DeleteEmployee from './components/delete-employee';
 
 const Employees = () => {
   const navigate = useNavigate();

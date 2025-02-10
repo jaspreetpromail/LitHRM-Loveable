@@ -1,6 +1,5 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import LoadingButton from '@/components/common/loading-button';
-import FormTextArea from '@/components/form/form-text-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/taxarea';

@@ -132,7 +132,7 @@ const RatingManagement = () => {
         >
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
-              <tr className="h-12 border-b w-max">
+              <tr className="h-12 border-b w-full">
                 <th className="pl-5 font-thin">Sr.No</th>
                 <th className="font-thin">Factors</th>
                 <th className="font-thin">Values</th>
@@ -151,7 +151,7 @@ const RatingManagement = () => {
                   {item?.ratingFactors?.map((item: any) => (
                     <>
                       <td className="py-2">
-                        <p className="text-[#4a4949] w-max text-xs truncate w-60">{item?.ratingFactor?.name}</p>
+                        <p className="text-[#4a4949] w-max text-xs truncate">{item?.ratingFactor?.name}</p>
                       </td>
                       <td className="py-2 flex gap-1">
                         {item?.ratingValues?.map((item: any) => (
@@ -167,7 +167,7 @@ const RatingManagement = () => {
                   <td className="py-2">
                     <span className="text-[#4a4949] w-max text-xs">{item?.designation?.department?.name}</span>
                   </td>
-                  <td className="p-2">
+                  <td className="p-2 flex justify-end">
                     <div className="flex justify-end gap-4 pr-5">
                       <img className="h-3 w-3 cursor-pointer" src="/images/edit.svg" alt="edit-button" />
                       <img

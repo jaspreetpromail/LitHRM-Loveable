@@ -20,7 +20,7 @@ const Schema = z.object({
 
 export type DepartmentDetailsInput = z.TypeOf<typeof Schema>;
 
-const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey,fetchAgain }) => {
+const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange } = useDialogStore();
 
   const form = useForm({
@@ -37,7 +37,7 @@ const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey,fetchAgain }) =
 
     await create<IAddDepartment, IDepartment>('departments', payload);
     onDialogChange('addDepartment', false);
-    fetchAgain(); 
+    fetchAgain();
   };
 
   return (
@@ -46,7 +46,7 @@ const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey,fetchAgain }) =
         <DialogHeader>
           <h2 className="text-base font-semibold text-[#36393c] mb-8">Add Department</h2>
         </DialogHeader>
-        <Form {...form}> 
+        <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
             <div className="space-y-4">
               <div className=" w-full">
