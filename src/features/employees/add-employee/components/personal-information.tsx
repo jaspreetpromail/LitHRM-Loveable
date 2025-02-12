@@ -1,16 +1,16 @@
+import DateYearField from '@/components/common/date-year-picker';
+import LoadingButton from '@/components/common/loading-button';
+import ImgVidUploader from '@/components/common/uploader';
+import SelectField from '@/components/form/select-field';
+import TextField from '@/components/form/text-field';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Form } from '@/components/ui/form';
+import { BLOOD_GROUP, HIGHEST_EDUCATION, MARITAL_STATUS } from '@/constants/select-options';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import LoadingButton from '@/components/common/loading-button';
-import ImgVidUploader from '@/components/common/uploader';
-import TextField from '@/components/form/text-field';
-import { Form } from '@/components/ui/form';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
-import SelectField from '@/components/form/select-field';
-import { BLOOD_GROUP, MARITAL_STATUS, EMERGENCY_CONTACT_NUMBER, HIGHEST_EDUCATION } from '@/constants/select-options';
-import DateYearField from '@/components/common/date-year-picker';
-import { Checkbox } from '@/components/ui/checkbox';
 
 const schema = z.object({
   imgUrl: z.string(),
@@ -21,7 +21,8 @@ const schema = z.object({
   address: z.string().min(1, 'Address is required'),
   permanentAddress: z.string().optional(),
   maritalStatus: z.string().optional(),
-  emergencyContact: z.string().optional(),
+  emergencyContactName: z.string().min(1, 'Emergency Contact Name is required'),
+  emergencyContactNumber: z.string().regex(/^\d{10}$/, 'Emergency Contact Number must be exactly 10 digits'),
   highestEducation: z.string().optional(),
   email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
   authMethod: z.string(),
@@ -46,7 +47,8 @@ const PersonalInformation = () => {
       address: personalInfo?.address || '',
       permanentAddress: personalInfo?.permanentAddress || '',
       maritalStatus: personalInfo?.maritalStatus || '',
-      emergencyContact: personalInfo?.emergencyContact || '',
+      emergencyContactName: '',
+      emergencyContactNumber: '',
       highestEducation: personalInfo?.highestEducation || '',
       fullName: personalInfo?.fullName || '',
       authMethod: 'email',
@@ -106,7 +108,6 @@ const PersonalInformation = () => {
               label="Contact Number"
               placeholder="contact number"
             />
-
           </div>
           <TextField formClass="w-full" name="email" control={form.control} label="Email" placeholder="Enter email" />
           <div className="flex gap-4 w-full">
@@ -125,24 +126,31 @@ const PersonalInformation = () => {
               placeholder="Blood group"
             />
           </div>
-
           <div className="flex gap-4 w-full">
-            <SelectField
-              name="maritalStatus"
+            <TextField
+              formClass="w-full"
+              name="emergencyContactName"
               control={form.control}
-              options={MARITAL_STATUS}
-              label="Marital Status"
-              placeholder="Select marital status"
+              label="Emergency Contact Name"
+              placeholder="Emergency Contact Name"
             />
 
-            <SelectField
-              name="emergencyContact"
+            <TextField
+              formClass="w-full"
+              name="emergencyContactNumber"
               control={form.control}
-              options={EMERGENCY_CONTACT_NUMBER}
               label="Emergency Contact Number"
-              placeholder="Select contact number"
+              placeholder="Emergency Contact Number"
             />
           </div>
+
+          <SelectField
+            name="maritalStatus"
+            control={form.control}
+            options={MARITAL_STATUS}
+            label="Marital Status"
+            placeholder="Select marital status"
+          />
 
           <SelectField
             name="highestEducation"

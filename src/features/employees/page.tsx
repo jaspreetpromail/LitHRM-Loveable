@@ -88,7 +88,7 @@ const Employees = () => {
       resetFormData();
     }
   };
-
+console.log(entities)
   useEffect(() => {
     fetch();
   }, [pageNo, pageSize, filters]);  
@@ -145,7 +145,7 @@ const Employees = () => {
                       </div>
                     </td>
                     <td className='p-2'> 
-                      <span className="text-[#DC6465] capitalize text-xs w-max">{user?.designation || 'N/A'}</span>
+                      <span className="text-[#DC6465] capitalize text-xs w-max">{ 'N/A'}</span>
                     </td>
                     <td className='p-2'>
                       <div className="flex flex-col break-words w-1/2">

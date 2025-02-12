@@ -185,7 +185,7 @@ const MARITAL_STATUS = [
   { label: 'Married', value: 'married' },
 ];
 
-const EMERGENCY_CONTACT_NUMBER = [
+const EMERGENCY_CONTACT = [
   { label: 'Father', value: 'father' },
   { label: 'Mother', value: 'mother' },
   { label: 'Spouse', value: 'spouse' },
@@ -214,7 +214,7 @@ export {
   RATING,
   ADD_DEPARTMENT,
   HIGHEST_EDUCATION,
-  EMERGENCY_CONTACT_NUMBER,
+  EMERGENCY_CONTACT,
   MARITAL_STATUS,
   EMPLOYEE_TYPE,
   DESIGNATION,

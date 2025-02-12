@@ -103,6 +103,7 @@ export interface IRatings {
 export interface IDesignation {
   id: string;
   name: string;
+  description: string;
 }
 export interface IRDesignation {
   id: string;

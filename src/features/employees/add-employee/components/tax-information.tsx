@@ -11,8 +11,8 @@ import { Typography } from '@/components/common/typography';
 const schema = z.object({
   esiNumber: z.string(),
   pfNo: z.string(),
-  aadharNumber: z.string(),
-  panCard: z.string(),
+  aadharNumber: z.string().length(12, 'Aadhar number must be exactly 12 digits.'),
+  panCard: z.string().length(10, 'PAN card number must be exactly 10 characters.'),
 });
 // const schema = z.object({
 //   esiNumber: z
@@ -92,9 +92,9 @@ const TaxInformation = () => {
           <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
             Continue
           </LoadingButton>
-          <Button type="submit" variant={'outline'} className="rounded-sm text-xs font-bold">
+          {/* <Button type="submit" variant={'outline'} className="rounded-sm text-xs font-bold">
             Skip
-          </Button>
+          </Button> */}
         </div>
       </form>
     </Form>
