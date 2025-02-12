@@ -12,7 +12,7 @@ import { z } from 'zod';
 
 interface EditCategoriesProps {
   dialogKey: string;
-  fetchAgain: () => void;
+  fetchAgain?: () => void;
 }
 
 const Schema = z.object({
@@ -21,7 +21,7 @@ const Schema = z.object({
 
 export type CategoriesDetailsInput = z.TypeOf<typeof Schema>;
 
-const EditCategories: React.FC<EditCategoriesProps> = ({ dialogKey,fetchAgain }) => {
+const EditCategories: React.FC<EditCategoriesProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
 
   const form = useForm({
@@ -29,48 +29,50 @@ const EditCategories: React.FC<EditCategoriesProps> = ({ dialogKey,fetchAgain })
     defaultValues: {
       name: '',
     },
-  }); 
+  });
 
   const onSubmit: SubmitHandler<CategoriesDetailsInput> = async (values) => {
     const payload = {
       name: values.name,
     };
 
-    const id = data.id
+    const id = data.id;
 
     await update<IEditCategories, ICategories>('policyCategories', id, payload);
     onDialogChange('editCategories', false);
-    fetchAgain()
+    if (fetchAgain) {
+      fetchAgain();
+    }
   };
 
   useEffect(() => {
     if (data) {
-      form.setValue("name", data.name);
+      form.setValue('name', data.name);
     }
   }, [data]);
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-    <DialogContent  className='max-w-[500px]'>
-      <DialogHeader>
-        <h2 className="text-base font-semibold text-[#36393c] mb-8">Edit Category</h2>
-      </DialogHeader>
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="space-y-4">
-            <div className=" w-full">
-              <TextField name="name" control={form.control} type="text" placeholder="Edit category" />
+      <DialogContent className="max-w-[500px]">
+        <DialogHeader>
+          <h2 className="text-base font-semibold text-[#36393c] mb-8">Edit Category</h2>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
+            <div className="space-y-4">
+              <div className=" w-full">
+                <TextField name="name" control={form.control} type="text" placeholder="Edit category" />
+              </div>
             </div>
-          </div>
-          <div className=" flex justify-center ml-1 gap-3 mt-4">
-            <LoadingButton className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400">
-              Save
-            </LoadingButton>
-          </div>
-        </form>
-      </Form>
-    </DialogContent>
-  </Dialog>
+            <div className=" flex justify-center ml-1 gap-3 mt-4">
+              <LoadingButton className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400">
+                Save
+              </LoadingButton>
+            </div>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
   );
 };
 

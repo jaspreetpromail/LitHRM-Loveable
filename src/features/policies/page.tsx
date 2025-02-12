@@ -9,7 +9,12 @@ import PoliciesTabs from './policies-tabs';
 
 const Policies: React.FC = () => {
   const { expanded } = useSidebarStore();
-  const { onDialogChange } = useDialogStore()
+  const { onDialogChange } = useDialogStore();
+
+  const newPolicy = () => {
+    onDialogChange('newPolicy', true);
+  };
+
   const { setFilters } = usePoliciesStore();
 
   const onSelectChange = (value: string) => {
@@ -18,10 +23,6 @@ const Policies: React.FC = () => {
       return;
     }
     setFilters({ search: value });
-  };
-
-  const newPolicy = () => {
-    onDialogChange('newPolicy', true);
   };
 
   return (

@@ -76,6 +76,9 @@ const MyRating = () => {
     onDialogChange('addEmployeeRating', true);
   };
 
+  const fetch = () =>{}
+
+
   return (
     <Fragment>
       <Header>

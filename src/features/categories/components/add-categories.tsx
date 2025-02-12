@@ -1,17 +1,17 @@
 import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
-import { IAddCategories, ICategories, } from '@/types/employee';
+import { IAddCategories, ICategories } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 interface AddCategoriesProps {
   dialogKey: string;
-  fetchAgain: () => void;
+  fetchAgain?: () => void;
 }
 
 const Schema = z.object({
@@ -20,8 +20,7 @@ const Schema = z.object({
 
 export type CategoriesDetailsInput = z.TypeOf<typeof Schema>;
 
-
-const AddCategories: React.FC<AddCategoriesProps> = ({ dialogKey,fetchAgain }) => {
+const AddCategories: React.FC<AddCategoriesProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange } = useDialogStore();
 
   const form = useForm({
@@ -38,7 +37,9 @@ const AddCategories: React.FC<AddCategoriesProps> = ({ dialogKey,fetchAgain }) =
 
     await create<IAddCategories, ICategories>('policyCategories', payload);
     onDialogChange('addCategories', false);
-    fetchAgain(); 
+    if (fetchAgain) {
+      fetchAgain();
+    }
   };
 
   return (
@@ -47,7 +48,7 @@ const AddCategories: React.FC<AddCategoriesProps> = ({ dialogKey,fetchAgain }) =
         <DialogHeader>
           <h2 className="text-base font-semibold text-[#36393c] mb-8">Add Category</h2>
         </DialogHeader>
-        <Form {...form}> 
+        <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
             <div className="space-y-4">
               <div className=" w-full">

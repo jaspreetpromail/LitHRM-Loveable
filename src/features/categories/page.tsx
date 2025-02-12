@@ -1,16 +1,16 @@
+import DebouncedSearchInput from '@/components/common/debounced-input';
 import { Button } from '@/components/ui/button';
 import { useCategoriesStore, useDialogStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
-import DebouncedSearchInput from '@/components/common/debounced-input';
 import AddCategories from './components/add-categories';
-import EditCategories from './components/edit-categories';
 import DeleteCategories from './components/delete-categories';
 import { useEffect } from 'react';
 import { ICategories } from '@/types/leaves';
 import { search } from '@/http/generic-api';
 import Pagination from '../shared/pagination';
+import EditCategories from './components/edit-categories';
 
 const Categories = () => {
   const { onDialogChange } = useDialogStore();
@@ -144,9 +144,12 @@ const Categories = () => {
                       src="/images/edit.svg"
                       alt="edit-button"
                     />
-                    <img 
-                        onClick={() => deleteCategories(item.id)}
-                        className="h-3 w-3 cursor-pointer" src="/images/trash.svg" alt="" />
+                    <img
+                      onClick={() => deleteCategories(item.id)}
+                      className="h-3 w-3 cursor-pointer"
+                      src="/images/trash.svg"
+                      alt=""
+                    />
                   </div>
                 </td>
               </tr>

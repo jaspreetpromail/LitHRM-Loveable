@@ -119,7 +119,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   const fetchDepartment = async () => {
     try {
       const response = await search<IDepartment>('departments', {
-        serverPaging:false,
+        serverPaging: false,
         query: { ...filters },
       });
       if (response) {

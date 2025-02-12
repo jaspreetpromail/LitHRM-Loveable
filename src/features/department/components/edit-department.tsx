@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
-import { IDepartment, IEditDepartment } from '@/types/employee'; 
+import { IDepartment, IEditDepartment } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -45,13 +45,13 @@ const EditDepartment: React.FC<EditDepartmentProps> = ({ dialogKey,fetchAgain })
 
   useEffect(() => {
     if (data) {
-      form.setValue("name", data.name);
+      form.setValue('name', data.name);
     }
   }, [data]);
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent  className='max-w-[500px]'>
+      <DialogContent className="max-w-[500px]">
         <DialogHeader>
           <h2 className="text-base font-semibold text-[#36393c] mb-8">Edit Department</h2>
         </DialogHeader>
