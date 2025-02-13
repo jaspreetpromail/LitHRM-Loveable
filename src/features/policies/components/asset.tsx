@@ -57,8 +57,8 @@ const Asset = () => {
     <Fragment>
       <div
         className={cn(
-          'flex bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-230px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-          expanded ? 'w-[calc(100dvw-360px)]' : 'w-[calc(100dvw-129px)]',
+          'flex bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-230px)] overflow-y-auto overflow-x-auto duration-500 transition-all no-scrollbar',
+          expanded ? 'w-full md:w-[calc(100dvw-360px)]' : 'w-full md:w-[calc(100dvw-129px)]',
         )}
       >
         {/* {items?.map((item,index) => (
@@ -96,7 +96,7 @@ const Asset = () => {
               </div>
           </div>
         ))} */}
-        
+
         <div>
           {items?.map((item, index) => (
             <div key={item.id || index} className=" pt-3 px-5">

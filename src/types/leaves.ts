@@ -1,3 +1,4 @@
+import { IPolicies } from './leaves';
 import { IAddDepartment } from '@/types/employee';
 export interface ILeave {
   id: string;
@@ -12,6 +13,10 @@ export interface ILeave {
   createdAt: string; // ISO date string
   updatedAt: string; // ISO date string
   createdBy: CreatedBy;
+}
+
+export interface IPoliciesCategories {
+  name: string;
 }
 
 export interface CreatedBy {

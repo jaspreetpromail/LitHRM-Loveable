@@ -6,6 +6,7 @@ import { useSidebarStore } from '@/stores/sidebar';
 import { Paths } from '@/constants';
 import './../shared.scss';
 import { useMediaQuery } from '@/hooks';
+import { options } from 'node_modules/axios/index.d.cts';
 
 const SIDEBAR_ITEMS = [
   {
@@ -57,6 +58,12 @@ const SIDEBAR_ITEMS = [
     options: [],
   },
   {
+    path:  Paths.PROJECTS,
+    title: 'Projects',
+    extras: false,
+    options: [],
+  },
+  {
     path: Paths.CALENDAR,
     title: 'Calendar',
     extras: false,
@@ -98,11 +105,7 @@ const SIDEBAR_ITEMS = [
         title: 'Rating Management',
         extras: false,
       },
-      {
-        path:  Paths.PROJECTS,
-        title: 'Projects',
-        extras: false,
-      },
+      
       // {
       //   path:  Paths.CATEGORIES,
       //   title: 'Categories',

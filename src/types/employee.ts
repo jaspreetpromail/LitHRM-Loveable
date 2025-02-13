@@ -11,7 +11,7 @@ export interface IEmployee {
   address?: string;
   employeeId?: string;
   employeeType?: string;
-  designation?: string;
+  designation?: Designaiton;
   department?: string;
   dateOfJoining?: string;
   taxInformation?: ITaxInformation;
@@ -21,6 +21,9 @@ export interface IEmployee {
 }
 
 export interface IDepartment {
+  name?: string;
+}
+export interface Designaiton {
   name?: string;
 }
 
@@ -110,7 +113,7 @@ export interface ITaxInformation {
   esiNumber?: string;
   pfNo?: string;
   aadharNumber?: string;
-  panCard?: string;
+  panNumber?: string;
 }
 export interface ISetPassword {
   password: string;

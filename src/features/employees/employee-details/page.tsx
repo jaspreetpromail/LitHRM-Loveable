@@ -125,7 +125,7 @@ const EmployeeDetails = () => {
             <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
               Designation
             </Typography>
-            <Typography variant="small"> {employee?.designation || 'N/a'}</Typography>
+            <Typography variant="small"> {employee?.designation?.name || 'N/a'}</Typography>
           </div>
           <div className="">
             <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
@@ -143,14 +143,14 @@ const EmployeeDetails = () => {
             <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
               ESI Number
             </Typography>
-            <Typography variant="small"> {employee?.taxInformation?.esiNumber || 'N/A'}</Typography>
+            <Typography variant="small"> {employee?.esiAccount || 'N/A'}</Typography>
           </div>
           <div className="">
             <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
               {' '}
               PF No
             </Typography>
-            <Typography variant="small"> {employee?.taxInformation?.pfNo || 'N/A'}</Typography>
+            <Typography variant="small"> {employee?.pfAccount || 'N/A'}</Typography>
           </div>
         </div>
 

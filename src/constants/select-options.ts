@@ -17,7 +17,7 @@ const DEPARTMENT = [
 ];
 
 const EMPLOYEE_TYPE = [
-  { value: 'internal', label: 'Intern' },
+  { value: 'intern', label: 'Intern' },
   { value: 'fullTime', label: 'Full Time' },
 ];
 
@@ -35,6 +35,12 @@ const DESIGNATION = [
   { label: 'IOS', value: 'IOS' },
   { label: 'All', value: 'All' },
 ];
+
+const STATUS =[
+  { label: 'Active', value: 'active' },
+  { label: 'Inactive', value: 'inactive' },
+  { label: 'All', value: 'All' },
+]
 
 const POLICIES = [
   { label: 'Asset', value: 'asset' },
@@ -207,6 +213,7 @@ const ADD_DEPARTMENT = [
 ];
 
 export {
+  STATUS,
   RATING_FACTOR,
   RATING_VALUE,
   POLICIES,

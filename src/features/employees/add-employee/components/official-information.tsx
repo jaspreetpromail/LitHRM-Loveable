@@ -22,7 +22,7 @@ const schema = z.object({
   employeeType: z.string().min(1, 'Employee Type is required'),
   dateOfJoining: z.union([z.string().min(1, 'Date Of Joining is required'), z.date()]),
   employeeId: z.string().min(1, 'Employee Code is required'),
-  designation: z.string().min(1, 'Designation is required'),
+  designationId: z.string().min(1, 'Designation is required'),
   departmentId: z.string().min(1, 'Department is required.'),
   reportingManager: z.string().optional(),
 });
@@ -44,7 +44,7 @@ const OfficialInformation = () => {
       employeeType: officialInfo?.employeeType || '',
       dateOfJoining: officialInfo?.dateOfJoining || '',
       employeeId: officialInfo?.employeeId || getEmployeeId(),
-      designation: officialInfo?.designation || '',
+      designationId: officialInfo?.designation || '',
       departmentId: officialInfo?.departmentId || '',
       reportingManager: officialInfo?.reportingManager || '',
     },
@@ -172,7 +172,7 @@ const OfficialInformation = () => {
               placeholder="Department"
             />
             <SelectField
-              name="designation"
+              name="designationId"
               disabled={!form.watch('departmentId')}
               control={form.control}
               options={desOption}

@@ -11,6 +11,7 @@ type FilterSelectProps = {
   iconPath?: string;
   className?: string;
   onChange?: (value: string) => void;
+  title?:string
 };
 
 const FilterSelect = ({
@@ -20,6 +21,7 @@ const FilterSelect = ({
   iconPath,
   onChange,
   className,
+  title
 }: FilterSelectProps): JSX.Element => {
   return (
     <SelectCustom onValueChange={onChange} disabled={disabled}>
@@ -30,6 +32,7 @@ const FilterSelect = ({
         </div>
       </SelectTrigger>
       <SelectContent>
+        <Typography variant='body-small' className='font-semibold py-2 px-8'>{title}</Typography>
         {options.length > 0 ? (
           options.map((item) => (
             <SelectItem key={item.value} value={item.value}>
@@ -37,6 +40,7 @@ const FilterSelect = ({
             </SelectItem>
           ))
         ) : (
+          
           <Typography variant="small">No item found</Typography>
         )}
       </SelectContent>
