@@ -27,11 +27,11 @@ const Employees = () => {
     pageSize,
     filters,
     setEntities,
-    totalRecords, 
-    setPageNumber, 
+    totalRecords,
+    setPageNumber,
     setPageSize,
     isNextDisabled,
-    isPrevDisabled,  
+    isPrevDisabled,
     setFilters,
   } = useEmployeeStore();
   const { onDialogChange } = useDialogStore();
@@ -47,9 +47,8 @@ const Employees = () => {
   };
 
   const onSearch = (value: string) => {
-    setFilters({ search: value }); 
+    setFilters({ search: value });
   };
-
 
   const onSelectChange = (value: string) => {
     if (value === 'All') {
@@ -88,13 +87,13 @@ const Employees = () => {
       resetFormData();
     }
   };
-console.log(entities)
+  console.log(entities);
   useEffect(() => {
     fetch();
-  }, [pageNo, pageSize, filters]);  
+  }, [pageNo, pageSize, filters]);
 
   return (
-    <Fragment>  
+    <Fragment>
       <Header>
         <HeaderPageTitle>Employees</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
@@ -129,8 +128,12 @@ console.log(entities)
               </thead>
               <tbody>
                 {entities.map((user) => (
-                  <tr key={user.id} className="hover:bg-[#F2F2F2] w-max">
-                    <td className='p-2'>
+                  <tr
+                    onClick={() => navigate('/employees/employee-details/' + user.id)}
+                    key={user.id}
+                    className="hover:bg-[#F2F2F2] w-max"
+                  >
+                    <td className="p-2">
                       <div className="flex gap-3 items-center pl-5">
                         <Avatar className="border border-theme-border">
                           <AvatarImage className="object-cover object-top" src={user?.imgUrl} />
@@ -144,10 +147,10 @@ console.log(entities)
                         </div>
                       </div>
                     </td>
-                    <td className='p-2'> 
-                      <span className="text-[#DC6465] capitalize text-xs w-max">{ 'N/A'}</span>
+                    <td className="p-2">
+                      <span className="text-[#DC6465] capitalize text-xs w-max">{'N/A'}</span>
                     </td>
-                    <td className='p-2'>
+                    <td className="p-2">
                       <div className="flex flex-col break-words w-1/2">
                         <span className="text-[#4a4949] text-xs w-max">{user?.user?.phone || 'N/A'}</span>
                         <span className="text-[#4a4949] text-xs">{user?.user?.email || 'N/A'}</span>
@@ -161,14 +164,12 @@ console.log(entities)
                     </td>
                     <td className="p-2">
                       <div className="flex gap-3">
+                        <img className="h-3 w-3 cursor-pointer" src="/images/edit.svg" alt="edit-button" />
                         <img
-                          className="h-3 w-3 cursor-pointer"
-                          src="/images/edit.svg"
-                          alt="edit-button"
-                          onClick={() => navigate('/employees/employee-details/' + user.id)}
-                        />
-                        <img
-                          onClick={() => deleteEmployee(user.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deleteEmployee(user.id);
+                          }}
                           className="h-3 w-3 cursor-pointer"
                           src="/images/trash.svg"
                           alt=""

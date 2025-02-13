@@ -1,21 +1,22 @@
-import LoadingButton from '@/components/common/loading-button';
-import { Typography } from '@/components/common/typography';
-import DateField from '@/components/form/date-field';
-import SelectField from '@/components/form/select-field';
-import TextField from '@/components/form/text-field';
-import { Button } from '@/components/ui/button';
-import { Form } from '@/components/ui/form';
-import { REPORTING_MANAGER_OPTIONS } from '@/constants/select-options';
-import { get, search } from '@/http/generic-api';
-import { useDepartmentsStore, useDesignationOptionsStore } from '@/stores';
-import { IEmployee } from '@/types/employee';
-import { IDepartment } from '@/types/leaves';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { useParams } from 'react-router-dom';
 import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import LoadingButton from '@/components/common/loading-button';
+import DateField from '@/components/form/date-field';
+import TextField from '@/components/form/text-field';
+import { Form } from '@/components/ui/form';
+import SelectField from '@/components/form/select-field';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
+import { DEPARTMENT, DESIGNATION_OFFICIAL, EMPLOYEE_TYPE, REPORTING_MANAGER_OPTIONS } from '@/constants/select-options';
+import { Typography } from '@/components/common/typography';
+import { useParams } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { current } from 'immer';
+import { useDepartmentsStore, useDesignationOptionsStore, useEmployeeStore } from '@/stores';
+import { get, search } from '@/http/generic-api';
+import { IDepartment, IDesignation } from '@/types/leaves';
+import { useEffect, useState } from 'react';
+import { IEmployee, User } from '@/types/employee';
 
 const schema = z.object({
   employeeType: z.string().min(1, 'Employee Type is required'),
@@ -30,7 +31,7 @@ export type OfficialInformationInput = z.TypeOf<typeof schema>;
 
 const OfficialInformation = () => {
   const { id } = useParams();
-
+  const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
   const { officialInfo, setFormData, completeStep } = useAddEmployeeFormStore();
 
   const getEmployeeId = () => {
@@ -75,8 +76,8 @@ const OfficialInformation = () => {
     );
   }
 
-  const  { entities,setEntities } = useDepartmentsStore();
-  const  { entities: designations,setEntities:setDesignaiton,filters } = useDesignationOptionsStore();
+  const { entities, setEntities } = useDepartmentsStore();
+  const { entities: designations, setEntities: setDesignaiton, filters } = useDesignationOptionsStore();
   const fetchDepartment = async () => {
     try {
       const response = await search<IDepartment>('departments', {
@@ -84,7 +85,7 @@ const OfficialInformation = () => {
       });
       if (response) {
         setEntities(response);
-        console.log(entities)
+        console.log(entities);
       }
     } catch (error) {
       console.error('Error', error);
@@ -92,7 +93,7 @@ const OfficialInformation = () => {
   };
 
   const fetchDesignation = async () => {
-    console.log(form.watch('departmentId'))
+    console.log(form.watch('departmentId'));
     try {
       const response = await get<any>('designations', {
         serverPageInput: {
@@ -111,19 +112,14 @@ const OfficialInformation = () => {
     const response = await search<IEmployee>('profiles', {
       serverPaging: false,
     });
-    // if (response) setEntities(response);
+    if (response) setEmployeeEntities(response);
     console.log(response);
   };
 
-  // const empOptions = entities.map((user)=>(
-  //   value: user.id,
-  //   label: user.fullName,
-  // ))
-
-  const empOptions = [
-  {  value:'mohit',
-    label:'mohit'}
-  ]
+  const empOptions = employeeEntities.map((user) => ({
+    value: user.id,
+    label: user.fullName!,
+  }));
 
   const depOptions = entities?.map((item) => ({
     value: item.id,
@@ -135,17 +131,15 @@ const OfficialInformation = () => {
     label: item?.name,
   }));
 
-  const departmentId = form.watch('departmentId')
+  const departmentId = form.watch('departmentId');
 
   useEffect(() => {
     fetchDepartment();
     fetchEmployee();
-    
-    if(departmentId){
-      
+
+    if (departmentId) {
       fetchDesignation();
     }
-   
   }, [departmentId]);
 
   return (
@@ -155,7 +149,7 @@ const OfficialInformation = () => {
           <Typography variant="h4">Employee Official Details</Typography>
           <div className="grid grid-cols-2 gap-4 w-full">
             <SelectField
-              options={empOptions}
+              options={EMPLOYEE_TYPE}
               name="employeeType"
               control={form.control}
               label="Employee Type"
@@ -193,7 +187,7 @@ const OfficialInformation = () => {
             <SelectField
               name="reportingManager"
               control={form.control}
-              options={REPORTING_MANAGER_OPTIONS}
+              options={empOptions}
               label="Reporting Manager"
               placeholder="Select Reporting Manager"
             />
