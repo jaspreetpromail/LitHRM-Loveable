@@ -2,7 +2,7 @@ import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import { Button } from '@/components/ui/button';
-import { useEmployeeStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
 import {
   DropdownMenu,
@@ -11,10 +11,12 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Typography } from '@/components/common/typography';
+import AddNotice from './components/add-notice';
 
 const NoticeBoard = () => {
   const { filters, setFilters } = useEmployeeStore();
   const { expanded } = useSidebarStore();
+  const { onDialogChange } = useDialogStore();
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -43,10 +45,13 @@ const NoticeBoard = () => {
         'Itaque debitis debitis eum nisi et et delectus aut. Dolores laudantium similique quia eligendi qui. Quis eum vel doloribus illum. Sed eaque illo itaque. Dolor sit quisquam vitae quibusdam rem sed occaecati sint. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est',
     },
   ];
+  const addNotice = () => {
+    onDialogChange('addNotice', true);
+  };
 
   return (
     <Fragment>
-      <Header> 
+      <Header>
         <HeaderPageTitle>Notice Board</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
@@ -54,7 +59,7 @@ const NoticeBoard = () => {
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <div></div>
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max">
+          <Button variant="primary" className="w-max" onClick={addNotice}>
             + Notice
           </Button>
         </div>
@@ -102,7 +107,7 @@ const NoticeBoard = () => {
               </div>
             </div>
 
-            <div className='flex gap-4'>
+            <div className="flex gap-4">
               <div className="flex items-center justify-between pl-2 rounded-2xl bg-[#F3901D] text-white h-6 w-20 relative">
                 <div className="h-3 w-3">
                   <img src="/images/ic-thumbUp.svg" />
@@ -122,6 +127,7 @@ const NoticeBoard = () => {
           </div>
         ))}
       </div>
+      <AddNotice dialogKey='addNotice'/>
     </Fragment>
   );
 };

@@ -132,43 +132,43 @@ const RatingManagement = () => {
         >
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
-              <tr className="h-12 border-b w-full">
-                <th className="pl-5 font-thin">Sr.No</th>
-                <th className="font-thin">Factors</th>
-                <th className="font-thin">Values</th>
-                <th className="font-thin">Designation</th>
-                <th className="font-thin">Department</th>
-                <th className="text-right font-thin pr-7">Action</th>
+              <tr className="h-12 border-b">
+                <th className="pl-6 font-thin">Sr.No</th>
+                <th className="pl-8 font-thin">Factors</th>
+                <th className="pl-8 font-thin">Values</th>
+                <th className="pl-8 font-thin">Designation</th>
+                <th className=" font-thin">Department</th>
+                <th className="font-thin text-end pr-10">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">
               {items.map((item, index) => (
-                <tr key={item.id} className="hover:bg-[#F2F2F2] ">
-                  <td className="p-2 pl-5">
-                    <span className="text-[#4a4949] w-max text-xs">{index + 1}</span>
+                <tr key={item.id} className="hover:bg-[#F2F2F2]">
+                  <td className="p-2 pl-6">
+                    <span className="text-[#4a4949] text-xs">{index + 1}</span>
                   </td>
 
-                  {item?.ratingFactors?.map((item: any) => (
-                    <>
-                      <td className="py-2">
-                        <p className="text-[#4a4949] w-max text-xs truncate">{item?.ratingFactor?.name}</p>
+                  {/* {item?.ratingFactors?.map((item: any) => (
+                    <> */}
+                      <td className='pl-8'>
+                        <p className="text-[#4a4949] text-xs truncate">{item?.ratingFactor?.name || "N/A"}</p>
                       </td>
-                      <td className="py-2 flex gap-1">
-                        {item?.ratingValues?.map((item: any) => (
-                          <span className="text-[#4a4949] w-max text-xs">{item?.ratingName}</span>
-                        ))}
+                      <td className='pl-8'>
+                        {/* {item?.ratingValues?.map((item: any) => ( */}
+                          <span className="text-[#4a4949] text-xs">{item?.ratingValue|| 'N/A'}</span>
+                        {/* ))} */}
                       </td>
-                    </>
-                  ))}
+                    {/* </>
+                  ))} */}
 
-                  <td className="py-2">
-                    <span className="text-[#4a4949] w-max text-xs">{item?.designation?.name}</span>
+                  <td className='pl-8'>
+                    <span className="text-[#4a4949] text-xs">{item?.designation?.name || 'N/A'}</span>
                   </td>
-                  <td className="py-2">
-                    <span className="text-[#4a4949] w-max text-xs">{item?.designation?.department?.name}</span>
+                  <td>
+                    <span className="text-[#4a4949] text-xs">{item?.designation?.department?.name || 'N/A'}</span>
                   </td>
-                  <td className="p-2 flex justify-end">
-                    <div className="flex justify-end gap-4 pr-5">
+                  <td className="pr-10">
+                    <div className="flex gap-4 justify-end">
                       <img className="h-3 w-3 cursor-pointer" src="/images/edit.svg" alt="edit-button" />
                       <img
                         onClick={() => deleteRatings(item.id)}

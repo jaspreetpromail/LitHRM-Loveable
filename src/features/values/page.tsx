@@ -99,14 +99,14 @@ const Values = () => {
               <tr className="h-12 border-b">
                 <th className="pl-6 font-thin">Sr.No</th>
                 <th className="font-thin">Name</th>
-                <th className="font-thin pr-14">Value</th>
-                <th className="pl-24 font-thin w-1/5">Action</th>
+                <th className="font-thin">Value</th>
+                <th className="font-thin text-end pr-10">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">
               {items.map((item, index) => (
                 <tr key={item.id} className="hover:bg-[#F2F2F2] w-max ">
-                  <td className="p-2 pl-8">
+                  <td className="p-2 pl-6">
                     <span className="text-[#4a4949] text-xs">{index + 1}</span>
                   </td>
                   <td>
@@ -115,8 +115,8 @@ const Values = () => {
                   <td>
                   <span className="text-[#4a4949] text-xs">{item.ratingValue}</span>
                   </td>
-                  <td>
-                    <div className="flex gap-4 pl-24">
+                  <td className='pr-10'>
+                    <div className="flex gap-4 justify-end">
                       <img
                         onClick={() => editValue(item)}
                         className="h-3 w-3 cursor-pointer"

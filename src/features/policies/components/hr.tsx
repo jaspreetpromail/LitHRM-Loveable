@@ -70,8 +70,10 @@ const Hr = () => {
               <p className="text-[#1961D5] text-xs break-all">{item.link}</p>
             </div>
           ))}
-        </div>
-        <div className="px-4 flex justify-center">
+        </div> */}
+
+
+        {/* <div className="px-4 flex justify-center">
           <DropdownMenu>
             <DropdownMenuTrigger className="focus:outline-none">
               <img src="/images/options.svg" className="w-18 h-24" alt="" />
@@ -89,7 +91,7 @@ const Hr = () => {
       </div>
       <Pagination
         pageNo={pageNo}
-        pageSize={pageSize}
+        pageSize={pageSize} 
         totalRecords={totalRecords}
         isNextDisabled={isNextDisabled}
         isPrevDisabled={isPrevDisabled}

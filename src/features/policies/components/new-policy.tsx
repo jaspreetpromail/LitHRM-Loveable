@@ -4,7 +4,6 @@ import TextField from '@/components/form/text-field';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
-import { POLICY_TYPE } from '@/constants/select-options';
 import { create, search } from '@/http/generic-api';
 import { useDialogStore, usePoliciesCategoryStore } from '@/stores';
 import { IPolicies } from '@/types/leaves';

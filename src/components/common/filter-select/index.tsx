@@ -32,7 +32,7 @@ const FilterSelect = ({
         </div>
       </SelectTrigger>
       <SelectContent>
-        <Typography variant='body-small' className='font-semibold py-2 px-8'>{title}</Typography>
+        <Typography variant='body-small' className='font-semibold pl-8 py-2'>{title}</Typography>
         {options.length > 0 ? (
           options.map((item) => (
             <SelectItem key={item.value} value={item.value}>
