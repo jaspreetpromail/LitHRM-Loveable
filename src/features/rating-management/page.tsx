@@ -8,8 +8,8 @@ import { search } from '@/http/generic-api';
 import { IRatings } from '@/types/leaves';
 import { useEffect } from 'react';
 import Pagination from '../shared/pagination';
-import AddRatings from './components /add-ratings';
-import DeleteRatings from './components /delete-ratings';
+import AddRatings from './components/add-ratings';
+import DeleteRatings from './components/delete-ratings';
 
 const RatingManagement = () => {
   const { onDialogChange } = useDialogStore();
