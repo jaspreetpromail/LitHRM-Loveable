@@ -149,6 +149,7 @@ const OfficialInformation = () => {
           <Typography variant="h4">Employee Official Details</Typography>
           <div className="grid grid-cols-2 gap-4 w-full">
             <SelectField
+              isMandatory={true}
               options={EMPLOYEE_TYPE}
               name="employeeType"
               control={form.control}
@@ -165,6 +166,7 @@ const OfficialInformation = () => {
           </div>
           <div className="grid grid-cols-2 gap-4 w-full">
             <SelectField
+              isMandatory={true}
               name="departmentId"
               control={form.control}
               options={depOptions}
@@ -172,6 +174,7 @@ const OfficialInformation = () => {
               placeholder="Department"
             />
             <SelectField
+              isMandatory={true}
               name="designationId"
               disabled={!form.watch('departmentId')}
               control={form.control}
@@ -182,9 +185,16 @@ const OfficialInformation = () => {
           </div>
 
           <div className="grid grid-cols-2 gap-4 w-full">
-            <DateField formClass="w-full" name="dateOfJoining" control={form.control} label="Date of Joining" />
+            <DateField
+              isMandatory={true}
+              formClass="w-full"
+              name="dateOfJoining"
+              control={form.control}
+              label="Date of Joining"
+            />
 
             <SelectField
+              isMandatory={true}
               name="reportingManager"
               control={form.control}
               options={empOptions}

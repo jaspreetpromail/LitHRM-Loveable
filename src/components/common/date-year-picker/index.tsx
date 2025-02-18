@@ -26,6 +26,7 @@ interface DateFieldProps<TFieldValues extends FieldValues, TFieldName extends Fi
   /** An optional flag to disable the date input field. */
   disabled?: boolean;
   toYear?: number;
+  isMandatory?: boolean;
 }
 
 /**
@@ -44,6 +45,7 @@ const DateYearField = <TFieldValues extends FieldValues, TFieldName extends Fiel
   disabled,
   formClass,
   toYear,
+  isMandatory,
 }: DateFieldProps<TFieldValues, TFieldName>): JSX.Element => {
   const [open, setOpen] = React.useState(false);
   const [date, setDate] = React.useState<Date>();
@@ -110,7 +112,11 @@ const DateYearField = <TFieldValues extends FieldValues, TFieldName extends Fiel
         }, [date]);
         return (
           <FormItem className={formClass}>
-            {label && <FormLabel>{label}</FormLabel>}
+            {label && (
+              <FormLabel>
+                {label} {isMandatory && <span className="text-red-500">*</span>}
+              </FormLabel>
+            )}
             <Popover open={open} onOpenChange={setOpen}>
               <PopoverTrigger asChild>
                 <Button

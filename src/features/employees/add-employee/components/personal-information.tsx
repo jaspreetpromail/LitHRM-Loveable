@@ -94,6 +94,7 @@ const PersonalInformation = () => {
           </div>
           <div className="flex gap-4 w-full">
             <TextField
+              isMandatory={true}
               formClass="w-full"
               name="fullName"
               control={form.control}
@@ -101,6 +102,7 @@ const PersonalInformation = () => {
               placeholder="Full name"
             />
             <TextField
+              isMandatory={true}
               formClass="w-full"
               name="phone"
               type="number"
@@ -109,9 +111,17 @@ const PersonalInformation = () => {
               placeholder="contact number"
             />
           </div>
-          <TextField formClass="w-full" name="email" control={form.control} label="Email" placeholder="Enter email" />
+          <TextField
+            isMandatory={true}
+            formClass="w-full"
+            name="email"
+            control={form.control}
+            label="Email"
+            placeholder="Enter email"
+          />
           <div className="flex gap-4 w-full">
             <DateYearField
+              isMandatory={true}
               toYear={calculateTeen()}
               formClass="w-full"
               name="dob"
@@ -119,6 +129,7 @@ const PersonalInformation = () => {
               label="Date Of Birth"
             />
             <SelectField
+              isMandatory={true}
               name="bloodGroup"
               control={form.control}
               options={BLOOD_GROUP}
@@ -128,6 +139,7 @@ const PersonalInformation = () => {
           </div>
           <div className="flex gap-4 w-full">
             <TextField
+              isMandatory={true}
               formClass="w-full"
               name="emergencyContactName"
               control={form.control}
@@ -136,6 +148,7 @@ const PersonalInformation = () => {
             />
 
             <TextField
+              isMandatory={true}
               formClass="w-full"
               name="emergencyContactNumber"
               control={form.control}
@@ -160,7 +173,14 @@ const PersonalInformation = () => {
             placeholder="Select highest education"
           />
 
-          <TextField formClass="w-full" name="address" control={form.control} label="Address" placeholder="Address" />
+          <TextField
+            isMandatory={true}
+            formClass="w-full"
+            name="address"
+            control={form.control}
+            label="Address"
+            placeholder="Address"
+          />
           <div className="flex items-center justify-between">
             <span className="text-xs">Permanent Address</span>
             <div className="flex items-center gap-2">

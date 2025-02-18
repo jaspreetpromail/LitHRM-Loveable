@@ -54,15 +54,18 @@ const TaxInformation = () => {
           <Typography variant="h4">Tax Information</Typography>
 
           <TextField
+            isMandatory={true}
             formClass="w-full"
             type="number"
             placeholder="Enter your Aadhar number"
             name="aadharNumber"
             control={form.control}
             label="Aadhar number"
+            maxLength={12}
           />
 
           <TextField
+            isMandatory={true}
             formClass="w-full"
             name="panNumber"
             type="text"

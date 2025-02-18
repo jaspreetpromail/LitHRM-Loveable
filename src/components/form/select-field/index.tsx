@@ -42,6 +42,7 @@ type SelectFieldProps<TFieldValues extends FieldValues, TFieldName extends Field
    */
   iconPath?: string;
   onChange?: (value: string) => void;
+  isMandatory?: boolean;
 };
 
 /**
@@ -58,14 +59,19 @@ const SelectField = <TFieldValues extends FieldValues, TFieldName extends FieldP
   disabled,
   iconPath,
   onChange,
+  isMandatory,
 }: SelectFieldProps<TFieldValues, TFieldName>): JSX.Element => {
   return (
     <FormField
       control={control}
       name={name}
       render={({ field }) => (
-        <FormItem className='w-full'>
-          {label && <FormLabel>{label}</FormLabel>}
+        <FormItem className="w-full">
+          {label && (
+            <FormLabel>
+              {label} {isMandatory && <span className="text-red-500">*</span>}
+            </FormLabel>
+          )}
           <Select
             onValueChange={(value) => {
               field.onChange(value);
