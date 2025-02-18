@@ -63,7 +63,7 @@ const Employees = () => {
       setFilters({});
       return;
     }
-    setFilters({ departmentId: value });
+    setFilters({ departmentName: value });
   };
 
   const onSelectChange = (value: string) => {
@@ -140,7 +140,7 @@ const Employees = () => {
         <FilterSelect
           title="departments"
           className="w-full"
-          placeholder="Filter"
+          placeholder="Filter By department"
           options={departmentOptions}
           onChange={onDepSelectChange}
         />
