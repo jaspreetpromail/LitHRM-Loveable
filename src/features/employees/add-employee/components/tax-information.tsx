@@ -1,4 +1,4 @@
-import { SubmitHandler, useForm } from 'react-hook-form';
+import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import LoadingButton from '@/components/common/loading-button';
@@ -14,18 +14,6 @@ const schema = z.object({
   aadharNumber: z.string().length(12, 'Aadhar number must be exactly 12 digits.'),
   panNumber: z.string().length(10, 'PAN card number must be exactly 10 characters.'),
 });
-// const schema = z.object({
-//   esiNumber: z
-//     .string()
-//     .length(17, 'ESI number must be exactly 17 digits.')
-//     .regex(/^\d+$/, 'ESI number must be purely numeric.'),
-//   pfNo: z
-//     .string()
-//     .length(12, 'PF number must be exactly 12 digits.')
-//     .regex(/^\d+$/, 'PF number must be purely numeric.'),
-//   aadharNumber: z.string().length(12, 'Aadhar number must be exactly 12 digits.'),
-//   panCard: z.string().length(10, 'PAN card number must be exactly 10 characters.'),
-// });
 
 export type TaxInformationInput = z.TypeOf<typeof schema>;
 
@@ -53,25 +41,36 @@ const TaxInformation = () => {
         <div className="space-y-4 mb-10">
           <Typography variant="h4">Tax Information</Typography>
 
-          <TextField
-            isMandatory={true}
-            formClass="w-full"
-            type="number"
-            placeholder="Enter your Aadhar number"
+          <Controller
             name="aadharNumber"
-            control={form.control}
-            label="Aadhar number"
-            maxLength={12}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                isMandatory={true}
+                control={form.control}
+                formClass="w-full"
+                type="text"
+                placeholder="Enter your Aadhar number"
+                label="Aadhar Number"
+                maxLength={12}
+              />
+            )}
           />
 
-          <TextField
-            isMandatory={true}
-            formClass="w-full"
+          <Controller
             name="panNumber"
-            type="text"
-            control={form.control}
-            label="PAN Card"
-            placeholder="Enter your PAN card number"
+            render={({ field }) => (
+              <TextField
+                {...field}
+                control={form.control}
+                isMandatory={true}
+                formClass="w-full"
+                type="text"
+                placeholder="Enter your PAN card number"
+                label="PAN Card"
+                maxLength={10}
+              />
+            )}
           />
 
           <TextField

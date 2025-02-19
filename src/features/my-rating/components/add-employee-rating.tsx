@@ -1,14 +1,12 @@
-import DebouncedSearchInput from '@/components/common/debounced-input';
 import LoadingButton from '@/components/common/loading-button';
 import SelectField from '@/components/form/select-field';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/taxarea';
-import { useAddEmployeeFormStore } from '@/features/employees/add-employee/add-employee-form.store';
 import { search } from '@/http/generic-api';
-import { useDialogStore, useEmployeeStore } from '@/stores';
-import { IEmployee } from '@/types/employee';
+import { useDialogStore, useEmployeeStore, useRatingStore } from '@/stores';
+import { IEmployee, IRatingFactor } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -30,6 +28,12 @@ export type AddEmployyeRatingInput = z.infer<typeof schema>;
 const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange } = useDialogStore();
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
+  const {
+    entities: items,
+    filters,
+    setFilters,
+    setEntities,
+  } = useRatingStore();
 
   const form = useForm<AddEmployyeRatingInput>({
     resolver: zodResolver(schema),
@@ -39,13 +43,8 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
     },
   });
 
-  const [ratingsState, setRatingsState] = useState<{ [key: string]: number }>({
-    'Team Player': 0,
-    'Quality Of work': 0,
-    Timelines: 0,
-    Commitment: 0,
-    Punctuality: 0,
-  });
+  const [ratingsState, setRatingsState] = useState<{ [key: string]: number }>({});
+
 
   const handleRatingClick = (skill: string, rating: number) => {
     setRatingsState((prev) => ({
@@ -87,8 +86,23 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
     }
   };
 
+  const fetchFactor = async () => {
+    try {
+      const response = await search<IRatingFactor>('ratingFactors', {
+        query: { ...filters },
+      });
+      if (response) {
+        setEntities(response);
+        console.log('ratingFactors', response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    }
+  };
+
   useEffect(() => {
     fetchEmployee();
+    fetchFactor();
   }, []);
 
   const empOptions = employeeEntities.map((user) => ({
@@ -134,12 +148,12 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
 
                 <div className="pb-2">
                   <p className="text-xs font-semibold mb-3">Add employee skills rating</p>
-                  {Object.keys(ratingsState).map((skill, index) => (
+                  {items.map((factor, index) => (
                     <div key={index} className="flex items-center justify-between py-1 last:border-none">
-                      <p className="text-gray-700 text-xs">
-                        {index + 1}. {skill}
+                      <p className="text-gray-700 text-xs break-words w-1/2">
+                        {index + 1}. {factor.name}
                       </p>
-                      {renderStars(skill, ratingsState[skill])}
+                      {renderStars(factor.name, ratingsState[factor.name] || 0)}
                     </div>
                   ))}
                 </div>
@@ -154,9 +168,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
               </div>
             </div>
 
-            <LoadingButton
-              className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400"
-            >
+            <LoadingButton className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400">
               Add Rating
             </LoadingButton>
           </form>

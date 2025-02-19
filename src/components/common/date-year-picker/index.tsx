@@ -63,7 +63,10 @@ const DateYearField = <TFieldValues extends FieldValues, TFieldName extends Fiel
           updatedDate.setFullYear(year);
 
           field.onChange(updatedDate);
-          setDate(selectedDate);
+          setDate(updatedDate);
+          if (year) {
+            setOpen(false);
+          }
         };
         const selectYear = (year: number) => {
           setYear(year);
@@ -110,6 +113,7 @@ const DateYearField = <TFieldValues extends FieldValues, TFieldName extends Fiel
             setSelectedMonth(date.getMonth());
           }
         }, [date]);
+
         return (
           <FormItem className={formClass}>
             {label && (
