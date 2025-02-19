@@ -6,7 +6,6 @@ import Hr from './components/hr';
 import AddCategory from './components/add-category';
 
 const PoliciesTabs: React.FC = () => {
-  const [tabs, setTabs] = useState([{ id: 'hr', name: 'HR' }]);
   const [activeTab, setActiveTab] = useState([]);
     const { onDialogChange } = useDialogStore();
 
@@ -16,7 +15,6 @@ const PoliciesTabs: React.FC = () => {
     const response = await search<IPoliciesCategories>('policyCategories', { pageNo, pageSize, query: { ...filters } });
     if (response){ 
       setEntities(response);
-      setTabs(response);
 
     }
   };
