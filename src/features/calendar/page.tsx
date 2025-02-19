@@ -1,14 +1,13 @@
-import { Fragment } from 'react/jsx-runtime';
-import Header, { HeaderPageTitle } from '../shared/header';
 import { Button } from '@/components/ui/button';
-import cn from '@/utils/cn';
-import { useHolidaysStore, useSidebarStore } from '@/stores';
 import { Calendar } from '@/components/ui/calendar';
 import { search } from '@/http/generic-api';
+import { useHolidaysStore, useSidebarStore } from '@/stores';
 import { IHoliday } from '@/types/leaves';
-import { useEffect } from 'react';
-import Pagination from '../shared/pagination';
+import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
+import { useEffect } from 'react';
+import { Fragment } from 'react/jsx-runtime';
+import Header, { HeaderPageTitle } from '../shared/header';
 
 const CalendarPage = () => {
   const { expanded } = useSidebarStore();

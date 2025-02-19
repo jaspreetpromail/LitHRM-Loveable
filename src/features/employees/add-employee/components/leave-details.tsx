@@ -57,20 +57,22 @@ const LeaveDetails = () => {
         password: password?.password,
       },
       profile: {
-        imgUrl: personalInfo?.imgUrl,
-        dob: personalInfo?.dob,
-        address: personalInfo?.address,
-        bloodGroup: personalInfo?.bloodGroup,
-        panNumber:taxInfo?.panNumber,
-        aadharNumber:taxInfo?.aadharNumber,
-        esiAccount:taxInfo?.esiNumber,
-        pfAccount:taxInfo?.pfNo,
+        ...removeEmptyKeysValues({
+          imgUrl: personalInfo?.imgUrl,
+          dob: personalInfo?.dob,
+          address: personalInfo?.address,
+          bloodGroup: personalInfo?.bloodGroup,
+          panNumber: taxInfo?.panNumber,
+          aadharNumber: taxInfo?.aadharNumber,
+          esiAccount: taxInfo?.esiNumber,
+          pfAccount: taxInfo?.pfNo,
+        }),
         ...officialInfo,
 
         ...(Object.keys(removeEmptyKeysValues(salary as ISalaryInformation)).length > 0 && {
           salaryInformation: removeEmptyKeysValues(salary as ISalaryInformation),
         }),
-        
+
         ...(Object.keys(removeEmptyKeysValues(values as ILeaveDetails)).length > 0 && {
           leaveDetails: removeEmptyKeysValues(values as ILeaveDetails),
         }),

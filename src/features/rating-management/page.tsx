@@ -1,12 +1,12 @@
-import { Fragment } from 'react/jsx-runtime';
-import Header, { HeaderPageTitle } from '../shared/header';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import { Button } from '@/components/ui/button';
-import { useDesignationStore, useDialogStore, useRatingManagementStore, useSidebarStore } from '@/stores';
-import cn from '@/utils/cn';
 import { search } from '@/http/generic-api';
+import { useDialogStore, useRatingManagementStore, useSidebarStore } from '@/stores';
 import { IRatings } from '@/types/leaves';
+import cn from '@/utils/cn';
 import { useEffect } from 'react';
+import { Fragment } from 'react/jsx-runtime';
+import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddRatings from './components/add-ratings';
 import DeleteRatings from './components/delete-ratings';
@@ -64,49 +64,7 @@ const RatingManagement = () => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
-
-  //   {
-  //     id: 1,
-  //     srNo: 1,
-  //     factors: 'Quality of Work',
-  //     values: 'Excellent',
-  //     department: 'Engineering',
-  //     designation: 'Software Engineer',
-  //   },
-  //   {
-  //     id: 2,
-  //     srNo: 2,
-  //     factors: 'Communication',
-  //     values: 'Good',
-  //     department: 'Marketing',
-  //     designation: 'Marketing Manager',
-  //   },
-  //   {
-  //     id: 3,
-  //     srNo: 3,
-  //     factors: 'Punctuality',
-  //     values: 'Average',
-  //     department: 'HR',
-  //     designation: 'HR Manager',
-  //   },
-  //   {
-  //     id: 4,
-  //     srNo: 4,
-  //     factors: 'Teamwork',
-  //     values: 'Excellent',
-  //     department: 'Sales',
-  //     designation: 'Sales Executive',
-  //   },
-  //   {
-  //     id: 5,
-  //     srNo: 5,
-  //     factors: 'Problem Solving',
-  //     values: 'Good',
-  //     department: 'Engineering',
-  //     designation: 'Tech Lead',
-  //   },
-  // ];
-
+  
   return (
     <Fragment>
       <Header>
@@ -148,20 +106,20 @@ const RatingManagement = () => {
                     <span className="text-[#4a4949] text-xs">{index + 1}</span>
                   </td>
 
-                  {/* {item?.ratingFactors?.map((item: any) => (
-                    <> */}
-                      <td className='pl-8'>
-                        <p className="text-[#4a4949] text-xs truncate">{item?.ratingFactor?.name || "N/A"}</p>
+                  {
+                    <>
+                      <td className="pl-8">
+                        <p className="text-[#4a4949] text-xs truncate">{item?.ratingFactor?.factor?.name || 'N/A'}</p>
                       </td>
-                      <td className='pl-8'>
-                        {/* {item?.ratingValues?.map((item: any) => ( */}
-                          <span className="text-[#4a4949] text-xs">{item?.ratingValue|| 'N/A'}</span>
-                        {/* ))} */}
+                      <td className="pl-8">
+                        {item?.ratingFactor?.ratingValues?.map((item: any) => (
+                          <span key={item?.id} className="text-[#4a4949] text-xs flex gap-1">{item?.ratingName || 'N/A'}</span>
+                        ))}
                       </td>
-                    {/* </>
-                  ))} */}
+                    </>
+                  }
 
-                  <td className='pl-8'>
+                  <td className="pl-8">
                     <span className="text-[#4a4949] text-xs">{item?.designation?.name || 'N/A'}</span>
                   </td>
                   <td>

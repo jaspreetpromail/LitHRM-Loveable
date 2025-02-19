@@ -72,99 +72,7 @@ const RatingFactors = () => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
-  // const factors = [
-  //   {
-  //     id: 1,
-  //     srNo: 1,
-  //     name: 'Timeliness: Meeting deadlines and managing schedules well.',
-  //   },
-  //   {
-  //     id: 2,
-  //     srNo: 2,
-  //     name: 'Resource Allocation: Using resources like people, tools, and budget wisely.',
-  //   },
-  //   {
-  //     id: 3,
-  //     srNo: 3,
-  //     name: 'Stakeholder Communication: Communicating clearly with the team and others involved.',
-  //   },
-  //   {
-  //     id: 4,
-  //     srNo: 4,
-  //     name: 'Code Quality: Writing clean, efficient, and easy-to-understand code.',
-  //   },
-  //   {
-  //     id: 5,
-  //     srNo: 5,
-  //     name: 'Feature Delivery: Completing app features on time.',
-  //   },
-  //   {
-  //     id: 6,
-  //     srNo: 6,
-  //     name: 'Innovation: Using new methods and ideas to solve problems.',
-  //   },
-  //   {
-  //     id: 7,
-  //     srNo: 7,
-  //     name: 'System Performance: Ensuring backend systems work fast and reliably.',
-  //   },
-  //   {
-  //     id: 8,
-  //     srNo: 8,
-  //     name: 'Database Management: Designing and handling databases effectively.',
-  //   },
-  //   {
-  //     id: 9,
-  //     srNo: 9,
-  //     name: 'API Integration: Building strong and accurate APIs.',
-  //   },
-  //   {
-  //     id: 10,
-  //     srNo: 10,
-  //     name: 'Bug Detection: Finding and documenting issues quickly.',
-  //   },
-  //   {
-  //     id: 11,
-  //     srNo: 11,
-  //     name: 'Test Coverage: Thoroughly testing different scenarios.',
-  //   },
-  //   {
-  //     id: 12,
-  //     srNo: 12,
-  //     name: 'Reporting and Communication: Clearly sharing test results and working with developers.',
-  //   },
-  //   {
-  //     id: 13,
-  //     srNo: 13,
-  //     name: 'Employee Engagement: Keeping the team motivated and happy.',
-  //   },
-  //   {
-  //     id: 14,
-  //     srNo: 14,
-  //     name: 'Recruitment Efficiency: Hiring the right people quickly.',
-  //   },
-  //   {
-  //     id: 15,
-  //     srNo: 15,
-  //     name: 'Conflict Resolution: Solving workplace issues effectively.',
-  //   },
-  //   {
-  //     id: 16,
-  //     srNo: 16,
-  //     name: 'User-Centered Design: Designing with the user’s needs in mind.',
-  //   },
-  //   {
-  //     id: 17,
-  //     srNo: 17,
-  //     name: 'Aesthetic Appeal: Making designs visually appealing.',
-  //   },
-  //   {
-  //     id: 18,
-  //     srNo: 18,
-  //     name: 'Prototype Functionality: Creating clear and easy-to-use design prototypes.',
-  //   },
-  // ];
-
+  
   return (
     <Fragment>
       <Header>
@@ -193,6 +101,7 @@ const RatingFactors = () => {
               <tr className="h-12 border-b">
                 <th className="pl-6 font-thin">Sr.No</th>
                 <th className="pl-10 font-thin">Factors</th>
+                <th className="pl-10 font-thin">Department Name</th>
                 <th className="font-thin text-end pr-10">Action</th>
               </tr>
             </thead>
@@ -204,6 +113,9 @@ const RatingFactors = () => {
                   </td>
                   <td className='pl-10'>
                     <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
+                  </td>
+                  <td>
+                    <span className="text-[#4a4949] w-max text-xs">{item?.department?.name}</span>
                   </td>
                   <td className="pr-10">
                     <div className="flex gap-4 justify-end">

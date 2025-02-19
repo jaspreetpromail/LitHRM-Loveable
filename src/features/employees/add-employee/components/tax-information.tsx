@@ -1,12 +1,11 @@
-import { Controller, SubmitHandler, useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
 import LoadingButton from '@/components/common/loading-button';
+import { Typography } from '@/components/common/typography';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Controller, SubmitHandler, useForm } from 'react-hook-form';
+import { z } from 'zod';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
-import { Button } from '@/components/ui/button';
-import { Typography } from '@/components/common/typography';
 
 const schema = z.object({
   esiNumber: z.string(),
@@ -78,7 +77,7 @@ const TaxInformation = () => {
             name="esiNumber"
             type="number"
             control={form.control}
-            label="ESINumber"
+            label="ESI Number"
             placeholder="ESINumber"
           />
           <TextField
@@ -86,7 +85,7 @@ const TaxInformation = () => {
             type="number"
             name="pfNo"
             control={form.control}
-            label="PFNo"
+            label="PF No"
             placeholder="PFNo"
           />
         </div>

@@ -44,7 +44,7 @@ const SalaryDetails = () => {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className=" flex flex-col justify-between w-full h-3/4" noValidate>
-        <div className="space-y-4">
+        <div className="space-y-4 mb-10">
           <div className="flex justify-between">
             <div>
               <Typography variant="h4">Add Salary Info</Typography>
