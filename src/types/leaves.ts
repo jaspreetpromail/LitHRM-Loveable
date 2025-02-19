@@ -1,5 +1,3 @@
-import { IPolicies } from './leaves';
-import { IAddDepartment } from '@/types/employee';
 export interface ILeave {
   id: string;
   fromDate: string; // ISO date string

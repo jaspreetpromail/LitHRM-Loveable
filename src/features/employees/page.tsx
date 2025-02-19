@@ -6,7 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
 import { STATUS } from '@/constants/select-options';
 import { get, search } from '@/http/generic-api';
-import { useDepartmentsStore, useDialogStore, useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
+import {
+  useDepartmentsStore,
+  useDialogStore,
+  useEmployeeStore,
+  useLoadingStore,
+  useSidebarStore
+} from '@/stores';
 import { IEmployee } from '@/types/employee';
 import { IDepartment } from '@/types/leaves';
 import cn from '@/utils/cn';
@@ -56,15 +62,16 @@ const Employees = () => {
       setFilters({});
       return;
     }
-    setFilters({ search: value });
+    setFilters({ departmentName: value });
   };
 
   const onSelectChange = (value: string) => {
-    if (value === 'all') {
+    if (value === 'All') {
       setFilters({});
       return;
     }
-};
+    setFilters({ status: value });
+  };
 
   const deleteEmployee = (id: string) => {
     onDialogChange('deleteEmployee', true, id);
@@ -95,18 +102,17 @@ const Employees = () => {
       resetFormData();
     }
   };
-  const { entities: department, setEntities: setDepartment  } = useDepartmentsStore();
+  const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
 
   const departmentOptions = [
-    ...department?.map((item) => ({ value: item.name, label: item?.name })) || [],
-    { value: 'all', label: 'All' }
+    ...(department?.map((item) => ({ value: item.name, label: item?.name })) || []),
+    { value: 'all', label: 'All' },
   ];
 
   const fetchDepartment = async () => {
     try {
       const response = await search<IDepartment>('departments', {
         serverPaging: false,
-     
       });
       if (response) {
         setDepartment(response);
@@ -119,7 +125,7 @@ const Employees = () => {
   console.log(entities);
   useEffect(() => {
     fetch();
-    fetchDepartment()
+    fetchDepartment();
   }, [pageNo, pageSize, filters]);
 
   return (
@@ -130,8 +136,14 @@ const Employees = () => {
       </Header>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
-        <FilterSelect title='departments'  className="w-full" placeholder="Department" options={departmentOptions} onChange={onDepSelectChange} />
-        <FilterSelect title='Status' className="w-full" placeholder="Status" options={STATUS} onChange={onSelectChange} />
+        <FilterSelect
+          title="departments"
+          className="w-full"
+          placeholder="Filter By department"
+          options={departmentOptions}
+          onChange={onDepSelectChange}
+        />
+        <FilterSelect className="w-full" placeholder="Filter" options={STATUS} onChange={onSelectChange} />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-1 items-end">
           <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
             + Add Employee
@@ -180,7 +192,9 @@ const Employees = () => {
                       </div>
                     </td>
                     <td className="p-2">
-                      <span className="text-[#DC6465] capitalize text-xs w-max">{user?.designation?.name || 'N/A'}</span>
+                      <span className="text-[#DC6465] capitalize text-xs w-max">
+                        {user?.designation?.name || 'N/A'}
+                      </span>
                     </td>
                     <td className="p-2">
                       <div className="flex flex-col break-words w-1/2">

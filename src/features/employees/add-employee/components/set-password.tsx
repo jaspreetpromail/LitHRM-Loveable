@@ -6,6 +6,7 @@ import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form
 import TextField from '@/components/form/text-field';
 import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
+import AuthTextField from '../../../auth/components/auth-text-field';
 
 const schema = z
   .object({
@@ -55,18 +56,20 @@ const SetPassword = () => {
             <Typography variant="small">Create new password for Employee which will be sent to email ID</Typography>
           </div>
           <div className="flex gap-4 w-full">
-            <TextField
-              formClass="w-full"
+            <AuthTextField
+              isMandatory={true}
+              type="password"
               name="password"
               control={form.control}
               label="Password"
               placeholder="Password"
             />
-            <TextField
-              formClass="w-full"
+            <AuthTextField
+              isMandatory={true}
+              type="password"
               name="confirmPassword"
               control={form.control}
-              label="Confirm Password"
+              label="confirmPassword"
               placeholder="Confirm Password"
             />
           </div>

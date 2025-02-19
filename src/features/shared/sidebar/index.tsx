@@ -6,7 +6,6 @@ import { useSidebarStore } from '@/stores/sidebar';
 import { Paths } from '@/constants';
 import './../shared.scss';
 import { useMediaQuery } from '@/hooks';
-import { options } from 'node_modules/axios/index.d.cts';
 
 const SIDEBAR_ITEMS = [
   {
@@ -58,7 +57,7 @@ const SIDEBAR_ITEMS = [
     options: [],
   },
   {
-    path:  Paths.PROJECTS,
+    path: Paths.PROJECTS,
     title: 'Projects',
     extras: false,
     options: [],
@@ -76,36 +75,36 @@ const SIDEBAR_ITEMS = [
   //   options: [],
   // },
   {
-    path: Paths.ADMINISTRATOR,  
+    path: Paths.ADMINISTRATOR,
     title: 'Administrator',
     extras: true,
     options: [
       {
-        path:  Paths.DEPARTMENT,
+        path: Paths.DEPARTMENT,
         title: 'Department',
         extras: false,
       },
       {
-        path:  Paths.DESIGNATION,
+        path: Paths.DESIGNATION,
         title: 'Designation',
         extras: false,
       },
       {
-        path:  Paths.RATING_FACTORS,
+        path: Paths.RATING_FACTORS,
         title: 'Rating Factors',
         extras: false,
       },
       {
-        path:  Paths.VALUES,
+        path: Paths.VALUES,
         title: 'Values',
         extras: false,
       },
       {
-        path:  Paths.RATING_MANAGEMENT,
+        path: Paths.RATING_MANAGEMENT,
         title: 'Rating Management',
         extras: false,
       },
-      
+
       // {
       //   path:  Paths.CATEGORIES,
       //   title: 'Categories',

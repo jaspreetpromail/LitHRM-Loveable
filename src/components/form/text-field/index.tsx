@@ -38,6 +38,7 @@ type TextFieldProps<TFieldValues extends FieldValues, TFieldName extends FieldPa
   iconPath?: string;
   formClass?: string;
   maxLength?: number;
+  isMandatory?: boolean;
 };
 
 /**
@@ -54,7 +55,8 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
   disabled,
   iconPath,
   formClass,
-  maxLength
+  maxLength,
+  isMandatory,
 }: TextFieldProps<TFieldValues, TFieldName>): JSX.Element => {
   return (
     <FormField
@@ -62,7 +64,11 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
       name={name}
       render={({ field }) => (
         <FormItem className={formClass}>
-          {label && <FormLabel>{label}</FormLabel>}
+          {label && (
+            <FormLabel>
+              {label} {isMandatory && <span className="text-red-500">*</span>}
+            </FormLabel>
+          )}
           <div
             className={cn(
               'h-10 flex items-center bg-white border border-input-border rounded-lg',
