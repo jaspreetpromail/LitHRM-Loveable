@@ -167,7 +167,7 @@ const Employees = () => {
                   <th className="font-thin">Contact Details</th>
                   <th className="font-thin">Joined on</th>
                   <th className="font-thin">Status</th>
-                  <th className="font-thin"></th>
+                  <th className="pr-6 font-thin"></th>
                 </tr>
               </thead>
               <tbody>
@@ -197,21 +197,21 @@ const Employees = () => {
                       </span>
                     </td>
                     <td className="p-2">
-                      <div className="flex flex-col break-words w-1/2">
+                      <div className="flex flex-col break-words w-32">
                         <span className="text-[#4a4949] text-xs w-max">{user?.user?.phone || 'N/A'}</span>
                         <span className="text-[#4a4949] text-xs">{user?.user?.email || 'N/A'}</span>
                       </div>
                     </td>
-                    <td className="flex items-center gap-2 pt-5 p-2">
+                    <td className="flex items-center justify-center gap-2 pt-6">
                       <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                      <span className="text-xs w-max text-[#4a4949]">
+                      <h2 className="text-xs text-[#4a4949] justify-center items-center">
                         {dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}
-                      </span>
+                      </h2>
                     </td>
                     <td>
                       <span className="p-2 text-xs text-[#4a4949]">{user?.user?.status}</span>
                     </td>
-                    <td className="p-2">
+                    <td className="p-2 pr-6">
                       <div className="flex gap-3">
                         <img className="h-3 w-3 cursor-pointer" src="/images/edit.svg" alt="edit-button" />
                         <img
@@ -221,7 +221,7 @@ const Employees = () => {
                           }}
                           className="h-3 w-3 cursor-pointer"
                           src="/images/trash.svg"
-                          alt=""
+                          alt="add-btn"
                         />
                       </div>
                     </td>

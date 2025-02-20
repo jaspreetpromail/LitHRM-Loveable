@@ -24,7 +24,7 @@ const schema = z.object({
   employeeId: z.string().min(1, 'Employee Code is required'),
   designationId: z.string().min(1, 'Designation is required'),
   departmentId: z.string().min(1, 'Department is required.'),
-  reportingManager: z.string().optional(),
+  reportingManager: z.string(),
 });
 
 export type OfficialInformationInput = z.TypeOf<typeof schema>;
@@ -147,7 +147,7 @@ const OfficialInformation = () => {
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between w-full h-3/4" noValidate>
         <div className="space-y-4">
           <Typography variant="h4">Employee Official Details</Typography>
-          <div className="grid grid-cols-2 gap-4 w-full">
+          {/* <div className="grid grid-cols-2 gap-4 w-full"> */}
             <SelectField
               isMandatory={true}
               options={EMPLOYEE_TYPE}
@@ -156,14 +156,14 @@ const OfficialInformation = () => {
               label="Employee Type"
               placeholder="Employee Type"
             />
-            <TextField
+            {/* <TextField
               formClass="w-full"
               name="employeeId"
               control={form.control}
               label="Employee Code"
               placeholder="Employee Code"
-            />
-          </div>
+            /> */}
+          {/* </div> */}
           <div className="grid grid-cols-2 gap-4 w-full">
             <SelectField
               isMandatory={true}

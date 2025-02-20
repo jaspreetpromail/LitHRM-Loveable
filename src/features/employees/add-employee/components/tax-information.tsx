@@ -11,7 +11,9 @@ const schema = z.object({
   esiNumber: z.string(),
   pfNo: z.string(),
   aadharNumber: z.string().length(12, 'Aadhar number must be exactly 12 digits.'),
-  panNumber: z.string().length(10, 'PAN card number must be exactly 10 characters.'),
+  panNumber: z
+    .string()
+    .length(10, 'PAN card number must be exactly 10 characters.')
 });
 
 export type TaxInformationInput = z.TypeOf<typeof schema>;
@@ -34,10 +36,17 @@ const TaxInformation = () => {
     completeStep(EmployeeFormSteps.TaxInfo);
   };
 
+  const { setValue } = form;
+
+  const handlePanChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+    setValue('panNumber', value, { shouldValidate: true });
+  };
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between w-full h-3/4" noValidate>
-        <div className="space-y-4 mb-10">
+        <div className="space-y-4 mb-14">
           <Typography variant="h4">Tax Information</Typography>
 
           <Controller
@@ -65,9 +74,10 @@ const TaxInformation = () => {
                 isMandatory={true}
                 formClass="w-full"
                 type="text"
-                placeholder="Enter your PAN card number"
+                placeholder="PAN card number"
                 label="PAN Card"
                 maxLength={10}
+             
               />
             )}
           />
@@ -78,7 +88,7 @@ const TaxInformation = () => {
             type="number"
             control={form.control}
             label="ESI Number"
-            placeholder="ESINumber"
+            placeholder="ESI Number"
           />
           <TextField
             formClass="w-full"
@@ -86,7 +96,7 @@ const TaxInformation = () => {
             name="pfNo"
             control={form.control}
             label="PF No"
-            placeholder="PFNo"
+            placeholder="PF No"
           />
         </div>
         <div className="flex items-center gap-4 justify-center">

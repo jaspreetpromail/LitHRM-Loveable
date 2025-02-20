@@ -1,12 +1,11 @@
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { SubmitHandler, useForm } from 'react-hook-form';
-import { Form } from '@/components/ui/form';
-import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
-import TextField from '@/components/form/text-field';
 import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
+import { Form } from '@/components/ui/form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { SubmitHandler, useForm } from 'react-hook-form';
+import { z } from 'zod';
 import AuthTextField from '../../../auth/components/auth-text-field';
+import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 
 const schema = z
   .object({
@@ -49,9 +48,9 @@ const SetPassword = () => {
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between w-full h-3/4" noValidate>
         <div className="space-y-4 mb-10">
           <div className="flex justify-center">
-            <img src="/images/password.jpg" className="h-60" alt="" />
+            <img src="/images/setPassword-img.png" className="h-60" alt="" />
           </div>
-          <div className="pt-10 pb-5">
+          <div className="pt-4 pb-5">
             <Typography variant="h4">Setup Employee ID Password</Typography>
             <Typography variant="small">Create new password for Employee which will be sent to email ID</Typography>
           </div>

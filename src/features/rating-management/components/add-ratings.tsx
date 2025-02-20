@@ -27,7 +27,7 @@ interface AddRatingsProps {
 const Schema = z.object({
   departmentId: z.string(),
   designationId: z.string(),
-  ratingFactorId: z.array(z.string()),
+  ratingFactorId: z.string(),
   ratingValues: z.array(z.string()),
 });
 
@@ -50,7 +50,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
     defaultValues: {
       departmentId: '',
       designationId: '',
-      ratingFactorId: [],
+      ratingFactorId: '',
       ratingValues: [],
     },
   });
@@ -60,12 +60,12 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
     const payload = {
       departmentId: values.departmentId,
       designationId: values.designationId,
-      ratingFactors: [
-        {
-          ratingFactorId: [...values.ratingFactorId],
+      ratingFactor: {
+        
+          ratingFactorId:  values.ratingFactorId,
           ratingValues: [...values.ratingValues],
-        },
-      ],
+      
+      },
     };
     await create<IAddRatings, IRatings>('departmentRatingFactors', payload);
     onDialogChange(dialogKey, false);
@@ -163,10 +163,10 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
                 />
               </div>
               <div className=" w-full">
-                <MultiSelect
+                <SelectCustomField
                   name="ratingFactorId"
                   control={form.control}
-                  items={factorsOptions}
+                  options={factorsOptions}
                   placeholder="ratingFactor"
                   
                 />

@@ -8,21 +8,21 @@ import { Form } from '@/components/ui/form';
 import { BLOOD_GROUP, HIGHEST_EDUCATION, MARITAL_STATUS } from '@/constants/select-options';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { SubmitHandler, useForm } from 'react-hook-form';
+import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 
 const schema = z.object({
   imgUrl: z.string(),
   fullName: z.string().min(1, 'Full Name is required'),
-  phone: z.string().regex(/^\d{10}$/, 'Phone number must be exactly 10 digits'),
+  phone: z.string().length(10, 'Phone number must be exactly 10 digits'),
   dob: z.union([z.string().min(1, 'Date of birth is required'), z.date()]),
   bloodGroup: z.string().min(1, 'Blood group is required'),
   address: z.string().min(1, 'Address is required'),
   permanentAddress: z.string().optional(),
   maritalStatus: z.string().optional(),
   emergencyContactName: z.string().min(1, 'Emergency Contact Name is required'),
-  emergencyContactNumber: z.string().regex(/^\d{10}$/, 'Emergency Contact Number must be exactly 10 digits'),
+  emergencyContactNumber: z.string().length(10, 'Emergency Contact Number must be exactly 10 digits'),
   highestEducation: z.string().optional(),
   email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
   authMethod: z.string(),
@@ -75,7 +75,6 @@ const PersonalInformation = () => {
     }
   };
 
-  
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className=" flex flex-col justify-between w-full h-3/4" noValidate>
@@ -102,7 +101,7 @@ const PersonalInformation = () => {
               label="Full Name"
               placeholder="Full name"
             />
-            <TextField
+            {/* <TextField
               isMandatory={true}
               formClass="w-full"
               name="phone"
@@ -110,6 +109,22 @@ const PersonalInformation = () => {
               control={form.control}
               label="Contact Number"
               placeholder="contact number"
+            /> */}
+
+            <Controller
+              name="phone"
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  control={form.control}
+                  isMandatory={true}
+                  formClass="w-full"
+                  type="text"
+                  placeholder="contact number"
+                  label="Contact Number"
+                  maxLength={10}
+                />
+              )}
             />
           </div>
           <TextField
@@ -147,14 +162,29 @@ const PersonalInformation = () => {
               label="Emergency Contact Name"
               placeholder="Emergency Contact Name"
             />
-
-            <TextField
+            {/* <TextField
               isMandatory={true}
               formClass="w-full"
               name="emergencyContactNumber"
               control={form.control}
               label="Emergency Contact Number"
               placeholder="Emergency Contact Number"
+            /> */}
+
+            <Controller
+              name="emergencyContactNumber"
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  control={form.control}
+                  isMandatory={true}
+                  formClass="w-full"
+                  type="text"
+                  placeholder="Emergency contact number"
+                  label="Emergency Contact Number"
+                  maxLength={10}
+                />
+              )}
             />
           </div>
 

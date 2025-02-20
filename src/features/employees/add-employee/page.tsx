@@ -20,8 +20,8 @@ const AddEmployee = () => {
     { name: 'Official Information', step: 'STEP 2', stepName: EmployeeFormSteps.OfficialInfo },
     { name: 'Tax Information', step: 'STEP 3', stepName: EmployeeFormSteps.TaxInfo },
     { name: 'Set Password', step: 'STEP 4', stepName: EmployeeFormSteps.SetPassword },
-    { name: 'Salary Details', step: 'STEP 5', stepName: EmployeeFormSteps.SalaryDetails },
-    { name: 'Leave Details', step: 'STEP 6', stepName: EmployeeFormSteps.LeaveDetails },
+    // { name: 'Salary Details', step: 'STEP 5', stepName: EmployeeFormSteps.SalaryDetails },
+    // { name: 'Leave Details', step: 'STEP 6', stepName: EmployeeFormSteps.LeaveDetails },
   ];
 
   const renderStepComponent = () => {
@@ -34,10 +34,10 @@ const AddEmployee = () => {
         return <TaxInformation />;
       case EmployeeFormSteps.SetPassword:
         return <SetPassword />;
-      case EmployeeFormSteps.SalaryDetails:
-        return <SalaryDetails />;
-      case EmployeeFormSteps.LeaveDetails:
-        return <LeaveDetails />;
+      // case EmployeeFormSteps.SalaryDetails:
+      //   return <SalaryDetails />;
+      // case EmployeeFormSteps.LeaveDetails:
+      //   return <LeaveDetails />;
       default:
         return <PersonalInformation />;
     }
@@ -53,10 +53,10 @@ const AddEmployee = () => {
         return 'Tax Information';
       case EmployeeFormSteps.SetPassword:
         return 'Set Password';
-      case EmployeeFormSteps.SalaryDetails:
-        return 'Salary Details';
-      case EmployeeFormSteps.LeaveDetails:
-        return 'Leave Details';
+      // case EmployeeFormSteps.SalaryDetails:
+      //   return 'Salary Details';
+      // case EmployeeFormSteps.LeaveDetails:
+      //   return 'Leave Details';
       default:
         return 'Personal Information';
     }

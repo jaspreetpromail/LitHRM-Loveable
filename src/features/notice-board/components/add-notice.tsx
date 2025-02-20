@@ -36,7 +36,7 @@ const AddNotice: React.FC<AddNoticeProps> = ({ dialogKey }) => {
             <textarea
               placeholder="description"
               name="description"
-              className="w-full bg-gray-100 mb-6 h-20 p-3 rounded-md text-xs text-[#52575D]"
+              className="peer-focus: w-full bg-gray-100 mb-6 h-20 p-3 rounded-md text-xs text-[#52575D]"
             />
             <div className="w-full">
               <input
