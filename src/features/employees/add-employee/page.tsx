@@ -1,19 +1,16 @@
-import { Fragment } from 'react';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
-import { useAddEmployeeFormStore } from './add-employee-form.store';
-import cn from '@/utils/cn';
-import PersonalInformation from './components/personal-information';
-import OfficialInformation from './components/official-information';
-import TaxInformation from './components/tax-information';
-import SetPassword from './components/set-password';
-import SalaryDetails from './components/salary-details';
-import LeaveDetails from './components/leave-details';
-import { EmployeeFormSteps } from './add-employee-form.store';
 import { useSidebarStore } from '@/stores';
+import cn from '@/utils/cn';
+import { Fragment, useEffect } from 'react';
+import { EmployeeFormSteps, useAddEmployeeFormStore } from './add-employee-form.store';
+import OfficialInformation from './components/official-information';
+import PersonalInformation from './components/personal-information';
+import SetPassword from './components/set-password';
+import TaxInformation from './components/tax-information';
 
 const AddEmployee = () => {
   const { expanded } = useSidebarStore();
-  const { currentStep, setFormData, completedSteps } = useAddEmployeeFormStore();
+  const { currentStep, setFormData, completedSteps,reset } = useAddEmployeeFormStore();
 
   const steps = [
     { name: 'Personal Information', step: 'STEP 1', stepName: EmployeeFormSteps.PersonalInfo },
@@ -67,6 +64,12 @@ const AddEmployee = () => {
       setFormData({ currentStep: stepName });
     }
   };
+
+  useEffect(() => {
+    return () => {
+      reset();
+    };
+  }, []);
 
   return (
     <Fragment>

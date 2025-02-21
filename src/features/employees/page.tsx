@@ -45,12 +45,11 @@ const Employees = () => {
   const { requestLoading: isLoading } = useLoadingStore();
   const { expanded } = useSidebarStore();
 
-  const { setFormData, resetFormData } = useAddEmployeeFormStore();
+  const { setFormData, reset } = useAddEmployeeFormStore();
 
   const fetch = async () => {
     const response = await search<IEmployee>('profiles', { pageNo, pageSize, query: { ...filters } });
     if (response) setEntities(response);
-    console.log(response);
   };
 
   const onSearch = (value: string) => {
@@ -99,7 +98,7 @@ const Employees = () => {
       setFormData({ personalInfo: data.personal, taxInfo: data.taxInfo });
       navigate('edit-employee' + '/' + id);
     } else {
-      resetFormData();
+      reset();
     }
   };
   const { entities: department, setEntities: setDepartment } = useDepartmentsStore();

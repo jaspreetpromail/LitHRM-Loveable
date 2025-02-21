@@ -23,8 +23,8 @@ type FormData = {
 
 type State = FormData & {
   setFormData: (formData: Partial<FormData>) => void;
-  resetFormData: () => void;
   completeStep: (step: EmployeeFormSteps) => void;
+  reset: () => void;
 };
 
 export enum EmployeeFormSteps {
@@ -57,7 +57,7 @@ export const useAddEmployeeFormStore = create<State>()(
             state.completedSteps.push(step);
           }
         }),
-      resetFormData: () =>
+      reset: () =>
         set(() => ({
           personalInfo: null,
           officialInfo: null,

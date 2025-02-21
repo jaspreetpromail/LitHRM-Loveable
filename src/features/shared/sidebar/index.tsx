@@ -1,11 +1,11 @@
+import { Paths } from '@/constants';
+import { useMediaQuery } from '@/hooks';
+import { useSidebarStore } from '@/stores/sidebar';
+import cn from '@/utils/cn';
+import { ChevronRight, Menu } from 'lucide-react';
 import { Fragment, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
-import { ChevronRight, Menu } from 'lucide-react';
-import cn from '@/utils/cn';
-import { useSidebarStore } from '@/stores/sidebar';
-import { Paths } from '@/constants';
 import './../shared.scss';
-import { useMediaQuery } from '@/hooks';
 
 const SIDEBAR_ITEMS = [
   {
