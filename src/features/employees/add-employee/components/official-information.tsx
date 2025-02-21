@@ -78,6 +78,7 @@ const OfficialInformation = () => {
 
   const { entities, setEntities } = useDepartmentsStore();
   const { entities: designations, setEntities: setDesignaiton, filters } = useDesignationOptionsStore();
+ 
   const fetchDepartment = async () => {
     try {
       const response = await search<IDepartment>('departments', {
@@ -93,7 +94,6 @@ const OfficialInformation = () => {
   };
 
   const fetchDesignation = async () => {
-    console.log(form.watch('departmentId'));
     try {
       const response = await get<any>('designations', {
         serverPageInput: {

@@ -19,7 +19,6 @@ interface AddFactorProps {
 
 const Schema = z.object({
   name: z.string().min(1, "Name is required"),
-  departmentId: z.string().min(1, "Description is required"),
 });
 
 export type FactorDetailsInput = z.TypeOf<typeof Schema>;
@@ -27,14 +26,11 @@ export type FactorDetailsInput = z.TypeOf<typeof Schema>;
 const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgian }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
   const { entities: department, pageNo, pageSize, filters, setEntities: setDepartment } = useDepartmentsStore();
-  const departmentOptions = department.map((item) => ({ value: item?.id, label: item?.name }));
 
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
       name: '',
-      departmentId: '',
-     
     },
   });
 
@@ -72,14 +68,7 @@ const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgian }) => {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
             <div className="space-y-4">
-            <div className=" w-full">
-                <SelectCustomField
-                  name="departmentId"
-                  control={form.control}
-                  options={departmentOptions}
-                  placeholder="Department"
-                />
-              </div>
+             
               <div className=" w-full">
                 <TextField name="name" control={form.control} type="text" placeholder="Factor" />
               </div>

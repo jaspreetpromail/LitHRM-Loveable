@@ -28,7 +28,7 @@ console.log(data)
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
-      description: data?.description || '',
+      description: data?.name || '',
     },
   });
 
@@ -55,7 +55,7 @@ console.log(data)
   //   };
 
   useEffect(()=>{
-    form.setValue('description',data?.description)
+    form.setValue('description',data?.name)
   },[data])
 
 

@@ -12,7 +12,7 @@ export interface IEmployee {
   employeeId?: string;
   employeeType?: string;
   designation?: Designaiton;
-  department?: string;
+  department?: IDepartment;
   dateOfJoining?: string;
   taxInformation?: ITaxInformation;
   salaryInformation?: ISalaryInformation;
@@ -22,6 +22,7 @@ export interface IEmployee {
 
 export interface IDepartment {
   name?: string;
+  id?:string;
 }
 export interface Designaiton {
   name?: string;
