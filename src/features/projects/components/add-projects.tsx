@@ -11,6 +11,8 @@ interface AddProjectsProps {
 
 const AddProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange } = useDialogStore();
+  const status = ['active', 'inactive', 'on hold'];
+  const priorities = ['low', 'Medium', 'High'];
 
   const AddProjects = async () => {
     onDialogChange(dialogKey, false);
@@ -20,12 +22,16 @@ const AddProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) => {
   };
 
   const [formData, setFormData] = useState({
-    startDate: "",
+    startDate: '',
+    lastUpdated: '',
+    projectStatus: 'active',
+    priority: 'medium',
   });
 
-  const updateFormData = (data) => {
-    setFormData((prev) => ({ ...prev, ...data }));
+  const updateFormData = (newData: Partial<typeof formData>) => {
+    setFormData((prev) => ({ ...prev, ...newData }));
   };
+
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent className="max-w-[500px] h-[95%] overflow-auto no-scrollbar">
@@ -33,7 +39,7 @@ const AddProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) => {
           <DialogTitle>CREATE PROJECT</DialogTitle>
         </DialogHeader>
         <h2 className="body-small">Create New Project</h2>
-        <div className="space-y-4">
+        <div className="space-y-4 mb-8">
           <div className="flex flex-col">
             <Typography variant="small">PROJECT NAME</Typography>
             <input
@@ -69,21 +75,21 @@ const AddProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) => {
             <div className="flex flex-col">
               <Typography variant="small">Start Date</Typography>
               <input
-              type="date"
-              placeholder="DD-MM-YYYY"
-              id="startDate"
-              value={formData.startDate}
-              onChange={(e) => updateFormData({ startDate: e.target.value })}
-              className="py-3 px-3 w-[100%] rounded-lg text-xs bg-gray-100 hover:bg-[#222431]"
-            />
+                type="date"
+                id="startDate"
+                value={formData.startDate}
+                onChange={(e) => updateFormData({ startDate: e.target.value })}
+                className="py-3 px-3 w-[220px] rounded-lg text-xs bg-gray-100"
+              />
             </div>
             <div className="flex flex-col">
               <Typography variant="small">Last Updated</Typography>
               <input
-                name="lastUpdated"
-                type="number"
-                placeholder="Last Updated"
-                className="py-3 px-3 w-[100%] bg-gray-100 rounded-lg text-xs"
+                type="date"
+                id="lastUpdated"
+                value={formData.lastUpdated}
+                onChange={(e) => updateFormData({ lastUpdated: e.target.value })}
+                className="py-3 px-3 w-[220px] rounded-lg text-xs bg-gray-100"
               />
             </div>
           </div>
@@ -137,6 +143,61 @@ const AddProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) => {
               placeholder="Project Members"
               className="py-3 px-3 w-[100%] bg-gray-100 rounded-lg text-xs"
             />
+          </div>
+
+          <div className="flex flex-col">
+            <Typography variant="small">Project Status</Typography>
+            <div className="flex border rounded-lg overflow-hidden h-10">
+              {status.map((status) => (
+                <button
+                  key={status}
+                  onClick={() => updateFormData({ projectStatus: status })}
+                  className={`px-6 py-2 text-xs transition-all w-[100%] ${
+                    formData.projectStatus === status
+                      ? status === 'active'
+                        ? 'bg-green-500 text-white'
+                        : status === 'inactive'
+                          ? 'bg-gray-400 text-white'
+                          : 'bg-yellow-500 text-white'
+                      : 'bg-gray-100'
+                  }`}
+                >
+                  {status}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col">
+            <Typography variant="small">Priority</Typography>
+            <div className="flex border rounded-lg overflow-hidden h-10">
+              {priorities.map((level) => (
+                 <button
+                 key={level}
+                 onClick={() => updateFormData({ priority: level })}
+                 className={`px-6 py-2 text-xs transition-all w-[100%] 
+                   ${level.toLowerCase() === 'low' 
+                     ? formData.priority === level 
+                       ? 'bg-orange-400 text-white' 
+                       : 'bg-gray-100' 
+                     : ''} 
+                   ${level.toLowerCase() === 'medium' 
+                     ? formData.priority === level 
+                       ? 'bg-orange-500 text-white' 
+                       : 'bg-gray-100' 
+                     : ''} 
+                   ${level.toLowerCase() === 'high' 
+                     ? formData.priority === level 
+                       ? 'bg-orange-600 text-white' 
+                       : 'bg-gray-100' 
+                     : ''}`}
+               >
+                 {level}
+               </button>
+               
+         
+              ))}
+            </div>
           </div>
         </div>
         <div className=" flex justify-center ml-1 gap-3">

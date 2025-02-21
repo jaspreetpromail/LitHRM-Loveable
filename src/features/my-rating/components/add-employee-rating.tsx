@@ -4,13 +4,13 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/taxarea';
-import { search } from '@/http/generic-api';
+import { create, getById, search } from '@/http/generic-api';
 import { useDialogStore, useEmployeeStore, useRatingStore } from '@/stores';
-import { IEmployee, IRatingFactor } from '@/types/employee';
+import { IAddEmployeeRating, IEmployee, IEmployeeRating, IRatingFactor } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 interface AddEmployeeRatingProps {
@@ -21,6 +21,7 @@ interface AddEmployeeRatingProps {
 const schema = z.object({
   reviews: z.string().min(1, 'Review cannot be empty'),
   employeeId: z.string().min(1, 'Please select an employee'),
+  departmentId:z.string()
 });
 
 export type AddEmployyeRatingInput = z.infer<typeof schema>;
@@ -28,23 +29,18 @@ export type AddEmployyeRatingInput = z.infer<typeof schema>;
 const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange } = useDialogStore();
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
-  const {
-    entities: items,
-    filters,
-    setFilters,
-    setEntities,
-  } = useRatingStore();
+  const { entities: items, filters, setFilters, setEntities } = useRatingStore();
 
   const form = useForm<AddEmployyeRatingInput>({
     resolver: zodResolver(schema),
     defaultValues: {
       reviews: '',
       employeeId: '',
+      departmentId:''
     },
   });
 
   const [ratingsState, setRatingsState] = useState<{ [key: string]: number }>({});
-
 
   const handleRatingClick = (skill: string, rating: number) => {
     setRatingsState((prev) => ({
@@ -87,12 +83,11 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
   };
 
   const fetchFactor = async () => {
+    const departmentId = selectedEmployee?.department?.id as string;
     try {
-      const response = await search<IRatingFactor>('ratingFactors', {
-        query: { ...filters },
-      });
+      const response = await getById<IRatingFactor>('departmentRatingFactors', departmentId);
       if (response) {
-        setEntities(response);
+        // setEntities(response);
         console.log('ratingFactors', response);
       }
     } catch (error) {
@@ -100,15 +95,34 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
     }
   };
 
-  useEffect(() => {
-    fetchEmployee();
-    fetchFactor();
-  }, []);
-
   const empOptions = employeeEntities.map((user) => ({
     value: user.id,
     label: user.fullName!,
   }));
+
+  const selectedEmployee = employeeEntities.find((emp) => emp.id === form.watch('employeeId'));
+console.log(selectedEmployee)
+
+useEffect(() => {
+  fetchEmployee();
+}, []);
+
+useEffect(() => {
+  if (selectedEmployee?.department?.id) {
+    fetchFactor();
+  }
+}, [selectedEmployee]);
+
+  // const onSubmit: SubmitHandler<AddEmployyeRatingInput> = async (values) => {
+  //     const payload = {
+  //       name: values.name,
+  //     };
+
+  //     await create<IAddEmployeeRating, IEmployeeRating>('assignedRatings', payload);
+  //     onDialogChange('addDepartment', false);
+  //   };
+
+ 
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
@@ -119,55 +133,58 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
         <Form {...form}>
           <form onSubmit={form.handleSubmit(addEmployeeRating)} className="flex flex-col">
             <p className="text-xs text-[#222431] mb-5">Search Employee ID below to add rating.</p>
-
-            <SelectField
-              name="employeeId"
-              control={form.control}
-              options={empOptions}
-              placeholder="Select an employee"
-            />
-
-            <div className="w-full h-[75%] overflow-auto no-scrollbar my-8">
-              <div className="shadow-lg rounded-lg w-full mb-5 px-3">
-                <div className="flex justify-between mb-5">
-                  <div className="flex gap-3">
-                    <Avatar className="border border-primary">
-                      <AvatarFallback>
-                        <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex flex-col">
-                      <span className="text-xs font-bold w-max">6600311</span>
-                      <span className="text-xs text-[#5c5b5b] w-max">Johnson Swiss</span>
+            <div className="mb-5">
+              <SelectField
+                name="employeeId"
+                control={form.control}
+                options={empOptions}
+                placeholder="Select an employee"
+              />
+            </div>
+            <div className="box-shadow rounded-lg p-3 mb-4">
+              {selectedEmployee && (
+                <div className="rounded-lg w-full mb-5 px-3">
+                  <div className="flex justify-between mb-5">
+                    <div className="flex gap-3">
+                      <Avatar className="border border-primary">
+                        <AvatarFallback>
+                          <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex flex-col">
+                        <span className="text-xs font-bold w-max">{selectedEmployee.employeeId}</span>
+                        <span className="text-xs text-[#5c5b5b] w-max">
+                          {selectedEmployee?.user?.fullName || 'N/A'}
+                        </span>
+                      </div>
                     </div>
+                    <span className="text-xs text-[#F35162] bg-[#fedde1] rounded-2xl h-8 px-4 pt-2 text-center">
+                      Active
+                    </span>
                   </div>
-                  <span className="text-xs text-[#F35162] bg-[#fedde1] rounded-2xl h-8 px-4 pt-2 text-center">
-                    Active
-                  </span>
                 </div>
+              )}
 
-                <div className="pb-2">
-                  <p className="text-xs font-semibold mb-3">Add employee skills rating</p>
-                  {items.map((factor, index) => (
-                    <div key={index} className="flex items-center justify-between py-1 last:border-none">
-                      <p className="text-gray-700 text-xs break-words w-1/2">
-                        {index + 1}. {factor.name}
-                      </p>
-                      {renderStars(factor.name, ratingsState[factor.name] || 0)}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold mb-2">Comments/Reviews</p>
-                <Textarea {...form.register('reviews')} rows={5} placeholder="Comments" className="text-xs mb-6" />
-                {form.formState.errors.reviews && (
-                  <p className="text-red-500 text-xs mt-1">{form.formState.errors.reviews.message}</p>
-                )}
+              <div className="pb-2">
+                <p className="text-xs font-semibold mb-3">Add employee skills rating</p>
+                {items?.map((factor, index) => (
+                  <div key={index} className="flex items-center justify-between py-1 last:border-none">
+                    <p className="text-gray-700 text-xs break-words w-1/2">
+                      {index + 1}. {factor.name}
+                    </p>
+                    {renderStars(factor.name, ratingsState[factor.name] || 0)}
+                  </div>
+                ))}
               </div>
             </div>
 
+            <div>
+              <p className="text-xs font-semibold mb-2">Comments/Reviews</p>
+              <Textarea {...form.register('reviews')} rows={5} placeholder="Comments" className="text-xs mb-6" />
+              {form.formState.errors.reviews && (
+                <p className="text-red-500 text-xs mt-1">{form.formState.errors.reviews.message}</p>
+              )}
+            </div>
             <LoadingButton className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400">
               Add Rating
             </LoadingButton>

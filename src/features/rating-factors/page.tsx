@@ -101,7 +101,6 @@ const RatingFactors = () => {
               <tr className="h-12 border-b">
                 <th className="pl-6 font-thin">Sr.No</th>
                 <th className="pl-10 font-thin">Factors</th>
-                <th className="pl-10 font-thin">Department Name</th>
                 <th className="font-thin text-end pr-10">Action</th>
               </tr>
             </thead>
@@ -114,9 +113,7 @@ const RatingFactors = () => {
                   <td className='pl-10'>
                     <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
                   </td>
-                  <td>
-                    <span className="text-[#4a4949] w-max text-xs">{item?.department?.name}</span>
-                  </td>
+                   
                   <td className="pr-10">
                     <div className="flex gap-4 justify-end">
                       <img
