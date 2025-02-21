@@ -24,7 +24,7 @@ const schema = z.object({
   employeeId: z.string().min(1, 'Employee Code is required'),
   designationId: z.string().min(1, 'Designation is required'),
   departmentId: z.string().min(1, 'Department is required.'),
-  reportingManager: z.string(),
+  reportingManager: z.string().optional(),
 });
 
 export type OfficialInformationInput = z.TypeOf<typeof schema>;
@@ -194,11 +194,10 @@ const OfficialInformation = () => {
             />
 
             <SelectField
-              isMandatory={true}
               name="reportingManager"
               control={form.control}
               options={empOptions}
-              label="Reporting Manager"
+              label="Reporting Manager (optional)"
               placeholder="Select Reporting Manager"
             />
           </div>

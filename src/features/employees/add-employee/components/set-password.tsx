@@ -6,6 +6,11 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import AuthTextField from '../../../auth/components/auth-text-field';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
+import { useNavigate } from 'react-router-dom';
+import { create } from '@/http/generic-api';
+import { IAddEmployee, IEmployee, ILeaveDetails, IOfficialInfo, ISalaryInformation, ISetPassword } from '@/types/employee';
+import { Paths } from '@/constants';
+import { removeEmptyKeysValues } from '@/utils/helpers';
 
 const schema = z
   .object({
@@ -25,7 +30,19 @@ const schema = z
 export type SetPasswordInput = z.TypeOf<typeof schema>;
 
 const SetPassword = () => {
-  const { setFormData, completeStep, password } = useAddEmployeeFormStore();
+  // const { setFormData, completeStep, password } = useAddEmployeeFormStore();
+  const navigate = useNavigate();
+  const {
+    personalInfo,
+    officialInfo,
+    salary,
+    taxInfo,
+    leaveDetails,
+    password,
+    setFormData,
+    completeStep,
+    resetFormData,
+  } = useAddEmployeeFormStore();
 
   const form = useForm<SetPasswordInput>({
     resolver: zodResolver(schema),
@@ -38,9 +55,41 @@ const SetPassword = () => {
   const onSubmit: SubmitHandler<SetPasswordInput> = async (values) => {
     setFormData({
       password: values,
-      currentStep: EmployeeFormSteps.SalaryDetails,
+      // currentStep: EmployeeFormSteps.SalaryDetails,
     });
-    completeStep(EmployeeFormSteps.SetPassword);
+    // completeStep(EmployeeFormSteps.SetPassword);
+    const payload = {
+      user: {
+        fullName: personalInfo?.fullName,
+        phone: personalInfo?.phone,
+        email: personalInfo?.email,
+        authMethod: 'email',
+        password: values.password,
+      },
+      profile: {
+        ...removeEmptyKeysValues({
+          imgUrl: personalInfo?.imgUrl,
+          dob: personalInfo?.dob,
+          address: personalInfo?.address,
+          bloodGroup: personalInfo?.bloodGroup,
+          panNumber: taxInfo?.panNumber,
+          aadharNumber: taxInfo?.aadharNumber,
+          esiAccount: taxInfo?.esiNumber,
+          pfAccount: taxInfo?.pfNo,
+        }),
+        ...(Object.keys(removeEmptyKeysValues(officialInfo as IOfficialInfo)).length > 0 && {
+            ...removeEmptyKeysValues(officialInfo as IOfficialInfo),
+        }),
+      },
+    };
+
+    try {
+      await create<IAddEmployee, IEmployee>('users', payload);
+      resetFormData();
+      navigate(Paths.EMPLOYEES);
+    }  catch (error: any) {
+      console.error('Error creating employee:', error);
+    }
   };
 
   return (

@@ -107,7 +107,7 @@ const AddEmployee = () => {
                     >
                       0{index + 1}
                     </div>
-                    {step.stepName !== EmployeeFormSteps.LeaveDetails && (
+                    {step.stepName !== EmployeeFormSteps.SetPassword && (
                       <div
                         className={cn(
                           'border-b-2 w-12 lg:w-0 lg:border-b-0 lg:border-r-2 lg:h-12',

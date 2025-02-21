@@ -65,14 +65,17 @@ const PersonalInformation = () => {
     setImgUrl(url);
   };
 
-  const calculateTeen = () => {
-    return new Date().getFullYear() - 18;
-  };
+  const calculateTeen = () => new Date().getFullYear() - 18;
 
   const handleSameAsCurrent = (checked: boolean) => {
     if (checked) {
       form.setValue('permanentAddress', form.getValues('address'));
     }
+  };
+
+  const handleNumericChange = (e: React.ChangeEvent<HTMLInputElement>, onChange: (value: string) => void) => {
+    const numericValue = e.target.value.replace(/[^0-9]/g, '');
+    onChange(numericValue.slice(0, 10));
   };
 
   return (
@@ -101,7 +104,7 @@ const PersonalInformation = () => {
               label="Full Name"
               placeholder="Full name"
             />
-            {/* <TextField
+            <TextField
               isMandatory={true}
               formClass="w-full"
               name="phone"
@@ -109,23 +112,9 @@ const PersonalInformation = () => {
               control={form.control}
               label="Contact Number"
               placeholder="contact number"
-            /> */}
-
-            <Controller
-              name="phone"
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  control={form.control}
-                  isMandatory={true}
-                  formClass="w-full"
-                  type="text"
-                  placeholder="contact number"
-                  label="Contact Number"
-                  maxLength={10}
-                />
-              )}
+              maxLength={10}
             />
+ 
           </div>
           <TextField
             isMandatory={true}
@@ -162,29 +151,15 @@ const PersonalInformation = () => {
               label="Emergency Contact Name"
               placeholder="Emergency Contact Name"
             />
-            {/* <TextField
+           <TextField
               isMandatory={true}
               formClass="w-full"
               name="emergencyContactNumber"
+              type="number"
               control={form.control}
               label="Emergency Contact Number"
-              placeholder="Emergency Contact Number"
-            /> */}
-
-            <Controller
-              name="emergencyContactNumber"
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  control={form.control}
-                  isMandatory={true}
-                  formClass="w-full"
-                  type="text"
-                  placeholder="Emergency contact number"
-                  label="Emergency Contact Number"
-                  maxLength={10}
-                />
-              )}
+              placeholder="Emergency contact number"
+              maxLength={10}
             />
           </div>
 

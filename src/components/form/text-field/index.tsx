@@ -36,10 +36,14 @@ type TextFieldProps<TFieldValues extends FieldValues, TFieldName extends FieldPa
    * Source path value for the icon.
    */
   iconPath?: string;
-  formClass?: string;
+  className?: string;
+  formClass?:string;
+  isMandatory?:boolean;
+  /**
+   * Maximum length for number inputs.
+   */
   maxLength?: number;
-  isMandatory?: boolean;
-};
+} & InputHTMLAttributes<HTMLInputElement>;
 
 /**
  * A reusable component representing a text input field.
@@ -54,26 +58,43 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
   type = 'text',
   disabled,
   iconPath,
-  formClass,
+  className,
   maxLength,
   isMandatory,
+  formClass,
+  ...rest
 }: TextFieldProps<TFieldValues, TFieldName>): JSX.Element => {
+
+  /**
+   * Handles max length for number input
+   */
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>, fieldChange: (value: any) => void) => {
+    let newValue = e.target.value;
+
+    if (maxLength && newValue.length > maxLength) {
+      newValue = newValue.slice(0, maxLength);
+    }
+
+    if (type === "number" && !/^\d*$/.test(newValue)) {
+      return;
+    }
+
+    fieldChange(newValue);
+  };
+
   return (
     <FormField
       control={control}
       name={name}
       render={({ field }) => (
         <FormItem className={formClass}>
-          {label && (
-            <FormLabel>
-              {label} {isMandatory && <span className="text-red-500">*</span>}
-            </FormLabel>
-          )}
+          {label && <FormLabel>  {label} {isMandatory && <span className="text-red-500">*</span>} </FormLabel>}
           <div
             className={cn(
               'h-10 flex items-center bg-white border border-input-border rounded-lg',
               iconPath ? 'px-4' : 'px-4',
               disabled && 'opacity-70',
+              className,
             )}
           >
             {iconPath && (
@@ -82,7 +103,14 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
               </div>
             )}
             <FormControl className="w-full">
-              <Input maxLength={maxLength} {...field} type={type} placeholder={placeholder} disabled={disabled} />
+              <Input
+                {...field}
+                type={type}
+                placeholder={placeholder}
+                disabled={disabled}
+                onChange={(e) => handleChange(e, field.onChange)}
+                {...rest}
+              />
             </FormControl>
           </div>
           <FormMessage />

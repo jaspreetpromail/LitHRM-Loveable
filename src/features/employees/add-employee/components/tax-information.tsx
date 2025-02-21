@@ -11,9 +11,8 @@ const schema = z.object({
   esiNumber: z.string(),
   pfNo: z.string(),
   aadharNumber: z.string().length(12, 'Aadhar number must be exactly 12 digits.'),
-  panNumber: z
-    .string()
-    .length(10, 'PAN card number must be exactly 10 characters.')
+  panNumber: z.string().length(10, 'PAN card number must be exactly 10 characters.'),
+  // .regex(/^[A-Z]{10}$/, 'PAN must contain only capital letters and numbers.'),
 });
 
 export type TaxInformationInput = z.TypeOf<typeof schema>;
@@ -39,7 +38,10 @@ const TaxInformation = () => {
   const { setValue } = form;
 
   const handlePanChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+    const value = e.target.value
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '')
+      .slice(0, 10);
     setValue('panNumber', value, { shouldValidate: true });
   };
 
@@ -49,37 +51,31 @@ const TaxInformation = () => {
         <div className="space-y-4 mb-14">
           <Typography variant="h4">Tax Information</Typography>
 
-          <Controller
+          <TextField
+            isMandatory={true}
+            formClass="w-full"
             name="aadharNumber"
-            render={({ field }) => (
-              <TextField
-                {...field}
-                isMandatory={true}
-                control={form.control}
-                formClass="w-full"
-                type="text"
-                placeholder="Enter your Aadhar number"
-                label="Aadhar Number"
-                maxLength={12}
-              />
-            )}
+            type="number"
+            control={form.control}
+            label="Aadhar Number"
+            placeholder="Aadhar number"
+            maxLength={12}
           />
 
-          <Controller
+          <TextField
+            isMandatory={true}
+            formClass="w-full"
             name="panNumber"
-            render={({ field }) => (
-              <TextField
-                {...field}
-                control={form.control}
-                isMandatory={true}
-                formClass="w-full"
-                type="text"
-                placeholder="PAN card number"
-                label="PAN Card"
-                maxLength={10}
-             
-              />
-            )}
+            type="text"
+            control={form.control}
+            label="PAN Card"
+            placeholder="PAN Card number"
+            maxLength={10}
+            pattern="[A-Z0-9]{10}"
+            inputMode="text"
+            onInput={(e) => {
+              e.currentTarget.value = e.currentTarget.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            }}
           />
 
           <TextField
