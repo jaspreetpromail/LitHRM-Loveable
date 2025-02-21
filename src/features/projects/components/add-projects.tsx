@@ -20,10 +20,10 @@ const AddProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) => {
   };
 
   const [formData, setFormData] = useState({
-    startDate: "",
+    startDate: '',
   });
 
-  const updateFormData = (data) => {
+  const updateFormData = (data: any) => {
     setFormData((prev) => ({ ...prev, ...data }));
   };
   return (
@@ -69,13 +69,13 @@ const AddProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) => {
             <div className="flex flex-col">
               <Typography variant="small">Start Date</Typography>
               <input
-              type="date"
-              placeholder="DD-MM-YYYY"
-              id="startDate"
-              value={formData.startDate}
-              onChange={(e) => updateFormData({ startDate: e.target.value })}
-              className="py-3 px-3 w-[100%] rounded-lg text-xs bg-gray-100 hover:bg-[#222431]"
-            />
+                type="date"
+                placeholder="DD-MM-YYYY"
+                id="startDate"
+                value={formData.startDate}
+                onChange={(e) => updateFormData({ startDate: e.target.value })}
+                className="py-3 px-3 w-[100%] rounded-lg text-xs bg-gray-100 hover:bg-[#222431]"
+              />
             </div>
             <div className="flex flex-col">
               <Typography variant="small">Last Updated</Typography>
