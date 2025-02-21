@@ -1,16 +1,20 @@
 import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
 import { Form } from '@/components/ui/form';
+import { Paths } from '@/constants';
+import { create } from '@/http/generic-api';
+import {
+  IAddEmployee,
+  IEmployee,
+  IOfficialInfo
+} from '@/types/employee';
+import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import AuthTextField from '../../../auth/components/auth-text-field';
-import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
-import { useNavigate } from 'react-router-dom';
-import { create } from '@/http/generic-api';
-import { IAddEmployee, IEmployee, ILeaveDetails, IOfficialInfo, ISalaryInformation, ISetPassword } from '@/types/employee';
-import { Paths } from '@/constants';
-import { removeEmptyKeysValues } from '@/utils/helpers';
+import { useAddEmployeeFormStore } from '../add-employee-form.store';
 
 const schema = z
   .object({
@@ -32,17 +36,8 @@ export type SetPasswordInput = z.TypeOf<typeof schema>;
 const SetPassword = () => {
   // const { setFormData, completeStep, password } = useAddEmployeeFormStore();
   const navigate = useNavigate();
-  const {
-    personalInfo,
-    officialInfo,
-    salary,
-    taxInfo,
-    leaveDetails,
-    password,
-    setFormData,
-    completeStep,
-    resetFormData,
-  } = useAddEmployeeFormStore();
+  const { personalInfo, officialInfo, salary, taxInfo, leaveDetails, password, setFormData, completeStep, reset } =
+    useAddEmployeeFormStore();
 
   const form = useForm<SetPasswordInput>({
     resolver: zodResolver(schema),
@@ -78,16 +73,16 @@ const SetPassword = () => {
           pfAccount: taxInfo?.pfNo,
         }),
         ...(Object.keys(removeEmptyKeysValues(officialInfo as IOfficialInfo)).length > 0 && {
-            ...removeEmptyKeysValues(officialInfo as IOfficialInfo),
+          ...removeEmptyKeysValues(officialInfo as IOfficialInfo),
         }),
       },
     };
 
     try {
       await create<IAddEmployee, IEmployee>('users', payload);
-      resetFormData();
+      reset();
       navigate(Paths.EMPLOYEES);
-    }  catch (error: any) {
+    } catch (error: any) {
       console.error('Error creating employee:', error);
     }
   };

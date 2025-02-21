@@ -1,22 +1,20 @@
-import { SubmitHandler, useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
 import LoadingButton from '@/components/common/loading-button';
-import DateField from '@/components/form/date-field';
-import TextField from '@/components/form/text-field';
-import { Form } from '@/components/ui/form';
-import SelectField from '@/components/form/select-field';
-import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
-import { DEPARTMENT, DESIGNATION_OFFICIAL, EMPLOYEE_TYPE, REPORTING_MANAGER_OPTIONS } from '@/constants/select-options';
 import { Typography } from '@/components/common/typography';
-import { useParams } from 'react-router-dom';
+import DateField from '@/components/form/date-field';
+import SelectField from '@/components/form/select-field';
 import { Button } from '@/components/ui/button';
-import { current } from 'immer';
-import { useDepartmentsStore, useDesignationOptionsStore, useEmployeeStore } from '@/stores';
+import { Form } from '@/components/ui/form';
+import { EMPLOYEE_TYPE } from '@/constants/select-options';
 import { get, search } from '@/http/generic-api';
-import { IDepartment, IDesignation } from '@/types/leaves';
-import { useEffect, useState } from 'react';
-import { IEmployee, User } from '@/types/employee';
+import { useDepartmentsStore, useDesignationOptionsStore, useEmployeeStore } from '@/stores';
+import { IEmployee } from '@/types/employee';
+import { IDepartment } from '@/types/leaves';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect } from 'react';
+import { SubmitHandler, useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
+import { z } from 'zod';
+import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 
 const schema = z.object({
   employeeType: z.string().min(1, 'Employee Type is required'),
@@ -86,7 +84,6 @@ const OfficialInformation = () => {
       });
       if (response) {
         setEntities(response);
-        console.log(entities);
       }
     } catch (error) {
       console.error('Error', error);
@@ -113,7 +110,6 @@ const OfficialInformation = () => {
       serverPaging: false,
     });
     if (response) setEmployeeEntities(response);
-    console.log(response);
   };
 
   const empOptions = employeeEntities.map((user) => ({

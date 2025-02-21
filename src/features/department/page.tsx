@@ -43,7 +43,6 @@ const Department = () => {
       });
       if (response) {
         setEntities(response);
-        // console.log('departments', response);
       }
     } catch (error) {
       console.error('Error', error);

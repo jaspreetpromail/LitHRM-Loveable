@@ -45,7 +45,6 @@ const RatingFactors = () => {
       });
       if (response) {
         setEntities(response);
-        console.log('ratingFactors', response);
       }
     } catch (error) {
       console.error('Error', error);

@@ -44,7 +44,6 @@ const RatingManagement = () => {
         setEntities(response);
       }
     } catch (error) {
-      console.log('error', error);
     }
   };
 

@@ -56,7 +56,6 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   });
 
   const onSubmit: SubmitHandler<RatingsDetailsInput> = async (values) => {
-    console.log(values);
     const payload = {
       departmentId: values.departmentId,
       designationId: values.designationId,
@@ -80,7 +79,6 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
       });
       if (response) {
         setEntities(response);
-        console.log('ratingFactors', response);
       }
     } catch (error) {
       console.error('Error', error);
@@ -95,7 +93,6 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
       });
       if (response) {
         setValues(response);
-        console.log('ratingValues', response);
       }
     } catch (error) {
       console.error('Error', error);

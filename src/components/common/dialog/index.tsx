@@ -4,18 +4,22 @@ import { useDialogStore } from '@/stores/dialog';
 
 interface CustomDialogProps {
   dialogKey: string;
+  title?: string;
+  className?: string;
   children: React.ReactNode;
 }
 
-const CustomDialog: React.FC<CustomDialogProps> = ({ children, dialogKey }) => {
+const CustomDialog: React.FC<CustomDialogProps> = ({ children, dialogKey, title, className }) => {
   const { dialogs, onDialogChange } = useDialogStore();
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogHeader>
-        <DialogTitle></DialogTitle>
-        <DialogDescription></DialogDescription>
-      </DialogHeader>
-      <DialogContent>{children}</DialogContent>
+      <DialogContent className={className}>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription hidden>{title}</DialogDescription>
+        </DialogHeader>
+        {children}
+      </DialogContent>
     </Dialog>
   );
 };

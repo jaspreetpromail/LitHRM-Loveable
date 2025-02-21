@@ -25,7 +25,6 @@ const CalendarPage = () => {
       });
       if (response) {
         setEntities(response);
-        console.log('holidays', response);
       }
     } catch (error) {
       console.error('Error', error);

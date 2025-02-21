@@ -24,7 +24,6 @@ export type DesignationDetailsInput = z.TypeOf<typeof Schema>;
 
 const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
-console.log(data)
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {

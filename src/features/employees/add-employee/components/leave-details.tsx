@@ -32,7 +32,7 @@ const LeaveDetails = () => {
     password,
     setFormData,
     completeStep,
-    resetFormData,
+    reset,
   } = useAddEmployeeFormStore();
 
   const form = useForm<LeaveDetailsInput>({
@@ -80,7 +80,7 @@ const LeaveDetails = () => {
     };
 
     await create<IAddEmployee, IEmployee>('users', payload);
-    resetFormData();
+    reset();
     navigate(Paths.EMPLOYEES);
   };
 

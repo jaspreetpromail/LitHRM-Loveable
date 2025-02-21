@@ -121,7 +121,6 @@ const Employees = () => {
     }
   };
 
-  console.log(entities);
   useEffect(() => {
     fetch();
     fetchDepartment();
