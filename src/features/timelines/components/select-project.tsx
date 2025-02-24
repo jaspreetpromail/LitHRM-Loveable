@@ -1,3 +1,4 @@
+import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useDialogStore } from '@/stores';
@@ -54,11 +55,12 @@ const SelectProject: React.FC<SelectProjectProps> = ({ dialogKey }) => {
                 className="w-full h-20 p-3 border border-gray-300 rounded-md text-xs text-[#52575D]"
               />
             </div>
-            <div className="flex justify-center">
+            <div className="flex justify-center mb-2">
               <Button className="w-28" onClick={handleSelectProject}>
                 Continue
               </Button>
             </div>
+            <Typography variant='small' className='text-gray-400'>*New Project "Politic me" will be created on continuing</Typography>
           </div>
         </div>
       </DialogContent>

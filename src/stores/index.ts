@@ -8,6 +8,7 @@ import { IEmployee } from '@/types/employee';
 import { IRole } from '@/types/roles';
 import { IDepartment, IDesignation, IHoliday, ILeave } from '@/types/leaves';
 import { IRDepartment } from '@/types/department-response';
+import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useRolesStore = createEntityStore<IRole>('roles');
@@ -24,6 +25,7 @@ const useCategoriesStore = createEntityStore<any>('categories');
 const useRatingManagementStore = createEntityStore<any>('ratingManagement');
 const useRatingFactorsStore = createEntityStore<any>('ratingFactore');
 const useDesignationOptionsStore = createEntityStore<IDesignation>('designationOptions');
+const useDepartmentRatingFactorStore = createEntityStore<IDepartmentRatingFactor>('designationOptions');
 
 const resetStore = () => {
   useAlertStore.getState().reset?.();
@@ -46,6 +48,7 @@ const resetStore = () => {
   useRatingFactorsStore.getState().reset?.();
   useDesignationOptionsStore.getState().reset?.();
   usePoliciesCategoryStore.getState().reset?.();
+  useDepartmentRatingFactorStore.getState().reset?.();
 };
 
 export {
@@ -69,5 +72,6 @@ export {
   useRatingFactorsStore,
   useDesignationOptionsStore,
   usePoliciesCategoryStore,
+  useDepartmentRatingFactorStore,
   resetStore,
 };

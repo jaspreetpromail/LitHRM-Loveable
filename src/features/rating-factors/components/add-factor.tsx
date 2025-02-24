@@ -19,6 +19,7 @@ interface AddFactorProps {
 
 const Schema = z.object({
   name: z.string().min(1, "Name is required"),
+  description: z.string()
 });
 
 export type FactorDetailsInput = z.TypeOf<typeof Schema>;
@@ -31,17 +32,22 @@ const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgian }) => {
     resolver: zodResolver(Schema),
     defaultValues: {
       name: '',
+      description: '',
     },
   });
 
   const onSubmit: SubmitHandler<FactorDetailsInput> = async (values) => {
-     
-
-    await create<IAddFactor, IRatingFactor>('ratingFactors', values);
+    const payload = {
+      ...values,
+      description: values.description || "No description provided",
+    };
+  
+    await create<IAddFactor, IRatingFactor>('ratingFactors', payload);
     onDialogChange(dialogKey, false);
     fetchAgian();
+    form.reset()
   };
-
+  
  const fetchDepartment = async () => {
     try {
       const response = await search<IDepartment>('departments', {
@@ -72,6 +78,7 @@ const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgian }) => {
               <div className=" w-full">
                 <TextField name="name" control={form.control} type="text" placeholder="Factor" />
               </div>
+
             </div>
             <div className=" flex justify-center ml-1 gap-3 mt-4">
               <LoadingButton className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400">

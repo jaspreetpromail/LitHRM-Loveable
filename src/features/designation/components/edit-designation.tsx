@@ -1,10 +1,12 @@
 import LoadingButton from '@/components/common/loading-button';
+import SelectCustomField from '@/components/form/custom-select';
 import TextField from '@/components/form/text-field';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
-import { update } from '@/http/generic-api';
-import { useDialogStore } from '@/stores';
-import { IDepartment, IDesignation, IEditDepartment, IEditDesignation, } from '@/types/employee';
+import { search, update } from '@/http/generic-api';
+import { useDepartmentsStore, useDialogStore } from '@/stores';
+import { IDesignation, IEditDesignation } from '@/types/employee';
+import { IDepartment } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -17,46 +19,60 @@ interface EditDesignationProps {
 
 const Schema = z.object({
   description: z.string(),
+  departmentId: z.string().min(1, { message: 'Department is required' }),
 });
 
 export type DesignationDetailsInput = z.TypeOf<typeof Schema>;
-// export type DepartmentDetailsInput = z.TypeOf<typeof Schema>;
 
 const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
+  const { entities: department, pageNo, pageSize, filters, setEntities: setDepartment } = useDepartmentsStore();
+
+  const departmentOptions = department?.length
+    ? department.map((item) => ({ value: item?.id, label: item?.name }))
+    : [];
+
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
       description: data?.name || '',
+      departmentId: data?.department?.id || '',
     },
   });
 
   const onSubmit: SubmitHandler<DesignationDetailsInput> = async (values) => {
-    const payload = {
-      description: values.description,
-    };
     const id = data?.id;
-    await update<IEditDesignation, IDesignation>('designations', id, payload);
+    await update<IEditDesignation, IDesignation>('designations', id, values);
     onDialogChange(dialogKey, false);
     fetchAgain();
   };
 
-  // const onSubmit: SubmitHandler<DepartmentDetailsInput> = async (values) => {
-  //     const payload = {
-  //       name: values.name,
-  //     };
-  
-  //     const id = data.id
-  
-  //     await update<IEditDepartment, IDepartment>('departments', id, payload);
-  //     onDialogChange('editDepartment', false);
-  //     fetchAgain()
-  //   };
+  const fetchDepartment = async () => {
+    try {
+      const response = await search<IDepartment>('departments', {
+        query: { ...filters },
+      });
+      if (response) {
+        setDepartment(response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    }
+  };
 
-  useEffect(()=>{
-    form.setValue('description',data?.name)
-  },[data])
+  console.log(data)
 
+  useEffect(() => {
+    if (data) {
+      fetchDepartment();
+      if (departmentOptions) {
+        form.reset({
+          description: data.name || '',
+          departmentId: data.department?.id || '',
+        });
+      }
+    }
+  }, [data]);
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
@@ -67,6 +83,14 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
             <div className="space-y-4">
+              <div className=" w-full">
+                <SelectCustomField
+                  name="departmentId"
+                  control={form.control}
+                  options={departmentOptions}
+                  placeholder="Department"
+                />
+              </div>
               <div className=" w-full">
                 <TextField name="description" control={form.control} type="text" placeholder="Edit designation" />
               </div>
