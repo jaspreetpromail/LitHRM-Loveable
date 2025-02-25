@@ -1,6 +1,7 @@
 import CustomDialog from '@/components/common/dialog';
 import Loader from '@/components/common/loaders/loader';
 import LoadingButton from '@/components/common/loading-button';
+import TextAreaField from '@/components/form/form-text-area';
 import SelectField from '@/components/form/select-field';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -10,21 +11,23 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Form } from '@/components/ui/form';
-import { Textarea } from '@/components/ui/taxarea';
-import { search } from '@/http/generic-api';
+
+import { create, search } from '@/http/generic-api';
 import {
   useDepartmentRatingFactorStore,
   useDialogStore,
   useEmployeeStore,
-  useLoadingStore,
-  useRatingStore,
+  useLoadingStore
 } from '@/stores';
 import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
-import { IEmployee, IRatingFactor } from '@/types/employee';
+import { IEmployee } from '@/types/employee';
+import { IMyRating } from '@/types/leaves';
+import { IRMyRating } from '@/types/my-rating';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Star } from 'lucide-react';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface AddEmployeeRatingProps {
@@ -33,16 +36,14 @@ interface AddEmployeeRatingProps {
 }
 
 const schema = z.object({
-  reviews: z.string().min(1, 'Review cannot be empty'),
   employeeId: z.string().min(1, 'Please select an employee'),
-  departmentId: z.string(),
-  rating: z.number().min(1, 'Please select a rating'),
+  comment: z.string().min(1, 'Please select an employee'),
 });
 
 export type AddEmployeeRatingInput = z.infer<typeof schema>;
 
 const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchAgain }) => {
-  const { dialogs, onDialogChange } = useDialogStore();
+  const { onDialogChange } = useDialogStore();
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
   const { entities: items, setEntities } = useDepartmentRatingFactorStore();
 
@@ -51,36 +52,10 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
   const form = useForm<AddEmployeeRatingInput>({
     resolver: zodResolver(schema),
     defaultValues: {
-      reviews: '',
       employeeId: '',
-      departmentId: '',
-      rating: 1,
+      comment: '',
     },
   });
-
-  useEffect(() => {
-    setRequestLoading(false);
-  }, []);
-
-  const onSubmit = async (data: AddEmployeeRatingInput) => {
-    try {
-      setRequestLoading(true);
-      console.log('Submitted Data:', data);
-      if (fetchAgain) fetchAgain();
-      onDialogChange(dialogKey, false);
-    } catch (error) {
-      console.error('Error submitting rating:', error);
-    } finally {
-      setRequestLoading(false);
-    }
-  };
-
-  // const addEmployeeRating = async () => {
-  //   onDialogChange(dialogKey, false);
-  //   if (fetchAgain) {
-  //     fetchAgain();
-  //   }
-  // };
 
   const renderStars = (skill: string, rating: number) => {
     return (
@@ -99,12 +74,14 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
   const fetchEmployee = async () => {
     try {
       setRequestLoading(true);
-      const response = await search<IEmployee>('profiles', { serverPaging: false });
+      const response = await search<IEmployee>('profiles', {
+         serverPaging: false, query: { status: 'active' }
+         });
       if (response) {
         setEmployeeEntities(response);
       }
     } catch (error) {
-      console.error('Error fetching employees:', error);
+      toast.error('Error fetching employees');
     } finally {
       setRequestLoading(false);
     }
@@ -122,7 +99,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error('Unable to find Factores');
     } finally {
       setRequestLoading(false);
     }
@@ -135,6 +112,32 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
 
   const selectedEmployee = employeeEntities.find((emp) => emp.id === form.watch('employeeId'));
 
+  const onSubmit = async (values: AddEmployeeRatingInput) => {
+    const monthName = new Date().toLocaleString('en-US', { month: 'long' });
+
+    const departmetFactors = items?.map((item) => item.id);
+    const payload = {
+      year: new Date().getFullYear().toString(),
+      month: monthName,
+      departmentId: selectedEmployee?.department?.id,
+      designationId: selectedEmployee?.designation?.id,
+      departmentRatingFactorIds: departmetFactors,
+      ratingToId: values?.employeeId,
+      comment: values?.comment,
+    };
+
+    try {
+      setRequestLoading(true);
+      await create<IMyRating, IRMyRating>('assignedRatings', payload);
+      if (fetchAgain) fetchAgain();
+      onDialogChange(dialogKey, false);
+    } catch (error) {
+      toast.error('Error while assigning rating');
+    } finally {
+      setRequestLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchEmployee();
   }, []);
@@ -144,27 +147,12 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
       fetchFactor();
     }
   }, [selectedEmployee]);
-
-  // const onSubmit: SubmitHandler<AddEmployyeRatingInput> = async (values) => {
-  //     const payload = {
-  //       name: values.name,
-  //     };
-
-  //     await create<IAddEmployeeRating, IEmployeeRating>('assignedRatings', payload);
-  //     onDialogChange('addDepartment', false);
-  //   };
-
-  // 
+ 
   return (
     <CustomDialog dialogKey={dialogKey} title="Add Employee Rating" className="max-w-[500px] max-h-[500]">
       <div className="overflow-y-auto no-scrollbar max-h-[70vh] px-2">
         <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(() => {
-              onDialogChange(dialogKey, false);
-              if (fetchAgain) fetchAgain();
-            })}
-          >
+          <form onSubmit={form.handleSubmit(onSubmit)}>
             <p className="text-xs text-[#222431] mb-3">Search Employee ID below to add rating.</p>
             <div className="mb-5">
               <SelectField
@@ -212,7 +200,9 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
                             {index + 1}. {item?.ratingFactor?.factor?.name}
                           </p>
                           <DropdownMenu>
-                            <DropdownMenuTrigger className="focus:outline-none text-xs p-3">Ratings Values</DropdownMenuTrigger>
+                            <DropdownMenuTrigger className="focus:outline-none text-xs p-3">
+                              Ratings Values
+                            </DropdownMenuTrigger>
                             <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
                               {item?.ratingFactor?.ratingValues?.map((item: any) => (
                                 <DropdownMenuItem>{renderStars(item.raingName, item?.ratingValue)}</DropdownMenuItem>
@@ -224,10 +214,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
                     </div>
                     <div className="px-4">
                       <p className="text-xs font-semibold mb-1">Comments/Reviews</p>
-                      <Textarea {...form.register('reviews')} rows={5} placeholder="Comments" className="text-xs" />
-                      {form.formState.errors.reviews && (
-                        <p className="text-red-500 text-xs mt-1">{form.formState.errors.reviews.message}</p>
-                      )}
+                      <TextAreaField name="comment" control={form.control} rows={5} placeholder="Comments" />
                     </div>
                   </div>
                 )}

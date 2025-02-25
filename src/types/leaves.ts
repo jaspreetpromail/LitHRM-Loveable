@@ -81,6 +81,16 @@ export interface IDepartment {
   name: string;
 }
 
+export interface IMyRating {
+    year?: string;
+    month?: string;
+    departmentId?: string;
+    designationId?: string;
+    departmentRatingFactorId?: string[];
+    ratingToId?: string;
+    comment?:string;
+}
+
 export interface IPolicies {
   text: string;
   policyCategoryId: string;

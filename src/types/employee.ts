@@ -26,6 +26,7 @@ export interface IDepartment {
 }
 export interface Designaiton {
   name?: string;
+  id?:string;
 }
 
 export interface ICategories {

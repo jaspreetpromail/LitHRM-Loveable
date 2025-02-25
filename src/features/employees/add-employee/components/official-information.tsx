@@ -107,7 +107,7 @@ const OfficialInformation = () => {
 
   const fetchEmployee = async () => {
     const response = await search<IEmployee>('profiles', {
-      serverPaging: false,
+      serverPaging: false, query: { status: 'active' }
     });
     if (response) setEmployeeEntities(response);
   };
