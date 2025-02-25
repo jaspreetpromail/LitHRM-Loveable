@@ -46,7 +46,7 @@ type TextFieldProps<TFieldValues extends FieldValues, TFieldName extends FieldPa
  * @param {TextFieldProps} props - The props for the TextField component.
  * @returns {JSX.Element} A JSX element representing the TextField component.
  */
-const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPath<TFieldValues>>({
+const TextAreaField = <TFieldValues extends FieldValues, TFieldName extends FieldPath<TFieldValues>>({
   name,
   control,
   label,
@@ -81,4 +81,4 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
   );
 };
 
-export default TextField;
+export default TextAreaField;

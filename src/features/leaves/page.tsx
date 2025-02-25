@@ -1,25 +1,24 @@
-import { Fragment, useEffect } from 'react';
-import { create, search } from '@/http/generic-api';
-import { useDialogStore, useLeaveStore, useLoadingStore, useSidebarStore } from '@/stores';
-import Pagination from '../shared/pagination';
-import { dateUtil } from '@/utils/date';
-import { Button } from '@/components/ui/button';
+import CustomSelect from '@/components/common/custom-select';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import cn from '@/utils/cn';
-import Header, { HeaderPageTitle } from '../shared/header';
-import { ILeave } from '@/types/leaves';
-import { useActionStore } from './components/toggle-store';
-import { STATUS_LEAVES } from '@/constants/select-options';
-import CustomSelect from '@/components/common/custom-select';
-import EntitiesNotFound from '../shared/entities-not-found';
-import { Check, Info, X } from 'lucide-react';
-import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
 import { Typography } from '@/components/common/typography';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { STATUS_LEAVES } from '@/constants/select-options';
+import { create, search } from '@/http/generic-api';
+import { useDialogStore, useLeaveStore, useLoadingStore, useSidebarStore } from '@/stores';
+import { ILeave } from '@/types/leaves';
+import cn from '@/utils/cn';
+import { dateUtil } from '@/utils/date';
+import { DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
+import { Check, Info, X } from 'lucide-react';
+import { Fragment, useEffect } from 'react';
+import EntitiesNotFound from '../shared/entities-not-found';
+import Header, { HeaderPageTitle } from '../shared/header';
+import Pagination from '../shared/pagination';
 import LeaveBalance from './components/leave-balance';
-import EditLeaveBalance from './components/edit-leave-balance';
+import { useActionStore } from './components/toggle-store';
 
 interface ILeaveStatus {
   leaveId: string;
@@ -115,7 +114,7 @@ const Leaves = () => {
             className={cn(
               'h-8 z-10 absolute w-[48.5%] duration-300 bg-primary transition-all rounded-full',
               action !== 'actioned' ? '' : 'translate-x-full',
-            )} 
+            )}
           ></span>
 
           <label className="flex z-20 text-sm w-full justify-center items-center">
@@ -312,7 +311,7 @@ const Leaves = () => {
       ) : (
         <Loader />
       )}
-      <LeaveBalance dialogKey='leaveBalance'/>
+      <LeaveBalance dialogKey="leaveBalance" />
     </Fragment>
   );
 };

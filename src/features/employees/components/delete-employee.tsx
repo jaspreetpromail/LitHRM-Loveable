@@ -7,14 +7,16 @@ import { remove } from '@/http/generic-api';
 
 interface DeleteEmployeeProps {
   dialogKey: string;
+  fetch?: () => void;
 }
 
-const DeleteEmployee: React.FC<DeleteEmployeeProps> = ({ dialogKey }) => {
+const DeleteEmployee: React.FC<DeleteEmployeeProps> = ({ dialogKey ,fetch}) => {
   const { data, dialogs, onDialogChange } = useDialogStore();
 
   const DeleteEmployee = async () => {  
     await remove('profiles', data);
     onDialogChange(dialogKey, false);
+    if(fetch) fetch()
   };
 
   return (

@@ -45,10 +45,10 @@ const EditValue: React.FC<EditValueProps> = ({ dialogKey,fetchAgain }) => {
   };
 
   useEffect(() => {
-    // if (data) {
-    //   form.setValue('ratingName', data.ratingName);
-    //   form.setValue('ratingValue', data.ratingValue);
-    // }
+    if (data) {
+      form.setValue('ratingName', data.ratingName);
+      form.setValue('ratingValue', data.ratingValue);
+    }
   }, [data, form]);
 
   return (

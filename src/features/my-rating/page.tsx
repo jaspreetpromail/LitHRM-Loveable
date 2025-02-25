@@ -1,20 +1,37 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { RATING } from '@/constants/select-options';
-import { useDialogStore, useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useEmployeeStore, useLoadingStore, useMyRatingStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
-import { Fragment } from 'react';
+import { Fragment, useEffect } from 'react';
 import Header, { HeaderPageTitle } from '../shared/header';
 import AddEmployeeRating from './components/add-employee-rating';
+import { search } from '@/http/generic-api';
+import { IMyRating } from '@/types/leaves';
+import Pagination from '../shared/pagination';
+import { IRMyRating } from '@/types/my-rating';
+import { Typography } from '@/components/common/typography';
 
 const MyRating = () => {
-  const { filters, setFilters } = useEmployeeStore();
   const { expanded } = useSidebarStore();
   const { requestLoading: isLoading } = useLoadingStore();
   const { onDialogChange } = useDialogStore();
+  const {
+    entities: items,
+    pageNo,
+    pageSize,
+    filters,
+    setFilters,
+    setEntities,
+    totalRecords,
+    setPageNumber,
+    setPageSize,
+    isNextDisabled,
+    isPrevDisabled,
+  } = useMyRatingStore();
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -28,56 +45,43 @@ const MyRating = () => {
     setFilters({ search: value });
   };
 
-  const userData = [
-    {
-      id: '1',
-      employeeId: '6600311',
-      fullName: 'Johnson Swiss',
-      designation: 'Designer',
-      rating: '4.3',
-      skill: '5 Skills',
-      comments: 'Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor...',
-    },
-    {
-      id: '2',
-      employeeId: '6600312',
-      fullName: 'Lavern Simonis',
-      designation: 'Web Developer',
-      rating: '4.3',
-      skill: '5 Skills',
-      comments: 'Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor...',
-    },
-    {
-      id: '3',
-      employeeId: '6600313',
-      fullName: 'Laury Waters',
-      designation: 'IOS Developer',
-      rating: '4.3',
-      skill: '5 Skills',
-      comments: 'Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor...',
-    },
-  ];
 
-  const designationColor = (designation: string) => {
-    switch (designation) {
-      case 'Web Development':
-        return 'text-[#13BE54]';
-      case 'Backend':
-        return 'text-red-500';
-      case 'Android':
-        return 'text-blue-500';
+  // const designationColor = (designation: string) => {
+  //   switch (designation) {
+  //     case 'Web Development':
+  //       return 'text-[#13BE54]';
+  //     case 'Backend':
+  //       return 'text-red-500';
+  //     case 'Android':
+  //       return 'text-blue-500';
 
-      default:
-        return 'text-black';
-    }
-  };
+  //     default:
+  //       return 'text-black';
+  //   }
+  // };
 
   const addEmployeeRating = () => {
     onDialogChange('addEmployeeRating', true);
   };
 
-  const fetch = () =>{}
+  const fetch = async () => {
+    try {
+      const response = await search<IRMyRating>('assignedRatings', {
+        pageNo,
+        pageSize,
+        query: { ...filters },
+      });
+      if (response) {
+        setEntities(response);
+      }
+    } catch (error) {
+      console.error('error', error);
+    }
+  };
 
+  useEffect(() => {
+    fetch();
+  }, [pageNo, pageSize, filters]);
 
   return (
     <Fragment>
@@ -111,46 +115,41 @@ const MyRating = () => {
                 <tr className="h-12 border-b">
                   <th className="pl-6 font-thin">Employee</th>
                   <th className="font-thin">Designation</th>
-                  <th className="pr-10 text-center font-thin">Current Rating</th>
+                  <th className="font-thin">Current Rating</th>
                   <th className="font-thin">Comments</th>
                 </tr>
               </thead>
               <tbody>
-                {userData.map((user) => (
-                  <tr key={user.id} className="hover:bg-[#F2F2F2]">
-                    <td className="p-2 pl-5">
+                {items?.map((item) => (
+                  <tr key={item.id} className="hover:bg-[#F2F2F2]">
+                    <td className="pl-5">
                       <div className="flex gap-3 items-center">
-                        <Avatar className="border border-primary">
-                          {/* <AvatarImage className="object-cover object-top" src={user.imgUrl} /> */}
+                      <Avatar className="border border-primary">
+                          <AvatarImage className="object-cover object-top" src={item?.ratingTo?.imgUrl} />
                           <AvatarFallback>
                             <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col">
-                          <span className="text-xs font-bold w-max">{user.employeeId}</span>
-                          <span className="text-xs text-[#5c5b5b] w-max">{user.fullName || 'N/A'}</span>
+                          <span className="text-xs font-bold w-max">{item?.ratingTo?.employeeId || 'N/a'}</span>
+                          <span className="text-xs text-[#5c5b5b] w-max">{item?.ratingTo?.fullName || 'N/A'}</span>
                         </div>
                       </div>
                     </td>
 
                     <td className="py-2">
-                      <span className={cn('capitalize text-xs w-max', designationColor(user.designation))}>
-                        {user?.designation || 'N/A'}
-                      </span>
+                      <Typography variant='small'>
+                        { item?.designation?.name || 'N/a'}
+                      </Typography>
                     </td>
 
-                    <td className="py-2 flex items-center justify-center gap-2">
+                    <td className="flex gap-2 py-4">
                       <img src="/images/ic_star.svg" alt="star" />
-                      <span className="text-[#131313] text-sm font-semibold">{user.rating}</span>
-                      <div className="mb-3 flex gap-2">
-                        <div className="h-1 w-1 bg-gray-400 rounded-full mt-4"></div>
-
-                        <span className="text-[#508FF4] w-16 font-semibold pt-3 text-xs">{user.skill}</span>
-                      </div>
+                      <Typography variant='small' className="font-semibold">{item?.averageRating}</Typography>
                     </td>
 
                     <td className="text-[#131313] break-words w-1/3">
-                      <span className="text-[#4a4949] text-xs break-words">{user.comments}</span>
+                      <Typography variant='small' className="break-words">{item?.comment}</Typography>
                     </td>
                   </tr>
                 ))}
@@ -161,6 +160,15 @@ const MyRating = () => {
       ) : (
         <Loader />
       )}
+      <Pagination
+        pageNo={pageNo}
+        pageSize={pageSize}
+        totalRecords={totalRecords}
+        isNextDisabled={isNextDisabled}
+        isPrevDisabled={isPrevDisabled}
+        setPageNumber={setPageNumber}
+        setPageSize={setPageSize}
+      />
       <AddEmployeeRating dialogKey="addEmployeeRating" />
     </Fragment>
   );

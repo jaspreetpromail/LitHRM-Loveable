@@ -6,13 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
 import { STATUS } from '@/constants/select-options';
 import { get, search } from '@/http/generic-api';
-import {
-  useDepartmentsStore,
-  useDialogStore,
-  useEmployeeStore,
-  useLoadingStore,
-  useSidebarStore
-} from '@/stores';
+import { useDepartmentsStore, useDialogStore, useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
 import { IEmployee } from '@/types/employee';
 import { IDepartment } from '@/types/leaves';
 import cn from '@/utils/cn';
@@ -48,7 +42,11 @@ const Employees = () => {
   const { setFormData, reset } = useAddEmployeeFormStore();
 
   const fetch = async () => {
-    const response = await search<IEmployee>('profiles', { pageNo, pageSize, query: { ...filters } });
+    const query = { ...filters };
+    if (!query.status) {
+      query.status = 'active';
+    }
+    const response = await search<IEmployee>('profiles', { pageNo, pageSize, query });
     if (response) setEntities(response);
   };
 
@@ -74,33 +72,33 @@ const Employees = () => {
 
   const deleteEmployee = (id: string) => {
     onDialogChange('deleteEmployee', true, id);
-    fetch();
   };
 
-  const handleEditEmployee = async (id: string) => {
-    if (id) {
-      const response = await get<IEmployee>('profiles', { id });
+  // const handleEditEmployee = async (id: string) => {
+  //   if (id) {
+  //     const response = await get<IEmployee>('profiles', { id });
 
-      const data = {
-        personal: {
-          fullName: response?.fullName,
-          email: response.user?.email,
-          phone: response.user?.phone,
-          bloodGroup: response.bloodGroup,
-          dob: response.dob,
-          address: response.address,
-        },
-        taxInfo: {
-          ...response.taxInformation,
-        },
-      };
+  //     const data = {
+  //       personal: {
+  //         fullName: response?.fullName,
+  //         email: response.user?.email,
+  //         phone: response.user?.phone,
+  //         bloodGroup: response.bloodGroup,
+  //         dob: response.dob,
+  //         address: response.address,
+  //       },
+  //       taxInfo: {
+  //         ...response.taxInformation,
+  //       },
+  //     };
 
-      setFormData({ personalInfo: data.personal, taxInfo: data.taxInfo });
-      navigate('edit-employee' + '/' + id);
-    } else {
-      reset();
-    }
-  };
+  //     setFormData({ personalInfo: data.personal, taxInfo: data.taxInfo });
+  //     navigate('edit-employee' + '/' + id);
+  //   } else {
+  //     reset();
+  //   }
+  // };
+
   const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
 
   const departmentOptions = [
@@ -235,20 +233,20 @@ const Employees = () => {
               </tbody>
             </table>
           </div>
-          <Pagination
-            pageNo={pageNo}
-            pageSize={pageSize}
-            totalRecords={totalRecords}
-            isNextDisabled={isNextDisabled}
-            isPrevDisabled={isPrevDisabled}
-            setPageNumber={setPageNumber}
-            setPageSize={setPageSize}
-          />
-          <DeleteEmployee dialogKey="deleteEmployee" />
         </Fragment>
       ) : (
         <Loader />
       )}
+      <Pagination
+        pageNo={pageNo}
+        pageSize={pageSize}
+        totalRecords={totalRecords}
+        isNextDisabled={isNextDisabled}
+        isPrevDisabled={isPrevDisabled}
+        setPageNumber={setPageNumber}
+        setPageSize={setPageSize}
+      />
+      <DeleteEmployee dialogKey="deleteEmployee" fetch={fetch} />
     </Fragment>
   );
 };
