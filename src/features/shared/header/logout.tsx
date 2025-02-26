@@ -18,6 +18,7 @@ const Logout: React.FC<LogoutProps> = ({ dialogKey }) => {
     store.logout();
     onDialogChange(dialogKey, false);
   };
+
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent>

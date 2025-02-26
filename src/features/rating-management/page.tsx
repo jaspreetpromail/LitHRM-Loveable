@@ -43,8 +43,7 @@ const RatingManagement = () => {
       if (response) {
         setEntities(response);
       }
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   const addratings = () => {
@@ -63,7 +62,10 @@ const RatingManagement = () => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
-  
+  useEffect(() => {
+    return () => setFilters({});
+  }, []);
+
   return (
     <Fragment>
       <Header>
@@ -112,7 +114,9 @@ const RatingManagement = () => {
                       </td>
                       <td className="pl-8">
                         {item?.ratingFactor?.ratingValues?.map((item: any) => (
-                          <span key={item?.id} className="text-[#4a4949] text-xs flex gap-1">{item?.ratingName || 'N/A'}</span>
+                          <span key={item?.id} className="text-[#4a4949] text-xs flex gap-1">
+                            {item?.ratingName || 'N/A'}
+                          </span>
                         ))}
                       </td>
                     </>

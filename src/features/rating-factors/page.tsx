@@ -41,6 +41,8 @@ const RatingFactors = () => {
   const fetch = async () => {
     try {
       const response = await search<IRatingFactor>('ratingFactors', {
+        pageNo,
+        pageSize,
         query: { ...filters },
       });
       if (response) {
@@ -71,12 +73,15 @@ const RatingFactors = () => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
-  
+  useEffect(() => {
+    return () => setFilters({});
+  }, []);
+
   return (
     <Fragment>
       <Header>
         <HeaderPageTitle>Rating Factors</HeaderPageTitle>
-        
+
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
@@ -110,10 +115,10 @@ const RatingFactors = () => {
                   <td className="p-2 pl-6">
                     <span className="text-[#4a4949] w-max text-xs">{index + 1}</span>
                   </td>
-                  <td className='pl-10'>
+                  <td className="pl-10">
                     <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
                   </td>
-                   
+
                   <td className="pr-10">
                     <div className="flex gap-4 justify-end">
                       <img
