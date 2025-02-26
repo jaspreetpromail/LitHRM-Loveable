@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
 import { STATUS } from '@/constants/select-options';
-import { get, search } from '@/http/generic-api';
+import { search } from '@/http/generic-api';
 import { useDepartmentsStore, useDialogStore, useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
 import { IEmployee } from '@/types/employee';
 import { IDepartment } from '@/types/leaves';

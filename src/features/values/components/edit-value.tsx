@@ -17,7 +17,7 @@ interface EditValueProps {
 
 const Schema = z.object({
   ratingName: z.string(),
-  ratingValue: z.string(),
+  ratingValue:z.union([z.number(),z.string()]),
 });
 
 export type ValueDetailsInput = z.TypeOf<typeof Schema>;
@@ -29,19 +29,21 @@ const EditValue: React.FC<EditValueProps> = ({ dialogKey,fetchAgain }) => {
     resolver: zodResolver(Schema),
     defaultValues: {
       ratingName: data?.ratingName || '',
-      ratingValue: data?.ratingValue || '',
+      ratingValue: data?.ratingValue || 0,
     },
   });
 
   const onSubmit: SubmitHandler<ValueDetailsInput> = async (values) => {
     const payload = {
-      ratingName: values?.ratingName,
-      ratingValue: 1,
-    };
+      ...values,
+      ratingValue:parseInt(values?.ratingValue as string)
+    }
+
     const id = data?.id;
     await update<IEditValue, IValue>('ratingValues', id, payload);
     onDialogChange(dialogKey, false);
     fetchAgain();
+    form.reset()
   };
 
   useEffect(() => {
@@ -49,7 +51,7 @@ const EditValue: React.FC<EditValueProps> = ({ dialogKey,fetchAgain }) => {
       form.setValue('ratingName', data.ratingName);
       form.setValue('ratingValue', data.ratingValue);
     }
-  }, [data, form]);
+  }, [data]);
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>

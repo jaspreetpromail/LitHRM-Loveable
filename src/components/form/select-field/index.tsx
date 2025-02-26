@@ -65,8 +65,8 @@ const SelectField = <TFieldValues extends FieldValues, TFieldName extends FieldP
     <FormField
       control={control}
       name={name}
-      render={({ field }) => (
-        <FormItem className="w-full">
+      render={({ field }) => {
+       return <FormItem className="w-full">
           {label && (
             <FormLabel>
               {label} {isMandatory && <span className="text-red-500">*</span>}
@@ -105,7 +105,7 @@ const SelectField = <TFieldValues extends FieldValues, TFieldName extends FieldP
           </Select>
           <FormMessage />
         </FormItem>
-      )}
+      }}
     />
   );
 };

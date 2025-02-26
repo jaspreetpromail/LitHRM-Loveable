@@ -7,10 +7,9 @@ import { create, search } from '@/http/generic-api';
 import {
   useDepartmentsStore,
   useDesignationOptionsStore,
-  useDesignationStore,
   useDialogStore,
   useRatingFactorsStore,
-  useValuesStore,
+  useValuesStore
 } from '@/stores';
 import { IAddRatings, IRatingFactor, IRatings } from '@/types/employee';
 import { IDepartment, IDesignation, IValue } from '@/types/leaves';
