@@ -152,7 +152,7 @@ const RatingFactors = () => {
       />
       <DeleteFactor fetchAgain={fetchAgain} dialogKey="deleteFactor" />
       <EditFactor fetchAgain={fetchAgain} dialogKey="editFactor" />
-      <AddFactor fetchAgian={fetchAgain} dialogKey="addFactor" />
+      <AddFactor fetchAgain={fetchAgain} dialogKey="addFactor" />
     </Fragment>
   );
 };

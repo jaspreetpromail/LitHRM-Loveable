@@ -48,7 +48,7 @@ export const useAuthStore = create(
           }),
       })),
       {
-        name: 'user-storage',
+        name: 'user-bteam-storage',
         storage: createJSONStorage(() => localStorage),
       },
     ),

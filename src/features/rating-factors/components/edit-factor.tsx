@@ -17,29 +17,22 @@ interface EditFactorProps {
 
 const Schema = z.object({
   name: z.string(),
-  description: z.string(),
 });
 
 export type FactorDetailsInput = z.TypeOf<typeof Schema>;
 
-const EditFactor: React.FC<EditFactorProps> = ({ dialogKey,fetchAgain }) => {
+const EditFactor: React.FC<EditFactorProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
 
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
       name: data?.name || '',
-      description: data?.description || '',
     },
   });
 
   const onSubmit: SubmitHandler<FactorDetailsInput> = async (values) => {
-    const payload = {
-      name: values.name,
-      description: values.description,
-    };
-
-    await update<IEditFactor, IRatingFactor>('ratingFactors', data.id, payload);
+    await update<IEditFactor, IRatingFactor>('ratingFactors', data.id, values);
     onDialogChange(dialogKey, false);
     fetchAgain();
   };
@@ -47,7 +40,6 @@ const EditFactor: React.FC<EditFactorProps> = ({ dialogKey,fetchAgain }) => {
   useEffect(() => {
     if (data) {
       form.setValue('name', data.name);
-      form.setValue('description', data.description);
     }
   }, [data, form]);
 
