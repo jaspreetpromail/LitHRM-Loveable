@@ -18,7 +18,7 @@ interface AddValueProps {
 
 const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange } = useDialogStore();
-  const [isEnabled, setIsEnabled] = useState(truef);
+  const [isEnabled, setIsEnabled] = useState(true);
 
   const getSchema = (enabled: boolean) =>
     z.object({
@@ -50,7 +50,7 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
     await create<IAddValue, IValue>('ratingValues', payload);
     onDialogChange(dialogKey, false);
     fetchAgain();
-    form.reset()
+    form.reset();
   };
 
   return (
@@ -67,24 +67,12 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
             <div className="space-y-4">
               <div className="flex gap-4 w-full">
-                {isEnabled && (
-                  <TextField
-                    name="ratingName"
-                    control={form.control}
-                    type="text"
-                    placeholder="name"
-                  />
-                )}
-                <TextField
-                  name="ratingValue"
-                  control={form.control}
-                  type="number"
-                  placeholder="value"
-                />
+                {isEnabled && <TextField name="ratingName" control={form.control} type="text" placeholder="name" />}
+                <TextField name="ratingValue" control={form.control} type="number" placeholder="value" />
               </div>
             </div>
             <div className="flex justify-center ml-1 gap-3 mt-4">
-              <LoadingButton  className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400">
+              <LoadingButton className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400">
                 Save
               </LoadingButton>
             </div>

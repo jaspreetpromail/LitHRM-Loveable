@@ -1,12 +1,12 @@
-import { Fragment } from 'react/jsx-runtime';
-import Header, { HeaderPageTitle } from '../shared/header';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
-import { useDialogStore, useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
-import { DESIGNATION } from '@/constants/select-options';
-import { Button } from '@/components/ui/button';
-import cn from '@/utils/cn';
 import Loader from '@/components/common/loaders/loader';
+import { Button } from '@/components/ui/button';
+import { DESIGNATION } from '@/constants/select-options';
+import { useDialogStore, useLoadingStore, useSidebarStore, useTimelinesStore } from '@/stores';
+import cn from '@/utils/cn';
+import { Fragment } from 'react/jsx-runtime';
+import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import SelectProject from './components/select-project';
 
@@ -22,8 +22,8 @@ const Timelines = () => {
     setPageSize,
     isNextDisabled,
     isPrevDisabled,
-    setFilters,  
-  } = useEmployeeStore();
+    setFilters,
+  } = useTimelinesStore();
   const { expanded } = useSidebarStore();
   const { requestLoading: isLoading } = useLoadingStore();
   const { onDialogChange } = useDialogStore();
@@ -65,7 +65,7 @@ const Timelines = () => {
   ];
 
   const selectProject = () => {
-    onDialogChange('selectProject',true);
+    onDialogChange('selectProject', true);
   };
 
   return (
@@ -149,7 +149,7 @@ const Timelines = () => {
       ) : (
         <Loader />
       )}
-      <SelectProject dialogKey='selectProject' />
+      <SelectProject dialogKey="selectProject" />
     </Fragment>
   );
 };

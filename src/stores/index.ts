@@ -1,15 +1,14 @@
+import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
+import { IEmployee } from '@/types/employee';
+import { IDepartment, IDesignation, IHoliday, ILeave } from '@/types/leaves';
+import { IRMyRating } from '@/types/my-rating';
+import { IRole } from '@/types/roles';
 import { useAlertStore } from './alert';
 import { useAuthStore } from './auth';
+import { createEntityStore } from './base/factories';
 import { useDialogStore } from './dialog';
 import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
-import { createEntityStore } from './base/factories';
-import { IEmployee } from '@/types/employee';
-import { IRole } from '@/types/roles';
-import { IDepartment, IDesignation, IHoliday, ILeave } from '@/types/leaves';
-import { IRDepartment } from '@/types/department-response';
-import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
-import { IRMyRating } from '@/types/my-rating';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useRolesStore = createEntityStore<IRole>('roles');
@@ -28,7 +27,8 @@ const useRatingFactorsStore = createEntityStore<any>('ratingFactore');
 const useDesignationOptionsStore = createEntityStore<IDesignation>('designationOptions');
 const useDepartmentRatingFactorStore = createEntityStore<IDepartmentRatingFactor>('designationOptions');
 const useMyRatingStore = createEntityStore<IRMyRating>('myRating');
-
+const useTimelinesStore = createEntityStore<any>('timelines');
+const useFactorStore = createEntityStore<any>('factor');
 
 const resetStore = () => {
   useAlertStore.getState().reset?.();
@@ -53,30 +53,34 @@ const resetStore = () => {
   usePoliciesCategoryStore.getState().reset?.();
   useDepartmentRatingFactorStore.getState().reset?.();
   useMyRatingStore.getState().reset?.();
+  useTimelinesStore.getState().reset?.();
+  useFactorStore.getState().reset?.();
 };
 
 export {
-  useMyRatingStore,
-  useRatingManagementStore,
-  useCategoriesStore,
-  useProjectsStore,
-  usePoliciesStore,
-  useDesignationStore,
-  useValuesStore,
-  useDepartmentsStore,
+  resetStore,
   useAlertStore,
   useAuthStore,
-  useDialogStore,
-  useLoadingStore,
-  useSidebarStore,
-  useEmployeeStore,
-  useRolesStore,
-  useLeaveStore,
-  useHolidaysStore,
-  useRatingStore,
-  useRatingFactorsStore,
-  useDesignationOptionsStore,
-  usePoliciesCategoryStore,
+  useCategoriesStore,
   useDepartmentRatingFactorStore,
-  resetStore,
+  useDepartmentsStore,
+  useDesignationOptionsStore,
+  useDesignationStore,
+  useDialogStore,
+  useEmployeeStore,
+  useHolidaysStore,
+  useLeaveStore,
+  useLoadingStore,
+  useMyRatingStore,
+  usePoliciesCategoryStore,
+  usePoliciesStore,
+  useProjectsStore,
+  useRatingFactorsStore,
+  useRatingManagementStore,
+  useRatingStore,
+  useRolesStore,
+  useSidebarStore,
+  useTimelinesStore,
+  useValuesStore,
+  useFactorStore,
 };

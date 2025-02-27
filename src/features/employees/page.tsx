@@ -16,7 +16,6 @@ import { useNavigate } from 'react-router-dom';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
-import { useAddEmployeeFormStore } from './add-employee/add-employee-form.store';
 import DeleteEmployee from './components/delete-employee';
 
 const Employees = () => {
@@ -39,14 +38,8 @@ const Employees = () => {
   const { requestLoading: isLoading } = useLoadingStore();
   const { expanded } = useSidebarStore();
 
-  const { setFormData, reset } = useAddEmployeeFormStore();
-
   const fetch = async () => {
-    const query = { ...filters };
-    if (!query.status) {
-      query.status = 'active';
-    }
-    const response = await search<IEmployee>('profiles', { pageNo, pageSize, query });
+    const response = await search<IEmployee>('profiles', { pageNo, pageSize, query: { status: 'active', ...filters } });
     if (response) setEntities(response);
   };
 
@@ -74,31 +67,6 @@ const Employees = () => {
     onDialogChange('deleteEmployee', true, id);
   };
 
-  // const handleEditEmployee = async (id: string) => {
-  //   if (id) {
-  //     const response = await get<IEmployee>('profiles', { id });
-
-  //     const data = {
-  //       personal: {
-  //         fullName: response?.fullName,
-  //         email: response.user?.email,
-  //         phone: response.user?.phone,
-  //         bloodGroup: response.bloodGroup,
-  //         dob: response.dob,
-  //         address: response.address,
-  //       },
-  //       taxInfo: {
-  //         ...response.taxInformation,
-  //       },
-  //     };
-
-  //     setFormData({ personalInfo: data.personal, taxInfo: data.taxInfo });
-  //     navigate('edit-employee' + '/' + id);
-  //   } else {
-  //     reset();
-  //   }
-  // };
-
   const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
 
   const departmentOptions = [
@@ -123,6 +91,12 @@ const Employees = () => {
     fetch();
     fetchDepartment();
   }, [pageNo, pageSize, filters]);
+
+  useEffect(() => {
+    return () => {
+      setFilters({});
+    };
+  }, []);
 
   return (
     <Fragment>

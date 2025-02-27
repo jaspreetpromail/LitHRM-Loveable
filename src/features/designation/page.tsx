@@ -32,11 +32,13 @@ const Designation = () => {
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
-  }; 
+  };
 
   const fetch = async () => {
     try {
       const response = await search<IDesignation>('designations', {
+        pageNo,
+        pageSize,
         query: { ...filters },
       });
       if (response) {
@@ -111,7 +113,7 @@ const Designation = () => {
                   <td>
                     <span className="text-[#4a4949] w-max text-xs">{item?.department?.name}</span>
                   </td>
-                  <td className='pr-10'>
+                  <td className="pr-10">
                     <div className="flex justify-end gap-4">
                       <img
                         onClick={() => editDesignation(item)}

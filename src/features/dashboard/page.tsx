@@ -1,19 +1,19 @@
-import { Fragment, useEffect } from 'react';
-import { create, search } from '@/http/generic-api';
-import { useDialogStore, useLeaveStore, useLoadingStore } from '@/stores';
-import { dateUtil } from '@/utils/date';
-import { ILeave } from '@/types/leaves';
-import Header, { HeaderPageTitle } from '../shared/header';
 import FilterSelect from '@/components/common/filter-select';
+import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,   
+  DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Typography } from '@/components/common/typography';
+import { create, search } from '@/http/generic-api';
+import { useDialogStore, useLeaveStore } from '@/stores';
+import { ILeave } from '@/types/leaves';
+import { dateUtil } from '@/utils/date';
+import { Fragment, useEffect } from 'react';
 import { useActionStore } from '../leaves/components/toggle-store';
+import Header, { HeaderPageTitle } from '../shared/header';
 import CheckInOut from './components/check-in-out';
 import NotificationsList from './components/notifications-list';
 
@@ -54,7 +54,6 @@ const Dashboard = () => {
   ];
 
   const { entities: leaves, pageNo, pageSize, filters, setEntities, setFilters } = useLeaveStore();
-  const { requestLoading: isLoading } = useLoadingStore();
   const { action, setAction } = useActionStore();
   const { onDialogChange } = useDialogStore();
 
@@ -71,10 +70,6 @@ const Dashboard = () => {
   useEffect(() => {
     fetch();
   }, [pageNo, pageSize, filters]);
-
-  // if (isLoading) {
-  //   return <Spinner />;
-  // }
 
   const options = [
     { label: 'UI/UX Department', value: 'UI/UX Department' },
@@ -110,19 +105,11 @@ const Dashboard = () => {
                 <p className="text-primary text-xs">Today | 10:15 AM</p>
               </div>
               <div>
-                <img 
-                onClick={checkInOut} 
-                src="/images/logout.svg" 
-                className="h-6 w-6" 
-               />
+                <img onClick={checkInOut} src="/images/logout.svg" className="h-6 w-6" />
               </div>
             </div>
           </div>
-          <img
-          onClick={notificationsList}
-          src="/images/ic_notify.svg" 
-          className="h-4 w-4 mr-2" 
-          />
+          <img onClick={notificationsList} src="/images/ic_notify.svg" className="h-4 w-4 mr-2" />
         </div>
       </Header>
 
@@ -151,8 +138,8 @@ const Dashboard = () => {
             <div className="h-[calc(100dvh-440px)] overflow-y-scroll no-scrollbar">
               <table className="w-[100%]">
                 <tbody>
-                  {leaves?.map((leave: ILeave) => (
-                    <tr key={leave?.id}>
+                  {leaves?.map((leave: ILeave, index) => (
+                    <tr key={index}>
                       <td className="p-2 px-4">
                         <div className="flex gap-3 items-center ">
                           <Avatar className="border border-primary">
@@ -194,8 +181,8 @@ const Dashboard = () => {
             <div className="h-[calc(100dvh-490px)] overflow-y-scroll no-scrollbar">
               <table className="w-[100%]">
                 <tbody>
-                  {leaves?.map((request) => (
-                    <tr key={request?.id}>
+                  {leaves?.map((request, index) => (
+                    <tr key={index}>
                       <td className="p-2 px-4">
                         <div className="flex gap-3 items-center">
                           <Avatar className="border border-primary">
@@ -294,10 +281,9 @@ const Dashboard = () => {
               <FilterSelect className="w-24 pr-5" placeholder="Filter" options={options} onChange={onSelectChange} />
             </div>
             <div className="h-[calc(100dvh-270px)] overflow-y-scroll no-scrollbar">
-              {projects.map((project) => (
-                <div key={project.title} className="p-3 px-4 flex border-b">
+              {projects?.map((project, index) => (
+                <div key={index} className="p-3 px-4 flex border-b">
                   <div className="flex h-10 w-10 text-center bg-gradient-to-b from-[#058BF7] to-[#1AADFD] shadow-lg shadow-[#0A93F83B] text-white rounded-lg">
-                    <img src="/images/ic_apple.svg" alt="" />
                     <h4 className="text-xs pb-2">IOS APP</h4>
                   </div>
                   <div className="flex-1 ml-4">
@@ -316,14 +302,13 @@ const Dashboard = () => {
                 </div>
               ))}
               <div className="fixed right-3 bottom-1">
-                <img src="/images/ic_add.svg" alt="" />
               </div>
             </div>
           </div>
         </div>
       </div>
       <CheckInOut dialogKey="checkInOut" />
-      <NotificationsList dialogKey='notificationsList'/>
+      <NotificationsList dialogKey="notificationsList" />
     </Fragment>
   );
 };

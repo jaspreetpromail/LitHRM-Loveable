@@ -41,6 +41,8 @@ const Values = () => {
   const fetch = async () => {
     try {
       const response = await search<IValue>('ratingValues', {
+        pageNo,
+        pageSize,
         query: { ...filters },
       });
       if (response) {
@@ -63,13 +65,15 @@ const Values = () => {
     onDialogChange('editValue', true, item);
   };
 
-  const fetchAgain = () => {
-    fetch();
-  };
+ 
 
   useEffect(() => {
     fetch();
   }, [pageNo, pageSize, filters]);
+
+  useEffect(() => {
+    return () => setFilters({});
+  }, []);
 
   return (
     <Fragment>
@@ -113,9 +117,9 @@ const Values = () => {
                     <span className="text-[#4a4949] text-xs">{item.ratingName}</span>
                   </td>
                   <td>
-                  <span className="text-[#4a4949] text-xs">{item.ratingValue}</span>
+                    <span className="text-[#4a4949] text-xs">{item.ratingValue}</span>
                   </td>
-                  <td className='pr-10'>
+                  <td className="pr-10">
                     <div className="flex gap-4 justify-end">
                       <img
                         onClick={() => editValue(item)}
@@ -146,9 +150,9 @@ const Values = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <EditValue fetchAgain={fetchAgain} dialogKey="editValue" />
-      <AddValue fetchAgain={fetchAgain} dialogKey="addValue" />
-      <DeleteValue fetchAgain={fetchAgain} dialogKey="deleteValue" />
+      <EditValue fetchAgain={fetch} dialogKey="editValue" />
+      <AddValue fetchAgain={fetch} dialogKey="addValue" />
+      <DeleteValue fetchAgain={fetch} dialogKey="deleteValue" />
     </Fragment>
   );
 };
