@@ -43,7 +43,7 @@ jobs:
           npm ci --legacy-peer-deps
 
       - name: Build
-        working-directory: ./ 
+        working-directory: ./
         run: |
           npm run build
 
@@ -62,7 +62,7 @@ jobs:
 
           ssh -i server_key.pem -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << 'EOF'
             sudo mkdir -p /var/www/html/bteam-production/bteam-react/
-            sudo rm -rf /var/www/html/bteam-production/bteam-react//*  # Optional: Clean up old files
+            sudo rm -rf /var/www/html/bteam-production/bteam-react/*  # Optional: Clean up old files
             sudo mv /home/ubuntu/temp-bteam-react/* /var/www/html/bteam-production/bteam-react/
             sudo chown -R www-data:www-data /var/www/html/bteam-production/bteam-react/
             sudo chmod -R 755 /var/www/html/bteam-production/bteam-react/
