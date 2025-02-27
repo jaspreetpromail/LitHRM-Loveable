@@ -1,7 +1,3 @@
-import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
-import { z } from 'zod';
 import CustomDialog from '@/components/common/dialog';
 import Loader from '@/components/common/loaders/loader';
 import LoadingButton from '@/components/common/loading-button';
@@ -9,14 +5,19 @@ import TextAreaField from '@/components/form/form-text-area';
 import SelectField from '@/components/form/select-field';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Form } from '@/components/ui/form';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
+import { z } from 'zod';
 
+import { Typography } from '@/components/common/typography';
 import { create, search } from '@/http/generic-api';
-import { useDepartmentRatingFactorStore, useDialogStore, useEmployeeStore, useLoadingStore } from '@/stores';
+import { useDepartmentRatingFactorStore, useDialogStore, useEmployeeStore } from '@/stores';
 import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
 import { IEmployee } from '@/types/employee';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { IMyRating } from '@/types/leaves';
 import { IRMyRating } from '@/types/my-rating';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 interface AddEmployeeRatingProps {
   dialogKey: string;
@@ -36,7 +37,9 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
   const { entities: departmentFactors, setEntities } = useDepartmentRatingFactorStore();
 
-  const { requestLoading, setRequestLoading } = useLoadingStore();
+  const [factorLoading, setFactorLoading] = useState<boolean>(false);
+  const [employeesLoading, setEmployeesLoading] = useState<boolean>(false);
+  const [requestLoading, setRequestLoading] = useState(false);
 
   const form = useForm<AddEmployeeRatingInput>({
     resolver: zodResolver(schema),
@@ -67,7 +70,8 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
         .map((departmentFactor, i) => {
           if (!departmentFactor?.ratingFactor?.factor?.id) return null;
           const matchingValue = values.ratingValues.find(
-            (_, index) => departmentFactor?.ratingFactor?.factor?.id === departmentFactors[index]?.ratingFactor?.factor?.id
+            (_, index) =>
+              departmentFactor?.ratingFactor?.factor?.id === departmentFactors[index]?.ratingFactor?.factor?.id,
           );
           if (!matchingValue) return null;
 
@@ -102,7 +106,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
 
   const fetchEmployee = async () => {
     try {
-      setRequestLoading(true);
+      setEmployeesLoading(true);
       const response = await search<IEmployee>('profiles', {
         serverPaging: false,
         query: { status: 'active' },
@@ -113,31 +117,32 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
     } catch (error) {
       toast.error('Error fetching employees');
     } finally {
-      setRequestLoading(false);
+      setEmployeesLoading(false);
     }
   };
-
-  useEffect(() => {
-    fetchEmployee();
-  }, []);
 
   const fetchFactors = async () => {
     const departmentId = selectedEmployee?.department?.id as string;
 
     try {
-      setRequestLoading(true);
+      setFactorLoading(true);
       const response = await search<IDepartmentRatingFactor>('departmentRatingFactors', {
+        serverPaging: false,
         query: { departmentId: departmentId },
       });
       if (response) {
         setEntities(response);
       }
     } catch (error) {
-      toast.error('Unable to find Factores');
+      toast.error('Unable to find Factors');
     } finally {
-      setRequestLoading(false);
+      setFactorLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchEmployee();
+  }, []);
 
   useEffect(() => {
     if (selectedEmployee?.department?.id) {
@@ -159,7 +164,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
                 placeholder="Select an employee"
               />
             </div>
-            {requestLoading ? (
+            {employeesLoading || factorLoading ? (
               <div className="h-40">
                 <Loader />
               </div>
@@ -218,8 +223,19 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
                 )}
               </>
             )}
+
+            {departmentFactors && departmentFactors.length <= 0 && (
+              <Typography variant="body" className="text-gray-800 text-center mb-3">
+                Factors not Available
+              </Typography>
+            )}
+
             <div className="w-full flex justify-center items-center">
-              <LoadingButton className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400">
+              <LoadingButton
+                disabled={departmentFactors?.length === 0}
+                isLoading={requestLoading}
+                className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400"
+              >
                 Add Rating
               </LoadingButton>
             </div>

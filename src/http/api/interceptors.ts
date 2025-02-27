@@ -1,24 +1,20 @@
+import { resetStore, useAuthStore } from '@/stores';
 import { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
-import { resetStore, useAuthStore, useLoadingStore } from '@/stores';
 
 const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
   request.headers['x-access-Token'] = useAuthStore.getState().session?.accessToken;
-  useLoadingStore.getState().setRequestLoading(true);
   return request;
 };
 
 const onRequestError = (error: AxiosError): Promise<AxiosError> => {
-  useLoadingStore.getState().setRequestLoading(false);
   return Promise.reject(error);
 };
 
 const onResponse = (response: AxiosResponse): AxiosResponse => {
-  useLoadingStore.getState().setRequestLoading(false);
   return response;
 };
 
 const onResponseError = (error: AxiosError): Promise<AxiosError> => {
-  useLoadingStore.getState().setRequestLoading(false);
   if (error.response!.status === 401) {
     useAuthStore.getState().logout();
     resetStore();
