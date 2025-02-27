@@ -23,7 +23,7 @@ type AuthTextFieldProps<TFieldValues extends FieldValues, TFieldName extends Fie
 };
 
 /**
- * A reusable component representing a text input field.
+ * A reusable component representing  a text input field.
  */
 const AuthTextField = <TFieldValues extends FieldValues, TFieldName extends FieldPath<TFieldValues>>({
   name,
