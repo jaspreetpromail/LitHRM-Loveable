@@ -22,11 +22,11 @@ export interface IEmployee {
 
 export interface IDepartment {
   name?: string;
-  id?:string;
+  id?: string;
 }
 export interface Designaiton {
   name?: string;
-  id?:string;
+  id?: string;
 }
 
 export interface ICategories {
@@ -158,7 +158,8 @@ export interface IAddCategories {
 export interface IAddRatings {
   departmentId?: string;
   designationId?: string;
-  ratingFactors?: IratingFactors[];
+  ratingValueIds?: string[];
+  ratingFactorIds?: string[];
 }
 
 export interface IAddEmployeeRating {
@@ -168,11 +169,6 @@ export interface IAddEmployeeRating {
   ratingValueId: string;
   departmentRatingFactorId: string;
   ratingToId: string;
-}
-
-export interface IratingFactors {
-  ratingValues?: string[];
-  ratingFactorIds?: string[];
 }
 
 export interface IAddDesignation {

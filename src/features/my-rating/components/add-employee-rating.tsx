@@ -116,7 +116,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
       ratingToId: values?.employeeId,
       comment: values?.comment,
     };
-
+    console.log(payload);
     // try {
     //   setRequestLoading(true);
     //   await create<IMyRating, IRMyRating>('assignedRatings', payload);

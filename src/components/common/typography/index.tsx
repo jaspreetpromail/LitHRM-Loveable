@@ -1,7 +1,7 @@
 import cn from '@/utils/cn';
 import React, { ElementType } from 'react';
 
-type Variant = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'body' | 'body-small' | 'small';
+type Variant = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'body' | 'body-small' | 'small' | 'table';
 
 interface Props {
   variant: Variant;
@@ -19,6 +19,7 @@ const tags: Record<Variant, ElementType> = {
   body: 'p',
   'body-small': 'p',
   small: 'span',
+  table: 'span',
 };
 
 const sizes: Record<Variant, string> = {
@@ -30,6 +31,7 @@ const sizes: Record<Variant, string> = {
   body: 'text-md',
   'body-small': 'text-sm',
   small: 'text-xs',
+  table: 'text-xs text-table',
 };
 
 export const Typography = ({ variant, children, className, as }: Props) => {

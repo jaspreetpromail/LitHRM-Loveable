@@ -10,6 +10,7 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddRatings from './components/add-ratings';
 import DeleteRatings from './components/delete-ratings';
+import { Typography } from '@/components/common/typography';
 
 const RatingManagement = () => {
   const { onDialogChange } = useDialogStore();
@@ -43,11 +44,10 @@ const RatingManagement = () => {
       if (response) {
         setEntities(response);
       }
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
-  const addratings = () => {
+  const addRatings = () => {
     onDialogChange('addRatings', true);
   };
 
@@ -63,7 +63,6 @@ const RatingManagement = () => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
-  
   return (
     <Fragment>
       <Header>
@@ -74,7 +73,7 @@ const RatingManagement = () => {
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <div></div>
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max" onClick={addratings}>
+          <Button variant="primary" className="w-max" onClick={() => addRatings()}>
             + Add Ratings
           </Button>
         </div>
@@ -88,7 +87,7 @@ const RatingManagement = () => {
           )}
         >
           <table className="md:w-full w-max text-left">
-            <thead className="text-[#a9abac] text-xs">
+            <thead className="text-basic text-xs">
               <tr className="h-12 border-b">
                 <th className="pl-14 font-thin">Factors</th>
                 <th className="p-3 font-thin">Values</th>
@@ -107,17 +106,19 @@ const RatingManagement = () => {
                       </td>
                       <td className="px-3">
                         {item?.ratingFactor?.ratingValues?.map((item: any) => (
-                          <span key={item?.id} className="text-[#4a4949] text-xs flex gap-1">{item?.ratingName || 'N/A'}</span>
+                          <span key={item?.id} className="text-table text-xs flex gap-1">
+                            {item?.ratingName || 'N/A'}
+                          </span>
                         ))}
                       </td>
                     </>
                   }
 
-                  <td className="px-3">
-                    <span className="text-[#4a4949] text-xs">{item?.designation?.name || 'N/A'}</span>
+                  <td className="pl-8">
+                    <Typography variant="table">{item?.designation?.name || 'N/A'}</Typography>
                   </td>
-                  <td className='px-3'>
-                    <span className="text-[#4a4949] text-xs">{item?.designation?.department?.name || 'N/A'}</span>
+                  <td>
+                    <Typography variant="table">{item?.designation?.department?.name || 'N/A'}</Typography>
                   </td>
                   <td className="pr-8 p-3">
                     <div className="flex gap-4 justify-end">
