@@ -1,3 +1,7 @@
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
+import { z } from 'zod';
 import CustomDialog from '@/components/common/dialog';
 import Loader from '@/components/common/loaders/loader';
 import LoadingButton from '@/components/common/loading-button';
@@ -6,34 +10,31 @@ import SelectField from '@/components/form/select-field';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Form } from '@/components/ui/form';
 
-import { search } from '@/http/generic-api';
+import { create, search } from '@/http/generic-api';
 import { useDepartmentRatingFactorStore, useDialogStore, useEmployeeStore, useLoadingStore } from '@/stores';
 import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
 import { IEmployee } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Star } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
-import { z } from 'zod';
+import { IMyRating } from '@/types/leaves';
+import { IRMyRating } from '@/types/my-rating';
 
 interface AddEmployeeRatingProps {
   dialogKey: string;
-  fetchAgain?: () => void;
+  refetch?: () => void;
 }
 
 const schema = z.object({
   employeeId: z.string().min(1, 'Please select an employee'),
-  comment: z.string().min(1, 'Please select an employee'),
-  ratingValues: z.array(z.string().min(1, 'Please select a rating')).nonempty('At least one rating is required'),
+  comment: z.string().min(1, 'Please add a comment'),
+  ratingValues: z.array(z.string().min(1, 'Please select a rating')).nonempty('Select rating values'),
 });
 
 export type AddEmployeeRatingInput = z.infer<typeof schema>;
 
-const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchAgain }) => {
+const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetch }) => {
   const { onDialogChange } = useDialogStore();
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
-  const { entities: items, setEntities } = useDepartmentRatingFactorStore();
+  const { entities: departmentFactors, setEntities } = useDepartmentRatingFactorStore();
 
   const { requestLoading, setRequestLoading } = useLoadingStore();
 
@@ -46,19 +47,58 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
     },
   });
 
-  // const renderStars = (skill: string, rating: number) => {
-  //   return (
-  //     <div className="flex gap-2 shadow-md rounded-lg px-2 mb-1">
-  //       {[1, 2, 3, 4, 5].map((star) => (
-  //         <Star
-  //           key={star}
-  //           className={`h-5 w-4 cursor-pointer ${star <= rating ? 'text-yellow-400' : 'text-gray-300'}`}
-  //         />
-  //       ))}
-  //       <span className="ml-2 text-gray-600">{rating}.0</span>
-  //     </div>
-  //   );
-  // };
+  const selectedEmployee = employeeEntities.find((emp) => emp.id === form.watch('employeeId'));
+
+  const empOptions = employeeEntities.map((user) => ({
+    value: user.id,
+    label: user.fullName!,
+  }));
+
+  const onSubmit = async (values: AddEmployeeRatingInput) => {
+    const monthName = new Date().toLocaleString('en-US', { month: 'long' });
+    const payload: IMyRating = {
+      year: new Date().getFullYear().toString(),
+      month: monthName,
+      departmentId: selectedEmployee?.department?.id,
+      designationId: selectedEmployee?.designation?.id,
+      ratingToId: values?.employeeId,
+      comment: values?.comment,
+      departmentRatingFactors: departmentFactors
+        .map((departmentFactor, i) => {
+          if (!departmentFactor?.ratingFactor?.factor?.id) return null;
+          const matchingValue = values.ratingValues.find(
+            (_, index) => departmentFactor?.ratingFactor?.factor?.id === departmentFactors[index]?.ratingFactor?.factor?.id
+          );
+          if (!matchingValue) return null;
+
+          return {
+            departmentRatingFactorId: departmentFactor.ratingFactor.factor.id,
+            ratingValueId: matchingValue,
+          };
+        })
+        .filter((item): item is { departmentRatingFactorId: string; ratingValueId: string } => item !== null),
+    };
+
+    try {
+      setRequestLoading(true);
+      await create<IMyRating, IRMyRating>('assignedRatings', payload);
+      if (refetch) refetch();
+      onDialogChange(dialogKey, false);
+    } catch (error) {
+      toast.error('Error while assigning rating');
+    } finally {
+      setRequestLoading(false);
+    }
+  };
+
+  const getRatingValues = (item: any) => {
+    return (
+      item.ratingFactor?.ratingValues?.map((values: any) => ({
+        value: String(values?.id),
+        label: values?.ratingName,
+      })) || []
+    );
+  };
 
   const fetchEmployee = async () => {
     try {
@@ -77,9 +117,11 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
     }
   };
 
-  const selectedEmployee = employeeEntities.find((emp) => emp.id === form.watch('employeeId'));
+  useEffect(() => {
+    fetchEmployee();
+  }, []);
 
-  const fetchFactor = async () => {
+  const fetchFactors = async () => {
     const departmentId = selectedEmployee?.department?.id as string;
 
     try {
@@ -97,54 +139,9 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
     }
   };
 
-  const empOptions = employeeEntities.map((user) => ({
-    value: user.id,
-    label: user.fullName!,
-  }));
-
-  const onSubmit = async (values: AddEmployeeRatingInput) => {
-    const monthName = new Date().toLocaleString('en-US', { month: 'long' });
-
-    const departmetFactors = items?.map((item) => item.id);
-    const payload = {
-      year: new Date().getFullYear().toString(),
-      month: monthName,
-      departmentId: selectedEmployee?.department?.id,
-      designationId: selectedEmployee?.designation?.id,
-      departmentRatingFactorIds: departmetFactors,
-      value: values?.ratingValues,
-      ratingToId: values?.employeeId,
-      comment: values?.comment,
-    };
-    console.log(payload);
-    // try {
-    //   setRequestLoading(true);
-    //   await create<IMyRating, IRMyRating>('assignedRatings', payload);
-    //   if (fetchAgain) fetchAgain();
-    //   onDialogChange(dialogKey, false);
-    // } catch (error) {
-    //   toast.error('Error while assigning rating');
-    // } finally {
-    //   setRequestLoading(false);
-    // }
-  };
-
-  const getRatingValues = (item: any) => {
-    return (
-      item.ratingFactor?.ratingValues?.map((values: any) => ({
-        value: String(values?.ratingValue),
-        label: values?.ratingName,
-      })) || []
-    );
-  };
-
-  useEffect(() => {
-    fetchEmployee();
-  }, []);
-
   useEffect(() => {
     if (selectedEmployee?.department?.id) {
-      fetchFactor();
+      fetchFactors();
     }
   }, [selectedEmployee]);
 
@@ -168,7 +165,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
               </div>
             ) : (
               <>
-                {items && items.length > 0 && (
+                {departmentFactors && departmentFactors.length > 0 && (
                   <div className="box-shadow rounded-lg px-1 py-2 pb-4 mb-5">
                     {selectedEmployee && (
                       <div className="rounded-lg w-full px-3 py-2">
@@ -194,7 +191,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
                     )}
                     <div className="pb-2 px-4">
                       <p className="text-xs font-semibold mb-3">Add employee skills rating</p>
-                      {items?.map((item, index) => {
+                      {departmentFactors?.map((item, index) => {
                         const options = getRatingValues(item);
                         return (
                           <div key={index} className="flex items-center justify-between py-2 last:border-none">
@@ -206,20 +203,9 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, fetchA
                                 name={`ratingValues.${index}`}
                                 control={form.control}
                                 options={options}
-                                placeholder="values"
+                                placeholder="Select"
                               />
                             </div>
-
-                            {/* <DropdownMenu>
-                            <DropdownMenuTrigger className="focus:outline-none text-xs p-3">
-                              Ratings Values
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                              {item?.ratingFactor?.ratingValues?.map((item: any) => (
-                                <DropdownMenuItem>{renderStars(item.raingName, item?.ratingValue)}</DropdownMenuItem>
-                              ))}
-                            </DropdownMenuContent>
-                          </DropdownMenu> */}
                           </div>
                         );
                       })}

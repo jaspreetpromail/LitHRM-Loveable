@@ -156,8 +156,8 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   }, [departmentId]);
 
   return (
-    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="max-w-[500px]">
+    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)} modal>
+      <DialogContent className="max-w-[500px]" onInteractOutside={event => event.preventDefault()}>
         <DialogHeader>
           <h2 className="text-base font-semibold text-[#36393c] mb-8">Add Rating</h2>
         </DialogHeader>
@@ -187,7 +187,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
                   />
                 )}
               </div>
-              <div className=" w-full">
+              <div className="w-full">
                 <MultiSelectTags
                   disabled={!form.watch('departmentId')}
                   name="ratingFactorId"
@@ -196,7 +196,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
                   placeholder="Rating Factor"
                 />
               </div>
-              <div className=" w-full">
+              <div className="w-full">
                 <MultiSelect
                   name="ratingValues"
                   disabled={!form.watch('departmentId')}

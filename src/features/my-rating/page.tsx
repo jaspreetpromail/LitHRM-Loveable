@@ -1,19 +1,19 @@
+import { Fragment, useEffect } from 'react';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { RATING } from '@/constants/select-options';
-import { useDialogStore, useEmployeeStore, useLoadingStore, useMyRatingStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useLoadingStore, useMyRatingStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
-import { Fragment, useEffect } from 'react';
 import Header, { HeaderPageTitle } from '../shared/header';
 import AddEmployeeRating from './components/add-employee-rating';
 import { search } from '@/http/generic-api';
-import { IMyRating } from '@/types/leaves';
 import Pagination from '../shared/pagination';
 import { IRMyRating } from '@/types/my-rating';
 import { Typography } from '@/components/common/typography';
+// import { IMyRating } from '@/types/leaves';
 
 const MyRating = () => {
   const { expanded } = useSidebarStore();
@@ -44,7 +44,6 @@ const MyRating = () => {
     }
     setFilters({ search: value });
   };
-
 
   // const designationColor = (designation: string) => {
   //   switch (designation) {
@@ -124,7 +123,7 @@ const MyRating = () => {
                   <tr key={item.id} className="hover:bg-[#F2F2F2]">
                     <td className="pl-5">
                       <div className="flex gap-3 items-center">
-                      <Avatar className="border border-primary">
+                        <Avatar className="border border-primary">
                           <AvatarImage className="object-cover object-top" src={item?.ratingTo?.imgUrl} />
                           <AvatarFallback>
                             <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
@@ -139,7 +138,7 @@ const MyRating = () => {
 
                     <td className="py-2">
                       <Typography variant='small'>
-                        { item?.designation?.name || 'N/a'}
+                        {item?.designation?.name || 'N/a'}
                       </Typography>
                     </td>
 
@@ -169,7 +168,7 @@ const MyRating = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <AddEmployeeRating dialogKey="addEmployeeRating" />
+      <AddEmployeeRating dialogKey="addEmployeeRating" refetch={fetch} />
     </Fragment>
   );
 };
