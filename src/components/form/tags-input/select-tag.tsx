@@ -70,7 +70,7 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
                   role="combobox"
                   disabled={disabled}
                   className={cn(
-                    'text-current w-full justify-between rounded-lg px-2 border border-input-border',
+                    'text-current w-full justify-between rounded-lg px-4 border border-input-border',
                     field.value?.length === 0 && 'text-input-placeholder',field.value.length > 0 ? 'h-auto' : 'h-10'
                   )}
                 >

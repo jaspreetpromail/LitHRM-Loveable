@@ -67,8 +67,8 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
             <div className="space-y-4">
               <div className="flex gap-4 w-full">
-                {isEnabled && <TextField name="ratingName" control={form.control} type="text" placeholder="name" />}
-                <TextField name="ratingValue" control={form.control} type="number" placeholder="value" />
+                {isEnabled && <TextField name="ratingName" control={form.control} type="text" placeholder="Name" />}
+                <TextField name="ratingValue" control={form.control} type="number" placeholder="Value" />
               </div>
             </div>
             <div className="flex justify-center ml-1 gap-3 mt-4">

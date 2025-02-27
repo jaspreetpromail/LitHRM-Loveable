@@ -172,7 +172,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
                   disabled={!form.watch('departmentId')}
                   control={form.control}
                   options={desOption}
-                  placeholder="designation"
+                  placeholder="Designation"
                 />
               </div>
               <div className=" w-full">
@@ -181,7 +181,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
                   name="ratingFactorId"
                   control={form.control}
                   items={factorsOptions}
-                  placeholder="ratingFactor"
+                  placeholder="Rating Factor"
                 />
               </div>
               <div className=" w-full">
@@ -190,7 +190,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
                   disabled={!form.watch('departmentId')}
                   control={form.control}
                   items={valuesOptions}
-                  placeholder="ratingValue"
+                  placeholder="Rating Value"
                 />
               </div>
             </div>
