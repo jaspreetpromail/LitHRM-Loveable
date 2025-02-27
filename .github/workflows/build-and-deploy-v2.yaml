@@ -1,9 +1,9 @@
-name: Deploy React.js to Dev Server
+name: Deploy React.js to Production Server
 
 on:
   push:
     branches:
-      - v2
+      - Production
 
 jobs:
   build:
@@ -61,11 +61,11 @@ jobs:
           ./dist/ $EC2_USER@$EC2_HOST:/home/$EC2_USER/temp-bteam-react/
 
           ssh -i server_key.pem -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << 'EOF'
-            sudo mkdir -p /var/www/html/bteam-react/
-            sudo rm -rf /var/www/html/bteam-react/*  # Optional: Clean up old files
-            sudo mv /home/ubuntu/temp-bteam-react/* /var/www/html/bteam-react/
-            sudo chown -R www-data:www-data /var/www/html/bteam-react/
-            sudo chmod -R 755 /var/www/html/bteam-react/
+            sudo mkdir -p /var/www/html/bteam-production/bteam-react/
+            sudo rm -rf /var/www/html/bteam-production/bteam-react//*  # Optional: Clean up old files
+            sudo mv /home/ubuntu/temp-bteam-react/* /var/www/html/bteam-production/bteam-react/
+            sudo chown -R www-data:www-data /var/www/html/bteam-production/bteam-react/
+            sudo chmod -R 755 /var/www/html/bteam-production/bteam-react/
             rm -rf /home/ubuntu/temp-bteam-react/
           EOF
 
