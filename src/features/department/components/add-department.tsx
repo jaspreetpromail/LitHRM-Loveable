@@ -1,3 +1,4 @@
+import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
@@ -6,7 +7,9 @@ import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { IAddDepartment, IDepartment } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface AddDepartmentProps {
@@ -21,7 +24,8 @@ const Schema = z.object({
 export type DepartmentDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey, fetchAgain }) => {
-  const { dialogs, onDialogChange } = useDialogStore();
+  const { onDialogChange } = useDialogStore();
+  const [loading, setLoading] = useState(false);
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -35,33 +39,38 @@ const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey, fetchAgain }) 
       name: values.name,
     };
 
-    await create<IAddDepartment, IDepartment>('departments', payload);
-    onDialogChange('addDepartment', false);
-    fetchAgain();
+    try {
+      setLoading(true);
+      await create<IAddDepartment, IDepartment>('departments', payload);
+      onDialogChange('addDepartment', false);
+      fetchAgain();
+    } catch (error) {
+      toast.error('Unable to add department');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="max-w-[500px]">
-        <DialogHeader>
-          <h2 className="text-base font-semibold text-[#36393c] mb-8">Add Department</h2>
-        </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-            <div className="space-y-4">
-              <div className=" w-full">
-                <TextField name="name" control={form.control} type="text" placeholder="Select Department" />
-              </div>
+    <CustomDialog dialogKey={dialogKey} title="Add Department">
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
+          <div className="space-y-4">
+            <div className=" w-full">
+              <TextField name="name" control={form.control} type="text" placeholder="Select Department" />
             </div>
-            <div className=" flex justify-center ml-1 gap-3 mt-4">
-              <LoadingButton className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400">
-                Save
-              </LoadingButton>
-            </div>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+          </div>
+          <div className=" flex justify-center ml-1 gap-3 mt-4">
+            <LoadingButton
+              isLoading={loading}
+              className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400"
+            >
+              Save
+            </LoadingButton>
+          </div>
+        </form>
+      </Form>
+    </CustomDialog>
   );
 };
 
