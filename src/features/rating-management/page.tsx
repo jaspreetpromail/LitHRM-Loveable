@@ -90,27 +90,22 @@ const RatingManagement = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
-                <th className="pl-6 font-thin">Sr.No</th>
-                <th className="pl-8 font-thin">Factors</th>
-                <th className="pl-8 font-thin">Values</th>
-                <th className="pl-8 font-thin">Designation</th>
-                <th className=" font-thin">Department</th>
-                <th className="font-thin text-end pr-10">Action</th>
+                <th className="pl-14 font-thin">Factors</th>
+                <th className="p-3 font-thin">Values</th>
+                <th className="p-3 font-thin">Designation</th>
+                <th className="p-3 font-thin">Department</th>
+                <th className="font-thin text-end pr-8">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">
               {items.map((item, index) => (
                 <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                  <td className="p-2 pl-6">
-                    <span className="text-[#4a4949] text-xs">{index + 1}</span>
-                  </td>
-
                   {
                     <>
-                      <td className="pl-8">
+                      <td className="pl-14">
                         <p className="text-[#4a4949] text-xs truncate">{item?.ratingFactor?.factor?.name || 'N/A'}</p>
                       </td>
-                      <td className="pl-8">
+                      <td className="px-3">
                         {item?.ratingFactor?.ratingValues?.map((item: any) => (
                           <span key={item?.id} className="text-[#4a4949] text-xs flex gap-1">{item?.ratingName || 'N/A'}</span>
                         ))}
@@ -118,13 +113,13 @@ const RatingManagement = () => {
                     </>
                   }
 
-                  <td className="pl-8">
+                  <td className="px-3">
                     <span className="text-[#4a4949] text-xs">{item?.designation?.name || 'N/A'}</span>
                   </td>
-                  <td>
+                  <td className='px-3'>
                     <span className="text-[#4a4949] text-xs">{item?.designation?.department?.name || 'N/A'}</span>
                   </td>
-                  <td className="pr-10">
+                  <td className="pr-8 p-3">
                     <div className="flex gap-4 justify-end">
                       <img className="h-3 w-3 cursor-pointer" src="/images/edit.svg" alt="edit-button" />
                       <img

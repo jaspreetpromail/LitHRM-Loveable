@@ -100,22 +100,17 @@ const RatingFactors = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
-                <th className="pl-6 font-thin">Sr.No</th>
-                <th className="pl-10 font-thin">Factors</th>
+                <th className="pl-14 font-thin">Factors</th>
                 <th className="font-thin text-end pr-10">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">
-              {items?.map((item, index) => (
+              {items?.map((item,) => (
                 <tr key={item.id} className="hover:bg-[#F2F2F2] ">
-                  <td className="p-2 pl-6">
-                    <span className="text-[#4a4949] w-max text-xs">{index + 1}</span>
-                  </td>
-                  <td className="pl-10">
+                  <td className="pl-14">
                     <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
                   </td>
-
-                  <td className="pr-10">
+                  <td className="pr-8 p-3">
                     <div className="flex gap-4 justify-end">
                       <img
                         onClick={() => editFactor(item)}

@@ -1,8 +1,6 @@
 import LoadingButton from '@/components/common/loading-button';
-import SelectCustomField from '@/components/form/custom-select';
 import MultiSelect from '@/components/form/multi-select';
 import SelectField from '@/components/form/select-field';
-import TagsInput from '@/components/form/tags-input';
 import MultiSelectTags from '@/components/form/tags-input/select-tag';
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
@@ -10,13 +8,12 @@ import { create, get, search } from '@/http/generic-api';
 import {
   useDepartmentsStore,
   useDesignationOptionsStore,
-  useDesignationStore,
   useDialogStore,
   useRatingFactorsStore,
-  useValuesStore,
+  useValuesStore
 } from '@/stores';
 import { IAddRatings, IRatingFactor, IRatings } from '@/types/employee';
-import { IDepartment, IDesignation, IValue } from '@/types/leaves';
+import { IDepartment, IValue } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -128,7 +125,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
       departmentId: values.departmentId,
       designationId: values.designationId,
       ratingFactor: {
-        ratingFactorIds: [...values.ratingFactorId],
+        ratingFactorId: [...values.ratingFactorId],
         ratingValues: [...values.ratingValues],
       },
     };
