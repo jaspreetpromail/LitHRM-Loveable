@@ -3,7 +3,7 @@ import { search } from '@/http/generic-api';
 import { useDepartmentsStore, useDialogStore, useSidebarStore } from '@/stores';
 import { IDepartment } from '@/types/leaves';
 import cn from '@/utils/cn';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
@@ -11,10 +11,12 @@ import AddDepartment from './components/add-department';
 import EditDepartment from './components/edit-department';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import DeleteDepartment from './components/delete-department';
+import Loader from '@/components/common/loaders/loader';
 
 const Department = () => {
   const { onDialogChange } = useDialogStore();
   const { expanded } = useSidebarStore();
+  const [loadingDepartments, setLoadingDepartments] = useState<boolean>(false);
 
   const {
     entities: items,
@@ -36,6 +38,7 @@ const Department = () => {
 
   const fetch = async () => {
     try {
+      setLoadingDepartments(true);
       const response = await search<IDepartment>('departments', {
         pageNo,
         pageSize,
@@ -46,6 +49,8 @@ const Department = () => {
       }
     } catch (error) {
       console.error('Error', error);
+    } finally {
+      setLoadingDepartments(false);
     }
   };
 
@@ -100,32 +105,39 @@ const Department = () => {
               </tr>
             </thead>
             <tbody>
-              {items.map((item) => (
-                <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                  {/* <td className="p-2 pl-6">
-                    <span className="text-[#4a4949] text-xs">{index + 1}</span>
-                  </td> */}
-                  <td>
-                    <span className="pl-14 text-[#4a4949] text-xs">{item?.name}</span>
-                  </td>
-                  <td className="pr-8 p-3 text-end">
-                    <div className="flex justify-end gap-4">
-                      <img
-                        onClick={() => editDepartment(item)}
-                        className="h-3 w-3 cursor-pointer"
-                        src="/images/edit.svg"
-                        alt="edit-button"
-                      />
-                      <img
-                        onClick={() => deleteDepartment(item.id)}
-                        className="h-3 w-3 cursor-pointer"
-                        src="/images/trash.svg"
-                        alt="delete-button"
-                      />
-                    </div>
+              {loadingDepartments ? (
+                <tr>
+                  <td colSpan={2} className="h-96">
+                    <Loader />
                   </td>
                 </tr>
-              ))}
+              ) : (
+                <>
+                  {items.map((item) => (
+                    <tr key={item.id} className="hover:bg-[#F2F2F2]">
+                      <td>
+                        <span className="pl-14 text-[#4a4949] text-xs">{item?.name}</span>
+                      </td>
+                      <td className="pr-8 p-3 text-end">
+                        <div className="flex justify-end gap-4">
+                          <img
+                            onClick={() => editDepartment(item)}
+                            className="h-3 w-3 cursor-pointer"
+                            src="/images/edit.svg"
+                            alt="edit-button"
+                          />
+                          <img
+                            onClick={() => deleteDepartment(item.id)}
+                            className="h-3 w-3 cursor-pointer"
+                            src="/images/trash.svg"
+                            alt="delete-button"
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </>
+              )}
             </tbody>
           </table>
         </div>

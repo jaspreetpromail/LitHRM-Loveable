@@ -3,11 +3,7 @@ import { Typography } from '@/components/common/typography';
 import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
 import { create } from '@/http/generic-api';
-import {
-  IAddEmployee,
-  IEmployee,
-  IOfficialInfo
-} from '@/types/employee';
+import { IAddEmployee, IEmployee, IOfficialInfo } from '@/types/employee';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -15,6 +11,8 @@ import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import AuthTextField from '../../../auth/components/auth-text-field';
 import { useAddEmployeeFormStore } from '../add-employee-form.store';
+import { useState } from 'react';
+import toast from 'react-hot-toast';
 
 const schema = z
   .object({
@@ -34,10 +32,9 @@ const schema = z
 export type SetPasswordInput = z.TypeOf<typeof schema>;
 
 const SetPassword = () => {
-  // const { setFormData, completeStep, password } = useAddEmployeeFormStore();
   const navigate = useNavigate();
-  const { personalInfo, officialInfo, salary, taxInfo, leaveDetails, password, setFormData, completeStep, reset } =
-    useAddEmployeeFormStore();
+  const [submitLoading, setSubmitLoading] = useState<boolean>(false);
+  const { personalInfo, officialInfo, taxInfo, password, setFormData, reset } = useAddEmployeeFormStore();
 
   const form = useForm<SetPasswordInput>({
     resolver: zodResolver(schema),
@@ -50,9 +47,8 @@ const SetPassword = () => {
   const onSubmit: SubmitHandler<SetPasswordInput> = async (values) => {
     setFormData({
       password: values,
-      // currentStep: EmployeeFormSteps.SalaryDetails,
     });
-    // completeStep(EmployeeFormSteps.SetPassword);
+
     const payload = {
       user: {
         fullName: personalInfo?.fullName,
@@ -79,11 +75,14 @@ const SetPassword = () => {
     };
 
     try {
+      setSubmitLoading(true);
       await create<IAddEmployee, IEmployee>('users', payload);
       reset();
       navigate(Paths.EMPLOYEES);
     } catch (error: any) {
-      console.error('Error creating employee:', error);
+      toast.error('Error Adding employee');
+    } finally {
+      setSubmitLoading(false);
     }
   };
 
@@ -118,7 +117,10 @@ const SetPassword = () => {
           </div>
         </div>
         <div className="flex items-center justify-center">
-          <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
+          <LoadingButton
+            isLoading={submitLoading}
+            className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400"
+          >
             Continue
           </LoadingButton>
         </div>

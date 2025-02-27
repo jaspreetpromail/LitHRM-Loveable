@@ -5,17 +5,18 @@ import { Button } from '@/components/ui/button';
 import { useDesignationStore, useDialogStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
 import { search } from '@/http/generic-api';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { IDesignation } from '@/types/leaves';
 import AddDesignation from './components/add-designation';
 import DeleteDesignation from './components/delete-designation';
 import EditDesignation from './components/edit-designation';
 import Pagination from '../shared/pagination';
+import Loader from '@/components/common/loaders/loader';
 
 const Designation = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
-
+  const [loadingDesignations, setLoadingDesignations] = useState<boolean>(false);
   const {
     entities: items,
     pageNo,
@@ -36,6 +37,7 @@ const Designation = () => {
 
   const fetch = async () => {
     try {
+      setLoadingDesignations(true);
       const response = await search<IDesignation>('designations', {
         pageNo,
         pageSize,
@@ -46,6 +48,8 @@ const Designation = () => {
       }
     } catch (error) {
       console.error('Error', error);
+    } finally {
+      setLoadingDesignations(false);
     }
   };
 
@@ -101,32 +105,42 @@ const Designation = () => {
               </tr>
             </thead>
             <tbody className="w-max">
-              {items.map((item, index) => (
-                <tr key={item.id} className="hover:bg-[#F2F2F2] ">
-                  <td>
-                    <span className="pl-14 text-[#4a4949] w-max text-xs">{item?.name}</span>
-                  </td>
-                  <td>
-                    <span className="text-[#4a4949] text-xs">{item?.department?.name}</span>
-                  </td>
-                  <td className="pr-8 p-3">
-                    <div className="flex justify-end gap-4">
-                      <img
-                        onClick={() => editDesignation(item)}
-                        className="h-3 w-3 cursor-pointer"
-                        src="/images/edit.svg"
-                        alt="edit-button"
-                      />
-                      <img
-                        onClick={() => deleteDesignation(item.id)}
-                        className="h-3 w-3 cursor-pointer"
-                        src="/images/trash.svg"
-                        alt=""
-                      />
-                    </div>
+              {loadingDesignations ? (
+                <tr>
+                  <td colSpan={3} className="h-96">
+                    <Loader />
                   </td>
                 </tr>
-              ))}
+              ) : (
+                <>
+                  {items.map((item, index) => (
+                    <tr key={item.id} className="hover:bg-[#F2F2F2] ">
+                      <td>
+                        <span className="pl-14 text-[#4a4949] w-max text-xs">{item?.name}</span>
+                      </td>
+                      <td>
+                        <span className="text-[#4a4949] text-xs">{item?.department?.name}</span>
+                      </td>
+                      <td className="pr-8 p-3">
+                        <div className="flex justify-end gap-4">
+                          <img
+                            onClick={() => editDesignation(item)}
+                            className="h-3 w-3 cursor-pointer"
+                            src="/images/edit.svg"
+                            alt="edit-button"
+                          />
+                          <img
+                            onClick={() => deleteDesignation(item.id)}
+                            className="h-3 w-3 cursor-pointer"
+                            src="/images/trash.svg"
+                            alt=""
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </>
+              )}
             </tbody>
           </table>
         </div>

@@ -6,12 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
 import { STATUS } from '@/constants/select-options';
 import { search } from '@/http/generic-api';
-import { useDepartmentsStore, useDialogStore, useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
+import { useDepartmentsStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
 import { IEmployee } from '@/types/employee';
 import { IDepartment } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
-import { Fragment, useEffect } from 'react';
+import { Fragment, useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
@@ -34,13 +35,26 @@ const Employees = () => {
     isPrevDisabled,
     setFilters,
   } = useEmployeeStore();
+
   const { onDialogChange } = useDialogStore();
-  const { requestLoading: isLoading } = useLoadingStore();
+  const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
+  const [loadingEmployees, setLoadingEmployees] = useState<boolean>(false);
   const { expanded } = useSidebarStore();
 
   const fetch = async () => {
-    const response = await search<IEmployee>('profiles', { pageNo, pageSize, query: { status: 'active', ...filters } });
-    if (response) setEntities(response);
+    try {
+      setLoadingEmployees(true);
+      const response = await search<IEmployee>('profiles', {
+        pageNo,
+        pageSize,
+        query: { status: 'active', ...filters },
+      });
+      if (response) setEntities(response);
+    } catch (error) {
+      toast.error('Error getting Employees ');
+    } finally {
+      setLoadingEmployees(false);
+    }
   };
 
   const onSearch = (value: string) => {
@@ -67,8 +81,6 @@ const Employees = () => {
     onDialogChange('deleteEmployee', true, id);
   };
 
-  const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
-
   const departmentOptions = [
     ...(department?.map((item) => ({ value: item.name, label: item?.name })) || []),
     { value: 'all', label: 'All' },
@@ -83,7 +95,7 @@ const Employees = () => {
         setDepartment(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error('Error getting departments');
     }
   };
 
@@ -93,9 +105,7 @@ const Employees = () => {
   }, [pageNo, pageSize, filters]);
 
   useEffect(() => {
-    return () => {
-      setFilters({});
-    };
+    return () => setFilters({});
   }, []);
 
   return (
@@ -121,7 +131,7 @@ const Employees = () => {
         </div>
       </div>
 
-      {!isLoading ? (
+      {!loadingEmployees ? (
         <Fragment>
           <div
             className={cn(
