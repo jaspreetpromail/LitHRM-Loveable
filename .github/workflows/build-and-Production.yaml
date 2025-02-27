@@ -3,7 +3,7 @@ name: Deploy React.js to Production Server
 on:
   push:
     branches:
-      - Production
+      - production
 
 jobs:
   build:
