@@ -1,0 +1,157 @@
+import { useCallback, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import cn from '@/utils/cn';
+import { CheckIcon, ChevronDownIcon, X } from 'lucide-react';
+import { FieldValues, Control, FieldPath, ControllerRenderProps } from 'react-hook-form';
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Typography } from '@/components/common/typography';
+import { Badge } from '@/components/ui/badge';
+
+type Item = Record<'value' | 'label', string>;
+
+type MultiSelectProps<TFieldValues extends FieldValues, TFieldName extends FieldPath<TFieldValues>> = {
+  name: TFieldName;
+  control: Control<TFieldValues>;
+  label?: string;
+  placeholder: string;
+  items: Item[];
+  disabled?: boolean;
+  onChange?: (value: string[]) => void;
+};
+
+const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends FieldPath<TFieldValues>>({
+  name,
+  control,
+  label,
+  placeholder,
+  items,
+  disabled,
+  onChange,
+}: MultiSelectProps<TFieldValues, TFieldName>): JSX.Element => {
+  const [open, setOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+
+  const getPopoverWidth = () => buttonRef.current?.offsetWidth || 'auto';
+
+  const handleSelectOption = (
+    value: string,
+    selectedValues: string[],
+    field: ControllerRenderProps<TFieldValues, TFieldName>
+  ) => {
+    const selectedValuesArray = Array.isArray(selectedValues) ? selectedValues : [];
+    const newValue = selectedValuesArray.includes(value)
+      ? selectedValuesArray.filter((v) => v !== value)
+      : [...selectedValuesArray, value];
+
+    onChange?.(newValue);
+    field.onChange(newValue);
+  };
+
+  const handleUnselect = useCallback((value: string, field: ControllerRenderProps<TFieldValues, TFieldName>) => {
+    const newValues = field.value?.filter((val: string) => val !== value) || [];
+    field.onChange(newValues);
+  }, []);
+
+  return (
+    <FormField
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <FormItem>
+          {label && <FormLabel>{label}</FormLabel>}
+          <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger asChild>
+              <FormControl>
+                <Button
+                  ref={buttonRef}
+                  variant="outline"
+                  role="combobox"
+                  disabled={disabled}
+                  className={cn(
+                    'text-current w-full justify-between rounded-lg px-2 border border-input-border',
+                    field.value?.length === 0 && 'text-input-placeholder',field.value.length > 0 ? 'h-auto' : 'h-10'
+                  )}
+                >
+                  {field.value?.length > 0 ? (
+                    <div className="text-current py-2 w-full flex flex-col gap-1 break-words whitespace-normal overflow-y-scroll flex-wrap text-start h-auto no-scrollbar">
+                      {field?.value?.map((selectedValue: string) => {
+                        const selectedItem = items.find((item) => item.value === selectedValue);
+                        if (!selectedItem) return null;
+                        return (
+                          <Badge key={selectedItem.value} variant="outline">
+                            {selectedItem.label}
+                            <button
+                              className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                              onKeyDown={(e) => e.key === 'Enter' && handleUnselect(selectedItem.value, field)}
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                              }}
+                              onClick={() => handleUnselect(selectedItem.value, field)}
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </Badge>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <Typography variant="small" className="text-input-placeholder">
+                      {placeholder}
+                    </Typography>
+                  )}
+                  <ChevronDownIcon
+                    className={cn(
+                      'size-4 shrink-0',
+                      field.value?.length > 0 ? 'text-current' : 'text-input-placeholder'
+                    )}
+                  />
+                </Button>
+             
+
+              </FormControl>
+            </PopoverTrigger>
+            <FormMessage>{fieldState.error?.message}</FormMessage>
+            <PopoverContent className="p-0 box-shadow" style={{ width: getPopoverWidth() }}>
+              {items.length > 0 ? (
+                <Command>
+                  <CommandInput placeholder="Search..." className="h-9 text-xs" />
+                  <CommandEmpty>No {name} found.</CommandEmpty>
+                  <CommandGroup className="max-h-60 flex flex-wrap overflow-y-scroll no-scrollbar">
+                    {items.map((option) => (
+                      <CommandItem
+                        key={option.value}
+                        value={option.value}
+                        onSelect={(e) => {
+                          
+                          handleSelectOption(option.value, field.value, field);
+                        }}
+                        className="text-xs"
+                      >
+                        {option.label}
+                        <CheckIcon
+                          className={cn(
+                            'ml-auto h-4 w-4',
+                            field.value?.includes(option.value) ? 'opacity-100' : 'opacity-0'
+                          )}
+                        />
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </Command>
+              ) : (
+                <div className="py-6 text-center text-sm">
+                  <Typography variant="small">No {name} found.</Typography>
+                </div>
+              )}
+            </PopoverContent>
+          </Popover>
+        </FormItem>
+      )}
+    />
+  );
+};
+
+export default MultiSelectTags;

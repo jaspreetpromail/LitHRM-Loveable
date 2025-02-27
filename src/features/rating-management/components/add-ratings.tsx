@@ -1,15 +1,19 @@
 import LoadingButton from '@/components/common/loading-button';
 import SelectCustomField from '@/components/form/custom-select';
 import MultiSelect from '@/components/form/multi-select';
+import SelectField from '@/components/form/select-field';
+import TagsInput from '@/components/form/tags-input';
+import MultiSelectTags from '@/components/form/tags-input/select-tag';
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
-import { create, search } from '@/http/generic-api';
+import { create, get, search } from '@/http/generic-api';
 import {
   useDepartmentsStore,
   useDesignationOptionsStore,
+  useDesignationStore,
   useDialogStore,
   useRatingFactorsStore,
-  useValuesStore
+  useValuesStore,
 } from '@/stores';
 import { IAddRatings, IRatingFactor, IRatings } from '@/types/employee';
 import { IDepartment, IDesignation, IValue } from '@/types/leaves';
@@ -26,7 +30,7 @@ interface AddRatingsProps {
 const Schema = z.object({
   departmentId: z.string(),
   designationId: z.string(),
-  ratingFactorId: z.string(),
+  ratingFactorId: z.array(z.string()),
   ratingValues: z.array(z.string()),
 });
 
@@ -34,46 +38,38 @@ export type RatingsDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange } = useDialogStore();
-  const { entities: factores, pageNo, pageSize, filters, setEntities } = useRatingFactorsStore();
+  const { entities: factores, filters, setEntities } = useRatingFactorsStore();
   const { entities: values, setEntities: setValues } = useValuesStore();
   const { entities: designation, setEntities: setDesignation } = useDesignationOptionsStore();
   const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
 
   const factorsOptions = factores.map((item) => ({ value: item?.id, label: item?.name }));
   const valuesOptions = values.map((item) => ({ value: item?.id, label: item?.ratingName }));
-  const designationOptions = designation.map((item) => ({ value: item.id, label: item?.name }));
-  const departmentOptions = department.map((item) => ({ value: item?.id, label: item?.name }));
+  const depOptions = department?.map((item) => ({
+    value: item.id,
+    label: item?.name,
+  }));
+
+  const desOption = designation?.map((item) => ({
+    value: item.id,
+    label: item?.name,
+  }));
 
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
       departmentId: '',
       designationId: '',
-      ratingFactorId: '',
+      ratingFactorId: [],
       ratingValues: [],
     },
   });
 
-  const onSubmit: SubmitHandler<RatingsDetailsInput> = async (values) => {
-    const payload = {
-      departmentId: values.departmentId,
-      designationId: values.designationId,
-      ratingFactor: {
-        
-          ratingFactorId:  values.ratingFactorId,
-          ratingValues: [...values.ratingValues],
-      
-      },
-    };
-    await create<IAddRatings, IRatings>('departmentRatingFactors', payload);
-    onDialogChange(dialogKey, false);
-    fetchAgain();
-  };
-
+ 
   const fetchFactors = async () => {
     try {
       const response = await search<IRatingFactor>('ratingFactors', {
-        serverPaging:false,
+        serverPaging: false,
         query: { ...filters },
       });
       if (response) {
@@ -87,7 +83,6 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   const fetchValues = async () => {
     try {
       const response = await search<IValue>('ratingValues', {
-        
         query: { ...filters },
       });
       if (response) {
@@ -100,9 +95,11 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
 
   const fetchDesignation = async () => {
     try {
-      const response = await search<IDesignation>('designations', {
-       
-        query: { ...filters },
+      const response = await get<any>('designations', {
+        serverPageInput: {
+          serverPaging: false,
+          query: { departmentId: form.watch('departmentId') },
+        },
       });
       if (response) {
         setDesignation(response);
@@ -110,7 +107,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
     } catch (error) {
       console.error('Error', error);
     }
-  }; 
+  };
 
   const fetchDepartment = async () => {
     try {
@@ -126,12 +123,32 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
     }
   };
 
+  const onSubmit: SubmitHandler<RatingsDetailsInput> = async (values) => {
+    const payload = {
+      departmentId: values.departmentId,
+      designationId: values.designationId,
+      ratingFactor: {
+        ratingFactorIds: [...values.ratingFactorId],
+        ratingValues: [...values.ratingValues],
+      },
+    };
+    await create<IAddRatings, IRatings>('departmentRatingFactors', payload);
+    onDialogChange(dialogKey, false);
+    fetchAgain();
+  };
+
+
+  const depatmentId = form.watch('departmentId');
+
   useEffect(() => {
+    fetchDepartment();
     fetchFactors();
     fetchValues();
-    fetchDesignation();
-    fetchDepartment();
-  }, [pageNo, pageSize, filters]);
+
+    if (depatmentId) {
+      fetchDesignation();
+    }
+  }, [depatmentId]);
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
@@ -143,33 +160,37 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
             <div className="space-y-4">
               <div className=" w-full">
-                <SelectCustomField
+                <SelectField
+                  isMandatory={true}
                   name="departmentId"
                   control={form.control}
-                  options={departmentOptions}
-                  placeholder="department"
+                  options={depOptions}
+                  placeholder="Department"
                 />
               </div>
               <div className=" w-full">
-                <SelectCustomField
+                <SelectField
+                  isMandatory={true}
                   name="designationId"
+                  disabled={!form.watch('departmentId')}
                   control={form.control}
-                  options={designationOptions}
+                  options={desOption}
                   placeholder="designation"
                 />
               </div>
               <div className=" w-full">
-                <SelectCustomField
+                <MultiSelectTags
+                  disabled={!form.watch('departmentId')}
                   name="ratingFactorId"
                   control={form.control}
-                  options={factorsOptions}
+                  items={factorsOptions}
                   placeholder="ratingFactor"
-                  
                 />
               </div>
               <div className=" w-full">
                 <MultiSelect
                   name="ratingValues"
+                  disabled={!form.watch('departmentId')}
                   control={form.control}
                   items={valuesOptions}
                   placeholder="ratingValue"

@@ -172,7 +172,7 @@ export interface IAddEmployeeRating {
 
 export interface IratingFactors {
   ratingValues?: string[];
-  ratingFactorId?: string[];
+  ratingFactorIds?: string[];
 }
 
 export interface IAddDesignation {

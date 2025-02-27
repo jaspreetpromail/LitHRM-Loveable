@@ -18,7 +18,7 @@ interface AddValueProps {
 
 const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange } = useDialogStore();
-  const [isEnabled, setIsEnabled] = useState(true);
+  const [isEnabled, setIsEnabled] = useState(truef);
 
   const getSchema = (enabled: boolean) =>
     z.object({
