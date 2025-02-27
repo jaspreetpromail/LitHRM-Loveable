@@ -32,6 +32,7 @@ module.exports = {
         'theme-basic': '#222431',
         'light-pink': '#F2F2F2',
         base1: '#36363680',
+        table: '#4a4949',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',

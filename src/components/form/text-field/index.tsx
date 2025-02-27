@@ -43,6 +43,7 @@ type TextFieldProps<TFieldValues extends FieldValues, TFieldName extends FieldPa
    * Maximum length for number inputs.
    */
   maxLength?: number;
+  max?: number;
 } & InputHTMLAttributes<HTMLInputElement>;
 
 /**
@@ -62,6 +63,7 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
   maxLength,
   isMandatory,
   formClass,
+  max,
   ...rest
 }: TextFieldProps<TFieldValues, TFieldName>): JSX.Element => {
 
@@ -109,6 +111,7 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
                 placeholder={placeholder}
                 disabled={disabled}
                 onChange={(e) => handleChange(e, field.onChange)}
+                max={max}
                 {...rest}
               />
             </FormControl>

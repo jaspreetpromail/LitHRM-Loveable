@@ -95,25 +95,21 @@ const Designation = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b w-max">
-                <th className="pl-6 font-thin">Sr.No</th>
-                <th className="font-thin">Designation</th>
+                <th className="pl-14 font-thin">Designation</th>
                 <th className="font-thin">Department Name</th>
-                <th className="text-right font-thin pr-10">Action</th>
+                <th className="text-end font-thin pr-8">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">
               {items.map((item, index) => (
                 <tr key={item.id} className="hover:bg-[#F2F2F2] ">
-                  <td className="p-2 pl-6">
-                    <span className="text-[#4a4949] w-max text-xs">{index + 1}</span>
+                  <td>
+                    <span className="pl-14 text-[#4a4949] w-max text-xs">{item?.name}</span>
                   </td>
                   <td>
-                    <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
+                    <span className="text-[#4a4949] text-xs">{item?.department?.name}</span>
                   </td>
-                  <td>
-                    <span className="text-[#4a4949] w-max text-xs">{item?.department?.name}</span>
-                  </td>
-                  <td className="pr-10">
+                  <td className="pr-8 p-3">
                     <div className="flex justify-end gap-4">
                       <img
                         onClick={() => editDesignation(item)}

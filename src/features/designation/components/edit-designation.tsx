@@ -60,8 +60,6 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
     }
   };
 
-  console.log(data)
-
   useEffect(() => {
     if (data) {
       fetchDepartment();

@@ -1,16 +1,16 @@
+import DebouncedSearchInput from '@/components/common/debounced-input';
+import { Button } from '@/components/ui/button';
+import { search } from '@/http/generic-api';
+import { useDialogStore, useFactorStore, useSidebarStore } from '@/stores';
+import { IRatingFactor } from '@/types/leaves';
+import cn from '@/utils/cn';
+import { useEffect } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
-import { Button } from '@/components/ui/button';
-import cn from '@/utils/cn';
-import { useDialogStore, useRatingStore, useSidebarStore } from '@/stores';
-import { useEffect } from 'react';
-import { search } from '@/http/generic-api';
 import Pagination from '../shared/pagination';
-import DebouncedSearchInput from '@/components/common/debounced-input';
-import EditFactor from './components/edit-factor';
 import AddFactor from './components/add-factor';
 import DeleteFactor from './components/delete-factor';
-import { IRatingFactor } from '@/types/leaves';
+import EditFactor from './components/edit-factor';
 
 const RatingFactors = () => {
   const { onDialogChange } = useDialogStore();
@@ -28,7 +28,7 @@ const RatingFactors = () => {
     setPageSize,
     isNextDisabled,
     isPrevDisabled,
-  } = useRatingStore();
+  } = useFactorStore();
 
   const onSearch = (value: string) => {
     if (value === 'All') {
@@ -63,10 +63,6 @@ const RatingFactors = () => {
 
   const editFactor = (data: IRatingFactor) => {
     onDialogChange('editFactor', true, data);
-  };
-
-  const fetchAgain = () => {
-    fetch();
   };
 
   useEffect(() => {
@@ -104,22 +100,17 @@ const RatingFactors = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
-                <th className="pl-6 font-thin">Sr.No</th>
-                <th className="pl-10 font-thin">Factors</th>
+                <th className="pl-14 font-thin">Factors</th>
                 <th className="font-thin text-end pr-10">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">
-              {items?.map((item, index) => (
+              {items?.map((item,) => (
                 <tr key={item.id} className="hover:bg-[#F2F2F2] ">
-                  <td className="p-2 pl-6">
-                    <span className="text-[#4a4949] w-max text-xs">{index + 1}</span>
-                  </td>
-                  <td className="pl-10">
+                  <td className="pl-14">
                     <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
                   </td>
-
-                  <td className="pr-10">
+                  <td className="pr-8 p-3">
                     <div className="flex gap-4 justify-end">
                       <img
                         onClick={() => editFactor(item)}
@@ -150,9 +141,9 @@ const RatingFactors = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <DeleteFactor fetchAgain={fetchAgain} dialogKey="deleteFactor" />
-      <EditFactor fetchAgain={fetchAgain} dialogKey="editFactor" />
-      <AddFactor fetchAgain={fetchAgain} dialogKey="addFactor" />
+      <DeleteFactor fetchAgain={fetch} dialogKey="deleteFactor" />
+      <EditFactor fetchAgain={fetch} dialogKey="editFactor" />
+      <AddFactor fetchAgain={fetch} dialogKey="addFactor" />
     </Fragment>
   );
 };

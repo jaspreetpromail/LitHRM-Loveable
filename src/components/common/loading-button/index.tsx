@@ -5,18 +5,20 @@ import cn from '@/utils/cn';
 interface LoadingButtonProps {
   children: string;
   className?: string;
+  disabled?: boolean;
+  isLoading?: boolean;
   onClick?: (event: React.FormEvent) => Promise<void>;
 }
 
-const LoadingButton = ({ children, className, onClick }: LoadingButtonProps) => {
-  const isLoading = useLoadingStore((state) => state.requestLoading);
+const LoadingButton = ({ children, className, disabled = false, isLoading, onClick }: LoadingButtonProps) => {
+  const loading = useLoadingStore((state) => state.requestLoading);
   return (
-    <Button disabled={isLoading} onClick={onClick} className={className}>
+    <Button disabled={loading || isLoading || disabled} onClick={onClick} className={className}>
       {children}
       <span
         className={cn({
           'ml-2 w-5 h-5 border-2 border-white border-transparent border-b-white rounded-full inline-block animate-spin':
-            isLoading,
+            isLoading || loading,
         })}
       />
     </Button>

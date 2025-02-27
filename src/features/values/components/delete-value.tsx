@@ -25,7 +25,7 @@ const DeleteValue: React.FC<DeleteValueProps> = ({ dialogKey,fetchAgain }) => {
           <DialogTitle>Delete value</DialogTitle>
         </DialogHeader>
         <div className="flex items-center gap-2">
-          <DialogDescription>Are you sure you really wanna Delete value ?</DialogDescription>
+          <DialogDescription>Are you sure you really wanna Delete Value ?</DialogDescription>
           <Button onClick={DeleteValue}>Yes</Button>
         </div>
       </DialogContent>

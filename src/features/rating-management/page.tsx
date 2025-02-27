@@ -10,6 +10,7 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddRatings from './components/add-ratings';
 import DeleteRatings from './components/delete-ratings';
+import { Typography } from '@/components/common/typography';
 
 const RatingManagement = () => {
   const { onDialogChange } = useDialogStore();
@@ -46,7 +47,7 @@ const RatingManagement = () => {
     } catch (error) {}
   };
 
-  const addratings = () => {
+  const addRatings = () => {
     onDialogChange('addRatings', true);
   };
 
@@ -76,7 +77,7 @@ const RatingManagement = () => {
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <div></div>
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max" onClick={addratings}>
+          <Button variant="primary" className="w-max" onClick={() => addRatings()}>
             + Add Ratings
           </Button>
         </div>
@@ -90,31 +91,26 @@ const RatingManagement = () => {
           )}
         >
           <table className="md:w-full w-max text-left">
-            <thead className="text-[#a9abac] text-xs">
+            <thead className="text-basic text-xs">
               <tr className="h-12 border-b">
-                <th className="pl-6 font-thin">Sr.No</th>
-                <th className="pl-8 font-thin">Factors</th>
-                <th className="pl-8 font-thin">Values</th>
-                <th className="pl-8 font-thin">Designation</th>
-                <th className=" font-thin">Department</th>
-                <th className="font-thin text-end pr-10">Action</th>
+                <th className="pl-14 font-thin">Factors</th>
+                <th className="p-3 font-thin">Values</th>
+                <th className="p-3 font-thin">Designation</th>
+                <th className="p-3 font-thin">Department</th>
+                <th className="font-thin text-end pr-8">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">
               {items.map((item, index) => (
                 <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                  <td className="p-2 pl-6">
-                    <span className="text-[#4a4949] text-xs">{index + 1}</span>
-                  </td>
-
                   {
                     <>
-                      <td className="pl-8">
+                      <td className="pl-14">
                         <p className="text-[#4a4949] text-xs truncate">{item?.ratingFactor?.factor?.name || 'N/A'}</p>
                       </td>
-                      <td className="pl-8">
+                      <td className="px-3">
                         {item?.ratingFactor?.ratingValues?.map((item: any) => (
-                          <span key={item?.id} className="text-[#4a4949] text-xs flex gap-1">
+                          <span key={item?.id} className="text-table text-xs flex gap-1">
                             {item?.ratingName || 'N/A'}
                           </span>
                         ))}
@@ -123,12 +119,12 @@ const RatingManagement = () => {
                   }
 
                   <td className="pl-8">
-                    <span className="text-[#4a4949] text-xs">{item?.designation?.name || 'N/A'}</span>
+                    <Typography variant="table">{item?.designation?.name || 'N/A'}</Typography>
                   </td>
                   <td>
-                    <span className="text-[#4a4949] text-xs">{item?.designation?.department?.name || 'N/A'}</span>
+                    <Typography variant="table">{item?.designation?.department?.name || 'N/A'}</Typography>
                   </td>
-                  <td className="pr-10">
+                  <td className="pr-8 p-3">
                     <div className="flex gap-4 justify-end">
                       <img className="h-3 w-3 cursor-pointer" src="/images/edit.svg" alt="edit-button" />
                       <img

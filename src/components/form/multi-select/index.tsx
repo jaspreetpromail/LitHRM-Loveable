@@ -73,7 +73,7 @@ const MultiSelect = <TFieldValues extends FieldValues, TFieldName extends FieldP
                     disabled={disabled}
                     className={cn(
                       'text-current w-full h-10 justify-between rounded-lg px-4 border border-input-border',
-                      field.value.length === 0 && '', // Empty state
+                      field.value.length === 0 && '',
                     )}
                   >
                     {field.value.length > 0 ? (
@@ -81,7 +81,7 @@ const MultiSelect = <TFieldValues extends FieldValues, TFieldName extends FieldP
                         {items
                           .filter((option) => field.value.includes(option.value))
                           .map((option) => option.label)
-                          .join(',')}
+                          .join(', ')}
                       </div>
                     ) : (
                       <Typography variant="small" className="text-input-placeholder">
@@ -103,7 +103,7 @@ const MultiSelect = <TFieldValues extends FieldValues, TFieldName extends FieldP
                   <Command>
                     <CommandInput placeholder="Search..." className="h-9 text-xs" />
                     <CommandEmpty>No {name} found.</CommandEmpty>
-                    <CommandGroup className="max-h-60 flex flex-wrap overflow-y-scroll no-scrollbar">
+                    <CommandGroup className="max-h-60 w-full flex flex-wrap overflow-y-scroll no-scrollbar">
                       {items.map((option) => (
                         <CommandItem
                           key={option.value}
