@@ -6,6 +6,7 @@ import { ChevronRight, Menu } from 'lucide-react';
 import { Fragment, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import './../shared.scss';
+import { useAuthStore } from '@/stores';
 
 const SIDEBAR_ITEMS = [
   {
@@ -13,71 +14,83 @@ const SIDEBAR_ITEMS = [
     title: 'Dashboard',
     extras: false,
     options: [],
+    roles: ['SUPER_ADMIN'],
   },
   {
     path: Paths.EMPLOYEES,
     title: 'Employees',
     extras: false,
     options: [],
+    roles: ['SUPER_ADMIN'],
   },
   {
     path: Paths.TIMELINES,
     title: 'Timelines',
     extras: false,
     options: [],
+    roles: ['SUPER_ADMIN'],
   },
   {
     path: Paths.LEAVES,
     title: 'Leaves',
     extras: false,
     options: [],
+    roles: ['SUPER_ADMIN'],
   },
   {
     path: Paths.MY_RATING,
     title: 'My Rating',
     extras: false,
     options: [],
+    roles: ['SUPER_ADMIN'],
   },
   {
     path: Paths.SALARY,
     title: 'Salary',
     extras: false,
     options: [],
+    roles: ['SUPER_ADMIN'],
   },
   {
     path: Paths.NOTICE_BOARD,
     title: 'Notice Board',
     extras: false,
     options: [],
+    roles: ['SUPER_ADMIN'],
   },
   {
     path: Paths.POLICIES,
     title: 'Policies',
     extras: false,
     options: [],
+    roles: ['SUPER_ADMIN'],
   },
   {
     path: Paths.PROJECTS,
     title: 'Projects',
     extras: false,
     options: [],
+    roles: ['SUPER_ADMIN'],
   },
   {
     path: Paths.CALENDAR,
     title: 'Calendar',
     extras: false,
     options: [],
+    roles: ['SUPER_ADMIN'],
   },
   // {
   //   path: Paths.OUR_RULES,
   //   title: 'Our Rules',
   //   extras: false,
   //   options: [],
+
   // },
   {
     path: Paths.ADMINISTRATOR,
     title: 'Administrator',
     extras: true,
+    roles: ['SUPER_ADMIN'],
     options: [
       {
         path: Paths.DEPARTMENT,
@@ -104,20 +117,26 @@ const SIDEBAR_ITEMS = [
         title: 'Rating Management',
         extras: false,
       },
-
-      // {
-      //   path:  Paths.CATEGORIES,
-      //   title: 'Categories',
-      //   extras: false,
-      // },
     ],
+  },
+  // employee routes
+  {
+    path: Paths.LEAVE_APPLY,
+    title: 'Leaves',
+    extras: false,
+    options: [],
+    roles: ['EMPLOYEE'],
   },
 ];
 
 const Sidebar = (): JSX.Element => {
   const { expanded, toggleExpanded, isSmallExpanded, expandedMenus, setExpandedMenus } = useSidebarStore();
 
-  const tabs = SIDEBAR_ITEMS;
+  const { user } = useAuthStore();
+
+  const role_type = user!.role?.code;
+
+  const tabs = SIDEBAR_ITEMS.filter((tab) => tab.roles.includes(role_type));
 
   const isAboveMediumScreens = useMediaQuery('(max-width:768px)');
 

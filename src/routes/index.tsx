@@ -24,6 +24,8 @@ import { designationRoutes } from '@/features/designation/designation.routing';
 import { projectsRoutes } from '@/features/projects/projects.routing';
 import { ratingManagementRoutes } from '@/features/rating-management/rating-management.routing';
 import { categoriesRoutes } from '@/features/categories/categories.routing';
+import { leaveApplyRoutes } from '@/features/employee/leave-apply/leave-apply.routing';
+import { Paths } from '@/constants';
 
 const PageNotFound = lazyLoad(
   () => import('@/features/errors/not-found.page'),
@@ -35,19 +37,26 @@ interface RouteConfig {
   element: ReactNode;
   layout?: React.ComponentType<{ children: ReactNode }>;
   guard?: (user: UserModel, isAuthenticated: boolean) => boolean;
-  redirectRoute: string;
+  redirectRoute: string | Record<string, string>;
 }
 
 const renderRoutes = (routesArray: RouteConfig[], user: UserModel, isAuthenticated: boolean): ReactElement[] => {
   return routesArray.map(({ path, element, layout: Layout, guard, redirectRoute }) => {
     const isAccessible = guard ? guard(user, isAuthenticated) : true;
 
+    const redirectPath =
+      typeof redirectRoute === 'string'
+        ? redirectRoute
+        : user && user.role && redirectRoute?.[user.role.code]
+          ? redirectRoute[user.role.code]
+          : Paths.LOGIN;
+
     return (
       <Route
         key={path}
         path={path}
         element={
-          <RouteGuard isAccessible={isAccessible} redirectTo={redirectRoute}>
+          <RouteGuard isAccessible={isAccessible} redirectTo={redirectPath}>
             {Layout ? <Layout>{element}</Layout> : element}
           </RouteGuard>
         }
@@ -81,6 +90,7 @@ const App = () => {
         {renderRoutes(projectsRoutes, user!, isAuthenticated)}
         {renderRoutes(ratingManagementRoutes, user!, isAuthenticated)}
         {renderRoutes(categoriesRoutes, user!, isAuthenticated)}
+        {renderRoutes(leaveApplyRoutes, user!, isAuthenticated)}
 
         <Route path="*" element={<PageNotFound />} />
       </Routes>

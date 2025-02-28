@@ -2,6 +2,7 @@ import { lazyLoad } from '@/utils/loadable';
 import { Paths } from '@/constants';
 import { UserModel } from '@/types/auth';
 import AuthLayout from '@/features/layouts/auth-layout';
+import { useAuthStore } from '@/stores';
 
 const RegisterPage = lazyLoad(
   () => import('@/features/auth/register/page'),
@@ -24,14 +25,16 @@ const LoginPage = lazyLoad(
   (module) => module.default,
 );
 
-
 export const authRoutes = [
   {
     path: Paths.LOGIN,
     element: <LoginPage />,
     layout: AuthLayout,
     guard: (user: UserModel, isAuthenticated: boolean) => !isAuthenticated && !user,
-    redirectRoute: Paths.DASHBOARD,
+    redirectRoute: {
+      SUPER_ADMIN:Paths.DASHBOARD,
+      EMPLOYEE: Paths.LEAVE_APPLY
+    },
   },
   {
     path: Paths.REGISTER,

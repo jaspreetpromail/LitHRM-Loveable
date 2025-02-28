@@ -3,7 +3,7 @@ import FilterSelect from '@/components/common/filter-select';
 import { Button } from '@/components/ui/button';
 import { search } from '@/http/generic-api';
 import { useDepartmentsStore, useDesignationStore, useDialogStore, useSidebarStore } from '@/stores';
-import { IDesignation } from '@/types/leaves';
+import { IDepartment, IDesignation } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
@@ -32,6 +32,7 @@ const Designation = () => {
     isPrevDisabled,
   } = useDesignationStore();
 
+  const { entities: department, setEntities: setDepartments } = useDepartmentsStore();
   const onSearch = (value: string) => {
     setFilters({ search: value });
   };
@@ -53,7 +54,19 @@ const Designation = () => {
       setLoadingDesignations(false);
     }
   };
-  const { entities: department } = useDepartmentsStore();
+
+  const fetchDepartments = async () => {
+    try {
+      const response = await search<IDepartment>('departments', {
+        serverPaging: false,
+      });
+      if (response) {
+        setDepartments(response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    }
+  };
 
   const departmentOptions = [
     ...(department?.map((item) => ({ value: item.name, label: item?.name })) || []),
@@ -89,6 +102,10 @@ const Designation = () => {
   }, [pageNo, pageSize, filters]);
 
   useEffect(() => {
+    fetchDepartments;
+  }, []);
+
+  useEffect(() => {
     return () => setFilters({});
   }, []);
 
@@ -101,7 +118,6 @@ const Designation = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <FilterSelect
-          title="departments"
           className="w-full"
           placeholder="Filter By Department"
           options={departmentOptions}
