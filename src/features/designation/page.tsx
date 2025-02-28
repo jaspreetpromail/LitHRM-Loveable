@@ -73,6 +73,10 @@ const Designation = () => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
+  useEffect(() => {
+    return () => setFilters({});
+  }, []);
+
   return (
     <Fragment>
       <Header>
@@ -145,15 +149,17 @@ const Designation = () => {
           </table>
         </div>
       </Fragment>
-      <Pagination
-        pageNo={pageNo}
-        pageSize={pageSize}
-        totalRecords={totalRecords}
-        isNextDisabled={isNextDisabled}
-        isPrevDisabled={isPrevDisabled}
-        setPageNumber={setPageNumber}
-        setPageSize={setPageSize}
-      />
+      {!loadingDesignations && (
+        <Pagination
+          pageNo={pageNo}
+          pageSize={pageSize}
+          totalRecords={totalRecords}
+          isNextDisabled={isNextDisabled}
+          isPrevDisabled={isPrevDisabled}
+          setPageNumber={setPageNumber}
+          setPageSize={setPageSize}
+        />
+      )}
       <EditDesignation fetchAgain={fetchAgain} dialogKey="editDesignation" />
       <DeleteDesignation fetchAgain={fetchAgain} dialogKey="deleteDesignation" />
       <AddDesignation fetchAgain={fetchAgain} dialogKey="addDesignation" />

@@ -101,8 +101,11 @@ const Employees = () => {
 
   useEffect(() => {
     fetch();
-    fetchDepartment();
   }, [pageNo, pageSize, filters]);
+
+  useEffect(() => {
+    fetchDepartment();
+  }, []);
 
   useEffect(() => {
     return () => setFilters({});
@@ -221,15 +224,17 @@ const Employees = () => {
       ) : (
         <Loader />
       )}
-      <Pagination
-        pageNo={pageNo}
-        pageSize={pageSize}
-        totalRecords={totalRecords}
-        isNextDisabled={isNextDisabled}
-        isPrevDisabled={isPrevDisabled}
-        setPageNumber={setPageNumber}
-        setPageSize={setPageSize}
-      />
+      {!loadingEmployees && (
+        <Pagination
+          pageNo={pageNo}
+          pageSize={pageSize}
+          totalRecords={totalRecords}
+          isNextDisabled={isNextDisabled}
+          isPrevDisabled={isPrevDisabled}
+          setPageNumber={setPageNumber}
+          setPageSize={setPageSize}
+        />
+      )}
       <DeleteEmployee dialogKey="deleteEmployee" fetch={fetch} />
     </Fragment>
   );

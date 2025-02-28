@@ -38,7 +38,7 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
   const handleSelectOption = (
     value: string,
     selectedValues: string[],
-    field: ControllerRenderProps<TFieldValues, TFieldName>
+    field: ControllerRenderProps<TFieldValues, TFieldName>,
   ) => {
     const selectedValuesArray = Array.isArray(selectedValues) ? selectedValues : [];
     const newValue = selectedValuesArray.includes(value)
@@ -71,7 +71,8 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
                   disabled={disabled}
                   className={cn(
                     'text-current w-full justify-between rounded-lg px-4 border border-input-border',
-                    field.value?.length === 0 && 'text-input-placeholder',field.value.length > 0 ? 'h-auto' : 'h-10'
+                    field.value?.length === 0 && 'text-input-placeholder',
+                    field.value.length > 0 ? 'h-auto' : 'h-10',
                   )}
                 >
                   {field.value?.length > 0 ? (
@@ -80,19 +81,23 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
                         const selectedItem = items.find((item) => item.value === selectedValue);
                         if (!selectedItem) return null;
                         return (
-                          <Badge key={selectedItem.value} variant="outline">
+                          <Badge key={selectedItem.value} variant="outline" className="rounded-md text-xs font-normal">
                             {selectedItem.label}
-                            <button
+                            <div
                               className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                               onKeyDown={(e) => e.key === 'Enter' && handleUnselect(selectedItem.value, field)}
                               onMouseDown={(e) => {
                                 e.preventDefault();
                                 e.stopPropagation();
                               }}
-                              onClick={() => handleUnselect(selectedItem.value, field)}
+                              onClick={(e) => {
+                                handleUnselect(selectedItem.value, field);
+                                e.preventDefault();
+                                e.stopPropagation();
+                              }}
                             >
                               <X className="h-3 w-3" />
-                            </button>
+                            </div>
                           </Badge>
                         );
                       })}
@@ -105,27 +110,27 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
                   <ChevronDownIcon
                     className={cn(
                       'size-4 shrink-0',
-                      field.value?.length > 0 ? 'text-current' : 'text-input-placeholder'
+                      field.value?.length > 0 ? 'text-current' : 'text-input-placeholder',
                     )}
                   />
                 </Button>
-             
-
               </FormControl>
             </PopoverTrigger>
             <FormMessage>{fieldState.error?.message}</FormMessage>
             <PopoverContent className="p-0 box-shadow" style={{ width: getPopoverWidth() }}>
               {items.length > 0 ? (
                 <Command>
-                  <CommandInput placeholder="Search..." className="h-9 text-xs" />
+                  {/* <CommandInput placeholder="Search..." className="h-9 text-xs" /> */}
                   <CommandEmpty>No {name} found.</CommandEmpty>
-                  <CommandGroup className="max-h-60 flex flex-wrap overflow-y-scroll no-scrollbar">
+                  <CommandGroup
+                    className="max-h-60 flex flex-col overflow-x-auto overflow-y-scroll no-scrollbar"
+                    onWheel={(e) => e.stopPropagation()}
+                  >
                     {items.map((option) => (
                       <CommandItem
                         key={option.value}
                         value={option.value}
                         onSelect={(e) => {
-                          
                           handleSelectOption(option.value, field.value, field);
                         }}
                         className="text-xs"
@@ -134,7 +139,7 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
                         <CheckIcon
                           className={cn(
                             'ml-auto h-4 w-4',
-                            field.value?.includes(option.value) ? 'opacity-100' : 'opacity-0'
+                            field.value?.includes(option.value) ? 'opacity-100' : 'opacity-0',
                           )}
                         />
                       </CommandItem>
