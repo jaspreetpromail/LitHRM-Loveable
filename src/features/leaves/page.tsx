@@ -7,19 +7,19 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { STATUS_LEAVES } from '@/constants/select-options';
 import { create, search } from '@/http/generic-api';
-import { useDialogStore, useLeaveStore, useLoadingStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useLeaveStore, useSidebarStore } from '@/stores';
 import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
 import { Check, Info, X } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import LeaveBalance from './components/leave-balance';
 import { useActionStore } from './components/toggle-store';
-import toast from 'react-hot-toast';
 
 interface ILeaveStatus {
   leaveId: string;

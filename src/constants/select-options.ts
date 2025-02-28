@@ -51,12 +51,12 @@ const POLICIES = [
 ];
 
 const RATING = [
-  { label: 'Less than 1 Star', value: 'Less than 1 Star' },
-  { label: '1 Star - 2 Star', value: '1 Star - 2 Star' },
-  { label: '2 Star - 3 Star', value: '2 Star - 3 Star' },
-  { label: '3 Star - 4 Star', value: '3 Star - 4 Star' },
-  { label: '4 Star+', value: '4 Star+' },
-  { label: 'All', value: 'All' },
+  { label: 'Less than 1 Star', value: '0' },
+  { label: '1 Star - 2 Star', value: '1-2' },
+  { label: '2 Star - 3 Star', value: '2-3' },
+  { label: '3 Star - 4 Star', value: '3-4' },
+  { label: '4 Star+', value: '4+' },
+  { label: 'All', value: 'all' },
 ];
 
 const DESIGNATION_OFFICIAL = [

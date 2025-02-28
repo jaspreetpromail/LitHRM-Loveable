@@ -1,4 +1,4 @@
-import { Fragment, useEffect } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
@@ -13,11 +13,13 @@ import { search } from '@/http/generic-api';
 import Pagination from '../shared/pagination';
 import { IRMyRating } from '@/types/my-rating';
 import { Typography } from '@/components/common/typography';
+import DeleteEmployee from '../employees/components/delete-employee';
+import DeleteRating from './components/delete-rating';
 // import { IMyRating } from '@/types/leaves';
 
 const MyRating = () => {
   const { expanded } = useSidebarStore();
-  const { requestLoading: isLoading } = useLoadingStore();
+  const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
   const {
     entities: items,
@@ -38,11 +40,11 @@ const MyRating = () => {
   };
 
   const onSelectChange = (value: string) => {
-    if (value === 'All') {
+    if (value === 'all') {
       setFilters({});
       return;
     }
-    setFilters({ search: value });
+    setFilters({ ratingValue: value });
   };
 
   // const designationColor = (designation: string) => {
@@ -65,6 +67,7 @@ const MyRating = () => {
 
   const fetch = async () => {
     try {
+      setRequestLoading(true);
       const response = await search<IRMyRating>('assignedRatings', {
         pageNo,
         pageSize,
@@ -75,7 +78,13 @@ const MyRating = () => {
       }
     } catch (error) {
       console.error('error', error);
+    } finally {
+      setRequestLoading(false);
     }
+  };
+
+  const deleteRating = (id: any) => {
+    onDialogChange('deleteRating', true, id);
   };
 
   useEffect(() => {
@@ -83,13 +92,14 @@ const MyRating = () => {
   }, [pageNo, pageSize, filters]);
 
   return (
-    <Fragment>
+    <Fragment>  
       <Header>
         <HeaderPageTitle>Ratings</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
+
         <FilterSelect className="w-full" placeholder="Filter" options={RATING} onChange={onSelectChange} />
         <div className="gap-3 flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           <Button variant="primary" className="w-max">
@@ -101,7 +111,7 @@ const MyRating = () => {
         </div>
       </div>
 
-      {!isLoading ? (
+      {!requestLoading ? (
         <Fragment>
           <div
             className={cn(
@@ -116,6 +126,7 @@ const MyRating = () => {
                   <th className="font-thin">Designation</th>
                   <th className="font-thin">Current Rating</th>
                   <th className="font-thin">Comments</th>
+                  <th className="text-end font-thin pr-5">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -137,18 +148,29 @@ const MyRating = () => {
                     </td>
 
                     <td className="py-2">
-                      <Typography variant='small'>
-                        {item?.designation?.name || 'N/a'}
+                      <Typography variant="small">{item?.designation?.name || 'N/a'}</Typography>
+                    </td>
+
+                    <td className="flex gap-3 py-4">
+                      <img src="/images/ic_star.svg" alt="star" />
+                      <Typography variant="small" className="font-semibold">
+                        {item?.averageRating ? item.averageRating.toFixed(1) : 'N/A'}
                       </Typography>
                     </td>
 
-                    <td className="flex gap-2 py-4">
-                      <img src="/images/ic_star.svg" alt="star" />
-                      <Typography variant='small' className="font-semibold">{item?.averageRating}</Typography>
+                    <td className="text-[#131313] break-words w-1/3">
+                      <Typography variant="small" className="break-words">
+                        {item?.comment}
+                      </Typography>
                     </td>
 
-                    <td className="text-[#131313] break-words w-1/3">
-                      <Typography variant='small' className="break-words">{item?.comment}</Typography>
+                    <td className="pr-10 p-3 flex justify-end">
+                      <img
+                        onClick={() => deleteRating(item?.id)}
+                        className="h-3 w-3 cursor-pointer"
+                        src="/images/trash.svg"
+                        alt=""
+                      />
                     </td>
                   </tr>
                 ))}
@@ -159,16 +181,19 @@ const MyRating = () => {
       ) : (
         <Loader />
       )}
-      <Pagination
-        pageNo={pageNo}
-        pageSize={pageSize}
-        totalRecords={totalRecords}
-        isNextDisabled={isNextDisabled}
-        isPrevDisabled={isPrevDisabled}
-        setPageNumber={setPageNumber}
-        setPageSize={setPageSize}
-      />
+      {!requestLoading && (
+        <Pagination
+          pageNo={pageNo}
+          pageSize={pageSize}
+          totalRecords={totalRecords}
+          isNextDisabled={isNextDisabled}
+          isPrevDisabled={isPrevDisabled}
+          setPageNumber={setPageNumber}
+          setPageSize={setPageSize}
+        />
+      )}
       <AddEmployeeRating dialogKey="addEmployeeRating" refetch={fetch} />
+      <DeleteRating refetch={fetch} dialogKey="deleteRating" />
     </Fragment>
   );
 };

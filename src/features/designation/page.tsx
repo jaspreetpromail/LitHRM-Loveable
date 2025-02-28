@@ -154,7 +154,7 @@ const Designation = () => {
                 </tr>
               ) : (
                 <>
-                  {items.map((item, index) => (
+                  {items.map((item) => (
                     <tr key={item.id} className="hover:bg-[#F2F2F2] ">
                       <td>
                         <span className="pl-14 text-[#4a4949] w-max text-xs">{item?.name}</span>

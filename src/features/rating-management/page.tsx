@@ -128,7 +128,7 @@ const RatingManagement = () => {
                       <td className="pl-14 p-3">
                         <p className="text-[#4a4949] text-xs truncate">{item?.ratingFactor?.factor?.name || 'N/A'}</p>
                       </td>
-                      <td className="px-3">
+                      <td className="px-3 py-2">
                         {item?.ratingFactor?.ratingValues?.map((item: any) => (
                           <span key={item?.id} className="text-table text-xs flex gap-1">
                             {item?.ratingName || 'N/A'}

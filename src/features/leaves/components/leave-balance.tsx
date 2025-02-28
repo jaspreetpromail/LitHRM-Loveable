@@ -10,10 +10,6 @@ interface LeaveBalanceProps {
 const LeaveBalance: React.FC<LeaveBalanceProps> = ({ dialogKey }) => {
   const { dialogs, onDialogChange } = useDialogStore();
 
-  // const handleEditLeaveBalance = async () => {
-  //   onDialogChange(dialogKey, false);
-  // };
-
   const editLeaveBalance = () => {
     onDialogChange('editleaveBalance', true);
     onDialogChange(dialogKey,false)

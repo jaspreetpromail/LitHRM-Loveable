@@ -36,13 +36,17 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
     resolver: zodResolver(Schema),
     defaultValues: {
       name: data?.name || '',
-      departmentId: data?.department?.id || '',
+      department: data?.department?.id || '',
     },
   });
 
   const onSubmit: SubmitHandler<DesignationDetailsInput> = async (values) => {
     const id = data?.id;
-    await update<IEditDesignation, IDesignation>('designations', id, values);
+    const payload = {
+      name: values.name,
+      department: values.departmentId,
+    };
+    await update<IEditDesignation, IDesignation>('designations', id, payload);
     onDialogChange(dialogKey, false);
     fetchAgain();
   };
