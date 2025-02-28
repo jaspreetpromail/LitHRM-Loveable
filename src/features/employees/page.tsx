@@ -109,7 +109,7 @@ const Employees = () => {
         <FilterSelect
           title="departments"
           className="w-full"
-          placeholder="Filter By department"
+          placeholder="Filter By Department"
           options={departmentOptions}
           onChange={onDepSelectChange}
         />

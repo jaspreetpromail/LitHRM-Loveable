@@ -72,7 +72,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
           const matchingValue = values.ratingValues.find(
             (_, index) =>
               departmentFactor?.ratingFactor?.factor?.id === departmentFactors[index]?.ratingFactor?.factor?.id,
-          );
+          ); 
           if (!matchingValue) return null;
 
           return {
