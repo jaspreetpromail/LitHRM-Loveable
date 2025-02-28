@@ -40,7 +40,7 @@ const Pagination: React.FC<PaginationProps> = ({
         <Typography variant="body-small" className="font-medium">
           {pageNo} of {totalPages}
         </Typography>
-        <Button size="icon" onClick={() => setPageNumber(pageNo + 1)} disabled={isNextDisabled}>
+        <Button size="icon" onClick={() => setPageNumber(Number(pageNo) + 1)} disabled={isNextDisabled}>
           <ChevronRight className="size-4" />
         </Button>
       </div>

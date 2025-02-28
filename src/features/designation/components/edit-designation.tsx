@@ -18,7 +18,7 @@ interface EditDesignationProps {
 }
 
 const Schema = z.object({
-  description: z.string(),
+  name: z.string(),
   departmentId: z.string().min(1, { message: 'Department is required' }),
 });
 
@@ -35,7 +35,7 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
-      description: data?.name || '',
+      name: data?.name || '',
       departmentId: data?.department?.id || '',
     },
   });
@@ -65,7 +65,7 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
       fetchDepartment();
       if (departmentOptions) {
         form.reset({
-          description: data.name || '',
+          name: data.name || '',
           departmentId: data.department?.id || '',
         });
       }
@@ -90,7 +90,7 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
                 />
               </div>
               <div className=" w-full">
-                <TextField name="description" control={form.control} type="text" placeholder="Edit designation" />
+                <TextField name="name" control={form.control} type="text" placeholder="Edit designation" />
               </div>
             </div>
             <div className=" flex justify-center ml-1 gap-3 mt-4">

@@ -13,12 +13,13 @@ import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
 import { Check, Info, X } from 'lucide-react';
-import { Fragment, useEffect } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import LeaveBalance from './components/leave-balance';
 import { useActionStore } from './components/toggle-store';
+import toast from 'react-hot-toast';
 
 interface ILeaveStatus {
   leaveId: string;
@@ -27,7 +28,7 @@ interface ILeaveStatus {
 const Leaves = () => {
   const { expanded } = useSidebarStore();
   const { action, setAction } = useActionStore();
-  const { requestLoading: isLoading } = useLoadingStore();
+  const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
 
   const {
@@ -58,8 +59,15 @@ const Leaves = () => {
   };
 
   const fetch = async () => {
-    const response = await search<ILeave>('leaves', { pageNo, pageSize, query: { status: 'pending', ...filters } });
-    if (response) setEntities(response);
+    try {
+      setLoadingLeaves(true);
+      const response = await search<ILeave>('leaves', { pageNo, pageSize, query: { status: 'pending', ...filters } });
+      if (response) setEntities(response);
+    } catch (error) {
+      toast.error('Error getting Leaves');
+    } finally {
+      setLoadingLeaves(false);
+    }
   };
 
   const approveRejectLeave = async (path: string, leaveId: string) => {
@@ -150,7 +158,7 @@ const Leaves = () => {
         </div>
       </div>
 
-      {!isLoading ? (
+      {!loadingLeaves ? (
         <Fragment>
           <div
             className={cn(

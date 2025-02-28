@@ -1,22 +1,20 @@
-import { useAuthStore } from '@/stores/auth';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useDialogStore } from '@/stores/dialog';
-import { useEmployeeStore } from '@/stores';
 import { remove } from '@/http/generic-api';
+import { useDialogStore } from '@/stores/dialog';
 
 interface DeleteEmployeeProps {
   dialogKey: string;
   fetch?: () => void;
 }
 
-const DeleteEmployee: React.FC<DeleteEmployeeProps> = ({ dialogKey ,fetch}) => {
+const DeleteEmployee: React.FC<DeleteEmployeeProps> = ({ dialogKey, fetch }) => {
   const { data, dialogs, onDialogChange } = useDialogStore();
 
-  const DeleteEmployee = async () => {  
+  const DeleteEmployee = async () => {
     await remove('profiles', data);
     onDialogChange(dialogKey, false);
-    if(fetch) fetch()
+    if (fetch) fetch();
   };
 
   return (
