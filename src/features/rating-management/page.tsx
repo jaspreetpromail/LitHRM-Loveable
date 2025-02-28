@@ -1,7 +1,14 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
+import FilterSelect from '@/components/common/filter-select';
+import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { search } from '@/http/generic-api';
-import { useDialogStore, useRatingManagementStore, useSidebarStore } from '@/stores';
+import {
+  useDepartmentsStore,
+  useDialogStore,
+  useRatingManagementStore,
+  useSidebarStore
+} from '@/stores';
 import { IRatings } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { useEffect } from 'react';
@@ -10,12 +17,11 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddRatings from './components/add-ratings';
 import DeleteRatings from './components/delete-ratings';
-import { Typography } from '@/components/common/typography';
+
 
 const RatingManagement = () => {
   const { onDialogChange } = useDialogStore();
   const { expanded } = useSidebarStore();
-
   const {
     entities: items,
     pageNo,
@@ -29,10 +35,13 @@ const RatingManagement = () => {
     isNextDisabled,
     isPrevDisabled,
   } = useRatingManagementStore();
+  const onSearch = (value: string) => { setFilters({ search: value }) };
+  const { entities: department } = useDepartmentsStore();
 
-  const onSearch = (value: string) => {
-    setFilters({ search: value });
-  };
+  const departmentOptions = [
+    ...(department?.map((item) => ({ value: item.name, label: item?.name })) || []),
+    { value: 'all', label: 'All' },
+  ];
 
   const fetch = async () => {
     try {
@@ -45,6 +54,14 @@ const RatingManagement = () => {
         setEntities(response);
       }
     } catch (error) {}
+  };
+
+  const onDepSelectChange = (value: string) => {
+    if (value === 'all') {
+      setFilters({});
+      return;
+    }
+    setFilters({ departmentName: value });
   };
 
   const addRatings = () => {
@@ -73,9 +90,16 @@ const RatingManagement = () => {
         <HeaderPageTitle>Rating Management </HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
-        <div></div>
+        <FilterSelect
+          title="departments"
+          className="w-full"
+          placeholder="Filter By Department"
+          options={departmentOptions}
+          onChange={onDepSelectChange}
+        />
+        
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           <Button variant="primary" className="w-max" onClick={() => addRatings()}>
             + Add Ratings
@@ -105,10 +129,10 @@ const RatingManagement = () => {
                 <tr key={item.id} className="hover:bg-[#F2F2F2]">
                   {
                     <>
-                      <td className="pl-14">
+                      <td className="pl-14 p-3">
                         <p className="text-[#4a4949] text-xs truncate">{item?.ratingFactor?.factor?.name || 'N/A'}</p>
                       </td>
-                      <td className="px-3">
+                      <td className="px-3 py-2">
                         {item?.ratingFactor?.ratingValues?.map((item: any) => (
                           <span key={item?.id} className="text-table text-xs flex gap-1">
                             {item?.ratingName || 'N/A'}
@@ -118,10 +142,10 @@ const RatingManagement = () => {
                     </>
                   }
 
-                  <td className="pl-8">
+                  <td className="pl-8 p-3">
                     <Typography variant="table">{item?.designation?.name || 'N/A'}</Typography>
                   </td>
-                  <td>
+                  <td className="p-3">
                     <Typography variant="table">{item?.designation?.department?.name || 'N/A'}</Typography>
                   </td>
                   <td className="pr-8 p-3">

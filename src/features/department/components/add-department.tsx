@@ -52,7 +52,7 @@ const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey, fetchAgain }) 
   };
 
   return (
-    <CustomDialog dialogKey={dialogKey} title="Add Department">
+    <CustomDialog className='max-w-[500px]' dialogKey={dialogKey} title="Add Department">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="space-y-4">

@@ -1,16 +1,17 @@
+import DebouncedSearchInput from '@/components/common/debounced-input';
+import FilterSelect from '@/components/common/filter-select';
+import { Button } from '@/components/ui/button';
+import { search } from '@/http/generic-api';
+import { useDepartmentsStore, useDesignationStore, useDialogStore, useSidebarStore } from '@/stores';
+import { IDepartment, IDesignation } from '@/types/leaves';
+import cn from '@/utils/cn';
+import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
-import DebouncedSearchInput from '@/components/common/debounced-input';
-import { Button } from '@/components/ui/button';
-import { useDesignationStore, useDialogStore, useSidebarStore } from '@/stores';
-import cn from '@/utils/cn';
-import { search } from '@/http/generic-api';
-import { useEffect, useState } from 'react';
-import { IDesignation } from '@/types/leaves';
+import Pagination from '../shared/pagination';
 import AddDesignation from './components/add-designation';
 import DeleteDesignation from './components/delete-designation';
 import EditDesignation from './components/edit-designation';
-import Pagination from '../shared/pagination';
 import Loader from '@/components/common/loaders/loader';
 
 const Designation = () => {
@@ -31,6 +32,7 @@ const Designation = () => {
     isPrevDisabled,
   } = useDesignationStore();
 
+  const { entities: department, setEntities: setDepartments } = useDepartmentsStore();
   const onSearch = (value: string) => {
     setFilters({ search: value });
   };
@@ -51,6 +53,32 @@ const Designation = () => {
     } finally {
       setLoadingDesignations(false);
     }
+  };
+
+  const fetchDepartments = async () => {
+    try {
+      const response = await search<IDepartment>('departments', {
+        serverPaging: false,
+      });
+      if (response) {
+        setDepartments(response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    }
+  };
+
+  const departmentOptions = [
+    ...(department?.map((item) => ({ value: item.name, label: item?.name })) || []),
+    { value: 'all', label: 'All' },
+  ];
+
+  const onDepSelectChange = (value: string) => {
+    if (value === 'all') {
+      setFilters({});
+      return;
+    }
+    setFilters({ departmentName: value });
   };
 
   const addDesignation = () => {
@@ -74,6 +102,10 @@ const Designation = () => {
   }, [pageNo, pageSize, filters]);
 
   useEffect(() => {
+    fetchDepartments;
+  }, []);
+
+  useEffect(() => {
     return () => setFilters({});
   }, []);
 
@@ -85,7 +117,12 @@ const Designation = () => {
       </Header>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
-        <div></div>
+        <FilterSelect
+          className="w-full"
+          placeholder="Filter By Department"
+          options={departmentOptions}
+          onChange={onDepSelectChange}
+        />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           <Button variant="primary" className="w-max" onClick={addDesignation}>
             + Add Designation
@@ -117,7 +154,7 @@ const Designation = () => {
                 </tr>
               ) : (
                 <>
-                  {items.map((item, index) => (
+                  {items.map((item) => (
                     <tr key={item.id} className="hover:bg-[#F2F2F2] ">
                       <td>
                         <span className="pl-14 text-[#4a4949] w-max text-xs">{item?.name}</span>
