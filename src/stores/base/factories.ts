@@ -65,6 +65,7 @@ export const createEntityStore = <T>(entityName: string) =>
         setFilters: (filters) =>
           set((state) => {
             state.filters = filters;
+            state.pageNo = 1;
           }),
 
         pagination: () => ({
