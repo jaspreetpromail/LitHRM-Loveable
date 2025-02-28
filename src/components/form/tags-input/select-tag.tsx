@@ -76,15 +76,15 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
                   )}
                 >
                   {field.value?.length > 0 ? (
-                    <div className="text-current py-2 w-full flex flex-col gap-1 break-words whitespace-normal overflow-y-scroll flex-wrap text-start h-auto no-scrollbar">
+                    <div className="text-current py-2 w-full flex gap-1 whitespace-normal overflow-y-scroll flex-wrap text-start h-auto no-scrollbar">
                       {field?.value?.map((selectedValue: string) => {
                         const selectedItem = items.find((item) => item.value === selectedValue);
                         if (!selectedItem) return null;
                         return (
-                          <Badge key={selectedItem.value} variant="outline" className="rounded-md text-xs font-normal">
-                            {selectedItem.label}
+                          <div key={selectedItem.value} className="flex items-center border rounded-md p-1 h-min">
+                            <span className="text-xs"> {selectedItem.label} </span>
                             <div
-                              className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                              className="ml-1 rounded-full focus:ring-2 focus:ring-ring focus:ring-offset-2"
                               onKeyDown={(e) => e.key === 'Enter' && handleUnselect(selectedItem.value, field)}
                               onMouseDown={(e) => {
                                 e.preventDefault();
@@ -98,7 +98,7 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
                             >
                               <X className="h-3 w-3" />
                             </div>
-                          </Badge>
+                          </div>
                         );
                       })}
                     </div>
