@@ -267,7 +267,7 @@ const Sidebar = (): JSX.Element => {
                     key={option.title}
                     to={option.path}
                     className={({ isActive }) =>
-                      cn('group flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md', {
+                      cn('group flex ml-4 items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md', {
                         'bg-white active': isActive,
                         'border-transparent bg-[#393A46] hover:bg-white': !isActive,
                       })
@@ -285,7 +285,7 @@ const Sidebar = (): JSX.Element => {
                     />
                     <h2
                       className={cn(
-                        'text-sm whitespace-pre duration-500 transition-opacity text-basic group-hover:hidden',
+                        'text-xs whitespace-pre duration-500 transition-opacity text-basic group-hover:hidden',
                         !expanded && 'opacity-0 overflow-hidden',
                       )}
                     >
@@ -293,7 +293,7 @@ const Sidebar = (): JSX.Element => {
                     </h2>
                     <h2
                       className={cn(
-                        'text-sm hidden whitespace-pre duration-500 transition-opacity text-theme-basic group-hover:block',
+                        'text-xs hidden whitespace-pre duration-500 transition-opacity text-theme-basic group-hover:block',
                         !expanded && 'opacity-0 overflow-hidden',
                       )}
                     >

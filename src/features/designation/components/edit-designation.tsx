@@ -19,7 +19,7 @@ interface EditDesignationProps {
 
 const Schema = z.object({
   name: z.string(),
-  departmentId: z.string().min(1, { message: 'Department is required' }),
+  department: z.string().min(1, { message: 'Department is required' }),
 });
 
 export type DesignationDetailsInput = z.TypeOf<typeof Schema>;
@@ -44,7 +44,7 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
     const id = data?.id;
     const payload = {
       name: values.name,
-      department: values.departmentId,
+      department: values.department,
     };
     await update<IEditDesignation, IDesignation>('designations', id, payload);
     onDialogChange(dialogKey, false);
@@ -70,7 +70,7 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
       if (departmentOptions) {
         form.reset({
           name: data.name || '',
-          departmentId: data.department?.id || '',
+          department: data.department?.id || '',
         });
       }
     }
@@ -87,7 +87,7 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
             <div className="space-y-4">
               <div className=" w-full">
                 <SelectCustomField
-                  name="departmentId"
+                  name="department"
                   control={form.control}
                   options={departmentOptions}
                   placeholder="Department"
