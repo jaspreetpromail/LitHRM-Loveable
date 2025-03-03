@@ -143,7 +143,6 @@ const OfficialInformation = () => {
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between w-full h-3/4" noValidate>
         <div className="space-y-4">
           <Typography variant="h4">Employee Official Details</Typography>
-          {/* <div className="grid grid-cols-2 gap-4 w-full"> */}
             <SelectField
               isMandatory={true}
               options={EMPLOYEE_TYPE}
@@ -152,14 +151,6 @@ const OfficialInformation = () => {
               label="Employee Type"
               placeholder="Employee Type"
             />
-            {/* <TextField
-              formClass="w-full"
-              name="employeeId"
-              control={form.control}
-              label="Employee Code"
-              placeholder="Employee Code"
-            /> */}
-          {/* </div> */}
           <div className="grid grid-cols-2 gap-4 w-full">
             <SelectField
               isMandatory={true}

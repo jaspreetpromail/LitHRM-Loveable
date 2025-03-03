@@ -42,6 +42,15 @@ const STATUS =[
   { label: 'All', value: 'All' },
 ]
 
+const LEAVETYPEOPTIONS =[
+  { label: "Casual", value: "casual" },
+  { label: "Emergency", value: "emergency" },
+  { label: "Compensatory", value: "compensatory" },
+  { label: "Medical", value: "medical" },
+  { label: "Marital", value: "marital" },
+  { label: "W F H", value: "wfh" },
+]
+
 const POLICIES = [
   { label: 'Asset', value: 'asset' },
   { label: 'Leave', value: 'leave' },
@@ -213,6 +222,7 @@ const ADD_DEPARTMENT = [
 ];
 
 export {
+  LEAVETYPEOPTIONS,
   STATUS,
   RATING_FACTOR,
   RATING_VALUE,

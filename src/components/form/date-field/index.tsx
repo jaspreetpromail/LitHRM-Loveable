@@ -24,6 +24,7 @@ interface DateFieldProps<TFieldValues extends FieldValues, TFieldName extends Fi
   disabled?: boolean;
   toYear?: number;
   isMandatory?: boolean;
+  disabledDates?: (date: Date) => boolean;
 }
 
 /**
@@ -43,6 +44,7 @@ const DateField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
   formClass,
   toYear,
   isMandatory,
+  disabledDates,
 }: DateFieldProps<TFieldValues, TFieldName>): JSX.Element => {
   const [open, setOpen] = React.useState(false);
 
@@ -103,7 +105,7 @@ const DateField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
                   mode="single"
                   selected={field.value}
                   onSelect={handleDateSelect}
-                  disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
+                  disabled={(date) => (disabledDates ? disabledDates(date) : false) || date < new Date('1900-01-01')}
                   initialFocus
                 />
               </PopoverContent>

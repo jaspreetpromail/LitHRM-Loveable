@@ -54,6 +54,14 @@ export interface IDesignation {
   description: string;
   departmentId: string;
 }
+export interface ILeave {
+  fromDate: string;          
+  toDate: string;              
+  reason: string;         
+  subject: string;              
+  type: string; 
+  duration: string;
+}
 
 export interface IRatingFactor {
   id: string;
@@ -174,6 +182,15 @@ export interface IAddEmployeeRating {
 export interface IAddDesignation {
   name?: string;
   description?: string;
+}
+
+export interface ICreateLeave {
+    fromDate?: string | Date;          
+    toDate?: string | Date;              
+    reason?: string;         
+    subject?: string;              
+    type?: string; 
+    duration?: string;
 }
 
 export interface IAddFactor {

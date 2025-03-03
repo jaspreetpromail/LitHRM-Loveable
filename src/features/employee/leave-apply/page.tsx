@@ -2,15 +2,42 @@ import DebouncedSearchInput from '@/components/common/debounced-input';
 import { Button } from '@/components/ui/button';
 import { useActionStore } from '@/features/leaves/components/toggle-store';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
-import { useDialogStore, useLeaveStore } from '@/stores';
+import { useAuthStore, useDialogStore, useLeaveStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
 import { Fragment } from 'react/jsx-runtime';
 import CreateLeave from './components/create-leave';
+import { getById, search } from '@/http/generic-api';
+import { ILeave } from '@/types/leaves';
+import toast from 'react-hot-toast';
+import { useEffect, useState } from 'react';
+import Pagination from '@/features/shared/pagination';
+import EntitiesNotFound from '@/features/shared/entities-not-found';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Typography } from '@/components/common/typography';
+import { dateUtil } from '@/utils/date';
+import Loader from '@/components/common/loaders/loader';
+import { any } from 'zod';
 
 const LeaveApply = () => {
-  const { filters, setFilters } = useLeaveStore();
+  const { expanded } = useSidebarStore();
   const { action, setAction } = useActionStore();
-  const { dialogs, onDialogChange } = useDialogStore();
+  const { onDialogChange } = useDialogStore();
+  const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
+  const store = useAuthStore();
+
+  const {
+    entities,
+    pageNo,
+    pageSize,
+    filters,
+    setEntities,
+    totalRecords,
+    setPageNumber,
+    setPageSize,
+    isNextDisabled,
+    isPrevDisabled,
+    setFilters,
+  } = useLeaveStore();
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -21,9 +48,25 @@ const LeaveApply = () => {
     setAction(value);
   };
 
+  const fetch = async () => {
+    try {
+      const id = store?.user?.id;
+      const response = await search<ILeave>('leaves', {
+        query: { profileId: id },
+      });
+      if (response) setEntities(response);
+    } catch (error) {
+      toast.error('Error getting Leave');
+    }
+  };
+
   const createLeave = () => {
     onDialogChange('createLeave', true);
   };
+
+  useEffect(() => {
+    fetch();
+  }, []);
 
   return (
     <Fragment>
@@ -74,6 +117,94 @@ const LeaveApply = () => {
           </Button>
         </div>
       </div>
+      {!loadingLeaves ? (
+        <Fragment>
+          <div
+            className={cn(
+              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
+            )}
+          >
+            <table className="md:w-full w-max text-left">
+              <thead className="text-[#a9abac] text-xs">
+                <tr className="h-12 border-b">
+                  <th className="pl-6 font-thin">Appliled Date</th>
+                  <th className="pl-2 font-thin">Duration</th>
+                  <th className="pl-2 font-thin">Type</th>
+                  <th className="pl-2 font-thin">Subject</th>
+                  <th className="pl-8 font-thin">Reason</th>
+                </tr>
+              </thead>
+              <tbody>
+                {entities.map((leave) => (
+                  <tr key={leave.id} className="hover:bg-[#F2F2F2]">
+                    <td className='p-2 pl-6'>
+                      <Typography variant='table'>
+                          {dateUtil(leave?.createdAt).format('dd MMM yyyy')}
+                      </Typography>
+                    </td>
+                    <td className="p-2">
+                      <div className="flex flex-col">
+                        <Typography variant='table'>
+                          {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
+                        </Typography>
+                      </div>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant='table'>{leave?.type || 'N/A'}</Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant='table'>{leave?.subject || 'N/A'}</Typography>
+                    </td>
+
+                    <td className="p-2">
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button variant="white" className="bg-transparent">
+                              {leave?.reason.substring(0, 10)}...
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent className="bg-gray-100 box-shadow">
+                            <Typography variant="small" className="text-black">
+                              {leave?.reason}
+                            </Typography>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </td>
+                    <td className="pr-8 p-3 text-end">
+                      <div className="flex justify-end gap-4">
+                        <img className="h-3 w-3 cursor-pointer" src="/images/trash.svg" alt="delete-button" />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+
+                {entities.length === 0 && (
+                  <tr>
+                    <td align="center" colSpan={4}>
+                      <EntitiesNotFound name="Leaves" />
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <Pagination
+            pageNo={pageNo}
+            pageSize={pageSize}
+            totalRecords={totalRecords}
+            isNextDisabled={isNextDisabled}
+            isPrevDisabled={isPrevDisabled}
+            setPageNumber={setPageNumber}
+            setPageSize={setPageSize}
+          />
+        </Fragment>
+      ) : (
+        <Loader />
+      )}
+
       <CreateLeave dialogKey="createLeave" />
     </Fragment>
   );

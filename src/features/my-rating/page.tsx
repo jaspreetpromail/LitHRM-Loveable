@@ -1,19 +1,18 @@
-import { Fragment, useEffect, useState } from 'react';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
+import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { RATING } from '@/constants/select-options';
-import { useDialogStore, useLoadingStore, useMyRatingStore, useSidebarStore } from '@/stores';
-import cn from '@/utils/cn';
-import Header, { HeaderPageTitle } from '../shared/header';
-import AddEmployeeRating from './components/add-employee-rating';
 import { search } from '@/http/generic-api';
-import Pagination from '../shared/pagination';
+import { useDialogStore, useMyRatingStore, useSidebarStore } from '@/stores';
 import { IRMyRating } from '@/types/my-rating';
-import { Typography } from '@/components/common/typography';
-import DeleteEmployee from '../employees/components/delete-employee';
+import cn from '@/utils/cn';
+import { Fragment, useEffect, useState } from 'react';
+import Header, { HeaderPageTitle } from '../shared/header';
+import Pagination from '../shared/pagination';
+import AddEmployeeRating from './components/add-employee-rating';
 import DeleteRating from './components/delete-rating';
 // import { IMyRating } from '@/types/leaves';
 
