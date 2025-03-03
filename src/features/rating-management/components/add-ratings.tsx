@@ -198,7 +198,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
                 />
               </div>
               <div className="w-full">
-                <MultiSelect
+                <MultiSelectTags
                   name="ratingValues"
                   disabled={!form.watch('departmentId')}
                   control={form.control}

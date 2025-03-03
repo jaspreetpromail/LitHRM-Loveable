@@ -125,7 +125,7 @@ const RatingManagement = () => {
               </tr>
             </thead>
             <tbody className="w-max">
-              {items.map((item, index) => (
+              {items.map((item) => (
                 <tr key={item.id} className="hover:bg-[#F2F2F2]">
                   {
                     <>

@@ -146,10 +146,10 @@ const Employees = () => {
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
                   <th className="pl-9 font-thin">Details</th>
-                  <th className="font-thin">Designation</th>
-                  <th className="font-thin">Contact Details</th>
-                  <th className="font-thin">Joined on</th>
-                  <th className="font-thin">Status</th>
+                  <th className="p-2 font-thin">Designation</th>
+                  <th className="p-2 font-thin">Contact Details</th>
+                  <th className="p-2 font-thin">Joined on</th>
+                  <th className="p-2 font-thin">Status</th>
                   <th className="pr-6 font-thin"></th>
                 </tr>
               </thead>
@@ -185,14 +185,14 @@ const Employees = () => {
                         <span className="text-[#4a4949] text-xs">{user?.user?.email || 'N/A'}</span>
                       </div>
                     </td>
-                    <td className="flex items-center justify-center gap-2 pt-6">
+                    <td className="flex gap-2 pt-6 p-2">
                       <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                       <h2 className="text-xs text-[#4a4949] justify-center items-center">
                         {dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}
                       </h2>
                     </td>
-                    <td>
-                      <span className="p-2 text-xs text-[#4a4949]">{user?.user?.status}</span>
+                    <td className='p-2'>
+                      <span className="text-xs text-[#4a4949]">{user?.user?.status}</span>
                     </td>
                     <td className="p-2 pr-6">
                       <div className="flex gap-3">

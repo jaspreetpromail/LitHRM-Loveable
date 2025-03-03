@@ -5,6 +5,7 @@ import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { STATUS_LEAVES } from '@/constants/select-options';
 import { create, search } from '@/http/generic-api';
 import { useDialogStore, useLeaveStore, useSidebarStore } from '@/stores';
@@ -217,7 +218,20 @@ const Leaves = () => {
                     </td>
 
                     <td className="p-2">
-                      <span className="text-xs text-ellipsis text-[#4a4949]">{leave.reason || 'N/A'}</span>
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button variant="white" className="bg-transparent">
+                              {leave?.reason.substring(0, 10)}...
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent className="bg-gray-100 box-shadow">
+                            <Typography variant="small" className="text-black">
+                              {leave?.reason}
+                            </Typography>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
                     </td>
                     <td className="p-2">
                       <span className="text-xs capitalize text-[#4a4949]">{leave?.type || 'N/A'}</span>
