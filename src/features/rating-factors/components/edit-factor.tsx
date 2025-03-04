@@ -55,7 +55,7 @@ const EditFactor: React.FC<EditFactorProps> = ({ dialogKey,fetchAgain }) => {
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent className="max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Edit Factor</DialogTitle>
+          <DialogTitle className="text-base font-semibold text-[#36393c] mb-8">Edit Factor</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>

@@ -33,7 +33,7 @@ const schema = z.object({
 export type AddEmployeeRatingInput = z.infer<typeof schema>;
 
 const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetch }) => {
-  const { onDialogChange } = useDialogStore();
+  const { dialogs, onDialogChange } = useDialogStore();
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
   const { entities: departmentFactors, setEntities } = useDepartmentRatingFactorStore();
 
@@ -149,6 +149,10 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
       fetchFactors();
     }
   }, [selectedEmployee]);
+
+  useEffect(()=>{
+    return ()=> form.reset()
+  },[dialogs[dialogKey]])
 
   return (
     <CustomDialog dialogKey={dialogKey} title="Add Employee Rating" className="max-w-[500px] max-h-[500]">

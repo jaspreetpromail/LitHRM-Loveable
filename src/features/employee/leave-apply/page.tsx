@@ -17,6 +17,7 @@ import { Typography } from '@/components/common/typography';
 import { dateUtil } from '@/utils/date';
 import Loader from '@/components/common/loaders/loader';
 import { any } from 'zod';
+import DeleteLeave from './components/delete-leave';
 
 const LeaveApply = () => {
   const { expanded } = useSidebarStore();
@@ -63,6 +64,10 @@ const LeaveApply = () => {
   const createLeave = () => {
     onDialogChange('createLeave', true);
   };
+
+  const deleteLeave =(id: string)=>{
+    onDialogChange('deleteLeave', true, id);
+  }
 
   useEffect(() => {
     fetch();
@@ -138,23 +143,21 @@ const LeaveApply = () => {
               <tbody>
                 {entities.map((leave) => (
                   <tr key={leave.id} className="hover:bg-[#F2F2F2]">
-                    <td className='p-2 pl-6'>
-                      <Typography variant='table'>
-                          {dateUtil(leave?.createdAt).format('dd MMM yyyy')}
-                      </Typography>
+                    <td className="p-2 pl-6">
+                      <Typography variant="table">{dateUtil(leave?.createdAt).format('dd MMM yyyy')}</Typography>
                     </td>
                     <td className="p-2">
                       <div className="flex flex-col">
-                        <Typography variant='table'>
+                        <Typography variant="table">
                           {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
                         </Typography>
                       </div>
                     </td>
                     <td className="p-2">
-                      <Typography variant='table'>{leave?.type || 'N/A'}</Typography>
+                      <Typography variant="table">{leave?.type || 'N/A'}</Typography>
                     </td>
                     <td className="p-2">
-                      <Typography variant='table'>{leave?.subject || 'N/A'}</Typography>
+                      <Typography variant="table">{leave?.subject || 'N/A'}</Typography>
                     </td>
 
                     <td className="p-2">
@@ -175,7 +178,12 @@ const LeaveApply = () => {
                     </td>
                     <td className="pr-8 p-3 text-end">
                       <div className="flex justify-end gap-4">
-                        <img className="h-3 w-3 cursor-pointer" src="/images/trash.svg" alt="delete-button" />
+                        <img
+                          onClick={() => deleteLeave(leave.id)}
+                          className="h-3 w-3 cursor-pointer"
+                          src="/images/trash.svg"
+                          alt="delete-button"
+                        />
                       </div>
                     </td>
                   </tr>
@@ -183,7 +191,7 @@ const LeaveApply = () => {
 
                 {entities.length === 0 && (
                   <tr>
-                    <td align="center" colSpan={4}>
+                    <td align="center" colSpan={5}>
                       <EntitiesNotFound name="Leaves" />
                     </td>
                   </tr>
@@ -205,7 +213,8 @@ const LeaveApply = () => {
         <Loader />
       )}
 
-      <CreateLeave dialogKey="createLeave" />
+      <CreateLeave  dialogKey="createLeave" refetch={fetch}/>
+      <DeleteLeave dialogKey='deleteLeave' fetchAgain={fetch}/>
     </Fragment>
   );
 };

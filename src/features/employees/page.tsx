@@ -18,6 +18,7 @@ import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import DeleteEmployee from './components/delete-employee';
+import { Typography } from '@/components/common/typography';
 
 const Employees = () => {
   const navigate = useNavigate();
@@ -120,13 +121,13 @@ const Employees = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <FilterSelect
-          title="departments"
+          title="Departments"
           className="w-full"
           placeholder="Filter By Department"
           options={departmentOptions}
           onChange={onDepSelectChange}
         />
-        <FilterSelect className="w-full" placeholder="Filter" options={STATUS} onChange={onSelectChange} />
+        <FilterSelect title='Status' className="w-full" placeholder="Filter By Rating" options={STATUS} onChange={onSelectChange} />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-1 items-end">
           <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
             + Add Employee
@@ -145,12 +146,12 @@ const Employees = () => {
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
-                  <th className="pl-9 font-thin">Details</th>
-                  <th className="p-2 font-thin">Designation</th>
-                  <th className="p-2 font-thin">Contact Details</th>
-                  <th className="p-2 font-thin">Joined on</th>
-                  <th className="p-2 font-thin">Status</th>
-                  <th className="pr-6 font-thin"></th>
+                  <th className="pl-6 font-thin">Details</th>
+                  <th className="px-2 font-thin">Designation</th>
+                  <th className="px-2 font-thin">Contact Details</th>
+                  <th className="px-2 font-thin">Joined on</th>
+                  <th className="px-2 font-thin">Status</th>
+                  <th className="md:pr-4 p-2 font-thin"></th>
                 </tr>
               </thead>
               <tbody>
@@ -158,10 +159,10 @@ const Employees = () => {
                   <tr
                     onClick={() => navigate('/employees/employee-details/' + user.id)}
                     key={user.id}
-                    className="hover:bg-[#F2F2F2] w-max"
+                    className="hover:bg-[#F2F2F2]"
                   >
-                    <td className="p-2">
-                      <div className="flex gap-3 items-center pl-5">
+                    <td className="pl-6 pr-2">
+                      <div className="flex gap-3 items-center">
                         <Avatar className="border border-theme-border">
                           <AvatarImage className="object-cover object-top" src={user?.imgUrl} />
                           <AvatarFallback>
@@ -169,8 +170,8 @@ const Employees = () => {
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col">
-                          <span className="text-xs font-bold w-max">{user.employeeId}</span>
-                          <span className="text-xs text-[#5c5b5b] w-max">{user?.user?.fullName || 'N/A'}</span>
+                          <Typography variant='small' className=" font-bold">{user.employeeId}</Typography>
+                          <Typography variant='table'>{user?.user?.fullName || 'N/A'}</Typography>
                         </div>
                       </div>
                     </td>
@@ -181,21 +182,23 @@ const Employees = () => {
                     </td>
                     <td className="p-2">
                       <div className="flex flex-col break-words w-32">
-                        <span className="text-[#4a4949] text-xs w-max">{user?.user?.phone || 'N/A'}</span>
-                        <span className="text-[#4a4949] text-xs">{user?.user?.email || 'N/A'}</span>
+                        <Typography variant='table'>{user?.user?.phone || 'N/A'}</Typography>
+                        <Typography variant='table'>{user?.user?.email || 'N/A'}</Typography>
                       </div>
                     </td>
-                    <td className="flex gap-2 pt-6 p-2">
-                      <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                      <h2 className="text-xs text-[#4a4949] justify-center items-center">
-                        {dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}
-                      </h2>
+                    <td className="gap-2 p-2 w-max">
+                      <div className='flex gap-2 justify-right items-center'>
+                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                        <Typography variant='table'>
+                          {dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}
+                        </Typography>
+                      </div>
                     </td>
-                    <td className='p-2'>
+                    <td className="p-2">
                       <span className="text-xs text-[#4a4949]">{user?.user?.status}</span>
                     </td>
-                    <td className="p-2 pr-6">
-                      <div className="flex gap-3">
+                    <td className="pl-2 md:pr-4">
+                      <div className="flex gap-2">
                         <img className="h-3 w-3 cursor-pointer" src="/images/edit.svg" alt="edit-button" />
                         <img
                           onClick={(e) => {
@@ -212,7 +215,7 @@ const Employees = () => {
                 ))}
                 {entities.length === 0 && (
                   <tr>
-                    <td align="center" colSpan={4}>
+                    <td align="center" colSpan={6}>
                       <EntitiesNotFound name="Employees" />
                     </td>
                   </tr>

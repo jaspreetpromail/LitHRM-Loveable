@@ -172,7 +172,7 @@ const Leaves = () => {
                 <tr className="h-12 border-b">
                   <th className="pl-6 font-thin">Employee details</th>
                   <th className="pl-2 font-thin">Duration</th>
-                  <th className="pl-2 font-thin">Description</th>
+                  <th className="pl-8 font-thin">Description</th>
                   <th className="pl-2 font-thin">Type</th>
                   {action !== 'pending' && (
                     <th align="center" className="p-2 font-thin">
@@ -185,13 +185,12 @@ const Leaves = () => {
                     </th>
                   )}
                   <th className="pl-2 font-thin"></th>
-                  <th className="pl-2 font-thin"></th>
                 </tr>
               </thead>
               <tbody>
                 {entities.map((leave) => (
                   <tr key={leave.id} className="hover:bg-[#F2F2F2]">
-                    <td className="p-2 px-4">
+                    <td className="p-2 pl-6">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-primary">
                           <AvatarImage className="object-cover object-top" src={leave?.createdBy?.imgUrl} />

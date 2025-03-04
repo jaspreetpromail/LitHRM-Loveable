@@ -55,11 +55,11 @@ export interface IDesignation {
   departmentId: string;
 }
 export interface ILeave {
-  fromDate: string;          
-  toDate: string;              
-  reason: string;         
-  subject: string;              
-  type: string; 
+  fromDate: string;
+  toDate: string;
+  reason: string;
+  subject: string;
+  type: string;
   duration: string;
 }
 
@@ -185,12 +185,12 @@ export interface IAddDesignation {
 }
 
 export interface ICreateLeave {
-    fromDate?: string | Date;          
-    toDate?: string | Date;              
-    reason?: string;         
-    subject?: string;              
-    type?: string; 
-    duration?: string;
+  fromDate?: string | Date;
+  toDate?: string | Date;
+  reason?: string;
+  subject?: string;
+  type?: string;
+  duration?: string;
 }
 
 export interface IAddFactor {
@@ -222,6 +222,11 @@ export interface IEditFactor {
 export interface IEditValue {
   ratingName?: string;
   ratingValue?: number;
+}
+
+export interface IEditRating {
+  ratingFactorId?: string;
+  ratingValueIds?: string[];
 }
 
 export interface IEditDesignation {}
