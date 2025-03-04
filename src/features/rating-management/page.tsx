@@ -6,7 +6,6 @@ import { get, search } from '@/http/generic-api';
 import {
   useDepartmentsStore,
   useDesignationOptionsStore,
-  useDesignationStore,
   useDialogStore,
   useRatingManagementStore,
   useSidebarStore,
@@ -15,19 +14,16 @@ import { IDepartment, IRatings } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
+import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddRatings, { LoadingSkeleton } from './components/add-ratings';
 import DeleteRatings from './components/delete-ratings';
-import EntitiesNotFound from '../shared/entities-not-found';
 import EditRatings from './components/edit-ratings';
-import Designation from '../designation/page';
-import { useForm } from 'react-hook-form';
 
 const RatingManagement = () => {
   const { onDialogChange } = useDialogStore();
   const { expanded } = useSidebarStore();
-  const form = useForm();
   const {
     entities: items,
     pageNo,
@@ -41,13 +37,10 @@ const RatingManagement = () => {
     isNextDisabled,
     isPrevDisabled,
   } = useRatingManagementStore();
-  const onSearch = (value: string) => {
-    setFilters({ search: value });
-  };
+
   const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
   const { entities: designation, setEntities: setDesignation } = useDesignationOptionsStore();
 
-  const { entities } = useDesignationStore();
   const [loading, setLoading] = useState<boolean>(false);
 
   const departmentOptions = [
@@ -55,6 +48,58 @@ const RatingManagement = () => {
     { value: 'all', label: 'All' },
   ];
   const designationOptions = [...(designation?.map((item) => ({ value: item.id, label: item?.name })) || [])];
+
+  const fetchDesignation = async (id: string) => {
+    try {
+      setLoading(true);
+      const response = await get<any>('designations', {
+        serverPageInput: {
+          serverPaging: false,
+          query: { departmentId: id },
+        },
+      });
+      if (response) {
+        setDesignation(response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onDepSelectChange = (value: string) => {
+    if (value === 'all') {
+      setFilters({});
+      return;
+    }
+
+    setFilters({ departmentName: value });
+
+    const selectedDep = department?.filter((item) => item?.name === value);
+
+    fetchDesignation(selectedDep[0]?.id);
+  };
+
+  const onDesSelectChange = (value: string) => {
+    setFilters({ designationId: value });
+  };
+
+  const onSearch = (value: string) => {
+    setFilters({ search: value });
+  };
+
+  const addRatings = () => {
+    onDialogChange('addRatings', true);
+  };
+
+  const deleteRatings = (item: IRatings) => {
+    onDialogChange('deleteRatings', true, item);
+  };
+
+  const editRatings = (item: IRatings) => {
+    onDialogChange('editRatings', true, item);
+  };
 
   const fetch = async () => {
     try {
@@ -80,65 +125,9 @@ const RatingManagement = () => {
       }
     } catch (error) {
       console.error('Error', error);
-    } finally {
-      setLoading(false);
     }
   };
-
-  const fetchDesignation = async (id: string) => {
-    try {
-      const response = await get<any>('designations', {
-        serverPageInput: {
-          serverPaging: false,
-          query: { departmentId: id },
-        },
-      });
-      if (response) {
-        setDesignation(response);
-      }
-    } catch (error) {
-      console.error('Error', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const onDepSelectChange = (value: string) => {
-    if (value === 'all') {
-      setFilters({});
-      return;
-    }
-    setFilters({ departmentName: value });
-
-    const selectedDep = department?.filter((item) => item?.name === value);
-
-    fetchDesignation(selectedDep[0]?.id);
-  };
-
-  const onDesSelectChange = (value: string) => {
-    if (value === 'all') {
-      setFilters({});
-      return;
-    }
-    setFilters({ designationId: value });
-  };
-
-  const addRatings = () => {
-    onDialogChange('addRatings', true);
-  };
-
-  const deleteRatings = (item: IRatings) => {
-    onDialogChange('deleteRatings', true, item);
-  };
-
-  const editRatings = (item: IRatings) => {
-    onDialogChange('editRatings', true, item);
-  };
-
-  const fetchAgain = () => {
-    fetch();
-  };
-
+  console.log(filters);
   useEffect(() => {
     fetchDepartment();
   }, []);
@@ -156,7 +145,6 @@ const RatingManagement = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <FilterSelect
-          title="Departments"
           className="w-full"
           placeholder="Filter By Department"
           options={departmentOptions}
@@ -166,9 +154,8 @@ const RatingManagement = () => {
           <LoadingSkeleton />
         ) : (
           <FilterSelect
-            title="Designation"
             className="w-full"
-            disabled={form.watch('departmentId')}
+            disabled={!filters['departmentName'] || filters['departmentName'] === 'all'}
             placeholder="Filter By Designation"
             options={designationOptions}
             onChange={onDesSelectChange}
@@ -242,7 +229,7 @@ const RatingManagement = () => {
                 </tr>
               ))}
 
-              {items.length === 0 && (
+              {items?.length === 0 && (
                 <tr>
                   <td align="center" colSpan={5}>
                     <EntitiesNotFound name="Ratings" />
@@ -262,9 +249,9 @@ const RatingManagement = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <AddRatings fetchAgain={fetchAgain} dialogKey="addRatings" />
-      <DeleteRatings fetchAgain={fetchAgain} dialogKey="deleteRatings" />
-      <EditRatings fetchAgain={fetchAgain} dialogKey="editRatings" />
+      <AddRatings fetchAgain={fetch} dialogKey="addRatings" />
+      <DeleteRatings fetchAgain={fetch} dialogKey="deleteRatings" />
+      <EditRatings fetchAgain={fetch} dialogKey="editRatings" />
     </Fragment>
   );
 };
