@@ -6,6 +6,7 @@ import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { IDepartment, IEditDepartment } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { DialogTitle } from '@radix-ui/react-dialog';
 import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -53,7 +54,7 @@ const EditDepartment: React.FC<EditDepartmentProps> = ({ dialogKey,fetchAgain })
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent className="max-w-[500px]">
         <DialogHeader>
-          <h2 className="text-base font-semibold text-[#36393c] mb-8">Edit Department</h2>
+          <DialogTitle className="text-base font-semibold text-[#36393c] mb-8">Edit Department</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>

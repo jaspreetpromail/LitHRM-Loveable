@@ -196,7 +196,7 @@ const REPORTING_MANAGER_OPTIONS = [
 ];
 
 const MARITAL_STATUS = [
-  { label: 'Single', value: 'single' },
+  { label: 'Unmarried', value: 'unmarried' },
   { label: 'Married', value: 'married' },
 ];
 

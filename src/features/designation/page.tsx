@@ -13,6 +13,7 @@ import AddDesignation from './components/add-designation';
 import DeleteDesignation from './components/delete-designation';
 import EditDesignation from './components/edit-designation';
 import Loader from '@/components/common/loaders/loader';
+import EntitiesNotFound from '../shared/entities-not-found';
 
 const Designation = () => {
   const { expanded } = useSidebarStore();
@@ -118,6 +119,7 @@ const Designation = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <FilterSelect
+          title="Department"
           className="w-full"
           placeholder="Filter By Department"
           options={departmentOptions}
@@ -140,7 +142,7 @@ const Designation = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b w-max">
-                <th className="pl-14 font-thin">Designation</th>
+                <th className="pl-10 font-thin">Designation</th>
                 <th className="font-thin">Department Name</th>
                 <th className="text-end font-thin pr-8">Action</th>
               </tr>
@@ -157,7 +159,7 @@ const Designation = () => {
                   {items.map((item) => (
                     <tr key={item.id} className="hover:bg-[#F2F2F2] ">
                       <td>
-                        <span className="pl-14 text-[#4a4949] w-max text-xs">{item?.name}</span>
+                        <span className="pl-10 text-[#4a4949] w-max text-xs">{item?.name}</span>
                       </td>
                       <td>
                         <span className="text-[#4a4949] text-xs">{item?.department?.name}</span>
@@ -181,6 +183,14 @@ const Designation = () => {
                     </tr>
                   ))}
                 </>
+              )}
+
+              {items.length === 0 && (
+                <tr>
+                  <td align="center" colSpan={3}>
+                    <EntitiesNotFound name="Designations" />
+                  </td>
+                </tr>
               )}
             </tbody>
           </table>

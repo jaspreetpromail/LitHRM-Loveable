@@ -35,7 +35,7 @@ export type CreateLeaveInput = z.TypeOf<typeof Schema>;
 
 const CreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch }) => {
   const { dialogs, onDialogChange } = useDialogStore();
-  const store = useAuthStore()
+  const store = useAuthStore();
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -51,8 +51,8 @@ const CreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch }) => {
 
   const onSubmit: SubmitHandler<CreateLeaveInput> = async (values) => {
     const payload = {
-       ...values,
-       profileId:store?.user?.id
+      ...values,
+      profileId: store?.user?.id,
     };
     await create<ICreateLeave, ILeave>('leaves', payload);
     onDialogChange(dialogKey, false);
@@ -71,58 +71,61 @@ const CreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch }) => {
           </DialogTitle>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between space-y-4" noValidate>
-            <div className="flex gap-4">
-              <DateField
-                isMandatory={true}
-                disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
-                formClass="w-full"
-                name="fromDate"
-                control={form.control}
-                label="From"
-              />
-              <DateField
-                isMandatory={true}
-                disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
-                formClass="w-full"
-                name="toDate"
-                control={form.control}
-                label="To"
-              />
-            </div>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between space-y-10" noValidate>
+            <div className=' space-y-2'>
+              <div className="flex gap-4">
+                <DateField
+                  isMandatory={true}
+                  disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                  formClass="w-full"
+                  name="fromDate"
+                  control={form.control}
+                  label="From"
+                />
+                <DateField
+                  isMandatory={true}
+                  disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                  formClass="w-full"
+                  name="toDate"
+                  control={form.control}
+                  label="To"
+                />
+              </div>
 
-            <div className="w-full">
-              <SelectCustomField
-                name="type"
-                control={form.control}
-                options={LEAVETYPEOPTIONS}
-                label="Type of Leave"
-                placeholder="Leave Type"
-              />
-            </div>
+              <div className="w-full">
+                <SelectCustomField
+                  name="type"
+                  control={form.control}
+                  options={LEAVETYPEOPTIONS}
+                  label="Type of Leave"
+                  placeholder="Leave Type"
+                />
+              </div>
 
-            <div className="w-full">
-              <TextField
-                isMandatory={true}
-                formClass="w-full"
-                name="subject"
-                control={form.control}
-                label="Subject"
-                placeholder="Subject"
-              />
+              <div className="w-full">
+                <TextField
+                  isMandatory={true}
+                  formClass="w-full"
+                  name="subject"
+                  control={form.control}
+                  label="Subject"
+                  placeholder="Subject"
+                />
+              </div>
+              <div className="w-full">
+                <TextField
+                  isMandatory={true}
+                  formClass="w-full"
+                  name="reason"
+                  control={form.control}
+                  label="Reason"
+                  placeholder="Reason"
+                />
+              </div>
             </div>
-            <div className="w-full">
-              <TextField
-                isMandatory={true}
-                formClass="w-full"
-                name="reason"
-                control={form.control}
-                label="Reason"
-                placeholder="Reason"
-              />
+            <div className="flex justify-center">
+              <LoadingButton className="w-28">Confirm Out</LoadingButton>
             </div>
-
-            <LoadingButton className="w-28">Confirm Out</LoadingButton>
           </form>
         </Form>
       </DialogContent>

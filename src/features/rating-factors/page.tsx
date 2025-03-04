@@ -6,6 +6,7 @@ import { IRatingFactor } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { useEffect } from 'react';
 import { Fragment } from 'react/jsx-runtime';
+import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddFactor from './components/add-factor';
@@ -100,14 +101,14 @@ const RatingFactors = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
-                <th className="pl-14 font-thin">Factors</th>
+                <th className="pl-10 font-thin">Factors</th>
                 <th className="font-thin text-end pr-10">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">
-              {items?.map((item,) => (
+              {items?.map((item) => (
                 <tr key={item.id} className="hover:bg-[#F2F2F2] ">
-                  <td className="pl-14">
+                  <td className="pl-10">
                     <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
                   </td>
                   <td className="pr-8 p-3">
@@ -128,6 +129,14 @@ const RatingFactors = () => {
                   </td>
                 </tr>
               ))}
+
+              {items.length === 0 && (
+                <tr>
+                  <td align="center" colSpan={2}>
+                    <EntitiesNotFound name="Rating Factors" />
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

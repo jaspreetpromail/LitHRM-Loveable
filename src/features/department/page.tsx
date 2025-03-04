@@ -12,6 +12,7 @@ import EditDepartment from './components/edit-department';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import DeleteDepartment from './components/delete-department';
 import Loader from '@/components/common/loaders/loader';
+import EntitiesNotFound from '../shared/entities-not-found';
 
 const Department = () => {
   const { onDialogChange } = useDialogStore();
@@ -104,7 +105,7 @@ const Department = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
-                <th className="pl-14 font-thin">Department Name</th>
+                <th className="pl-10 font-thin">Department Name</th>
                 <th className="text-right font-thin pr-8">Action</th>
               </tr>
             </thead>
@@ -120,7 +121,7 @@ const Department = () => {
                   {items.map((item) => (
                     <tr key={item.id} className="hover:bg-[#F2F2F2]">
                       <td>
-                        <span className="pl-14 text-[#4a4949] text-xs">{item?.name}</span>
+                        <span className="pl-10 text-[#4a4949] text-xs">{item?.name}</span>
                       </td>
                       <td className="pr-8 p-3 text-end">
                         <div className="flex justify-end gap-4">
@@ -141,6 +142,14 @@ const Department = () => {
                     </tr>
                   ))}
                 </>
+              )}
+
+              {items.length === 0 && (
+                <tr>
+                  <td align="center" colSpan={2}>
+                    <EntitiesNotFound name="Departments" />
+                  </td>
+                </tr>
               )}
             </tbody>
           </table>

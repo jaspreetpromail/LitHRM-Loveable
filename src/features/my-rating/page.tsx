@@ -14,6 +14,7 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEmployeeRating from './components/add-employee-rating';
 import DeleteRating from './components/delete-rating';
+import EntitiesNotFound from '../shared/entities-not-found';
 // import { IMyRating } from '@/types/leaves';
 
 const MyRating = () => {
@@ -91,7 +92,7 @@ const MyRating = () => {
   }, [pageNo, pageSize, filters]);
 
   return (
-    <Fragment>  
+    <Fragment>
       <Header>
         <HeaderPageTitle>Ratings</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
@@ -173,6 +174,14 @@ const MyRating = () => {
                     </td>
                   </tr>
                 ))}
+
+                {items.length === 0 && (
+                  <tr>
+                    <td align="center" colSpan={4}>
+                      <EntitiesNotFound name="Ratings" />
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

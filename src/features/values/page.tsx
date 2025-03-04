@@ -11,6 +11,7 @@ import AddValue from './components/add-value';
 import EditValue from './components/edit-value';
 import DeleteValue from './components/delete-value';
 import { IValue } from '@/types/leaves';
+import EntitiesNotFound from '../shared/entities-not-found';
 
 const Values = () => {
   const { onDialogChange } = useDialogStore();
@@ -65,8 +66,6 @@ const Values = () => {
     onDialogChange('editValue', true, item);
   };
 
- 
-
   useEffect(() => {
     fetch();
   }, [pageNo, pageSize, filters]);
@@ -101,7 +100,7 @@ const Values = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
-                <th className="pl-14 font-thin">Name</th>
+                <th className="pl-10 font-thin">Name</th>
                 <th className="p-3 font-thin">Value</th>
                 <th className="font-thin text-end pr-8">Action</th>
               </tr>
@@ -109,7 +108,7 @@ const Values = () => {
             <tbody className="w-max">
               {items.map((item, index) => (
                 <tr key={item.id} className="hover:bg-[#F2F2F2] w-max">
-                  <td className='pl-14'>
+                  <td className="pl-10">
                     <span className="text-[#4a4949] text-xs">{item.ratingName}</span>
                   </td>
                   <td>
@@ -133,6 +132,14 @@ const Values = () => {
                   </td>
                 </tr>
               ))}
+
+              {items.length === 0 && (
+                <tr>
+                  <td align="center" colSpan={3}>
+                    <EntitiesNotFound name="Values" />
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

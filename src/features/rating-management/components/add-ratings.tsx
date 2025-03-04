@@ -133,6 +133,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
       ratingFactorIds: [...values.ratingFactorId],
       ratingValueIds: [...values.ratingValues],
     };
+    setLoading(true)
     await create<IAddRatings, IRatings>('departmentRatingFactors', payload);
     onDialogChange(dialogKey, false);
     form.reset();
@@ -155,6 +156,10 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
       fetchDesignation();
     }
   }, [departmentId]);
+
+  useEffect(()=>{
+    return ()=> form.reset()
+  },[dialogs[dialogKey]])
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)} modal>
