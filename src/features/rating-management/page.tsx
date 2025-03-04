@@ -74,7 +74,7 @@ const RatingManagement = () => {
       return;
     }
 
-    setFilters({ departmentName: value });
+    setFilters({ ...filters, departmentName: value });
 
     const selectedDep = department?.filter((item) => item?.name === value);
 
@@ -82,11 +82,11 @@ const RatingManagement = () => {
   };
 
   const onDesSelectChange = (value: string) => {
-    setFilters({ designationId: value });
+    setFilters({ ...filters, designationId: value });
   };
 
   const onSearch = (value: string) => {
-    setFilters({ search: value });
+    setFilters({ ...filters, search: value });
   };
 
   const addRatings = () => {
@@ -127,7 +127,6 @@ const RatingManagement = () => {
       console.error('Error', error);
     }
   };
-  console.log(filters);
   useEffect(() => {
     fetchDepartment();
   }, []);
