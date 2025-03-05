@@ -32,7 +32,6 @@ const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgain }) => {
   });
 
   const onSubmit: SubmitHandler<FactorDetailsInput> = async (values) => {
-    console.log('object');
     await create<IAddFactor, IRatingFactor>('ratingFactors', values);
     onDialogChange(dialogKey, false);
     fetchAgain();
@@ -44,7 +43,7 @@ const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgain }) => {
   }, [dialogs[dialogKey]]);
 
   return (
-    <CustomDialog dialogKey={dialogKey} title="Edit Factor" className="max-w-[500px]">
+    <CustomDialog dialogKey={dialogKey} title="Add Factor" className="max-w-[500px]">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="space-y-4">
