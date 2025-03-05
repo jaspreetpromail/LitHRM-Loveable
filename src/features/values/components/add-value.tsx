@@ -53,6 +53,10 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
     form.reset();
   };
 
+  useEffect(()=>{
+    return ()=> form.reset()
+  },[dialogs[dialogKey]])
+
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent className="max-w-[500px]">

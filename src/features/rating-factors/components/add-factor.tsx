@@ -65,6 +65,10 @@ const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgian }) => {
     fetchDepartment();
   }, [pageNo, pageSize, filters]);
 
+  useEffect(()=>{
+    return ()=> form.reset()
+  },[dialogs[dialogKey]])
+
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent className="max-w-[500px]">

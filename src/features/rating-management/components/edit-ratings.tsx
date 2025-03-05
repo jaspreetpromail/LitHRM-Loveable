@@ -58,10 +58,11 @@ const EditRatings: React.FC<EditRatingsProps> = ({ dialogKey, fetchAgain }) => {
     }
   };
 
+
   const onSubmit: SubmitHandler<RatingsDetailsInput> = async (values) => {
     const payload = {
       ratingFactor: {
-        ratingFactorId: data?.ratingFactor?.ratingFactorId,
+        ratingFactorId: data?.ratingFactor?.factor?.id,
         ratingValueIds: values.ratingValues,
       },
     };

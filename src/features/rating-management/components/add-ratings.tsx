@@ -1,5 +1,4 @@
 import LoadingButton from '@/components/common/loading-button';
-import MultiSelect from '@/components/form/multi-select';
 import SelectField from '@/components/form/select-field';
 import MultiSelectTags from '@/components/form/tags-input/select-tag';
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
@@ -133,7 +132,6 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
       ratingFactorIds: [...values.ratingFactorId],
       ratingValueIds: [...values.ratingValues],
     };
-    setLoading(true)
     await create<IAddRatings, IRatings>('departmentRatingFactors', payload);
     onDialogChange(dialogKey, false);
     form.reset();
