@@ -39,7 +39,7 @@ const SIDEBAR_ITEMS = [
   },
   {
     path: Paths.MY_RATING,
-    title: 'My Rating',
+    title: 'Rating',
     extras: false,
     options: [],
     roles: ['SUPER_ADMIN'],

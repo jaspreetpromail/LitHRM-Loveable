@@ -1,6 +1,6 @@
 import CustomDialog from '@/components/common/dialog';
+import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
-import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
@@ -12,29 +12,36 @@ import { z } from 'zod';
 
 interface AddFactorProps {
   dialogKey: string;
-  fetchAgain: () => void;
+  fetchAgian: () => void;
 }
 
 const Schema = z.object({
   name: z.string().min(1, 'Name is required'),
+  description: z.string(),
 });
 
 export type FactorDetailsInput = z.TypeOf<typeof Schema>;
 
-const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgain }) => {
-  const { dialogs, onDialogChange } = useDialogStore();
+const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgian }) => {
+  const { dialogs, onDialogChange, data } = useDialogStore();
 
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
       name: '',
+      description: '',
     },
   });
 
   const onSubmit: SubmitHandler<FactorDetailsInput> = async (values) => {
-    await create<IAddFactor, IRatingFactor>('ratingFactors', values);
+    const payload = {
+      ...values,
+      description: values.description || 'No description provided',
+    };
+
+    await create<IAddFactor, IRatingFactor>('ratingFactors', payload);
     onDialogChange(dialogKey, false);
-    fetchAgain();
+    fetchAgian();
     form.reset();
   };
 
@@ -43,18 +50,18 @@ const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgain }) => {
   }, [dialogs[dialogKey]]);
 
   return (
-    <CustomDialog dialogKey={dialogKey} title="Add Factor" className="max-w-[500px]">
+    <CustomDialog dialogKey={dialogKey} className="max-w-[500px]" title="Add Factor">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between " noValidate>
-          <div className="space-y-4 mt-8">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
+          <div className="space-y-4">
             <div className=" w-full">
               <TextField name="name" control={form.control} type="text" placeholder="Factor" />
             </div>
           </div>
-          <div className="flex justify-center ml-1 gap-3 mt-4">
-            <Button type="submit" className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400">
+          <div className=" flex justify-center ml-1 gap-3 mt-4">
+            <LoadingButton className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400">
               Save
-            </Button>
+            </LoadingButton>
           </div>
         </form>
       </Form>

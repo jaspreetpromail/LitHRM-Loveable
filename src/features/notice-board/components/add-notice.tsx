@@ -1,10 +1,8 @@
 import { Typography } from '@/components/common/typography';
-import TextField from '@/components/form/text-field';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { useDialogStore } from '@/stores';
-import { useState } from 'react';
 
 interface AddNoticeProps {
   dialogKey: string;

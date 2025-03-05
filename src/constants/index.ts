@@ -14,7 +14,7 @@ export const Paths = {
   EMPLOYEES: '/employees',
   TIMELINES: '/timelines',
   LEAVES: '/leaves',
-  MY_RATING: '/my-rating',
+  MY_RATING: '/rating',
   SALARY: '/salary',
   NOTICE_BOARD: '/notice-board',
   POLICIES: '/policies',
