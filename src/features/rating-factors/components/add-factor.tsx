@@ -45,8 +45,8 @@ const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgain }) => {
   return (
     <CustomDialog dialogKey={dialogKey} title="Add Factor" className="max-w-[500px]">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="space-y-4">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between " noValidate>
+          <div className="space-y-4 mt-8">
             <div className=" w-full">
               <TextField name="name" control={form.control} type="text" placeholder="Factor" />
             </div>
