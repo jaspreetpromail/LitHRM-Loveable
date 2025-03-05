@@ -7,7 +7,7 @@ import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { IAddDepartment, IDepartment } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
@@ -24,7 +24,7 @@ const Schema = z.object({
 export type DepartmentDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey, fetchAgain }) => {
-  const { onDialogChange } = useDialogStore();
+  const { dialogs, onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState(false);
 
   const form = useForm({
@@ -50,6 +50,10 @@ const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey, fetchAgain }) 
       setLoading(false);
     }
   };
+
+   useEffect(()=>{
+      return ()=> form.reset()
+    },[dialogs[dialogKey]])
 
   return (
     <CustomDialog className='max-w-[500px]' dialogKey={dialogKey} title="Add Department">

@@ -18,6 +18,10 @@ import { dateUtil } from '@/utils/date';
 import Loader from '@/components/common/loaders/loader';
 import { any } from 'zod';
 import DeleteLeave from './components/delete-leave';
+import CustomSelect from '@/components/common/custom-select';
+import { STATUS_LEAVES } from '@/constants/select-options';
+import { Check, Info } from 'lucide-react';
+import { X } from 'lucide-react';
 
 const LeaveApply = () => {
   const { expanded } = useSidebarStore();
@@ -49,15 +53,21 @@ const LeaveApply = () => {
     setAction(value);
   };
 
+  const handleStatusFilter = (value: string) => {
+    setFilters({ status: value });
+  };
+
   const fetch = async () => {
     try {
+      setLoadingLeaves(true);
       const id = store?.user?.id;
-      const response = await search<ILeave>('leaves', {
-        query: { profileId: id },
+      const response = await search<ILeave>('leaves', { query: {status: 'pending', profileId: id },
       });
       if (response) setEntities(response);
     } catch (error) {
       toast.error('Error getting Leave');
+    } finally {
+      setLoadingLeaves(false);
     }
   };
 
@@ -65,13 +75,14 @@ const LeaveApply = () => {
     onDialogChange('createLeave', true);
   };
 
-  const deleteLeave =(id: string)=>{
+  const deleteLeave = (id: string) => {
     onDialogChange('deleteLeave', true, id);
-  }
+  };
 
   useEffect(() => {
     fetch();
   }, []);
+  
 
   return (
     <Fragment>
@@ -138,6 +149,17 @@ const LeaveApply = () => {
                   <th className="pl-2 font-thin">Type</th>
                   <th className="pl-2 font-thin">Subject</th>
                   <th className="pl-8 font-thin">Reason</th>
+                  {action !== 'pending' && (
+                    <th align="center" className="p-2 font-thin">
+                      <CustomSelect
+                        className="w-24"
+                        placeholder="Status"
+                        options={STATUS_LEAVES}
+                        onChange={handleStatusFilter}
+                      />
+                    </th>
+                  )}
+                  <th className="pl-8 font-thin"></th>
                 </tr>
               </thead>
               <tbody>
@@ -176,6 +198,30 @@ const LeaveApply = () => {
                         </Tooltip>
                       </TooltipProvider>
                     </td>
+
+                    {action !== 'pending' && (
+                      <td className="p-2" align="center">
+                        <span
+                          className={cn(
+                            'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1',
+                            leave?.status === 'approved'
+                              ? 'bg-green-600'
+                              : leave.status === 'cancelled'
+                                ? 'bg-primary'
+                                : 'bg-gray-500',
+                          )}
+                        >
+                          {leave?.status === 'approved' ? (
+                            <Check size={14} />
+                          ) : leave.status === 'cancelled' ? (
+                            <Info size={14} />
+                          ) : (
+                            <X size={14} />
+                          )}
+                          {leave?.status || 'N/A'}
+                        </span>
+                      </td>
+                    )}
                     <td className="pr-8 p-3 text-end">
                       <div className="flex justify-end gap-4">
                         <img
@@ -213,8 +259,8 @@ const LeaveApply = () => {
         <Loader />
       )}
 
-      <CreateLeave  dialogKey="createLeave" refetch={fetch}/>
-      <DeleteLeave dialogKey='deleteLeave' fetchAgain={fetch}/>
+      <CreateLeave dialogKey="createLeave" refetch={fetch} />
+      <DeleteLeave dialogKey="deleteLeave" fetchAgain={fetch} />
     </Fragment>
   );
 };

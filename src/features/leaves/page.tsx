@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { STATUS_LEAVES } from '@/constants/select-options';
-import { create, search } from '@/http/generic-api';
+import { create, remove, search } from '@/http/generic-api';
 import { useDialogStore, useLeaveStore, useSidebarStore } from '@/stores';
 import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
@@ -73,6 +73,11 @@ const Leaves = () => {
 
   const approveRejectLeave = async (path: string, leaveId: string) => {
     await create<ILeaveStatus, ILeave>('leaves', { leaveId }, path);
+    fetch();
+  };
+
+  const deleteLeave = async (leaveId: string) => {
+    await remove<ILeave>('leaves',  leaveId );
     fetch();
   };
 
@@ -184,6 +189,7 @@ const Leaves = () => {
                       />
                     </th>
                   )}
+                  
                   <th className="pl-2 font-thin"></th>
                 </tr>
               </thead>
@@ -266,7 +272,7 @@ const Leaves = () => {
                             <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                            <DropdownMenuItem onClick={() => approveRejectLeave('disapprove', leave?.id)}>
+                            <DropdownMenuItem onClick={() => approveRejectLeave('reject', leave?.id)}>
                               <Typography variant="small">Reject</Typography>
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => approveRejectLeave('approve', leave?.id)}>
@@ -275,7 +281,7 @@ const Leaves = () => {
                             <DropdownMenuItem onClick={() => approveRejectLeave('cancel', leave?.id)}>
                               <Typography variant="small">Cancel</Typography>
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => approveRejectLeave('delete', leave?.id)}>
+                            <DropdownMenuItem onClick={() => deleteLeave(leave?.id)}>
                               <Typography variant="small">Delete</Typography>
                             </DropdownMenuItem>
                           </DropdownMenuContent>

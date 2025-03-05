@@ -6,6 +6,7 @@ import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { IAddFactor, IRatingFactor } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -21,7 +22,7 @@ const Schema = z.object({
 export type FactorDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgain }) => {
-  const { onDialogChange } = useDialogStore();
+  const { dialogs, onDialogChange } = useDialogStore();
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -38,8 +39,12 @@ const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgain }) => {
     form.reset();
   };
 
+  useEffect(() => {
+    return () => form.reset();
+  }, [dialogs[dialogKey]]);
+
   return (
-    <CustomDialog dialogKey={dialogKey} title="Edit Factor">
+    <CustomDialog dialogKey={dialogKey} title="Edit Factor" className="max-w-[500pxf]">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="space-y-4">

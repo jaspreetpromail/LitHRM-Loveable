@@ -62,6 +62,10 @@ const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey, fetchAgain }
     fetchDepartment();
   }, [pageNo, pageSize, filters]);
 
+  useEffect(()=>{
+    return ()=> form.reset()
+  },[dialogs[dialogKey]])
+
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent className="max-w-[500px]">
@@ -76,7 +80,7 @@ const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey, fetchAgain }
                   name="departmentId"
                   control={form.control}
                   options={departmentOptions}
-                  placeholder="Department"
+                  placeholder="Department"   
                 />
               </div>
               <div className=" w-full">
