@@ -77,7 +77,7 @@ const Leaves = () => {
   };
 
   const deleteLeave = async (leaveId: string) => {
-    await remove<ILeave>('leaves',  leaveId );
+    await remove<ILeave>('leaves', leaveId );
     fetch();
   };
 

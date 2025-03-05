@@ -35,7 +35,7 @@ export type AddEmployeeRatingInput = z.infer<typeof schema>;
 const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetch }) => {
   const { dialogs, onDialogChange } = useDialogStore();
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
-  const { entities: departmentFactors, setEntities } = useDepartmentRatingFactorStore();
+  const { entities: departmentFactors, setEntities, reset } = useDepartmentRatingFactorStore();
 
   const [factorLoading, setFactorLoading] = useState<boolean>(false);
   const [employeesLoading, setEmployeesLoading] = useState<boolean>(false);
@@ -72,7 +72,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
           const matchingValue = values.ratingValues.find(
             (_, index) =>
               departmentFactor?.ratingFactor?.factor?.id === departmentFactors[index]?.ratingFactor?.factor?.id,
-          ); 
+          );
           if (!matchingValue) return null;
 
           return {
@@ -150,9 +150,12 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
     }
   }, [selectedEmployee]);
 
-  useEffect(()=>{
-    return ()=> form.reset()
-  },[dialogs[dialogKey]])
+  useEffect(() => {
+    return () => {
+      reset();
+      form.reset();
+    };
+  }, [dialogs[dialogKey]]);
 
   return (
     <CustomDialog dialogKey={dialogKey} title="Add Employee Rating" className="max-w-[500px] max-h-[500]">

@@ -1,27 +1,25 @@
+import CustomSelect from '@/components/common/custom-select';
 import DebouncedSearchInput from '@/components/common/debounced-input';
+import Loader from '@/components/common/loaders/loader';
+import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { STATUS_LEAVES } from '@/constants/select-options';
 import { useActionStore } from '@/features/leaves/components/toggle-store';
+import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
+import Pagination from '@/features/shared/pagination';
+import { search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useLeaveStore, useSidebarStore } from '@/stores';
+import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
+import { dateUtil } from '@/utils/date';
+import { Check, Info, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
 import CreateLeave from './components/create-leave';
-import { getById, search } from '@/http/generic-api';
-import { ILeave } from '@/types/leaves';
-import toast from 'react-hot-toast';
-import { useEffect, useState } from 'react';
-import Pagination from '@/features/shared/pagination';
-import EntitiesNotFound from '@/features/shared/entities-not-found';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Typography } from '@/components/common/typography';
-import { dateUtil } from '@/utils/date';
-import Loader from '@/components/common/loaders/loader';
-import { any } from 'zod';
 import DeleteLeave from './components/delete-leave';
-import CustomSelect from '@/components/common/custom-select';
-import { STATUS_LEAVES } from '@/constants/select-options';
-import { Check, Info } from 'lucide-react';
-import { X } from 'lucide-react';
 
 const LeaveApply = () => {
   const { expanded } = useSidebarStore();
@@ -61,7 +59,10 @@ const LeaveApply = () => {
     try {
       setLoadingLeaves(true);
       const id = store?.user?.id;
-      const response = await search<ILeave>('leaves', { query: {status: 'pending', profileId: id },
+      const response = await search<ILeave>('leaves', {
+        pageNo,
+        pageSize,
+        query: { status: 'pending', profileId: id, ...filters },
       });
       if (response) setEntities(response);
     } catch (error) {
@@ -81,8 +82,7 @@ const LeaveApply = () => {
 
   useEffect(() => {
     fetch();
-  }, []);
-  
+  }, [pageNo, pageSize, filters]);
 
   return (
     <Fragment>
@@ -163,7 +163,7 @@ const LeaveApply = () => {
                 </tr>
               </thead>
               <tbody>
-                {entities.map((leave) => (
+                {entities?.map((leave) => (
                   <tr key={leave.id} className="hover:bg-[#F2F2F2]">
                     <td className="p-2 pl-6">
                       <Typography variant="table">{dateUtil(leave?.createdAt).format('dd MMM yyyy')}</Typography>
@@ -237,7 +237,7 @@ const LeaveApply = () => {
 
                 {entities.length === 0 && (
                   <tr>
-                    <td align="center" colSpan={5}>
+                    <td align="center" colSpan={6}>
                       <EntitiesNotFound name="Leaves" />
                     </td>
                   </tr>
@@ -245,20 +245,19 @@ const LeaveApply = () => {
               </tbody>
             </table>
           </div>
-          <Pagination
-            pageNo={pageNo}
-            pageSize={pageSize}
-            totalRecords={totalRecords}
-            isNextDisabled={isNextDisabled}
-            isPrevDisabled={isPrevDisabled}
-            setPageNumber={setPageNumber}
-            setPageSize={setPageSize}
-          />
         </Fragment>
       ) : (
         <Loader />
       )}
-
+      <Pagination
+        pageNo={pageNo}
+        pageSize={pageSize}
+        totalRecords={totalRecords}
+        isNextDisabled={isNextDisabled}
+        isPrevDisabled={isPrevDisabled}
+        setPageNumber={setPageNumber}
+        setPageSize={setPageSize}
+      />
       <CreateLeave dialogKey="createLeave" refetch={fetch} />
       <DeleteLeave dialogKey="deleteLeave" fetchAgain={fetch} />
     </Fragment>
