@@ -26,7 +26,7 @@ const LeaveApply = () => {
   const { action, setAction } = useActionStore();
   const { onDialogChange } = useDialogStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
-  const store = useAuthStore();
+  const store = useAuthStore();  
 
   const {
     entities,

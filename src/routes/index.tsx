@@ -25,6 +25,7 @@ import { projectsRoutes } from '@/features/projects/projects.routing';
 import { ratingManagementRoutes } from '@/features/rating-management/rating-management.routing';
 import { categoriesRoutes } from '@/features/categories/categories.routing';
 import { leaveApplyRoutes } from '@/features/employee/leave-apply/leave-apply.routing';
+
 import { Paths } from '@/constants';
 
 const PageNotFound = lazyLoad(

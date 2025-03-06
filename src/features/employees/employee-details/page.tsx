@@ -109,45 +109,44 @@ const EmployeeDetails = () => {
         </div>
 
         <div className="py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-y-2 gap-x-4 px-10">
-          <div className="">
+          <div>
             <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
               Employee Type
             </Typography>
             <Typography variant="small"> {employee?.employeeType || 'N/a'}</Typography>
           </div>
-          <div className="">
+          <div>
             <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
               Employee Code
             </Typography>
             <Typography variant="small"> {employee?.employeeId || 'N/A'}</Typography>
           </div>
-          <div className="">
+          <div>
             <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
               Designation
             </Typography>
             <Typography variant="small"> {employee?.designation?.name || 'N/a'}</Typography>
           </div>
-          <div className="">
+          <div>
             <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
               Department
             </Typography>
             <Typography variant="small"> {employee?.department?.name || 'N/a'}</Typography>
           </div>
-          <div className="">
+          <div>
             <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
               Date of Joining
             </Typography>
             <Typography variant="small"> {dateUtil(employee?.dateOfJoining).format('dd MMM yyyy') || 'N/a'}</Typography>
           </div>
-          <div className="">
+          <div>
             <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
               ESI Number
             </Typography>
             <Typography variant="small"> {employee?.esiAccount || 'N/A'}</Typography>
           </div>
-          <div className="">
+          <div>
             <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-              {' '}
               PF No
             </Typography>
             <Typography variant="small"> {employee?.pfAccount || 'N/A'}</Typography>
