@@ -184,8 +184,8 @@ const RatingManagement = () => {
               <tr className="h-12 border-b">
                 <th className="pl-10 font-thin">Factors</th>
                 <th className="p-3 font-thin">Values</th>
-                <th className="p-3 font-thin">Designation</th>
                 <th className="p-3 font-thin">Department</th>
+                <th className="p-3 font-thin">Designation</th>
                 <th className="font-thin text-end pr-8">Action</th>
               </tr>
             </thead>
@@ -206,13 +206,13 @@ const RatingManagement = () => {
                       </td>
                     </>
                   }
-
-                  <td className="pl-3 p-3">
-                    <Typography variant="table">{item?.designation?.name || 'N/A'}</Typography>
-                  </td>
                   <td className="px-3">
                     <Typography variant="table">{item?.designation?.department?.name || 'N/A'}</Typography>
                   </td>
+                  <td className="pl-3 p-3">
+                    <Typography variant="table">{item?.designation?.name || 'N/A'}</Typography>
+                  </td>
+
                   <td className="pr-8 p-3">
                     <div className="flex gap-4 justify-end">
                       <img

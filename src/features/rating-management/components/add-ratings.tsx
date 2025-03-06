@@ -79,9 +79,9 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   const fetchFactors = async () => {
     try {
       setRequestLoading(false);
-      const response = await search<IRatingFactor>('ratingFactors', {
+      const response = await search<IRatingFactor>('departmentRatingFactors/get/factors', {
         serverPaging: false,
-        query: { ...filters },
+        query: {departmentId: form.watch('departmentId'), ...filters },
       });
       if (response) {
         setEntities(response);
@@ -90,7 +90,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
       console.error('Error', error);
     }
   };
-
+  
   const fetchValues = async () => {
     try {
       setRequestLoading(false);
@@ -142,16 +142,13 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
 
   useEffect(() => {
     fetchDepartment();
-  }, []);
-
-  useEffect(() => {
-    fetchFactors();
-    fetchValues();
-  }, []);
+  }, []); 
 
   useEffect(() => {
     if (departmentId) {
       fetchDesignation();
+      fetchFactors();
+    fetchValues();
     }
   }, [departmentId]);
 

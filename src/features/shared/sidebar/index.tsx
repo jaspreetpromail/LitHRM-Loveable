@@ -119,10 +119,47 @@ const SIDEBAR_ITEMS = [
       },
     ],
   },
+  
   // employee routes
+
+  {
+    path: Paths.DASHBOARD,
+    title: 'Dashboard',
+    extras: false,
+    options: [],
+    roles: ['EMPLOYEE'],
+  },
   {
     path: Paths.LEAVE_APPLY,
     title: 'Leaves',
+    extras: false,
+    options: [],
+    roles: ['EMPLOYEE'],
+  },
+  {
+    path: Paths.EMPLOYEE_RATING,
+    title: 'Rating',
+    extras: false,
+    options: [],
+    roles: ['EMPLOYEE'],
+  },
+  {
+    path: Paths.NOTICE_BOARD,
+    title: 'Notice Board',
+    extras: false,
+    options: [],
+    roles: ['EMPLOYEE'],
+  },
+  {
+    path: Paths.POLICIES,
+    title: 'Policies',
+    extras: false,
+    options: [],
+    roles: ['EMPLOYEE'],
+  },
+  {
+    path: Paths.CALENDAR,
+    title: 'Calendar',
     extras: false,
     options: [],
     roles: ['EMPLOYEE'],
