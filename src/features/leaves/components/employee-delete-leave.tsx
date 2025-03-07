@@ -8,7 +8,7 @@ interface DeleteLeaveProps {
   fetchAgain: () => void;
 }
 
-const DeleteLeave: React.FC<DeleteLeaveProps> = ({ dialogKey, fetchAgain }) => {
+const EmployeeDeleteLeave: React.FC<DeleteLeaveProps> = ({ dialogKey, fetchAgain }) => {
   const { data, dialogs, onDialogChange } = useDialogStore();
 
   const deleteLeave = async () => {
@@ -32,4 +32,4 @@ const DeleteLeave: React.FC<DeleteLeaveProps> = ({ dialogKey, fetchAgain }) => {
   );
 };
 
-export default DeleteLeave;
+export default EmployeeDeleteLeave;

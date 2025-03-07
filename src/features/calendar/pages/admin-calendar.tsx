@@ -5,7 +5,7 @@ import { search } from '@/http/generic-api';
 import { useHolidaysStore, useSidebarStore } from '@/stores';
 import { IHoliday } from '@/types/leaves';
 import cn from '@/utils/cn';
-import { dateUtil } from '@/utils/date';
+import { dateUtil } from '@/utils/date'; 
 import { useEffect } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 

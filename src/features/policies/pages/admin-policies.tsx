@@ -13,7 +13,7 @@ const AdminPolicies: React.FC = () => {
   const { onDialogChange } = useDialogStore();
 
   const newPolicy = () => {
-    onDialogChange('newPolicy', true);
+    onDialogChange('newPolicy', true);  
   };
 
   const { setFilters } = usePoliciesStore();

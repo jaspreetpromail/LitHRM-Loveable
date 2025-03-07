@@ -10,6 +10,7 @@ import { create } from '@/http/generic-api';
 import { useAuthStore, useDialogStore } from '@/stores';
 import { ICreateLeave, ILeave } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -33,7 +34,7 @@ const Schema = z
 
 export type CreateLeaveInput = z.TypeOf<typeof Schema>;
 
-const CreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch }) => {
+const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch }) => {
   const { dialogs, onDialogChange } = useDialogStore();
   const store = useAuthStore();
 
@@ -60,9 +61,13 @@ const CreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch }) => {
     if (refetch) refetch();
   };
 
+  useEffect(() => {
+    return () => form.reset();
+  }, [dialogs[dialogKey]]);
+
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="bg-[#FFFDF9] max-w-[380px]">
+      <DialogContent className="max-w-[380px]">
         <DialogHeader>
           <DialogTitle>
             <Typography variant="body" className="font-semibold mb-6">
@@ -72,7 +77,7 @@ const CreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch }) => {
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between space-y-10" noValidate>
-            <div className=' space-y-2'>
+            <div className=" space-y-2">
               <div className="flex gap-4">
                 <DateField
                   isMandatory={true}
@@ -133,4 +138,4 @@ const CreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch }) => {
   );
 };
 
-export default CreateLeave;
+export default EmployeeCreateLeave;

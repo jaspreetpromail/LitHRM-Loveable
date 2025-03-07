@@ -15,7 +15,7 @@ import cn from '@/utils/cn';
 import { Fragment, useEffect, useState } from 'react';
 import AddEmployeeRating from '../components/add-employee-rating';
 import DeleteRating from '../components/delete-rating';
-import EmployeeRating from '../components/employee-rating';
+import EmployeeRating from '../components/rating-detail';
 
 
 const AdminMyRating = () => {
@@ -128,19 +128,19 @@ const AdminMyRating = () => {
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
                   <th className="pl-6 font-thin">Employee</th>
-                  <th className="font-thin">Designation</th>
-                  <th className="font-thin">Current Rating</th>
-                  <th className="font-thin">Comments</th>
-                  <th className="text-end font-thin pr-5">Action</th>
+                  <th className="px-2 font-thin">Designation</th>
+                  <th className="px-2 font-thin">Current Rating</th>
+                  <th className="px-2 font-thin">Comments</th>
+                  <th className="px-2 text-end font-thin pr-5">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {items?.map((item) => (
                   <tr
-                  onClick={employeeRating} 
+                  onClick={()=>onDialogChange('e-rating-details',true,item.id)} 
                   key={item.id} 
                   className="hover:bg-[#F2F2F2]">
-                    <td className="pl-5">
+                    <td className="pl-6 p-2">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-primary">
                           <AvatarImage className="object-cover object-top" src={item?.ratingTo?.imgUrl} />
@@ -155,18 +155,18 @@ const AdminMyRating = () => {
                       </div>
                     </td>
 
-                    <td className="py-2">
+                    <td className="p-2">
                       <Typography variant="small">{item?.designation?.name || 'N/a'}</Typography>
                     </td>
 
-                    <td className="flex gap-3 py-4">
-                      <img src="/images/ic_star.svg" alt="star" />
-                      <Typography variant="small" className="font-semibold">
+                    <td className="flex gap-3 p-2">
+                      <img src="/images/ic_star.svg" alt="star" className='pt-2' />
+                      <Typography variant="small" className="font-semibold pt-3">
                         {item?.averageRating ? item.averageRating.toFixed(1) : 'N/A'}
                       </Typography>
                     </td>
 
-                    <td className="text-[#131313] break-words w-1/3">
+                    <td className="text-[#131313] p-2">
                       <Typography variant="small" className="break-words">
                         {item?.comment}
                       </Typography>
@@ -174,7 +174,10 @@ const AdminMyRating = () => {
 
                     <td className="pr-10 p-3 flex justify-end">
                       <img
-                        onClick={() => deleteRating(item?.id)}
+                        onClick={(e) =>{ 
+                          e.stopPropagation();
+                          deleteRating(item?.id)
+                        }}
                         className="h-3 w-3 cursor-pointer"
                         src="/images/trash.svg"
                         alt=""
@@ -196,8 +199,8 @@ const AdminMyRating = () => {
         </Fragment>
       ) : (
         <Loader />
-      )}
-      {!requestLoading && (
+      )} 
+      {!requestLoading && (  
         <Pagination
           pageNo={pageNo}
           pageSize={pageSize}
@@ -210,7 +213,7 @@ const AdminMyRating = () => {
       )}
       <AddEmployeeRating dialogKey="addEmployeeRating" refetch={fetch} />
       <DeleteRating refetch={fetch} dialogKey="deleteRating" />
-      <EmployeeRating dialogKey='employeeRating' />
+      <EmployeeRating dialogKey='e-rating-details' />
     </Fragment>
   );
 };
