@@ -119,7 +119,7 @@ const SIDEBAR_ITEMS = [
       },
     ],
   },
-  
+
   // employee routes
 
   {
@@ -130,7 +130,7 @@ const SIDEBAR_ITEMS = [
     roles: ['EMPLOYEE'],
   },
   {
-    path: Paths.LEAVE_APPLY,
+    path: Paths.LEAVES,
     title: 'Leaves',
     extras: false,
     options: [],

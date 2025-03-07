@@ -114,7 +114,6 @@ const PersonalInformation = () => {
               placeholder="contact number"
               maxLength={10}
             />
- 
           </div>
           <TextField
             isMandatory={true}
@@ -151,7 +150,7 @@ const PersonalInformation = () => {
               label="Emergency Contact Name"
               placeholder="Emergency Contact Name"
             />
-           <TextField
+            <TextField
               isMandatory={true}
               formClass="w-full"
               name="emergencyContactNumber"
@@ -164,6 +163,7 @@ const PersonalInformation = () => {
           </div>
 
           <SelectField
+            isMandatory={true}
             name="maritalStatus"
             control={form.control}
             options={MARITAL_STATUS}
@@ -172,6 +172,7 @@ const PersonalInformation = () => {
           />
 
           <SelectField
+            isMandatory={true}
             name="highestEducation"
             control={form.control}
             options={HIGHEST_EDUCATION}
@@ -197,6 +198,7 @@ const PersonalInformation = () => {
             </div>
           </div>
           <TextField
+            isMandatory={true}
             formClass="w-full"
             name="permanentAddress"
             control={form.control}

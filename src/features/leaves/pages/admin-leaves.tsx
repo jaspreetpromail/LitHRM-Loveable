@@ -1,0 +1,347 @@
+import CustomSelect from '@/components/common/custom-select';
+import DebouncedSearchInput from '@/components/common/debounced-input';
+import Loader from '@/components/common/loaders/loader';
+import { Typography } from '@/components/common/typography';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { STATUS_LEAVES } from '@/constants/select-options';
+import { create, remove, search } from '@/http/generic-api';
+import { useDialogStore, useLeaveStore, useSidebarStore } from '@/stores';
+import { ILeave } from '@/types/leaves';
+import cn from '@/utils/cn';
+import { dateUtil } from '@/utils/date';
+import { DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
+import { Check, Info, X } from 'lucide-react';
+import { Fragment, useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import { useActionStore } from '../components/toggle-store';
+import Header, { HeaderPageTitle } from '@/features/shared/header';
+import Pagination from '@/features/shared/pagination';
+import LeaveBalance from '../components/leave-balance';
+import EntitiesNotFound from '@/features/shared/entities-not-found';
+
+
+interface ILeaveStatus {
+  leaveId: string;
+}
+
+const AdminLeaves = () => {
+  const { expanded } = useSidebarStore();
+  const { action, setAction } = useActionStore();
+  const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
+  const { onDialogChange } = useDialogStore();
+
+  const {
+    entities,
+    pageNo,
+    pageSize,
+    filters,
+    setEntities,
+    totalRecords,
+    setPageNumber,
+    setPageSize,
+    isNextDisabled,
+    isPrevDisabled,
+    setFilters,
+  } = useLeaveStore();
+
+  const onSearch = (value: string) => {
+    setFilters({ search: value });
+  };
+
+  const actionToggle = (value: string) => {
+    setFilters({ status: value });
+    setAction(value);
+  };
+
+  const handleStatusFilter = (value: string) => {
+    setFilters({ status: value });
+  };
+
+  const fetch = async () => {
+    try {
+      setLoadingLeaves(true);
+      const response = await search<ILeave>('leaves', { pageNo, pageSize, query: { status: 'pending', ...filters } });
+      if (response) setEntities(response);
+    } catch (error) {
+      toast.error('Error getting Leaves');
+    } finally {
+      setLoadingLeaves(false);
+    }
+  };
+
+  const approveRejectLeave = async (path: string, leaveId: string) => {
+    await create<ILeaveStatus, ILeave>('leaves', { leaveId }, path);
+    fetch();
+  };
+
+  const deleteLeave = async (leaveId: string) => {
+    await remove<ILeave>('leaves', leaveId );
+    fetch();
+  };
+
+  useEffect(() => {
+    fetch();
+  }, [pageNo, pageSize, filters]);
+
+  const getStatusBasedActions = (status: string) => {
+    switch (status) {
+      case 'approved':
+        return [
+          { label: 'Reject', action: 'reject' },
+          { label: 'Cancel', action: 'cancel' },
+          { label: 'Delete', action: 'delete' },
+        ];
+      case 'cancelled':
+        return [
+          { label: 'Approve', action: 'approve' },
+          { label: 'Reject', action: 'reject' },
+          { label: 'Delete', action: 'reject' },
+        ];
+      case 'rejected':
+        return [
+          { label: 'Approve', action: 'approve' },
+          { label: 'Cancel', action: 'cancel' },
+          { label: 'Delete', action: 'reject' },
+        ];
+      default:
+        return [];
+    }
+  };
+
+  const leaveBalance = () => {
+    onDialogChange('leaveBalance', true);
+  };
+
+  return (
+    <Fragment>
+      <Header>
+        <HeaderPageTitle>Leaves</HeaderPageTitle>
+        <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
+      </Header>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
+
+        <div className="w-full h-10 flex bg-white gap-1 rounded-full relative p-1">
+          <span
+            className={cn(
+              'h-8 z-10 absolute w-[48.5%] duration-300 bg-primary transition-all rounded-full',
+              action !== 'actioned' ? '' : 'translate-x-full',
+            )}
+          ></span>
+
+          <label className="flex z-20 text-sm w-full justify-center items-center">
+            <input
+              onChange={() => actionToggle('pending')}
+              type="radio"
+              name="status"
+              className="hidden peer"
+              defaultChecked={action === 'pending'}
+            />
+            <span className={cn('transition-colors', action === 'pending' ? 'text-white' : 'text-gray-400')}>
+              Pending
+            </span>
+          </label>
+          <label className="flex text-sm z-20 w-full justify-center items-center">
+            <input
+              onChange={() => actionToggle('actioned')}
+              type="radio"
+              name="status"
+              className="hidden peer"
+              defaultChecked={action === 'actioned'}
+            />
+            <span className={cn(action === 'actioned' ? 'text-white' : 'text-gray-400', 'transition-colors')}>
+              Actioned
+            </span>
+          </label>
+        </div>
+
+        <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+          <Button variant="primary" className="w-max" onClick={leaveBalance}>
+            Leave Balance
+          </Button>
+        </div>
+      </div>
+
+      {!loadingLeaves ? (
+        <Fragment>
+          <div
+            className={cn(
+              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
+            )}
+          >
+            <table className="md:w-full w-max text-left">
+              <thead className="text-[#a9abac] text-xs">
+                <tr className="h-12 border-b">
+                  <th className="pl-6 font-thin">Employee details</th>
+                  <th className="pl-2 font-thin">Duration</th>
+                  <th className="pl-8 font-thin">Description</th>
+                  <th className="pl-2 font-thin">Type</th>
+                  {action !== 'pending' && (
+                    <th align="center" className="p-2 font-thin">
+                      <CustomSelect
+                        className="w-24"
+                        placeholder="Status"
+                        options={STATUS_LEAVES}  
+                        onChange={handleStatusFilter}
+                      />
+                    </th>
+                  )}
+                  
+                  <th className="pl-2 font-thin"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {entities.map((leave) => (
+                  <tr key={leave.id} className="hover:bg-[#F2F2F2]">
+                    <td className="p-2 pl-6">
+                      <div className="flex gap-3 items-center">
+                        <Avatar className="border border-primary">
+                          <AvatarImage className="object-cover object-top" src={leave?.createdBy?.imgUrl} />
+                          <AvatarFallback>
+                            <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex flex-col">
+                          <span className="text-xs font-bold w-max">{leave?.createdBy?.employeeId}</span>
+                          <span className="text-xs text-[#5c5b5b] w-max">{leave?.createdBy?.fullName || 'N/A'}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="p-2">
+                      <div className="flex items-center gap-3">
+                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                        <div className="flex flex-col">
+                          <span className="text-xs text-[#4a4949] w-max">
+                            {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
+                          </span>
+                          <span className="text-xs text-basic">{leave?.subject}</span>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td className="p-2">
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button variant="white" className="bg-transparent">
+                              {leave?.reason.substring(0, 10)}...
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent className="bg-gray-100 box-shadow">
+                            <Typography variant="small" className="text-black">
+                              {leave?.reason}
+                            </Typography>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </td>
+                    <td className="p-2">
+                      <span className="text-xs capitalize text-[#4a4949]">{leave?.type || 'N/A'}</span>
+                    </td>
+
+                    {action !== 'pending' && (
+                      <td className="p-2" align="center">
+                        <span
+                          className={cn(
+                            'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1',
+                            leave?.status === 'approved'
+                              ? 'bg-green-600'
+                              : leave.status === 'cancelled'
+                                ? 'bg-primary'
+                                : 'bg-gray-500',
+                          )}
+                        >
+                          {leave?.status === 'approved' ? (
+                            <Check size={14} />
+                          ) : leave.status === 'cancelled' ? (
+                            <Info size={14} />
+                          ) : (
+                            <X size={14} />
+                          )}
+                          {leave?.status || 'N/A'}
+                        </span>
+                      </td>
+                    )}
+                    {action === 'pending' && (
+                      <td className="p-2" align="center">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger className="focus:outline-none">
+                            <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
+                            <DropdownMenuItem onClick={() => approveRejectLeave('reject', leave?.id)}>
+                              <Typography variant="small">Reject</Typography>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => approveRejectLeave('approve', leave?.id)}>
+                              <Typography variant="small">Approve</Typography>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => approveRejectLeave('cancel', leave?.id)}>
+                              <Typography variant="small">Cancel</Typography>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => deleteLeave(leave?.id)}>
+                              <Typography variant="small">Delete</Typography>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </td>
+                    )}
+                    {/* <td>
+                      <Button className='h-7 w-16'>
+                        Delete
+                      </Button>
+                    </td> */}
+                    {action === 'actioned' && (
+                      <td className="pr-2" align="center">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger className="focus:outline-none">
+                            <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
+                            {getStatusBasedActions(leave?.status).map((option) => (
+                              <DropdownMenuItem
+                                key={option.action}
+                                onClick={() => approveRejectLeave(option.action, leave?.id)}
+                              >
+                                <Typography variant="small">{option.label}</Typography>
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+
+                {entities.length === 0 && (
+                  <tr>
+                    <td align="center" colSpan={4}>
+                      <EntitiesNotFound name="Leaves" />
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <Pagination
+            pageNo={pageNo}
+            pageSize={pageSize}
+            totalRecords={totalRecords}
+            isNextDisabled={isNextDisabled}
+            isPrevDisabled={isPrevDisabled}
+            setPageNumber={setPageNumber}
+            setPageSize={setPageSize}
+          />
+        </Fragment>
+      ) : (
+        <Loader />
+      )}
+      <LeaveBalance dialogKey="leaveBalance" />
+    </Fragment>
+  );
+};
+
+export default AdminLeaves;

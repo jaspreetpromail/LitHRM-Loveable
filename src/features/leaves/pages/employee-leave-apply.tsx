@@ -18,10 +18,11 @@ import { Check, Info, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
-import CreateLeave from './components/create-leave';
-import DeleteLeave from './components/delete-leave';
+import EmployeeCreateLeave from '../components/employee-create-leave';
+import EmployeeDeleteLeave from '../components/employee-delete-leave';
 
-const LeaveApply = () => {
+
+const EmployeeLeaveApply = () => {
   const { expanded } = useSidebarStore();
   const { action, setAction } = useActionStore();
   const { onDialogChange } = useDialogStore();
@@ -258,9 +259,9 @@ const LeaveApply = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <CreateLeave dialogKey="createLeave" refetch={fetch} />
-      <DeleteLeave dialogKey="deleteLeave" fetchAgain={fetch} />
+      <EmployeeCreateLeave dialogKey="createLeave" refetch={fetch} />
+      <EmployeeDeleteLeave dialogKey="deleteLeave" fetchAgain={fetch} />
     </Fragment>
   );
 };
-export default LeaveApply;
+export default EmployeeLeaveApply;
