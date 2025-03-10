@@ -37,10 +37,10 @@ const RatingDetail: React.FC<RatingDetailProps> = ({ dialogKey }) => {
       <div>
         <div className="flex justify-between mt-5 mb-4">
           <div className="flex items-center space-x-4">
-          <div className="border w-16 h-16 rounded-full relative">
+            <div className="border w-16 h-16 rounded-full relative">
               <img
                 className="object-cover w-16 h-16 rounded-full object-top"
-                src={item?.ratingTo?.imgUrl? item?.ratingTo?.imgUrl : '/images/sidebar-inactive/Employees.svg'}
+                src={item?.ratingTo?.imgUrl ? item?.ratingTo?.imgUrl : '/images/sidebar-inactive/Employees.svg'}
               />
             </div>
             {/* <Avatar className="border border-primary">
@@ -72,7 +72,9 @@ const RatingDetail: React.FC<RatingDetailProps> = ({ dialogKey }) => {
               {item?.averageRating ? item.averageRating.toFixed(1) : 'N/A'}
             </Typography>
           </div>
-          <Typography variant="table" className='mb-2'>{item?.comment}</Typography>
+          <Typography variant="table" className="mb-2">
+            {item?.comment}
+          </Typography>
           <div className="mt-3 grid gap-x-4 gap-y-2 grid-cols-2">
             <div className="flex items-start gap-1 justify-start bg-gray-400 px-1 py-1 rounded-2xl">
               <div className="flex items-center bg-white box-shadow rounded-2xl gap-1 px-2 py-1">
@@ -82,7 +84,7 @@ const RatingDetail: React.FC<RatingDetailProps> = ({ dialogKey }) => {
                 </Typography>
               </div>
               <Typography variant="table" className="white p-1">
-              factors
+                {'N/A'}
               </Typography>
             </div>
           </div>

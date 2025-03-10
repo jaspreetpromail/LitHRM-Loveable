@@ -1,16 +1,16 @@
-import { z } from 'zod';
-import { SubmitHandler, useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 import LoadingButton from '@/components/common/loading-button';
+import { Typography } from '@/components/common/typography';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
-import { Typography } from '@/components/common/typography';
-import { create } from '@/http/generic-api';
-import { IAddEmployee, IEmployee, ILeaveDetails, ISalaryInformation, ITaxInformation } from '@/types/employee';
 import { Paths } from '@/constants';
-import { useNavigate } from 'react-router-dom';
+import { create } from '@/http/generic-api';
+import { IAddEmployee, IEmployee, ILeaveDetails, ISalaryInformation } from '@/types/employee';
 import { removeEmptyKeysValues } from '@/utils/helpers';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { SubmitHandler, useForm } from 'react-hook-form';
+import { useNavigate } from 'react-router-dom';
+import { z } from 'zod';
+import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 
 const Schema = z.object({
   casualLeaveCount: z.union([z.string(), z.number()]),

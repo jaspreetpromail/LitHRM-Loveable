@@ -75,7 +75,7 @@ const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey, fetchAgain }
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
             <div className="space-y-4">
-              <div className=" w-full">
+              <div className="w-full">
                 <SelectCustomField
                   name="departmentId"
                   control={form.control}

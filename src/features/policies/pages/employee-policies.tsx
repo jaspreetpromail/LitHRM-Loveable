@@ -1,12 +1,26 @@
-import FilterSelect from "@/components/common/filter-select";
-import { POLICIES } from "@/constants/select-options";
-import Header, { HeaderPageTitle } from "@/features/shared/header";
-import { useDialogStore, usePoliciesStore, useSidebarStore } from "@/stores";
-import { Fragment } from "react/jsx-runtime";
-import PoliciesTabs from "../policies-tabs";
+import FilterSelect from '@/components/common/filter-select';
+import { Button } from '@/components/ui/button';
+import { POLICIES } from '@/constants/select-options';
+import Header, { HeaderPageTitle } from '@/features/shared/header';
+import { search } from '@/http/generic-api';
+import { useDialogStore, usePoliciesCategoryStore, usePoliciesStore, useSidebarStore } from '@/stores';
+import { ICategories } from '@/types/employee';
+import cn from '@/utils/cn';
+import { useEffect } from 'react';
+import { Fragment } from 'react/jsx-runtime';
+import AddCategory from '../components/add-category';
+import NewPolicy from '../components/new-policy';
+import PoliciesTabs from '../components/policies-tabs';
 
-const EmployeePolicies = () => {
+const EmployeePolicies: React.FC = () => {
+  const { expanded } = useSidebarStore();
+  const { onDialogChange } = useDialogStore();
   const { setFilters } = usePoliciesStore();
+  const { entities, pageNo, pageSize, filters, setEntities } = usePoliciesCategoryStore();
+
+  const newPolicy = () => {
+    onDialogChange('newPolicy', true);
+  };
 
   const onSelectChange = (value: string) => {
     if (value === 'All') {
@@ -15,8 +29,28 @@ const EmployeePolicies = () => {
     }
     setFilters({ search: value });
   };
-    return (
-      <Fragment>
+
+  const fetch = async () => {
+    const response = await search<ICategories>('policyCategories', { pageNo, pageSize, query: { ...filters } });
+    if (response) {
+      setEntities(response);
+    }
+  };
+
+  const fetchAgain = () => {
+    fetch();
+  };
+
+  useEffect(() => {
+    fetch();
+  }, [pageNo, pageSize, filters]);
+
+  const addCategory = () => {
+    onDialogChange('addCategory', true);
+  };
+
+  return (
+    <Fragment>
       <Header>
         <HeaderPageTitle>Policies</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
@@ -24,15 +58,29 @@ const EmployeePolicies = () => {
       <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <div className="flex justify-between place-items-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 ">
           <FilterSelect className="w-[25%]" placeholder="Filter" options={POLICIES} onChange={onSelectChange} />
+          <div className="items-end flex gap-4 mr-6">
+            <Button variant="primary" className="w-max" onClick={addCategory}>
+              + Category
+            </Button>
+            <Button variant="primary" className="w-max" onClick={newPolicy}>
+              + New Policy
+            </Button>
+          </div>
         </div>
-        <div className="ml-4">
-          <PoliciesTabs />
+        <div
+          className={cn(
+            'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+            expanded ? 'w-[calc(100dvw-370px)]' : 'w-[calc(100dvw-200px)]',
+          )}
+        >
+          <PoliciesTabs refetch={fetch} />
         </div>
       </div>
 
-
+      <NewPolicy dialogKey="newPolicy" />
+      <AddCategory dialogKey="addCategory" />
     </Fragment>
-    )
-  };
-  
-  export default EmployeePolicies;
+  );
+};
+
+export default EmployeePolicies;

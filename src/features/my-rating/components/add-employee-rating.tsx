@@ -68,15 +68,14 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
       comment: values?.comment,
       departmentRatingFactors: departmentFactors
         .map((departmentFactor, i) => {
-          if (!departmentFactor?.ratingFactor?.factor?.id) return null;
+          if (!departmentFactor?.id) return null;
           const matchingValue = values.ratingValues.find(
-            (_, index) =>
-              departmentFactor?.ratingFactor?.factor?.id === departmentFactors[index]?.ratingFactor?.factor?.id,
+            (_, index) => departmentFactor?.id === departmentFactors[index]?.id,
           );
           if (!matchingValue) return null;
 
           return {
-            departmentRatingFactorId: departmentFactor.ratingFactor.factor.id,
+            departmentRatingFactorId: departmentFactor.id,
             ratingValueId: matchingValue,
           };
         })
