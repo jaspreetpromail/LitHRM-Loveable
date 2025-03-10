@@ -48,7 +48,7 @@ const RatingDetail: React.FC<RatingDetailProps> = ({ dialogKey }) => {
               <AvatarFallback>
                 <img className="p-2" src="/images/sidebar-inactive/Employees.svg" alt="fallback" />
               </AvatarFallback>
-            </Avatar> */}
+            </Avatar> */}  
             <div className="flex flex-col">
               <Typography variant="small" className="font-bold">
                 {item?.ratingTo?.employeeId || 'N/A'}
@@ -82,7 +82,7 @@ const RatingDetail: React.FC<RatingDetailProps> = ({ dialogKey }) => {
                 </Typography>
               </div>
               <Typography variant="table" className="white p-1">
-              factors
+              {item?.departmentRatingFactor?.name || 'N/A'}
               </Typography>
             </div>
           </div>

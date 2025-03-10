@@ -13,10 +13,6 @@ export interface ILeave {
   createdBy: CreatedBy;
 }
 
-export interface IPoliciesCategories {
-  name: string;
-}
-
 export interface CreatedBy {
   id: string;
   fullName: string;

@@ -1,7 +1,6 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
-import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
@@ -60,8 +59,8 @@ const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey, fetchAgain }) 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="space-y-4">
-            <div className=" w-full">
-              <TextField name="name" control={form.control} type="text" placeholder="Select Department" />
+            <div className=" w-full mt-8">
+              <TextField name="name" control={form.control} type="text" placeholder="Add Department" />
             </div>
           </div>
           <div className=" flex justify-center ml-1 gap-3 mt-4">
