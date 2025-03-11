@@ -3,7 +3,7 @@ import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getById } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
-import { IRMyRating } from '@/types/my-rating';
+import { IAssignRating, IRMyRating } from '@/types/my-rating';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
@@ -14,14 +14,15 @@ interface RatingDetailProps {
 const RatingDetail: React.FC<RatingDetailProps> = ({ dialogKey }) => {
   const { dialogs, data } = useDialogStore();
   const { id } = useParams();
-  const [item, setItem] = useState<IRMyRating | null>(null);
+  const [item, setItem] = useState<IAssignRating | null>(null);
 
   const fetchRatingDetails = async () => {
     const Id = data as string;
     try {
-      const response = await getById<IRMyRating>('assignedRatings', Id);
+      const response = await getById<IAssignRating>('assignedRatings', Id);
       if (response) {
-        setItem(response);
+        const data = response as IAssignRating
+        setItem(data);
       }
     } catch (error) {
       console.error('Error fetching rating details:', error);
@@ -37,10 +38,10 @@ const RatingDetail: React.FC<RatingDetailProps> = ({ dialogKey }) => {
       <div>
         <div className="flex justify-between mt-5 mb-4">
           <div className="flex items-center space-x-4">
-          <div className="border w-16 h-16 rounded-full relative">
+            <div className="border w-16 h-16 rounded-full relative">
               <img
                 className="object-cover w-16 h-16 rounded-full object-top"
-                src={item?.ratingTo?.imgUrl? item?.ratingTo?.imgUrl : '/images/sidebar-inactive/Employees.svg'}
+                src={item?.ratingTo?.imgUrl ? item?.ratingTo?.imgUrl : '/images/sidebar-inactive/Employees.svg'}
               />
             </div>
             {/* <Avatar className="border border-primary">
@@ -48,7 +49,7 @@ const RatingDetail: React.FC<RatingDetailProps> = ({ dialogKey }) => {
               <AvatarFallback>
                 <img className="p-2" src="/images/sidebar-inactive/Employees.svg" alt="fallback" />
               </AvatarFallback>
-            </Avatar> */}  
+            </Avatar> */}
             <div className="flex flex-col">
               <Typography variant="small" className="font-bold">
                 {item?.ratingTo?.employeeId || 'N/A'}
@@ -57,7 +58,7 @@ const RatingDetail: React.FC<RatingDetailProps> = ({ dialogKey }) => {
             </div>
           </div>
           <Typography variant="table" className="text-[#DC6465] mt-4">
-            {item?.designation?.name || 'N/A'}
+            {item?.ratingTo?.designation?.name || 'N/A'}
           </Typography>
         </div>
 
@@ -72,20 +73,29 @@ const RatingDetail: React.FC<RatingDetailProps> = ({ dialogKey }) => {
               {item?.averageRating ? item.averageRating.toFixed(1) : 'N/A'}
             </Typography>
           </div>
-          <Typography variant="table" className='mb-2'>{item?.comment}</Typography>
-          <div className="mt-3 grid gap-x-4 gap-y-2 grid-cols-2">
-            <div className="flex items-start gap-1 justify-start bg-gray-400 px-1 py-1 rounded-2xl">
-              <div className="flex items-center bg-white box-shadow rounded-2xl gap-1 px-2 py-1">
-                <img className="w-4" src="/images/ic_star.svg" alt="star" />
-                <Typography variant="small" className="font-semibold">
-                  {item?.averageRating ? item.averageRating.toFixed(1) : 'N/A'}
-                </Typography>
-              </div>
-              <Typography variant="table" className="white p-1">
-              {item?.departmentRatingFactor?.name || 'N/A'}
-              </Typography>
+          <Typography variant="table" className="mb-2">
+            {item?.comment}
+          </Typography>
+
+          {item?.ratingFactors && item.ratingFactors.length > 0 && (
+            <div className="mt-3 grid gap-x-4 gap-y-2 grid-cols-1">
+              {item.ratingFactors.map((ratingFactor, index) => (
+                <div key={index} className="flex gap-2 items-center justify-start rounded-2xl">
+                  <div className="flex items-center box-shadow rounded-2xl gap-1 px-2 py-1">
+                    <div className='w-7 h-6'>
+                      <img src="/images/ic_star.svg" alt="star" />
+                    </div>
+                    <Typography variant="small" className="font-semibold pr-2">
+                      {ratingFactor.ratingValues?.[0]?.ratingValue || 'N/A'}
+                    </Typography>
+                  </div>
+                  <Typography variant="table" className="w-full">
+                    {ratingFactor.factor?.name || 'N/A'}
+                  </Typography>
+                </div>
+              ))}
             </div>
-          </div>
+          )}
         </div>
       </div>
     </CustomDialog>
