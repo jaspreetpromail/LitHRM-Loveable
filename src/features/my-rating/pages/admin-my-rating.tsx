@@ -17,7 +17,6 @@ import AddEmployeeRating from '../components/add-employee-rating';
 import DeleteRating from '../components/delete-rating';
 import EmployeeRating from '../components/rating-detail';
 
-
 const AdminMyRating = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
@@ -124,7 +123,7 @@ const AdminMyRating = () => {
               expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
             )}
           >
-            <table className="md:w-full w-max text-left">
+            <table className="md:w-full text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
                   <th className="pl-6 font-thin">Employee</th>
@@ -137,9 +136,10 @@ const AdminMyRating = () => {
               <tbody>
                 {items?.map((item) => (
                   <tr
-                  onClick={()=>onDialogChange('e-rating-details',true,item.id)} 
-                  key={item.id} 
-                  className="hover:bg-[#F2F2F2]">
+                    onClick={() => onDialogChange('e-rating-details', true, item.id)}
+                    key={item.id}
+                    className="hover:bg-[#F2F2F2]"
+                  >
                     <td className="pl-6 p-2">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-primary">
@@ -148,35 +148,43 @@ const AdminMyRating = () => {
                             <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
                           </AvatarFallback>
                         </Avatar>
-                        <div className="flex flex-col">
-                          <span className="text-xs font-bold w-max">{item?.ratingTo?.employeeId || 'N/a'}</span>
-                          <span className="text-xs text-[#5c5b5b] w-max">{item?.ratingTo?.fullName || 'N/A'}</span>
+                        <div className="flex flex-col w-max">
+                          <Typography variant="small" className="font-bold">
+                            {item?.ratingTo?.employeeId || 'N/A'}
+                          </Typography>
+                          <Typography variant="table">{item?.ratingTo?.fullName || 'N/A'}</Typography>
                         </div>
                       </div>
                     </td>
 
-                    <td className="p-2">
-                      <Typography variant="small">{item?.designation?.name || 'N/a'}</Typography>
+                    <td className="p-2 w-max">
+                      <Typography variant="table" className="w-max">
+                        {item?.designation?.name || 'N/a'}
+                      </Typography>
                     </td>
 
                     <td className="flex gap-3 p-2">
-                      <img src="/images/ic_star.svg" alt="star" className='pt-2' />
+                      <img src="/images/ic_star.svg" alt="star" className="pt-2" />
                       <Typography variant="small" className="font-semibold pt-3">
                         {item?.averageRating ? item.averageRating.toFixed(1) : 'N/A'}
                       </Typography>
                     </td>
 
                     <td className="text-[#131313] p-2">
-                      <Typography variant="small" className="break-words">
-                        {item?.comment}
+                      <Typography variant="table">
+                        {item?.comment
+                          ? item.comment.length > 12
+                            ? item.comment.slice(0, 12) + '...'
+                            : item.comment
+                          : 'N/A'}
                       </Typography>
                     </td>
 
-                    <td className="pr-10 p-3 flex justify-end">
+                    <td className="pr-10 p-3 flex justify-end items-end">
                       <img
-                        onClick={(e) =>{ 
+                        onClick={(e) => {
                           e.stopPropagation();
-                          deleteRating(item?.id)
+                          deleteRating(item?.id);
                         }}
                         className="h-3 w-3 cursor-pointer"
                         src="/images/trash.svg"
@@ -199,8 +207,8 @@ const AdminMyRating = () => {
         </Fragment>
       ) : (
         <Loader />
-      )} 
-      {!requestLoading && (  
+      )}
+      {!requestLoading && (
         <Pagination
           pageNo={pageNo}
           pageSize={pageSize}
@@ -213,7 +221,7 @@ const AdminMyRating = () => {
       )}
       <AddEmployeeRating dialogKey="addEmployeeRating" refetch={fetch} />
       <DeleteRating refetch={fetch} dialogKey="deleteRating" />
-      <EmployeeRating dialogKey='e-rating-details' />
+      <EmployeeRating dialogKey="e-rating-details" />
     </Fragment>
   );
 };

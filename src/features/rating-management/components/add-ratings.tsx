@@ -81,7 +81,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
       setRequestLoading(false);
       const response = await search<IRatingFactor>('departmentRatingFactors/get/factors', {
         serverPaging: false,
-        query: {departmentId: form.watch('designationId'), ...filters },
+        query: {designationId: form.watch('designationId'), ...filters },
       });
       if (response) {
         setEntities(response);
@@ -146,11 +146,18 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
 
   useEffect(() => {
     if (departmentId) {
-      fetchDesignation();
-      fetchFactors();
+      fetchDesignation()
     fetchValues();
     }
   }, [departmentId]);
+
+  const designationId = form.watch('designationId');
+
+  useEffect(() => {
+    if (designationId) {
+      fetchFactors();
+    }
+  }, [designationId]);
 
   useEffect(()=>{
     return ()=> form.reset()

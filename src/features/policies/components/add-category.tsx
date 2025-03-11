@@ -71,7 +71,7 @@ const AddCategory: React.FC<AddCategoryProps> = ({ dialogKey, refetch }) => {
               Save
             </LoadingButton>
           </div>
-        </form>
+        </form> 
       </Form>
     </CustomDialog>
   );
