@@ -23,7 +23,6 @@ import { valuesRoutes } from '@/features/values/values.routing';
 import { designationRoutes } from '@/features/designation/designation.routing';
 import { projectsRoutes } from '@/features/projects/projects.routing';
 import { ratingManagementRoutes } from '@/features/rating-management/rating-management.routing';
-import { categoriesRoutes } from '@/features/categories/categories.routing';
 
 import { Paths } from '@/constants';
 
@@ -89,7 +88,6 @@ const App = () => {
         {renderRoutes(designationRoutes, user!, isAuthenticated)}
         {renderRoutes(projectsRoutes, user!, isAuthenticated)}
         {renderRoutes(ratingManagementRoutes, user!, isAuthenticated)}
-        {renderRoutes(categoriesRoutes, user!, isAuthenticated)}
 
         <Route path="*" element={<PageNotFound />} />
       </Routes>

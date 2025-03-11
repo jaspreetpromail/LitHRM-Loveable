@@ -211,6 +211,16 @@ export interface IEditCategories {
   name?: string;
 }
 
+export interface IEditPolicy {
+  text: string;
+  link: string;
+}
+
+export interface IPolicies {
+  text: string;
+  link: string;
+}
+
 export interface IEditDesignation {
   name?: string;
   description?: string;
@@ -228,8 +238,6 @@ export interface IEditRating {
   ratingFactorId?: string;
   ratingValueIds?: string[];
 }
-
-export interface IEditDesignation {}
 
 export interface IEUser {
   fullName?: string;

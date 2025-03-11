@@ -6,22 +6,23 @@ import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { ICategories, IEditCategories } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { DialogTitle } from '@radix-ui/react-dialog';
 import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-interface EditCategoriesProps {
+interface EditCategoryProps {
   dialogKey: string;
-  fetchAgain?: () => void;
+  fetchAgain: () => void;
 }
 
 const Schema = z.object({
   name: z.string(),
 });
 
-export type CategoriesDetailsInput = z.TypeOf<typeof Schema>;
+export type CategoryDetailsInput = z.TypeOf<typeof Schema>;
 
-const EditCategories: React.FC<EditCategoriesProps> = ({ dialogKey, fetchAgain }) => {
+const EditCategory: React.FC<EditCategoryProps> = ({ dialogKey,fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
 
   const form = useForm({
@@ -29,20 +30,18 @@ const EditCategories: React.FC<EditCategoriesProps> = ({ dialogKey, fetchAgain }
     defaultValues: {
       name: '',
     },
-  });
+  }); 
 
-  const onSubmit: SubmitHandler<CategoriesDetailsInput> = async (values) => {
+  const onSubmit: SubmitHandler<CategoryDetailsInput> = async (values) => {
     const payload = {
       name: values.name,
     };
 
-    const id = data.id;
+    const id = data.id
 
     await update<IEditCategories, ICategories>('policyCategories', id, payload);
-    onDialogChange('editCategories', false);
-    if (fetchAgain) {
-      fetchAgain();
-    }
+    onDialogChange('editCategory', false);
+    fetchAgain()
   };
 
   useEffect(() => {
@@ -55,13 +54,13 @@ const EditCategories: React.FC<EditCategoriesProps> = ({ dialogKey, fetchAgain }
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent className="max-w-[500px]">
         <DialogHeader>
-          <h2 className="text-base font-semibold text-[#36393c] mb-8">Edit Category</h2>
+          <DialogTitle className="text-base font-semibold text-[#36393c] mb-8">Edit Category</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
             <div className="space-y-4">
               <div className=" w-full">
-                <TextField name="name" control={form.control} type="text" placeholder="Edit category" />
+                <TextField name="name" control={form.control} type="text" placeholder="Edit Category" />
               </div>
             </div>
             <div className=" flex justify-center ml-1 gap-3 mt-4">
@@ -76,4 +75,4 @@ const EditCategories: React.FC<EditCategoriesProps> = ({ dialogKey, fetchAgain }
   );
 };
 
-export default EditCategories;
+export default EditCategory;

@@ -1,7 +1,7 @@
 import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
 import { IEmployee } from '@/types/employee';
 import { IDepartment, IDesignation, IHoliday, ILeave } from '@/types/leaves';
-import { IRMyRating } from '@/types/my-rating';
+import { IAssignRating, IRMyRating } from '@/types/my-rating';
 import { IRole } from '@/types/roles';
 import { useAlertStore } from './alert';
 import { useAuthStore } from './auth';
@@ -9,6 +9,7 @@ import { createEntityStore } from './base/factories';
 import { useDialogStore } from './dialog';
 import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
+import { Policy } from '@/types/policies';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useRolesStore = createEntityStore<IRole>('roles');
@@ -19,7 +20,7 @@ const useRatingStore = createEntityStore<any>('rating');
 const useValuesStore = createEntityStore<any>('values');
 const useDesignationStore = createEntityStore<any>('designation');
 const useProjectsStore = createEntityStore<any>('projects');
-const usePoliciesStore = createEntityStore<any>('policies');
+const usePoliciesStore = createEntityStore<Policy>('policies');
 const usePoliciesCategoryStore = createEntityStore<any>('policiesCategory');
 const useCategoriesStore = createEntityStore<any>('categories');
 const useRatingManagementStore = createEntityStore<any>('ratingManagement');

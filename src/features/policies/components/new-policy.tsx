@@ -1,3 +1,4 @@
+import LoadingButton from '@/components/common/loading-button';
 import FormTextArea from '@/components/form/form-text-area';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
@@ -8,7 +9,7 @@ import { create, search } from '@/http/generic-api';
 import { useDialogStore, usePoliciesCategoryStore } from '@/stores';
 import { IPolicies } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -28,6 +29,7 @@ export type NewPolicyInput = z.infer<typeof schema>;
 const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey, fetchAgain }) => {
   const { entities: policiesCategory, setEntities, filters } = usePoliciesCategoryStore();
   const { dialogs, onDialogChange } = useDialogStore();
+  const [loading, setLoading] = useState(false);
 
   const form = useForm<NewPolicyInput>({
     resolver: zodResolver(schema),
@@ -45,6 +47,7 @@ const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey, fetchAgain }) => {
 
   const fetchPolicyCategory = async () => {
     try {
+      setLoading(true);
       const response = await search<IPolicies>('policyCategories', {
         serverPaging: false,
         query: { ...filters },
@@ -54,11 +57,13 @@ const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey, fetchAgain }) => {
       }
     } catch (error) {
       console.error('Error', error);
+    } finally {
+      setLoading(false);
     }
   };
   const onSubmit: SubmitHandler<NewPolicyInput> = async (values) => {
     await create<IPolicies, IPolicies>('policies', values);
-    onDialogChange('addDepartment', false);
+    onDialogChange('addPolicy', false);
     if (fetchAgain) {
       fetchAgain();
     }
@@ -67,6 +72,10 @@ const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey, fetchAgain }) => {
   useEffect(() => {
     fetchPolicyCategory();
   }, []);
+
+  useEffect(() => {
+    return () => form.reset();
+  }, [dialogs[dialogKey]]);
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
@@ -93,10 +102,13 @@ const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey, fetchAgain }) => {
               <div className="mb-20">
                 <TextField name="link" control={form.control} placeholder="Enter policy link..." />
               </div>
-              <div className="flex justify-center">
-                <Button type="submit" className="w-28">
-                  Add Policy
-                </Button>
+              <div className=" flex justify-center ml-1 gap-3 mt-4">
+                <LoadingButton
+                  isLoading={loading}
+                  className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400"
+                >
+                  Save
+                </LoadingButton>
               </div>
             </div>
           </form>

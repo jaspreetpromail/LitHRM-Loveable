@@ -9,7 +9,7 @@ interface DeleteCategoryProps {
   fetchAgain: () => void;
 }
 
-const DeleteDepartment: React.FC<DeleteCategoryProps> = ({ dialogKey, fetchAgain }) => {
+const DeleteCategory: React.FC<DeleteCategoryProps> = ({ dialogKey, fetchAgain }) => {
   const { data, dialogs, onDialogChange } = useDialogStore();
 
   const deleteCategory = async () => {
@@ -33,4 +33,4 @@ const DeleteDepartment: React.FC<DeleteCategoryProps> = ({ dialogKey, fetchAgain
   );
 };
 
-export default DeleteDepartment;
+export default DeleteCategory;

@@ -22,13 +22,13 @@ const EmployeePolicies: React.FC = () => {
     onDialogChange('newPolicy', true);
   };
 
-  const onSelectChange = (value: string) => {
-    if (value === 'All') {
-      setFilters({});
-      return;
-    }
-    setFilters({ search: value });
-  };
+  // const onSelectChange = (value: string) => {
+  //   if (value === 'All') {
+  //     setFilters({});
+  //     return;
+  //   }
+  //   setFilters({ search: value });
+  // };
 
   const fetch = async () => {
     const response = await search<ICategories>('policyCategories', { pageNo, pageSize, query: { ...filters } });
@@ -57,7 +57,8 @@ const EmployeePolicies: React.FC = () => {
       </Header>
       <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <div className="flex justify-between place-items-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 ">
-          <FilterSelect className="w-[25%]" placeholder="Filter" options={POLICIES} onChange={onSelectChange} />
+          {/* <FilterSelect className="w-[25%]" placeholder="Filter" options={POLICIES} onChange={onSelectChange} /> */}
+          <div></div>
           <div className="items-end flex gap-4 mr-6">
             <Button variant="primary" className="w-max" onClick={addCategory}>
               + Category
