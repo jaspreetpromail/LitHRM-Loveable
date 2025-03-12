@@ -1,12 +1,11 @@
+import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
-import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { ICategories, IEditCategories } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { DialogTitle } from '@radix-ui/react-dialog';
 import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -17,7 +16,7 @@ interface EditCategoryProps {
 }
 
 const Schema = z.object({
-  name: z.string(),
+  name: z.string(), 
 });
 
 export type CategoryDetailsInput = z.TypeOf<typeof Schema>;
@@ -51,11 +50,7 @@ const EditCategory: React.FC<EditCategoryProps> = ({ dialogKey,fetchAgain }) => 
   }, [data]);
 
   return (
-    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle className="text-base font-semibold text-[#36393c] mb-8">Edit Category</DialogTitle>
-        </DialogHeader>
+    <CustomDialog dialogKey={dialogKey} className='max-w-[500px]' title="Edit Category">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
             <div className="space-y-4">
@@ -70,8 +65,7 @@ const EditCategory: React.FC<EditCategoryProps> = ({ dialogKey,fetchAgain }) => 
             </div>
           </form>
         </Form>
-      </DialogContent>
-    </Dialog>
+      </CustomDialog>
   );
 };
 

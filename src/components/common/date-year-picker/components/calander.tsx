@@ -1,8 +1,7 @@
-import * as React from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { CaptionLabel, DayPicker } from 'react-day-picker';
-import cn from '@/utils/cn';
 import { buttonVariants } from '@/components/ui/button';
+import cn from '@/utils/cn';
+import * as React from 'react';
+import { DayPicker } from 'react-day-picker';
 export type CalendarProps = React.ComponentProps<typeof DayPicker>;
 function Calendar({ className, classNames, components, showOutsideDays = true, ...props }: CalendarProps) {
   return (
@@ -24,7 +23,7 @@ function Calendar({ className, classNames, components, showOutsideDays = true, .
         table: 'w-full border-collapse space-y-1',
         head_row: 'flex',
         head_cell: 'text-muted-foreground rounded-full w-9 font-normal text-[0.8rem]',
-        row: 'flex w-full mt-2',
+        row: 'flex w-full',
         cell: 'h-9 w-9 text-center text-sm p-0 relative rounded-full [&:has([aria-selected].day-range-end)]:rounded-r-full [&:has([aria-selected].day-outside)]:bg-accent/50 first:[&:has([aria-selected])]:rounded-l-full last:[&:has([aria-selected])]:rounded-r-full focus-within:relative focus-within:z-20',
         day: cn(buttonVariants({ variant: 'ghost' }), 'h-9 w-9 p-0 font-normal aria-selected:opacity-100'),
         day_range_end: 'day-range-end',

@@ -1,9 +1,9 @@
+import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
+import { Typography } from '@/components/common/typography';
 import FormTextArea from '@/components/form/form-text-area';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { create, search } from '@/http/generic-api';
 import { useDialogStore, usePoliciesCategoryStore } from '@/stores';
@@ -13,26 +13,26 @@ import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-interface NewPolicyProps {
+interface AddPolicyProps {
   dialogKey: string;
-  fetchAgain?: () => void;
+  refetch?: () => void;
 }
 
-const schema = z.object({
+const Schema = z.object({
   text: z.string(),
   policyCategoryId: z.string(),
-  link: z.string(),
+  link: z.string(),  
 });
 
-export type NewPolicyInput = z.infer<typeof schema>;
+export type PolicyDetailsInput = z.TypeOf<typeof Schema>;
 
-const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey, fetchAgain }) => {
+const AddPolicy: React.FC<AddPolicyProps> = ({ dialogKey, refetch }) => {
   const { entities: policiesCategory, setEntities, filters } = usePoliciesCategoryStore();
   const { dialogs, onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState(false);
 
-  const form = useForm<NewPolicyInput>({
-    resolver: zodResolver(schema),
+  const form = useForm<PolicyDetailsInput>({
+    resolver: zodResolver(Schema),
     defaultValues: {
       text: '',
       policyCategoryId: '',
@@ -61,11 +61,17 @@ const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey, fetchAgain }) => {
       setLoading(false);
     }
   };
-  const onSubmit: SubmitHandler<NewPolicyInput> = async (values) => {
-    await create<IPolicies, IPolicies>('policies', values);
-    onDialogChange('addPolicy', false);
-    if (fetchAgain) {
-      fetchAgain();
+
+  const onSubmit: SubmitHandler<PolicyDetailsInput> = async (values) => {
+    try {
+      setLoading(true);
+      await create<IPolicies, IPolicies>('policies', values);
+      onDialogChange(dialogKey, false);
+      if (refetch) refetch();
+    } catch (error) {
+      console.error('Error adding policy:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -77,18 +83,14 @@ const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey, fetchAgain }) => {
     return () => form.reset();
   }, [dialogs[dialogKey]]);
 
+
   return (
-    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="max-w-[400px]">
-        <DialogHeader>
-          <h2 className="text-base font-semibold mb-5">Add Policy</h2>
-        </DialogHeader>
+    <CustomDialog dialogKey={dialogKey} className='max-w-[500px]' title="New Policy">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <div>
-              <h2 className="text-sm mb-1 font-semibold">New Policy</h2>
-              <h4 className="text-xs text-[#52575D] mb-8">Add new policy details below</h4>
-              <div className="mb-6">
+              <Typography variant='table' className="mb-8">Add new policy details below</Typography>
+              <div className="my-6">
                 <SelectField
                   name="policyCategoryId"
                   control={form.control}
@@ -99,7 +101,7 @@ const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey, fetchAgain }) => {
               <div className="mb-6">
                 <FormTextArea rows={3} name="text" control={form.control} placeholder="Enter policy details..." />
               </div>
-              <div className="mb-20">
+              <div className="mb-10">
                 <TextField name="link" control={form.control} placeholder="Enter policy link..." />
               </div>
               <div className=" flex justify-center ml-1 gap-3 mt-4">
@@ -113,9 +115,8 @@ const NewPolicy: React.FC<NewPolicyProps> = ({ dialogKey, fetchAgain }) => {
             </div>
           </form>
         </Form>
-      </DialogContent>
-    </Dialog>
+      </CustomDialog>
   );
 };
 
-export default NewPolicy;
+export default AddPolicy;

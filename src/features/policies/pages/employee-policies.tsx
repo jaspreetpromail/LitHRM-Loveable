@@ -1,6 +1,4 @@
-import FilterSelect from '@/components/common/filter-select';
 import { Button } from '@/components/ui/button';
-import { POLICIES } from '@/constants/select-options';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { search } from '@/http/generic-api';
 import { useDialogStore, usePoliciesCategoryStore, usePoliciesStore, useSidebarStore } from '@/stores';
@@ -9,7 +7,7 @@ import cn from '@/utils/cn';
 import { useEffect } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 import AddCategory from '../components/add-category';
-import NewPolicy from '../components/new-policy';
+import NewPolicy from '../components/Add-policy';
 import PoliciesTabs from '../components/policies-tabs';
 
 const EmployeePolicies: React.FC = () => {
@@ -17,10 +15,6 @@ const EmployeePolicies: React.FC = () => {
   const { onDialogChange } = useDialogStore();
   const { setFilters } = usePoliciesStore();
   const { entities, pageNo, pageSize, filters, setEntities } = usePoliciesCategoryStore();
-
-  const newPolicy = () => {
-    onDialogChange('newPolicy', true);
-  };
 
   // const onSelectChange = (value: string) => {
   //   if (value === 'All') {
@@ -41,13 +35,19 @@ const EmployeePolicies: React.FC = () => {
     fetch();
   };
 
+  const addCategory = () => {
+    onDialogChange('addCategory', true);
+    fetch()
+  };
+
+  const newPolicy = () => {
+    onDialogChange('newPolicy', true);
+    fetch();
+  };
+
   useEffect(() => {
     fetch();
   }, [pageNo, pageSize, filters]);
-
-  const addCategory = () => {
-    onDialogChange('addCategory', true);
-  };
 
   return (
     <Fragment>
@@ -57,8 +57,8 @@ const EmployeePolicies: React.FC = () => {
       </Header>
       <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <div className="flex justify-between place-items-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 ">
-          {/* <FilterSelect className="w-[25%]" placeholder="Filter" options={POLICIES} onChange={onSelectChange} /> */}
           <div></div>
+          {/* <FilterSelect className="w-[25%]" placeholder="Filter" options={POLICIES} onChange={onSelectChange} /> */}
           <div className="items-end flex gap-4 mr-6">
             <Button variant="primary" className="w-max" onClick={addCategory}>
               + Category
@@ -76,10 +76,10 @@ const EmployeePolicies: React.FC = () => {
         >
           <PoliciesTabs refetch={fetch} />
         </div>
-      </div>
+      </div> 
 
-      <NewPolicy dialogKey="newPolicy" />
-      <AddCategory dialogKey="addCategory" />
+      <NewPolicy refetch={fetchAgain} dialogKey="newPolicy" />
+      <AddCategory refetch={fetchAgain} dialogKey="addCategory" />
     </Fragment>
   );
 };

@@ -85,7 +85,7 @@ const EditRatings: React.FC<EditRatingsProps> = ({ dialogKey, fetchAgain }) => {
         data.ratingFactor.ratingValues.map((item: any) => item?.id),
       );
     }
-  }, [data]);
+  }, [data]);  
 
   return (
     <CustomDialog dialogKey={dialogKey} className='max-w-[500px]' title="Edit Value">
