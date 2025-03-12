@@ -17,7 +17,7 @@ interface AddCategoryProps {
 }
 
 const Schema = z.object({
-  name: z.string(),
+  name: z.string(),  
 });
 
 export type CategoryDetailsInput = z.TypeOf<typeof Schema>;

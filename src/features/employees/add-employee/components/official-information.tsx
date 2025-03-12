@@ -1,6 +1,6 @@
+import DateYearField from '@/components/common/date-year-picker';
 import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
-import DateField from '@/components/form/date-field';
 import SelectField from '@/components/form/select-field';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
@@ -138,6 +138,8 @@ const OfficialInformation = () => {
     }
   }, [departmentId]);
 
+  const calculateTeen = () => new Date().getFullYear() - 18;
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between w-full h-3/4" noValidate>
@@ -172,8 +174,16 @@ const OfficialInformation = () => {
           </div>
 
           <div className="grid grid-cols-2 gap-4 w-full">
-            <DateField
+            {/* <DateField
               isMandatory={true}
+              formClass="w-full"
+              name="dateOfJoining"
+              control={form.control}
+              label="Date of Joining"
+            /> */}
+            <DateYearField
+              isMandatory={true}
+              toYear={calculateTeen()}
               formClass="w-full"
               name="dateOfJoining"
               control={form.control}
