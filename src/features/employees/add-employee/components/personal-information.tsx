@@ -7,10 +7,14 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Form } from '@/components/ui/form';
 import { BLOOD_GROUP, HIGHEST_EDUCATION, MARITAL_STATUS } from '@/constants/select-options';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
+import { IEmployee } from '@/types/employee';
+import { useEmployeeStore } from '@/stores';
+import { get } from '@/http/generic-api';
+import { useParams } from 'react-router-dom';
 
 const schema = z.object({
   imgUrl: z.string(),
@@ -33,8 +37,10 @@ export type PersonalInformationInput = z.TypeOf<typeof schema>;
 const PersonalInformation = () => {
   const [open, setOpen] = useState<boolean>(false);
   const [imgUrl, setImgUrl] = useState<string>('');
-
   const { personalInfo, setFormData, completeStep } = useAddEmployeeFormStore();
+    const { id } = useParams();
+  
+  
 
   const form = useForm<PersonalInformationInput>({
     resolver: zodResolver(schema),
@@ -77,6 +83,17 @@ const PersonalInformation = () => {
     const numericValue = e.target.value.replace(/[^0-9]/g, '');
     onChange(numericValue.slice(0, 10));
   };
+
+  const fetch = async () => {
+    const response = await get<IEmployee>('profiles', { id });
+    console.log(response)
+  }
+
+  useEffect(() => {
+    if(id){
+      fetch();
+    }
+  }, [id]);
 
   return (
     <Form {...form}>

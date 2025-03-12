@@ -8,17 +8,19 @@ import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { DropdownMenu, DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
 import { useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import ChangePassword from './components/change-password';
 import { useEmployeeStore } from './components/employee-store';
 import EmployeeDetailsTabs from './employee-details-tabs';
+import { Paths } from '@/constants';
 
 const EmployeeDetails = () => {
   const { onDialogChange } = useDialogStore();
   const { employee, setEmployee } = useEmployeeStore();
   const { expanded } = useSidebarStore();
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const fetch = async () => {
     const response = await get<IEmployee>('profiles', { id });
@@ -31,7 +33,9 @@ const EmployeeDetails = () => {
 
   useEffect(() => {
     fetch();
-  }, [id]);
+  }, [id]); 
+
+  
 
   return (
     <Fragment>
@@ -89,7 +93,7 @@ const EmployeeDetails = () => {
                 <img src="/images/options.svg" className="w-6 h-6 mt-5" alt="" />
               </DropdownMenuTrigger>
               <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
                   <Typography variant="small">Edit Profile</Typography>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => changePassword(employee?.id)}>

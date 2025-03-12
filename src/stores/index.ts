@@ -1,15 +1,16 @@
 import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
 import { IEmployee } from '@/types/employee';
 import { IDepartment, IDesignation, IHoliday, ILeave } from '@/types/leaves';
-import { IAssignRating, IRMyRating } from '@/types/my-rating';
+import { IRMyRating } from '@/types/my-rating';
+import { Policy } from '@/types/policies';
 import { IRole } from '@/types/roles';
 import { useAlertStore } from './alert';
 import { useAuthStore } from './auth';
 import { createEntityStore } from './base/factories';
+import { useCategoryTabsStore } from './categories-tabs-store';
 import { useDialogStore } from './dialog';
 import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
-import { Policy } from '@/types/policies';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useRolesStore = createEntityStore<IRole>('roles');
@@ -37,6 +38,7 @@ const resetStore = () => {
   useDialogStore.getState().reset?.();
   useLoadingStore.getState().reset?.();
   useSidebarStore.getState().reset?.();
+  useCategoryTabsStore.getState().reset?.();
   useEmployeeStore.getState().reset?.();
   useRolesStore.getState().reset?.();
   useLeaveStore.getState().reset?.();
@@ -63,13 +65,13 @@ export {
   useAlertStore,
   useAuthStore,
   useCategoriesStore,
+  useCategoryTabsStore,
   useDepartmentRatingFactorStore,
   useDepartmentsStore,
   useDesignationOptionsStore,
   useDesignationStore,
   useDialogStore,
-  useEmployeeStore,
-  useHolidaysStore,
+  useEmployeeStore, useFactorStore, useHolidaysStore,
   useLeaveStore,
   useLoadingStore,
   useMyRatingStore,
@@ -82,6 +84,6 @@ export {
   useRolesStore,
   useSidebarStore,
   useTimelinesStore,
-  useValuesStore,
-  useFactorStore,
+  useValuesStore
 };
+
