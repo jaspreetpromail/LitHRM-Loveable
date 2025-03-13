@@ -18,6 +18,16 @@ export interface IEmployee {
   salaryInformation?: ISalaryInformation;
   leaveDetails?: ILeaveDetails;
   user?: IUser;
+  aadharNumber?: string; 
+  esiAccount?: string; 
+  pfAccount?: string; 
+  panNumber?: string;
+  reportingManager?: string;
+  emergencyContactName?: string;
+  emergencyContactNumber?: string;
+  maritalStatus?: string;
+  highestEducation?: string;
+  permanentAddress?: string;
 }
 
 export interface IDepartment {
@@ -31,6 +41,7 @@ export interface Designaiton {
 
 export interface ICategories {
   name?: string;
+  id?: string;
 }
 
 export interface IRatings {
@@ -108,6 +119,8 @@ export interface IPersonalInfo {
   maritalStatus?: string;
   emergencyContact?: string;
   highestEducation?: string;
+  emergencyContactName?: string;
+  emergencyContactNumber?: string;
 }
 
 export interface IOfficialInfo {

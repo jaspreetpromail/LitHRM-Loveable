@@ -12,8 +12,7 @@ const PoliciesTabs: React.FC<PoliciesTabsProps> = ({ refetch }) => {
   const [loading, setLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
   const { entities: categories } = usePoliciesCategoryStore();
-  const { entities: policy, setEntities: setPolicy, pageNo, pageSize, filters } = usePoliciesStore();
-  const {categoriesTabs, setCategoriesTabs,setCategoriesTabName}=useCategoryTabsStore()
+  const {categoriesTabs, setCategoriesTabs,setCategoriesTabName,categoriesTabName }=useCategoryTabsStore()
 
   const editCategory = (item: ICategories) => {
     onDialogChange('editCategory', true, item);
@@ -28,9 +27,9 @@ const PoliciesTabs: React.FC<PoliciesTabsProps> = ({ refetch }) => {
   };
 
   return (
-    <div className=" bg-gray-100 rounded-xl">
-      <div className="flex justify-between gap-10 border-b border-gray-200">
-        <div className="grid grid-flow-col auto-cols-max gap-1 max-w-[300%]">
+    <div className="overflow-y-scroll overflow-x-scroll duration-500 no-scrollbar">
+      <div className="flex justify-between gap-10">
+        <div className="grid grid-flow-col auto-cols-max max-w-[300%]">
           {categories?.map((tab, index) => (
             <button
               key={tab?.id || `tab-${index}`}
@@ -38,7 +37,7 @@ const PoliciesTabs: React.FC<PoliciesTabsProps> = ({ refetch }) => {
                 setCategoriesTabs(tab?.id), onChangeTab(tab?.name);
               }}
               className={`h-10 w-32 p-3 flex items-center justify-center text-xs rounded-sm rounded-se-full cursor-pointer 
-                ${categoriesTabs === tab?.id ? 'bg-white text-blue-600 shadow-md' : 'bg-gray-100 text-gray-700'}`}
+                ${categoriesTabs === tab?.id ? 'bg-white text-blue-600 shadow-md' : 'bg-white text-gray-800'}`}
             >
               {tab?.name}
               {tab !== '+' && (

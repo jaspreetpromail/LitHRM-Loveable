@@ -1,16 +1,21 @@
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
-import { Fragment, useEffect } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from './add-employee-form.store';
 import OfficialInformation from './components/official-information';
 import PersonalInformation from './components/personal-information';
 import SetPassword from './components/set-password';
 import TaxInformation from './components/tax-information';
+import { IEmployee } from '@/types/employee';
+import { get } from '@/http/generic-api';
+import { useParams } from 'react-router-dom';
 
 const AddEmployee = () => {
   const { expanded } = useSidebarStore();
-  const { currentStep, setFormData, completedSteps,reset } = useAddEmployeeFormStore();
+  const [loading, setLoading] = useState(false);
+  const { currentStep, setFormData, completedSteps, reset, completeStep } = useAddEmployeeFormStore();
+  const { id } = useParams();
 
   const steps = [
     { name: 'Personal Information', step: 'STEP 1', stepName: EmployeeFormSteps.PersonalInfo },
@@ -65,6 +70,87 @@ const AddEmployee = () => {
     }
   };
 
+  function delayedSwitchCase(input: string) {
+    setTimeout(() => {
+      let nextStep;
+      switch (input) {
+        case EmployeeFormSteps.PersonalInfo:
+          nextStep = EmployeeFormSteps.OfficialInfo;
+          break;
+        case EmployeeFormSteps.OfficialInfo:
+          nextStep = EmployeeFormSteps.TaxInfo;
+          break;
+        case EmployeeFormSteps.TaxInfo:
+          nextStep = EmployeeFormSteps.SetPassword;
+          break;
+        case EmployeeFormSteps.SetPassword:
+          nextStep = EmployeeFormSteps.SalaryDetails;
+          break;
+        case EmployeeFormSteps.SalaryDetails:
+          nextStep = EmployeeFormSteps.LeaveDetails;
+          break;
+        case EmployeeFormSteps.LeaveDetails:
+          nextStep = 'Completed';
+          break;
+        default:
+          nextStep = 'Unknown';
+      }
+
+      completeStep(nextStep as EmployeeFormSteps);
+
+      if (nextStep !== 'Completed' && nextStep !== 'Unknown') {
+        delayedSwitchCase(nextStep);
+      }
+    }, 100);
+  }
+
+  const fetch = async () => {
+    setLoading(true);
+    const response = await get<IEmployee>('profiles', { id });
+    console.log(response);
+    if (response) {
+      completeStep(EmployeeFormSteps.PersonalInfo);
+      delayedSwitchCase(EmployeeFormSteps.PersonalInfo);
+      setFormData({
+        personalInfo: {
+          imgUrl: response?.imgUrl || '',
+          email: response?.user?.email || '',
+          phone: response?.user?.phone || '',
+          dob: response?.dob || '',
+          bloodGroup: response?.bloodGroup || '',
+          address: response?.address || '',
+          emergencyContactName: response?.emergencyContactName || '',
+          emergencyContactNumber: response?.emergencyContactNumber || '',
+          fullName: response?.fullName || '',
+          maritalStatus: response?.maritalStatus || '',
+          highestEducation: response?.highestEducation || '',
+          permanentAddress: response?.permanentAddress || '',
+        },
+        officialInfo: {
+          dateOfJoining: response.dateOfJoining,
+          departmentId: response?.department?.id,
+          designation: response?.designation?.id,
+          employeeId: response.employeeId,
+          employeeType: response.employeeType,
+          reportingManager: response.reportingManager,
+        },
+        taxInfo: {
+          aadharNumber: response?.aadharNumber,
+          panNumber: response?.panNumber,
+          esiNumber: response?.esiAccount,
+          pfNo: response?.pfAccount,
+        },
+      });
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    if (id) {
+      fetch();
+    }
+  }, [id]);
+
   useEffect(() => {
     return () => {
       reset();
@@ -80,7 +166,9 @@ const AddEmployee = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Step Component */}
-        <div className="order-2 lg:order-1  lg:col-span-2 px-0 lg:px-14">{renderStepComponent()}</div>
+        <div className="order-2 lg:order-1  lg:col-span-2 px-0 lg:px-14">
+          {loading ? 'Loading...' : renderStepComponent()}
+        </div>
 
         {/* Sidebar Steps */}
         <div className="order-1 lg:order-2 flex gap-3 flex-col rounded-lg box-shadow">

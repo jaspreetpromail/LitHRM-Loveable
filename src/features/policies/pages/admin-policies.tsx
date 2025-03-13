@@ -29,14 +29,13 @@ import DeletePolicy from '../components/delete-policy';
 import EditPolicy from '../components/edit-policy';
 import PoliciesTabs from '../components/policies-tabs';
 
-
 const AdminPolicies: React.FC = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
   const { entities, setEntities } = usePoliciesCategoryStore();
   const { entities: policy, setEntities: setPolicy, filters, pageNo, pageSize } = usePoliciesStore();
   const [loading, setLoading] = useState<boolean>(false);
-  const { categoriesTabs, setCategoriesTabName, categoriesTabName } = useCategoryTabsStore();
+  const { categoriesTabs, setCategoriesTabName, categoriesTabName, setCategoriesTabs } = useCategoryTabsStore();
 
   const fetch = async () => {
     try {
@@ -44,10 +43,13 @@ const AdminPolicies: React.FC = () => {
       const response = await search<ICategories>('policyCategories', { serverPaging: false });
       if (response) {
         setEntities(response);
-        setCategoriesTabName(entities[0].name);
+        const category = response?.items[0];
+        setCategoriesTabName(category.name || '');
+        setCategoriesTabs(category?.id || '');
       }
     } catch (error) {
-      toast.error('unable to get categories');
+      console.log(error);
+      toast.error('unable to get 22');
     } finally {
       setLoading(false);
     }
@@ -101,33 +103,36 @@ const AdminPolicies: React.FC = () => {
         <HeaderPageTitle>Policies</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
-      <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <div className="flex justify-between place-items-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 ">
+      <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1 justify-items-center rounded-t-md px-4 py-3 bg-[#E3E5E7] h-[calc(100dvh-100px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-100px)] lg:h-[calc(100dvh-100px)] transition-all">
+        <div className="flex flex-col justify-between place-items-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 ">
           <div></div>
-          <div className="items-end flex gap-4 mr-6">
+          <div className="items-end flex gap-4 mr-6 w-max">
             <Button variant="primary" className="w-max" onClick={addCategory}>
               + Category
             </Button>
             <Button variant="primary" className="w-max" onClick={addPolicy}>
-              + Add New Policy
+              + Add Policy
             </Button>
           </div>
+          <div className='flex justify-start items-start w-[96%] mt-2 mr-5 '>
+            <PoliciesTabs refetch={fetch} />
+          </div>
         </div>
+
         <div
           className={cn(
-            'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+            'rounded-b-lg overflow-y-scroll overflow-x-scroll duration-500 no-scrollbar bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-220px)] transition-all ',
             expanded ? 'w-[calc(100dvw-370px)]' : 'w-[calc(100dvw-200px)]',
           )}
         >
-          <PoliciesTabs refetch={fetch} />
-          <div className="rounded-md p-4 bg-white ">
+          <div className="p-4 bg-white ">
             {!loading ? (
               <>
                 {policy?.map(
                   (item) =>
                     categoriesTabs === item.policyCategory?.id && (
-                      <div key={item?.id} className="h-full space-y-4">
-                        <div className="flex gap-2 justify-between mt-4">
+                      <div key={item?.id} className="h-full space-y-4 ">
+                        <div className="flex gap-2 justify-between mt-4 ">
                           <div className="flex gap-2">
                             <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                             <Typography variant="small">

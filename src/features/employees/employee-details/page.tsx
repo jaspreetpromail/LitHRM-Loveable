@@ -13,7 +13,6 @@ import { Fragment } from 'react/jsx-runtime';
 import ChangePassword from './components/change-password';
 import { useEmployeeStore } from './components/employee-store';
 import EmployeeDetailsTabs from './employee-details-tabs';
-import { Paths } from '@/constants';
 
 const EmployeeDetails = () => {
   const { onDialogChange } = useDialogStore();
@@ -36,7 +35,7 @@ const EmployeeDetails = () => {
   }, [id]); 
 
   
-
+console.log(employee)
   return (
     <Fragment>
       <Header>
@@ -44,7 +43,7 @@ const EmployeeDetails = () => {
       </Header>
       <div
         className={cn(
-          'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-100px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+          'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-100px)] lg:h-[calc(100dvh-100px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
           expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
         )}
       >
@@ -93,7 +92,7 @@ const EmployeeDetails = () => {
                 <img src="/images/options.svg" className="w-6 h-6 mt-5" alt="" />
               </DropdownMenuTrigger>
               <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                <DropdownMenuItem onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
+                <DropdownMenuItem onClick={() => navigate('/employees/edit-employee/' + employee.id)}>
                   <Typography variant="small">Edit Profile</Typography>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => changePassword(employee?.id)}>

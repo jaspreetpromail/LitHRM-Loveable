@@ -11,9 +11,6 @@ import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
-import { IEmployee } from '@/types/employee';
-import { useEmployeeStore } from '@/stores';
-import { get } from '@/http/generic-api';
 import { useParams } from 'react-router-dom';
 
 const schema = z.object({
@@ -35,12 +32,10 @@ const schema = z.object({
 export type PersonalInformationInput = z.TypeOf<typeof schema>;
 
 const PersonalInformation = () => {
+  const {id} = useParams()
   const [open, setOpen] = useState<boolean>(false);
   const [imgUrl, setImgUrl] = useState<string>('');
   const { personalInfo, setFormData, completeStep } = useAddEmployeeFormStore();
-    const { id } = useParams();
-  
-  
 
   const form = useForm<PersonalInformationInput>({
     resolver: zodResolver(schema),
@@ -84,16 +79,11 @@ const PersonalInformation = () => {
     onChange(numericValue.slice(0, 10));
   };
 
-  const fetch = async () => {
-    const response = await get<IEmployee>('profiles', { id });
-    console.log(response)
-  }
-
-  useEffect(() => {
-    if(id){
-      fetch();
-    }
-  }, [id]);
+   useEffect(()=>{
+      if(id){
+        completeStep(EmployeeFormSteps.OfficialInfo );
+      }
+    },[id])
 
   return (
     <Form {...form}>
