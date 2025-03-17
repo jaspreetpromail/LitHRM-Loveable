@@ -11,9 +11,6 @@ import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
-import { IEmployee } from '@/types/employee';
-import { useEmployeeStore } from '@/stores';
-import { get } from '@/http/generic-api';
 import { useParams } from 'react-router-dom';
 
 const schema = z.object({
@@ -30,17 +27,19 @@ const schema = z.object({
   highestEducation: z.string().optional(),
   email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
   authMethod: z.string(),
+})
+.refine((data) => data.phone !== data.emergencyContactNumber, {
+  message: 'use different contacts',
+  path: ['emergencyContactNumber'],
 });
 
 export type PersonalInformationInput = z.TypeOf<typeof schema>;
 
 const PersonalInformation = () => {
+  const {id} = useParams()
   const [open, setOpen] = useState<boolean>(false);
   const [imgUrl, setImgUrl] = useState<string>('');
   const { personalInfo, setFormData, completeStep } = useAddEmployeeFormStore();
-    const { id } = useParams();
-  
-  
 
   const form = useForm<PersonalInformationInput>({
     resolver: zodResolver(schema),
@@ -53,9 +52,9 @@ const PersonalInformation = () => {
       address: personalInfo?.address || '',
       permanentAddress: personalInfo?.permanentAddress || '',
       maritalStatus: personalInfo?.maritalStatus || '',
-      emergencyContactName: '',
-      emergencyContactNumber: '',
-      highestEducation: personalInfo?.highestEducation || '',
+      emergencyContactName: personalInfo?.emergencyContactName || '',
+      emergencyContactNumber: personalInfo?.emergencyContactNumber || '',
+      highestEducation: personalInfo?.highestEducation,
       fullName: personalInfo?.fullName || '',
       authMethod: 'email',
     },
@@ -84,16 +83,11 @@ const PersonalInformation = () => {
     onChange(numericValue.slice(0, 10));
   };
 
-  const fetch = async () => {
-    const response = await get<IEmployee>('profiles', { id });
-    console.log(response)
-  }
-
-  useEffect(() => {
-    if(id){
-      fetch();
-    }
-  }, [id]);
+   useEffect(()=>{
+      if(id){
+        completeStep(EmployeeFormSteps.OfficialInfo );
+      }
+    },[id])
 
   return (
     <Form {...form}>
@@ -143,7 +137,7 @@ const PersonalInformation = () => {
           <div className="flex gap-4 w-full">
             <DateYearField
               isMandatory={true}
-              toYear={calculateTeen()}
+              maxYear={calculateTeen()}
               formClass="w-full"
               name="dob"
               control={form.control}

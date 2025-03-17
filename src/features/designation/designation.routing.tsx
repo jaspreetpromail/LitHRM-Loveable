@@ -8,7 +8,7 @@ const DesignationPage = lazyLoad(
   () => import('@/features/designation/page'),
   (module) => module.default,
   {
-    fallback: <ModuleLoader />,   
+    fallback: <ModuleLoader />,
   },
 );
 
@@ -17,7 +17,8 @@ export const designationRoutes = [
     path: Paths.DESIGNATION,
     element: <DesignationPage />,
     layout: MainLayout,
-    guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated && !!user,
+    guard: (user: UserModel, isAuthenticated: boolean) =>
+      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
 ];

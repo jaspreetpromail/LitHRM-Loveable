@@ -3,15 +3,15 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
 
-interface DeleteLeaveProps {
+interface CancelLeaveProps {
   dialogKey: string;
   fetchAgain: () => void;
 }
 
-const EmployeeDeleteLeave: React.FC<DeleteLeaveProps> = ({ dialogKey, fetchAgain }) => {
+const EmployeeCancelLeave: React.FC<CancelLeaveProps> = ({ dialogKey, fetchAgain }) => {
   const { data, dialogs, onDialogChange } = useDialogStore();
 
-  const deleteLeave = async () => {
+  const cancelLeave = async () => {
     await remove('leaves', data);
     onDialogChange(dialogKey, false);
     fetchAgain();
@@ -21,15 +21,15 @@ const EmployeeDeleteLeave: React.FC<DeleteLeaveProps> = ({ dialogKey, fetchAgain
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete Leave</DialogTitle>
+          <DialogTitle>Cancel Leave</DialogTitle>
         </DialogHeader>
         <div className="flex items-center gap-2">
-          <DialogDescription>Are you sure you really wanna Delete Leave ?</DialogDescription>
-          <Button onClick={deleteLeave}>Yes</Button>
+          <DialogDescription>Are you sure you really wanna Cancel Leave ?</DialogDescription>
+          <Button onClick={cancelLeave}>Yes</Button>
         </div>
       </DialogContent>
     </Dialog>
   );
 };
 
-export default EmployeeDeleteLeave;
+export default EmployeeCancelLeave;

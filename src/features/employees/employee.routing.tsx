@@ -31,28 +31,32 @@ export const employeeRoutes = [
     path: Paths.EMPLOYEES,
     element: <EmployeesPage />,
     layout: MainLayout,
-    guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated && !!user,
+    guard: (user: UserModel, isAuthenticated: boolean) =>
+      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
   {
     path: Paths.ADD_EMPLOYEE,
     element: <AddEmployeesPage />,
     layout: MainLayout,
-    guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated && !!user,
+    guard: (user: UserModel, isAuthenticated: boolean) =>
+      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
   {
     path: Paths.EDIT_EMPLOYEE,
     element: <AddEmployeesPage />,
     layout: MainLayout,
-    guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated && !!user,
+    guard: (user: UserModel, isAuthenticated: boolean) =>
+      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
   {
     path: Paths.EMPLOYEE_DETAILS,
     element: <EmployeeDetails />,
     layout: MainLayout,
-    guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated && !!user,
+    guard: (user: UserModel, isAuthenticated: boolean) =>
+      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
 ];

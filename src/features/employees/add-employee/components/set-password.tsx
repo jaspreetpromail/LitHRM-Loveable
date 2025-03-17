@@ -67,6 +67,11 @@ const SetPassword = () => {
           aadharNumber: taxInfo?.aadharNumber,
           esiAccount: taxInfo?.esiNumber,
           pfAccount: taxInfo?.pfNo,
+          emergencyContactName: personalInfo?.emergencyContactName,
+          emergencyContactNumber: personalInfo?.emergencyContactNumber,
+          highestEducation: personalInfo?.highestEducation,
+          maritalStatus: personalInfo?.maritalStatus,
+          permanentAddress: personalInfo?.permanentAddress,
         }),
         ...(Object.keys(removeEmptyKeysValues(officialInfo as IOfficialInfo)).length > 0 && {
           ...removeEmptyKeysValues(officialInfo as IOfficialInfo),

@@ -18,6 +18,9 @@ import { IEmployee } from '@/types/employee';
 import { IMyRating } from '@/types/leaves';
 import { IRMyRating } from '@/types/my-rating';
 import { zodResolver } from '@hookform/resolvers/zod';
+import YearPicker from '@/components/common/year-picker';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import MonthYearField from '@/components/form/month-year-field';
 
 interface AddEmployeeRatingProps {
   dialogKey: string;
@@ -28,6 +31,10 @@ const schema = z.object({
   employeeId: z.string().min(1, 'Please select an employee'),
   comment: z.string().min(1, 'Please add a comment'),
   ratingValues: z.array(z.string().min(1, 'Please select a rating')).nonempty('Select rating values'),
+  month_year: z.object({
+    month: z.string().min(1, 'Please select a month & year'),
+    year: z.number().min(1900, 'Please select a valid year'),
+  }),
 });
 
 export type AddEmployeeRatingInput = z.infer<typeof schema>;
@@ -47,6 +54,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
       employeeId: '',
       comment: '',
       ratingValues: [],
+      month_year: { month: '', year: new Date().getFullYear() },
     },
   });
 
@@ -58,10 +66,9 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
   }));
 
   const onSubmit = async (values: AddEmployeeRatingInput) => {
-    const monthName = new Date().toLocaleString('en-US', { month: 'long' });
     const payload: IMyRating = {
-      year: new Date().getFullYear().toString(),
-      month: monthName,
+      year: String(values.month_year.year),
+      month: values.month_year.month,
       departmentId: selectedEmployee?.department?.id,
       designationId: selectedEmployee?.designation?.id,
       ratingToId: values?.employeeId,
@@ -157,18 +164,26 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
   }, [dialogs[dialogKey]]);
 
   return (
-    <CustomDialog dialogKey={dialogKey} title="Add Employee Rating" className="max-w-[500px] max-h-[500]">
-      <div className="overflow-y-auto no-scrollbar max-h-[70vh] px-2">
+    <CustomDialog title="Add Employee Rating" className="max-w-[500px]" dialogKey={dialogKey}>
+      <div className="overflow-y-auto no-scrollbar max-h-[70vh] ">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
-            <p className="text-xs text-[#222431] mb-3">Search Employee ID below to add rating.</p>
-            <div className="mb-5">
+            <Typography variant="small" className="text-[#222431] mb-3 rounde">
+              Search Employee ID below to add rating.
+            </Typography>
+            <div className="my-1">
               <SelectField
                 name="employeeId"
                 control={form.control}
                 options={empOptions}
                 placeholder="Select an employee"
               />
+            </div>
+            <div className="mt-1 mb-2">
+              <Typography variant="small" className="text-[#222431] mb-3">
+                Select month and year
+              </Typography>
+              <MonthYearField disabled={!form.watch('employeeId')} control={form.control} name="month_year" />
             </div>
             {employeesLoading || factorLoading ? (
               <div className="h-40">
@@ -178,6 +193,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
               <>
                 {departmentFactors && departmentFactors.length > 0 && (
                   <div className="box-shadow rounded-lg px-1 py-2 pb-4 mb-5">
+                    <div></div>
                     {selectedEmployee && (
                       <div className="rounded-lg w-full px-3 py-2">
                         <div className="flex justify-between mb-3">

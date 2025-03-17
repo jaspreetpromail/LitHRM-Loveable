@@ -1,8 +1,9 @@
-import { useCategoryTabsStore, useDialogStore, usePoliciesCategoryStore, usePoliciesStore } from '@/stores';
+import { useAuthStore, useCategoryTabsStore, useDialogStore, usePoliciesCategoryStore, usePoliciesStore } from '@/stores';
 import { ICategories } from '@/types/leaves';
 import React, { useState } from 'react';
 import DeleteCategory from './delete-category';
 import EditCategory from './edit-category';
+import { useLocation } from 'react-router-dom';
 
 interface PoliciesTabsProps {
   refetch: () => void;
@@ -11,9 +12,11 @@ interface PoliciesTabsProps {
 const PoliciesTabs: React.FC<PoliciesTabsProps> = ({ refetch }) => {
   const [loading, setLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
+  const user = useAuthStore(store => store.user)
   const { entities: categories } = usePoliciesCategoryStore();
-  const { entities: policy, setEntities: setPolicy, pageNo, pageSize, filters } = usePoliciesStore();
-  const {categoriesTabs, setCategoriesTabs,setCategoriesTabName}=useCategoryTabsStore()
+  const { categoriesTabs, setCategoriesTabs, setCategoriesTabName, categoriesTabName } = useCategoryTabsStore();
+  const location = useLocation();
+
 
   const editCategory = (item: ICategories) => {
     onDialogChange('editCategory', true, item);
@@ -28,9 +31,9 @@ const PoliciesTabs: React.FC<PoliciesTabsProps> = ({ refetch }) => {
   };
 
   return (
-    <div className=" bg-gray-100 rounded-xl">
-      <div className="flex justify-between gap-10 border-b border-gray-200">
-        <div className="grid grid-flow-col auto-cols-max gap-1 max-w-[300%]">
+    <div className="overflow-y-scroll overflow-x-scroll duration-500 no-scrollbar">
+      <div className="flex justify-between gap-10">
+        <div className="grid grid-flow-col auto-cols-max max-w-[300%]">
           {categories?.map((tab, index) => (
             <button
               key={tab?.id || `tab-${index}`}
@@ -38,10 +41,10 @@ const PoliciesTabs: React.FC<PoliciesTabsProps> = ({ refetch }) => {
                 setCategoriesTabs(tab?.id), onChangeTab(tab?.name);
               }}
               className={`h-10 w-32 p-3 flex items-center justify-center text-xs rounded-sm rounded-se-full cursor-pointer 
-                ${categoriesTabs === tab?.id ? 'bg-white text-blue-600 shadow-md' : 'bg-gray-100 text-gray-700'}`}
+                ${categoriesTabs === tab?.id ? 'bg-white text-blue-600 shadow-md' : 'bg-white text-gray-800'}`}
             >
               {tab?.name}
-              {tab !== '+' && (
+              {user?.role.code === 'SUPER_ADMIN' && tab.id !== '+' ? ( 
                 <div className="flex justify-end pl-6 gap-2">
                   <img
                     onClick={(e) => {
@@ -62,13 +65,12 @@ const PoliciesTabs: React.FC<PoliciesTabsProps> = ({ refetch }) => {
                     alt="delete-btn"
                   />
                 </div>
-              )}
+              ) : null}
             </button>
           ))}
         </div>
       </div>
 
-      
       <EditCategory fetchAgain={refetch} dialogKey="editCategory" />
       <DeleteCategory fetchAgain={refetch} dialogKey="deleteCategory" />
     </div>
