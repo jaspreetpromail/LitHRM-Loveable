@@ -1,8 +1,9 @@
-import { useCategoryTabsStore, useDialogStore, usePoliciesCategoryStore, usePoliciesStore } from '@/stores';
+import { useAuthStore, useCategoryTabsStore, useDialogStore, usePoliciesCategoryStore, usePoliciesStore } from '@/stores';
 import { ICategories } from '@/types/leaves';
 import React, { useState } from 'react';
 import DeleteCategory from './delete-category';
 import EditCategory from './edit-category';
+import { useLocation } from 'react-router-dom';
 
 interface PoliciesTabsProps {
   refetch: () => void;
@@ -11,8 +12,11 @@ interface PoliciesTabsProps {
 const PoliciesTabs: React.FC<PoliciesTabsProps> = ({ refetch }) => {
   const [loading, setLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
+  const user = useAuthStore(store => store.user)
   const { entities: categories } = usePoliciesCategoryStore();
-  const {categoriesTabs, setCategoriesTabs,setCategoriesTabName,categoriesTabName }=useCategoryTabsStore()
+  const { categoriesTabs, setCategoriesTabs, setCategoriesTabName, categoriesTabName } = useCategoryTabsStore();
+  const location = useLocation();
+
 
   const editCategory = (item: ICategories) => {
     onDialogChange('editCategory', true, item);
@@ -40,7 +44,7 @@ const PoliciesTabs: React.FC<PoliciesTabsProps> = ({ refetch }) => {
                 ${categoriesTabs === tab?.id ? 'bg-white text-blue-600 shadow-md' : 'bg-white text-gray-800'}`}
             >
               {tab?.name}
-              {tab !== '+' && (
+              {user?.role.code === 'SUPER_ADMIN' && tab.id !== '+' ? ( 
                 <div className="flex justify-end pl-6 gap-2">
                   <img
                     onClick={(e) => {
@@ -61,13 +65,12 @@ const PoliciesTabs: React.FC<PoliciesTabsProps> = ({ refetch }) => {
                     alt="delete-btn"
                   />
                 </div>
-              )}
+              ) : null}
             </button>
           ))}
         </div>
       </div>
 
-      
       <EditCategory fetchAgain={refetch} dialogKey="editCategory" />
       <DeleteCategory fetchAgain={refetch} dialogKey="deleteCategory" />
     </div>

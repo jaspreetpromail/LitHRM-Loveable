@@ -27,6 +27,10 @@ const schema = z.object({
   highestEducation: z.string().optional(),
   email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
   authMethod: z.string(),
+})
+.refine((data) => data.phone !== data.emergencyContactNumber, {
+  message: 'use different contacts',
+  path: ['emergencyContactNumber'],
 });
 
 export type PersonalInformationInput = z.TypeOf<typeof schema>;
@@ -48,9 +52,9 @@ const PersonalInformation = () => {
       address: personalInfo?.address || '',
       permanentAddress: personalInfo?.permanentAddress || '',
       maritalStatus: personalInfo?.maritalStatus || '',
-      emergencyContactName: '',
-      emergencyContactNumber: '',
-      highestEducation: personalInfo?.highestEducation || '',
+      emergencyContactName: personalInfo?.emergencyContactName || '',
+      emergencyContactNumber: personalInfo?.emergencyContactNumber || '',
+      highestEducation: personalInfo?.highestEducation,
       fullName: personalInfo?.fullName || '',
       authMethod: 'email',
     },
@@ -133,7 +137,7 @@ const PersonalInformation = () => {
           <div className="flex gap-4 w-full">
             <DateYearField
               isMandatory={true}
-              toYear={calculateTeen()}
+              maxYear={calculateTeen()}
               formClass="w-full"
               name="dob"
               control={form.control}

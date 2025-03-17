@@ -154,7 +154,7 @@ const AdminPolicies: React.FC = () => {
                           </DropdownMenu>
                         </div>
                         <div className="flex flex-col">
-                          <Typography variant="small" className="text-[#6b6c6d] mb-2">
+                          <Typography variant="small" className="text-[#6b6c6d] mb-2 whitespace-pre-line">
                             {item.text}
                           </Typography>
                           <Typography variant="small" className="text-[#1961D5]">

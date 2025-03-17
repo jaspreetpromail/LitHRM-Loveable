@@ -1,8 +1,8 @@
-import Header, { HeaderPageTitle } from "@/features/shared/header";
-import { useDialogStore } from "@/stores";
-import { Fragment } from "react/jsx-runtime";
-import CheckInOut from "../components/check-in-out";
-import NotificationsList from "../components/notifications-list";
+import Header, { HeaderPageTitle } from '@/features/shared/header';
+import { useDialogStore } from '@/stores';
+import { Fragment } from 'react/jsx-runtime';
+import CheckInOut from '../components/check-in-out';
+import NotificationsList from '../components/notifications-list';
 
 const EmployeeDashboard = () => {
   const { onDialogChange } = useDialogStore();
@@ -17,7 +17,10 @@ const EmployeeDashboard = () => {
   return (
     <Fragment>
       <Header>
-        <HeaderPageTitle>Dashboard</HeaderPageTitle>
+        <div className='flex flex-col'>
+          <HeaderPageTitle>Dashboard</HeaderPageTitle>
+          <h2> employee Dashboard</h2>
+        </div>
         <div className="hidden sm:flex items-center gap-2 border-r-2 pr-4 justify-center">
           <div className="flex justify-end mr-3">
             <div className="flex items-center gap-2">
@@ -37,7 +40,7 @@ const EmployeeDashboard = () => {
       <CheckInOut dialogKey="checkInOut" />
       <NotificationsList dialogKey="notificationsList" />
     </Fragment>
-  )
+  );
 };
 
 export default EmployeeDashboard;

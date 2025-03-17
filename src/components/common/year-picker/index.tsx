@@ -25,7 +25,7 @@ const YearPicker: React.FC<YearPickerProps> = ({ initialState, callback }) => {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
-          variant="outline"
+          variant="white"
           className={cn(
             'h-10 flex gap-x-4 w-auto text-current bg-white px-4 text-left font-normal rounded-lg border-input-border',
           )}
@@ -33,8 +33,8 @@ const YearPicker: React.FC<YearPickerProps> = ({ initialState, callback }) => {
           {year ? (
             <Typography variant="body-small">{year}</Typography>
           ) : (
-            <Typography variant="body-small" className="text-input-placeholder">
-              Pick a year
+            <Typography variant="body-small" className="text-input-placeholder w-10">
+              year
             </Typography>
           )}
           <CalendarDays className="size-4 text-current" />

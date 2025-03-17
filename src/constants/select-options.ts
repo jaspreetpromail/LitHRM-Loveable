@@ -43,12 +43,11 @@ const STATUS =[
 ]
 
 const LEAVETYPEOPTIONS =[
-  { label: "Casual", value: "casual" },
-  { label: "Emergency", value: "emergency" },
-  { label: "Compensatory", value: "compensatory" },
-  { label: "Medical", value: "medical" },
-  { label: "Marital", value: "marital" },
-  { label: "W F H", value: "wfh" },
+  { label: "Full day", value: "fullDay" },
+  { label: "Half Day", value: "halfDay"},
+  { label: "Short Leave", value: "shortLeave"},
+  { label: "WFH", value: "WFH" },
+ 
 ]
 
 const POLICIES = [

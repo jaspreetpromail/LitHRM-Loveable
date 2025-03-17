@@ -111,6 +111,7 @@ const AddEmployee = () => {
     if (response) {
       completeStep(EmployeeFormSteps.PersonalInfo);
       delayedSwitchCase(EmployeeFormSteps.PersonalInfo);
+      console.log(response.emergencyContactName)
       setFormData({
         personalInfo: {
           imgUrl: response?.imgUrl || '',

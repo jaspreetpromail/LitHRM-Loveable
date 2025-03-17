@@ -125,7 +125,7 @@ const EmployeePolicies: React.FC = () => {
                           <div className="flex gap-2">
                             <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                             <Typography variant="small">
-                              {dateUtil(item?.createdAt).format('dd MMM, yyyy HH:mm')}
+                              {dateUtil(item?.createdAt).format('dd MMM, yyyy HH:mm a')}
                             </Typography>
                           </div>
                           <DropdownMenu>
@@ -143,7 +143,7 @@ const EmployeePolicies: React.FC = () => {
                           </DropdownMenu>
                         </div>
                         <div className="flex flex-col">
-                          <Typography variant="small" className="text-[#6b6c6d] mb-2">
+                          <Typography variant="small" className="text-[#6b6c6d] mb-2 whitespace-pre-line">
                             {item.text}
                           </Typography>
                           <Typography variant="small" className="text-[#1961D5]">

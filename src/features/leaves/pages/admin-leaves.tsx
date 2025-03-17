@@ -7,7 +7,10 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { STATUS_LEAVES } from '@/constants/select-options';
-import { create, remove, search } from '@/http/generic-api';
+import EntitiesNotFound from '@/features/shared/entities-not-found';
+import Header, { HeaderPageTitle } from '@/features/shared/header';
+import Pagination from '@/features/shared/pagination';
+import { remove, search } from '@/http/generic-api';
 import { useDialogStore, useLeaveStore, useSidebarStore } from '@/stores';
 import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
@@ -16,11 +19,10 @@ import { DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
 import { Check, Info, X } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useActionStore } from '../components/toggle-store';
-import Header, { HeaderPageTitle } from '@/features/shared/header';
-import Pagination from '@/features/shared/pagination';
+import DeleteLeave from '../components/delete-leave';
+import LeaveAction from '../components/leave-action';
 import LeaveBalance from '../components/leave-balance';
-import EntitiesNotFound from '@/features/shared/entities-not-found';
+import { useActionStore } from '../components/toggle-store';
 
 
 interface ILeaveStatus {
@@ -63,7 +65,9 @@ const AdminLeaves = () => {
   const fetch = async () => {
     try {
       setLoadingLeaves(true);
-      const response = await search<ILeave>('leaves', { pageNo, pageSize, query: { status: 'pending', ...filters } });
+      const response = await search<ILeave>('leaves', {
+         pageNo, pageSize, query: { status: 'pending', ...filters } 
+        });
       if (response) setEntities(response);
     } catch (error) {
       toast.error('Error getting Leaves');
@@ -72,15 +76,15 @@ const AdminLeaves = () => {
     }
   };
 
-  const approveRejectLeave = async (path: string, leaveId: string) => {
-    await create<ILeaveStatus, ILeave>('leaves', { leaveId }, path);
-    fetch();
-  };
+  // const approveRejectLeave = async (path: string, leaveId: string) => {
+  //   await create<ILeaveStatus, ILeave>('leaves', { leaveId }, path);
+  //   fetch();
+  // };
 
-  const deleteLeave = async (leaveId: string) => {
-    await remove<ILeave>('leaves', leaveId );
-    fetch();
-  };
+  // const deleteLeaves = async (leaveId: string) => {
+  //   await remove<ILeave>('leaves', leaveId );
+  //   fetch();
+  // };
 
   useEffect(() => {
     fetch();
@@ -98,13 +102,13 @@ const AdminLeaves = () => {
         return [
           { label: 'Approve', action: 'approve' },
           { label: 'Reject', action: 'reject' },
-          { label: 'Delete', action: 'reject' },
+          { label: 'Delete', action: 'delete' },
         ];
       case 'rejected':
         return [
           { label: 'Approve', action: 'approve' },
           { label: 'Cancel', action: 'cancel' },
-          { label: 'Delete', action: 'reject' },
+          { label: 'Delete', action: 'delete' },
         ];
       default:
         return [];
@@ -113,6 +117,10 @@ const AdminLeaves = () => {
 
   const leaveBalance = () => {
     onDialogChange('leaveBalance', true);
+  };
+
+  const deleteLeave = (id: string) => {
+    onDialogChange('deleteLeave', true, id);
   };
 
   return (
@@ -268,18 +276,18 @@ const AdminLeaves = () => {
                     )}
                     {action === 'pending' && (
                       <td className="p-2" align="center">
-                        <DropdownMenu>
+                        <DropdownMenu> 
                           <DropdownMenuTrigger className="focus:outline-none">
                             <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                            <DropdownMenuItem onClick={() => approveRejectLeave('reject', leave?.id)}>
+                            <DropdownMenuItem onClick={() =>  onDialogChange('leaveAction', true, {path:'reject',leaveId:leave?.id})}>
                               <Typography variant="small">Reject</Typography>
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => approveRejectLeave('approve', leave?.id)}>
+                            <DropdownMenuItem onClick={() => onDialogChange('leaveAction', true, {path:'approve',leaveId:leave?.id})}>
                               <Typography variant="small">Approve</Typography>
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => approveRejectLeave('cancel', leave?.id)}>
+                            <DropdownMenuItem onClick={() => onDialogChange('leaveAction', true, {path:'cancel',leaveId:leave?.id})}>
                               <Typography variant="small">Cancel</Typography>
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => deleteLeave(leave?.id)}>
@@ -302,9 +310,11 @@ const AdminLeaves = () => {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
                             {getStatusBasedActions(leave?.status).map((option) => (
+                              
                               <DropdownMenuItem
                                 key={option.action}
-                                onClick={() => approveRejectLeave(option.action, leave?.id)}
+                                onClick={() => (option.action === 'delete' ? deleteLeave(leave?.id) 
+                                : onDialogChange('leaveAction', true, {path:option.action,leaveId:leave?.id}))}
                               >
                                 <Typography variant="small">{option.label}</Typography>
                               </DropdownMenuItem>
@@ -339,7 +349,9 @@ const AdminLeaves = () => {
       ) : (
         <Loader />
       )}
-      <LeaveBalance dialogKey="leaveBalance" />
+      <LeaveBalance  dialogKey="leaveBalance" />
+      <DeleteLeave fetchAgain={fetch} dialogKey='deleteLeave'/>
+      <LeaveAction fetchAgain={fetch} dialogKey='leaveAction'/> 
     </Fragment>
   );
 };
