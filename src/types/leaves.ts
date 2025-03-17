@@ -78,7 +78,7 @@ export interface IDepartment {
 }
 
 export interface IMyRating {
-  year?: string;
+  year?: string | number;
   month?: string;
   departmentId?: string;
   designationId?: string;

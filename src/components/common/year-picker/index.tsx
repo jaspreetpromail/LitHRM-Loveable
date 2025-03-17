@@ -9,9 +9,12 @@ import YearCalender from '@/components/ui/year-calender';
 interface YearPickerProps {
   initialState?: number;
   callback: (year?: number) => void;
+  className?: string;
+  placeholder?: string;
+  disabled?: boolean;
 }
 
-const YearPicker: React.FC<YearPickerProps> = ({ initialState, callback }) => {
+const YearPicker: React.FC<YearPickerProps> = ({ initialState, callback, className, placeholder, disabled }) => {
   const [year, setYear] = useState<number | undefined>(initialState);
   const [open, setOpen] = useState<boolean>(false);
 
@@ -23,18 +26,19 @@ const YearPicker: React.FC<YearPickerProps> = ({ initialState, callback }) => {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
+      <PopoverTrigger disabled={disabled} asChild>
         <Button
           variant="white"
           className={cn(
             'h-10 flex gap-x-4 w-auto text-current bg-white px-4 text-left font-normal rounded-lg border-input-border',
+            className,
           )}
         >
           {year ? (
             <Typography variant="body-small">{year}</Typography>
           ) : (
-            <Typography variant="body-small" className="text-input-placeholder w-10">
-              year
+            <Typography variant="small" className="text-input-placeholder">
+              {placeholder ? placeholder : 'Pick a year'}
             </Typography>
           )}
           <CalendarDays className="size-4 text-current" />
