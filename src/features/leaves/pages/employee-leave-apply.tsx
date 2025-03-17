@@ -19,15 +19,14 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
 import EmployeeCreateLeave from '../components/employee-create-leave';
-import EmployeeDeleteLeave from '../components/employee-delete-leave';
-
+import EmployeeDeleteLeave from '../components/employee-cancel-leave';
 
 const EmployeeLeaveApply = () => {
   const { expanded } = useSidebarStore();
   const { action, setAction } = useActionStore();
   const { onDialogChange } = useDialogStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
-  const store = useAuthStore();  
+  const store = useAuthStore();
 
   const {
     entities,
@@ -225,12 +224,18 @@ const EmployeeLeaveApply = () => {
                     )}
                     <td className="pr-8 p-3 text-end">
                       <div className="flex justify-end gap-4">
-                        <img
+                        <Button 
+                         onClick={() => deleteLeave(leave.id)} 
+                         className="rounded-lg px-4"
+                        >
+                          Cancel
+                        </Button>
+                        {/* <img
                           onClick={() => deleteLeave(leave.id)}
                           className="h-3 w-3 cursor-pointer"
                           src="/images/trash.svg"
                           alt="delete-button"
-                        />
+                        /> */}
                       </div>
                     </td>
                   </tr>

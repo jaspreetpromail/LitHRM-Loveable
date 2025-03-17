@@ -9,8 +9,9 @@ interface YearPickerProps {
   initialState?: number;
   displayMonth?: Date;
   callback: (year: number) => void;
+  maxYear:number;
 }
-const YearPicker: React.FC<YearPickerProps> = ({ displayMonth, initialState, callback }) => {
+const YearPicker: React.FC<YearPickerProps> = ({ displayMonth, initialState, callback ,maxYear}) => {
   const [year, setYear] = useState<number | undefined>(initialState);
   const [open, setOpen] = useState<boolean>(false);
   const handleYearChange = (year: number) => {
@@ -44,7 +45,7 @@ const YearPicker: React.FC<YearPickerProps> = ({ displayMonth, initialState, cal
           selectedYear={year}
           onSelect={handleYearChange}
           minYear={1900}
-          maxYear={new Date().getFullYear() - 18}
+          maxYear={maxYear}
         />
       </PopoverContent>
     </Popover>

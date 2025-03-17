@@ -8,7 +8,7 @@ const DepartmentPage = lazyLoad(
   () => import('@/features/department/page'),
   (module) => module.default,
   {
-    fallback: <ModuleLoader />,  
+    fallback: <ModuleLoader />,
   },
 );
 
@@ -17,7 +17,8 @@ export const departmentRoutes = [
     path: Paths.DEPARTMENT,
     element: <DepartmentPage />,
     layout: MainLayout,
-    guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated && !!user,
+    guard: (user: UserModel, isAuthenticated: boolean) =>
+      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
 ];

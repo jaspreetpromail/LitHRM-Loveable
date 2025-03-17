@@ -17,7 +17,8 @@ export const myRatingRoutes = [
     path: Paths.MY_RATING,
     element: <MyRatingPage />,
     layout: MainLayout,
-    guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated && !!user,
+    guard: (user: UserModel, isAuthenticated: boolean) =>
+      isAuthenticated && ['SUPER_ADMIN', 'EMPLOYEE'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
 ];

@@ -129,7 +129,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
               </div>
             </div>
             <div className="flex justify-center">
-              <LoadingButton className="w-28">Confirm Out</LoadingButton>
+              <LoadingButton className="w-28">Apply</LoadingButton>
             </div>
           </form>
         </Form>

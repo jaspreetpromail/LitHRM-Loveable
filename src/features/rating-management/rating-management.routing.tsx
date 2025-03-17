@@ -8,7 +8,7 @@ const RatingManagementPage = lazyLoad(
   () => import('@/features/rating-management/page'),
   (module) => module.default,
   {
-    fallback: <ModuleLoader />,  
+    fallback: <ModuleLoader />,
   },
 );
 
@@ -17,7 +17,8 @@ export const ratingManagementRoutes = [
     path: Paths.RATING_MANAGEMENT,
     element: <RatingManagementPage />,
     layout: MainLayout,
-    guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated && !!user,
+    guard: (user: UserModel, isAuthenticated: boolean) =>
+      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
 ];

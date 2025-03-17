@@ -138,7 +138,13 @@ const OfficialInformation = () => {
     }
   }, [departmentId]);
 
-  const calculateTeen = () => new Date().getFullYear() - 18;
+  useEffect(()=>{
+    if(id){
+      completeStep(EmployeeFormSteps.OfficialInfo );
+    }
+  },)
+
+  const calculateTeen = () => new Date().getFullYear();
 
   return (
     <Form {...form}>
@@ -183,7 +189,7 @@ const OfficialInformation = () => {
             /> */}
             <DateYearField
               isMandatory={true}
-              toYear={calculateTeen()}
+              maxYear={new Date().getFullYear()}
               formClass="w-full"
               name="dateOfJoining"
               control={form.control}

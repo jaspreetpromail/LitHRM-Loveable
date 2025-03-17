@@ -25,7 +25,7 @@ interface DateFieldProps<TFieldValues extends FieldValues, TFieldName extends Fi
 
   /** An optional flag to disable the date input field. */
   disabled?: boolean;
-  toYear?: number;
+  maxYear: number;
   isMandatory?: boolean;
 }
 
@@ -44,7 +44,7 @@ const DateYearField = <TFieldValues extends FieldValues, TFieldName extends Fiel
   label,
   disabled,
   formClass,
-  toYear,
+  maxYear,
   isMandatory,
 }: DateFieldProps<TFieldValues, TFieldName>): JSX.Element => {
   const [open, setOpen] = React.useState(false);
@@ -156,7 +156,7 @@ const DateYearField = <TFieldValues extends FieldValues, TFieldName extends Fiel
                     IconLeft: () => <ChevronLeft onClick={handlePrevMonth} className="h-4 w-4" />,
                     IconRight: () => <ChevronRight onClick={handleNextMonth} className="h-4 w-4" />,
                     CaptionLabel: ({ displayMonth }) => (
-                      <YearPicker displayMonth={displayMonth} initialState={year} callback={selectYear} />
+                      <YearPicker displayMonth={displayMonth} initialState={year} callback={selectYear} maxYear={maxYear} />
                     ),
                   }}
                   toYear={year}

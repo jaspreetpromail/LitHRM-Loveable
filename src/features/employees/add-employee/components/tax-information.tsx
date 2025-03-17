@@ -6,6 +6,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
+import { useEffect } from 'react';
+import { useParams } from 'react-router-dom';
 
 const schema = z.object({
   esiNumber: z.string(),
@@ -18,6 +20,7 @@ const schema = z.object({
 export type TaxInformationInput = z.TypeOf<typeof schema>;
 
 const TaxInformation = () => {
+  const { id} = useParams()
   const { taxInfo, setFormData, completeStep } = useAddEmployeeFormStore();
 
   const form = useForm<TaxInformationInput>({
@@ -37,13 +40,11 @@ const TaxInformation = () => {
 
   const { setValue } = form;
 
-  const handlePanChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value
-      .toUpperCase()
-      .replace(/[^A-Z0-9]/g, '')
-      .slice(0, 10);
-    setValue('panNumber', value, { shouldValidate: true });
-  };
+    useEffect(()=>{
+      if(id){
+        completeStep(EmployeeFormSteps.SetPassword );
+      }
+    },[id])
 
   return (
     <Form {...form}>
