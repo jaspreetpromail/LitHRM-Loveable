@@ -24,7 +24,6 @@ import LeaveAction from '../components/leave-action';
 import LeaveBalance from '../components/leave-balance';
 import { useActionStore } from '../components/toggle-store';
 
-
 interface ILeaveStatus {
   leaveId: string;
 }
@@ -66,8 +65,10 @@ const AdminLeaves = () => {
     try {
       setLoadingLeaves(true);
       const response = await search<ILeave>('leaves', {
-         pageNo, pageSize, query: { status: 'pending', ...filters } 
-        });
+        pageNo,
+        pageSize,
+        query: { status: 'pending', ...filters },
+      });
       if (response) setEntities(response);
     } catch (error) {
       toast.error('Error getting Leaves');
@@ -97,6 +98,7 @@ const AdminLeaves = () => {
           { label: 'Reject', action: 'reject' },
           { label: 'Cancel', action: 'cancel' },
           { label: 'Delete', action: 'delete' },
+          { label: 'edit', action: 'edit' },
         ];
       case 'cancelled':
         return [
@@ -193,12 +195,12 @@ const AdminLeaves = () => {
                       <CustomSelect
                         className="w-24"
                         placeholder="Status"
-                        options={STATUS_LEAVES}  
+                        options={STATUS_LEAVES}
                         onChange={handleStatusFilter}
                       />
                     </th>
                   )}
-                  
+
                   <th className="pl-2 font-thin"></th>
                 </tr>
               </thead>
@@ -276,18 +278,30 @@ const AdminLeaves = () => {
                     )}
                     {action === 'pending' && (
                       <td className="p-2" align="center">
-                        <DropdownMenu> 
+                        <DropdownMenu>
                           <DropdownMenuTrigger className="focus:outline-none">
                             <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                            <DropdownMenuItem onClick={() =>  onDialogChange('leaveAction', true, {path:'reject',leaveId:leave?.id})}>
+                            <DropdownMenuItem
+                              onClick={() =>
+                                onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id })
+                              }
+                            >
                               <Typography variant="small">Reject</Typography>
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => onDialogChange('leaveAction', true, {path:'approve',leaveId:leave?.id})}>
+                            <DropdownMenuItem
+                              onClick={() =>
+                                onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id })
+                              }
+                            >
                               <Typography variant="small">Approve</Typography>
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => onDialogChange('leaveAction', true, {path:'cancel',leaveId:leave?.id})}>
+                            <DropdownMenuItem
+                              onClick={() =>
+                                onDialogChange('leaveAction', true, { path: 'cancel', leaveId: leave?.id })
+                              }
+                            >
                               <Typography variant="small">Cancel</Typography>
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => deleteLeave(leave?.id)}>
@@ -297,11 +311,7 @@ const AdminLeaves = () => {
                         </DropdownMenu>
                       </td>
                     )}
-                    {/* <td>
-                      <Button className='h-7 w-16'>
-                        Delete
-                      </Button>
-                    </td> */}
+
                     {action === 'actioned' && (
                       <td className="pr-2" align="center">
                         <DropdownMenu>
@@ -310,11 +320,13 @@ const AdminLeaves = () => {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
                             {getStatusBasedActions(leave?.status).map((option) => (
-                              
                               <DropdownMenuItem
                                 key={option.action}
-                                onClick={() => (option.action === 'delete' ? deleteLeave(leave?.id) 
-                                : onDialogChange('leaveAction', true, {path:option.action,leaveId:leave?.id}))}
+                                onClick={() =>
+                                  option.action === 'delete'
+                                    ? deleteLeave(leave?.id)
+                                    : onDialogChange('leaveAction', true, { path: option.action, leaveId: leave?.id })
+                                }
                               >
                                 <Typography variant="small">{option.label}</Typography>
                               </DropdownMenuItem>
@@ -349,9 +361,9 @@ const AdminLeaves = () => {
       ) : (
         <Loader />
       )}
-      <LeaveBalance  dialogKey="leaveBalance" />
-      <DeleteLeave fetchAgain={fetch} dialogKey='deleteLeave'/>
-      <LeaveAction fetchAgain={fetch} dialogKey='leaveAction'/> 
+      <LeaveBalance dialogKey="leaveBalance" />
+      <DeleteLeave fetchAgain={fetch} dialogKey="deleteLeave" />
+      <LeaveAction fetchAgain={fetch} dialogKey="leaveAction" />
     </Fragment>
   );
 };

@@ -24,6 +24,13 @@ const SIDEBAR_ITEMS = [
     roles: ['SUPER_ADMIN'],
   },
   {
+    path: Paths.ATTENDANCE,
+    title: 'Attendance',
+    extras: false,
+    options: [],
+    roles: ['SUPER_ADMIN'],
+  },
+  {
     path: Paths.TIMELINES,
     title: 'Timelines',
     extras: false,

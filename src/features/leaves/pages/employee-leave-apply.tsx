@@ -222,6 +222,8 @@ const EmployeeLeaveApply = () => {
                         </span>
                       </td>
                     )}
+
+                    {action === 'pending' && (
                     <td className="pr-8 p-3 text-end">
                       <div className="flex justify-end gap-4">
                         <Button 
@@ -230,14 +232,9 @@ const EmployeeLeaveApply = () => {
                         >
                           Cancel
                         </Button>
-                        {/* <img
-                          onClick={() => deleteLeave(leave.id)}
-                          className="h-3 w-3 cursor-pointer"
-                          src="/images/trash.svg"
-                          alt="delete-button"
-                        /> */}
                       </div>
                     </td>
+                    )}
                   </tr>
                 ))}
 

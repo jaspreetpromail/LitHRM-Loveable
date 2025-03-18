@@ -154,11 +154,14 @@ const EmployeeMyRating = () => {
                       </Typography>
                     </td>
 
-                    <td className="flex gap-3 p-2">
+                    <td className="flex flex-col gap-1 p-2">
+                      <div className='flex gap-3'>
                       <img src="/images/ic_star.svg" alt="star" className="pt-2" />
                       <Typography variant="small" className="font-semibold pt-3">
                         {item?.averageRating ? item.averageRating.toFixed(1) : 'N/A'}
                       </Typography>
+                      </div>
+                      <Typography variant='table'>{item.month}, {item.year}</Typography>
                     </td>
 
                     <td className="text-[#131313] p-2">

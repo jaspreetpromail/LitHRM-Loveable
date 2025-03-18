@@ -23,6 +23,7 @@ import { valuesRoutes } from '@/features/values/values.routing';
 import { designationRoutes } from '@/features/designation/designation.routing';
 import { projectsRoutes } from '@/features/projects/projects.routing';
 import { ratingManagementRoutes } from '@/features/rating-management/rating-management.routing';
+import { attendanceRoutes } from '@/features/attendance/attendance.routing';
 
 import { Paths } from '@/constants';
 
@@ -74,6 +75,7 @@ const App = () => {
         {renderRoutes(authRoutes, user!, isAuthenticated)}
         {renderRoutes(dashboardRoutes, user!, isAuthenticated)}
         {renderRoutes(employeeRoutes, user!, isAuthenticated)}
+        {renderRoutes(attendanceRoutes, user!, isAuthenticated)}
         {renderRoutes(timelineRoutes, user!, isAuthenticated)}
         {renderRoutes(calendarRoutes, user!, isAuthenticated)}
         {renderRoutes(leavesRoutes, user!, isAuthenticated)}

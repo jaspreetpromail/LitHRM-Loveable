@@ -109,7 +109,7 @@ const Employees = () => {
   }, []);
 
   useEffect(() => {
-    return () => setFilters({});
+    return () => setFilters({}); 
   }, []);
 
   return (
@@ -161,7 +161,7 @@ const Employees = () => {
                     key={user.id}
                     className="hover:bg-[#F2F2F2]"
                   >
-                    <td className="pl-6 pr-2">
+                    <td className="pl-6 p-2">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-theme-border">
                           <AvatarImage className="object-cover object-top" src={user?.imgUrl} />
