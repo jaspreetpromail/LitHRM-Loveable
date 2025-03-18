@@ -31,7 +31,7 @@ export interface IEmployee {
   permanentAddress?: string;
 }
 export interface IUpdate {
-  userId: string;
+  userId?: string;
   imgUrl?: string;
   fullName?: string;
   phone?: string;
@@ -53,7 +53,7 @@ export interface IUpdate {
   maritalStatus?: string;
   highestEducation?: string;
   permanentAddress?: string;
-  email: string;
+  email?: string;
 }
 
 export interface IDepartment {
@@ -165,8 +165,8 @@ export interface ITaxInformation {
   panNumber?: string;
 }
 export interface ISetPassword {
-  password: string;
-  confirmPassword: string;
+  password?: string;
+  confirmPassword?: string;
 }
 
 export interface ISalaryInformation {

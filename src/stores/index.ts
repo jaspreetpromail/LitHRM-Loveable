@@ -13,6 +13,7 @@ import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
+const useAttendanceStore = createEntityStore<any>('employees');
 const useRolesStore = createEntityStore<IRole>('roles');
 const useLeaveStore = createEntityStore<ILeave>('leaves');
 const useHolidaysStore = createEntityStore<IHoliday>('holidays');
@@ -40,6 +41,7 @@ const resetStore = () => {
   useSidebarStore.getState().reset?.();
   useCategoryTabsStore.getState().reset?.();
   useEmployeeStore.getState().reset?.();
+  useAttendanceStore.getState().reset?.();
   useRolesStore.getState().reset?.();
   useLeaveStore.getState().reset?.();
   useHolidaysStore.getState().reset?.();
@@ -84,6 +86,7 @@ export {
   useRolesStore,
   useSidebarStore,
   useTimelinesStore,
-  useValuesStore
+  useValuesStore,
+  useAttendanceStore,
 };
 
