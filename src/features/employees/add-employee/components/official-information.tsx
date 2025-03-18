@@ -58,22 +58,6 @@ const OfficialInformation = () => {
     completeStep(EmployeeFormSteps.OfficialInfo);
   };
 
-  if (id) {
-    return (
-      <div className="flex flex-col justify-between w-full">
-        <Typography variant="h4">Employee Official Details</Typography>
-        <div className="flex items-center justify-center">
-          <Button
-            onClick={() => handleContinue()}
-            className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400"
-          >
-            Continue
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   const { entities, setEntities } = useDepartmentsStore();
   const { entities: designations, setEntities: setDesignaiton, filters } = useDesignationOptionsStore();
  

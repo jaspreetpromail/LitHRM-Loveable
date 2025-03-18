@@ -48,7 +48,7 @@ const AdminCalendar = () => {
             <div></div>
             <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
               <Button variant="primary" className="w-max">
-                + Notice
+                + Add Event
               </Button>
             </div>
           </div>
@@ -84,8 +84,8 @@ const AdminCalendar = () => {
                         <span className="text-[#4a4949] text-xs">{item.reason}</span>
                       </td>
 
-                      <td>
-                        <div className="text-[#F35162] text-xs w-max px-5 bg-[#fedde0] text-center py-1 rounded-3xl">
+                      <td className='text-end'>
+                        <div className="text-[#F35162] text-xs w-max px-4 bg-[#fedde0] py-1 rounded-3xl">
                           {item.type}
                         </div>
                       </td>
