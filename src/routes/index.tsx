@@ -25,6 +25,7 @@ import { projectsRoutes } from '@/features/projects/projects.routing';
 import { ratingManagementRoutes } from '@/features/rating-management/rating-management.routing';
 
 import { Paths } from '@/constants';
+import { leaveBalenceRoutes } from '@/features/leave-balence/leavebalence.routing';
 
 const PageNotFound = lazyLoad(
   () => import('@/features/errors/not-found.page'),
@@ -88,6 +89,7 @@ const App = () => {
         {renderRoutes(designationRoutes, user!, isAuthenticated)}
         {renderRoutes(projectsRoutes, user!, isAuthenticated)}
         {renderRoutes(ratingManagementRoutes, user!, isAuthenticated)}
+        {renderRoutes(leaveBalenceRoutes, user!, isAuthenticated)}
 
         <Route path="*" element={<PageNotFound />} />
       </Routes>
