@@ -76,7 +76,7 @@ const LeaveBalence = () => {
 
         <div className="flex  justify-end w-full col-span-1 sm:col-span-1 lg:col-span-3 items-end">
           <Button variant="primary" className="w-max" onClick={() => addLeaveType()}>
-            + Add Leave
+            + Add Leave Type
           </Button>
         </div>
       </div>
