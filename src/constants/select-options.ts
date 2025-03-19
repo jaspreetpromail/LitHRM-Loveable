@@ -98,6 +98,25 @@ const BLOOD_GROUP = [
   { label: 'AB-', value: 'AB-' },
 ];
 
+const ATTENDANCE_STATUS = [
+  { label: 'Full Day', value: 'fullday'},
+  { label: 'HalfDay', value: 'halfday'},
+  { label: 'Short Leave', value: 'short'},
+  { label: 'WFH', value: 'wfh'},
+  { label: 'Absent', value: 'absent'},
+]
+
+const PRESENT_TYPES = [
+  {label: 'WFH', value: 'wfh'},
+  {label: 'Half', value: 'half'},
+  {label: 'Short', value: 'short'},
+]
+
+const ABSENT_TYPES = [
+  {label: 'Weekend', value: 'weekend'},
+  {label: 'Holiday', value: 'holiday'},
+]
+
 const RATING_VALUE = [
   { label: 'Excellent', value: 'excellent' },
   { label: 'Very Good', value: 'veryGood' },
@@ -240,4 +259,7 @@ export {
   DESIGNATION_OFFICIAL,
   REPORTING_MANAGER_OPTIONS,
   ADMINISTRATOR,
+  ATTENDANCE_STATUS,
+  PRESENT_TYPES,
+  ABSENT_TYPES,
 };

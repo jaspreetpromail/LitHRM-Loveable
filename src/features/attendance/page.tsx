@@ -8,12 +8,18 @@ import cn from '@/utils/cn';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
 import AddAttendance from './components/add-attendance';
+import { useEffect, useState } from 'react';
+import { IAttendance } from '@/types/employee';
+import { search } from '@/http/generic-api';
+import { dateUtil } from '@/utils/date';
+import DeleteAttendance from './components/delete-attendance';
 
-const AddProject = () => {
-  const { filters, setFilters } = useAttendanceStore();
+const Attendance = () => {
+  const { entities: items, pageNo, pageSize, filters, setFilters, setEntities } = useAttendanceStore();
   const { requestLoading: isLoading } = useLoadingStore();
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
+  const [loadingAttendance, setLoadingAttendance] = useState<boolean>(false);
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -23,35 +29,69 @@ const AddProject = () => {
     onDialogChange('addAttendance', true);
   };
 
-  const employeeAttendance = [
-    {
-      id: 1,
-      employeeId: '0001',
-      name: 'mohit',
-      startTime: '10:00 AM',
-      endTime: '7:00 PM',
-      date: '18-03-2025',
-      status: 'preasent',
-    },
-    {
-      id: 2,
-      employeeId: '0002',
-      name: 'jashandeep',
-      startTime: '10:00 AM',
-      endTime: '7:00 PM',
-      date: '18-03-2025',
-      status: 'Absent',
-    },
-    {
-      id: 3,
-      employeeId: '0003',
-      name: 'Balwinder',
-      startTime: '10:00 AM',
-      endTime: '7:00 PM',
-      date: '18-03-2025',
-      status: 'preasent',
-    },
-  ];
+  const deleteAttendance = (id: string) => {
+    onDialogChange('deleteAttendance', true, id);
+  };
+
+  // const editDepartment = (item: IDepartment) => {
+  //   onDialogChange('editDepartment', true, item);
+  // };
+
+  const fetch = async () => {
+    try {
+      setLoadingAttendance(true);
+      const response = await search<IAttendance>('attendances', {
+        pageNo,
+        pageSize,
+        query: { ...filters },
+      });
+      if (response) {
+        setEntities(response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    } finally {
+      setLoadingAttendance(false);
+    }
+  };
+
+  const fetchAgain = () => {
+    fetch();
+  };
+
+  useEffect(() => {
+    fetch();
+  }, [pageNo, pageSize, filters]);
+
+  //   const employeeAttendance = [
+  //     {
+  //       id: 1,
+  //       employeeId: '0001',
+  //       name: 'mohit',
+  //       startTime: '10:00 AM',
+  //       endTime: '7:00 PM',
+  //       date: '18-03-2025',
+  //       status: 'preasent',
+  //     },
+  //     {
+  //       id: 2,
+  //       employeeId: '0002',
+  //       name: 'jashandeep',
+  //       startTime: '10:00 AM',
+  //       endTime: '7:00 PM',
+  //       date: '18-03-2025',
+  //       status: 'Absent',
+  //     },
+  //     {
+  //       id: 3,
+  //       employeeId: '0003',
+  //       name: 'Balwinder',
+  //       startTime: '10:00 AM',
+  //       endTime: '7:00 PM',
+  //       date: '18-03-2025',
+  //       status: 'preasent',
+  //     },
+  //   ];
   return (
     <Fragment>
       <Header>
@@ -88,50 +128,79 @@ const AddProject = () => {
                 </tr>
               </thead>
               <tbody>
-                {employeeAttendance.map((user) => (
-                  <tr key={user.name} className="hover:bg-[#F2F2F2]">
+                {items.map((item, index) => (
+                  <tr key={index} className="hover:bg-[#F2F2F2]">
                     <td className="pl-6 p-2">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-theme-border">
-                          <AvatarImage className="object-cover object-top" />
+                          <AvatarImage className="object-cover object-top" src={item?.imgUrl} />
                           <AvatarFallback>
                             <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col">
                           <Typography variant="small" className=" font-bold">
-                            {user.employeeId}
+                            {item?.employee?.employeeId}
                           </Typography>
-                          <Typography variant="table">{user.name || 'N/A'}</Typography>
+                          <Typography variant="table">{item?.employee?.fullName || 'N/A'}</Typography>
                         </div>
                       </div>
                     </td>
 
-                    <td className="p-2">
-                      <span className="text-[#4a4949] text-xs">{user.startTime}</span>
-                    </td>
+                      <td className="p-2">
+                        <span className="text-[#4a4949] text-xs">
+                        {item.startTime ? dateUtil(new Date(item.startTime)).format("hh:mm a") : "--"}
+                        </span>
+                      </td>
 
                     <td className="w-max p-2">
-                      <h3 className="text-[#4a4949] text-xs">{user.endTime}</h3>
+                      <span className="text-[#4a4949] text-xs">
+                        {new Date(item.endTime).toLocaleTimeString([], {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                          hour12: true,
+                        })}
+                      </span>
                     </td>
 
-                    <td className="flex items-center gap-2 p-2 w-max">
-                      <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                      <div>
-                        <span className="text-[#4a4949] text-xs">{user.date}</span>
+                    <td className="p-2">
+                      <div className="flex items-center gap-2">
+                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                        <Typography variant="table">{dateUtil(item?.date).format('dd-MM-yyyy')}</Typography>
                       </div>
                     </td>
 
-                    <td className="pl-2 md:pr-4">
+                    {/* <td className="pl-2 md:pr-4">
                       <span
                         className={`px-2 py-1 text-xs rounded-full ${
-                          user.status.toLowerCase() === 'preasent'
+                          item.status.toLowerCase() === 'preasent'
                             ? 'bg-green-200 text-green-600'
                             : 'bg-red-200 text-red-600'
                         }`}
                       >
-                        {user.status.toLowerCase() === 'preasent' ? 'P' : 'A'}
+                        {item.status.toLowerCase() === 'preasent' ? 'P' : 'A'}
                       </span>
+                    </td> */}
+
+                    <td>
+                        <Typography variant='table'>{item.status}</Typography>
+                    </td>
+
+                    <td className="pr-8 p-3 text-end">
+                      <div className="flex justify-end gap-4">
+                        <img
+                          // onClick={() => editDepartment(item)}
+                          className="h-3 w-3 cursor-pointer"
+                          src="/images/edit.svg"
+                          alt="edit-button"
+                        />
+                        <img
+                          onClick={() => deleteAttendance(item.id)}
+                          className="h-3 w-3 cursor-pointer"
+                          src="/images/trash.svg"
+                          alt="delete-button"
+                        />
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -142,8 +211,9 @@ const AddProject = () => {
       ) : (
         <Loader />
       )}
-      <AddAttendance dialogKey='addAttendance'/>
+      <AddAttendance fetchAgain={fetchAgain} dialogKey="addAttendance" />
+      <DeleteAttendance fetchAgain={fetchAgain} dialogKey="deleteAttendance" />
     </Fragment>
   );
 };
-export default AddProject;
+export default Attendance;

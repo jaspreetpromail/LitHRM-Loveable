@@ -1,5 +1,5 @@
 import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
-import { IEmployee } from '@/types/employee';
+import { IAttendance, ICategories, IEmployee, IRatingFactor, IRatings } from '@/types/employee';
 import { IDepartment, IDesignation, IHoliday, ILeave } from '@/types/leaves';
 import { IRMyRating } from '@/types/my-rating';
 import { Policy } from '@/types/policies';
@@ -13,20 +13,20 @@ import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
-const useAttendanceStore = createEntityStore<any>('employees');
+const useAttendanceStore = createEntityStore<IAttendance>('attendance');
 const useRolesStore = createEntityStore<IRole>('roles');
 const useLeaveStore = createEntityStore<ILeave>('leaves');
 const useHolidaysStore = createEntityStore<IHoliday>('holidays');
 const useDepartmentsStore = createEntityStore<IDepartment>('department');
-const useRatingStore = createEntityStore<any>('rating');
+const useRatingStore = createEntityStore<IRatings>('rating');
 const useValuesStore = createEntityStore<any>('values');
 const useDesignationStore = createEntityStore<any>('designation');
 const useProjectsStore = createEntityStore<any>('projects');
 const usePoliciesStore = createEntityStore<Policy>('policies');
-const usePoliciesCategoryStore = createEntityStore<any>('policiesCategory');
-const useCategoriesStore = createEntityStore<any>('categories');
+const usePoliciesCategoryStore = createEntityStore<ICategories>('policiesCategory');
+const useCategoriesStore = createEntityStore<ICategories>('categories');
 const useRatingManagementStore = createEntityStore<any>('ratingManagement');
-const useRatingFactorsStore = createEntityStore<any>('ratingFactore');
+const useRatingFactorsStore = createEntityStore<IRatingFactor>('ratingFactore');
 const useDesignationOptionsStore = createEntityStore<IDesignation>('designationOptions');
 const useDepartmentRatingFactorStore = createEntityStore<IDepartmentRatingFactor>('designationOptions');
 const useMyRatingStore = createEntityStore<IRMyRating>('myRating');
@@ -89,4 +89,3 @@ export {
   useValuesStore,
   useAttendanceStore,
 };
-
