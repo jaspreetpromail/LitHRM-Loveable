@@ -31,6 +31,7 @@ const useDepartmentRatingFactorStore = createEntityStore<IDepartmentRatingFactor
 const useMyRatingStore = createEntityStore<IRMyRating>('myRating');
 const useTimelinesStore = createEntityStore<any>('timelines');
 const useFactorStore = createEntityStore<any>('factor');
+const useLeaveTypeStore = createEntityStore<any>('leave-types');
 
 const resetStore = () => {
   useAlertStore.getState().reset?.();
@@ -58,6 +59,7 @@ const resetStore = () => {
   useMyRatingStore.getState().reset?.();
   useTimelinesStore.getState().reset?.();
   useFactorStore.getState().reset?.();
+  useLeaveTypeStore.getState().reset?.();
 };
 
 export {
@@ -84,6 +86,7 @@ export {
   useRolesStore,
   useSidebarStore,
   useTimelinesStore,
-  useValuesStore
+  useValuesStore,
+  useLeaveTypeStore
 };
 

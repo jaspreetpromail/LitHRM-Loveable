@@ -17,15 +17,15 @@ const Schema = z.object({
   salaryDeduction: z.number(),
 });
 
-export type LeaveBalence = z.TypeOf<typeof Schema>;
+export type LeaveTypes = z.TypeOf<typeof Schema>;
 
-const LeaveBalenceForm = () => {
-  const form = useForm<LeaveBalence>({
+const LeaveTypesForm = () => {
+  const form = useForm<LeaveTypes>({
     resolver: zodResolver(Schema),
     defaultValues: {},
   });
 
-  const submitHandler: SubmitHandler<LeaveBalence> = (value) => {
+  const submitHandler: SubmitHandler<LeaveTypes> = (value) => {
     console.log('values is ', value);
   };
 
@@ -59,7 +59,6 @@ const LeaveBalenceForm = () => {
           </div>
 
           {/* salaryDeductionMultiplier */}
-
           <div>
             <TextField
               formClass="w-full"
@@ -73,7 +72,6 @@ const LeaveBalenceForm = () => {
 
           <div className="grid md:grid-cols-2 grid-cols-1 gap-4  my-3">
             {/* WFH */}
-
             <div className="flex items-center gap-2 space-y-1">
               <label htmlFor="isWFH" className="text-xs text-gray-950">
                 Is Work From Home
@@ -82,7 +80,6 @@ const LeaveBalenceForm = () => {
             </div>
 
             {/* isWithoutPay */}
-
             <div className="flex items-center gap-2 space-y-1">
               <label htmlFor="isWithoutPay" className="text-xs text-gray-950">
                 Is Without Pay
@@ -94,7 +91,6 @@ const LeaveBalenceForm = () => {
             </div>
 
             {/* isAllowedOnNoLeaveDate */}
-
             <div className="flex items-center gap-2 space-y-1">
               <label htmlFor="noleave" className="text-xs text-gray-950">
                 Is Allowed On No Leave Date
@@ -126,4 +122,4 @@ const LeaveBalenceForm = () => {
   );
 };
 
-export default LeaveBalenceForm;
+export default LeaveTypesForm;
