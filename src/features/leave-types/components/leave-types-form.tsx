@@ -10,13 +10,12 @@ import CustomDialog from '@/components/common/dialog';
 import { useDialogStore, useLeaveTypeStore } from '@/stores';
 import { create } from '@/http/generic-api';
 import toast from 'react-hot-toast';
+import { ILeaveType, ILeaveTypeForm } from '@/types/leave-management';
 
 interface AddLeaveTypesProps {
   dialogKey: string;
   refetch?: () => void;
 }
-
-
 
 const Schema = z.object({
   name: z.string(),
@@ -30,62 +29,47 @@ const Schema = z.object({
 
 export type LeaveTypes = z.TypeOf<typeof Schema>;
 
-const LeaveTypesForm:React.FC<AddLeaveTypesProps> = ({dialogKey,refetch}) => {
+const LeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) => {
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
-   const { dialogs, onDialogChange } = useDialogStore();
-   const {reset} = useLeaveTypeStore();
-  
+  const { dialogs, onDialogChange } = useDialogStore();
+  const { reset } = useLeaveTypeStore();
   const form = useForm<LeaveTypes>({
     resolver: zodResolver(Schema),
     defaultValues: {},
   });
 
- 
-
-  const submitHandler: SubmitHandler<LeaveTypes> = async(value) => {
-  
-    const payload = {
+  const submitHandler: SubmitHandler<LeaveTypes> = async (value) => {
+    const payload: ILeaveTypeForm = {
       name: value?.name,
       isWFH: value?.isWFH,
       isWithoutPay: value?.isWithoutPay,
       isAllowedOnNoLeaveDate: value?.isAllowedOnNoLeaveDate,
-      isAllowedOnPastDate:value?.isAllowedOnPastDate,
+      isAllowedOnPastDate: value?.isAllowedOnPastDate,
       multiplyingFactorForLeaveAllowance: value?.leaveAllowence,
-      salaryDeductionMultiplier: value?.salaryDeduction
-  }
+      salaryDeductionMultiplier: value?.salaryDeduction,
+    };
 
-
-
-  try {
-    setRequestLoading(true)
-    await create("leaveTypes",payload)
-    if (refetch) refetch();
-    onDialogChange(dialogKey, false);
-  } catch (error) {
-    toast.error('Error while add leave');
-  } finally {
-    setRequestLoading(false);
-  }
-
-
-
-
-
-
-
+    try {
+      setRequestLoading(true);
+      await create<ILeaveTypeForm, ILeaveType>('leaveTypes', payload);
+      if (refetch) refetch();
+      onDialogChange(dialogKey, false);
+    } catch (error) {
+      toast.error('Error while add leave');
+    } finally {
+      setRequestLoading(false);
+    }
   };
 
-   useEffect(() => {
-      return () => {
-        reset();
-        form.reset();
-      };
-    }, [dialogs[dialogKey]]);
+  useEffect(() => {
+    return () => {
+      reset();
+      form.reset();
+    };
+  }, [dialogs[dialogKey]]);
 
   return (
-    <CustomDialog title="Add Employee Rating" className="max-w-[500px]" dialogKey={dialogKey}>
-
-   
+    <CustomDialog title="Add Leave Type" className="max-w-[500px]" dialogKey={dialogKey}>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(submitHandler)}>
           {/* name */}
@@ -109,7 +93,7 @@ const LeaveTypesForm:React.FC<AddLeaveTypesProps> = ({dialogKey,refetch}) => {
               name="leaveAllowence"
               control={form.control}
               label="Leave Allowence"
-              placeholder="eg.1,2"
+              placeholder="eg.12"
             />
           </div>
 
@@ -121,7 +105,7 @@ const LeaveTypesForm:React.FC<AddLeaveTypesProps> = ({dialogKey,refetch}) => {
               name="salaryDeduction"
               control={form.control}
               label="Salry Decution Multiplier"
-              placeholder="eg.1,2"
+              placeholder="eg.12"
             />
           </div>
 
@@ -168,14 +152,17 @@ const LeaveTypesForm:React.FC<AddLeaveTypesProps> = ({dialogKey,refetch}) => {
             </div>
           </div>
 
-          <div className='flex items-center justify-center'>
-          <LoadingButton   isLoading={requestLoading} className="bg-orange-400  py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
-            Submit
-          </LoadingButton>
+          <div className="flex items-center justify-center">
+            <LoadingButton
+              isLoading={requestLoading}
+              className="bg-orange-400  py-3 px-20 text-white font-bold rounded hover:bg-orange-400"
+            >
+              Submit
+            </LoadingButton>
           </div>
         </form>
       </Form>
-      </CustomDialog>
+    </CustomDialog>
   );
 };
 

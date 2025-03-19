@@ -13,12 +13,6 @@ import LeaveTypesForm from './components/leave-types-form';
 import { ILeaveType } from '@/types/leave-management';
 import DeleteLeaveType from './components/delete-leave-type';
 
-const filterOptions = [
-  { value: '1', label: 'first' },
-  { value: '2', label: 'second' },
-  { value: '3', label: 'third' },
-];
-
 const LeaveBalence = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
@@ -45,9 +39,9 @@ const LeaveBalence = () => {
     onDialogChange('addLeave', true);
   };
 
-  const deleteLeaveType = (id:string)=>{
-     onDialogChange("deleteLeave",true,id)
-  }
+  const deleteLeaveType = (id: string) => {
+    onDialogChange('deleteLeave', true, id);
+  };
 
   const fetch = async () => {
     try {
@@ -79,9 +73,8 @@ const LeaveBalence = () => {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
-        <FilterSelect className="w-full" placeholder="Filters" options={filterOptions} onChange={() => {}} />
 
-        <div className="flex  justify-end w-full col-span-1 sm:col-span-1 md:col-span-2 lg:col-span-2 items-end">
+        <div className="flex  justify-end w-full col-span-1 sm:col-span-1 lg:col-span-3 items-end">
           <Button variant="primary" className="w-max" onClick={() => addLeaveType()}>
             + Add Leave
           </Button>
@@ -149,14 +142,15 @@ const LeaveBalence = () => {
                     </td>
 
                     <td className="pr-10 p-3 flex justify-end items-end">
-                      <img className="h-3 w-3 cursor-pointer"
+                      <img
+                        className="h-3 w-3 cursor-pointer"
                         onClick={(e) => {
                           e.stopPropagation();
                           deleteLeaveType(item?.id);
                         }}
-                       src="/images/trash.svg" 
-                       alt=""
-                        />
+                        src="/images/trash.svg"
+                        alt=""
+                      />
                     </td>
                   </tr>
                 ))}
@@ -180,7 +174,7 @@ const LeaveBalence = () => {
         />
       )}
 
-      <DeleteLeaveType  dialogKey="deleteLeave" refetch={fetch} />
+      <DeleteLeaveType dialogKey="deleteLeave" refetch={fetch} />
       <LeaveTypesForm dialogKey="addLeave" refetch={fetch} />
     </Fragment>
   );
