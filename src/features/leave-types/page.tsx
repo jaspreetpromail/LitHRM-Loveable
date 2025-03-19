@@ -2,13 +2,16 @@ import { Fragment, useEffect, useState } from 'react';
 import Header, { HeaderPageTitle } from '../shared/header';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
-import { useLeaveTypeStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useLeaveTypeStore, useSidebarStore } from '@/stores';
 import Pagination from '../shared/pagination';
 import { search } from '@/http/generic-api';
 import cn from '@/utils/cn';
 import { Typography } from '@/components/common/typography';
 import Loader from '@/components/common/loaders/loader';
-import { ILeaveTypes } from '@/types/leave-management';
+import { Button } from '@/components/ui/button';
+import LeaveTypesForm from './components/leave-types-form';
+import { ILeaveType } from '@/types/leave-management';
+import DeleteLeaveType from './components/delete-leave-type';
 
 const filterOptions = [
   { value: '1', label: 'first' },
@@ -19,6 +22,7 @@ const filterOptions = [
 const LeaveBalence = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
+  const { onDialogChange } = useDialogStore();
   const {
     entities: items,
     pageNo,
@@ -37,15 +41,22 @@ const LeaveBalence = () => {
     setFilters({ name: value });
   };
 
+  const addLeaveType = () => {
+    onDialogChange('addLeave', true);
+  };
+
+  const deleteLeaveType = (id:string)=>{
+     onDialogChange("deleteLeave",true,id)
+  }
+
   const fetch = async () => {
     try {
       setRequestLoading(true);
-      const response = await search<ILeaveTypes>('leaveTypes', {
+      const response = await search<ILeaveType>('leaveTypes', {
         pageNo,
         pageSize,
         query: { ...filters },
       });
-      console.log('response', response);
       if (response) {
         setEntities(response);
       }
@@ -69,23 +80,12 @@ const LeaveBalence = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <FilterSelect className="w-full" placeholder="Filters" options={filterOptions} onChange={() => {}} />
-        {/* {loading ? (
-          <LoadingSkeleton />
-        ) : (
-          <FilterSelect
-            className="w-full"
-            disabled={!filters['departmentName'] || filters['departmentName'] === 'all'}
-            placeholder="Filter By Designation"
-            options={designationOptions}
-            onChange={onDesSelectChange}
-          />
-        )} */}
 
-        {/* <div className="flex justify-end w-full col-span-1 sm:col-span-1 md:col-span-2 lg:col-span-1 xl:col-span-1 items-end">
-          <Button variant="primary" className="w-max" onClick={() => addRatings()}>
-            + Add Ratings
+        <div className="flex  justify-end w-full col-span-1 sm:col-span-1 md:col-span-2 lg:col-span-2 items-end">
+          <Button variant="primary" className="w-max" onClick={() => addLeaveType()}>
+            + Add Leave
           </Button>
-        </div> */}
+        </div>
       </div>
 
       {!requestLoading ? (
@@ -149,7 +149,14 @@ const LeaveBalence = () => {
                     </td>
 
                     <td className="pr-10 p-3 flex justify-end items-end">
-                      <img className="h-3 w-3 cursor-pointer" src="/images/trash.svg" alt="" />
+                      <img className="h-3 w-3 cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          deleteLeaveType(item?.id);
+                        }}
+                       src="/images/trash.svg" 
+                       alt=""
+                        />
                     </td>
                   </tr>
                 ))}
@@ -172,6 +179,9 @@ const LeaveBalence = () => {
           setPageSize={setPageSize}
         />
       )}
+
+      <DeleteLeaveType  dialogKey="deleteLeave" refetch={fetch} />
+      <LeaveTypesForm dialogKey="addLeave" refetch={fetch} />
     </Fragment>
   );
 };

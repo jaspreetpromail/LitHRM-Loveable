@@ -1,11 +1,22 @@
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import React, { Fragment } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import LoadingButton from '@/components/common/loading-button';
 import { Checkbox } from '@/components/ui/checkbox';
+import CustomDialog from '@/components/common/dialog';
+import { useDialogStore, useLeaveTypeStore } from '@/stores';
+import { create } from '@/http/generic-api';
+import toast from 'react-hot-toast';
+
+interface AddLeaveTypesProps {
+  dialogKey: string;
+  refetch?: () => void;
+}
+
+
 
 const Schema = z.object({
   name: z.string(),
@@ -19,18 +30,62 @@ const Schema = z.object({
 
 export type LeaveTypes = z.TypeOf<typeof Schema>;
 
-const LeaveTypesForm = () => {
+const LeaveTypesForm:React.FC<AddLeaveTypesProps> = ({dialogKey,refetch}) => {
+  const [requestLoading, setRequestLoading] = useState<boolean>(false);
+   const { dialogs, onDialogChange } = useDialogStore();
+   const {reset} = useLeaveTypeStore();
+  
   const form = useForm<LeaveTypes>({
     resolver: zodResolver(Schema),
     defaultValues: {},
   });
 
-  const submitHandler: SubmitHandler<LeaveTypes> = (value) => {
-    console.log('values is ', value);
+ 
+
+  const submitHandler: SubmitHandler<LeaveTypes> = async(value) => {
+  
+    const payload = {
+      name: value?.name,
+      isWFH: value?.isWFH,
+      isWithoutPay: value?.isWithoutPay,
+      isAllowedOnNoLeaveDate: value?.isAllowedOnNoLeaveDate,
+      isAllowedOnPastDate:value?.isAllowedOnPastDate,
+      multiplyingFactorForLeaveAllowance: value?.leaveAllowence,
+      salaryDeductionMultiplier: value?.salaryDeduction
+  }
+
+
+
+  try {
+    setRequestLoading(true)
+    await create("leaveTypes",payload)
+    if (refetch) refetch();
+    onDialogChange(dialogKey, false);
+  } catch (error) {
+    toast.error('Error while add leave');
+  } finally {
+    setRequestLoading(false);
+  }
+
+
+
+
+
+
+
   };
 
+   useEffect(() => {
+      return () => {
+        reset();
+        form.reset();
+      };
+    }, [dialogs[dialogKey]]);
+
   return (
-    <Fragment>
+    <CustomDialog title="Add Employee Rating" className="max-w-[500px]" dialogKey={dialogKey}>
+
+   
       <Form {...form}>
         <form onSubmit={form.handleSubmit(submitHandler)}>
           {/* name */}
@@ -41,7 +96,7 @@ const LeaveTypesForm = () => {
               name="name"
               control={form.control}
               label="Name"
-              placeholder="Enter name"
+              placeholder="eg.Navdeep"
             />
           </div>
 
@@ -54,7 +109,7 @@ const LeaveTypesForm = () => {
               name="leaveAllowence"
               control={form.control}
               label="Leave Allowence"
-              placeholder=""
+              placeholder="eg.1,2"
             />
           </div>
 
@@ -66,7 +121,7 @@ const LeaveTypesForm = () => {
               name="salaryDeduction"
               control={form.control}
               label="Salry Decution Multiplier"
-              placeholder=""
+              placeholder="eg.1,2"
             />
           </div>
 
@@ -113,12 +168,14 @@ const LeaveTypesForm = () => {
             </div>
           </div>
 
-          <LoadingButton className="bg-orange-400  py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
+          <div className='flex items-center justify-center'>
+          <LoadingButton   isLoading={requestLoading} className="bg-orange-400  py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
             Submit
           </LoadingButton>
+          </div>
         </form>
       </Form>
-    </Fragment>
+      </CustomDialog>
   );
 };
 
