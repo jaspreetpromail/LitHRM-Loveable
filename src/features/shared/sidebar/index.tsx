@@ -128,8 +128,8 @@ const SIDEBAR_ITEMS = [
     roles: ['SUPER_ADMIN'],
    options:[
     {
-      path: Paths.LEAVE_BALENCE,
-      title: 'Leave Balence',
+      path: Paths.LEAVE_TYPES,
+      title: 'Leave Types',
       extras: false,
     },
    ]

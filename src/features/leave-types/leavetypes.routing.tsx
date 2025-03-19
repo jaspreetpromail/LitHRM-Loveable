@@ -4,18 +4,18 @@ import { lazyLoad } from '@/utils/loadable';
 import MainLayout from '@/features/layouts/main-layout';
 import { UserModel } from '@/types/auth';
 
-const LeaveBalencePage = lazyLoad(
-    () => import('@/features/leave-balence/page'),
+const LeaveTypesPage = lazyLoad(
+    () => import('@/features/leave-types/page'),
     (module) => module.default,
     {
       fallback: <ModuleLoader />,
     },
   );
   
-  export const leaveBalenceRoutes = [
+  export const leaveTypesRoutes = [
     {
-      path: Paths.LEAVE_BALENCE,
-      element: <LeaveBalencePage />,
+      path: Paths.LEAVE_TYPES,
+      element: <LeaveTypesPage />,
       layout: MainLayout,
       guard: (user: UserModel, isAuthenticated: boolean) =>
         isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
