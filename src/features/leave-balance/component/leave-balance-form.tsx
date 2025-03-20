@@ -17,7 +17,6 @@ interface AddLeaveTypesProps {
   dialogKey: string;
   refetch?: () => void;
 }
-
 const Schema = z.object({
   validFrom: z.union([z.string().min(1, 'Valid From is required'), z.date()]),
   validTo: z.union([z.string().min(1, 'Valid To is required'), z.date()]),
@@ -26,16 +25,6 @@ const Schema = z.object({
   remaining: z.number().min(1, 'Remaining Leave is required'),
   employeeId: z.string().min(1, 'Employee is required'),
 });
-
-interface EmpOption {
-  label?: string;
-  value?: string;
-}
-interface LeaveOption {
-  label?: string;
-  value?: string;
-}
-
 export type ValidSchemaFrom = z.TypeOf<typeof Schema>;
 
 const LeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) => {
@@ -60,8 +49,14 @@ const LeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) 
 
   const vldFrom = () => new Date().getFullYear() + 10;
 
-  const empOptions: EmpOption[] = [...(entities.map((item) => ({ label: item.fullName, value: item?.id })) || [])];
-  const leaveTypeOpt: LeaveOption[] = [...(leaveType.map((item) => ({ label: item.name, value: item?.id })) || [])];
+  const leaveTypeOpt = [...(leaveType.map((item) => ({ label: item.name, value: item?.id })) || [])];
+  const empOptions  = entities.map(((empl:IEmployee) => {
+    return {
+      label: empl.fullName,
+      value:empl.id
+    }
+  }))
+
   const onSubmit: SubmitHandler<ValidSchemaFrom> = async (value) => {
     let fromDate: string = new Date(value?.validFrom).toISOString()?.split('T')[0] || '';
     let toDate: string = new Date(value?.validTo).toISOString()?.split('T')[0] || '';
@@ -124,30 +119,33 @@ const LeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) 
     <CustomDialog title="Add Leave Balance" className="max-w-[500px]" dialogKey={dialogKey}>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          {/* total */}
-          <div>
-            <TextField
-              isMandatory={true}
-              formClass="w-full"
-              type="number"
-              name="total"
-              control={form.control}
-              label="Total Leave"
-              placeholder="eg.15"
-            />
+          <div className="grid  grid-cols-1 md:grid-cols-2 gap-2">
+            {/* total */}
+            <div>
+              <TextField
+                isMandatory={true}
+                formClass="w-full"
+                type="number"
+                name="total"
+                control={form.control}
+                label="Total Leave"
+                placeholder="eg.15"
+              />
+            </div>
+            {/* remaning */}
+            <div>
+              <TextField
+                isMandatory={true}
+                formClass="w-full"
+                type="number"
+                name="remaining"
+                control={form.control}
+                label="Remaining Leave"
+                placeholder="eg.5"
+              />
+            </div>
           </div>
-          {/* remaning */}
-          <div>
-            <TextField
-              isMandatory={true}
-              formClass="w-full"
-              type="number"
-              name="remaining"
-              control={form.control}
-              label="Remaining Leave"
-              placeholder="eg.5"
-            />
-          </div>
+
           {/* employeID */}
           <div>
             <SelectField
@@ -156,7 +154,7 @@ const LeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) 
               control={form.control}
               options={empOptions}
               label="Select Employee"
-              placeholder="eg.karan"
+              placeholder="eg.Jhone"
             />
           </div>
 
@@ -167,40 +165,44 @@ const LeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) 
               name="leaveTypeId"
               control={form.control}
               options={leaveTypeOpt}
-              label="Select Employee"
-              placeholder="eg.Cw,El"
+              label="Select Leave Type"
+              placeholder="eg.Casual"
             />
           </div>
+          <div className="grid  grid-cols-1 md:grid-cols-2 gap-2">
+            {/* valid from  */}
+            <div>
+              <DateYearField
+                isMandatory={true}
+                maxYear={vldFrom()}
+                formClass="w-full"
+                name="validFrom"
+                disableCurrentDate={false}
+                control={form.control}
+                label="Valid From"
+              />
+            </div>
 
-          {/* valid from  */}
-          <div>
-            <DateYearField
-              isMandatory={true}
-              maxYear={vldFrom()}
-              formClass="w-full"
-              name="validFrom"
-              disableCurrentDate={false}
-              control={form.control}
-              label="Valid From"
-            />
-          </div>
-
-          {/* valid to  */}
-          <div>
-            <DateYearField
-              isMandatory={true}
-              maxYear={vldFrom()}
-              formClass="w-full"
-              name="validTo"
-              disableCurrentDate={false}
-              control={form.control}
-              label="Valid To"
-            />
+            {/* valid to  */}
+            <div>
+              <DateYearField
+                isMandatory={true}
+                maxYear={vldFrom()}
+                formClass="w-full"
+                name="validTo"
+                disableCurrentDate={false}
+                control={form.control}
+                label="Valid To"
+              />
+            </div>
           </div>
 
           {/* submit button */}
           <div className="flex items-center justify-center my-2">
-            <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
+            <LoadingButton
+              disabled={requestLoading}
+              className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400"
+            >
               Submit
             </LoadingButton>
           </div>

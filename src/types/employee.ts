@@ -5,7 +5,7 @@ export interface IEmployee {
   createdAt: string;
   updatedAt: string;
   imgUrl?: string;
-  fullName?: string;
+  fullName: string;
   phone?: string;
   dob?: string;
   bloodGroup?: string;
