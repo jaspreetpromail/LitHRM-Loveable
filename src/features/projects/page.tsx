@@ -14,7 +14,7 @@ const Projects = () => {
 
   const { entities: items, filters, setFilters } = useProjectsStore();
 
-  const onSearch = (value: string) => {
+  const onSearch = (value: string) => { 
     setFilters({ search: value });
   };
 

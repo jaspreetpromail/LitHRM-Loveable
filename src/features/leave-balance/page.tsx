@@ -13,7 +13,7 @@ import FilterSelect from '@/components/common/filter-select';
 import { LoadingSkeleton } from '../rating-management/components/add-ratings';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import DeleteLeaveBalance from './component/delete-leave-balance';
-import LeaveBalanceForm from './component/leave-balance-form';
+import AddEditLeaveBalanceForm from './component/add-edit-leavebalance-form';
 const LeaveBalence = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
@@ -228,7 +228,7 @@ const LeaveBalence = () => {
       </div>
 
       <DeleteLeaveBalance dialogKey="deleteBalance" refetch={fetch} />
-      <LeaveBalanceForm dialogKey="addBalance" refetch={fetch} />
+      <AddEditLeaveBalanceForm dialogKey="addBalance" refetch={fetch} />
     </Fragment>
   );
 };

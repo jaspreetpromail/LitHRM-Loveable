@@ -1,9 +1,17 @@
+import TextField from '@/components/form/text-field';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { create, remove } from '@/http/generic-api';
+import { Form } from '@/components/ui/form';
+import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
 import { ILeave } from '@/types/leaves';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
+import { SubmitHandler, useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { useActionStore } from './toggle-store';
+import cn from '@/utils/cn';
+import LoadingButton from '@/components/common/loading-button';
 
 interface LeaveActionProps {
   dialogKey: string;
@@ -13,16 +21,32 @@ interface ILeaveStatus {
   leaveId: string;
 }
 
+const schema = z.object({
+  deductions: z.union([z.string() , z.number()]),
+});
+
+export type LeaveActionInput = z.TypeOf<typeof schema>;
+
 const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain }) => {
-  const { dialogs, onDialogChange ,data} = useDialogStore();
+  const { dialogs, onDialogChange, data } = useDialogStore();
+  const { action, setAction } = useActionStore();
 
-  const handleLeaveAction = async () => {
-    await create<ILeaveStatus, ILeave>('leaves', {leaveId: data?.leaveId} , data?.path);
-    onDialogChange(dialogKey,false)
-    fetchAgain();
+  const form = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      deductions: 0,
+    },
+  });
+
+  const onSubmit: SubmitHandler<LeaveActionInput> = async () => {
+    try {
+      await create<ILeaveStatus, ILeave>('leaves', { leaveId: data?.leaveId }, data?.path);
+      onDialogChange(dialogKey, false);
+      fetchAgain();
+    } catch (error) {
+      console.error('error', error);
+    }
   };
-
- 
 
   useEffect(() => {
     fetchAgain();
@@ -32,12 +56,53 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain }) => {
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className='capitalize'>{data?.path} Leave</DialogTitle>
+          <DialogTitle className="capitalize">{data?.path} Leave</DialogTitle>
         </DialogHeader>
-        <div className="flex items-center gap-2">
-          <DialogDescription>Are you sure you really wanna {data?.path} Leave ?</DialogDescription>
-          <Button onClick={handleLeaveAction}>Yes</Button>
-        </div>
+        <Form {...form}>
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className=" flex flex-col justify-between w-full h-3/4"
+            noValidate
+          >
+            <div
+              className={cn(
+                'flex items-center gap-2',
+                data?.path === 'approve' || data?.path === 'edit'  ? 'flex-col' : 'flex-row',
+              )}
+            >
+              <div className="flex items-center gap-2">
+                <DialogDescription className="mb-4">
+                  Are you sure you really wanna {data?.path} Leave ?
+                </DialogDescription>
+              </div>
+              {(data?.path === 'approve' || data?.path === 'edit') && (
+                <TextField
+                  isMandatory={true}
+                  formClass="w-full"
+                  name="deductions"
+                  type="number"
+                  control={form.control}
+                  label="Deductions"
+                  placeholder="Deductions"
+                />
+              )}
+
+              {/* {data?.path === 'edit' && (
+                <TextField
+                  isMandatory={true}
+                  formClass="w-full"
+                  name="deductions"
+                  type="number"
+                  control={form.control}
+                  label=" Edit Deductions"
+                  placeholder="Deductions"
+                />
+              )} */}
+
+              <LoadingButton disabled={data?.path === 'edit'} className="items-center bg-orange-400 py-3 px-6 hover:bg-orange-400">Yes</LoadingButton>
+            </div>
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );

@@ -12,6 +12,7 @@ export const Paths = {
   DASHBOARD: '/dashboard',
   NO_ACCESS: '/permission-revokadministratored',
   EMPLOYEES: '/employees',
+  ATTENDANCE: '/attendance',
   TIMELINES: '/timelines',
   LEAVES: '/leaves',
   MY_RATING: '/rating',

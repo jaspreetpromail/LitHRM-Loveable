@@ -3,11 +3,11 @@ import { Typography } from '@/components/common/typography';
 import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
 import { create } from '@/http/generic-api';
-import { IAddEmployee, IEmployee, IOfficialInfo } from '@/types/employee';
+import { IAddEmployee, IEmployee, IOfficialInfo, IUpdate } from '@/types/employee';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { z } from 'zod';
 import AuthTextField from '../../../auth/components/auth-text-field';
 import { useAddEmployeeFormStore } from '../add-employee-form.store';
@@ -21,10 +21,10 @@ const schema = z
       .min(1, 'Password is required')
       .regex(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/, {
         message: 'At least 8 characters with uppercase, lowercase, number, and special character.',
-      }),
-    confirmPassword: z.string().min(1, 'Confirm Password is required'),
+      }).optional().or(z.literal('')),
+    confirmPassword: z.string().optional().or(z.literal('')),
   })
-  .refine((data) => data.password === data.confirmPassword, {
+  .refine((data) => !data.password || data.password === data.confirmPassword, {
     message: 'Passwords must match',
     path: ['confirmPassword'],
   });
@@ -33,6 +33,7 @@ export type SetPasswordInput = z.TypeOf<typeof schema>;
 
 const SetPassword = () => {
   const navigate = useNavigate();
+  const { id } = useParams();
   const [submitLoading, setSubmitLoading] = useState<boolean>(false);
   const { personalInfo, officialInfo, taxInfo, password, setFormData, reset } = useAddEmployeeFormStore();
 
@@ -79,9 +80,25 @@ const SetPassword = () => {
       },
     };
 
+    const update = {
+      userId: id,
+      ...personalInfo,
+      ...officialInfo,
+      ...taxInfo,
+    };
+
+    const filterdPaload = removeEmptyKeysValues(update as IUpdate);
+
     try {
       setSubmitLoading(true);
-      await create<IAddEmployee, IEmployee>('users', payload);
+
+      if (id) {
+        await create<IUpdate, IEmployee>('profiles/createAndUpdate', filterdPaload);
+        toast.success('Employee updated successfully');
+      } else {
+        await create<IAddEmployee, IEmployee>('users', payload);
+        toast.success('Employee added successfully');
+      }
       reset();
       navigate(Paths.EMPLOYEES);
     } catch (error: any) {

@@ -1,0 +1,35 @@
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { remove } from '@/http/generic-api';
+import { useDialogStore } from '@/stores/dialog';
+
+interface DeleteAttendanceProps {
+  dialogKey: string;
+  fetchAgain: () => void;
+}
+
+const DeleteAttendance: React.FC<DeleteAttendanceProps> = ({ dialogKey, fetchAgain }) => {
+  const { data, dialogs, onDialogChange } = useDialogStore();
+
+  const deleteAttendance = async () => {
+    await remove('attendances', data);
+    onDialogChange(dialogKey, false);
+    fetchAgain();
+  };
+
+  return (
+    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Delete Attendance</DialogTitle>
+        </DialogHeader>
+        <div className="flex items-center gap-2">
+          <DialogDescription>Are you sure you really wanna Delete Attendance ?</DialogDescription>
+          <Button onClick={deleteAttendance}>Yes</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default DeleteAttendance;

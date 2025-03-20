@@ -27,7 +27,7 @@ const Schema = z.object({
 });
 export type ValidSchemaFrom = z.TypeOf<typeof Schema>;
 
-const LeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) => {
+const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) => {
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
@@ -212,4 +212,4 @@ const LeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) 
   );
 };
 
-export default LeaveBalanceForm;
+export default AddEditLeaveBalanceForm;
