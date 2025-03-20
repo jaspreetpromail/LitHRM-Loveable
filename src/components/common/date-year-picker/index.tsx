@@ -27,7 +27,7 @@ interface DateFieldProps<TFieldValues extends FieldValues, TFieldName extends Fi
   disabled?: boolean;
   maxYear: number;
   isMandatory?: boolean;
-  disableDate?:boolean;
+  disableCurrentDate?:boolean;
 }
 
 /**
@@ -44,7 +44,7 @@ const DateYearField = <TFieldValues extends FieldValues, TFieldName extends Fiel
   control,
   label,
   disabled,
-  disableDate=true,
+  disableCurrentDate=true,
   formClass,
   maxYear,
   isMandatory,
@@ -167,7 +167,7 @@ const DateYearField = <TFieldValues extends FieldValues, TFieldName extends Fiel
                   selected={field.value}
                   onSelect={handleDateSelect}
                   disabled={(date) =>
-                    (disableDate && (date > new Date() || date < new Date('1900-01-01')))
+                    (disableCurrentDate && (date > new Date() || date < new Date('1900-01-01')))
                   }
                   
                   initialFocus

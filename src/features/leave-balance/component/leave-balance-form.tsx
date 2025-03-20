@@ -179,7 +179,7 @@ const LeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) 
               maxYear={vldFrom()}
               formClass="w-full"
               name="validFrom"
-              disableDate={false}
+              disableCurrentDate={false}
               control={form.control}
               label="Valid From"
             />
@@ -192,7 +192,7 @@ const LeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) 
               maxYear={vldFrom()}
               formClass="w-full"
               name="validTo"
-              disableDate={false}
+              disableCurrentDate={false}
               control={form.control}
               label="Valid To"
             />
