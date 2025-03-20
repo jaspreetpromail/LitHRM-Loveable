@@ -104,7 +104,7 @@ const OfficialInformation = () => {
   const depOptions = entities?.map((item) => ({
     value: item.id,
     label: item?.name,
-  }));
+  })); 
 
   const desOption = designations?.map((item) => ({
     value: item?.id,

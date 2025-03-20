@@ -1,6 +1,7 @@
 import DateYearField from '@/components/common/date-year-picker';
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
+import DateField from '@/components/form/date-field';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
@@ -21,17 +22,22 @@ interface AddAttendanceProps {
 }
 
 const Schema = z.object({
-  employeeId: z.string().min(1, 'Employee ID is required'),
-  startTime: z.string().min(1, 'Start time is required'),
-  endTime: z.string().min(1, 'End time is required'),
-  date: z.union([z.string().min(1, 'Date is required'), z.date()]),
-  status: z.string().min(1, 'Status is required'),
-});
+    employeeId: z.string().min(1, 'Employee ID is required'),
+    startTime: z.string().min(1, 'Start time is required'),
+    endTime: z.string().min(1, 'End time is required'),
+    date: z
+      .union([z.string(), z.date()])
+      .refine((val) => typeof val === 'string' || val instanceof Date, {
+        message: 'Date must be a valid string or date',
+      })
+      .transform((val) => (typeof val === 'string' ? val : val.toISOString().split('T')[0])),
+    status: z.string().min(1, 'Status is required'),
+  });
 
 export type AttendanceDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) => {
-  const { dialogs, onDialogChange } = useDialogStore();
+  const { dialogs, onDialogChange,data } = useDialogStore();
   const [loading, setLoading] = useState(false);
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
   const [employeesLoading, setEmployeesLoading] = useState<boolean>(false);
@@ -45,32 +51,32 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
       status: '',
       employeeId: '',
     },
+
   });
-
   const onSubmit: SubmitHandler<AttendanceDetailsInput> = async (values) => {
-   
-    const baseDate = new Date(values.date); 
-    const baseDateUTC = new Date(Date.UTC(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate()));
-
-    
-    const startDateTimeUTC = new Date(baseDateUTC.getTime() + values.startTime);
-    const endDateTimeUTC = new Date(baseDateUTC.getTime() + values.endTime);
-    
     try {
-
+      if (!values.date) throw new Error('Invalid date');
+  
+      const formattedDate = 
+        typeof values.date === 'string' ? values.date : new Date(values.date).toISOString().split('T')[0];
+  
+      const startDateTime = new Date(`${formattedDate}T${values.startTime}:00+05:30`).toISOString();
+      const endDateTime = new Date(`${formattedDate}T${values.endTime}:00+05:30`).toISOString();
+  
       const payload = {
-        startTime:startDateTimeUTC.toISOString(),
-        endTime:endDateTimeUTC.toISOString(),
+        startTime: startDateTime,
+        endTime: endDateTime,
         employeeId: values.employeeId,
         status: values.status,
-        date:  dateUtil(values.date).format('yyyy-mm-dd')
+        date: formattedDate,
       };
-
+  
       setLoading(true);
       await create<IAddAttendance, IAttendance>('attendances', payload);
       onDialogChange(dialogKey, false);
+      fetchAgain();
     } catch (error) {
-        console.log(error)
+      console.error(error);
       toast.error('Unable to add Attendance');
     } finally {
       setLoading(false);
@@ -157,14 +163,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
 
             <div className="w-full mb-4">
               <div className="w-full">
-                <DateYearField
-                  isMandatory={true}
-                  maxYear={new Date().getFullYear()}
-                  formClass="w-full"
-                  name="date"
-                  control={form.control}
-                  label="Date"
-                />
+                <DateField isMandatory={true} formClass="w-full" name="date" control={form.control} label="Date" />
               </div>
             </div>
             <div className="flex gap-4">

@@ -3,16 +3,17 @@ import Loader from '@/components/common/loaders/loader';
 import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { search } from '@/http/generic-api';
 import { useAttendanceStore, useDialogStore, useLoadingStore, useSidebarStore } from '@/stores';
+import { IAttendance } from '@/types/employee';
 import cn from '@/utils/cn';
+import { dateUtil } from '@/utils/date';
+import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
 import AddAttendance from './components/add-attendance';
-import { useEffect, useState } from 'react';
-import { IAttendance } from '@/types/employee';
-import { search } from '@/http/generic-api';
-import { dateUtil } from '@/utils/date';
 import DeleteAttendance from './components/delete-attendance';
+import EditAttendance from './components/edit-attendance';
 
 const Attendance = () => {
   const { entities: items, pageNo, pageSize, filters, setFilters, setEntities } = useAttendanceStore();
@@ -33,9 +34,9 @@ const Attendance = () => {
     onDialogChange('deleteAttendance', true, id);
   };
 
-  // const editDepartment = (item: IDepartment) => {
-  //   onDialogChange('editDepartment', true, item);
-  // };
+  const editAttendance = (item: IAttendance) => {
+     onDialogChange('editAttendance', true, item);
+   };
 
   const fetch = async () => {
     try {
@@ -189,7 +190,7 @@ const Attendance = () => {
                     <td className="pr-8 p-3 text-end">
                       <div className="flex justify-end gap-4">
                         <img
-                          // onClick={() => editDepartment(item)}
+                          onClick={() => editAttendance(item)}
                           className="h-3 w-3 cursor-pointer"
                           src="/images/edit.svg"
                           alt="edit-button"
@@ -213,6 +214,7 @@ const Attendance = () => {
       )}
       <AddAttendance fetchAgain={fetchAgain} dialogKey="addAttendance" />
       <DeleteAttendance fetchAgain={fetchAgain} dialogKey="deleteAttendance" />
+      <EditAttendance fetchAgain={fetchAgain} dialogKey='editAttendance'/>
     </Fragment>
   );
 };

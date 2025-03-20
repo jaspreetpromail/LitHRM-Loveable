@@ -1,6 +1,6 @@
 import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
 import { IAttendance, ICategories, IEmployee, IRatingFactor, IRatings } from '@/types/employee';
-import { IDepartment, IDesignation, IHoliday, ILeave } from '@/types/leaves';
+import { IDepartment, IDesignation, IHoliday, ILeave, ILeaveType } from '@/types/leaves';
 import { IRMyRating } from '@/types/my-rating';
 import { Policy } from '@/types/policies';
 import { IRole } from '@/types/roles';
@@ -16,6 +16,7 @@ const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');
 const useRolesStore = createEntityStore<IRole>('roles');
 const useLeaveStore = createEntityStore<ILeave>('leaves');
+const useLeaveTypeStore = createEntityStore<ILeaveType>('leaveTypes');
 const useHolidaysStore = createEntityStore<IHoliday>('holidays');
 const useDepartmentsStore = createEntityStore<IDepartment>('department');
 const useRatingStore = createEntityStore<IRatings>('rating');
@@ -60,6 +61,8 @@ const resetStore = () => {
   useMyRatingStore.getState().reset?.();
   useTimelinesStore.getState().reset?.();
   useFactorStore.getState().reset?.();
+  useLeaveTypeStore.getState().reset?.();
+
 };
 
 export {
@@ -88,4 +91,5 @@ export {
   useTimelinesStore,
   useValuesStore,
   useAttendanceStore,
+  useLeaveTypeStore,
 };
