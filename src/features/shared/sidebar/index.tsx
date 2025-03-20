@@ -132,6 +132,11 @@ const SIDEBAR_ITEMS = [
       title: 'Leave Types',
       extras: false,
     },
+    {
+      path: Paths.LEAVE_BALANCE,
+      title: 'Leave Balance',
+      extras: false,
+    },
    ]
   },
 

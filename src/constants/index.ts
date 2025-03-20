@@ -36,6 +36,7 @@ export const Paths = {
   // Leave Management routes
   LEAVE_MANAGEMENT:"/leave-management",
   LEAVE_TYPES:"/leave-management/leave-types",
+  LEAVE_BALANCE:"/leave-management/leave-balance",
 
 
 

@@ -1,3 +1,5 @@
+import { IEmployee } from "./employee";
+
 export interface ILeaveType {
   id: string;
   name: string;
@@ -20,3 +22,37 @@ export interface ILeaveType {
   multiplyingFactorForLeaveAllowance: number;
   salaryDeductionMultiplier: number;
 }
+
+
+
+
+// sdsd
+export interface ILeaveBalance {
+  id: string;
+  validFrom: string; // ISO date string
+  validTo: string; // ISO date string
+  total: number;
+  remaining: number;
+  employee: IEmployee;
+  leaveType: ILeaveType;
+}
+
+export interface IRLeaveBalanceFrom{
+  
+    id: string,
+    validFrom:string,
+    validTo: string,
+    total: number,
+    remaining: number,
+    employee: {
+        id: string,
+        imgUrl?: string 
+    },
+    leaveType: {
+        id: string
+    }
+
+}
+
+
+

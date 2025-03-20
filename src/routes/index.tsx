@@ -26,6 +26,7 @@ import { ratingManagementRoutes } from '@/features/rating-management/rating-mana
 
 import { Paths } from '@/constants';
 import { leaveTypesRoutes } from '@/features/leave-types/leave-types.routing';
+import { leaveBalenceRoutes } from '@/features/leave-balance/leave-balance.routing';
 
 const PageNotFound = lazyLoad(
   () => import('@/features/errors/not-found.page'),
@@ -90,6 +91,7 @@ const App = () => {
         {renderRoutes(projectsRoutes, user!, isAuthenticated)}
         {renderRoutes(ratingManagementRoutes, user!, isAuthenticated)}
         {renderRoutes(leaveTypesRoutes, user!, isAuthenticated)}
+        {renderRoutes(leaveBalenceRoutes, user!, isAuthenticated)}
 
         <Route path="*" element={<PageNotFound />} />
       </Routes>

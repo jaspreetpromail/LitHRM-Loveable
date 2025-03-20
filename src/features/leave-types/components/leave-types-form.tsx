@@ -18,11 +18,11 @@ interface AddLeaveTypesProps {
 }
 
 const Schema = z.object({
-  name: z.string(),
-  isWFH: z.boolean().default(false),
-  isWithoutPay: z.boolean().default(false),
-  isAllowedOnNoLeaveDate: z.boolean().default(false),
-  isAllowedOnPastDate: z.boolean().default(false),
+  name: z.string().min(1,"Name is required"),
+  isWFH: z.boolean(),
+  isWithoutPay: z.boolean(),
+  isAllowedOnNoLeaveDate: z.boolean(),
+  isAllowedOnPastDate: z.boolean(),
   leaveAllowence: z.number(),
   salaryDeduction: z.number(),
 });
@@ -35,7 +35,17 @@ const LeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) =>
   const { reset } = useLeaveTypeStore();
   const form = useForm<LeaveTypes>({
     resolver: zodResolver(Schema),
-    defaultValues: {},
+    defaultValues: {
+      name:"",
+      isWFH:false,
+      isWithoutPay:false,
+      isAllowedOnNoLeaveDate:false,
+      isAllowedOnPastDate:false,
+      leaveAllowence:0,
+      salaryDeduction:0,
+
+
+    },
   });
 
   const submitHandler: SubmitHandler<LeaveTypes> = async (value) => {
@@ -80,7 +90,7 @@ const LeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) =>
               name="name"
               control={form.control}
               label="Name"
-              placeholder="eg.Navdeep"
+              placeholder="eg.CL,EL"
             />
           </div>
 

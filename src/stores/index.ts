@@ -32,6 +32,7 @@ const useMyRatingStore = createEntityStore<IRMyRating>('myRating');
 const useTimelinesStore = createEntityStore<any>('timelines');
 const useFactorStore = createEntityStore<any>('factor');
 const useLeaveTypeStore = createEntityStore<any>('leave-types');
+const useLeaveBalanceStore = createEntityStore<any>('leave-balance');
 
 const resetStore = () => {
   useAlertStore.getState().reset?.();
@@ -60,6 +61,7 @@ const resetStore = () => {
   useTimelinesStore.getState().reset?.();
   useFactorStore.getState().reset?.();
   useLeaveTypeStore.getState().reset?.();
+  useLeaveBalanceStore.getState().reset?.();
 };
 
 export {
@@ -87,6 +89,7 @@ export {
   useSidebarStore,
   useTimelinesStore,
   useValuesStore,
-  useLeaveTypeStore
+  useLeaveTypeStore,
+  useLeaveBalanceStore
 };
 
