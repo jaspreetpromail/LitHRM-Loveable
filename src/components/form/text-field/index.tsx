@@ -81,7 +81,9 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
       return;
     }
 
-    fieldChange(newValue);
+ 
+
+    fieldChange( type === "number" ? parseInt(newValue) : newValue);
   };
 
   return (

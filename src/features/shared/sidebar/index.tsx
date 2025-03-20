@@ -127,6 +127,27 @@ const SIDEBAR_ITEMS = [
     ],
   },
 
+
+  {
+    path: Paths.LEAVE_MANAGEMENT,
+    title: 'Leave Management',
+    extras: true,
+    roles: ['SUPER_ADMIN'],
+   options:[
+    {
+      path: Paths.LEAVE_TYPES,
+      title: 'Leave Types',
+      extras: false,
+    },
+    {
+      path: Paths.LEAVE_BALANCE,
+      title: 'Leave Balance',
+      extras: false,
+    },
+   ]
+  },
+
+
   // employee routes
 
   {
@@ -177,7 +198,7 @@ const Sidebar = (): JSX.Element => {
   const { expanded, toggleExpanded, isSmallExpanded, expandedMenus, setExpandedMenus } = useSidebarStore();
 
   const { user } = useAuthStore();
-
+  
   const role_type = user!.role?.code;
 
   const tabs = SIDEBAR_ITEMS.filter((tab) => tab.roles.includes(role_type));
@@ -215,7 +236,8 @@ const Sidebar = (): JSX.Element => {
         {tabs.length > 0 &&
           tabs.map((menu, index) => (
             <Fragment key={index}>
-              {menu.extras ? (
+              {menu.extras ?
+               (
                 <span
                   onClick={() => setExpandedMenus(index)}
                   className={cn('group flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md', {

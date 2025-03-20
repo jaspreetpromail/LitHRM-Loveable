@@ -34,6 +34,15 @@ export const Paths = {
   EDIT_EMPLOYEE: '/employees/edit-employee/:id',
   EMPLOYEE_DETAILS: '/employees/employee-details/:id',
 
+  // Leave Management routes
+  LEAVE_MANAGEMENT:"/leave-management",
+  LEAVE_TYPES:"/leave-management/leave-types",
+  LEAVE_BALANCE:"/leave-management/leave-balance",
+
+
+
+
+
 //employe rotes 
 
   LEAVE_APPLY:'/leaves-apply',
