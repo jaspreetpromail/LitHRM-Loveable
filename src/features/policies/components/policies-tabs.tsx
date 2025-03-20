@@ -18,7 +18,7 @@ const PoliciesTabs: React.FC<PoliciesTabsProps> = ({ refetch }) => {
   const location = useLocation();
 
 
-  const editCategory = (item: ICategories) => {
+  const editCategory = (item: any) => {
     onDialogChange('editCategory', true, item);
   };
 
@@ -36,9 +36,9 @@ const PoliciesTabs: React.FC<PoliciesTabsProps> = ({ refetch }) => {
         <div className="grid grid-flow-col auto-cols-max max-w-[300%]">
           {categories?.map((tab, index) => (
             <button
-              key={tab?.id || `tab-${index}`}
+              key={tab.id || `tab-${index}`}
               onClick={() => {
-                setCategoriesTabs(tab?.id), onChangeTab(tab?.name);
+                setCategoriesTabs(tab.id), onChangeTab(tab.name);
               }}
               className={`h-10 w-32 p-3 flex items-center justify-center text-xs rounded-sm rounded-se-full cursor-pointer 
                 ${categoriesTabs === tab?.id ? 'bg-white text-blue-600 shadow-md' : 'bg-white text-gray-800'}`}
@@ -58,7 +58,7 @@ const PoliciesTabs: React.FC<PoliciesTabsProps> = ({ refetch }) => {
                   <img
                     onClick={(e) => {
                       e.stopPropagation();
-                      deleteCategory(tab.id);
+                      deleteCategory(tab!.id);
                     }}
                     className="h-3 w-3 cursor-pointer"
                     src="/images/trash.svg"
