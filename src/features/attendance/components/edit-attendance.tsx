@@ -85,10 +85,11 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
       setEmployeesLoading(false);
     }
   };
-
+  const employeeId = form.watch('employeeId');
+  
   useEffect(() => {
     fetchEmployee();
-  }, []);
+  }, [employeeId]);
 
  useEffect(() => {
   if (data) {

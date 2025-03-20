@@ -14,9 +14,23 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import AddAttendance from './components/add-attendance';
 import DeleteAttendance from './components/delete-attendance';
 import EditAttendance from './components/edit-attendance';
+import Pagination from '../shared/pagination';
+import FilterSelect from '@/components/common/filter-select';
 
 const Attendance = () => {
-  const { entities: items, pageNo, pageSize, filters, setFilters, setEntities } = useAttendanceStore();
+  const {
+    entities: items,
+    pageNo,
+    pageSize,
+    filters,
+    setFilters,
+    setEntities,
+    totalRecords,
+    setPageNumber,
+    setPageSize,
+    isNextDisabled,
+    isPrevDisabled,
+  } = useAttendanceStore();
   const { requestLoading: isLoading } = useLoadingStore();
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
@@ -35,8 +49,8 @@ const Attendance = () => {
   };
 
   const editAttendance = (item: IAttendance) => {
-     onDialogChange('editAttendance', true, item);
-   };
+    onDialogChange('editAttendance', true, item);
+  };
 
   const fetch = async () => {
     try {
@@ -54,6 +68,14 @@ const Attendance = () => {
     } finally {
       setLoadingAttendance(false);
     }
+  };
+
+  const onDepSelectChange = (value: string) => {
+    if (value === 'all') {
+      setFilters({});
+      return;
+    }
+    setFilters({ ...filters, departmentName: value });
   };
 
   const fetchAgain = () => {
@@ -101,7 +123,12 @@ const Attendance = () => {
       </Header>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
-        <div></div>
+        {/* <FilterSelect
+          className="w-full"
+          placeholder="Filter By Department"
+          // options={departmentOptions}
+          onChange={onDepSelectChange}
+        /> */}
         <div></div>
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-1 items-end">
           <Button variant="primary" className="w-max" onClick={addAttendance}>
@@ -148,11 +175,11 @@ const Attendance = () => {
                       </div>
                     </td>
 
-                      <td className="p-2">
-                        <span className="text-[#4a4949] text-xs">
-                        {item.startTime ? dateUtil(new Date(item.startTime)).format("hh:mm a") : "--"}
-                        </span>
-                      </td>
+                    <td className="p-2">
+                      <span className="text-[#4a4949] text-xs">
+                        {item.startTime ? dateUtil(new Date(item.startTime)).format('hh:mm a') : '--'}
+                      </span>
+                    </td>
 
                     <td className="w-max p-2">
                       <span className="text-[#4a4949] text-xs">
@@ -184,7 +211,7 @@ const Attendance = () => {
                     </td> */}
 
                     <td>
-                        <Typography variant='table'>{item.status}</Typography>
+                      <Typography variant="table">{item.status}</Typography>
                     </td>
 
                     <td className="pr-8 p-3 text-end">
@@ -212,9 +239,18 @@ const Attendance = () => {
       ) : (
         <Loader />
       )}
+      <Pagination
+        pageNo={pageNo}
+        pageSize={pageSize}
+        totalRecords={totalRecords}
+        isNextDisabled={isNextDisabled}
+        isPrevDisabled={isPrevDisabled}
+        setPageNumber={setPageNumber}
+        setPageSize={setPageSize}
+      />
       <AddAttendance fetchAgain={fetchAgain} dialogKey="addAttendance" />
       <DeleteAttendance fetchAgain={fetchAgain} dialogKey="deleteAttendance" />
-      <EditAttendance fetchAgain={fetchAgain} dialogKey='editAttendance'/>
+      <EditAttendance fetchAgain={fetchAgain} dialogKey="editAttendance" />
     </Fragment>
   );
 };
