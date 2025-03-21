@@ -32,7 +32,6 @@ export type LeaveTypes = z.TypeOf<typeof Schema>;
 const LeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) => {
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const { dialogs, onDialogChange } = useDialogStore();
-  const { reset } = useLeaveTypeStore();
   const form = useForm<LeaveTypes>({
     resolver: zodResolver(Schema),
     defaultValues: {
@@ -73,7 +72,7 @@ const LeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) =>
 
   useEffect(() => {
     return () => {
-      reset();
+    
       form.reset();
     };
   }, [dialogs[dialogKey]]);

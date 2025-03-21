@@ -93,8 +93,8 @@ const LeaveBalence = () => {
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
                   <th className="pl-6 font-thin">Name</th>
-                  <th className="px-2 font-thin">Salry Deduction</th>
-                  <th className="px-2 font-thin">Leave Allowance</th>
+                  <th className="px-2 font-thin text-center">Salry Deduction</th>
+                  <th className="px-2 font-thin text-center">Leave Allowance</th>
                   <th className="px-2 font-thin text-center">Without Pay</th>
                   <th className="px-2 text-center font-thin pr-5">Work Frome Home</th>
                   <th className="px-2 text-center font-thin pr-5">No Leave Date</th>
@@ -110,14 +110,14 @@ const LeaveBalence = () => {
                         {item?.name || 'N/a'}
                       </Typography>
                     </td>
-                    <td className="p-2 w-max">
+                    <td className="p-2 w-max text-center">
                       <Typography variant="table" className="w-max">
-                        {item?.salaryDeductionMultiplier || 'N/a'}
+                        {item?.salaryDeductionMultiplier }
                       </Typography>
                     </td>
-                    <td className="p-2 w-max">
+                    <td className="p-2 w-max text-center">
                       <Typography variant="table" className="w-max">
-                        {item?.multiplyingFactorForLeaveAllowance || 'N/a'}
+                        {item?.multiplyingFactorForLeaveAllowance }
                       </Typography>
                     </td>
                     <td className="p-2 w-max text-center">

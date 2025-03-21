@@ -43,7 +43,10 @@ const LeaveBalence = () => {
   ];
 
   const leaveBalenceAdd = () => {
-    onDialogChange('addBalance', true);
+    onDialogChange('addEditBalance', true);
+  };
+  const leaveBalenceEdit = (leaveBalenceItem: ILeaveBalance) => {
+    onDialogChange('addEditBalance', true, leaveBalenceItem);
   };
 
   const leaveBalenceDelete = (id: string) => {
@@ -127,89 +130,104 @@ const LeaveBalence = () => {
 
       <div>
         {!requestLoading ? (
-      
-            <div
-              className={cn(
-                'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-                expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-              )}
-            >
-              <table className="md:w-full text-left">
-                <thead className="text-[#a9abac] text-xs">
-                  <tr className="h-12 border-b">
-                    <th className="pl-6 font-thin">Name</th>
-                    <th className="px-2 font-thin">Employee Type</th>
-                    <th className="px-2 font-thin text-center">Leave Type</th>
-                    <th className="px-2 text-center font-thin pr-5">Total Leave</th>
-                    <th className="px-2 text-center font-thin pr-5">Remaning Leave</th>
-
-                    <th className="px-2 text-center font-thin pr-5">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {items?.map((item) => (
-                    <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                      <td className="pl-6 pr-2">
-                        <div className="flex gap-3 items-center">
-                          <Avatar className="border border-theme-border">
-                            <AvatarImage className="object-cover object-top" src={item?.employee?.imgUrl} />
-                            <AvatarFallback>
-                              <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex flex-col">
-                            <Typography variant="small" className=" font-bold">
-                              {item?.employee?.employeeId}
-                            </Typography>
-                            <Typography variant="table">{item?.employee?.fullName || 'N/A'}</Typography>
-                          </div>
+          <div
+            className={cn(
+              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
+            )}
+          >
+            <table className="md:w-full text-left">
+              <thead className="text-[#a9abac] text-xs">
+                <tr className="h-12 border-b">
+                  <th className="pl-6 font-thin">Name</th>
+                  <th className="px-2 font-thin">Employee Type</th>
+                  <th className="px-2 font-thin text-center">Leave Type</th>
+                  <th className="px-2 text-center font-thin pr-5">Total Leave</th>
+                  <th className="px-2 text-center font-thin pr-5">Remaning Leave</th>
+                  <th className="px-2 text-center font-thin pr-5">Valid From</th>
+                  <th className="px-2 text-center font-thin pr-5">Valid To</th>
+                  <th className="px-2 text-center font-thin pr-5">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items?.map((item) => (
+                  <tr key={item.id} className="hover:bg-[#F2F2F2]">
+                    <td className="pl-6 pr-2">
+                      <div className="flex gap-3 items-center">
+                        <Avatar className="border border-theme-border">
+                          <AvatarImage className="object-cover object-top" src={item?.employee?.imgUrl} />
+                          <AvatarFallback>
+                            <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex flex-col">
+                          <Typography variant="small" className=" font-bold">
+                            {item?.employee?.employeeId}
+                          </Typography>
+                          <Typography variant="table">{item?.employee?.fullName || 'N/A'}</Typography>
                         </div>
-                      </td>
+                      </div>
+                    </td>
 
-                      <td className="p-2 w-max">
-                        <Typography variant="table" className="w-max">
-                          {item?.employee?.employeeType || 'N/a'}
-                        </Typography>
-                      </td>
-                      <td className="p-2 w-max text-center">
-                        <Typography variant="table" className="w-max">
-                          {item?.leaveType?.name || 'N/a'}
-                        </Typography>
-                      </td>
-                      <td className="p-2 w-max text-center">
-                        <Typography variant="table" className="w-max">
-                          {item?.total || 'N/a'}
-                        </Typography>
-                      </td>
-                      <td className="p-2 w-max text-center">
-                        <Typography variant="table" className="w-max">
-                          {item?.remaining || 'N/a'}
-                        </Typography>
-                      </td>
+                    <td className="p-2 w-max">
+                      <Typography variant="table" className="w-max">
+                        {item?.employee?.employeeType || 'N/a'}
+                      </Typography>
+                    </td>
+                    <td className="p-2 w-max text-center">
+                      <Typography variant="table" className="w-max">
+                        {item?.leaveType?.name || 'N/a'}
+                      </Typography>
+                    </td>
+                    <td className="p-2 w-max text-center">
+                      <Typography variant="table" className="w-max">
+                        {item?.total || 'N/a'}
+                      </Typography>
+                    </td>
+                    <td className="p-2 w-max text-center">
+                      <Typography variant="table" className="w-max">
+                        {item?.remaining || 'N/a'}
+                      </Typography>
+                    </td>
+                    <td className="p-2 w-max text-center">
+                      <Typography variant="table" className="w-max">
+                        {item?.remaining || 'N/a'}
+                      </Typography>
+                    </td>
+                    <td className="p-2 w-max text-center">
+                      <Typography variant="table" className="w-max">
+                        {item?.remaining || 'N/a'}
+                      </Typography>
+                    </td>
 
-                      <td className="pr-10 p-3 flex justify-end items-end gap-2">
+                    <td className=" p-2 w-max text-center ">
+                      <div className='  flex justify-center items-center gap-2'>
                       <img
-                            
-                            className="h-3 w-3 cursor-pointer"
-                            src="/images/edit.svg"
-                            alt="edit-button"
-                          />
-                        <img
-                          className="h-3 w-3 cursor-pointer"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            leaveBalenceDelete(item?.id);
-                          }}
-                          src="/images/trash.svg"
-                          alt=""
-                        />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-         
+                        className="h-3 w-3 cursor-pointer"
+                        src="/images/edit.svg"
+                        alt="edit-button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          leaveBalenceEdit(item);
+                        }}
+                      />
+                      <img
+                        className="h-3 w-3 cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          leaveBalenceDelete(item?.id);
+                        }}
+                        src="/images/trash.svg"
+                        alt=""
+                      />
+                      </div>
+                     
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : (
           <Loader />
         )}
@@ -228,7 +246,7 @@ const LeaveBalence = () => {
       </div>
 
       <DeleteLeaveBalance dialogKey="deleteBalance" refetch={fetch} />
-      <AddEditLeaveBalanceForm dialogKey="addBalance" refetch={fetch} />
+      <AddEditLeaveBalanceForm dialogKey="addEditBalance" refetch={fetch} />
     </Fragment>
   );
 };
