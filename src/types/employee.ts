@@ -112,7 +112,7 @@ export interface ILeave {
   toDate: string;
   reason: string;
   subject: string;
-  type: string;
+  leaveType: string;
   duration: string;
 }
 
@@ -252,7 +252,7 @@ export interface ICreateLeave {
   toDate?: string | Date;
   reason?: string;
   subject?: string;
-  type?: string;
+  leaveType?: string;
   duration?: string;
 }
 
@@ -268,6 +268,14 @@ export interface IAddValue {
 export interface IEditDepartment {
   name?: string;
   description?: string;
+}
+
+export interface IEditAttendance {
+  startTime: string;
+  endTime: string;
+  date: string;
+  status: string;
+  employeeId: string;
 }
 
 export interface IEditCategories {

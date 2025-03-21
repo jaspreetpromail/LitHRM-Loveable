@@ -5,10 +5,10 @@ import DateField from '@/components/form/date-field';
 import TextField from '@/components/form/text-field';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
-import { LEAVETYPEOPTIONS } from '@/constants/select-options';
-import { create } from '@/http/generic-api';
-import { useAuthStore, useDialogStore } from '@/stores';
+import { create, search } from '@/http/generic-api';
+import { useAuthStore, useDialogStore, useLeaveTypeStore } from '@/stores';
 import { ICreateLeave, ILeave } from '@/types/employee';
+import { ILeaveType } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -23,9 +23,9 @@ const Schema = z
   .object({
     fromDate: z.union([z.string().min(1, 'From date is required'), z.date()]),
     toDate: z.union([z.string().min(1, 'To date is required'), z.date()]),
-    type: z.string().min(1, 'Leave type is required'),
-    subject: z.string().min(1, { message: 'Subject is required' }),
-    reason: z.string().min(1, { message: 'Reason is required' }),
+    leaveType: z.string().min(1, 'Leave type is required'),
+    subject: z.string().min(1, 'Subject is required'),
+    reason: z.string().min(1, 'Reason is required'),
   })
   .refine((data) => new Date(data.toDate) >= new Date(data.fromDate), {
     message: 'To date must be after From date',
@@ -41,12 +41,13 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
-      name: '',
+      profileId: store?.user?.id || '',
       fromDate: '',
       toDate: '',
-      type: '',
+      leaveType: '',
       subject: '',
       reason: '',
+      duration: 'full',
     },
   });
 
@@ -60,10 +61,31 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     form.reset();
     if (refetch) refetch();
   };
+  const { entities, setEntities } = useLeaveTypeStore();
+
+  const leaveOptions = entities?.map((item) => ({
+    value: item.id,
+    label: item.name,
+  }));  
+
+  const fetchLeaveTypes = async () => {
+    try {
+      const response = await search<ILeaveType>('leaveTypes', {
+        serverPaging: false,
+      });
+      if (response) {
+        setEntities(response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    }
+  };
 
   useEffect(() => {
+    fetchLeaveTypes();
     return () => form.reset();
   }, [dialogs[dialogKey]]);
+  
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
@@ -99,9 +121,9 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
 
               <div className="w-full">
                 <SelectCustomField
-                  name="type"
+                  name="leaveType"
                   control={form.control}
-                  options={LEAVETYPEOPTIONS}
+                  options={leaveOptions}
                   label="Type of Leave"
                   placeholder="Leave Type"
                 />

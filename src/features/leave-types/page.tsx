@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import Header, { HeaderPageTitle } from '../shared/header';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
-import { useDialogStore, useLeaveTypeStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useManageLeaveTypeStore, useSidebarStore } from '@/stores';
 import Pagination from '../shared/pagination';
 import { search } from '@/http/generic-api';
 import cn from '@/utils/cn';
@@ -29,7 +29,7 @@ const LeaveBalence = () => {
     setPageSize,
     isNextDisabled,
     isPrevDisabled,
-  } = useLeaveTypeStore();
+  } = useManageLeaveTypeStore();
 
   const onSearch = (value: string) => {
     setFilters({ name: value });

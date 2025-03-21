@@ -176,7 +176,7 @@ const EmployeeLeaveApply = () => {
                       </div>
                     </td>
                     <td className="p-2">
-                      <Typography variant="table">{leave?.type || 'N/A'}</Typography>
+                      <Typography variant="table">{leave?.leaveType?.name || 'N/A'}</Typography>
                     </td>
                     <td className="p-2">
                       <Typography variant="table">{leave?.subject || 'N/A'}</Typography>

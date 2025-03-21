@@ -3,19 +3,34 @@ import Loader from '@/components/common/loaders/loader';
 import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { search } from '@/http/generic-api';
 import { useAttendanceStore, useDialogStore, useLoadingStore, useSidebarStore } from '@/stores';
+import { IAttendance } from '@/types/employee';
 import cn from '@/utils/cn';
+import { dateUtil } from '@/utils/date';
+import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
 import AddAttendance from './components/add-attendance';
-import { useEffect, useState } from 'react';
-import { IAttendance } from '@/types/employee';
-import { search } from '@/http/generic-api';
-import { dateUtil } from '@/utils/date';
 import DeleteAttendance from './components/delete-attendance';
+import EditAttendance from './components/edit-attendance';
+import Pagination from '../shared/pagination';
+import FilterSelect from '@/components/common/filter-select';
 
 const Attendance = () => {
-  const { entities: items, pageNo, pageSize, filters, setFilters, setEntities } = useAttendanceStore();
+  const {
+    entities: items,
+    pageNo,
+    pageSize,
+    filters,
+    setFilters,
+    setEntities,
+    totalRecords,
+    setPageNumber,
+    setPageSize,
+    isNextDisabled,
+    isPrevDisabled,
+  } = useAttendanceStore();
   const { requestLoading: isLoading } = useLoadingStore();
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
@@ -33,9 +48,9 @@ const Attendance = () => {
     onDialogChange('deleteAttendance', true, id);
   };
 
-  // const editDepartment = (item: IDepartment) => {
-  //   onDialogChange('editDepartment', true, item);
-  // };
+  const editAttendance = (item: IAttendance) => {
+    onDialogChange('editAttendance', true, item);
+  };
 
   const fetch = async () => {
     try {
@@ -53,6 +68,14 @@ const Attendance = () => {
     } finally {
       setLoadingAttendance(false);
     }
+  };
+
+  const onDepSelectChange = (value: string) => {
+    if (value === 'all') {
+      setFilters({});
+      return;
+    }
+    setFilters({ ...filters, departmentName: value });
   };
 
   const fetchAgain = () => {
@@ -147,11 +170,11 @@ const Attendance = () => {
                       </div>
                     </td>
 
-                      <td className="p-2">
-                        <span className="text-[#4a4949] text-xs">
-                        {item.startTime ? dateUtil(new Date(item.startTime)).format("hh:mm a") : "--"}
-                        </span>
-                      </td>
+                    <td className="p-2">
+                      <span className="text-[#4a4949] text-xs">
+                        {item.startTime ? dateUtil(new Date(item.startTime)).format('hh:mm a') : '--'}
+                      </span>
+                    </td>
 
                     <td className="w-max p-2">
                       <span className="text-[#4a4949] text-xs">
@@ -183,13 +206,13 @@ const Attendance = () => {
                     </td> */}
 
                     <td>
-                        <Typography variant='table'>{item.status}</Typography>
+                      <Typography variant="table">{item.status}</Typography>
                     </td>
 
                     <td className="pr-8 p-3 text-end">
                       <div className="flex justify-end gap-4">
                         <img
-                          // onClick={() => editDepartment(item)}
+                          onClick={() => editAttendance(item)}
                           className="h-3 w-3 cursor-pointer"
                           src="/images/edit.svg"
                           alt="edit-button"
@@ -211,8 +234,18 @@ const Attendance = () => {
       ) : (
         <Loader />
       )}
+      <Pagination
+        pageNo={pageNo}
+        pageSize={pageSize}
+        totalRecords={totalRecords}
+        isNextDisabled={isNextDisabled}
+        isPrevDisabled={isPrevDisabled}
+        setPageNumber={setPageNumber}
+        setPageSize={setPageSize}
+      />
       <AddAttendance fetchAgain={fetchAgain} dialogKey="addAttendance" />
       <DeleteAttendance fetchAgain={fetchAgain} dialogKey="deleteAttendance" />
+      <EditAttendance fetchAgain={fetchAgain} dialogKey="editAttendance" />
     </Fragment>
   );
 };

@@ -250,7 +250,7 @@ const AdminLeaves = () => {
                       </TooltipProvider>
                     </td>
                     <td className="p-2">
-                      <span className="text-xs capitalize text-[#4a4949]">{leave?.type || 'N/A'}</span>
+                      <span className="text-xs capitalize text-[#4a4949]">{leave?.leaveType?.name ?? 'N/A'}</span>
                     </td>
 
                     {action !== 'pending' && (
@@ -359,7 +359,7 @@ const AdminLeaves = () => {
           />
         </Fragment>
       ) : (
-        <Loader />
+        <Loader/>
       )}
       <LeaveBalance dialogKey="leaveBalance" />
       <DeleteLeave fetchAgain={fetch} dialogKey="deleteLeave" />
