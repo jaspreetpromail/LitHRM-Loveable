@@ -40,8 +40,25 @@ const SIDEBAR_ITEMS = [
   {
     path: Paths.LEAVES,
     title: 'Leaves',
-    extras: false,
-    options: [],
+    extras: true,
+    options:[
+      {
+        path: Paths.LEAVES,
+        title: 'Leaves',
+        extras: false,
+      },
+      {
+        path: Paths.LEAVE_TYPES,
+        title: 'Leave Types',
+        extras: false,
+      },
+
+      {
+        path: Paths.LEAVE_BALANCE,
+        title: 'Leave Balance',
+        extras: false,
+      },
+     ],
     roles: ['SUPER_ADMIN'],
   },
   {
@@ -128,24 +145,7 @@ const SIDEBAR_ITEMS = [
   },
 
 
-  {
-    path: Paths.LEAVE_MANAGEMENT,
-    title: 'Leave Management',
-    extras: true,
-    roles: ['SUPER_ADMIN'],
-   options:[
-    {
-      path: Paths.LEAVE_TYPES,
-      title: 'Leave Types',
-      extras: false,
-    },
-    {
-      path: Paths.LEAVE_BALANCE,
-      title: 'Leave Balance',
-      extras: false,
-    },
-   ]
-  },
+ 
 
 
   // employee routes

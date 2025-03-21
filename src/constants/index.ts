@@ -15,6 +15,8 @@ export const Paths = {
   ATTENDANCE: '/attendance',
   TIMELINES: '/timelines',
   LEAVES: '/leaves',
+  LEAVE_TYPES:"/leaves/leave-types",
+  LEAVE_BALANCE:"/leaves/leave-balance",
   MY_RATING: '/rating',
   SALARY: '/salary',
   NOTICE_BOARD: '/notice-board',
@@ -34,10 +36,7 @@ export const Paths = {
   EDIT_EMPLOYEE: '/employees/edit-employee/:id',
   EMPLOYEE_DETAILS: '/employees/employee-details/:id',
 
-  // Leave Management routes
-  LEAVE_MANAGEMENT:"/leave-management",
-  LEAVE_TYPES:"/leave-management/leave-types",
-  LEAVE_BALANCE:"/leave-management/leave-balance",
+  
 
 
 

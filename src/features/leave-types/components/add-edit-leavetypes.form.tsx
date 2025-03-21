@@ -76,7 +76,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
 
   useEffect(() => {
     if (isEditTrue) {
-      console.log('data', data);
+     
       const {
         isAllowedOnPastDate,
         isAllowedOnNoLeaveDate,
