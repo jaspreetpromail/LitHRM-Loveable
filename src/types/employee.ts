@@ -219,7 +219,7 @@ export interface IAddAttendance {
   endTime: string;
   date: string;
   status: string;
-  employeeId: string;
+  employee: string;
 }
 
 export interface IAddCategories {
@@ -273,9 +273,9 @@ export interface IEditDepartment {
 export interface IEditAttendance {
   startTime: string;
   endTime: string;
-  date: string;
+  date: string | Date;
   status: string;
-  employeeId: string;
+  employee: string;
 }
 
 export interface IEditCategories {

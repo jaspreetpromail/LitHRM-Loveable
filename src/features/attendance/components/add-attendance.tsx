@@ -22,7 +22,7 @@ interface AddAttendanceProps {
 }
 
 const Schema = z.object({
-  employeeId: z.string().min(1, 'Employee ID is required'),
+  employee: z.string().min(1, 'Employee ID is required'),
   startTime: z.string().min(1, 'Start time is required'),
   endTime: z.string().min(1, 'End time is required'),
   date: z.union([z.string(), z.date()]).refine((val) => typeof val === 'string' || val instanceof Date, {
@@ -46,14 +46,14 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
       endTime: '',
       date: '',
       status: '',
-      employeeId: '',
+      employee: '',
     },
   });
   const onSubmit: SubmitHandler<AttendanceDetailsInput> = async (values) => {
     try {
       if (!values.date) throw new Error('Invalid date');
 
-      const formattedDate = dateUtil(values.date).format("yyyy-MM-dd");
+      const formattedDate = dateUtil(values.date).format('yyyy-MM-dd');
 
       const startDateTime = new Date(`${formattedDate}T${values.startTime}`).toISOString();
       const endDateTime = new Date(`${formattedDate}T${values.endTime}`).toISOString();
@@ -61,7 +61,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
       const payload = {
         startTime: startDateTime,
         endTime: endDateTime,
-        employeeId: values.employeeId,
+        employee: values.employee,
         status: values.status,
         date: formattedDate,
       };
@@ -78,7 +78,6 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
     }
   };
 
-  const selectedEmployee = employeeEntities.find((emp) => emp.id === form.watch('employeeId'));
 
   const empOptions = employeeEntities.map((user) => ({
     value: user.id,
@@ -123,7 +122,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
             <div className="mt-4 w-full">
               <SelectField
                 isMandatory={true}
-                name="employeeId"
+                name="employee"
                 control={form.control}
                 options={empOptions}
                 label="Employee ID"
@@ -158,7 +157,14 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
 
             <div className="w-full mb-4">
               <div className="w-full">
-                <DateField isMandatory={true} formClass="w-full" name="date" control={form.control} label="Date" />
+                <DateField
+                  isMandatory={true}
+                  disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                  formClass="w-full"
+                  name="date"
+                  control={form.control}
+                  label="Date"
+                />
               </div>
             </div>
             <div className="flex gap-4">
@@ -199,3 +205,6 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
 };
 
 export default AddAttendance;
+
+
+

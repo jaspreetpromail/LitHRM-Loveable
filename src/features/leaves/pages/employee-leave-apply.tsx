@@ -168,13 +168,16 @@ const EmployeeLeaveApply = () => {
                     <td className="p-2 pl-6">
                       <Typography variant="table">{dateUtil(leave?.createdAt).format('dd MMM yyyy')}</Typography>
                     </td>
+                    
                     <td className="p-2">
-                      <div className="flex flex-col">
+                      <div className="flex items-center gap-2">
+                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                         <Typography variant="table">
                           {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
                         </Typography>
                       </div>
                     </td>
+
                     <td className="p-2">
                       <Typography variant="table">{leave?.leaveType?.name || 'N/A'}</Typography>
                     </td>

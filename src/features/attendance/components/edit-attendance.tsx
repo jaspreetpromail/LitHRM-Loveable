@@ -23,9 +23,11 @@ interface EditAttendanceProps {
 const Schema = z.object({
   startTime: z.string(),
   endTime: z.string(),
-  date: z.string(),
+  date: z.union([z.string(), z.date()]).refine((val) => typeof val === 'string' || val instanceof Date, {
+    message: 'Date must be a valid string or date',
+  }),
   status: z.string(),
-  employeeId: z.string(),
+  employee: z.string(),
 });
 
 export type AttendanceDetailsInput = z.TypeOf<typeof Schema>;
@@ -42,17 +44,19 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
       endTime: '',
       date: '',
       status: '',
-      employeeId: '',
+      employee: '',
     },
   });
 
   const onSubmit: SubmitHandler<AttendanceDetailsInput> = async (values) => {
+    const formattedDate = dateUtil(values.date).format('yyyy-MM-dd');
+    const startDateTime = new Date(`${formattedDate}T${values.startTime}`).toISOString();
+    const endDateTime = new Date(`${formattedDate}T${values.endTime}`).toISOString();
+
     const payload = {
-      startTime: values.startTime,
-      endTime: values.endTime,
-      date: values.date,
-      status: values.status,
-      employeeId: values.employeeId,
+      ...values,
+      startTime: startDateTime,
+      endTime: endDateTime,
     };
 
     const id = data.id;
@@ -61,8 +65,6 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
     onDialogChange('editAttendance', false);
     fetchAgain();
   };
-
-  const selectedEmployee = employeeEntities.find((emp) => emp.id === form.watch('employeeId'));
 
   const empOptions = employeeEntities.map((user) => ({
     value: user.id,
@@ -85,39 +87,34 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
       setEmployeesLoading(false);
     }
   };
-  const employeeId = form.watch('employeeId');
-
-  useEffect(() => {
-    fetchEmployee();
-  }, [employeeId]);
 
   useEffect(() => {
     if (data) {
       fillForm(data);
+      fetchEmployee();
     }
   }, [data]);
-  
+
   const fillForm = (data: IAttendance) => {
-  form.reset({
+    form.reset({
       startTime: parseTime(data.startTime),
       endTime: parseTime(data.endTime),
-      date: data.date || '',
+      date: data.date ? dateUtil(data.date).format('yyyy-MM-dd') : '',
       status: data.status || '',
-      employeeId: data.employee?.id || '',
+      employee: data.employee?.id || '',
     });
   };
-  
+
   const parseTime = (time: any) => {
-    if (!time) return ''; 
+    if (!time) return '';
     const parsed = new Date(time);
     if (isNaN(parsed.getTime())) {
-      console.warn("Invalid time detected:", time);
-      return ''; 
+      console.warn('Invalid time detected:', time);
+      return '';
     }
-    return dateUtil(parsed).format("HH:mm");
+    return dateUtil(parsed).format('HH:mm');
   };
-  
-  
+
   return (
     <CustomDialog className="max-w-[500px]" dialogKey={dialogKey} title="Edit Attendance">
       <Form {...form}>
@@ -126,7 +123,7 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
             <div className="mt-4 w-full">
               <SelectField
                 isMandatory={true}
-                name="employeeId"
+                name="employee"
                 control={form.control}
                 options={empOptions}
                 label="Employee ID"
@@ -161,7 +158,14 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
 
             <div className="w-full mb-4">
               <div className="w-full">
-                <DateField isMandatory={true} formClass="w-full" name="date" control={form.control} label="Date" />
+                <DateField
+                  isMandatory={true}
+                  disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                  formClass="w-full"
+                  name="date"
+                  control={form.control}
+                  label="Date"
+                />
               </div>
             </div>
             <div className="flex gap-4">
