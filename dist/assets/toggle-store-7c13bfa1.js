@@ -1,1 +1,0 @@
-import{i as a,k as i,l as n}from"./index-8b8254ef.js";const c=a(i(n(o=>({action:"pending",setAction:t=>o(e=>{e.action=t})})),{name:"action Store"}));export{c as u};
