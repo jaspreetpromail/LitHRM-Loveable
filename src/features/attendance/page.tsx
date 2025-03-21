@@ -77,7 +77,7 @@ const Attendance = () => {
     }
     setFilters({ ...filters, departmentName: value });
   };
-
+console.log("items",items)
   const fetchAgain = () => {
     fetch();
   };
@@ -172,17 +172,13 @@ const Attendance = () => {
 
                     <td className="p-2">
                       <span className="text-[#4a4949] text-xs">
-                        {item.startTime ? dateUtil(new Date(item.startTime)).format('hh:mm a') : '--'}
+                        {item.startTime || '--'}
                       </span>
                     </td>
 
                     <td className="w-max p-2">
                       <span className="text-[#4a4949] text-xs">
-                        {new Date(item.endTime).toLocaleTimeString([], {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                          hour12: true,
-                        })}
+                       {item.endTime || "--"}
                       </span>
                     </td>
 
