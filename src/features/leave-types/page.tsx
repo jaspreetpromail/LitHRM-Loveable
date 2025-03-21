@@ -103,7 +103,7 @@ const LeaveBalence = () => {
                   <th className="px-2 font-thin text-center">Without Pay</th>
                   <th className="px-2 text-center font-thin pr-5">Work Frome Home</th>
                   <th className="px-2 text-center font-thin pr-5">No Leave Date</th>
-                  <th className="px-2 text-center font-thin  pr-5">Past Date</th>
+                  <th className="px-2 text-center font-thin  pr-5">Allowed On Past Date</th>
                   <th className="px-2 text-center font-thin pr-5">Actions</th>
                 </tr>
               </thead>
