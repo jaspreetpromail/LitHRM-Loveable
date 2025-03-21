@@ -14,6 +14,7 @@ import { LoadingSkeleton } from '../rating-management/components/add-ratings';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import DeleteLeaveBalance from './component/delete-leave-balance';
 import AddEditLeaveBalanceForm from './component/add-edit-leavebalance-form';
+import { dateUtil } from '@/utils/date';
 const LeaveBalence = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
@@ -191,12 +192,12 @@ const LeaveBalence = () => {
                     </td>
                     <td className="p-2 w-max text-center">
                       <Typography variant="table" className="w-max">
-                        {item?.remaining || 'N/a'}
+                        { dateUtil(item?.validFrom).format("yyyy/mm/dd")  || 'N/a'}
                       </Typography>
                     </td>
                     <td className="p-2 w-max text-center">
                       <Typography variant="table" className="w-max">
-                        {item?.remaining || 'N/a'}
+                        {dateUtil(item?.validTo).format("yyyy/mm/dd") || 'N/a'}
                       </Typography>
                     </td>
 
