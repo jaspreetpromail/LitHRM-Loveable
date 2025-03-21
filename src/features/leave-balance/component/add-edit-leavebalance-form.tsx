@@ -1,6 +1,7 @@
 import DateYearField from '@/components/common/date-year-picker';
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
+import DateField from '@/components/form/date-field';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
@@ -26,8 +27,6 @@ const Schema = z.object({
   employeeId: z.string().min(1, 'Employee is required'),
 });
 export type ValidSchemaFrom = z.TypeOf<typeof Schema>;
-
-
 
 const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) => {
   const form = useForm({
@@ -74,15 +73,13 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
 
     try {
       setRequestLoading(true);
-      if(isEditTrue){
-        await update<ValidSchemaFrom,IRLeaveBalanceFrom>('leaveBalances',data?.id, payload);
-      }else{
+      if (isEditTrue) {
+        await update<ValidSchemaFrom, IRLeaveBalanceFrom>('leaveBalances', data?.id, payload);
+      } else {
         await create<ValidSchemaFrom, IRLeaveBalanceFrom>('leaveBalances', payload);
-     
       }
-     if (refetch) refetch();
-      onDialogChange(dialogKey, false,{});
-      
+      if (refetch) refetch();
+      onDialogChange(dialogKey, false, {});
     } catch (error) {
       toast.error('Error while add leave balence');
     } finally {
@@ -115,23 +112,21 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
   useEffect(() => {
     fetchLeaveType();
     fetchEmployee();
-   
   }, []);
 
   useEffect(() => {
     if (isEditTrue) {
       const { total, remaining, employee, leaveType, validFrom, validTo } = data;
       form.reset({
-        validFrom: validFrom ?? '', 
+        validFrom: validFrom ?? '',
         validTo: validTo ?? '',
         leaveTypeId: leaveType?.id ?? '',
-        total: total ?? 0, 
+        total: total ?? 0,
         remaining: remaining ?? 0,
         employeeId: employee?.id ?? '',
       });
     }
     return () => {
-    
       form.reset({
         validFrom: '',
         validTo: '',
@@ -140,7 +135,6 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
         remaining: 0,
         employeeId: '',
       });
-     
     };
   }, [dialogs[dialogKey]]);
 
@@ -205,12 +199,10 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
           <div className="grid  grid-cols-1 md:grid-cols-2 gap-2">
             {/* valid from  */}
             <div>
-              <DateYearField
+              <DateField
                 isMandatory={true}
-                maxYear={vldFrom()}
                 formClass="w-full"
                 name="validFrom"
-                disableCurrentDate={false}
                 control={form.control}
                 label="Valid From"
               />
@@ -218,15 +210,11 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
 
             {/* valid to  */}
             <div>
-              <DateYearField
-                isMandatory={true}
-                maxYear={vldFrom()}
-                formClass="w-full"
-                name="validTo"
-                disableCurrentDate={false}
-                control={form.control}
-                label="Valid To"
-              />
+              <DateField 
+              isMandatory={true} 
+              formClass="w-full" 
+              name="validTo" 
+              control={form.control} label="Valid To" />
             </div>
           </div>
 
@@ -236,7 +224,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
               disabled={requestLoading}
               className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400"
             >
-            {isEditTrue ? "Update" : "Submit"}
+              {isEditTrue ? 'Update' : 'Submit'}
             </LoadingButton>
           </div>
         </form>

@@ -124,6 +124,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
               formClass="w-full"
               type="text"
               name="name"
+              isMandatory={true}
               control={form.control}
               label="Name"
               placeholder="eg.Casual Leave"
@@ -134,6 +135,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
 
           <div>
             <TextField
+            isMandatory={true}
               formClass="w-full"
               type="number"
               name="leaveAllowence"
@@ -146,6 +148,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
           {/* salaryDeductionMultiplier */}
           <div>
             <TextField
+             isMandatory={true}
               formClass="w-full"
               type="number"
               name="salaryDeduction"

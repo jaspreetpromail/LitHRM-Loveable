@@ -186,19 +186,28 @@ const LeaveBalence = () => {
                       </Typography>
                     </td>
                     <td className="p-2 w-max text-center">
-                      <Typography variant="table" className="w-max">
+                    <Typography variant="table" className="w-max">
                         {item?.remaining || 'N/a'}
                       </Typography>
+                 
                     </td>
                     <td className="p-2 w-max text-center">
-                      <Typography variant="table" className="w-max">
+                    <div className='flex items-center gap-2'>
+                   <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                   <Typography variant="table" className="w-max">
                         { dateUtil(item?.validFrom).format("dd-MM-yyyy")  || 'N/a'}
                       </Typography>
+                   </div>
+                     
                     </td>
                     <td className="p-2 w-max text-center">
-                      <Typography variant="table" className="w-max">
+                    <div className='flex items-center gap-2'>
+                   <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                   <Typography variant="table" className="w-max">
                         {dateUtil(item?.validTo).format("dd-MM-yyyy") || 'N/a'}
                       </Typography>
+                   </div>
+                     
                     </td>
 
                     <td className=" p-2 w-max text-center ">
