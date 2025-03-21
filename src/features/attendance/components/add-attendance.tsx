@@ -22,10 +22,12 @@ interface AddAttendanceProps {
 }
 
 const Schema = z.object({
-  employee: z.string().min(1, 'Employee ID is required'),
+  employeeId: z.string().min(1, 'Employee ID is required'),
   startTime: z.string().min(1, 'Start time is required'),
   endTime: z.string().min(1, 'End time is required'),
-  date: z.union([z.string(), z.date()]).refine((val) => typeof val === 'string' || val instanceof Date, {
+  date: z.union([z.string(), z.date()]) .refine((val) => val !== "" && val !== null , {
+    message: "Date is required",
+  }).refine((val) => typeof val === 'string' || val instanceof Date, {
     message: 'Date must be a valid string or date',
   }),
   status: z.string().min(1, 'Status is required'),
@@ -46,7 +48,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
       endTime: '',
       date: '',
       status: '',
-      employee: '',
+      employeeId: '',
     },
   });
   const onSubmit: SubmitHandler<AttendanceDetailsInput> = async (values) => {
@@ -61,7 +63,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
       const payload = {
         startTime: startDateTime,
         endTime: endDateTime,
-        employee: values.employee,
+        employeeId: values.employeeId,
         status: values.status,
         date: formattedDate,
       };
@@ -122,7 +124,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
             <div className="mt-4 w-full">
               <SelectField
                 isMandatory={true}
-                name="employee"
+                name="employeeId"
                 control={form.control}
                 options={empOptions}
                 label="Employee ID"
