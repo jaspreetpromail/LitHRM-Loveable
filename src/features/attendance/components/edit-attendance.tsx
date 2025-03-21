@@ -98,9 +98,7 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
   }, [data]);
   
   const fillForm = (data: IAttendance) => {
-    console.log("Attendance Data:", data);
-  
-    form.reset({
+  form.reset({
       startTime: parseTime(data.startTime),
       endTime: parseTime(data.endTime),
       date: data.date || '',

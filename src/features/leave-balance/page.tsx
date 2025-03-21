@@ -182,56 +182,52 @@ const LeaveBalence = () => {
                     </td>
                     <td className="p-2 w-max text-center">
                       <Typography variant="table" className="w-max">
-                        {item?.total || 'N/a'}
+                        {item?.total }
                       </Typography>
                     </td>
                     <td className="p-2 w-max text-center">
-                    <Typography variant="table" className="w-max">
-                        {item?.remaining || 'N/a'}
+                      <Typography variant="table" className="w-max">
+                        {item?.remaining }
                       </Typography>
-                 
                     </td>
                     <td className="p-2 w-max text-center">
-                    <div className='flex items-center gap-2'>
-                   <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                   <Typography variant="table" className="w-max">
-                        { dateUtil(item?.validFrom).format("dd-MM-yyyy")  || 'N/a'}
-                      </Typography>
-                   </div>
-                     
+                      <div className="flex items-center gap-2">
+                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                        <Typography variant="table" className="w-max">
+                          {dateUtil(item?.validFrom).format('dd-MM-yyyy') || 'N/a'}
+                        </Typography>
+                      </div>
                     </td>
                     <td className="p-2 w-max text-center">
-                    <div className='flex items-center gap-2'>
-                   <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                   <Typography variant="table" className="w-max">
-                        {dateUtil(item?.validTo).format("dd-MM-yyyy") || 'N/a'}
-                      </Typography>
-                   </div>
-                     
+                      <div className="flex items-center gap-2">
+                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                        <Typography variant="table" className="w-max">
+                          {dateUtil(item?.validTo).format('dd-MM-yyyy') || 'N/a'}
+                        </Typography>
+                      </div>
                     </td>
 
                     <td className=" p-2 w-max text-center ">
-                      <div className='  flex justify-center items-center gap-2'>
-                      <img
-                        className="h-3 w-3 cursor-pointer"
-                        src="/images/edit.svg"
-                        alt="edit-button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          leaveBalenceEdit(item);
-                        }}
-                      />
-                      <img
-                        className="h-3 w-3 cursor-pointer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          leaveBalenceDelete(item?.id);
-                        }}
-                        src="/images/trash.svg"
-                        alt=""
-                      />
+                      <div className="  flex justify-center items-center gap-2">
+                        <img
+                          className="h-3 w-3 cursor-pointer"
+                          src="/images/edit.svg"
+                          alt="edit-button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            leaveBalenceEdit(item);
+                          }}
+                        />
+                        <img
+                          className="h-3 w-3 cursor-pointer"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            leaveBalenceDelete(item?.id);
+                          }}
+                          src="/images/trash.svg"
+                          alt=""
+                        />
                       </div>
-                     
                     </td>
                   </tr>
                 ))}

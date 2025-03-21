@@ -148,6 +148,7 @@ console.log("items",items)
                   <th className="p-2 font-thin">End Time</th>
                   <th className="p-2 font-thin">Date</th>
                   <th className="md:pr-4 p-2 font-thin">Status</th>
+                  <th className="md:pr-4 p-2 font-thin text-center">Actions</th>
                 </tr>
               </thead>
               <tbody>
