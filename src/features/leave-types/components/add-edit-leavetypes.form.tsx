@@ -2,13 +2,13 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import React, { Fragment, useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { SubmitHandler, useForm } from 'react-hook-form';
+import { SubmitHandler, useForm, Controller } from 'react-hook-form';
 import { z } from 'zod';
 import LoadingButton from '@/components/common/loading-button';
 import { Checkbox } from '@/components/ui/checkbox';
 import CustomDialog from '@/components/common/dialog';
 import { useDialogStore, useLeaveTypeStore } from '@/stores';
-import { create } from '@/http/generic-api';
+import { create, update } from '@/http/generic-api';
 import toast from 'react-hot-toast';
 import { ILeaveType, ILeaveTypeForm } from '@/types/leave-management';
 
@@ -18,7 +18,7 @@ interface AddLeaveTypesProps {
 }
 
 const Schema = z.object({
-  name: z.string().min(1,"Name is required"),
+  name: z.string().min(1, 'Name is required'),
   isWFH: z.boolean(),
   isWithoutPay: z.boolean(),
   isAllowedOnNoLeaveDate: z.boolean(),
@@ -29,21 +29,20 @@ const Schema = z.object({
 
 export type LeaveTypes = z.TypeOf<typeof Schema>;
 
-const LeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) => {
+const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) => {
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
-  const { dialogs, onDialogChange } = useDialogStore();
+  const { data, dialogs, onDialogChange } = useDialogStore();
+  const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
   const form = useForm<LeaveTypes>({
     resolver: zodResolver(Schema),
     defaultValues: {
-      name:"",
-      isWFH:false,
-      isWithoutPay:false,
-      isAllowedOnNoLeaveDate:false,
-      isAllowedOnPastDate:false,
-      leaveAllowence:0,
-      salaryDeduction:0,
-
-
+      name: '',
+      isWFH: false,
+      isWithoutPay: false,
+      isAllowedOnNoLeaveDate: false,
+      isAllowedOnPastDate: false,
+      leaveAllowence: 0,
+      salaryDeduction: 0,
     },
   });
 
@@ -60,7 +59,12 @@ const LeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) =>
 
     try {
       setRequestLoading(true);
-      await create<ILeaveTypeForm, ILeaveType>('leaveTypes', payload);
+      if (isEditTrue) {
+        await update<ILeaveTypeForm, ILeaveType>('leaveTypes', data?.id, payload);
+      } else {
+        await create<ILeaveTypeForm, ILeaveType>('leaveTypes', payload);
+      }
+
       if (refetch) refetch();
       onDialogChange(dialogKey, false);
     } catch (error) {
@@ -71,14 +75,47 @@ const LeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) =>
   };
 
   useEffect(() => {
+    if (isEditTrue) {
+      console.log('data', data);
+      const {
+        isAllowedOnPastDate,
+        isAllowedOnNoLeaveDate,
+        isWFH,
+        isWithoutPay,
+        salaryDeductionMultiplier,
+        name,
+        multiplyingFactorForLeaveAllowance,
+      } = data;
+      form.reset({
+        name: name || '',
+        isWFH: isWFH || false,
+        isWithoutPay: isWithoutPay || false,
+        isAllowedOnNoLeaveDate: isAllowedOnNoLeaveDate || false,
+        isAllowedOnPastDate: isAllowedOnPastDate || false,
+        leaveAllowence: multiplyingFactorForLeaveAllowance || 0,
+        salaryDeduction: salaryDeductionMultiplier || 0,
+      });
+    }
+
     return () => {
-    
-      form.reset();
+      form.reset({
+        name: '',
+        isWFH: false,
+        isWithoutPay: false,
+        isAllowedOnNoLeaveDate: false,
+        isAllowedOnPastDate: false,
+        leaveAllowence: 0,
+        salaryDeduction: 0,
+      });
     };
   }, [dialogs[dialogKey]]);
 
   return (
-    <CustomDialog title="Add Leave Type" className="max-w-[500px]" dialogKey={dialogKey}>
+    <CustomDialog
+      title={isEditTrue ? 'Edit Leave Type' : 'Add Leave Type'}
+      className="max-w-[500px]"
+      dialogKey={dialogKey}
+    >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(submitHandler)}>
           {/* name */}
@@ -89,7 +126,7 @@ const LeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) =>
               name="name"
               control={form.control}
               label="Name"
-              placeholder="eg.CL,EL"
+              placeholder="eg.Casual Leave"
             />
           </div>
 
@@ -124,7 +161,11 @@ const LeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) =>
               <label htmlFor="isWFH" className="text-xs text-gray-950">
                 Is Work From Home
               </label>
-              <Checkbox onCheckedChange={(checked: boolean) => form.setValue('isWFH', checked)} id="isWFH" />
+              <Controller
+                name="isWFH"
+                control={form.control}
+                render={({ field }) => <Checkbox checked={field?.value} onCheckedChange={field?.onChange} id="isWFH" />}
+              />
             </div>
 
             {/* isWithoutPay */}
@@ -132,9 +173,12 @@ const LeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) =>
               <label htmlFor="isWithoutPay" className="text-xs text-gray-950">
                 Is Without Pay
               </label>
-              <Checkbox
-                onCheckedChange={(checked: boolean) => form.setValue('isWithoutPay', checked)}
-                id="isWithoutPay"
+              <Controller
+                name="isWithoutPay"
+                control={form.control}
+                render={({ field }) => (
+                  <Checkbox checked={field?.value} onCheckedChange={field?.onChange} id="isWithoutPay" />
+                )}
               />
             </div>
 
@@ -143,9 +187,12 @@ const LeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) =>
               <label htmlFor="noleave" className="text-xs text-gray-950">
                 Is Allowed On No Leave Date
               </label>
-              <Checkbox
-                onCheckedChange={(checked: boolean) => form.setValue('isAllowedOnNoLeaveDate', checked)}
-                id="noleave"
+              <Controller
+                name="isAllowedOnNoLeaveDate"
+                control={form.control}
+                render={({ field }) => (
+                  <Checkbox checked={field?.value} onCheckedChange={field?.onChange} id="isAllowedOnNoLeaveDate" />
+                )}
               />
             </div>
 
@@ -154,9 +201,12 @@ const LeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) =>
               <label htmlFor="pastleave" className="text-xs text-gray-950">
                 Is Allowed On Past Date
               </label>
-              <Checkbox
-                onCheckedChange={(checked: boolean) => form.setValue('isAllowedOnPastDate', checked)}
-                id="pastleave"
+              <Controller
+                name="isAllowedOnPastDate"
+                control={form.control}
+                render={({ field }) => (
+                  <Checkbox checked={field?.value} onCheckedChange={field?.onChange} id="isAllowedOnPastDate" />
+                )}
               />
             </div>
           </div>
@@ -166,7 +216,7 @@ const LeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) =>
               isLoading={requestLoading}
               className="bg-orange-400  py-3 px-20 text-white font-bold rounded hover:bg-orange-400"
             >
-              Submit
+              {isEditTrue ? 'Update' : ' Submit'}
             </LoadingButton>
           </div>
         </form>
@@ -175,4 +225,4 @@ const LeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) =>
   );
 };
 
-export default LeaveTypesForm;
+export default AddEditLeaveTypesForm;

@@ -192,12 +192,12 @@ const LeaveBalence = () => {
                     </td>
                     <td className="p-2 w-max text-center">
                       <Typography variant="table" className="w-max">
-                        { dateUtil(item?.validFrom).format("yyyy/mm/dd")  || 'N/a'}
+                        { dateUtil(item?.validFrom).format("dd-MM-yyyy")  || 'N/a'}
                       </Typography>
                     </td>
                     <td className="p-2 w-max text-center">
                       <Typography variant="table" className="w-max">
-                        {dateUtil(item?.validTo).format("yyyy/mm/dd") || 'N/a'}
+                        {dateUtil(item?.validTo).format("dd-MM-yyyy") || 'N/a'}
                       </Typography>
                     </td>
 

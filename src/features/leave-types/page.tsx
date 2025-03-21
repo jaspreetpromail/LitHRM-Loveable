@@ -9,9 +9,9 @@ import cn from '@/utils/cn';
 import { Typography } from '@/components/common/typography';
 import Loader from '@/components/common/loaders/loader';
 import { Button } from '@/components/ui/button';
-import LeaveTypesForm from './components/leave-types-form';
 import { ILeaveType } from '@/types/leave-management';
 import DeleteLeaveType from './components/delete-leave-type';
+import AddEditLeaveTypesForm from './components/add-edit-leavetypes.form';
 
 const LeaveBalence = () => {
   const { expanded } = useSidebarStore();
@@ -36,8 +36,13 @@ const LeaveBalence = () => {
   };
 
   const addLeaveType = () => {
-    onDialogChange('addLeave', true);
+    onDialogChange('addEditLeave', true);
   };
+
+  const leaveTypesEdit = (leavetypeItem:ILeaveType)=>{
+    onDialogChange('addEditLeave', true, leavetypeItem);
+
+  }
 
   const deleteLeaveType = (id: string) => {
     onDialogChange('deleteLeave', true, id);
@@ -141,7 +146,17 @@ const LeaveBalence = () => {
                       </Typography>
                     </td>
 
-                    <td className="pr-10 p-3 flex justify-end items-end">
+                    <td className=" p-2 w-max text-center ">
+                      <div className='  flex justify-center items-center gap-2'>
+                      <img
+                        className="h-3 w-3 cursor-pointer"
+                        src="/images/edit.svg"
+                        alt="edit-button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          leaveTypesEdit(item);
+                        }}
+                      />
                       <img
                         className="h-3 w-3 cursor-pointer"
                         onClick={(e) => {
@@ -151,7 +166,11 @@ const LeaveBalence = () => {
                         src="/images/trash.svg"
                         alt=""
                       />
+                      </div>
+                     
                     </td>
+
+                    
                   </tr>
                 ))}
               </tbody>
@@ -179,7 +198,7 @@ const LeaveBalence = () => {
     
 
       <DeleteLeaveType dialogKey="deleteLeave" refetch={fetch} />
-      <LeaveTypesForm dialogKey="addLeave" refetch={fetch} />
+      <AddEditLeaveTypesForm dialogKey="addEditLeave" refetch={fetch} />
     </Fragment>
   );
 };
