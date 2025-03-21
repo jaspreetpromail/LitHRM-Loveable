@@ -98,7 +98,7 @@ const AdminLeaves = () => {
           { label: 'Reject', action: 'reject' },
           { label: 'Cancel', action: 'cancel' },
           { label: 'Delete', action: 'delete' },
-          { label: 'edit', action: 'edit' },
+          // { label: 'edit', action: 'edit' },
         ];
       case 'cancelled':
         return [
@@ -187,9 +187,11 @@ const AdminLeaves = () => {
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
                   <th className="pl-6 font-thin">Employee details</th>
-                  <th className="pl-2 font-thin">Duration</th>
-                  <th className="pl-8 font-thin">Description</th>
-                  <th className="pl-2 font-thin">Type</th>
+                  <th className="p-2 font-thin">Duration</th>
+                  <th className="p-2 font-thin">Type</th>
+                  <th className="p-2 font-thin">Subject</th>
+                  <th className="pl-7 font-thin">Reason</th>
+                
                   {action !== 'pending' && (
                     <th align="center" className="p-2 font-thin">
                       <CustomSelect
@@ -222,18 +224,23 @@ const AdminLeaves = () => {
                       </div>
                     </td>
                     <td className="p-2">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2">
                         <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                        <div className="flex flex-col">
-                          <span className="text-xs text-[#4a4949] w-max">
-                            {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
-                          </span>
-                          <span className="text-xs text-basic">{leave?.subject}</span>
-                        </div>
+                        <Typography variant="table">
+                          {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
+                        </Typography>
                       </div>
                     </td>
 
                     <td className="p-2">
+                      <span className="text-xs capitalize text-[#4a4949]">{leave?.leaveType?.name ?? 'N/A'}</span>
+                    </td>
+
+                    <td className="p-2">
+                      <Typography variant="table">{leave?.subject || 'N/A'}</Typography>
+                    </td>
+
+                    <td className="p-2 text-left">
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -242,19 +249,16 @@ const AdminLeaves = () => {
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent className="bg-gray-100 box-shadow">
-                            <Typography variant="small" className="text-black">
+                            <Typography variant="small" className="text-">
                               {leave?.reason}
                             </Typography>
                           </TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
                     </td>
-                    <td className="p-2">
-                      <span className="text-xs capitalize text-[#4a4949]">{leave?.leaveType?.name ?? 'N/A'}</span>
-                    </td>
 
                     {action !== 'pending' && (
-                      <td className="p-2" align="center">
+                      <td className="p-2" align="left">
                         <span
                           className={cn(
                             'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1',
@@ -277,7 +281,7 @@ const AdminLeaves = () => {
                       </td>
                     )}
                     {action === 'pending' && (
-                      <td className="p-2" align="center">
+                      <td className="p-2" align="left">
                         <DropdownMenu>
                           <DropdownMenuTrigger className="focus:outline-none">
                             <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
@@ -313,7 +317,7 @@ const AdminLeaves = () => {
                     )}
 
                     {action === 'actioned' && (
-                      <td className="pr-2" align="center">
+                      <td className="pr-2" align="left">
                         <DropdownMenu>
                           <DropdownMenuTrigger className="focus:outline-none">
                             <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
@@ -359,7 +363,7 @@ const AdminLeaves = () => {
           />
         </Fragment>
       ) : (
-        <Loader/>
+        <Loader />
       )}
       <LeaveBalance dialogKey="leaveBalance" />
       <DeleteLeave fetchAgain={fetch} dialogKey="deleteLeave" />

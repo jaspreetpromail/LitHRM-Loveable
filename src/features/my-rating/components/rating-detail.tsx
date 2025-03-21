@@ -1,9 +1,8 @@
 import CustomDialog from '@/components/common/dialog';
 import { Typography } from '@/components/common/typography';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getById } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
-import { IAssignRating, IRMyRating } from '@/types/my-rating';
+import { IAssignRating } from '@/types/my-rating';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
@@ -44,12 +43,7 @@ const RatingDetail: React.FC<RatingDetailProps> = ({ dialogKey }) => {
                 src={item?.ratingTo?.imgUrl ? item?.ratingTo?.imgUrl : '/images/sidebar-inactive/Employees.svg'}
               />
             </div>
-            {/* <Avatar className="border border-primary">
-              <AvatarImage className="object-cover object-top" src={item?.ratingTo?.imgUrl} />
-              <AvatarFallback>
-                <img className="p-2" src="/images/sidebar-inactive/Employees.svg" alt="fallback" />
-              </AvatarFallback>
-            </Avatar> */}
+          
             <div className="flex flex-col">
               <Typography variant="small" className="font-bold">
                 {item?.ratingTo?.employeeId || 'N/A'}

@@ -11,11 +11,10 @@ import { dateUtil } from '@/utils/date';
 import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
+import Pagination from '../shared/pagination';
 import AddAttendance from './components/add-attendance';
 import DeleteAttendance from './components/delete-attendance';
 import EditAttendance from './components/edit-attendance';
-import Pagination from '../shared/pagination';
-import FilterSelect from '@/components/common/filter-select';
 
 const Attendance = () => {
   const {
@@ -70,14 +69,6 @@ const Attendance = () => {
     }
   };
 
-  const onDepSelectChange = (value: string) => {
-    if (value === 'all') {
-      setFilters({});
-      return;
-    }
-    setFilters({ ...filters, departmentName: value });
-  };
-
   const fetchAgain = () => {
     fetch();
   };
@@ -86,35 +77,6 @@ const Attendance = () => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
-  //   const employeeAttendance = [
-  //     {
-  //       id: 1,
-  //       employeeId: '0001',
-  //       name: 'mohit',
-  //       startTime: '10:00 AM',
-  //       endTime: '7:00 PM',
-  //       date: '18-03-2025',
-  //       status: 'preasent',
-  //     },
-  //     {
-  //       id: 2,
-  //       employeeId: '0002',
-  //       name: 'jashandeep',
-  //       startTime: '10:00 AM',
-  //       endTime: '7:00 PM',
-  //       date: '18-03-2025',
-  //       status: 'Absent',
-  //     },
-  //     {
-  //       id: 3,
-  //       employeeId: '0003',
-  //       name: 'Balwinder',
-  //       startTime: '10:00 AM',
-  //       endTime: '7:00 PM',
-  //       date: '18-03-2025',
-  //       status: 'preasent',
-  //     },
-  //   ];
   return (
     <Fragment>
       <Header>
@@ -172,17 +134,25 @@ const Attendance = () => {
 
                     <td className="p-2">
                       <span className="text-[#4a4949] text-xs">
-                        {item.startTime ? dateUtil(new Date(item.startTime)).format('hh:mm a') : '--'}
+                        {item.startTime && !isNaN(new Date(item.startTime).getTime())
+                          ? new Date(item.startTime).toLocaleTimeString([], {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                              hour12: true,
+                            })
+                          : '--'}
                       </span>
                     </td>
 
                     <td className="w-max p-2">
                       <span className="text-[#4a4949] text-xs">
-                        {new Date(item.endTime).toLocaleTimeString([], {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                          hour12: true,
-                        })}
+                        {item.endTime && !isNaN(new Date(item.endTime).getTime())
+                          ? new Date(item.endTime).toLocaleTimeString([], {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                              hour12: true,
+                            })
+                          : '--'}
                       </span>
                     </td>
 
@@ -192,18 +162,6 @@ const Attendance = () => {
                         <Typography variant="table">{dateUtil(item?.date).format('dd-MM-yyyy')}</Typography>
                       </div>
                     </td>
-
-                    {/* <td className="pl-2 md:pr-4">
-                      <span
-                        className={`px-2 py-1 text-xs rounded-full ${
-                          item.status.toLowerCase() === 'preasent'
-                            ? 'bg-green-200 text-green-600'
-                            : 'bg-red-200 text-red-600'
-                        }`}
-                      >
-                        {item.status.toLowerCase() === 'preasent' ? 'P' : 'A'}
-                      </span>
-                    </td> */}
 
                     <td>
                       <Typography variant="table">{item.status}</Typography>

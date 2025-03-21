@@ -1,6 +1,4 @@
 
-
-
 const EmployeeLeaveDetails=()=> {
     const leaves = [
         {
