@@ -3,7 +3,6 @@ import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
 import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
 import { RATING } from '@/constants/select-options';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
@@ -46,20 +45,6 @@ const EmployeeMyRating = () => {
     }
     setFilters({ ratingValue: value });
   };
-
-  // const designationColor = (designation: string) => {
-  //   switch (designation) {
-  //     case 'Web Development':
-  //       return 'text-[#13BE54]';
-  //     case 'Backend':
-  //       return 'text-red-500';
-  //     case 'Android':
-  //       return 'text-blue-500';
-
-  //     default:
-  //       return 'text-black';
-  //   }
-  // };
 
   const addEmployeeRating = () => {
     onDialogChange('addEmployeeRating', true);
