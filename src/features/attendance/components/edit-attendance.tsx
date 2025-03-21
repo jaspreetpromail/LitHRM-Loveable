@@ -23,11 +23,15 @@ interface EditAttendanceProps {
 const Schema = z.object({
   startTime: z.string(),
   endTime: z.string(),
-  date: z.union([z.string(), z.date()]).refine((val) => typeof val === 'string' || val instanceof Date, {
+  date: z.union([z.string(), z.date()])
+  .refine((val) => val !== "" && val !== null , {
+    message: "Date is required",
+  })
+  .refine((val) => typeof val === 'string' || val instanceof Date, {
     message: 'Date must be a valid string or date',
   }),
   status: z.string(),
-  employee: z.string(),
+  employeeId: z.string(),
 });
 
 export type AttendanceDetailsInput = z.TypeOf<typeof Schema>;
@@ -44,7 +48,7 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
       endTime: '',
       date: '',
       status: '',
-      employee: '',
+      employeeId: '',
     },
   });
 
@@ -88,6 +92,8 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
     }
   };
 
+  console.log("date is",form.getValues())
+
   useEffect(() => {
     if (data) {
       fillForm(data);
@@ -101,7 +107,7 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
       endTime: parseTime(data.endTime),
       date: data.date ? dateUtil(data.date).format('yyyy-MM-dd') : '',
       status: data.status || '',
-      employee: data.employee?.id || '',
+      employeeId: data.employee?.id || '',
     });
   };
 
@@ -123,7 +129,8 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
             <div className="mt-4 w-full">
               <SelectField
                 isMandatory={true}
-                name="employee"
+                disabled={!!data?.employee?.id}
+                name="employeeId"
                 control={form.control}
                 options={empOptions}
                 label="Employee ID"
