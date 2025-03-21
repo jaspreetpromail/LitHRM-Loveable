@@ -22,22 +22,19 @@ interface AddAttendanceProps {
 }
 
 const Schema = z.object({
-    employeeId: z.string().min(1, 'Employee ID is required'),
-    startTime: z.string().min(1, 'Start time is required'),
-    endTime: z.string().min(1, 'End time is required'),
-    date: z
-      .union([z.string(), z.date()])
-      .refine((val) => typeof val === 'string' || val instanceof Date, {
-        message: 'Date must be a valid string or date',
-      })
-      .transform((val) => (typeof val === 'string' ? val : val.toISOString().split('T')[0])),
-    status: z.string().min(1, 'Status is required'),
-  });
+  employeeId: z.string().min(1, 'Employee ID is required'),
+  startTime: z.string().min(1, 'Start time is required'),
+  endTime: z.string().min(1, 'End time is required'),
+  date: z.union([z.string(), z.date()]).refine((val) => typeof val === 'string' || val instanceof Date, {
+    message: 'Date must be a valid string or date',
+  }),
+  status: z.string().min(1, 'Status is required'),
+});
 
 export type AttendanceDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) => {
-  const { dialogs, onDialogChange,data } = useDialogStore();
+  const { dialogs, onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState(false);
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
   const [employeesLoading, setEmployeesLoading] = useState<boolean>(false);
@@ -51,18 +48,16 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
       status: '',
       employeeId: '',
     },
-
   });
   const onSubmit: SubmitHandler<AttendanceDetailsInput> = async (values) => {
     try {
       if (!values.date) throw new Error('Invalid date');
-  
-      const formattedDate = 
-        typeof values.date === 'string' ? values.date : new Date(values.date).toISOString().split('T')[0];
-  
-      const startDateTime = new Date(`${formattedDate}T${values.startTime}:00+05:30`).toISOString();
-      const endDateTime = new Date(`${formattedDate}T${values.endTime}:00+05:30`).toISOString();
-  
+
+      const formattedDate = dateUtil(values.date).format("yyyy-MM-dd");
+
+      const startDateTime = new Date(`${formattedDate}T${values.startTime}`).toISOString();
+      const endDateTime = new Date(`${formattedDate}T${values.endTime}`).toISOString();
+
       const payload = {
         startTime: startDateTime,
         endTime: endDateTime,
@@ -70,7 +65,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
         status: values.status,
         date: formattedDate,
       };
-  
+
       setLoading(true);
       await create<IAddAttendance, IAttendance>('attendances', payload);
       onDialogChange(dialogKey, false);

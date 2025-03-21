@@ -123,12 +123,7 @@ const Attendance = () => {
       </Header>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
-        {/* <FilterSelect
-          className="w-full"
-          placeholder="Filter By Department"
-          // options={departmentOptions}
-          onChange={onDepSelectChange}
-        /> */}
+        <div></div>
         <div></div>
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-1 items-end">
           <Button variant="primary" className="w-max" onClick={addAttendance}>

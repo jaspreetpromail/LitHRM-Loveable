@@ -8,6 +8,7 @@ import { ATTENDANCE_STATUS } from '@/constants/select-options';
 import { search, update } from '@/http/generic-api';
 import { useDialogStore, useEmployeeStore } from '@/stores';
 import { IAttendance, IEditAttendance, IEmployee } from '@/types/employee';
+import { dateUtil } from '@/utils/date';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -33,7 +34,6 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
   const { dialogs, onDialogChange, data } = useDialogStore();
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
   const [employeesLoading, setEmployeesLoading] = useState<boolean>(false);
-
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -86,24 +86,40 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
     }
   };
   const employeeId = form.watch('employeeId');
-  
+
   useEffect(() => {
     fetchEmployee();
   }, [employeeId]);
 
- useEffect(() => {
-  if (data) {
+  useEffect(() => {
+    if (data) {
+      fillForm(data);
+    }
+  }, [data]);
+  
+  const fillForm = (data: IAttendance) => {
+    console.log("Attendance Data:", data);
+  
     form.reset({
-      startTime: data.startTime || '',
-      endTime: data.endTime || '',
+      startTime: parseTime(data.startTime),
+      endTime: parseTime(data.endTime),
       date: data.date || '',
       status: data.status || '',
-      employeeId: data.employeeId || '',
+      employeeId: data.employee?.id || '',
     });
-  }
-}, [data]);
-
-
+  };
+  
+  const parseTime = (time: any) => {
+    if (!time) return ''; 
+    const parsed = new Date(time);
+    if (isNaN(parsed.getTime())) {
+      console.warn("Invalid time detected:", time);
+      return ''; 
+    }
+    return dateUtil(parsed).format("HH:mm");
+  };
+  
+  
   return (
     <CustomDialog className="max-w-[500px]" dialogKey={dialogKey} title="Edit Attendance">
       <Form {...form}>
