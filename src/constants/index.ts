@@ -15,6 +15,7 @@ export const Paths = {
   ATTENDANCE: '/attendance',
   TIMELINES: '/timelines',
   LEAVES: '/leaves',
+  LEAVES_LIST:"/leaves/leaves-list",
   LEAVE_TYPES:"/leaves/leave-types",
   LEAVE_BALANCE:"/leaves/leave-balance",
   MY_RATING: '/rating',

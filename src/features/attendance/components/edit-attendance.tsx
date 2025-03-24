@@ -92,7 +92,6 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
     }
   };
 
-  console.log("date is",form.getValues())
 
   useEffect(() => {
     if (data) {

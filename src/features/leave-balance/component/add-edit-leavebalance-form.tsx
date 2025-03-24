@@ -49,7 +49,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
 
   const { entities: leaveType, setEntities: setLeaveType } = useLeaveTypeStore();
 
-  const vldFrom = () => new Date().getFullYear() + 10;
+  const validDates = form.watch('validFrom') || new Date();
 
   const leaveTypeOpt = [...(leaveType.map((item) => ({ label: item.name, value: item?.id })) || [])];
   const empOptions = entities.map((empl: IEmployee) => {
@@ -162,7 +162,6 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
             {/* remaning */}
             <div>
               <TextField
-               
                 formClass="w-full"
                 type="number"
                 name="remaining"
@@ -176,7 +175,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
           {/* employeID */}
           <div>
             <SelectField
-            disabled={isEditTrue}
+              disabled={isEditTrue}
               isMandatory={true}
               name="employeeId"
               control={form.control}
@@ -204,6 +203,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
                 isMandatory={true}
                 formClass="w-full"
                 name="validFrom"
+                disabledDates={(date) => date < new Date()}
                 control={form.control}
                 label="Valid From"
               />
@@ -211,11 +211,14 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
 
             {/* valid to  */}
             <div>
-              <DateField 
-              isMandatory={true} 
-              formClass="w-full" 
-              name="validTo" 
-              control={form.control} label="Valid To" />
+              <DateField
+                isMandatory={true}
+                disabledDates={(date) => date < validDates}
+                formClass="w-full"
+                name="validTo"
+                control={form.control}
+                label="Valid To"
+              />
             </div>
           </div>
 
