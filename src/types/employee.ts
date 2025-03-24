@@ -6,7 +6,7 @@ export interface IEmployee {
   updatedAt: string;
   imgUrl?: string;
   fullName: string;
-  phone?: string;
+  phone?: string | number;
   dob?: string;
   bloodGroup?: string;
   address?: string;
@@ -25,7 +25,7 @@ export interface IEmployee {
   panNumber?: string;
   reportingManager?: string;
   emergencyContactName?: string;
-  emergencyContactNumber?: string;
+  emergencyContactNumber?: string | number;
   maritalStatus?: string;
   highestEducation?: string;
   permanentAddress?: string;
