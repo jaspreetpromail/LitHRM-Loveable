@@ -13,30 +13,41 @@ import { z } from 'zod';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 import { useParams } from 'react-router-dom';
 
-const schema = z.object({
-  imgUrl: z.string(),
-  fullName: z.string().min(1, 'Full Name is required'),
-  phone: z.string().length(10, 'Phone number must be exactly 10 digits'),
-  dob: z.union([z.string().min(1, 'Date of birth is required'), z.date()]),
-  bloodGroup: z.string().min(1, 'Blood group is required'),
-  address: z.string().min(1, 'Address is required'),
-  permanentAddress: z.string().optional(),
-  maritalStatus: z.string().optional(),
-  emergencyContactName: z.string().min(1, 'Emergency Contact Name is required'),
-  emergencyContactNumber: z.string().length(10, 'Emergency Contact Number must be exactly 10 digits'),
-  highestEducation: z.string().optional(),
-  email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
-  authMethod: z.string(),
-})
-.refine((data) => data.phone !== data.emergencyContactNumber, {
-  message: 'use different contacts',
-  path: ['emergencyContactNumber'],
-});
+const schema = z
+  .object({
+    imgUrl: z.string(),
+    fullName: z.string().min(1, 'Full Name is required'),
+    phone: z.union([
+      z.string().length(10, 'Phone number must be exactly 10 digits'),
+      z.number().refine((val) => val.toString().length === 10, {
+        message: 'Phone number must be exactly 10 digits',
+      }),
+    ]),
+    dob: z.union([z.string().min(1, 'Date of birth is required'), z.date()]),
+    bloodGroup: z.string().min(1, 'Blood group is required'),
+    address: z.string().min(1, 'Address is required'),
+    permanentAddress: z.string().optional(),
+    maritalStatus: z.string().optional(),
+    emergencyContactName: z.string().min(1, 'Emergency Contact Name is required'),
+    emergencyContactNumber: z.union([
+      z.string().length(10, 'Emergency Contact Number must be exactly 10 digits'),
+      z.number().refine((val) => val.toString().length === 10, {
+        message: 'Emergency Contact Number must be exactly 10 digits',
+      }),
+    ]),
+    highestEducation: z.string().optional(),
+    email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
+    authMethod: z.string(),
+  })
+  .refine((data) => data.phone !== data.emergencyContactNumber, {
+    message: 'use different contacts',
+    path: ['emergencyContactNumber'],
+  });
 
 export type PersonalInformationInput = z.TypeOf<typeof schema>;
 
 const PersonalInformation = () => {
-  const {id} = useParams()
+  const { id } = useParams();
   const [open, setOpen] = useState<boolean>(false);
   const [imgUrl, setImgUrl] = useState<string>('');
   const { personalInfo, setFormData, completeStep } = useAddEmployeeFormStore();
@@ -83,11 +94,11 @@ const PersonalInformation = () => {
     onChange(numericValue.slice(0, 10));
   };
 
-   useEffect(()=>{
-      if(id){
-        completeStep(EmployeeFormSteps.OfficialInfo );
-      }
-    },[id])
+  useEffect(() => {
+    if (id) {
+      completeStep(EmployeeFormSteps.OfficialInfo);
+    }
+  }, [id]);
 
   return (
     <Form {...form}>

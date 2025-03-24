@@ -15,6 +15,9 @@ export const Paths = {
   ATTENDANCE: '/attendance',
   TIMELINES: '/timelines',
   LEAVES: '/leaves',
+  LEAVES_LIST:"/leaves/leaves-list",
+  LEAVE_TYPES:"/leaves/leave-types",
+  LEAVE_BALANCE:"/leaves/leave-balance",
   MY_RATING: '/rating',
   SALARY: '/salary',
   NOTICE_BOARD: '/notice-board',
@@ -33,6 +36,12 @@ export const Paths = {
   ADD_EMPLOYEE: '/employees/add-employee',
   EDIT_EMPLOYEE: '/employees/edit-employee/:id',
   EMPLOYEE_DETAILS: '/employees/employee-details/:id',
+
+  
+
+
+
+
 
 //employe rotes 
 

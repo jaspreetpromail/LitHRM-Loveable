@@ -10,17 +10,18 @@ import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 
 const schema = z.object({
-  esiNumber: z.string(),
-  pfNo: z.string(),
-  aadharNumber: z.string().length(12, 'Aadhar number must be exactly 12 digits.'),
+  esiNumber: z.union([z.string(), z.number(), z.null()]).transform((val) => (val !== null ? String(val) : val)),
+
+  pfNo: z.union([z.string(), z.number(), z.null()]).transform((val) => (val !== null ? String(val) : val)),
+
+  aadharNumber: z.union([z.string(), z.number(), z.null()]).transform((val) => (val !== null ? String(val) : val)),
   panNumber: z.string().length(10, 'PAN card number must be exactly 10 characters.'),
-  // .regex(/^[A-Z]{10}$/, 'PAN must contain only capital letters and numbers.'),
 });
 
 export type TaxInformationInput = z.TypeOf<typeof schema>;
 
 const TaxInformation = () => {
-  const { id} = useParams()
+  const { id } = useParams();
   const { taxInfo, setFormData, completeStep } = useAddEmployeeFormStore();
 
   const form = useForm<TaxInformationInput>({
@@ -40,11 +41,11 @@ const TaxInformation = () => {
 
   const { setValue } = form;
 
-    useEffect(()=>{
-      if(id){
-        completeStep(EmployeeFormSteps.SetPassword );
-      }
-    },[id])
+  useEffect(() => {
+    if (id) {
+      completeStep(EmployeeFormSteps.SetPassword);
+    }
+  }, [id]);
 
   return (
     <Form {...form}>
@@ -100,9 +101,6 @@ const TaxInformation = () => {
           <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
             Continue
           </LoadingButton>
-          {/* <Button type="submit" variant={'outline'} className="rounded-sm text-xs font-bold">
-            Skip
-          </Button> */}
         </div>
       </form>
     </Form>

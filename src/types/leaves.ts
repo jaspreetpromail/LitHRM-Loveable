@@ -5,12 +5,25 @@ export interface ILeave {
   leaveDaysCount: number;
   subject: string;
   reason: string;
-  type: string; // e.g., 'casual'
+  leaveType: ILeaveType;
   status: string; // e.g., 'pending'
   duration: string; // e.g., 'full'
   createdAt: string; // ISO date string
   updatedAt: string; // ISO date string
   createdBy: CreatedBy;
+}
+
+export interface ILeaveType {
+  id: string;
+  name: string;
+  isWFH: boolean;
+  isWithoutPay: boolean;
+  isAllowedOnNoLeaveDate: boolean;
+  isAllowedOnPastDate: boolean;
+  multiplyingFactorForLeaveAllowance: number;
+  salaryDeductionMultiplier: number;
+  createdAt: string; // or Date if you parse it into a Date object
+  updatedAt: string; // or Date if you parse it into a Date object
 }
 
 export interface CreatedBy {
@@ -73,6 +86,11 @@ export interface IHoliday {
   reason: string;
 }
 export interface IDepartment {
+  id: string;
+  name: string;
+}
+
+export interface ILeaveType {
   id: string;
   name: string;
 }

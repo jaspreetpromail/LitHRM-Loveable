@@ -46,21 +46,7 @@ const AdminMyRating = () => {
     }
     setFilters({ ratingValue: value });
   };
-
-  // const designationColor = (designation: string) => {
-  //   switch (designation) {
-  //     case 'Web Development':
-  //       return 'text-[#13BE54]';
-  //     case 'Backend':
-  //       return 'text-red-500';
-  //     case 'Android':
-  //       return 'text-blue-500';
-
-  //     default:
-  //       return 'text-black';
-  //   }
-  // };
-
+  
   const addEmployeeRating = () => {
     onDialogChange('addEmployeeRating', true);
   };

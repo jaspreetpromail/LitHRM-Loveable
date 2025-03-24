@@ -2,7 +2,6 @@ import DateYearField from '@/components/common/date-year-picker';
 import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
 import SelectField from '@/components/form/select-field';
-import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { EMPLOYEE_TYPE } from '@/constants/select-options';
 import { get, search } from '@/http/generic-api';
@@ -104,7 +103,7 @@ const OfficialInformation = () => {
   const depOptions = entities?.map((item) => ({
     value: item.id,
     label: item?.name,
-  }));
+  })); 
 
   const desOption = designations?.map((item) => ({
     value: item?.id,
@@ -164,13 +163,6 @@ const OfficialInformation = () => {
           </div>
 
           <div className="grid grid-cols-2 gap-4 w-full">
-            {/* <DateField
-              isMandatory={true}
-              formClass="w-full"
-              name="dateOfJoining"
-              control={form.control}
-              label="Date of Joining"
-            /> */}
             <DateYearField
               isMandatory={true}
               maxYear={new Date().getFullYear()}

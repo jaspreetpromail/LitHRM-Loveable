@@ -40,8 +40,25 @@ const SIDEBAR_ITEMS = [
   {
     path: Paths.LEAVES,
     title: 'Leaves',
-    extras: false,
-    options: [],
+    extras: true,
+    options:[
+      {
+        path: Paths.LEAVES_LIST,
+        title: 'Leaves List',
+        extras: false,
+      },
+      {
+        path: Paths.LEAVE_TYPES,
+        title: 'Leave Types',
+        extras: false,
+      },
+
+      {
+        path: Paths.LEAVE_BALANCE,
+        title: 'Leave Balance',
+        extras: false,
+      },
+     ],
     roles: ['SUPER_ADMIN'],
   },
   {
@@ -127,6 +144,10 @@ const SIDEBAR_ITEMS = [
     ],
   },
 
+
+ 
+
+
   // employee routes
 
   {
@@ -137,7 +158,7 @@ const SIDEBAR_ITEMS = [
     roles: ['EMPLOYEE'],
   },
   {
-    path: Paths.LEAVES,
+    path: Paths.LEAVES_LIST,
     title: 'Leaves',
     extras: false,
     options: [],
@@ -175,9 +196,10 @@ const SIDEBAR_ITEMS = [
 
 const Sidebar = (): JSX.Element => {
   const { expanded, toggleExpanded, isSmallExpanded, expandedMenus, setExpandedMenus } = useSidebarStore();
+  
 
   const { user } = useAuthStore();
-
+  
   const role_type = user!.role?.code;
 
   const tabs = SIDEBAR_ITEMS.filter((tab) => tab.roles.includes(role_type));
@@ -215,14 +237,16 @@ const Sidebar = (): JSX.Element => {
         {tabs.length > 0 &&
           tabs.map((menu, index) => (
             <Fragment key={index}>
-              {menu.extras ? (
+              {menu.extras ?
+               (
                 <span
                   onClick={() => setExpandedMenus(index)}
-                  className={cn('group flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md', {
+                  className={cn('group flex items-center justify-between gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md', {
                     'bg-white active': expandedMenus[index],
                     'border-transparent bg-[#393A46] hover:bg-white': !expandedMenus[index],
                   })}
                 >
+                  <div className='flex items-center gap-3.5'>
                   <img
                     src={`/images/sidebar-inactive/${menu.title}.svg`}
                     className="inactive block w-4 flex-shrink-0 group-hover:hidden"
@@ -249,6 +273,8 @@ const Sidebar = (): JSX.Element => {
                   >
                     {menu?.title}
                   </h2>
+                  </div>
+                
 
                   <ChevronRight
                     color="white"

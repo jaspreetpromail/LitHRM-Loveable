@@ -5,8 +5,8 @@ export interface IEmployee {
   createdAt: string;
   updatedAt: string;
   imgUrl?: string;
-  fullName?: string;
-  phone?: string;
+  fullName: string;
+  phone?: string | number;
   dob?: string;
   bloodGroup?: string;
   address?: string;
@@ -25,7 +25,7 @@ export interface IEmployee {
   panNumber?: string;
   reportingManager?: string;
   emergencyContactName?: string;
-  emergencyContactNumber?: string;
+  emergencyContactNumber?: string | number;
   maritalStatus?: string;
   highestEducation?: string;
   permanentAddress?: string;
@@ -60,6 +60,22 @@ export interface IDepartment {
   name?: string;
   id?: string;
 }
+
+export interface IAttendance {
+  id: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  status: string;
+  imgUrl: string;
+  employee: {
+    id: string;
+    fullName: string;
+    imgUrl: string;
+    employeeId: string;
+  };
+}
+
 export interface Designaiton {
   name?: string;
   id?: string;
@@ -96,7 +112,7 @@ export interface ILeave {
   toDate: string;
   reason: string;
   subject: string;
-  type: string;
+  leaveType: string;
   duration: string;
 }
 
@@ -134,7 +150,7 @@ export interface IRole {
 export interface IPersonalInfo {
   imgUrl?: string;
   fullName?: string;
-  phone?: string;
+  phone?: string | number;
   dob?: Date | string;
   bloodGroup?: string;
   address?: string;
@@ -146,7 +162,7 @@ export interface IPersonalInfo {
   emergencyContact?: string;
   highestEducation?: string;
   emergencyContactName?: string;
-  emergencyContactNumber?: string;
+  emergencyContactNumber?: string | number;
 }
 
 export interface IOfficialInfo {
@@ -159,11 +175,12 @@ export interface IOfficialInfo {
 }
 
 export interface ITaxInformation {
-  esiNumber?: string;
-  pfNo?: string;
-  aadharNumber?: string;
+  esiNumber?: string | null;
+  pfNo?: string | null;
+  aadharNumber?: string | null;
   panNumber?: string;
 }
+
 export interface ISetPassword {
   password?: string;
   confirmPassword?: string;
@@ -198,6 +215,14 @@ export interface IAddDepartment {
   name: string;
 }
 
+export interface IAddAttendance {
+  startTime: string;
+  endTime: string;
+  date: string;
+  status: string;
+  employeeId: string;
+}
+
 export interface IAddCategories {
   name: string;
 }
@@ -228,7 +253,7 @@ export interface ICreateLeave {
   toDate?: string | Date;
   reason?: string;
   subject?: string;
-  type?: string;
+  leaveType?: string;
   duration?: string;
 }
 
@@ -244,6 +269,14 @@ export interface IAddValue {
 export interface IEditDepartment {
   name?: string;
   description?: string;
+}
+
+export interface IEditAttendance {
+  startTime: string;
+  endTime: string;
+  date: string | Date;
+  status: string;
+  employeeId: string;
 }
 
 export interface IEditCategories {
@@ -280,7 +313,7 @@ export interface IEditRating {
 
 export interface IEUser {
   fullName?: string;
-  phone?: string;
+  phone?: string | number;
   email?: string;
   password?: string;
 }
