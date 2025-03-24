@@ -150,7 +150,7 @@ export interface IRole {
 export interface IPersonalInfo {
   imgUrl?: string;
   fullName?: string;
-  phone?: string;
+  phone?: string | number;
   dob?: Date | string;
   bloodGroup?: string;
   address?: string;
@@ -162,7 +162,7 @@ export interface IPersonalInfo {
   emergencyContact?: string;
   highestEducation?: string;
   emergencyContactName?: string;
-  emergencyContactNumber?: string;
+  emergencyContactNumber?: string | number;
 }
 
 export interface IOfficialInfo {
@@ -175,11 +175,12 @@ export interface IOfficialInfo {
 }
 
 export interface ITaxInformation {
-  esiNumber?: string;
-  pfNo?: string;
-  aadharNumber?: string;
+  esiNumber?: string | null;
+  pfNo?: string | null;
+  aadharNumber?: string| null;
   panNumber?: string;
 }
+
 export interface ISetPassword {
   password?: string;
   confirmPassword?: string;
@@ -219,7 +220,7 @@ export interface IAddAttendance {
   endTime: string;
   date: string;
   status: string;
-  employee: string;
+  employeeId: string;
 }
 
 export interface IAddCategories {
