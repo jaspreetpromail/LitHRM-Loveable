@@ -7,7 +7,7 @@ import { IAddEmployee, IEmployee, IOfficialInfo, IUpdate } from '@/types/employe
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import AuthTextField from '../../../auth/components/auth-text-field';
 import { useAddEmployeeFormStore } from '../add-employee-form.store';
@@ -34,6 +34,7 @@ export type SetPasswordInput = z.TypeOf<typeof schema>;
 const SetPassword = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const [serachParams] = useSearchParams();
   const [submitLoading, setSubmitLoading] = useState<boolean>(false);
   const { personalInfo, officialInfo, taxInfo, password, setFormData, reset } = useAddEmployeeFormStore();
 
@@ -82,7 +83,7 @@ const SetPassword = () => {
     };
 
     const update = {
-      userId: id,
+      userId: serachParams.get('userId'),
       ...personalInfo,
       ...officialInfo,
       ...taxInfo,

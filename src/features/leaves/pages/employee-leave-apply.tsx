@@ -58,11 +58,10 @@ const EmployeeLeaveApply = () => {
   const fetch = async () => {
     try {
       setLoadingLeaves(true);
-      const id = store?.user?.id;
       const response = await search<ILeave>('leaves', {
         pageNo,
         pageSize,
-        query: { status: 'pending', profileId: id, ...filters },
+        query: { status: 'pending', ...filters },
       });
       if (response) setEntities(response);
     } catch (error) {
