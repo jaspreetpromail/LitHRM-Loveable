@@ -53,7 +53,7 @@ const SetPassword = () => {
     const payload = {
       user: {
         fullName: personalInfo?.fullName,
-        phone: personalInfo?.phone,
+        phone: String(personalInfo?.phone),
         email: personalInfo?.email,
         authMethod: 'email',
         password: values.password,
@@ -69,7 +69,7 @@ const SetPassword = () => {
           esiAccount: taxInfo?.esiNumber,
           pfAccount: taxInfo?.pfNo,
           emergencyContactName: personalInfo?.emergencyContactName,
-          emergencyContactNumber: personalInfo?.emergencyContactNumber,
+          emergencyContactNumber: String(personalInfo?.emergencyContactNumber),
           highestEducation: personalInfo?.highestEducation,
           maritalStatus: personalInfo?.maritalStatus,
           permanentAddress: personalInfo?.permanentAddress,
@@ -77,6 +77,7 @@ const SetPassword = () => {
         ...(Object.keys(removeEmptyKeysValues(officialInfo as IOfficialInfo)).length > 0 && {
           ...removeEmptyKeysValues(officialInfo as IOfficialInfo),
         }),
+
       },
     };
 
