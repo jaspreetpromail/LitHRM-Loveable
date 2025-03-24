@@ -177,7 +177,7 @@ export interface IOfficialInfo {
 export interface ITaxInformation {
   esiNumber?: string | null;
   pfNo?: string | null;
-  aadharNumber?: string| null;
+  aadharNumber?: string | null;
   panNumber?: string;
 }
 
@@ -313,7 +313,7 @@ export interface IEditRating {
 
 export interface IEUser {
   fullName?: string;
-  phone?: string;
+  phone?: string | number;
   email?: string;
   password?: string;
 }
