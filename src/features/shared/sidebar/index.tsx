@@ -43,7 +43,7 @@ const SIDEBAR_ITEMS = [
     extras: true,
     options:[
       {
-        path: Paths.LEAVES,
+        path: Paths.LEAVES_LIST,
         title: 'Leaves List',
         extras: false,
       },
@@ -196,6 +196,7 @@ const SIDEBAR_ITEMS = [
 
 const Sidebar = (): JSX.Element => {
   const { expanded, toggleExpanded, isSmallExpanded, expandedMenus, setExpandedMenus } = useSidebarStore();
+  
 
   const { user } = useAuthStore();
   
@@ -240,11 +241,12 @@ const Sidebar = (): JSX.Element => {
                (
                 <span
                   onClick={() => setExpandedMenus(index)}
-                  className={cn('group flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md', {
+                  className={cn('group flex items-center justify-between gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md', {
                     'bg-white active': expandedMenus[index],
                     'border-transparent bg-[#393A46] hover:bg-white': !expandedMenus[index],
                   })}
                 >
+                  <div className='flex items-center gap-3.5'>
                   <img
                     src={`/images/sidebar-inactive/${menu.title}.svg`}
                     className="inactive block w-4 flex-shrink-0 group-hover:hidden"
@@ -271,6 +273,8 @@ const Sidebar = (): JSX.Element => {
                   >
                     {menu?.title}
                   </h2>
+                  </div>
+                
 
                   <ChevronRight
                     color="white"

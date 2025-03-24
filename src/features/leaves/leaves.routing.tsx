@@ -14,7 +14,7 @@ const LeavesPage = lazyLoad(
 
 export const leavesRoutes = [
   {
-    path: Paths.LEAVES,
+    path: Paths.LEAVES_LIST,
     element: <LeavesPage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>

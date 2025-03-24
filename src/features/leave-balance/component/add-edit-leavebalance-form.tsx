@@ -23,7 +23,7 @@ const Schema = z.object({
   validTo: z.union([z.string().min(1, 'Valid To is required'), z.date()]),
   leaveTypeId: z.string().min(1, 'Leave Type is required'),
   total: z.number().min(1, 'Total Leave is required'),
-  remaining: z.number().min(1, 'Remaining Leave is required'),
+  remaining: z.number().min(0, 'Remaining Leave is required'),
   employeeId: z.string().min(1, 'Employee is required'),
 });
 export type ValidSchemaFrom = z.TypeOf<typeof Schema>;
@@ -162,7 +162,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
             {/* remaning */}
             <div>
               <TextField
-                isMandatory={true}
+               
                 formClass="w-full"
                 type="number"
                 name="remaining"
@@ -176,6 +176,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
           {/* employeID */}
           <div>
             <SelectField
+            disabled={isEditTrue}
               isMandatory={true}
               name="employeeId"
               control={form.control}
@@ -212,6 +213,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
             <div>
               <DateField 
               isMandatory={true} 
+              disabledDates={(date) => date < new Date("2025-03-10")}
               formClass="w-full" 
               name="validTo" 
               control={form.control} label="Valid To" />

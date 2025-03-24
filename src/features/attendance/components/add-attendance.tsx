@@ -25,7 +25,9 @@ const Schema = z.object({
   employeeId: z.string().min(1, 'Employee ID is required'),
   startTime: z.string().min(1, 'Start time is required'),
   endTime: z.string().min(1, 'End time is required'),
-  date: z.union([z.string(), z.date()]).refine((val) => typeof val === 'string' || val instanceof Date, {
+  date: z.union([z.string(), z.date()]) .refine((val) => val !== "" && val !== null , {
+    message: "Date is required",
+  }).refine((val) => typeof val === 'string' || val instanceof Date, {
     message: 'Date must be a valid string or date',
   }),
   status: z.string().min(1, 'Status is required'),
