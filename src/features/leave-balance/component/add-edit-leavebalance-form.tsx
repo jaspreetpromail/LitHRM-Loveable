@@ -49,7 +49,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
 
   const { entities: leaveType, setEntities: setLeaveType } = useLeaveTypeStore();
 
-  const vldFrom = () => new Date().getFullYear() + 10;
+  const validDates = form.watch("validFrom") || new Date();
 
   const leaveTypeOpt = [...(leaveType.map((item) => ({ label: item.name, value: item?.id })) || [])];
   const empOptions = entities.map((empl: IEmployee) => {
@@ -204,6 +204,8 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
                 isMandatory={true}
                 formClass="w-full"
                 name="validFrom"
+                disabledDates={(date) => date < new Date()}
+              
                 control={form.control}
                 label="Valid From"
               />
@@ -213,7 +215,8 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
             <div>
               <DateField 
               isMandatory={true} 
-              disabledDates={(date) => date < new Date("2025-03-10")}
+              disabledDates={(date) => date <validDates}
+                 
               formClass="w-full" 
               name="validTo" 
               control={form.control} label="Valid To" />
