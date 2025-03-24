@@ -213,6 +213,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
             <div>
               <DateField 
               isMandatory={true} 
+              disabledDates={(date) => date < new Date("2025-03-10")}
               formClass="w-full" 
               name="validTo" 
               control={form.control} label="Valid To" />

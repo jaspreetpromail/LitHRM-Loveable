@@ -43,7 +43,7 @@ const SIDEBAR_ITEMS = [
     extras: true,
     options:[
       {
-        path: Paths.LEAVES,
+        path: Paths.LEAVES_LIST,
         title: 'Leaves List',
         extras: false,
       },
