@@ -313,7 +313,7 @@ export interface IEditRating {
 
 export interface IEUser {
   fullName?: string;
-  phone?: string;
+  phone?: string | number;
   email?: string;
   password?: string;
 }
