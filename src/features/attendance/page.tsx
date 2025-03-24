@@ -76,7 +76,7 @@ const Attendance = () => {
     }
     setFilters({ ...filters, departmentName: value });
   };
-console.log("items",items)
+
   const fetchAgain = () => {
     fetch();
   };

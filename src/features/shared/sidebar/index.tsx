@@ -196,6 +196,7 @@ const SIDEBAR_ITEMS = [
 
 const Sidebar = (): JSX.Element => {
   const { expanded, toggleExpanded, isSmallExpanded, expandedMenus, setExpandedMenus } = useSidebarStore();
+  
 
   const { user } = useAuthStore();
   
@@ -245,7 +246,7 @@ const Sidebar = (): JSX.Element => {
                     'border-transparent bg-[#393A46] hover:bg-white': !expandedMenus[index],
                   })}
                 >
-                  <span className='flex items-center gap-3.5'>
+                  <div className='flex items-center gap-3.5'>
                   <img
                     src={`/images/sidebar-inactive/${menu.title}.svg`}
                     className="inactive block w-4 flex-shrink-0 group-hover:hidden"
@@ -272,7 +273,7 @@ const Sidebar = (): JSX.Element => {
                   >
                     {menu?.title}
                   </h2>
-                  </span>
+                  </div>
                 
 
                   <ChevronRight
