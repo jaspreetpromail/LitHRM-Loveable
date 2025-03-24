@@ -158,7 +158,7 @@ const SIDEBAR_ITEMS = [
     roles: ['EMPLOYEE'],
   },
   {
-    path: Paths.LEAVES,
+    path: Paths.LEAVES_LIST,
     title: 'Leaves',
     extras: false,
     options: [],
