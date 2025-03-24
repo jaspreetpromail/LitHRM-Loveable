@@ -91,7 +91,7 @@ const RatingFactors = () => {
         </div>
       </div>
 
-      <Fragment>
+      <Fragment> 
         <div
           className={cn(
             'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',

@@ -139,7 +139,7 @@ const Employees = () => {
         <Fragment>
           <div
             className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-100px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
               expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
             )}
           >
@@ -151,7 +151,7 @@ const Employees = () => {
                   <th className="px-2 font-thin">Contact Details</th>
                   <th className="px-2 font-thin">Joined on</th>
                   <th className="px-2 font-thin">Status</th>
-                  <th className="md:pr-4 p-2 font-thin"></th>
+                  <th className="md:pr-4 p-2 font-thin"></th>  
                 </tr>
               </thead>
               <tbody>
