@@ -14,7 +14,7 @@ import { ILeaveType } from '@/types/leaves';
 import { dateUtil } from '@/utils/date';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { watch } from 'fs';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { SubmitHandler, useForm, useFieldArray, Controller } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -25,7 +25,7 @@ interface CreateLeaveProps {
 
 const daySchema = z.object({
   date: z.string(),
-  type: z.string(),
+  dayType: z.string(),
   timeOfDay: z.string(),
 });
 
@@ -36,19 +36,15 @@ const Schema = z
     leaveType: z.string().min(1, 'Leave type is required'),
     subject: z.string().min(1, 'Subject is required'),
     reason: z.string().min(1, 'Reason is required'),
-    days: z
+    dates: z
       .array(
         daySchema.refine(
           (data) => {
-            // Session is required when Half Day is selected
-            // if (data.isHalfDay  && data.session === false) {
-            //   return false;
-            // }
             return true;
           },
           {
-            message: 'Session is required when selecting Half Day',
-            path: ['session'],
+            message: 'Time of day is required when selecting Half Day',
+            path: ['timeOfDay'],
           },
         ),
       )
@@ -68,40 +64,44 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
 
   const store = useAuthStore();
 
-  const form = useForm({
+  const form = useForm<CreateLeaveInput>({
     resolver: zodResolver(Schema),
     defaultValues: {
-      profileId: store?.user?.id || '',
       fromDate: '',
       toDate: '',
       leaveType: '',
       subject: '',
       reason: '',
-      duration: 'full',
-      days: [],
+      dates: [],
     },
   });
   const { control } = form;
   const { fields, append, remove } = useFieldArray({
     control,
-    name: 'days',
+    name: 'dates' as 'dates',
   });
-
 
   const dateFrom = form.watch('fromDate') || '';
   const dateTo = form.watch('toDate') || '';
+  const typeOfLeave: any = useMemo(() => {
+    const leaveType = form.watch('leaveType');
 
+    if (!leaveType) {
+      return null;
+    }
+
+    return entities.find((item) => item?.id === leaveType) || '';
+  }, [form.watch('leaveType'), entities]);
 
   const onSubmit: SubmitHandler<CreateLeaveInput> = async (values) => {
     const payload = {
       ...values,
       profileId: store?.user?.id,
     };
-    console.log('payload', payload);
-    // await create<ICreateLeave, ILeave>('leaves', payload);
-    // onDialogChange(dialogKey, false);
-    // form.reset();
-    // if (refetch) refetch();
+    await create<ICreateLeave, ILeave>('leaves', payload);
+    onDialogChange(dialogKey, false);
+    form.reset();
+    if (refetch) refetch();
   };
 
   const leaveOptions = entities?.map((item) => ({
@@ -122,19 +122,19 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     }
   };
 
-  const getDatesAndCount = (fromDate: string, toDate: string) => {
+  const getDatesAndCount = (fromDate: string | Date, toDate: string | Date) => {
     const start = new Date(fromDate);
     const end = new Date(toDate);
     if (start.toDateString() === end.toDateString()) {
       return {
-        dates: [fromDate],
+        dates: [dateUtil(fromDate).format('dd-MM-yyyy')],
         daysCount: 1,
       };
     }
     const dates: string[] = [];
     let currentDate = start;
     while (currentDate <= end) {
-      dates.push(currentDate.toISOString().split('T')[0]);
+      dates.push(dateUtil(currentDate).format('dd-MM-yyyy'));
       currentDate.setDate(currentDate.getDate() + 1);
     }
     return {
@@ -144,18 +144,41 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
   };
 
   useEffect(() => {
-    if (dateFrom && dateTo) {
-      const diffDays = getDatesAndCount(dateFrom, dateTo);
-      setDaysCount(diffDays.daysCount);
-      remove();
-      for (let i = 0; i < diffDays.daysCount; i++) {
-        append({ isHalfDay: false, session: false, dateLabel: diffDays.dates[i] });
+    if (typeOfLeave && dateFrom) {
+      if (typeOfLeave?.name === 'Short leave') {
+        const diffDays = getDatesAndCount(dateFrom, dateFrom);
+        setDaysCount(diffDays.daysCount);
+        remove();
+
+        append({
+          date: diffDays.dates[0],
+          dayType: 'short',
+          timeOfDay: 'morning',
+        });
+      } else if (dateTo) {
+        const diffDays = getDatesAndCount(dateFrom, dateTo);
+        setDaysCount(diffDays.daysCount);
+        remove();
+
+        for (let i = 0; i < diffDays.daysCount; i++) {
+          append({
+            date: diffDays.dates[i],
+            dayType: 'full',
+            timeOfDay: 'morning',
+          });
+        }
       }
     } else {
       setDaysCount(0);
       remove();
     }
-  }, [dateFrom, dateTo, append, remove]);
+  }, [dateFrom, dateTo, append, remove, typeOfLeave]);
+
+  useEffect(() => {
+    if (typeOfLeave?.name == 'Short leave' && dateFrom) {
+      form.setValue('toDate', dateFrom);
+    }
+  }, [typeOfLeave, dateFrom]);
 
   useEffect(() => {
     fetchLeaveTypes();
@@ -164,7 +187,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="max-w-lg max-h-[90%] overflow-y-scroll no-scrollbar">
+      <DialogContent className="max-w-lg  max-h-[90%] overflow-y-scroll no-scrollbar ">
         <DialogHeader>
           <DialogTitle>
             <Typography variant="body" className="font-semibold mb-6">
@@ -203,50 +226,36 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                   label="To"
                 />
               </div>
+              <div className="max-h-[200px] overflow-y-scroll no-scrollbar">
+                {daysCount > 0 &&
+                  fields.map((field, index) => (
+                    <div
+                      key={field.id}
+                      className={`border border-gray-200 rounded-lg p-4 mb-3 shadow-sm  ${
+                        form.watch(`dates.${index}.date`) === dateUtil(dateFrom).format('dd-MM-yyyy') ||
+                        form.watch(`dates.${index}.date`) === dateUtil(dateTo).format('dd-MM-yyyy')
+                          ? 'block'
+                          : 'hidden'
+                      } `}
+                    >
+                      {/* Date Label */}
+                      <p className="text-sm text-gray-600 font-medium mb-2">{form.watch(`dates.${index}.date`)}</p>
 
-              {daysCount > 0 &&
-                fields.map((field, index) => (
-                  <div key={field.id} className="border border-gray-200 rounded-lg p-4 mb-3 shadow-sm">
-                    {/* Date Label */}
-                    <p className="text-sm text-gray-600 font-medium mb-2">
-                      {form.watch(`days.${index}.dateLabel`)}
-                    </p>
-
-                    {/* Leave Type Selection */}
-                    <div className="flex flex-col md:flex-row items-center gap-4">
-                      <FormLabel>Leave Type:</FormLabel>
-                      <Controller
-                        name={`days.${index}.isHalfDay`}
-                        control={control}
-                        render={({ field }) => (
-                          <GroupButton
-                            options={[
-                              { label: 'Full Day', value: 'full' },
-                              { label: 'Half Day', value: 'half' },
-                            ]}
-                            selectedValue={field.value || 'full'}
-                            onChange={field.onChange}
-                            variant="default"
-                            size="sm"
-                          />
-                        )}
-                      />
-                    </div>
-
-                    {/* Time Selection for Half Day */}
-                    {form.watch(`days.${index}.isHalfDay`) === 'half' && (
-                      <div className="mt-3 flex flex-col md:flex-row items-center gap-4">
-                        <FormLabel>Choose a Time:</FormLabel>
+                      {/* Leave Type Selection */}
+                      <div
+                        className={`flex flex-col md:flex-row items-center gap-4 ${typeOfLeave?.name == 'Short leave' ? 'hidden' : 'block'}`}
+                      >
+                        <FormLabel className="w-24">Leave Type:</FormLabel>
                         <Controller
-                          name={`days.${index}.session`}
+                          name={`dates.${index}.dayType` as const}
                           control={control}
                           render={({ field }) => (
                             <GroupButton
                               options={[
-                                { label: 'Morning', value: 'morning' },
-                                { label: 'Evening', value: 'evening' },
+                                { label: 'Full Day', value: 'full' },
+                                { label: 'Half Day', value: 'half' },
                               ]}
-                              selectedValue={field.value || 'morning'}
+                              selectedValue={field.value || 'full'}
                               onChange={field.onChange}
                               variant="default"
                               size="sm"
@@ -254,10 +263,33 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                           )}
                         />
                       </div>
-                    )}
-                  </div>
-                ))}
 
+                      {/* Time Selection for Half Day */}
+                      {(form.watch(`dates.${index}.dayType`) === 'half' ||
+                        form.watch(`dates.${index}.dayType`) === 'short') && (
+                        <div className="mt-3 flex flex-col md:flex-row items-center gap-4">
+                          <FormLabel className="w-24">Choose a Time:</FormLabel>
+                          <Controller
+                            name={`dates.${index}.timeOfDay` as const}
+                            control={control}
+                            render={({ field }) => (
+                              <GroupButton
+                                options={[
+                                  { label: 'Morning', value: 'morning' },
+                                  { label: 'Evening', value: 'evening' },
+                                ]}
+                                selectedValue={field.value || 'morning'}
+                                onChange={field.onChange}
+                                variant="default"
+                                size="sm"
+                              />
+                            )}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  ))}
+              </div>
 
               <div className="w-full">
                 <TextField
