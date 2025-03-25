@@ -18,15 +18,7 @@ export const leavesRoutes = [
     element: <LeavesPage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
-    redirectRoute: Paths.LOGIN,
-  },
-  {
-    path: Paths.LEAVES,
-    element: <LeavesPage />,
-    layout: MainLayout,
-    guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['EMPLOYEE'].includes(user?.role?.code ?? ''),
+      isAuthenticated && ['SUPER_ADMIN', 'EMPLOYEE'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
 ];
