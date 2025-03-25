@@ -35,6 +35,7 @@ const GroupButton = React.forwardRef<HTMLDivElement, GroupButtonProps>(
             <div ref={ref} className={cn(groupButtonVariants({ variant, size, className }))} {...props}>
                 {options.map((option, index) => (
                     <Button
+                    type='button'
                         key={option.value}
                         variant={selectedValue === option.value ? 'primary' : 'outline'}
                         size={size === 'lg' ? 'lg' : size === 'sm' ? 'sm' : 'default'}
