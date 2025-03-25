@@ -11,6 +11,6 @@ interface PolicyCategory {
     link?: string;
     createdAt?: string;
     updatedAt?: string;
-    policyCategory?: PolicyCategory;
+    policyCategory?: string;
   }
   

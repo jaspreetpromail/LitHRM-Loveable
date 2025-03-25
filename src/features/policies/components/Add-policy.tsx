@@ -1,36 +1,35 @@
-import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
-import { Typography } from '@/components/common/typography';
-import FormTextArea from '@/components/form/form-text-area';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
+import { Paths } from '@/constants';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
-import { create, search } from '@/http/generic-api';
+import { create, search, update } from '@/http/generic-api';
 import { useDialogStore, usePoliciesCategoryStore } from '@/stores';
+import { IEditPolicy } from '@/types/employee';
 import { IPolicies } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
+import JoditEditor from 'jodit-react';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import { useNavigate, useParams } from 'react-router-dom';
 import { z } from 'zod';
-import JoditEditor from 'jodit-react';
 
- 
 const Schema = z.object({
   text: z.string(),
-  policyCategoryId: z.string(),
-  link: z.string(),  
+  policyCategory: z.string(),
 });
 
 export type PolicyDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddPolicy = () => {
   const editor = useRef(null);
-
+  const {id} = useParams()
   const { entities: policiesCategory, setEntities, filters } = usePoliciesCategoryStore();
   const { dialogs, onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState(false);
   const [content, setContent] = useState('');
+  const navigate = useNavigate();
 
   const config = useMemo(
     () => ({
@@ -47,7 +46,7 @@ const AddPolicy = () => {
         'ul',
         'ol',
         'paragraph',
-        
+
         'link',
         'hr',
         'fullsize',
@@ -55,8 +54,6 @@ const AddPolicy = () => {
         'right',
         'justify',
         'center',
-        
-       
       ],
       controls: {
         paragraph: {
@@ -71,29 +68,6 @@ const AddPolicy = () => {
           command: 'formatBlock',
         },
       },
-      defaultAttributes: {
-        p: {
-          style: 'font-size:14px;',
-        },
-        h1: {
-          style: ' font-size: 25px !important; font-weight: bold !important;',
-        },
-        h2: {
-          style: 'font-size: 22px !important; font-weight: bold !important;',
-        },
-        h3: {
-          style: 'font-size: 18px !important font-weight: bold !important;',
-        },
-        h4: {
-          style: 'font-size: 16px !important; font-weight: bold !important;',
-        },
-        small: {
-          style: 'font-size: 11px !important;',
-        },
-        img: {
-          style: 'max-width: 100%; height: auto;width:100%;',
-        },
-      },
     }),
     [],
   );
@@ -102,8 +76,7 @@ const AddPolicy = () => {
     resolver: zodResolver(Schema),
     defaultValues: {
       text: '',
-      policyCategoryId: '',
-      link: '',
+      policyCategory: '',
     },
   });
 
@@ -129,151 +102,70 @@ const AddPolicy = () => {
     }
   };
 
-  const onSubmit: SubmitHandler<PolicyDetailsInput> = async (values) => {
-
-    const template = `<!DOCTYPE html>
-     <html lang="en">
-     <head>
-     <meta charset="UTF-8" />
-     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-     <title>Rhea cms Template</title>
- <style>
-      @import url("https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap");
-      @import url("https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap");
-      body {
-        margin: 0;
-        padding: 20px;
-        font-family: "Open Sans", sans-serif;
-        max-width: 100%;
-        overflow-x: hidden;
-      }
-      ol,
-      menu {
-        list-style: auto;
-        margin: auto;
-        padding: 0px 0px 0px 30px;
-      }
-      ul,
-      menu {
-        list-style: disc;
-        margin: auto;
-        padding: 0px 0px 0px 30px;
-      }
-      h1,
-      h2,
-      h3,
-      h4,
-      h5 {
-        margin: 0;
-        font-family: "PT Sans Narrow" !important;
-        span {
-          font-family: "PT Sans Narrow" !important;
-          strong {
-            font-family: "PT Sans Narrow" !important;
-            }
-            small{
-              font-family: "PT Sans Narrow" !important;
-            }
-        }
-        strong {
-          font-family: "PT Sans Narrow" !important;
-          span {
-            font-family: "PT Sans Narrow" !important;
-            }
-            small{
-              font-family: "PT Sans Narrow" !important;
-            }
-        }
-      }
-      p {
-        font-size: 14px !important;
-        span,
-        strong  {
-          font-size: 14px !important;
-        }
-      }
-      h1 {
-        font-size: 25px!important;
-        font-weight: bold;
-        span,
-        small,
-        strong {
-          font-size: 25px!important;
-          font-weight: bold;
-        }
-      }
-      h2 {
-        font-size: 22px!important;
-        font-weight: bold;
-        span,
-        small,
-        strong {
-          font-size: 22px!important;
-          font-weight: bold;
-        }
-      }
-      h3 {
-        font-size: 18px!important;
-        font-weight: bold;
-        span,
-        small,
-        strong {
-          font-size: 18px!important;
-          font-weight: bold;
-        }
-      }
-      h4 {
-        font-size: 16px!important;
-        font-weight: bold;
-        span,
-        small,
-        strong {
-          font-size: 16px!important;
-          font-weight: bold;
-        }
-      }
-      small {
-        font-size: 11px!important;
-        strong,
-          span{
-          font-size: 11px!important;
-        }
-      }
-      p,
-      span,
-      small,
-      div {
-        font-family: "Open Sans", sans-serif;
-      }
-      p {
-        margin: 0;
-      }
-      img {
-        width: 100% !important;
-        max-width: 100% !important;
-      }
-    </style>
-     </head>
-     <body>
-     ${content}
-     </body>
-     </html>`;
-
-     const payload = {
-       ...values,
-       text:template
-     }
-
-
+  const fetchPolicy =async () => {
     try {
-      setLoading(true);
-      await create<IPolicies, IPolicies>('policies', payload);
+      setLoading(true)
+      const response = await search<IPolicies>('policies', {
+        serverPaging:false,
+        query: {...filters},
+      });
+      if (response) {
+        setEntities(response);
+      }
     } catch (error) {
-      console.error('Error adding policy:', error);
+      console.error('Error', error);
     } finally {
       setLoading(false);
     }
   };
+
+  const onSubmit: SubmitHandler<PolicyDetailsInput> = async (values) => {
+    const payload = {
+      ...values,
+      text: content,
+      
+    };
+
+    try {
+      setLoading(true);
+    
+      if (id) {
+        await update<IEditPolicy, IPolicies>('policies', id, payload);
+        console.log('Policy updated successfully');
+      } else {
+        await create<IPolicies, IPolicies>('policies', payload);
+        console.log('Policy created successfully');
+      }
+      navigate(Paths.POLICIES);
+    } catch (error) {
+      console.error('Error saving policy:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  
+    // const editpolicy: SubmitHandler<PolicyDetailsInput> = async (values) => {
+    //   const payload = {
+    //     text: values.text,
+    //     link: values.link,
+    //   };
+  
+    //   const id = data.id;
+  
+    //   await update<IEditPolicy, IPolicies>('policies', id, payload);
+    //   onDialogChange(dialogKey, false);
+    //   fetchAgain();
+    // };
+  
+    // useEffect(() => {
+    //   if (data) {
+    //     form.setValue('text', data.text);
+    //     form.setValue('link', data.link);
+    //   }
+    // }, [data]);
+
+  
 
   useEffect(() => {
     fetchPolicyCategory();
@@ -286,55 +178,23 @@ const AddPolicy = () => {
   return (
     <Fragment>
       <Header>
-        <HeaderPageTitle>Add Resource</HeaderPageTitle>
+        <HeaderPageTitle>Add Policy</HeaderPageTitle>
       </Header>
-      <div className="flex gap-3 px-6 flex-col lg:flex-row">
-       
-    <div className="bg-white box-shadow rounded-xl w-full lg:w-3/4">
-    <JoditEditor
-      ref={editor}
-      value={content}
-      config={config}
-      tabIndex={1}
-      // onBlur={(newContent) => setContent(newContent)} // preferred to use only this option to update the content for performance reasons
-      onChange={(newContent) => {
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = newContent;
-        const images = tempDiv.querySelectorAll('img');
-        images.forEach((img) => {
-          img.style.maxWidth = '100%';
-          img.style.width = '100%';
-          img.style.objectFit = 'cover';
-          img.setAttribute('loading', 'lazy');
-          // Set height to auto only if height is not explicitly set
-          if (!img.style.height || img.style.height === '') {
-            img.style.height = 'auto';
-          }
-        });
-        setContent(tempDiv.innerHTML);
-      }}
-    />
-  </div>
-  <div className="lg:w-1/4 w-full">
+
+      <div className="">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
-            <div>
-              <Typography variant='table' className="mb-8">Add new policy details below</Typography>
-              <div className="my-6">
-                <SelectField
-                  name="policyCategoryId"
+            {/* <Typography variant='small' className="font-semibold ml-6">Add new policy details below</Typography> */}
+            <div className="flex justify-between mb-3">
+              <div className="ml-6 mt-4 w-[30%]">
+                <TextField
+                  type='text'
+                  name="policyCategory"
                   control={form.control}
-                  options={categoryOptions}
                   placeholder="Select policy type..."
                 />
               </div>
-              <div className="mb-6">
-                <FormTextArea rows={3} name="text" control={form.control} placeholder="Enter policy details..." />
-              </div>
-              <div className="mb-10">
-                <TextField name="link" control={form.control} placeholder="Enter policy link..." />
-              </div>
-              <div className=" flex justify-center ml-1 gap-3 mt-4">
+              <div className="ml-1 gap-3 mt-4 mr-6 flex items-end">
                 <LoadingButton
                   isLoading={loading}
                   className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400"
@@ -345,13 +205,24 @@ const AddPolicy = () => {
             </div>
           </form>
         </Form>
+      </div>
+
+      <div className="flex gap-3 px-6 flex-col lg:flex-row">
+        <div className="bg-white box-shadow rounded-xl w-full">
+          <JoditEditor
+            ref={editor}
+            value={content}
+            config={config}
+            tabIndex={1}
+            // onBlur={(newContent) => setContent(newContent)} // preferred to use only this option to update the content for performance reasons
+            onChange={(newContent) => {
+              setContent(newContent);
+            }}
+          />
         </div>
-        </div>
-        </Fragment>
+      </div>
+    </Fragment>
   );
 };
 
 export default AddPolicy;
- 
- 
- 

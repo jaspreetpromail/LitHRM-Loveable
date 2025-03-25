@@ -23,6 +23,7 @@ export const Paths = {
   NOTICE_BOARD: '/notice-board',
   POLICIES: '/policies',
   POLICIES_DETAILS: '/policies/:id',
+  POLICIES_EDIT:"/policies/edit/:id",
   ADD_POLICY: '/policies/add-policy',
   CALENDAR: '/calendar',
   OUR_RULES: '/our-rules',
@@ -38,12 +39,6 @@ export const Paths = {
   ADD_EMPLOYEE: '/employees/add-employee',
   EDIT_EMPLOYEE: '/employees/edit-employee/:id',
   EMPLOYEE_DETAILS: '/employees/employee-details/:id',
-
-  
-
-
-
-
 
 //employe rotes 
 

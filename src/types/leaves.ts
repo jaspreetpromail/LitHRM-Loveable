@@ -110,8 +110,7 @@ export interface IMyRating {
 
 export interface IPolicies {
   text: string;
-  policyCategoryId: string;
-  link: string;
+  policyCategory: string;
 }
 
 export interface ICategories {

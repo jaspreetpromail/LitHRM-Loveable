@@ -148,7 +148,6 @@ const EmployeePolicies: React.FC = () => {
         </div>
       </div>
 
-      <AddPolicy refetch={fetchPolicy} dialogKey="addPolicy" />
       <AddCategory refetch={fetch} dialogKey="addCategory" />
       <EditPolicy fetchAgain={fetchPolicy} dialogKey="editPolicy" />
       <DeletePolicy fetchAgain={fetchPolicy} dialogKey="deletePolicy" />
