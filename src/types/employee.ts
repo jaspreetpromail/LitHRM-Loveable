@@ -285,7 +285,6 @@ export interface IEditCategories {
 
 export interface IEditPolicy {
   text: string;
-  link: string;
 }
 
 export interface IPolicies {

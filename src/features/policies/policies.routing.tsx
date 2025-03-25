@@ -27,6 +27,13 @@ const AddPolicy = lazyLoad(
     fallback: <ModuleLoader />,
   },
 );
+const EditPolicy = lazyLoad(
+  () => import('@/features/policies/components/edit-policy'),
+  (module) => module.default,
+  {
+    fallback: <ModuleLoader />,
+  },
+);
 
 
 export const policiesRoutes = [
@@ -42,6 +49,14 @@ export const policiesRoutes = [
   {
     path: Paths.POLICIES_DETAILS,
     element: <PoliciesDetails />,
+    layout: MainLayout,
+    guard: (user: UserModel, isAuthenticated: boolean) =>
+      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
+    redirectRoute: Paths.LOGIN,
+  },
+  {
+    path: Paths.POLICIES_EDIT,
+    element: <EditPolicy />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
       isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),

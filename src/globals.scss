@@ -112,6 +112,18 @@ input[type='number'] {
 .text-xxs {
   font-size: 11px;
 }
+ol,
+menu {
+  list-style: auto;
+  margin: auto;
+  padding: 0px 0px 0px 30px;
+}
+ul,
+menu {
+  list-style: disc;
+  margin: auto;
+  padding: 0px 0px 0px 30px;
+}
 
 .jodit-container {
   margin-top: 2px;
@@ -213,7 +225,7 @@ input[type='number'] {
   height: 100% !important;
   min-height: 100% !important;
   .jodit-wysiwyg {
-    height: calc(100dvh - 180px) !important;
+    height: calc(100dvh - 210px) !important;
     min-height: 100% !important;
   }
 }
