@@ -23,6 +23,7 @@ import DeleteLeave from '../components/delete-leave';
 import LeaveAction from '../components/leave-action';
 import LeaveBalance from '../components/leave-balance';
 import { useActionStore } from '../components/toggle-store';
+import EmployeeLeaveDetails from '../components/employee-leave-detail';
 
 interface ILeaveStatus {
   leaveId: string;
@@ -124,6 +125,9 @@ const AdminLeaves = () => {
   const deleteLeave = (id: string) => {
     onDialogChange('deleteLeave', true, id);
   };
+  const openLeave = (item:ILeave)=>{
+      onDialogChange('detailLeaves', true, item);
+    }
 
   return (
     <Fragment>
@@ -208,7 +212,7 @@ const AdminLeaves = () => {
               </thead>
               <tbody>
                 {entities.map((leave) => (
-                  <tr key={leave.id} className="hover:bg-[#F2F2F2]">
+                  <tr onClick={()=>openLeave(leave)}  key={leave.id} className="hover:bg-[#F2F2F2]">
                     <td className="p-2 pl-6">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-primary">
@@ -365,6 +369,7 @@ const AdminLeaves = () => {
       ) : (
         <Loader />
       )}
+       <EmployeeLeaveDetails dialogKey="detailLeaves"  />
       <LeaveBalance dialogKey="leaveBalance" />
       <DeleteLeave fetchAgain={fetch} dialogKey="deleteLeave" />
       <LeaveAction fetchAgain={fetch} dialogKey="leaveAction" />
