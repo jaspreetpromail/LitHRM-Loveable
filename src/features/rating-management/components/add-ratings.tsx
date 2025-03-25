@@ -81,7 +81,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
       setRequestLoading(false);
       const response = await search<IRatingFactor>('departmentRatingFactors/get/factors', {
         serverPaging: false,
-        query: {designationId: form.watch('designationId'), ...filters },
+        query: { designationId: form.watch('designationId'), ...filters },
       });
       if (response) {
         setEntities(response);
@@ -90,7 +90,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
       console.error('Error', error);
     }
   };
-  
+
   const fetchValues = async () => {
     try {
       setRequestLoading(false);
@@ -142,12 +142,12 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
 
   useEffect(() => {
     fetchDepartment();
-  }, []); 
+  }, []);
 
   useEffect(() => {
     if (departmentId) {
       fetchDesignation()
-    fetchValues();
+      fetchValues();
     }
   }, [departmentId]);
 
@@ -159,9 +159,9 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
     }
   }, [designationId]);
 
-  useEffect(()=>{
-    return ()=> form.reset()
-  },[dialogs[dialogKey]])
+  useEffect(() => {
+    return () => form.reset()
+  }, [dialogs[dialogKey]])
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)} modal>

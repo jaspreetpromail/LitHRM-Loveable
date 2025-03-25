@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -25,6 +25,7 @@ export type LoginInput = z.TypeOf<typeof schema>;
 
 const Login = () => {
   const { login } = useAuthStore();
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const form = useForm<LoginInput>({
     resolver: zodResolver(schema),
@@ -32,7 +33,9 @@ const Login = () => {
   });
 
   const onSubmit: SubmitHandler<LoginInput> = async (values) => {
+    setIsLoading(true);
     const response = await create<LoginInput, AuthModel>('auths/login', values);
+    setIsLoading(false);
     login(response);
   };
 
@@ -68,7 +71,7 @@ const Login = () => {
               </Link>
             </span>
             <div className="flex items-center justify-center">
-              <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
+              <LoadingButton isLoading={isLoading} className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
                 Log in
               </LoadingButton>
             </div>

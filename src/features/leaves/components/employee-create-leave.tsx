@@ -4,7 +4,8 @@ import SelectCustomField from '@/components/form/custom-select';
 import DateField from '@/components/form/date-field';
 import TextField from '@/components/form/text-field';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Form } from '@/components/ui/form';
+import { Form, FormLabel } from '@/components/ui/form';
+import { GroupButton } from '@/components/ui/group-button';
 import { Switch } from '@/components/ui/switch';
 import { create, search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useLeaveTypeStore } from '@/stores';
@@ -23,9 +24,9 @@ interface CreateLeaveProps {
 }
 
 const daySchema = z.object({
-  isHalfDay: z.boolean(),
-  session: z.boolean(),
-  dateLabel: z.string(),
+  date: z.string(),
+  type: z.string(),
+  timeOfDay: z.string(),
 });
 
 const Schema = z
@@ -86,10 +87,10 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     name: 'days',
   });
 
- 
+
   const dateFrom = form.watch('fromDate') || '';
   const dateTo = form.watch('toDate') || '';
- 
+
 
   const onSubmit: SubmitHandler<CreateLeaveInput> = async (values) => {
     const payload = {
@@ -163,7 +164,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="max-w-[380px]">
+      <DialogContent className="max-w-lg max-h-[90%] overflow-y-scroll no-scrollbar">
         <DialogHeader>
           <DialogTitle>
             <Typography variant="body" className="font-semibold mb-6">
@@ -205,32 +206,58 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
 
               {daysCount > 0 &&
                 fields.map((field, index) => (
-                  <div key={field.id} className="flex  my-2  items-center text-sm ">
-                    <p>{form.watch(`days.${index}.dateLabel`)}</p>
-                    <div className="mb-2 flex items-center gap-2">
-                      <label className="block">Full Day / Half Day:</label>
+                  <div key={field.id} className="border border-gray-200 rounded-lg p-4 mb-3 shadow-sm">
+                    {/* Date Label */}
+                    <p className="text-sm text-gray-600 font-medium mb-2">
+                      {form.watch(`days.${index}.dateLabel`)}
+                    </p>
+
+                    {/* Leave Type Selection */}
+                    <div className="flex flex-col md:flex-row items-center gap-4">
+                      <FormLabel>Leave Type:</FormLabel>
                       <Controller
                         name={`days.${index}.isHalfDay`}
                         control={control}
                         render={({ field }) => (
-                          <Switch checked={field.value || false} onCheckedChange={field.onChange} />
+                          <GroupButton
+                            options={[
+                              { label: 'Full Day', value: 'full' },
+                              { label: 'Half Day', value: 'half' },
+                            ]}
+                            selectedValue={field.value || 'full'}
+                            onChange={field.onChange}
+                            variant="default"
+                            size="sm"
+                          />
                         )}
                       />
                     </div>
-                    {form.watch(`days.${index}.isHalfDay`) && (
-                      <div className="flex items-center gap-2">
-                        <label className="block">Morning / Evening</label>
+
+                    {/* Time Selection for Half Day */}
+                    {form.watch(`days.${index}.isHalfDay`) === 'half' && (
+                      <div className="mt-3 flex flex-col md:flex-row items-center gap-4">
+                        <FormLabel>Choose a Time:</FormLabel>
                         <Controller
                           name={`days.${index}.session`}
                           control={control}
                           render={({ field }) => (
-                            <Switch checked={field.value || false} onCheckedChange={field.onChange} />
+                            <GroupButton
+                              options={[
+                                { label: 'Morning', value: 'morning' },
+                                { label: 'Evening', value: 'evening' },
+                              ]}
+                              selectedValue={field.value || 'morning'}
+                              onChange={field.onChange}
+                              variant="default"
+                              size="sm"
+                            />
                           )}
                         />
                       </div>
                     )}
                   </div>
                 ))}
+
 
               <div className="w-full">
                 <TextField
