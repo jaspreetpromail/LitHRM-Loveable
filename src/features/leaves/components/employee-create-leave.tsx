@@ -219,7 +219,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                 />
                 <DateField
                   isMandatory={true}
-                  disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                  disabledDates={(date) => (date < dateFrom || date<new Date())}
                   formClass="w-full"
                   name="toDate"
                   control={form.control}
@@ -243,7 +243,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
 
                       {/* Leave Type Selection */}
                       <div
-                        className={`flex flex-col md:flex-row items-center gap-4 ${typeOfLeave?.name == 'Short leave' ? 'hidden' : 'block'}`}
+                        className={`flex flex-col sm:flex-row items-center gap-4 ${typeOfLeave?.name == 'Short leave' ? 'hidden' : 'block'}`}
                       >
                         <FormLabel className="w-24">Leave Type:</FormLabel>
                         <Controller
@@ -267,7 +267,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                       {/* Time Selection for Half Day */}
                       {(form.watch(`dates.${index}.dayType`) === 'half' ||
                         form.watch(`dates.${index}.dayType`) === 'short') && (
-                        <div className="mt-3 flex flex-col md:flex-row items-center gap-4">
+                        <div className="mt-3 flex flex-col sm:flex-row items-center gap-4">
                           <FormLabel className="w-24">Choose a Time:</FormLabel>
                           <Controller
                             name={`dates.${index}.timeOfDay` as const}

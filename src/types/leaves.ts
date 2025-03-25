@@ -11,6 +11,11 @@ export interface ILeave {
   createdAt: string; // ISO date string
   updatedAt: string; // ISO date string
   createdBy: CreatedBy;
+  dates?: {
+    date: string;
+    dayType: string;
+    timeOfDay: string;
+  }[];
 }
 
 export interface ILeaveType {

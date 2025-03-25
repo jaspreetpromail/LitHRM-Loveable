@@ -20,6 +20,7 @@ import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
 import EmployeeCreateLeave from '../components/employee-create-leave';
 import EmployeeDeleteLeave from '../components/employee-cancel-leave';
+import EmployeeLeaveDetails from '../components/employee-leave-detail';
 
 const EmployeeLeaveApply = () => {
   const { expanded } = useSidebarStore();
@@ -78,6 +79,10 @@ const EmployeeLeaveApply = () => {
   const deleteLeave = (id: string) => {
     onDialogChange('deleteLeave', true, id);
   };
+
+  const openLeave = (item:ILeave)=>{
+    onDialogChange('detailLeave', true, item);
+  }
 
   useEffect(() => {
     fetch();
@@ -163,7 +168,7 @@ const EmployeeLeaveApply = () => {
               </thead>
               <tbody>
                 {entities?.map((leave) => (
-                  <tr key={leave.id} className="hover:bg-[#F2F2F2]">
+                  <tr onClick={()=>openLeave(leave)} key={leave.id} className="hover:bg-[#F2F2F2]">
                     <td className="p-2 pl-6">
                       <Typography variant="table">{dateUtil(leave?.createdAt).format('dd MMM yyyy')}</Typography>
                     </td>
@@ -177,7 +182,7 @@ const EmployeeLeaveApply = () => {
                       </div>
                     </td>
 
-                    <td className="p-2">
+                    <td className="p-2 " >
                       <Typography variant="table">{leave?.leaveType?.name || 'N/A'}</Typography>
                     </td>
                     <td className="p-2">
@@ -263,6 +268,7 @@ const EmployeeLeaveApply = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
+          <EmployeeLeaveDetails dialogKey="detailLeave"  />
       <EmployeeCreateLeave dialogKey="createLeave" refetch={fetch} />
       <EmployeeDeleteLeave dialogKey="deleteLeave" fetchAgain={fetch} />
     </Fragment>
