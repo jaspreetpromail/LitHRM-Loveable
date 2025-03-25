@@ -11,7 +11,7 @@ const PoliciesPage = () => {
       case 'SUPER_ADMIN':
         return <AdminPolicies />;
       case 'EMPLOYEE':
-        return <EmployeePolicies />;
+        return <AdminPolicies />;
       default:
         return <div>Unauthorized Access</div>;
     }

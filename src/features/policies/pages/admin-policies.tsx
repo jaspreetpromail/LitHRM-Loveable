@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { get, search } from '@/http/generic-api';
-import { useDialogStore, usePoliciesCategoryStore, usePoliciesStore, useSidebarStore } from '@/stores';
+import { useAuthStore, useDialogStore, usePoliciesCategoryStore, usePoliciesStore, useSidebarStore } from '@/stores';
 import { ICategories } from '@/types/employee';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
@@ -20,6 +20,9 @@ import { Policy } from '@/types/policies';
 
 const AdminPolicies: React.FC = () => {
   const { expanded } = useSidebarStore();
+  const user =  useAuthStore((store)=>store.user)
+  const role = user?.role?.code
+  console.log("user",user);
   const { onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { entities, setEntities, pageNo, pageSize } = usePoliciesStore();
@@ -64,7 +67,7 @@ const AdminPolicies: React.FC = () => {
         <HeaderPageTitle>Policies</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+    {role!=="EMPLOYEE" &&  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <div></div>
         <div></div>
         <div className="gap-3 flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
@@ -72,7 +75,7 @@ const AdminPolicies: React.FC = () => {
             + Add Policy
           </Button>
         </div>
-      </div>
+      </div>}
 
       {/* <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1 justify-items-center rounded-t-md px-4 py-3 bg-[#E3E5E7] h-[calc(100dvh-100px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-100px)] lg:h-[calc(100dvh-100px)] transition-all"> */}
       {/* <div className="flex flex-col justify-between place-items-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 ">
@@ -126,12 +129,14 @@ const AdminPolicies: React.FC = () => {
                       <Button onClick={() => navigate(Paths.POLICIES + '/' + item?.id)} size={'sm'}>
                         View
                       </Button>
+                     {role!=="EMPLOYEE" && <>
                       <Button size={'sm'} variant={'outline'} onClick={() => navigate('/policies/edit/' + item.id)}>
                         <Edit size={16} />
                       </Button>
                       <Button size={'sm'} variant={'outline'} onClick={(e) => deletePolicy(item?.id)}>
                         <Trash size={16} />
                       </Button>
+                     </>}
 
                       {/* <Button
                         size={'sm'}
