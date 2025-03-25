@@ -22,6 +22,8 @@ export const Paths = {
   SALARY: '/salary',
   NOTICE_BOARD: '/notice-board',
   POLICIES: '/policies',
+  POLICIES_DETAILS: '/policies/:id',
+  ADD_POLICY: '/policies/add-policy',
   CALENDAR: '/calendar',
   OUR_RULES: '/our-rules',
   ADMINISTRATOR: '/administrator',

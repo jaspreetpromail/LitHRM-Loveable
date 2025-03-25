@@ -17,7 +17,7 @@ const AddEmployeesPage = lazyLoad(
   {
     fallback: <ModuleLoader />,
   },
-);
+); 
 const EmployeeDetails = lazyLoad(
   () => import('@/features/employees/employee-details/page'),
   (module) => module.default,

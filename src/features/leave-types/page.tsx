@@ -94,60 +94,60 @@ const LeaveBalence = () => {
               expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
             )}
           >
-            <table className="md:w-full text-left">
+            <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
                   <th className="pl-6 font-thin">Name</th>
                   <th className="px-2 font-thin text-center">Salry Deduction</th>
                   <th className="px-2 font-thin text-center">Leave Allowance</th>
                   <th className="px-2 font-thin text-center">Without Pay</th>
-                  <th className="px-2 text-center font-thin pr-5">Work Frome Home</th>
-                  <th className="px-2 text-center font-thin pr-5">No Leave Date</th>
-                  <th className="px-2 text-center font-thin  pr-5">Allowed On Past Date</th>
-                  <th className="px-2 text-center font-thin pr-5">Actions</th>
+                  <th className="px-2 text-center font-thin">Work Frome Home</th>
+                  <th className="px-2 text-center font-thin">No Leave Date</th>
+                  <th className="px-2 text-center font-thin">Allowed On Past Date</th>
+                  <th className="px-2 text-center font-thin">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {items?.map((item) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                    <td className="p-2 w-max">
-                      <Typography variant="table" className="w-max">
+                    <td className="pl-6 p-2">
+                      <Typography variant="table">
                         {item?.name || 'N/a'}
                       </Typography>
                     </td>
-                    <td className="p-2 w-max text-center">
-                      <Typography variant="table" className="w-max">
+                    <td className="p-2 text-center">
+                      <Typography variant="table">
                         {item?.salaryDeductionMultiplier }
                       </Typography>
                     </td>
-                    <td className="p-2 w-max text-center">
-                      <Typography variant="table" className="w-max">
+                    <td className="p-2 text-center">
+                      <Typography variant="table">
                         {item?.multiplyingFactorForLeaveAllowance }
                       </Typography>
                     </td>
-                    <td className="p-2 w-max text-center">
-                      <Typography variant="table" className="w-max">
+                    <td className="p-2 text-center">
+                      <Typography variant="table">
                         {item?.isWithoutPay ? 'YES' : 'NO'}
                       </Typography>
                     </td>
-                    <td className="p-2 w-max text-center">
-                      <Typography variant="table" className="w-max">
+                    <td className="p-2 text-center">
+                      <Typography variant="table">
                         {item?.isWFH ? 'YES' : 'NO'}
                       </Typography>
                     </td>
-                    <td className="p-2 w-max text-center">
-                      <Typography variant="table" className="w-max">
+                    <td className="p-2 text-center">
+                      <Typography variant="table">
                         {item?.isAllowedOnNoLeaveDate ? 'YES' : 'NO'}
                       </Typography>
                     </td>
-                    <td className="p-2 w-max text-center">
-                      <Typography variant="table" className="w-max ">
+                    <td className="p-2 text-center">
+                      <Typography variant="table">
                         {item?.isAllowedOnPastDate ? 'YES' : 'NO'}
                       </Typography>
                     </td>
 
-                    <td className=" p-2 w-max text-center ">
-                      <div className='  flex justify-center items-center gap-2'>
+                    <td className="pl-3 p-2">
+                      <div className='flex gap-2'>
                       <img
                         className="h-3 w-3 cursor-pointer"
                         src="/images/edit.svg"
