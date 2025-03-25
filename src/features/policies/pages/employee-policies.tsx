@@ -114,7 +114,7 @@ const EmployeePolicies: React.FC = () => {
             expanded ? 'w-[calc(100dvw-370px)]' : 'w-[calc(100dvw-200px)]',
           )}
         >
-          <div className="p-4 bg-white ">
+          {/* <div className="p-4 bg-white ">
             {!loading ? (
               <>
                 {policy?.map(
@@ -144,13 +144,12 @@ const EmployeePolicies: React.FC = () => {
             ) : (
               <Spinner />
             )}
-          </div>
+          </div> */}
         </div>
       </div>
 
-      <AddPolicy />
       <AddCategory refetch={fetch} dialogKey="addCategory" />
-      <EditPolicy fetchAgain={fetchPolicy} dialogKey="editPolicy" />
+     
       <DeletePolicy fetchAgain={fetchPolicy} dialogKey="deletePolicy" />
     </Fragment>
   );

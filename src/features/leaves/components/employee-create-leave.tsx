@@ -155,6 +155,8 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
           dayType: 'short',
           timeOfDay: 'morning',
         });
+
+        form.setValue('toDate', dateFrom);
       } else if (dateTo) {
         const diffDays = getDatesAndCount(dateFrom, dateTo);
         setDaysCount(diffDays.daysCount);
@@ -174,11 +176,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     }
   }, [dateFrom, dateTo, append, remove, typeOfLeave]);
 
-  useEffect(() => {
-    if (typeOfLeave?.name == 'Short leave' && dateFrom) {
-      form.setValue('toDate', dateFrom);
-    }
-  }, [typeOfLeave, dateFrom]);
+
 
   useEffect(() => {
     fetchLeaveTypes();
@@ -219,6 +217,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                 />
                 <DateField
                   isMandatory={true}
+                  disabled={typeOfLeave?.name == 'Short leave' ? true : false}
                   disabledDates={(date) => (date < dateFrom || date<new Date())}
                   formClass="w-full"
                   name="toDate"

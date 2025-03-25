@@ -1,66 +1,32 @@
-import Spinner from '@/components/common/loaders/spinner';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { Paths } from '@/constants';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
-import { search } from '@/http/generic-api';
-import {
-  useCategoryTabsStore,
-  useDialogStore,
-  usePoliciesCategoryStore,
-  usePoliciesStore,
-  useSidebarStore,
-} from '@/stores';
+import { get, search } from '@/http/generic-api';
+import { useDialogStore, usePoliciesCategoryStore, usePoliciesStore, useSidebarStore } from '@/stores';
 import { ICategories } from '@/types/employee';
-import { Policy } from '@/types/policies';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
+import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import AddCategory from '../components/add-category';
-import AddPolicy from '../components/Add-policy';
-import DeletePolicy from '../components/delete-policy';
-import EditPolicy from '../components/edit-policy';
-import PoliciesTabs from '../components/policies-tabs';
-import LoadingButton from '@/components/common/loading-button';
-import EditCategory from '../components/edit-category';
 import DeleteCategory from '../components/delete-category';
-import { useNavigate } from 'react-router-dom';
-import { Paths } from '@/constants';
+import EditCategory from '../components/edit-category';
+import DeletePolicy from '../components/delete-policy';
+import { Policy } from '@/types/policies';
 
 const AdminPolicies: React.FC = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
-  const { entities, setEntities } = usePoliciesCategoryStore();
-  const { entities: policy, setEntities: setPolicy, filters, pageNo, pageSize } = usePoliciesStore();
   const [loading, setLoading] = useState<boolean>(false);
+  const { entities, setEntities, pageNo, pageSize } = usePoliciesStore();
+  const { id } = useParams();
 
-  const { categoriesTabs, setCategoriesTabName, categoriesTabName, setCategoriesTabs } = useCategoryTabsStore();
-  const  navigate  = useNavigate();
 
-  const fetch = async () => {
-    try {
-      setLoading(true);
-      const response = await search<ICategories>('policyCategories', { serverPaging: false });
-      if (response) {
-        setEntities(response);
-        const category = response?.items[0];
-        setCategoriesTabName(category.name || '');
-        setCategoriesTabs(category?.id || '');
-      }
-    } catch (error) {
-      console.log(error);
-      toast.error('unable to get 22');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const navigate = useNavigate();
 
   const fetchPolicy = async () => {
     try {
@@ -68,30 +34,15 @@ const AdminPolicies: React.FC = () => {
       const response = await search<Policy>('policies', {
         pageNo,
         pageSize,
-        query: { categoryName: categoriesTabName, ...filters },
       });
-      if (response) setPolicy(response);
+      if (response) setEntities(response);
+      console.log(response);
     } catch (error) {
-      toast.error('unalble to get policies');
+      console.log(error);
+      toast.error('Unable to get policies');
     } finally {
       setLoading(false);
     }
-  };
-
-  const addCategory = () => {
-    onDialogChange('addCategory', true);
-  };
-
-  const editCategory = (category: any) => {
-    onDialogChange('editCategory', true, category);
-  };
-
-  const deleteCategory = (id: string) => {
-    onDialogChange('deleteCategory', true, id);
-  };
-
-  const addPolicy = () => {
-    onDialogChange('addPolicy', true);
   };
 
   const deletePolicy = (id: any) => {
@@ -103,15 +54,10 @@ const AdminPolicies: React.FC = () => {
   };
 
   useEffect(() => {
-    if (categoriesTabName) {
-      fetchPolicy();
-    }
-  }, [pageNo, pageSize, filters, categoriesTabName]);
+    fetchPolicy();
+  }, [pageNo, pageSize]);
 
-  useEffect(() => {
-    fetch();
-  }, [pageNo, pageSize, filters]);
-
+ 
   return (
     <Fragment>
       <Header>
@@ -122,10 +68,7 @@ const AdminPolicies: React.FC = () => {
         <div></div>
         <div></div>
         <div className="gap-3 flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max" onClick={addCategory}>
-            + Category
-          </Button>
-          <Button variant="primary" className="w-max" onClick={()=>navigate(Paths.ADD_POLICY)}>
+          <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_POLICY)}>
             + Add Policy
           </Button>
         </div>
@@ -157,53 +100,59 @@ const AdminPolicies: React.FC = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-basic text-xs">
               <tr className="h-12 border-b">
-                <th className="pl-10 font-thin">Category Name</th>
+                <th className="pl-10 font-thin">Name</th>
                 <th className="px-2 font-thin">Created At</th>
                 <th className="px-2 font-thin">Updated At</th>
-                <th className="px-2 font-thin"></th>
                 <th className="px-2 pr-8 text-end font-thin">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">
-              {entities.map((category) => (
-                <tr key={category.id} className="hover:bg-[#F2F2F2]">
+              {entities.map((item) => (
+                <tr key={item.id} className="hover:bg-[#F2F2F2]">
                   <td className="pl-10 p-2">
-                    <Typography variant="table">{category.name}</Typography>
+                    <Typography variant="table">{item.policyCategory}</Typography>
                   </td>
 
                   <td className="p-2">
-                    <Typography variant="table">{dateUtil(category?.createdAt).format('dd-MM-yyyy')}</Typography>
+                    <Typography variant="table">{dateUtil(item?.createdAt).format('dd-MM-yyyy')}</Typography>
                   </td>
 
                   <td className="p-2">
-                    <Typography variant="table">{dateUtil(category?.updatedAt).format('dd-MM-yyyy')}</Typography>
+                    <Typography variant="table">{dateUtil(item?.updatedAt).format('dd-MM-yyyy')}</Typography>
                   </td>
 
-                  <td className="text-end pr-8 p-2">
-                    <Button onClick={() => navigate(Paths.POLICIES_DETAILS)}>
-                      View
-                    </Button>
-                  </td>
                   <td>
-                    <div className="flex justify-end pr-9 gap-2">
-                      <img
+                    <div className="flex justify-end items-center pr-9 gap-2 p-2">
+                      <Button onClick={() => navigate(Paths.POLICIES + '/' + item?.id)} size={'sm'}>
+                        View
+                      </Button>
+                      <Button size={'sm'} variant={'outline'} onClick={() => navigate('/policies/edit/' + item.id)}>
+                        <Edit size={16} />
+                      </Button>
+                      <Button size={'sm'} variant={'outline'} onClick={(e) => deletePolicy(item?.id)}>
+                        <Trash size={16} />
+                      </Button>
+
+                      {/* <Button
+                        size={'sm'}
+                        variant={'outline'}
                         onClick={(e) => {
                           e.stopPropagation();
                           editCategory(category);
                         }}
-                        className="h-3 w-3 cursor-pointer"
-                        src="/images/edit.svg"
-                        alt="edit-btn"
-                      />
-                      <img
+                      >
+                        <Edit size={16} />
+                      </Button>
+                      <Button
+                        size={'sm'}
+                        variant={'outline'}
                         onClick={(e) => {
                           e.stopPropagation();
-                          deleteCategory(category!.id);
+                          deleteCategory(category.id);
                         }}
-                        className="h-3 w-3 cursor-pointer"
-                        src="/images/trash.svg"
-                        alt="delete-btn"
-                      />
+                      >
+                        <Trash size={16} />
+                      </Button> */}
                     </div>
                   </td>
                 </tr>
@@ -213,11 +162,8 @@ const AdminPolicies: React.FC = () => {
         </div>
       </Fragment>
 
-      <AddCategory refetch={fetch} dialogKey="addCategory" />
-      <EditPolicy fetchAgain={fetchPolicy} dialogKey="editPolicy" />
+      
       <DeletePolicy fetchAgain={fetchPolicy} dialogKey="deletePolicy" />
-      <EditCategory fetchAgain={fetch} dialogKey="editCategory" />
-      <DeleteCategory fetchAgain={fetch} dialogKey="deleteCategory" />
     </Fragment>
   );
 };
