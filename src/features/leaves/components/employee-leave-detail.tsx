@@ -14,23 +14,16 @@ const EmployeeLeaveDetails: React.FC<EmployeeLeaveDetailsProps> = ({ dialogKey }
     <CustomDialog className="max-w-[500px] " dialogKey={dialogKey} title="Leave Detail">
       <div className="p-6 bg-white space-y-4 max-h-[95%] overflow-y-auto no-scrollbar">
         {/* Subject */}
-        <div className="flex items-start gap-2 font-semibold">
-          <Typography variant="small" className="font-bold">
-            Subject:
+        <div>
+          <Typography variant="small" className="text-gray-800 text-right font-semibold">
+            Subject: {data?.subject || 'N/A'}
           </Typography>
-          <Typography variant="small" className="text-gray-800 text-right">
-            {data?.subject || 'N/A'}
-          </Typography>
-        </div>
-
-        {/* Reason */}
-        <div className="flex items-start gap-1">
-          <Typography variant="small" className="">
-            Reason:
-          </Typography>
-          <Typography variant="small" className="text-gray-800 break-words max-w-full overflow-hidden text-ellipsis">
-            {data?.reason || 'N/A'}
-          </Typography>
+          {/* Reason */}
+          <div>
+            <Typography variant="small" className="text-gray-800 break-words max-w-full overflow-hidden text-ellipsis">
+              Reason : {data?.reason || 'N/A'}
+            </Typography>
+          </div>
         </div>
 
         {/* Leave Type */}
