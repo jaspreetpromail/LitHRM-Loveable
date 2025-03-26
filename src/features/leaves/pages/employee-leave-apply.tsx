@@ -64,7 +64,7 @@ const EmployeeLeaveApply = () => {
         pageSize,
         query: { status: 'pending', ...filters },
       });
-    
+
       if (response) setEntities(response);
     } catch (error) {
       toast.error('Error getting Leave');
@@ -81,9 +81,9 @@ const EmployeeLeaveApply = () => {
     onDialogChange('deleteLeave', true, id);
   };
 
-  const openLeave = (item:ILeave)=>{
+  const openLeave = (item: ILeave) => {
     onDialogChange('detailLeave', true, item);
-  }
+  };
 
   useEffect(() => {
     fetch();
@@ -152,12 +152,10 @@ const EmployeeLeaveApply = () => {
                   <th className="pl-6 font-thin">Appliled Date</th>
                   <th className="pl-2 font-thin">Duration</th>
                   <th className="pl-2 font-thin">Type</th>
-                 
+
                   <th className="pl-8 font-thin ">Description</th>
-              
+
                   {action !== 'pending' && (
-                  
-                      
                     <th align="center" className="p-2 font-thin">
                       <CustomSelect
                         className="w-24"
@@ -166,20 +164,18 @@ const EmployeeLeaveApply = () => {
                         onChange={handleStatusFilter}
                       />
                     </th>
-                   
                   )}
 
-<th className="pl-8 font-thin  text-center">Action</th>
-                
+                  <th className="pl-8 font-thin  text-center">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {entities?.map((leave) => (
-                  <tr  key={leave.id} className="hover:bg-[#F2F2F2]">
+                  <tr key={leave.id} className="hover:bg-[#F2F2F2]">
                     <td className="p-2 pl-6">
                       <Typography variant="table">{dateUtil(leave?.createdAt).format('dd MMM yyyy')}</Typography>
                     </td>
-                    
+
                     <td className="p-2">
                       <div className="flex items-center gap-2">
                         <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
@@ -189,10 +185,9 @@ const EmployeeLeaveApply = () => {
                       </div>
                     </td>
 
-                    <td className="p-2 " >
+                    <td className="p-2 ">
                       <Typography variant="table">{leave?.leaveType?.name || 'N/A'}</Typography>
                     </td>
-                
 
                     <td className="p-2">
                       <TooltipProvider>
@@ -235,24 +230,18 @@ const EmployeeLeaveApply = () => {
                       </td>
                     )}
 
-                    
                     <td className="pr-8 p-3 text-end">
                       <div className="flex  justify-end gap-4">
-                        <Button 
-                         onClick={() => openLeave(leave)} 
-                         className="rounded-lg px-4"
-                        >
+                        <Button onClick={() => openLeave(leave)} className="rounded-lg px-4">
                           View
                         </Button>
-                        {action === 'pending' && <Button 
-                         onClick={() => deleteLeave(leave.id)} 
-                         className="rounded-lg px-4"
-                        >
-                          Cancel
-                        </Button>}
+                        {action === 'pending' && (
+                          <Button onClick={() => deleteLeave(leave.id)} className="rounded-lg px-4">
+                            Cancel
+                          </Button>
+                        )}
                       </div>
                     </td>
-                   
                   </tr>
                 ))}
 
@@ -279,7 +268,7 @@ const EmployeeLeaveApply = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-          <EmployeeLeaveDetails dialogKey="detailLeave"  />
+      <EmployeeLeaveDetails dialogKey="detailLeave" />
       <EmployeeCreateLeave dialogKey="createLeave" refetch={fetch} />
       <EmployeeDeleteLeave dialogKey="deleteLeave" fetchAgain={fetch} />
     </Fragment>

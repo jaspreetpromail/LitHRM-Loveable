@@ -58,6 +58,16 @@ const SIDEBAR_ITEMS = [
         title: 'Leave Balance',
         extras: false,
       },
+      {
+        path: Paths.LEAVE_NOTICE_RULE,
+        title: 'Leave Notice Rule',
+        extras: false,
+      },
+      {
+        path: Paths.LEAVE_MAX_RULE,
+        title: 'Leave Max Rule',
+        extras: false,
+      },
      ],
     roles: ['SUPER_ADMIN'],
   },
@@ -110,6 +120,13 @@ const SIDEBAR_ITEMS = [
   //   options: [],
 
   // },
+  {
+    path: Paths.WORK_SHIFT,
+    title: 'Work Shift',
+    extras: false,
+    options: [],
+    roles: ['SUPER_ADMIN'],
+  },
   {
     path: Paths.ADMINISTRATOR,
     title: 'Administrator',

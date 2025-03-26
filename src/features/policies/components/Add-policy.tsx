@@ -1,5 +1,4 @@
 import LoadingButton from '@/components/common/loading-button';
-import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
@@ -158,7 +157,7 @@ const AddPolicy = () => {
           <form onSubmit={form.handleSubmit(onSubmit)}>
             {/* <Typography variant='small' className="font-semibold ml-6">Add new policy details below</Typography> */}
             <div className="flex justify-between mb-3">
-              <div className="ml-6 mt-4 w-[30%]">
+              <div className="mt-4 w-[30%]">
                 <TextField
                   type='text'
                   name="policyCategory"
