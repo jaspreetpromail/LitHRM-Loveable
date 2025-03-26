@@ -240,21 +240,19 @@ const AdminLeaves = () => {
                       <span className="text-xs capitalize text-[#4a4949]">{leave?.leaveType?.name ?? 'N/A'}</span>
                     </td>
 
-                    <td className="p-2">
-                      <Typography variant="table">{leave?.subject || 'N/A'}</Typography>
-                    </td>
+                    
 
                     <td className="p-2 text-left">
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <Button variant="white" className="bg-transparent">
-                              {leave?.reason.substring(0, 10)}...
+                              {leave?.description?.substring(0, 10)}...
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent className="bg-gray-100 box-shadow">
                             <Typography variant="small" className="text-">
-                              {leave?.reason}
+                              {leave?.description}
                             </Typography>
                           </TooltipContent>
                         </Tooltip>

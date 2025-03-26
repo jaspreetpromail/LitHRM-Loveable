@@ -1,1 +1,0 @@
-import{j as s}from"./index-42dad3bc.js";import{T as e}from"./index-29af0d60.js";const n=({name:t})=>s.jsx("span",{className:"h-96 flex items-center justify-center",children:s.jsxs(e,{variant:"h4",className:"text-basic",children:[t," Not Found"]})});export{n as E};

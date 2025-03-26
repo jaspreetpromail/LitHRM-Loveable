@@ -164,9 +164,7 @@ const AdminDashboard = () => {
                         </div>
                       </td>
 
-                      <td className="p-2">
-                        <span className="text-xs text-ellipsis text-[#4a4949]">{leave.subject}</span>
-                      </td>
+                  
                     </tr>
                   ))}
                 </tbody>
@@ -208,7 +206,7 @@ const AdminDashboard = () => {
                               {dateUtil(request?.fromDate).format('dd MMM')} -{' '}
                               {dateUtil(request?.toDate).format('dd MMM')}
                             </span>
-                            <span className="text-xs text-basic">{request?.reason}</span>
+                            <span className="text-xs text-basic">{request?.description}</span>
                           </div>
                         </div>
                       </td>
