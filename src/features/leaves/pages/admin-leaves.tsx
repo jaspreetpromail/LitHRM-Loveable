@@ -240,8 +240,6 @@ const AdminLeaves = () => {
                       <span className="text-xs capitalize text-[#4a4949]">{leave?.leaveType?.name ?? 'N/A'}</span>
                     </td>
 
-                    
-
                     <td className="p-2 text-left">
                       <TooltipProvider>
                         <Tooltip>

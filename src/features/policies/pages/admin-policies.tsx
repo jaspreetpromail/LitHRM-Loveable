@@ -115,8 +115,8 @@ const AdminPolicies: React.FC = () => {
                     <Typography variant="table">{dateUtil(item?.updatedAt).format('dd-MM-yyyy')}</Typography>
                   </td>
 
-                  <td>
-                    <div className="flex justify-end items-center pr-9 gap-2 p-2">
+                  <td className='p-2'>
+                    <div className="flex justify-end items-center pr-9 gap-2">
                       <Button onClick={() => navigate(Paths.POLICIES + '/' + item?.id)} size={'sm'}>
                         View
                       </Button>
