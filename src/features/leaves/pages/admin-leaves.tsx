@@ -125,9 +125,9 @@ const AdminLeaves = () => {
   const deleteLeave = (id: string) => {
     onDialogChange('deleteLeave', true, id);
   };
-  const openLeave = (item:ILeave)=>{
-      onDialogChange('detailLeaves', true, item);
-    }
+  const openLeave = (item: ILeave) => {
+    onDialogChange('detailLeaves', true, item);
+  };
 
   return (
     <Fragment>
@@ -193,9 +193,9 @@ const AdminLeaves = () => {
                   <th className="pl-6 font-thin">Employee details</th>
                   <th className="p-2 font-thin">Duration</th>
                   <th className="p-2 font-thin">Type</th>
-                  <th className="p-2 font-thin">Subject</th>
-                  <th className="pl-7 font-thin">Reason</th>
-                
+
+                  <th className="p-2 font-thin">Description</th>
+
                   {action !== 'pending' && (
                     <th align="center" className="p-2 font-thin">
                       <CustomSelect
@@ -207,12 +207,12 @@ const AdminLeaves = () => {
                     </th>
                   )}
 
-                  <th className="pl-2 font-thin"></th>
+                  <th className="pl-2 font-thin">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {entities.map((leave) => (
-                  <tr onClick={()=>openLeave(leave)}  key={leave.id} className="hover:bg-[#F2F2F2]">
+                  <tr onClick={() => openLeave(leave)} key={leave.id} className="hover:bg-[#F2F2F2]">
                     <td className="p-2 pl-6">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-primary">
@@ -245,12 +245,14 @@ const AdminLeaves = () => {
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <Button variant="white" className="bg-transparent">
-                              {leave?.description?.substring(0, 10)}...
+                              {leave?.description?.length > 10
+                                ? `${leave?.description.substring(0, 10)}...`
+                                : leave?.description || 'N/A'}
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent className="bg-gray-100 box-shadow">
-                            <Typography variant="small" className="text-">
-                              {leave?.description}
+                            <Typography variant="small" className="text-gray-700">
+                              {leave?.description || 'N/A'}
                             </Typography>
                           </TooltipContent>
                         </Tooltip>
@@ -365,7 +367,7 @@ const AdminLeaves = () => {
       ) : (
         <Loader />
       )}
-       <EmployeeLeaveDetails dialogKey="detailLeaves"  />
+      <EmployeeLeaveDetails dialogKey="detailLeaves" />
       <LeaveBalance dialogKey="leaveBalance" />
       <DeleteLeave fetchAgain={fetch} dialogKey="deleteLeave" />
       <LeaveAction fetchAgain={fetch} dialogKey="leaveAction" />
