@@ -14,6 +14,7 @@ import DeleteDesignation from './components/delete-designation';
 import EditDesignation from './components/edit-designation';
 import Loader from '@/components/common/loaders/loader';
 import EntitiesNotFound from '../shared/entities-not-found';
+import { Edit, Trash } from 'lucide-react';
 
 const Designation = () => {
   const { expanded } = useSidebarStore();
@@ -144,7 +145,7 @@ const Designation = () => {
               <tr className="h-12 border-b w-max">
                 <th className="pl-10 font-thin">Designation</th>
                 <th className="font-thin">Department Name</th>
-                <th className="text-end font-thin pr-8">Action</th>
+                <th className="text-end font-thin pr-24">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">
@@ -164,20 +165,24 @@ const Designation = () => {
                       <td>
                         <span className="text-[#4a4949] text-xs">{item?.department?.name}</span>
                       </td>
-                      <td className="pr-8 p-3">
-                        <div className="flex justify-end gap-4">
-                          <img
+                      <td className="pr-8 p-2">
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
                             onClick={() => editDesignation(item)}
-                            className="h-3 w-3 cursor-pointer"
-                            src="/images/edit.svg"
-                            alt="edit-button"
-                          />
-                          <img
+                            className="border-orange-400"
+                          >
+                            <Edit size={16} />
+                          </Button>
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="border-red-500 text-red-500"
                             onClick={() => deleteDesignation(item.id)}
-                            className="h-3 w-3 cursor-pointer"
-                            src="/images/trash.svg"
-                            alt=""
-                          />
+                          >
+                            <Trash size={16} />
+                          </Button>
                         </div>
                       </td>
                     </tr>

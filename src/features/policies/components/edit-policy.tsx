@@ -1,5 +1,4 @@
 import Loader from '@/components/common/loaders/loader';
-import Spinner from '@/components/common/loaders/spinner';
 import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
@@ -9,7 +8,6 @@ import { getById, update } from '@/http/generic-api';
 import { IEditPolicy } from '@/types/employee';
 import { IPolicies } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
-import DOMPurify from 'dompurify';
 import JoditEditor from 'jodit-react';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -92,10 +90,8 @@ const EditPolicy = () => {
       setLoading(true);
       const response = await getById<IPolicies>('policies', policyId);
       if (response) {
-        const parser = new DOMParser();
-        const sanitize = parser.parseFromString(response.text, 'text/html').body.textContent;
-        setContent(sanitize || '');
-        console.log(sanitize);
+        
+        setContent(response?.text || '');
         form.setValue('policyCategory', response.policyCategory);
       }
     } catch (error) {

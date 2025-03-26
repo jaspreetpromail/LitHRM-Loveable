@@ -14,6 +14,7 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEditLeaveBalanceForm from './component/add-edit-leavebalance-form';
 import DeleteLeaveBalance from './component/delete-leave-balance';
+import { Edit, Trash } from 'lucide-react';
 const LeaveBalence = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
@@ -122,7 +123,6 @@ const LeaveBalence = () => {
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           <Button variant="primary" className="w-max gap-2" onClick={leaveBalenceAdd}>
-            {/* <img src="public/images/Frame.svg" className="h-4 w-4" /> */}
             +Add Leave Balence
           </Button>
         </div>
@@ -140,20 +140,20 @@ const LeaveBalence = () => {
               <table className="md:w-full text-left w-max">
                 <thead className="text-[#a9abac] text-xs">
                   <tr className="h-12 border-b">
-                    <th className="pl-6 font-thin">Name</th>
+                    <th className="pl-5 font-thin">Name</th>
                     <th className="p-2 font-thin">Employee Type</th>
-                    <th className="p-2 font-thin text-center">Leave Type</th>
-                    <th className="p-2 pl-6 text-center font-thin">Total Leave</th>
+                    <th className="p-2 font-thin">Leave Type</th>
+                    <th className="p-2 text-center font-thin">Total Leave</th>
                     <th className="p-2 text-center font-thin">Remaning Leave</th>
-                    <th className="p-2 text-center font-thin">Valid From</th>
-                    <th className="p-2 text-center font-thin">Valid To</th>
-                    <th className="p-2 text-center font-thin">Actions</th>
+                    <th className="p-2 font-thin">Valid From</th>
+                    <th className="p-2 font-thin">Valid To</th>
+                    <th className="p-2 pl-3 text-left font-thin">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {items?.map((item) => (
                     <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                      <td className="pl-6 p-2">
+                      <td className="pl-5 p-2">
                         <div className="flex gap-3 items-center">
                           <Avatar className="border border-theme-border">
                             <AvatarImage className="object-cover object-top" src={item?.employee?.imgUrl} />
@@ -170,28 +170,20 @@ const LeaveBalence = () => {
                         </div>
                       </td>
 
-                      <td className="p-2 w-max">
-                        <Typography variant="table">
-                          {item?.employee?.employeeType || 'N/a'}
-                        </Typography>
+                      <td className="p-2">
+                        <Typography variant="table">{item?.employee?.employeeType || 'N/a'}</Typography>
                       </td>
-                      <td className="p-2 pl-5 w-max">
-                        <Typography variant="table">
-                          {item?.leaveType?.name || 'N/a'}
-                        </Typography>
+                      <td className="p-2">
+                        <Typography variant="table">{item?.leaveType?.name || 'N/a'}</Typography>
                       </td>
-                      <td className="p-2 text-center w-max">
-                        <Typography variant="table">
-                          {item?.total}
-                        </Typography>
+                      <td className="p-2 text-center">
+                        <Typography variant="table">{item?.total}</Typography>
                       </td>
-                      <td className="p-2 text-center w-max">
-                        <Typography variant="table">
-                          {item?.remaining}
-                        </Typography>
+                      <td className="p-2 text-center">
+                        <Typography variant="table">{item?.remaining}</Typography>
                       </td>
 
-                      <td className="p-2 pl-10 w-max">
+                      <td className="p-2">
                         <div className="flex gap-2">
                           <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                           <Typography variant="table" className="w-max">
@@ -200,7 +192,7 @@ const LeaveBalence = () => {
                         </div>
                       </td>
 
-                      <td className="p-2 pl-14 w-max">
+                      <td className="p-2 w-max">
                         <div className="flex gap-2">
                           <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                           <Typography variant="table" className="w-max">
@@ -209,26 +201,30 @@ const LeaveBalence = () => {
                         </div>
                       </td>
 
-                      <td className=" p-2 w-max">
-                        <div className="  flex gap-2">
-                          <img
-                            className="h-3 w-3 cursor-pointer"
-                            src="/images/edit.svg"
-                            alt="edit-button"
+                      <td className="p-2">
+                        <div className="flex gap-2">
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
                             onClick={(e) => {
                               e.stopPropagation();
                               leaveBalenceEdit(item);
                             }}
-                          />
-                          <img
-                            className="h-3 w-3 cursor-pointer"
+                            className="border-orange-400"
+                          >
+                            <Edit size={16} />
+                          </Button>
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="border-red-500 text-red-500"
                             onClick={(e) => {
                               e.stopPropagation();
                               leaveBalenceDelete(item?.id);
                             }}
-                            src="/images/trash.svg"
-                            alt=""
-                          />
+                          >
+                            <Trash size={16} />
+                          </Button>
                         </div>
                       </td>
                     </tr>

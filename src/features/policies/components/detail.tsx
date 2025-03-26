@@ -1,22 +1,15 @@
-import Spinner from '@/components/common/loaders/spinner';
+import Loader from '@/components/common/loaders/loader';
 import { Typography } from '@/components/common/typography';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
-import { get, getById } from '@/http/generic-api';
+import { getById } from '@/http/generic-api';
 import { useDialogStore, useSidebarStore } from '@/stores';
 import { Policy } from '@/types/policies';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
+import DOMPurify from 'dompurify';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate, useParams } from 'react-router-dom';
-import DeletePolicy from './delete-policy';
-import EditPolicy from './edit-policy';
-import { Button } from '@/components/ui/button';
-import { Edit } from 'lucide-react';
-import { Trash } from 'lucide-react';
-import DOMPurify from 'dompurify';
-import { Paths } from '@/constants';
-import Loader from '@/components/common/loaders/loader';
 
 const PoliciesDetails = () => {
   const { expanded } = useSidebarStore();
@@ -60,14 +53,6 @@ const PoliciesDetails = () => {
     return sanitizedHtml;
   };
 
-  const deletePolicy = (id: any) => {
-    onDialogChange('deletePolicy', true, id);
-  };
-
-  const editPolicy = (item: Policy) => {
-    onDialogChange('editPolicy', true, item);
-  };
-
   useEffect(() => {
     fetchPolicy();
   }, [id]);
@@ -99,23 +84,13 @@ const PoliciesDetails = () => {
                   <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" alt="calendar icon" />
                   <Typography variant="small">{dateUtil(policies?.createdAt).format('dd MMM, yyyy HH:mm')}</Typography>
                 </div>
-                <div className="flex gap-2">
-                  {/* <Button size={'sm'} variant={'outline'}  onClick={() => navigate(Paths.ADD_POLICY, { state: policies })}>
-                    <Edit size={16} />
-                  </Button>
-                  <Button size={'sm'} variant={'outline'} onClick={(e) => deletePolicy(policies?.id)}>
-                    <Trash size={16} />
-                  </Button> */}
-                </div>
               </div>
               {policies?.link}
-              <div dangerouslySetInnerHTML={{ __html: decodeHtml(policies?.text || '') }} />
+              <div dangerouslySetInnerHTML={{ __html: policies?.text || '' }} />
             </div>
           </div>
         )}
       </div>
-
-      <DeletePolicy fetchAgain={fetchPolicy} dialogKey="deletePolicy" />
     </Fragment>
   );
 };

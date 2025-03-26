@@ -12,6 +12,7 @@ import Pagination from '../shared/pagination';
 import AddFactor from './components/add-factor';
 import DeleteFactor from './components/delete-factor';
 import EditFactor from './components/edit-factor';
+import { Edit, Trash } from 'lucide-react';
 
 const RatingFactors = () => {
   const { onDialogChange } = useDialogStore();
@@ -91,7 +92,7 @@ const RatingFactors = () => {
         </div>
       </div>
 
-      <Fragment> 
+      <Fragment>
         <div
           className={cn(
             'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
@@ -102,7 +103,7 @@ const RatingFactors = () => {
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
                 <th className="pl-10 font-thin">Factors</th>
-                <th className="font-thin text-end pr-8">Action</th>
+                <th className="font-thin text-end pr-24">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">
@@ -111,20 +112,24 @@ const RatingFactors = () => {
                   <td className="pl-10">
                     <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
                   </td>
-                  <td className="pr-8 p-3">
-                    <div className="flex gap-4 justify-end">
-                      <img
+                  <td className="pr-8 p-2">
+                    <div className="flex gap-2 justify-end">
+                      <Button
+                        size={'sm'}
+                        variant={'outline'}
                         onClick={() => editFactor(item)}
-                        className="h-3 w-3 cursor-pointer"
-                        src="/images/edit.svg"
-                        alt="edit-button"
-                      />
-                      <img
+                        className="border-orange-400"
+                      >
+                        <Edit size={16} />
+                      </Button>
+                      <Button
+                        size={'sm'}
+                        variant={'outline'}
+                        className="border-red-500 text-red-500"
                         onClick={() => deleteFactor(item.id)}
-                        className="h-3 w-3 cursor-pointer"
-                        src="/images/trash.svg"
-                        alt=""
-                      />
+                      >
+                        <Trash size={16} />
+                      </Button>
                     </div>
                   </td>
                 </tr>

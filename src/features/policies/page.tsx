@@ -1,6 +1,5 @@
 import { useAuthStore } from '@/stores';
 import AdminPolicies from './pages/admin-policies';
-import EmployeePolicies from './pages/employee-policies';
 
 
 const PoliciesPage = () => {

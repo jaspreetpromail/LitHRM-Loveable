@@ -16,6 +16,7 @@ import { Fragment, useEffect, useState } from 'react';
 import AddEmployeeRating from '../components/add-employee-rating';
 import DeleteRating from '../components/delete-rating';
 import EmployeeRating from '../components/rating-detail';
+import { Trash } from 'lucide-react';
 
 const AdminMyRating = () => {
   const { expanded } = useSidebarStore();
@@ -46,7 +47,7 @@ const AdminMyRating = () => {
     }
     setFilters({ ratingValue: value });
   };
-  
+
   const addEmployeeRating = () => {
     onDialogChange('addEmployeeRating', true);
   };
@@ -116,7 +117,7 @@ const AdminMyRating = () => {
                   <th className="px-2 font-thin">Designation</th>
                   <th className="px-2 font-thin">Current Rating</th>
                   <th className="px-2 font-thin">Comments</th>
-                  <th className="px-2 text-end font-thin pr-5">Action</th>
+                  <th className="pr-10 text-end font-thin">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -150,13 +151,15 @@ const AdminMyRating = () => {
                     </td>
 
                     <td className="flex flex-col gap-1 p-2">
-                      <div className='flex gap-3'>
-                      <img src="/images/ic_star.svg" alt="star" className="pt-2" />
-                      <Typography variant="small" className="font-semibold pt-3">
-                        {item?.averageRating ? item.averageRating.toFixed(1) : 'N/A'}
-                      </Typography>
+                      <div className="flex gap-3">
+                        <img src="/images/ic_star.svg" alt="star" className="pt-2" />
+                        <Typography variant="small" className="font-semibold pt-3">
+                          {item?.averageRating ? item.averageRating.toFixed(1) : 'N/A'}
+                        </Typography>
                       </div>
-                      <Typography variant='table'>{item.month}, {item.year}</Typography>
+                      <Typography variant="table">
+                        {item.month}, {item.year}
+                      </Typography>
                     </td>
 
                     <td className="text-[#131313] p-2">
@@ -169,16 +172,18 @@ const AdminMyRating = () => {
                       </Typography>
                     </td>
 
-                    <td className="pr-10 p-3 flex justify-end items-end">
-                      <img
+                    <td className="pr-8 p-2 flex justify-end items-end">
+                      <Button
+                        size={'sm'}
+                        variant={'outline'}
+                        className="border-red-500 text-red-500"
                         onClick={(e) => {
                           e.stopPropagation();
                           deleteRating(item?.id);
                         }}
-                        className="h-3 w-3 cursor-pointer"
-                        src="/images/trash.svg"
-                        alt=""
-                      />
+                      >
+                        <Trash size={16} />
+                      </Button>
                     </td>
                   </tr>
                 ))}
