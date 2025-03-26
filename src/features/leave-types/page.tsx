@@ -85,7 +85,7 @@ const LeaveBalence = () => {
           </Button>
         </div>
       </div>
-      <div>
+     
         {!requestLoading ? (
           <Fragment>
             <div
@@ -179,7 +179,7 @@ const LeaveBalence = () => {
             setPageSize={setPageSize}
           />
         )}
-      </div>
+     
 
       <DeleteLeaveType dialogKey="deleteLeave" refetch={fetch} />
       <AddEditLeaveTypesForm dialogKey="addEditLeave" refetch={fetch} />
