@@ -80,11 +80,6 @@ const AddPolicy = () => {
     },
   });
 
-  const categoryOptions = policiesCategory.map((item) => ({
-    value: item?.id,
-    label: item?.name,
-  }));
-
   const fetchPolicyCategory = async () => {
     try {
       setLoading(true);
@@ -143,29 +138,6 @@ const AddPolicy = () => {
       setLoading(false);
     }
   };
-
-  
-    // const editpolicy: SubmitHandler<PolicyDetailsInput> = async (values) => {
-    //   const payload = {
-    //     text: values.text,
-    //     link: values.link,
-    //   };
-  
-    //   const id = data.id;
-  
-    //   await update<IEditPolicy, IPolicies>('policies', id, payload);
-    //   onDialogChange(dialogKey, false);
-    //   fetchAgain();
-    // };
-  
-    // useEffect(() => {
-    //   if (data) {
-    //     form.setValue('text', data.text);
-    //     form.setValue('link', data.link);
-    //   }
-    // }, [data]);
-
-  
 
   useEffect(() => {
     fetchPolicyCategory();

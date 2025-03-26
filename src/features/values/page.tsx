@@ -12,6 +12,7 @@ import EditValue from './components/edit-value';
 import DeleteValue from './components/delete-value';
 import { IValue } from '@/types/leaves';
 import EntitiesNotFound from '../shared/entities-not-found';
+import { Edit, Trash } from 'lucide-react';
 
 const Values = () => {
   const { onDialogChange } = useDialogStore();
@@ -102,7 +103,7 @@ const Values = () => {
               <tr className="h-12 border-b">
                 <th className="pl-10 font-thin">Name</th>
                 <th className="p-3 font-thin">Value</th>
-                <th className="font-thin text-end pr-8">Action</th>
+                <th className="font-thin text-end pr-24">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">
@@ -114,20 +115,24 @@ const Values = () => {
                   <td>
                     <span className="p-3 text-center text-[#4a4949] text-xs">{item.ratingValue}</span>
                   </td>
-                  <td className="pr-8 p-3">
-                    <div className="flex gap-4 justify-end">
-                      <img
+                  <td className="pr-8 p-2">
+                    <div className="flex gap-2 justify-end">
+                      <Button
+                        size={'sm'}
+                        variant={'outline'}
                         onClick={() => editValue(item)}
-                        className="h-3 w-3 cursor-pointer"
-                        src="/images/edit.svg"
-                        alt="edit-button"
-                      />
-                      <img
+                        className="border-orange-400"
+                      >
+                        <Edit size={16} />
+                      </Button>
+                      <Button
+                        size={'sm'}
+                        variant={'outline'}
+                        className="border-red-500 text-red-500"
                         onClick={() => deleteValue(item?.id)}
-                        className="h-3 w-3 cursor-pointer"
-                        src="/images/trash.svg"
-                        alt=""
-                      />
+                      >
+                        <Trash size={16} />
+                      </Button>
                     </div>
                   </td>
                 </tr>

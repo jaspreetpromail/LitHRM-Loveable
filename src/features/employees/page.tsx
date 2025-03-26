@@ -19,6 +19,7 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import DeleteEmployee from './components/delete-employee';
 import { Typography } from '@/components/common/typography';
+import { Trash } from 'lucide-react';
 
 const Employees = () => {
   const navigate = useNavigate();
@@ -109,7 +110,7 @@ const Employees = () => {
   }, []);
 
   useEffect(() => {
-    return () => setFilters({}); 
+    return () => setFilters({});
   }, []);
 
   return (
@@ -127,7 +128,13 @@ const Employees = () => {
           options={departmentOptions}
           onChange={onDepSelectChange}
         />
-        <FilterSelect title='Status' className="w-full" placeholder="Filter By Rating" options={STATUS} onChange={onSelectChange} />
+        <FilterSelect
+          title="Status"
+          className="w-full"
+          placeholder="Filter By Rating"
+          options={STATUS}
+          onChange={onSelectChange}
+        />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-1 items-end">
           <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
             + Add Employee
@@ -139,7 +146,7 @@ const Employees = () => {
         <Fragment>
           <div
             className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-100px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-293px)] lg:h-[calc(100dvh-190px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
               expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
             )}
           >
@@ -151,7 +158,7 @@ const Employees = () => {
                   <th className="px-2 font-thin">Contact Details</th>
                   <th className="px-2 font-thin">Joined on</th>
                   <th className="px-2 font-thin">Status</th>
-                  <th className="md:pr-4 p-2 font-thin"></th>  
+                  <th className="p-2 font-thin items-end"></th>
                 </tr>
               </thead>
               <tbody>
@@ -170,8 +177,10 @@ const Employees = () => {
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col">
-                          <Typography variant='small' className=" font-bold">{user.employeeId}</Typography>
-                          <Typography variant='table'>{user?.user?.fullName || 'N/A'}</Typography>
+                          <Typography variant="small" className=" font-bold">
+                            {user.employeeId}
+                          </Typography>
+                          <Typography variant="table">{user?.user?.fullName || 'N/A'}</Typography>
                         </div>
                       </div>
                     </td>
@@ -182,33 +191,31 @@ const Employees = () => {
                     </td>
                     <td className="p-2">
                       <div className="flex flex-col break-words w-32">
-                        <Typography variant='table'>{user?.user?.phone || 'N/A'}</Typography>
-                        <Typography variant='table'>{user?.user?.email || 'N/A'}</Typography>
+                        <Typography variant="table">{user?.user?.phone || 'N/A'}</Typography>
+                        <Typography variant="table">{user?.user?.email || 'N/A'}</Typography>
                       </div>
                     </td>
                     <td className="gap-2 p-2 w-max">
-                      <div className='flex gap-2 justify-right items-center'>
+                      <div className="flex gap-2 justify-right items-center">
                         <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                        <Typography variant='table'>
-                          {dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}
-                        </Typography>
+                        <Typography variant="table">{dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}</Typography>
                       </div>
                     </td>
                     <td className="p-2">
                       <span className="text-xs text-[#4a4949]">{user?.user?.status}</span>
                     </td>
-                    <td className="pl-2 md:pr-4">
+                    <td className="pl-2 items-end">
                       <div className="flex gap-2">
-                        <img className="h-3 w-3 cursor-pointer" src="/images/edit.svg" alt="edit-button" />
-                        <img
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          className="border-red-500 text-red-500"
                           onClick={(e) => {
                             e.stopPropagation();
                             deleteEmployee(user.id);
-                          }}
-                          className="h-3 w-3 cursor-pointer"
-                          src="/images/trash.svg"
-                          alt="add-btn"
-                        />
+                          }}                        >
+                          <Trash size={16} />
+                        </Button>
                       </div>
                     </td>
                   </tr>

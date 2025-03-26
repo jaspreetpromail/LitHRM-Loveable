@@ -346,7 +346,7 @@ const AdminLeaves = () => {
 
                 {entities.length === 0 && (
                   <tr>
-                    <td align="center" colSpan={4}>
+                    <td align="center" colSpan={6}>
                       <EntitiesNotFound name="Leaves" />
                     </td>
                   </tr>
