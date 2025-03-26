@@ -13,18 +13,15 @@ const EmployeeLeaveDetails: React.FC<EmployeeLeaveDetailsProps> = ({ dialogKey }
   return (
     <CustomDialog className="max-w-[500px] " dialogKey={dialogKey} title="Leave Detail">
       <div className="p-6 bg-white space-y-4 max-h-[95%] overflow-y-auto no-scrollbar">
-        {/* Subject */}
+        {/* decription */}
         <div>
-          <Typography variant="small" className="text-gray-800 text-right font-semibold">
-            Subject: {data?.subject || 'N/A'}
-          </Typography>
-          {/* Reason */}
-          <div>
             <Typography variant="small" className="text-gray-800 break-words max-w-full overflow-hidden text-ellipsis">
-              Reason : {data?.reason || 'N/A'}
+            <Typography variant="small" className="text-gray-800 font-semibold break-words max-w-full overflow-hidden text-ellipsis">
+              Description : 
+            </Typography>
+          { ` ${data?.description }`|| 'N/A'}
             </Typography>
           </div>
-        </div>
 
         {/* Leave Type */}
         <div className="flex justify-between items-center">
@@ -88,7 +85,7 @@ const EmployeeLeaveDetails: React.FC<EmployeeLeaveDetailsProps> = ({ dialogKey }
                     {day?.date}
                   </Typography>
                   <Typography variant="small" className="text-gray-700">
-                    {day?.dayType}
+                    {day?.dayType=="full" ? "Full Day" : day?.dayType=="short" ?  " Short Leave" : "Half Day"}
                     {day?.timeOfDay && <span> ({day?.timeOfDay})</span>}
                   </Typography>
                 </div>

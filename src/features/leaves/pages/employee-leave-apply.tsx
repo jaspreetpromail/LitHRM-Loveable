@@ -64,6 +64,7 @@ const EmployeeLeaveApply = () => {
         pageSize,
         query: { status: 'pending', ...filters },
       });
+    
       if (response) setEntities(response);
     } catch (error) {
       toast.error('Error getting Leave');
@@ -151,8 +152,8 @@ const EmployeeLeaveApply = () => {
                   <th className="pl-6 font-thin">Appliled Date</th>
                   <th className="pl-2 font-thin">Duration</th>
                   <th className="pl-2 font-thin">Type</th>
-                  <th className="pl-2 font-thin">Subject</th>
-                  <th className="pl-8 font-thin ">Reason</th>
+                 
+                  <th className="pl-8 font-thin ">Description</th>
               
                   {action !== 'pending' && (
                   
@@ -191,21 +192,19 @@ const EmployeeLeaveApply = () => {
                     <td className="p-2 " >
                       <Typography variant="table">{leave?.leaveType?.name || 'N/A'}</Typography>
                     </td>
-                    <td className="p-2">
-                      <Typography variant="table">{leave?.subject || 'N/A'}</Typography>
-                    </td>
+                
 
                     <td className="p-2">
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <Button variant="white" className="bg-transparent">
-                              {leave?.reason.substring(0, 10)}...
+                              {leave?.description?.substring(0, 10)}...
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent className="bg-gray-100 box-shadow">
                             <Typography variant="small" className="text-black">
-                              {leave?.reason}
+                              {leave?.description}
                             </Typography>
                           </TooltipContent>
                         </Tooltip>

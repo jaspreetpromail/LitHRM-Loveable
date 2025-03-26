@@ -2,6 +2,7 @@ import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
 import SelectCustomField from '@/components/form/custom-select';
 import DateField from '@/components/form/date-field';
+import TextAreaField from '@/components/form/form-text-area';
 import TextField from '@/components/form/text-field';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Form, FormLabel } from '@/components/ui/form';
@@ -34,8 +35,7 @@ const Schema = z
     fromDate: z.union([z.string().min(1, 'From date is required'), z.date()]),
     toDate: z.union([z.string().min(1, 'To date is required'), z.date()]),
     leaveType: z.string().min(1, 'Leave type is required'),
-    subject: z.string().min(1, 'Subject is required'),
-    reason: z.string().min(1, 'Reason is required'),
+    description: z.string().min(1, 'description is required'),
     dates: z
       .array(
         daySchema.refine(
@@ -70,8 +70,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
       fromDate: '',
       toDate: '',
       leaveType: '',
-      subject: '',
-      reason: '',
+      description: '',
       dates: [],
     },
   });
@@ -144,39 +143,32 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
   };
 
   useEffect(() => {
-    if (typeOfLeave && dateFrom) {
-      if (typeOfLeave?.name === 'Short leave') {
-        const diffDays = getDatesAndCount(dateFrom, dateFrom);
-        setDaysCount(diffDays.daysCount);
-        remove();
-
-        append({
-          date: diffDays.dates[0],
-          dayType: 'short',
-          timeOfDay: 'morning',
-        });
-
-        form.setValue('toDate', dateFrom);
-      } else if (dateTo) {
-        const diffDays = getDatesAndCount(dateFrom, dateTo);
-        setDaysCount(diffDays.daysCount);
-        remove();
-
-        for (let i = 0; i < diffDays.daysCount; i++) {
-          append({
-            date: diffDays.dates[i],
-            dayType: 'full',
-            timeOfDay: 'morning',
-          });
-        }
-      }
-    } else {
+    if (!typeOfLeave || !dateFrom) {
       setDaysCount(0);
       remove();
+      return;
     }
+    console.log("i am here")
+    const isShortLeave = typeOfLeave?.name === 'Short leave';
+    const endDate = isShortLeave || !dateTo ? dateFrom : dateTo;
+    const diffDays = getDatesAndCount(dateFrom, endDate);
+    setDaysCount(diffDays.daysCount);
+    remove();
+    const dayType = isShortLeave ? 'short' : 'full';
+    const newDays = diffDays.dates.map((date) => ({
+      date,
+      dayType,
+      timeOfDay: 'morning',
+    }));
+    append(newDays);
+    
   }, [dateFrom, dateTo, append, remove, typeOfLeave]);
 
-
+useEffect(()=>{
+  if(typeOfLeave?.name === 'Short leave' && dateFrom){
+    form.setValue("toDate",dateFrom)
+  } 
+},[typeOfLeave,dateFrom])
 
   useEffect(() => {
     fetchLeaveTypes();
@@ -218,14 +210,14 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                 <DateField
                   isMandatory={true}
                   disabled={typeOfLeave?.name == 'Short leave' ? true : false}
-                  disabledDates={(date) => (date < dateFrom || date<new Date())}
+                  disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                   formClass="w-full"
                   name="toDate"
                   control={form.control}
                   label="To"
                 />
               </div>
-              <div className="max-h-[200px] overflow-y-scroll no-scrollbar">
+              <div className="my-2 grid grid-cols-2 gap-4">
                 {daysCount > 0 &&
                   fields.map((field, index) => (
                     <div
@@ -242,7 +234,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
 
                       {/* Leave Type Selection */}
                       <div
-                        className={`flex flex-col sm:flex-row items-center gap-4 ${typeOfLeave?.name == 'Short leave' ? 'hidden' : 'block'}`}
+                        className={`flex flex-col  items-start justify-center gap-4 ${typeOfLeave?.name == 'Short leave' ? 'hidden' : 'block'}`}
                       >
                         <FormLabel className="w-24">Leave Type:</FormLabel>
                         <Controller
@@ -266,7 +258,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                       {/* Time Selection for Half Day */}
                       {(form.watch(`dates.${index}.dayType`) === 'half' ||
                         form.watch(`dates.${index}.dayType`) === 'short') && (
-                        <div className="mt-3 flex flex-col sm:flex-row items-center gap-4">
+                        <div className="mt-3 flex flex-col  items-start justify-center gap-4">
                           <FormLabel className="w-24">Choose a Time:</FormLabel>
                           <Controller
                             name={`dates.${index}.timeOfDay` as const}
@@ -291,23 +283,13 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
               </div>
 
               <div className="w-full">
-                <TextField
-                  isMandatory={true}
-                  formClass="w-full"
-                  name="subject"
+                <TextAreaField
+                  rows={5}
+                  formClass="w-full placeholder:text-md "
+                  name="description"
                   control={form.control}
-                  label="Subject"
-                  placeholder="Subject"
-                />
-              </div>
-              <div className="w-full">
-                <TextField
-                  isMandatory={true}
-                  formClass="w-full"
-                  name="reason"
-                  control={form.control}
-                  label="Reason"
-                  placeholder="Reason"
+                  label="Description"
+                  placeholder="Description"
                 />
               </div>
             </div>

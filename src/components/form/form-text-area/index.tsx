@@ -71,7 +71,7 @@ const TextAreaField = <TFieldValues extends FieldValues, TFieldName extends Fiel
             )}
           >
             <FormControl className="w-full">
-              <Textarea rows={rows} {...field} placeholder={placeholder} disabled={disabled} />
+              <Textarea className='placeholder:text-xs' rows={rows} {...field} placeholder={placeholder} disabled={disabled} />
             </FormControl>
           </div>
           <FormMessage />
