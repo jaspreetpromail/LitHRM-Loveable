@@ -17,6 +17,7 @@ import AddEmployeeRating from '../components/add-employee-rating';
 import DeleteRating from '../components/delete-rating';
 import EmployeeRating from '../components/rating-detail';
 import { Trash } from 'lucide-react';
+import MonthYearPicker from '@/components/common/month-year-picker';
 
 const AdminMyRating = () => {
   const { expanded } = useSidebarStore();
@@ -40,12 +41,12 @@ const AdminMyRating = () => {
     setFilters({ search: value });
   };
 
-  const onSelectChange = (value: string) => {
-    if (value === 'all') {
+  const onSelectChange = (value: Record<string, any>) => {
+    if (value.year && value.month) {
+      setFilters({ month: value.month, year: value.year });
+    } else if (!value.year && !value.month) {
       setFilters({});
-      return;
     }
-    setFilters({ ratingValue: value });
   };
 
   const addEmployeeRating = () => {
@@ -88,12 +89,10 @@ const AdminMyRating = () => {
         <HeaderPageTitle>Ratings</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 justify-items-start  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
-        <FilterSelect className="w-full" placeholder="Filter" options={RATING} onChange={onSelectChange} />
-        <FilterSelect className="w-full" placeholder="Filter" options={RATING} onChange={onSelectChange} />
-
-        <div className="gap-3 flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+        <MonthYearPicker resetFields={() => onSelectChange({})} onSelect={(data) => onSelectChange(data)} />
+        <div className="gap-3 flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1   items-center ">
           <Button variant="primary" className="w-max">
             + Log
           </Button>

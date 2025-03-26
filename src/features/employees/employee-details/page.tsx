@@ -32,10 +32,9 @@ const EmployeeDetails = () => {
 
   useEffect(() => {
     fetch();
-  }, [id]); 
+  }, [id]);
 
-  
-console.log(employee)
+  console.log(employee);
   return (
     <Fragment>
       <Header>
@@ -96,7 +95,7 @@ console.log(employee)
                   <Typography variant="small">Edit Profile</Typography>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => changePassword(employee?.id)}>
-                  <div className="text-xs">Change Password</div>
+                  <div className="text-xs">Reset Password</div>
                 </DropdownMenuItem>
                 <DropdownMenuItem>
                   <Typography variant="small">Deactivate User</Typography>

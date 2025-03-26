@@ -60,7 +60,7 @@ const PoliciesDetails = () => {
   return (
     <Fragment>
       <Header>
-        <HeaderPageTitle>Details</HeaderPageTitle>
+        <HeaderPageTitle>Policy Details</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
 

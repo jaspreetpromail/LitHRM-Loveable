@@ -31,7 +31,7 @@ const EditPolicy = () => {
   const editor = useRef(null);
   const { id } = useParams();
   const [loading, setLoading] = useState(false);
-  const [policyLoading, setPolicyLoading] = useState(false)
+  const [policyLoading, setPolicyLoading] = useState(false);
   const [content, setContent] = useState('');
   const navigate = useNavigate();
   const policyId = id!;
@@ -90,7 +90,6 @@ const EditPolicy = () => {
       setLoading(true);
       const response = await getById<IPolicies>('policies', policyId);
       if (response) {
-        
         setContent(response?.text || '');
         form.setValue('policyCategory', response.policyCategory);
       }
@@ -138,36 +137,32 @@ const EditPolicy = () => {
       </Header>
 
       {loading ? (
-        <div className='h-96 flex justify-center items-center'>
-
-        <Loader />
+        <div className="h-96 flex justify-center items-center">
+          <Loader />
         </div>
       ) : (
         <>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
-              <div className="flex justify-between mb-3">
-                <div className="ml-6 mt-4 w-[30%]">
-                  <TextField
-                    type="text"
-                    name="policyCategory"
-                    control={form.control}
-                    placeholder="Select policy type..."
-                  />
-                </div>
-                <div className="ml-1 gap-3 mt-4 mr-6 flex items-end">
-                  <LoadingButton
-                    isLoading={policyLoading}
-                    className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400"
-                  >
-                    Save
-                  </LoadingButton>
-                </div>
+              <div className="flex justify-between  items-center mb-4">
+                <TextField
+                  type="text"
+                  name="policyCategory"
+                  control={form.control}
+                  placeholder="Select policy type..."
+                />
+
+                <LoadingButton
+                  isLoading={policyLoading}
+                  className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400"
+                >
+                  Save
+                </LoadingButton>
               </div>
             </form>
           </Form>
 
-          <div className="flex gap-3 px-6 flex-col lg:flex-row">
+          <div className="flex gap-3 flex-col lg:flex-row">
             <div className="bg-white box-shadow rounded-xl w-full">
               <JoditEditor
                 ref={editor}
