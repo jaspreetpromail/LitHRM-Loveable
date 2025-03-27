@@ -1,3 +1,4 @@
+import Loader from '@/components/common/loaders/loader';
 import { Typography } from '@/components/common/typography';
 import { DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
@@ -7,159 +8,181 @@ import { IEmployee } from '@/types/employee';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { DropdownMenu, DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
-import ChangePassword from './components/change-password';
 import { useEmployeeStore } from './components/employee-store';
+import ChangePassword from './components/reset-password';
 import EmployeeDetailsTabs from './employee-details-tabs';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
 
 const EmployeeDetails = () => {
-  const { onDialogChange } = useDialogStore();
-  const { employee, setEmployee } = useEmployeeStore();
-  const { expanded } = useSidebarStore();
   const { id } = useParams();
   const navigate = useNavigate();
+  const { expanded } = useSidebarStore();
+  const { onDialogChange } = useDialogStore();
+  const { employee, setEmployee } = useEmployeeStore();
+  const [loading, setLoading] = useState<boolean>(false);
 
   const fetch = async () => {
-    const response = await get<IEmployee>('profiles', { id });
-    if (response) setEmployee(response);
+    try {
+      setLoading(true);
+      const response = await get<IEmployee>('profiles', { id });
+      if (response) setEmployee(response);
+    } catch (error) {
+      toast.error('Unable get Employee');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const changePassword = (id: string) => {
-    onDialogChange('changePassword', true, id);
+    onDialogChange('changePassword', true, { id });
   };
 
   useEffect(() => {
     fetch();
   }, [id]);
 
-  console.log(employee);
   return (
     <Fragment>
       <Header>
         <HeaderPageTitle>Employee's</HeaderPageTitle>
       </Header>
-      <div
-        className={cn(
-          'bg-white shadow-lg h-[calc(100dvh-100px)] sm:h-[calc(100dvh-100px)] md:h-[calc(100dvh-100px)] lg:h-[calc(100dvh-100px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-          expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-        )}
-      >
-        <div className="flex justify-between">
-          <div className="flex gap-8 mb-10 px-10 pt-10">
-            <div className="border w-28 h-28 rounded-full relative">
-              <img
-                className="object-cover w-28 h-28 rounded-full object-top"
-                src={employee?.imgUrl ? employee?.imgUrl : '/images/sidebar-inactive/Employees.svg'}
-              />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold mb-3">{employee?.fullName || 'N/a'}</h3>
-              <div className="flex gap-5 text-[#707070]">
-                <div className="text-xs">
-                  <div className="flex gap-2 mb-4">
+      {loading ? (
+        <div className="h-96 flex justify-center items-center">
+          <Loader />
+        </div>
+      ) : (
+        <div
+          className={cn(
+            'bg-white shadow-lg h-[calc(100dvh-100px)] sm:h-[calc(100dvh-100px)] md:h-[calc(100dvh-100px)] lg:h-[calc(100dvh-100px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+            expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
+          )}
+        >
+          <div className="flex justify-between">
+            <div className="flex md:flex-row gap-8 px-10 py-10 flex-col">
+              <div className="border w-28 h-28 rounded-full relative">
+                <img
+                  className="object-cover w-28 h-28 rounded-full object-top"
+                  src={employee?.imgUrl ? employee?.imgUrl : '/images/sidebar-inactive/Employees.svg'}
+                />
+              </div>
+              <div className="flex flex-col gap-5">
+                <Typography variant="body-small" className="font-medium">
+                  {employee?.fullName || 'N/a'}
+                </Typography>
+                <div className="grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1   gap-5 ">
+                  <div className="flex gap-2 items-center">
                     <img src="/images/phone.svg" />
-                    <p className="pt-1">{employee?.user?.phone || 'N/a'}</p>
+                    <Typography variant="small">{employee?.user?.phone || 'N/a'}</Typography>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 items-center">
                     <img src="/images/email.svg" />
-                    <p>{employee?.user?.email || 'N/a'}</p>
+                    <Typography variant="small">{employee?.user?.email || 'N/a'}</Typography>
                   </div>
-                </div>
-                <div className="text-xs">
-                  <div className="flex gap-2 mb-4">
+
+                  <div className="flex gap-2 items-center">
                     <img src="/images/dob.svg" />
-                    <p>{dateUtil(employee?.dob).format('dd MMM yyyy') || 'N/a'}</p>
+                    <Typography variant="small">{dateUtil(employee?.dob).format('dd MMM yyyy') || 'N/a'}</Typography>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 items-center">
                     <img src="/images/address.svg" />
-                    <p className="truncate">{employee?.address || 'N/a'}</p>
+                    <Typography variant="small">{employee?.address || 'N/a'}</Typography>
                   </div>
-                </div>
-                <div className="flex gap-2">
-                  <img src="/images/blood group.svg" className="h-5 w-5" />
-                  <p className="text-xs">{employee?.bloodGroup || 'N/a'}</p>
+
+                  <div className="flex gap-2 items-center">
+                    <img src="/images/blood group.svg" className="h-5 w-5" />
+                    <Typography variant="small">{employee?.bloodGroup || 'N/a'}</Typography>
+                  </div>
                 </div>
               </div>
             </div>
+
+            <div>
+              <DropdownMenu>
+                <DropdownMenuTrigger className="focus:outline-none px-5">
+                  <img src="/images/options.svg" className="w-6 h-6 mt-5" alt="" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
+                  <DropdownMenuItem onClick={() => navigate('/employees/edit-employee/' + employee.id)}>
+                    <Typography variant="small">Edit Profile</Typography>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => changePassword(employee?.user?.id)}>
+                    <div className="text-xs">Reset Password</div>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <Typography variant="small">Deactivate User</Typography>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </div>
 
-          <div>
-            <DropdownMenu>
-              <DropdownMenuTrigger className="focus:outline-none px-5">
-                <img src="/images/options.svg" className="w-6 h-6 mt-5" alt="" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                <DropdownMenuItem onClick={() => navigate('/employees/edit-employee/' + employee.id)}>
-                  <Typography variant="small">Edit Profile</Typography>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => changePassword(employee?.id)}>
-                  <div className="text-xs">Reset Password</div>
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <Typography variant="small">Deactivate User</Typography>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+          <div className="flex px-5 items-center">
+            <div className="flex items-center">
+              <div className="bg-primary h-2 w-2 rounded-full" />
+              <div className="bg-primary h-[1px] w-3" />
+            </div>
+            <Typography variant="body" className="font-medium">
+              Other Details
+            </Typography>
           </div>
-        </div>
 
-        <div className="flex px-5 gap-3">
-          <div className="bg-orange-500 h-2 w-2 rounded-full mt-1"></div>
-          <h3 className="text-sm font-bold">Other Details</h3>
+          <div className="py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-y-2 gap-x-4 px-10">
+            <div>
+              <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                Employee Type
+              </Typography>
+              <Typography variant="small"> {employee?.employeeType || 'N/a'}</Typography>
+            </div>
+            <div>
+              <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                Employee Code
+              </Typography>
+              <Typography variant="small"> {employee?.employeeId || 'N/A'}</Typography>
+            </div>
+            <div>
+              <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                Designation
+              </Typography>
+              <Typography variant="small"> {employee?.designation?.name || 'N/a'}</Typography>
+            </div>
+            <div>
+              <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                Department
+              </Typography>
+              <Typography variant="small"> {employee?.department?.name || 'N/a'}</Typography>
+            </div>
+            <div>
+              <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                Date of Joining
+              </Typography>
+              <Typography variant="small">
+                {' '}
+                {dateUtil(employee?.dateOfJoining).format('dd MMM yyyy') || 'N/a'}
+              </Typography>
+            </div>
+            <div>
+              <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                ESI Number
+              </Typography>
+              <Typography variant="small"> {employee?.esiAccount || 'N/A'}</Typography>
+            </div>
+            <div>
+              <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                PF No
+              </Typography>
+              <Typography variant="small"> {employee?.pfAccount || 'N/A'}</Typography>
+            </div>
+          </div>
+          <Separator className="my-4" />
+          <EmployeeDetailsTabs id={id || ''} />
         </div>
-
-        <div className="py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-y-2 gap-x-4 px-10">
-          <div>
-            <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-              Employee Type
-            </Typography>
-            <Typography variant="small"> {employee?.employeeType || 'N/a'}</Typography>
-          </div>
-          <div>
-            <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-              Employee Code
-            </Typography>
-            <Typography variant="small"> {employee?.employeeId || 'N/A'}</Typography>
-          </div>
-          <div>
-            <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-              Designation
-            </Typography>
-            <Typography variant="small"> {employee?.designation?.name || 'N/a'}</Typography>
-          </div>
-          <div>
-            <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-              Department
-            </Typography>
-            <Typography variant="small"> {employee?.department?.name || 'N/a'}</Typography>
-          </div>
-          <div>
-            <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-              Date of Joining
-            </Typography>
-            <Typography variant="small"> {dateUtil(employee?.dateOfJoining).format('dd MMM yyyy') || 'N/a'}</Typography>
-          </div>
-          <div>
-            <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-              ESI Number
-            </Typography>
-            <Typography variant="small"> {employee?.esiAccount || 'N/A'}</Typography>
-          </div>
-          <div>
-            <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-              PF No
-            </Typography>
-            <Typography variant="small"> {employee?.pfAccount || 'N/A'}</Typography>
-          </div>
-        </div>
-
-        <div className="max-w-m mt-5 px-5">
-          <EmployeeDetailsTabs />
-        </div>
-      </div>
-      <ChangePassword dialogKey="changePassword" />
+      )}
+      <ChangePassword dialogKey="changePassword" /> :
     </Fragment>
   );
 };

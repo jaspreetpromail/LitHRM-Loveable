@@ -13,7 +13,7 @@ interface LoadingButtonProps {
 const LoadingButton = ({ children, className, disabled = false, isLoading, onClick }: LoadingButtonProps) => {
   const loading = useLoadingStore((state) => state.requestLoading);
   return (
-    <Button disabled={loading || isLoading || disabled} onClick={onClick} className={className}>
+    <Button disabled={loading || isLoading || disabled} onClick={onClick} className={cn('rounded-lg', className)}>
       {children}
       <span
         className={cn({

@@ -10,7 +10,7 @@ import { STATUS_LEAVES } from '@/constants/select-options';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
-import { remove, search } from '@/http/generic-api';
+import { search } from '@/http/generic-api';
 import { useDialogStore, useLeaveStore, useSidebarStore } from '@/stores';
 import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
@@ -20,10 +20,10 @@ import { Check, Info, X } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import DeleteLeave from '../components/delete-leave';
+import EmployeeLeaveDetails from '../components/employee-leave-detail';
 import LeaveAction from '../components/leave-action';
 import LeaveBalance from '../components/leave-balance';
 import { useActionStore } from '../components/toggle-store';
-import EmployeeLeaveDetails from '../components/employee-leave-detail';
 
 interface ILeaveStatus {
   leaveId: string;

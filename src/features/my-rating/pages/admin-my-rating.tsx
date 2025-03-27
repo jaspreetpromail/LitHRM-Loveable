@@ -1,10 +1,10 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
-import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
+import MonthPicker from '@/components/common/month-picker';
 import { Typography } from '@/components/common/typography';
+import YearPickerCustom from '@/components/common/year-picker-custom';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { RATING } from '@/constants/select-options';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
@@ -12,12 +12,11 @@ import { search } from '@/http/generic-api';
 import { useDialogStore, useMyRatingStore, useSidebarStore } from '@/stores';
 import { IRMyRating } from '@/types/my-rating';
 import cn from '@/utils/cn';
+import { Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import AddEmployeeRating from '../components/add-employee-rating';
 import DeleteRating from '../components/delete-rating';
 import EmployeeRating from '../components/rating-detail';
-import { Trash } from 'lucide-react';
-import MonthYearPicker from '@/components/common/month-year-picker';
 
 const AdminMyRating = () => {
   const { expanded } = useSidebarStore();
@@ -41,11 +40,18 @@ const AdminMyRating = () => {
     setFilters({ search: value });
   };
 
-  const onSelectChange = (value: Record<string, any>) => {
-    if (value.year && value.month) {
-      setFilters({ month: value.month, year: value.year });
-    } else if (!value.year && !value.month) {
-      setFilters({});
+  const onSelectChange = (value?: string) => {
+    if (value) {
+      setFilters({ ...filters, month: value });
+    } else {
+      setFilters({ ...filters, month: '' });
+    }
+  };
+  const onYearChange = (value?: number) => {
+    if (value) {
+      setFilters({ ...filters, year: value });
+    } else {
+      setFilters({ ...filters, year: '' });
     }
   };
 
@@ -91,7 +97,10 @@ const AdminMyRating = () => {
       </Header>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 justify-items-start  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
-        <MonthYearPicker resetFields={() => onSelectChange({})} onSelect={(data) => onSelectChange(data)} />
+        <div className="flex gap-4">
+          <MonthPicker resetFields={() => onSelectChange('')} onSelect={(data) => onSelectChange(data)} />
+          <YearPickerCustom resetTrigger={() => onYearChange(undefined)} callback={(data) => onYearChange(data)} />
+        </div>
         <div className="gap-3 flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1   items-center ">
           <Button variant="primary" className="w-max">
             + Log

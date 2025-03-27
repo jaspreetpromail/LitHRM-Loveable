@@ -18,11 +18,13 @@ interface AddEditWorkShiftProps {
 const Schema = z.object({
   name: z.string(),
   shifts: z.object({
-    Monday: z.string(),
-    Tuesday: z.string(),
-    Wednesday: z.string(),
-    Thursday: z.string(),
-    Friday: z.string(),
+    monday: z.string(),
+    tuesday: z.string(),
+    wednesday: z.string(),
+    thursday: z.string(),
+    friday: z.string(),
+    saturday: z.string(),
+    sunday: z.string(),
   }),
 });
 
@@ -38,11 +40,13 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
     defaultValues: {
       name: data?.name || '',
       shifts: data?.shifts || {
-        Monday: '',
-        Tuesday: '',
-        Wednesday: '',
-        Thursday: '',
-        Friday: '',
+        monday: '',
+        tuesday: '',
+        wednesday: '',
+        thursday: '',
+        friday: '',
+        saturday: '',
+        sunday: '',
       },
     },
   });
@@ -63,10 +67,7 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
   ];
 
   const onSubmit: SubmitHandler<WorkShiftDetailsInput> = async (values) => {
-    const payload = {
-      name: values.name,
-    };
-
+    console.log(values);
     // try {
     //   setLoading(true);
     //   await create<IAddDepartment, IDepartment>('departments', payload);
@@ -100,15 +101,15 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
                 placeholder="Select Department"
               />
               <div className="flex justify-between items-center mt-2">
-                <div className='items-center'>
-                  <Typography variant="table" className='font-semibold'>
+                <div className="items-center">
+                  <Typography variant="table" className="font-semibold">
                     Monday
                   </Typography>
                 </div>
                 <div className="w-[50%]">
                   <SelectField
                     isMandatory={true}
-                    name="name"
+                    name={`shifts.monday`}
                     options={shiftOptions}
                     control={form.control}
                     placeholder="Select Shift"
@@ -116,15 +117,15 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
                 </div>
               </div>
               <div className="flex justify-between items-center mt-2">
-                <div className='items-center'>
-                  <Typography variant="table" className='font-semibold'>
+                <div className="items-center">
+                  <Typography variant="table" className="font-semibold">
                     Tuesday
                   </Typography>
                 </div>
                 <div className="w-[50%]">
                   <SelectField
                     isMandatory={true}
-                    name="name"
+                    name={`shifts.tuesday`}
                     options={shiftOptions}
                     control={form.control}
                     placeholder="Select Shift"
@@ -132,15 +133,15 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
                 </div>
               </div>
               <div className="flex justify-between items-center mt-2">
-                <div className='items-center'>
-                  <Typography variant="table" className='font-semibold'>
+                <div className="items-center">
+                  <Typography variant="table" className="font-semibold">
                     Wednesday
                   </Typography>
                 </div>
                 <div className="w-[50%]">
                   <SelectField
                     isMandatory={true}
-                    name="name"
+                    name={`shifts.wednesday`}
                     options={shiftOptions}
                     control={form.control}
                     placeholder="Select Shift"
@@ -148,15 +149,15 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
                 </div>
               </div>
               <div className="flex justify-between items-center mt-2">
-                <div className='items-center'>
-                  <Typography variant="table" className='font-semibold'>
+                <div className="items-center">
+                  <Typography variant="table" className="font-semibold">
                     Thursday
                   </Typography>
                 </div>
                 <div className="w-[50%]">
                   <SelectField
                     isMandatory={true}
-                    name="name"
+                    name={`shifts.thursday`}
                     options={shiftOptions}
                     control={form.control}
                     placeholder="Select Shift"
@@ -164,15 +165,15 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
                 </div>
               </div>
               <div className="flex justify-between items-center mt-2">
-                <div className='items-center'>
-                  <Typography variant="table" className='font-semibold'>
+                <div className="items-center">
+                  <Typography variant="table" className="font-semibold">
                     Friday
                   </Typography>
                 </div>
                 <div className="w-[50%]">
                   <SelectField
                     isMandatory={true}
-                    name="name"
+                    name={`shifts.friday`}
                     options={shiftOptions}
                     control={form.control}
                     placeholder="Select Shift"
@@ -180,15 +181,15 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
                 </div>
               </div>
               <div className="flex justify-between items-center mt-2">
-                <div className='items-center'>
-                  <Typography variant="table" className='font-semibold'>
+                <div className="items-center">
+                  <Typography variant="table" className="font-semibold">
                     Saturday
                   </Typography>
                 </div>
                 <div className="w-[50%]">
                   <SelectField
                     isMandatory={true}
-                    name="name"
+                    name={`shifts.saturday`}
                     options={shiftOptions}
                     control={form.control}
                     placeholder="Select Shift"
@@ -196,22 +197,21 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
                 </div>
               </div>
               <div className="flex justify-between items-center mt-2">
-                <div className='items-center'>
-                  <Typography variant="table" className='font-semibold'>
+                <div className="items-center">
+                  <Typography variant="table" className="font-semibold">
                     Sunday
                   </Typography>
                 </div>
                 <div className="w-[50%]">
                   <SelectField
                     isMandatory={true}
-                    name="name"
+                    name={`shifts.sunday`}
                     options={shiftOptions}
                     control={form.control}
                     placeholder="Select Shift"
                   />
                 </div>
               </div>
-
             </div>
           </div>
           <div className=" flex justify-center ml-1 gap-3 mt-6">

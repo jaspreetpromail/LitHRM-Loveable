@@ -72,7 +72,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
                 <Typography variant="small">Profile</Typography>
               </DropdownMenuItem>
               {user?.role?.code === 'EMPLOYEE' && (
-                <DropdownMenuItem onClick={() => onDialogChange('emp-change-password', true, { user })}>
+                <DropdownMenuItem onClick={() => onDialogChange('emp-change-password', true, { id: user?.id })}>
                   <Typography variant="small">Change Password</Typography>
                 </DropdownMenuItem>
               )}

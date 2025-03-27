@@ -372,3 +372,10 @@ export interface Employee {
   updatedAt: string;
   user: User;
 }
+
+export interface IDocuments {
+  id: string;
+  name: string;
+  employee: string;
+  documents: string[];
+}

@@ -1,12 +1,15 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
-import TextField from '@/components/form/text-field';
+import PasswordField from '@/components/form/password-field';
 import { Form } from '@/components/ui/form';
+import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
+import { removeKey } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface ChangePasswordProps {
@@ -16,40 +19,51 @@ interface ChangePasswordProps {
 const ChangePasswordSchema = z
   .object({
     oldPassword: z.string().min(6, 'Password should be at least 6 character long.'),
-    newPassword: z.string().min(6, 'Password should be at least 6 characters long.'),
+    password: z.string().min(6, 'Password should be at least 6 characters long.'),
     confirmPassword: z.string().min(6, 'Password should be at least 6 characters long.'),
   })
-  .refine((data) => data.newPassword === data.confirmPassword, {
+  .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords don't match.",
     path: ['confirmPassword'],
   });
 
 export type ChangePasswordInput = z.TypeOf<typeof ChangePasswordSchema>;
 
-interface changePasswordPayload {
+interface IResetPassword {
   password: string;
-  userId: string;
+  oldPassword: string;
 }
 
 const EmployeeChangePassword: React.FC<ChangePasswordProps> = ({ dialogKey }) => {
-  const { dialogs, onDialogChange } = useDialogStore();
+  const { dialogs, onDialogChange, data } = useDialogStore();
+  const [loading, setLoading] = useState<boolean>(false);
 
   const form = useForm<ChangePasswordInput>({
     resolver: zodResolver(ChangePasswordSchema),
     defaultValues: {
       oldPassword: '',
-      newPassword: '',
+      password: '',
       confirmPassword: '',
     },
   });
-
-  const onSubmit: SubmitHandler<ChangePasswordInput> = async (data) => {
-    onDialogChange(dialogKey, false);
+  const onSubmit: SubmitHandler<ChangePasswordInput> = async (values) => {
+    const payload = removeKey(values, ['confirmPassword']);
+    try {
+      setLoading(true);
+      const response = await update<IResetPassword, any>('users/resetPassword', data?.id, payload);
+      if (response) {
+        onDialogChange(dialogKey, false);
+      }
+    } catch (error) {
+      toast.error('Unable to change password');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
     return () => form.reset();
-  }, []);
+  }, [dialogs[dialogKey]]);
 
   return (
     <CustomDialog title="Change Password" className="max-w-[500px]" dialogKey={dialogKey}>
@@ -59,7 +73,7 @@ const EmployeeChangePassword: React.FC<ChangePasswordProps> = ({ dialogKey }) =>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 mt-4" noValidate>
               {/* Old Password Field */}
-              <TextField
+              <PasswordField
                 type="password"
                 name="oldPassword"
                 control={form.control}
@@ -68,16 +82,16 @@ const EmployeeChangePassword: React.FC<ChangePasswordProps> = ({ dialogKey }) =>
               />
 
               {/* New Password Field */}
-              <TextField
+              <PasswordField
                 type="password"
-                name="newPassword"
+                name="password"
                 control={form.control}
                 placeholder="Enter new password"
                 label="New Password"
               />
 
               {/* Confirm New Password Field */}
-              <TextField
+              <PasswordField
                 type="password"
                 name="confirmPassword"
                 control={form.control}
@@ -87,7 +101,7 @@ const EmployeeChangePassword: React.FC<ChangePasswordProps> = ({ dialogKey }) =>
 
               {/* Submit Button */}
               <div className="flex items-center justify-center">
-                <LoadingButton>Change Password</LoadingButton>
+                <LoadingButton isLoading={loading}>Change Password</LoadingButton>
               </div>
             </form>
           </Form>
