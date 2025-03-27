@@ -2,14 +2,12 @@ import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
-import { search } from '@/http/generic-api';
+import Header, { HeaderPageTitle } from '@/features/shared/header';
+import Pagination from '@/features/shared/pagination';
 import { useDialogStore, useManageLeaveTypeStore, useSidebarStore } from '@/stores';
-import { ILeaveType } from '@/types/leave-management';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
-import { Fragment, useEffect, useState } from 'react';
-import Header, { HeaderPageTitle } from '../shared/header';
-import Pagination from '../shared/pagination';
+import { Fragment, useState } from 'react';
 
 const LeaveMaxRule = () => {
   const { expanded } = useSidebarStore();

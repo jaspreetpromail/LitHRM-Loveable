@@ -162,10 +162,11 @@ const AddPolicy = () => {
                   type='text'
                   name="policyCategory"
                   control={form.control}
+                  label='Policy Name'
                   placeholder="Select policy type..."
                 />
               </div>
-              <div className="ml-1 gap-3 mt-4 mr-6 flex items-end">
+              <div className="ml-1 gap-3 mt-4 flex items-end">
                 <LoadingButton
                   isLoading={loading}
                   className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400"
@@ -178,7 +179,7 @@ const AddPolicy = () => {
         </Form>
       </div>
 
-      <div className="flex gap-3 px-6 flex-col lg:flex-row">
+      <div className="flex gap-3 flex-col lg:flex-row">
         <div className="bg-white box-shadow rounded-xl w-full">
           <JoditEditor
             ref={editor}

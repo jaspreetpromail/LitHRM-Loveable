@@ -63,11 +63,6 @@ const SIDEBAR_ITEMS = [
         title: 'Leave Notice Rule',
         extras: false,
       },
-      {
-        path: Paths.LEAVE_MAX_RULE,
-        title: 'Leave Max Rule',
-        extras: false,
-      },
      ],
     roles: ['SUPER_ADMIN'],
   },

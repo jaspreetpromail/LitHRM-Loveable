@@ -28,7 +28,6 @@ import { attendanceRoutes } from '@/features/attendance/attendance.routing';
 import { Paths } from '@/constants';
 import { leaveTypesRoutes } from '@/features/leave-types/leave-types.routing';
 import { leaveBalenceRoutes } from '@/features/leave-balance/leave-balance.routing';
-import { leaveMaxRuleRoutes } from '@/features/leave-max-rule/leave-max-rule.routing';
 import { leaveNoticeRuleRoutes } from '@/features/leave-notice-rule/leave-notice-rule.routing';
 import { workShiftRoutes } from '@/features/work-shift/work-shift.routing';
 
@@ -97,7 +96,6 @@ const App = () => {
         {renderRoutes(ratingManagementRoutes, user!, isAuthenticated)}
         {renderRoutes(leaveTypesRoutes, user!, isAuthenticated)}
         {renderRoutes(leaveBalenceRoutes, user!, isAuthenticated)}
-        {renderRoutes(leaveMaxRuleRoutes, user!, isAuthenticated)}
         {renderRoutes(leaveNoticeRuleRoutes, user!, isAuthenticated)}
         {renderRoutes(workShiftRoutes, user!, isAuthenticated)}
 

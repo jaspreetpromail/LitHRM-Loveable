@@ -282,6 +282,7 @@ const AdminLeaves = () => {
                         </span>
                       </td>
                     )}
+                    
                     {action === 'pending' && (
                       <td className="p-2" align="left">
                         <DropdownMenu>

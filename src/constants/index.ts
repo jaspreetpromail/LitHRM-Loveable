@@ -19,7 +19,6 @@ export const Paths = {
   LEAVE_TYPES:"/leaves/leave-types",
   LEAVE_BALANCE:"/leaves/leave-balance",
   LEAVE_NOTICE_RULE:"/leaves/leave-notice-rule",
-  LEAVE_MAX_RULE:"/leaves/leave-max-rule",
   MY_RATING: '/rating',
   SALARY: '/salary',
   NOTICE_BOARD: '/notice-board',

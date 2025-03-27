@@ -144,11 +144,12 @@ const EditPolicy = () => {
         <>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
-              <div className="flex justify-between  items-center mb-4">
+              <div className="flex justify-between items-center mb-4">
                 <TextField
                   type="text"
                   name="policyCategory"
                   control={form.control}
+                  label='Policy Name'
                   placeholder="Select policy type..."
                 />
 

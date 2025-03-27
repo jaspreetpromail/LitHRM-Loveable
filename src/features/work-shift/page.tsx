@@ -1,16 +1,14 @@
+import DebouncedSearchInput from '@/components/common/debounced-input';
 import { Button } from '@/components/ui/button';
-import { search } from '@/http/generic-api';
 import { useDepartmentsStore, useDialogStore, useSidebarStore } from '@/stores';
-import { IDepartment } from '@/types/leaves';
 import cn from '@/utils/cn';
+import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
-import Loader from '@/components/common/loaders/loader';
-import EntitiesNotFound from '../shared/entities-not-found';
-import { Edit, Trash } from 'lucide-react';
-import DebouncedSearchInput from '@/components/common/debounced-input';
+import DeleteWorkShift from './components/delete-work-shift';
+import AddEditWorkShift from './components/add-edit-workShift';
 
 const WorkShift = () => {
   const { onDialogChange } = useDialogStore();
@@ -96,6 +94,14 @@ const WorkShift = () => {
       },
     },
   ];
+  
+  const fetchAgain = () => {
+    fetchAgain();
+  };
+
+  const deleteWorkShift = (id: string) => {
+    onDialogChange('delete-work-shift', true, id);
+  };
 
   return (
     <Fragment>
@@ -107,8 +113,8 @@ const WorkShift = () => {
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <div></div>
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max">
-            + Add
+          <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-work-shift', true)}>
+            + Add Work Shift
           </Button>
         </div>
       </div>
@@ -134,7 +140,7 @@ const WorkShift = () => {
                   <td>
                     <span className="pl-10 text-[#4a4949] text-xs">{item.department}</span>
                   </td>
-                  <td className='break-words w-1/2'>
+                  <td className="break-words w-1/2">
                     <span className="text-[#4a4949] text-xs">
                       {Object.entries(item.shifts)
                         .map(([day, shift]) => `${day}: ${shift}`)
@@ -143,10 +149,20 @@ const WorkShift = () => {
                   </td>
                   <td className="pr-8 p-2 text-end">
                     <div className="flex justify-end gap-2">
-                      <Button size="sm" variant="outline" className="border-orange-400">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-orange-400"
+                        onClick={() => onDialogChange('add-edit-work-shift', true, { id: item.id })}
+                      >
                         <Edit size={16} />
                       </Button>
-                      <Button size="sm" variant="outline" className="border-red-500 text-red-500">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-red-500 text-red-500"
+                        onClick={() => deleteWorkShift(item.id.toString())}
+                      >
                         <Trash size={16} />
                       </Button>
                     </div>
@@ -166,6 +182,8 @@ const WorkShift = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
+      <AddEditWorkShift fetchAgain={fetchAgain} dialogKey='add-edit-work-shift'/>
+      <DeleteWorkShift fetchAgain={fetchAgain} dialogKey="delete-work-shift" />
     </Fragment>
   );
 };
