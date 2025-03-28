@@ -206,7 +206,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
                               </span>
                             </div>
                           </div>
-                          <span className="text-xs text-[#F35162] bg-[#fedde1] rounded-2xl h-8 px-4 pt-2 text-center">
+                          <span className="text-xs text-green-500 bg-green-100 rounded-2xl h-8 px-4 pt-2 text-center">
                             Active
                           </span>
                         </div>

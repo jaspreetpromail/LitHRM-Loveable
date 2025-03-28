@@ -10,12 +10,12 @@ import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
-import AddEditMaxRule from './components/add-edit-max-rule';
 import AddEditNoticeRule from './components/add-edit-notice-rule';
-import DeleteMaxRule from './components/delete-max-rule';
-import DeleteNoticeRule from './components/delete-notice-rule';
+import DeleteNoticeRule from './components/delete-rule';
 import { INoticeRule } from '@/types/rules';
 import { useActionStore } from './components/toggle-store';
+import EntitiesNotFound from '../shared/entities-not-found';
+import AddEditMaxRule from './components/add-edit-max-rule';
 
 const LeaveNoticeRule = () => {
   const { expanded } = useSidebarStore();
@@ -60,16 +60,6 @@ const LeaveNoticeRule = () => {
       setRequestLoading(false);
     }
   };
-
-  const deleteNoticeRule = (id?: string) => {
-    onDialogChange('deleteNoticeRule', true, id);
-  };
-
-  const deleteMaxRule = (id?: string) => {
-    onDialogChange('deleteMaxRule', true, id);
-  };
-
-  console.log('object');
 
   useEffect(() => {
     fetch();
@@ -141,7 +131,7 @@ const LeaveNoticeRule = () => {
             )}
           >
             {action !== 'maxRule' && (
-              <table className="xl:w-full w-max">
+              <table className="lg:w-full w-max">
                 <thead className="text-[#a9abac] text-xs">
                   <tr className="h-12 border-b">
                     <th align="left" className="pl-5 p-2 font-thin">
@@ -175,7 +165,7 @@ const LeaveNoticeRule = () => {
                       </td>
                       <td align="center" className="p-2">
                         <div className="grid grid-cols-1 gap-1">
-                          {item.leaveTypes?.map((leave) => <Typography variant="table"> {leave.name} </Typography>)}
+                          {item?.leaveTypes?.map((leave) => <Typography variant="table"> {leave?.name} </Typography>)}
                         </div>
                       </td>
                       <td align="center" className="p-2 text-center">
@@ -206,7 +196,7 @@ const LeaveNoticeRule = () => {
                             size={'sm'}
                             variant={'outline'}
                             className="border-red-500 text-red-500"
-                            onClick={() => deleteNoticeRule(item?.id)}
+                            onClick={() => onDialogChange('delete-rule', true, { id: item?.id })}
                           >
                             <Trash size={16} />
                           </Button>
@@ -252,56 +242,70 @@ const LeaveNoticeRule = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {entities?.map((item) => (
-                    <tr key={item?.id} className="hover:bg-[#F2F2F2]">
-                      <td className="pl-5 p-2">
-                        <Typography variant="table">{item?.name}</Typography>
-                      </td>
-                      <td className="p-2">
-                        <Typography variant="table">{''}</Typography>
-                      </td>
-                      <td className="p-2">
-                        <Typography variant="table">{item?.maxLeaveCount}</Typography>
-                      </td>
-                      <td className="p-2">
-                        <Typography variant="table">{item?.maxTimes}</Typography>
-                      </td>
-                      <td className="p-2">
-                        <Typography variant="table">{item?.includeWeekends ? 'Yes' : 'No'}</Typography>
-                      </td>
-                      <td className="p-2">
-                        <Typography variant="table">{item?.includeHolidays ? 'Yes' : 'No'}</Typography>
-                      </td>
-                      <td className="p-2">
-                        <Typography variant="table">{item?.failureMessage}</Typography>
-                      </td>
-                      <td className="p-2">
-                        <Typography variant="table">
-                          {item?.allowManagerApproval ? 'Required' : 'Not Required'}
-                        </Typography>
-                      </td>
-                      <td className="pl-3 p-2">
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="border-orange-400"
-                            onClick={() => onDialogChange('add-edit-max-rule', true, { id: item?.id })}
-                          >
-                            <Edit size={16} />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="border-red-500 text-red-500"
-                            onClick={() => deleteMaxRule(item?.id)}
-                          >
-                            <Trash size={16} />
-                          </Button>
-                        </div>
+                  {entities && entities.length <= 0 ? (
+                    <tr>
+                      <td colSpan={9}>
+                        <EntitiesNotFound name={action === 'noticeRule' ? 'Notice Rules' : 'Max Rules'} />
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    entities?.map((item) => (
+                      <tr key={item?.id} className="hover:bg-[#F2F2F2]">
+                        <td align="left" className="pl-5 p-2">
+                          <Typography variant="table">{item?.name}</Typography>
+                        </td>
+                        <td align="center" className="p-2">
+                          <Typography variant="table">
+                            <div className="grid grid-cols-1 gap-1">
+                              {item?.leaveTypes?.map((leave) => (
+                                <Typography variant="table"> {leave?.name} </Typography>
+                              ))}
+                            </div>
+                          </Typography>
+                        </td>
+                        <td align="center" className="p-2">
+                          <Typography variant="table">{item?.maxLeaveCount}</Typography>
+                        </td>
+                        <td align="center" className="p-2">
+                          <Typography variant="table">{item?.maxTimes}</Typography>
+                        </td>
+                        <td align="center" className="p-2">
+                          <Typography variant="table">{item?.includeWeekends ? 'Yes' : 'No'}</Typography>
+                        </td>
+                        <td align="center" className="p-2">
+                          <Typography variant="table">{item?.includeHolidays ? 'Yes' : 'No'}</Typography>
+                        </td>
+                        <td align="left" className="p-2 w-3/12 break-words">
+                          <Typography variant="table">{item?.failureMessage}</Typography>
+                        </td>
+                        <td align="center" className="p-2">
+                          <Typography variant="table">
+                            {item?.allowManagerApproval ? 'Required' : 'Not Required'}
+                          </Typography>
+                        </td>
+                        <td align="right" className="pl-3 p-2">
+                          <div className="flex w-full justify-end gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="border-orange-400"
+                              onClick={() => onDialogChange('add-edit-max-rule', true, { id: item?.id })}
+                            >
+                              <Edit size={16} />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="border-red-500 text-red-500"
+                              onClick={() => onDialogChange('delete-rule', true, { id: item?.id })}
+                            >
+                              <Trash size={16} />
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             )}
@@ -322,8 +326,7 @@ const LeaveNoticeRule = () => {
       />
       <AddEditMaxRule fetchAgain={fetch} dialogKey="add-edit-max-rule" />
       <AddEditNoticeRule fetchAgain={fetch} dialogKey="add-edit-notice-rule" />
-      <DeleteNoticeRule fetchAgain={fetch} dialogKey="deleteNoticeRule" />
-      <DeleteMaxRule fetchAgain={fetch} dialogKey="deleteMaxRule" />
+      <DeleteNoticeRule fetchAgain={fetch} dialogKey="delete-rule" />
     </Fragment>
   );
 };

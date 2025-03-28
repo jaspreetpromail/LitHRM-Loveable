@@ -201,8 +201,10 @@ const Employees = () => {
                         <Typography variant="table">{dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}</Typography>
                       </div>
                     </td>
-                    <td className="p-2">
-                      <span className="text-xs text-[#4a4949]">{user?.user?.status}</span>
+                    <td align="center" className="p-2">
+                      <span className="text-xs w-max text-green-500 bg-green-100 rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center">
+                        {user?.user?.status}
+                      </span>
                     </td>
                     <td className="pl-2 items-end">
                       <div className="flex gap-2">
