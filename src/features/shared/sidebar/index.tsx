@@ -60,7 +60,7 @@ const SIDEBAR_ITEMS = [
       },
       {
         path: Paths.LEAVE_NOTICE_RULE,
-        title: 'Leave Notice Rule',
+        title: 'Leave Rules',
         extras: false,
       },
      ],

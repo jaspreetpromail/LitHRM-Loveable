@@ -282,7 +282,7 @@ const AdminLeaves = () => {
                         </span>
                       </td>
                     )}
-                    
+
                     {action === 'pending' && (
                       <td className="p-2" align="left">
                         <DropdownMenu>
@@ -291,27 +291,30 @@ const AdminLeaves = () => {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
                             <DropdownMenuItem
-                              onClick={() =>
-                                onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id })
-                              }
+                              onClick={(e) => {
+                                onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id }),
+                                  e.stopPropagation();
+                              }}
                             >
                               <Typography variant="small">Reject</Typography>
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              onClick={() =>
-                                onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id })
-                              }
+                              onClick={(e) => {
+                                onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id }),
+                                  e.stopPropagation();
+                              }}
                             >
                               <Typography variant="small">Approve</Typography>
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              onClick={() =>
-                                onDialogChange('leaveAction', true, { path: 'cancel', leaveId: leave?.id })
-                              }
+                              onClick={(e) => {
+                                onDialogChange('leaveAction', true, { path: 'cancel', leaveId: leave?.id }),
+                                  e.stopPropagation();
+                              }}
                             >
                               <Typography variant="small">Cancel</Typography>
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => deleteLeave(leave?.id)}>
+                            <DropdownMenuItem onClick={(e) => deleteLeave(leave?.id)}>
                               <Typography variant="small">Delete</Typography>
                             </DropdownMenuItem>
                           </DropdownMenuContent>
@@ -329,11 +332,12 @@ const AdminLeaves = () => {
                             {getStatusBasedActions(leave?.status).map((option) => (
                               <DropdownMenuItem
                                 key={option.action}
-                                onClick={() =>
+                                onClick={(e) => {
                                   option.action === 'delete'
                                     ? deleteLeave(leave?.id)
-                                    : onDialogChange('leaveAction', true, { path: option.action, leaveId: leave?.id })
-                                }
+                                    : onDialogChange('leaveAction', true, { path: option.action, leaveId: leave?.id }),
+                                    e.stopPropagation();
+                                }}
                               >
                                 <Typography variant="small">{option.label}</Typography>
                               </DropdownMenuItem>
