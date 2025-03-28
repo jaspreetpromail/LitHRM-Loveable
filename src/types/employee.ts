@@ -285,7 +285,6 @@ export interface IEditCategories {
 
 export interface IEditPolicy {
   text: string;
-  link: string;
 }
 
 export interface IPolicies {
@@ -372,4 +371,11 @@ export interface Employee {
   createdAt: string;
   updatedAt: string;
   user: User;
+}
+
+export interface IDocuments {
+  id: string;
+  name: string;
+  employee: string;
+  documents: string[];
 }

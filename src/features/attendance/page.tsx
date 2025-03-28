@@ -15,6 +15,7 @@ import Pagination from '../shared/pagination';
 import AddAttendance from './components/add-attendance';
 import DeleteAttendance from './components/delete-attendance';
 import EditAttendance from './components/edit-attendance';
+import { Edit, Trash } from 'lucide-react';
 
 const Attendance = () => {
   const {
@@ -118,7 +119,7 @@ const Attendance = () => {
                   <th className="p-2 font-thin">End Time</th>
                   <th className="p-2 font-thin">Date</th>
                   <th className="md:pr-4 p-2 font-thin">Status</th>
-                  <th className="md:pr-4 p-2 font-thin text-center">Actions</th>
+                  <th className="pr-8 p-2 font-thin text-end">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -172,24 +173,28 @@ const Attendance = () => {
                       </div>
                     </td>
 
-                    <td>
+                    <td className='p-2'>
                       <Typography variant="table">{item.status}</Typography>
                     </td>
 
                     <td className="pr-8 p-3 text-end">
                       <div className="flex justify-end gap-4">
-                        <img
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
                           onClick={() => editAttendance(item)}
-                          className="h-3 w-3 cursor-pointer"
-                          src="/images/edit.svg"
-                          alt="edit-button"
-                        />
-                        <img
+                          className="border-orange-400"
+                        >
+                          <Edit size={16} />
+                        </Button>
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          className="border-red-500 text-red-500"
                           onClick={() => deleteAttendance(item.id)}
-                          className="h-3 w-3 cursor-pointer"
-                          src="/images/trash.svg"
-                          alt="delete-button"
-                        />
+                        >
+                          <Trash size={16} />
+                        </Button>
                       </div>
                     </td>
                   </tr>

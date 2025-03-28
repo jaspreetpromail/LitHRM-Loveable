@@ -112,3 +112,67 @@ input[type='number'] {
 .text-xxs {
   font-size: 11px;
 }
+ol,
+menu {
+  list-style: auto;
+  margin: auto;
+  padding: 0px 0px 0px 30px;
+}
+ul,
+menu {
+  list-style: disc;
+  margin: auto;
+  padding: 0px 0px 0px 30px;
+}
+
+.jodit-container {
+  margin-top: 2px;
+  box-shadow: rgba(99, 99, 99, 0.2) 0px 0px 8px 0px !important;
+  border: none !important;
+  font-family: 'Open Sans', sans-serif !important;
+  ol,
+  menu {
+    list-style: auto;
+    margin: auto;
+    padding: 0px 0px 0px 30px;
+  }
+  ul,
+  menu {
+    list-style: disc;
+    margin: auto;
+    padding: 0px 0px 0px 30px;
+  }
+ 
+}
+.jodit-container h1,
+.jodit-container h2,
+.jodit-container h3,
+.jodit-container h4,
+.jodit-container h5 {
+  font-family: 'PT Sans Narrow' !important;
+  span {
+    font-family: 'PT Sans Narrow' !important;
+    strong {
+      font-family: 'PT Sans Narrow' !important;
+    }
+  }
+  strong {
+    font-family: 'PT Sans Narrow' !important;
+    span {
+      font-family: 'PT Sans Narrow' !important;
+    }
+  }
+}
+.jodit-container p,
+.jodit-container span,
+.jodit-container div {
+  font-family: 'Open Sans', sans-serif;
+}
+.jodit-workplace {
+  height: 100% !important;
+  min-height: 100% !important;
+  .jodit-wysiwyg {
+    height: calc(100dvh - 210px) !important;
+    min-height: 100% !important;
+  }
+}

@@ -18,12 +18,17 @@ export const Paths = {
   LEAVES_LIST:"/leaves/leaves-list",
   LEAVE_TYPES:"/leaves/leave-types",
   LEAVE_BALANCE:"/leaves/leave-balance",
+  LEAVE_NOTICE_RULE:"/leaves/leave-notice-rule",
   MY_RATING: '/rating',
   SALARY: '/salary',
   NOTICE_BOARD: '/notice-board',
   POLICIES: '/policies',
+  POLICIES_DETAILS: '/policies/:id',
+  POLICIES_EDIT:"/policies/edit/:id",
+  ADD_POLICY: '/policies/add-policy',
   CALENDAR: '/calendar',
   OUR_RULES: '/our-rules',
+  WORK_SHIFT:"/work-shift",
   ADMINISTRATOR: '/administrator',
   DEPARTMENT: '/administrator/department',
   RATING_FACTORS: '/administrator/rating-factors',
@@ -36,12 +41,6 @@ export const Paths = {
   ADD_EMPLOYEE: '/employees/add-employee',
   EDIT_EMPLOYEE: '/employees/edit-employee/:id',
   EMPLOYEE_DETAILS: '/employees/employee-details/:id',
-
-  
-
-
-
-
 
 //employe rotes 
 

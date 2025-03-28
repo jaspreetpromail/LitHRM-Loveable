@@ -1,5 +1,5 @@
 import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
-import { IAttendance, ICategories, IEmployee, IRatingFactor, IRatings } from '@/types/employee';
+import { IAttendance, ICategories, IDocuments, IEmployee, IRatingFactor, IRatings } from '@/types/employee';
 import { IDepartment, IDesignation, IHoliday, ILeave, ILeaveType } from '@/types/leaves';
 import { IRMyRating } from '@/types/my-rating';
 import { Policy } from '@/types/policies';
@@ -11,6 +11,7 @@ import { useCategoryTabsStore } from './categories-tabs-store';
 import { useDialogStore } from './dialog';
 import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
+import { INoticeRule } from '@/types/rules';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');
@@ -35,6 +36,8 @@ const useTimelinesStore = createEntityStore<any>('timelines');
 const useFactorStore = createEntityStore<any>('factor');
 const useManageLeaveTypeStore = createEntityStore<any>('manageLeaveTypes');
 const useLeaveBalanceStore = createEntityStore<any>('leave-balance');
+const useDocumentsStore = createEntityStore<IDocuments>('documents');
+const useLeaveRulesStore = createEntityStore<INoticeRule>('leave-rules');
 
 const resetStore = () => {
   useAlertStore.getState().reset?.();
@@ -65,7 +68,8 @@ const resetStore = () => {
   useFactorStore.getState().reset?.();
   useManageLeaveTypeStore.getState().reset?.();
   useLeaveBalanceStore.getState().reset?.();
-
+  useDocumentsStore.getState().reset?.();
+  useLeaveRulesStore.getState().reset?.();
 };
 
 export {
@@ -79,7 +83,9 @@ export {
   useDesignationOptionsStore,
   useDesignationStore,
   useDialogStore,
-  useEmployeeStore, useFactorStore, useHolidaysStore,
+  useEmployeeStore,
+  useFactorStore,
+  useHolidaysStore,
   useLeaveStore,
   useLoadingStore,
   useMyRatingStore,
@@ -97,4 +103,6 @@ export {
   useLeaveBalanceStore,
   useAttendanceStore,
   useManageLeaveTypeStore,
+  useDocumentsStore,
+  useLeaveRulesStore,
 };

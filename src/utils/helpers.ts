@@ -83,3 +83,27 @@ export const removeEmptyKeysValues = (obj: { [key: string]: any }) => {
     .filter(([_, v]) => v !== '' && v !== null && v !== undefined)
     .reduce((acc, [k, v]) => ({ ...acc, [k]: v }), {});
 };
+
+export const removeKey = <T, K extends keyof T>(obj: T, keys: K[]): Omit<T, K> => {
+  const result: Partial<T> = { ...obj };
+  keys.forEach((key) => {
+    delete result[key];
+  });
+  return result as Omit<T, K>;
+};
+
+export const getImgFromFile = (file: File): Promise<string | ArrayBuffer | null> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onloadend = () => {
+      resolve(reader.result);
+    };
+
+    reader.onerror = () => {
+      reject(new Error('Failed to read file'));
+    };
+
+    reader.readAsDataURL(file);
+  });
+};

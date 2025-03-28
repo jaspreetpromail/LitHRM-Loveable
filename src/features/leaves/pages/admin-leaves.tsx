@@ -10,7 +10,7 @@ import { STATUS_LEAVES } from '@/constants/select-options';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
-import { remove, search } from '@/http/generic-api';
+import { search } from '@/http/generic-api';
 import { useDialogStore, useLeaveStore, useSidebarStore } from '@/stores';
 import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
@@ -20,6 +20,7 @@ import { Check, Info, X } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import DeleteLeave from '../components/delete-leave';
+import EmployeeLeaveDetails from '../components/employee-leave-detail';
 import LeaveAction from '../components/leave-action';
 import LeaveBalance from '../components/leave-balance';
 import { useActionStore } from '../components/toggle-store';
@@ -124,6 +125,9 @@ const AdminLeaves = () => {
   const deleteLeave = (id: string) => {
     onDialogChange('deleteLeave', true, id);
   };
+  const openLeave = (item: ILeave) => {
+    onDialogChange('detailLeaves', true, item);
+  };
 
   return (
     <Fragment>
@@ -189,9 +193,9 @@ const AdminLeaves = () => {
                   <th className="pl-6 font-thin">Employee details</th>
                   <th className="p-2 font-thin">Duration</th>
                   <th className="p-2 font-thin">Type</th>
-                  <th className="p-2 font-thin">Subject</th>
-                  <th className="pl-7 font-thin">Reason</th>
-                
+
+                  <th className="p-2 font-thin">Description</th>
+
                   {action !== 'pending' && (
                     <th align="center" className="p-2 font-thin">
                       <CustomSelect
@@ -203,12 +207,12 @@ const AdminLeaves = () => {
                     </th>
                   )}
 
-                  <th className="pl-2 font-thin"></th>
+                  <th className="pl-2 font-thin">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {entities.map((leave) => (
-                  <tr key={leave.id} className="hover:bg-[#F2F2F2]">
+                  <tr onClick={() => openLeave(leave)} key={leave.id} className="hover:bg-[#F2F2F2]">
                     <td className="p-2 pl-6">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-primary">
@@ -236,21 +240,19 @@ const AdminLeaves = () => {
                       <span className="text-xs capitalize text-[#4a4949]">{leave?.leaveType?.name ?? 'N/A'}</span>
                     </td>
 
-                    <td className="p-2">
-                      <Typography variant="table">{leave?.subject || 'N/A'}</Typography>
-                    </td>
-
                     <td className="p-2 text-left">
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <Button variant="white" className="bg-transparent">
-                              {leave?.reason.substring(0, 10)}...
+                              {leave?.description?.length > 10
+                                ? `${leave?.description.substring(0, 10)}...`
+                                : leave?.description || 'N/A'}
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent className="bg-gray-100 box-shadow">
-                            <Typography variant="small" className="text-">
-                              {leave?.reason}
+                            <Typography variant="small" className="text-gray-700">
+                              {leave?.description || 'N/A'}
                             </Typography>
                           </TooltipContent>
                         </Tooltip>
@@ -280,6 +282,7 @@ const AdminLeaves = () => {
                         </span>
                       </td>
                     )}
+
                     {action === 'pending' && (
                       <td className="p-2" align="left">
                         <DropdownMenu>
@@ -288,27 +291,30 @@ const AdminLeaves = () => {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
                             <DropdownMenuItem
-                              onClick={() =>
-                                onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id })
-                              }
+                              onClick={(e) => {
+                                onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id }),
+                                  e.stopPropagation();
+                              }}
                             >
                               <Typography variant="small">Reject</Typography>
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              onClick={() =>
-                                onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id })
-                              }
+                              onClick={(e) => {
+                                onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id }),
+                                  e.stopPropagation();
+                              }}
                             >
                               <Typography variant="small">Approve</Typography>
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              onClick={() =>
-                                onDialogChange('leaveAction', true, { path: 'cancel', leaveId: leave?.id })
-                              }
+                              onClick={(e) => {
+                                onDialogChange('leaveAction', true, { path: 'cancel', leaveId: leave?.id }),
+                                  e.stopPropagation();
+                              }}
                             >
                               <Typography variant="small">Cancel</Typography>
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => deleteLeave(leave?.id)}>
+                            <DropdownMenuItem onClick={(e) => deleteLeave(leave?.id)}>
                               <Typography variant="small">Delete</Typography>
                             </DropdownMenuItem>
                           </DropdownMenuContent>
@@ -326,11 +332,12 @@ const AdminLeaves = () => {
                             {getStatusBasedActions(leave?.status).map((option) => (
                               <DropdownMenuItem
                                 key={option.action}
-                                onClick={() =>
+                                onClick={(e) => {
                                   option.action === 'delete'
                                     ? deleteLeave(leave?.id)
-                                    : onDialogChange('leaveAction', true, { path: option.action, leaveId: leave?.id })
-                                }
+                                    : onDialogChange('leaveAction', true, { path: option.action, leaveId: leave?.id }),
+                                    e.stopPropagation();
+                                }}
                               >
                                 <Typography variant="small">{option.label}</Typography>
                               </DropdownMenuItem>
@@ -344,7 +351,7 @@ const AdminLeaves = () => {
 
                 {entities.length === 0 && (
                   <tr>
-                    <td align="center" colSpan={4}>
+                    <td align="center" colSpan={6}>
                       <EntitiesNotFound name="Leaves" />
                     </td>
                   </tr>
@@ -365,6 +372,7 @@ const AdminLeaves = () => {
       ) : (
         <Loader />
       )}
+      <EmployeeLeaveDetails dialogKey="detailLeaves" />
       <LeaveBalance dialogKey="leaveBalance" />
       <DeleteLeave fetchAgain={fetch} dialogKey="deleteLeave" />
       <LeaveAction fetchAgain={fetch} dialogKey="leaveAction" />

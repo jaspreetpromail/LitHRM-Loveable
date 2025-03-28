@@ -12,6 +12,30 @@ const PoliciesPage = lazyLoad(
   },
 );
 
+const PoliciesDetails = lazyLoad(
+  () => import('@/features/policies/components/detail'),
+  (module) => module.default,
+  {
+    fallback: <ModuleLoader />,
+  },
+);
+
+const AddPolicy = lazyLoad(
+  () => import('@/features/policies/components/Add-policy'),
+  (module) => module.default,
+  {
+    fallback: <ModuleLoader />,
+  },
+);
+const EditPolicy = lazyLoad(
+  () => import('@/features/policies/components/edit-policy'),
+  (module) => module.default,
+  {
+    fallback: <ModuleLoader />,
+  },
+);
+
+
 export const policiesRoutes = [
   {
     path: Paths.POLICIES,
@@ -19,6 +43,31 @@ export const policiesRoutes = [
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
       isAuthenticated && ['SUPER_ADMIN', 'EMPLOYEE'].includes(user?.role?.code ?? ''),
+    redirectRoute: Paths.LOGIN,
+  },
+
+  {
+    path: Paths.POLICIES_DETAILS,
+    element: <PoliciesDetails />,
+    layout: MainLayout,
+    guard: (user: UserModel, isAuthenticated: boolean) =>
+      isAuthenticated && ['SUPER_ADMIN',"EMPLOYEE"].includes(user?.role?.code ?? ''),
+    redirectRoute: Paths.LOGIN,
+  },
+  {
+    path: Paths.POLICIES_EDIT,
+    element: <EditPolicy />,
+    layout: MainLayout,
+    guard: (user: UserModel, isAuthenticated: boolean) =>
+      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
+    redirectRoute: Paths.LOGIN,
+  },
+  {
+    path: Paths.ADD_POLICY,
+    element: <AddPolicy/>,
+    layout: MainLayout,
+    guard: (user: UserModel, isAuthenticated: boolean) =>
+      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
 ];

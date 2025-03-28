@@ -7,6 +7,7 @@ import cn from '@/utils/cn';
 import AddProjects from './components/add-projects';
 import DeleteProjects from './components/delete-projects';
 import EditProjects from './components/edit-projects';
+import { Edit, Trash } from 'lucide-react';
 
 const Projects = () => {
   const { expanded } = useSidebarStore();
@@ -14,7 +15,7 @@ const Projects = () => {
 
   const { entities: items, filters, setFilters } = useProjectsStore();
 
-  const onSearch = (value: string) => { 
+  const onSearch = (value: string) => {
     setFilters({ search: value });
   };
 
@@ -89,7 +90,7 @@ const Projects = () => {
               <th className="font-thin">Start Date</th>
               <th className="font-thin">Project Name</th>
               <th className="font-thin">Status</th>
-              <th className="text-right font-thin pr-7">Action</th>
+              <th className="text-center pl-14 font-thin">Action</th>
             </tr>
           </thead>
           <tbody className="w-max">
@@ -118,15 +119,23 @@ const Projects = () => {
                   </span>
                 </td>
 
-                <td className="p-2">
-                  <div className="flex justify-end gap-4 pr-5">
-                    <img
+                <td className="p-2 pr-5">
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      size={'sm'}
+                      variant={'outline'}
                       onClick={editProjects}
-                      className="h-3 w-3 cursor-pointer"
-                      src="/images/edit.svg"
-                      alt="edit-button"
-                    />
-                    <img onClick={deleteProjects} className="h-3 w-3 cursor-pointer" src="/images/trash.svg" alt="" />
+                      className="border-orange-400"
+                    >
+                      <Edit size={16} />
+                    </Button>
+                    <Button
+                      size={'sm'}
+                      variant={'outline'}
+                      className="border-red-500 text-red-500"
+                      onClick={deleteProjects}                    >
+                      <Trash size={16} />
+                    </Button>
                   </div>
                 </td>
               </tr>

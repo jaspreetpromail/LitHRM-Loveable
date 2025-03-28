@@ -3,14 +3,18 @@ export interface ILeave {
   fromDate: string; // ISO date string
   toDate: string; // ISO date string
   leaveDaysCount: number;
-  subject: string;
-  reason: string;
+  description: string;
   leaveType: ILeaveType;
   status: string; // e.g., 'pending'
   duration: string; // e.g., 'full'
   createdAt: string; // ISO date string
   updatedAt: string; // ISO date string
   createdBy: CreatedBy;
+  dates?: {
+    date: string;
+    dayType: string;
+    timeOfDay: string;
+  }[];
 }
 
 export interface ILeaveType {
@@ -110,8 +114,7 @@ export interface IMyRating {
 
 export interface IPolicies {
   text: string;
-  policyCategoryId: string;
-  link: string;
+  policyCategory: string;
 }
 
 export interface ICategories {

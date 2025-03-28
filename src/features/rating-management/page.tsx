@@ -20,6 +20,7 @@ import Pagination from '../shared/pagination';
 import AddRatings, { LoadingSkeleton } from './components/add-ratings';
 import DeleteRatings from './components/delete-ratings';
 import EditRatings from './components/edit-ratings';
+import { Edit, Trash } from 'lucide-react';
 
 const RatingManagement = () => {
   const { onDialogChange } = useDialogStore();
@@ -186,7 +187,7 @@ const RatingManagement = () => {
                 <th className="p-3 font-thin">Values</th>
                 <th className="p-3 font-thin">Department</th>
                 <th className="p-3 font-thin">Designation</th>
-                <th className="font-thin text-end pr-8">Action</th>
+                <th className="font-thin text-end pr-24">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">
@@ -195,7 +196,7 @@ const RatingManagement = () => {
                   {
                     <>
                       <td className="pl-10 p-3">
-                        <p className="text-[#4a4949] text-xs truncate">{item?.ratingFactor?.factor?.name || 'N/A'}</p>
+                        <Typography variant='table' className="w-1/2">{item?.ratingFactor?.factor?.name || 'N/A'}</Typography>
                       </td>
                       <td className="px-3 py-2 w-32">
                         {item?.ratingFactor?.ratingValues?.map((item: any) => (
@@ -213,20 +214,24 @@ const RatingManagement = () => {
                     <Typography variant="table">{item?.designation?.name || 'N/A'}</Typography>
                   </td>
 
-                  <td className="pr-8 p-3">
-                    <div className="flex gap-4 justify-end">
-                      <img
+                  <td className="pr-8 p-2">
+                    <div className="flex gap-2 justify-end">
+                      <Button
+                        size={'sm'}
+                        variant={'outline'}
                         onClick={() => editRatings(item)}
-                        className="h-3 w-3 cursor-pointer"
-                        src="/images/edit.svg"
-                        alt="edit-button"
-                      />
-                      <img
+                        className="border-orange-400"
+                      >
+                        <Edit size={16} />
+                      </Button>
+                      <Button
+                        size={'sm'}
+                        variant={'outline'}
+                        className="border-red-500 text-red-500"
                         onClick={() => deleteRatings(item.id)}
-                        className="h-3 w-3 cursor-pointer"
-                        src="/images/trash.svg"
-                        alt="delete-btn"
-                      />
+                      >
+                        <Trash size={16} />
+                      </Button>
                     </div>
                   </td>
                 </tr>

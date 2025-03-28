@@ -14,6 +14,7 @@ import { useDialogStore } from '@/stores/dialog';
 import { useAuthStore } from '@/stores/auth';
 import { Paths } from '@/constants';
 import Logout from './logout';
+import EmployeeChangePassword from './components/employee-change-password';
 
 interface CommonProps {
   children: ReactNode;
@@ -70,6 +71,11 @@ const Header: React.FC<CommonProps> = ({ children }) => {
               <DropdownMenuItem onClick={handleProfileClick}>
                 <Typography variant="small">Profile</Typography>
               </DropdownMenuItem>
+              {user?.role?.code === 'EMPLOYEE' && (
+                <DropdownMenuItem onClick={() => onDialogChange('emp-change-password', true, { id: user?.id })}>
+                  <Typography variant="small">Change Password</Typography>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem onClick={handleLogoutClick}>
                 <Typography variant="small">Logout</Typography>
               </DropdownMenuItem>
@@ -78,6 +84,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
         </div>
       </div>
       <Logout dialogKey="logout" />
+      <EmployeeChangePassword dialogKey="emp-change-password" />
     </header>
   );
 };

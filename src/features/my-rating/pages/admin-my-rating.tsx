@@ -1,10 +1,10 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
-import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
+import MonthPicker from '@/components/common/month-picker';
 import { Typography } from '@/components/common/typography';
+import YearPickerCustom from '@/components/common/year-picker-custom';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { RATING } from '@/constants/select-options';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
@@ -12,6 +12,7 @@ import { search } from '@/http/generic-api';
 import { useDialogStore, useMyRatingStore, useSidebarStore } from '@/stores';
 import { IRMyRating } from '@/types/my-rating';
 import cn from '@/utils/cn';
+import { Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import AddEmployeeRating from '../components/add-employee-rating';
 import DeleteRating from '../components/delete-rating';
@@ -39,14 +40,21 @@ const AdminMyRating = () => {
     setFilters({ search: value });
   };
 
-  const onSelectChange = (value: string) => {
-    if (value === 'all') {
-      setFilters({});
-      return;
+  const onSelectChange = (value?: string) => {
+    if (value) {
+      setFilters({ ...filters, month: value });
+    } else {
+      setFilters({ ...filters, month: '' });
     }
-    setFilters({ ratingValue: value });
   };
-  
+  const onYearChange = (value?: number) => {
+    if (value) {
+      setFilters({ ...filters, year: value });
+    } else {
+      setFilters({ ...filters, year: '' });
+    }
+  };
+
   const addEmployeeRating = () => {
     onDialogChange('addEmployeeRating', true);
   };
@@ -87,11 +95,13 @@ const AdminMyRating = () => {
         <HeaderPageTitle>Ratings</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 justify-items-start  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
-
-        <FilterSelect className="w-full" placeholder="Filter" options={RATING} onChange={onSelectChange} />
-        <div className="gap-3 flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+        <div className="flex gap-4">
+          <MonthPicker resetFields={() => onSelectChange('')} onSelect={(data) => onSelectChange(data)} />
+          <YearPickerCustom resetTrigger={() => onYearChange(undefined)} callback={(data) => onYearChange(data)} />
+        </div>
+        <div className="gap-3 flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1   items-center ">
           <Button variant="primary" className="w-max">
             + Log
           </Button>
@@ -116,7 +126,7 @@ const AdminMyRating = () => {
                   <th className="px-2 font-thin">Designation</th>
                   <th className="px-2 font-thin">Current Rating</th>
                   <th className="px-2 font-thin">Comments</th>
-                  <th className="px-2 text-end font-thin pr-5">Action</th>
+                  <th className="pr-10 text-end font-thin">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -150,13 +160,15 @@ const AdminMyRating = () => {
                     </td>
 
                     <td className="flex flex-col gap-1 p-2">
-                      <div className='flex gap-3'>
-                      <img src="/images/ic_star.svg" alt="star" className="pt-2" />
-                      <Typography variant="small" className="font-semibold pt-3">
-                        {item?.averageRating ? item.averageRating.toFixed(1) : 'N/A'}
-                      </Typography>
+                      <div className="flex gap-3">
+                        <img src="/images/ic_star.svg" alt="star" className="pt-2" />
+                        <Typography variant="small" className="font-semibold pt-3">
+                          {item?.averageRating ? item.averageRating.toFixed(1) : 'N/A'}
+                        </Typography>
                       </div>
-                      <Typography variant='table'>{item.month}, {item.year}</Typography>
+                      <Typography variant="table">
+                        {item.month}, {item.year}
+                      </Typography>
                     </td>
 
                     <td className="text-[#131313] p-2">
@@ -169,16 +181,18 @@ const AdminMyRating = () => {
                       </Typography>
                     </td>
 
-                    <td className="pr-10 p-3 flex justify-end items-end">
-                      <img
+                    <td className="pr-8 p-2 flex justify-end items-end">
+                      <Button
+                        size={'sm'}
+                        variant={'outline'}
+                        className="border-red-500 text-red-500"
                         onClick={(e) => {
                           e.stopPropagation();
                           deleteRating(item?.id);
                         }}
-                        className="h-3 w-3 cursor-pointer"
-                        src="/images/trash.svg"
-                        alt=""
-                      />
+                      >
+                        <Trash size={16} />
+                      </Button>
                     </td>
                   </tr>
                 ))}

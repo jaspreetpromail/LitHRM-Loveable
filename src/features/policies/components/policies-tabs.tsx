@@ -1,9 +1,8 @@
-import { useAuthStore, useCategoryTabsStore, useDialogStore, usePoliciesCategoryStore, usePoliciesStore } from '@/stores';
-import { ICategories } from '@/types/leaves';
+import { useAuthStore, useCategoryTabsStore, useDialogStore, usePoliciesCategoryStore } from '@/stores';
 import React, { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import DeleteCategory from './delete-category';
 import EditCategory from './edit-category';
-import { useLocation } from 'react-router-dom';
 
 interface PoliciesTabsProps {
   refetch: () => void;

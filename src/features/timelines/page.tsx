@@ -9,6 +9,7 @@ import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import SelectProject from './components/select-project';
+import { Edit, Trash } from 'lucide-react';
 
 const Timelines = () => {
   const {
@@ -95,18 +96,17 @@ const Timelines = () => {
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
-                  <th className="pl-5 font-thin">Project</th>
+                  <th className="pl-6 font-thin">Project</th>
                   <th className="pl-3 font-thin">Description</th>
                   <th className="pl-1 font-thin">Completion Date</th>
                   <th className="pl-1 font-thin">Status</th>
-                  <th className="pl-2"></th>
-                  <th className="pl-2"></th>
+                  <th className="p-2 text-end"></th>
                 </tr>
               </thead>
               <tbody>
                 {userData.map((user) => (
                   <tr key={user.id} className="hover:bg-[#F2F2F2]">
-                    <td className="p-2">
+                    <td className="pl-6">
                       <div className="font-bold w-max text-xs">{user.project}</div>
                     </td>
 
@@ -125,10 +125,22 @@ const Timelines = () => {
                       <h3 className="text-[#4a4949] text-xs">{user.status}</h3>
                     </td>
 
-                    <td className="p-2">
+                    <td className="p-2 text-end">
                       <div className="flex gap-4">
-                        <img className="h-3 w-3 cursor-pointer" src="/images/edit.svg" alt="edit-button" />
-                        <img className="h-3 w-3 cursor-pointer" src="/images/trash.svg" alt="" />
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          className="border-orange-400"
+                        >
+                          <Edit size={16} />
+                        </Button>
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          className="border-red-500 text-red-500"
+                        >
+                          <Trash size={16} />
+                        </Button>
                       </div>
                     </td>
                   </tr>

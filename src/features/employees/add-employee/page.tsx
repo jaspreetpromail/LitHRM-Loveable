@@ -9,9 +9,10 @@ import SetPassword from './components/set-password';
 import TaxInformation from './components/tax-information';
 import { IEmployee } from '@/types/employee';
 import { get } from '@/http/generic-api';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 
 const AddEmployee = () => {
+  const [, setSearchParams] = useSearchParams();
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState(false);
   const { currentStep, setFormData, completedSteps, reset, completeStep } = useAddEmployeeFormStore();
@@ -86,6 +87,7 @@ const AddEmployee = () => {
         case EmployeeFormSteps.SetPassword:
           nextStep = EmployeeFormSteps.SalaryDetails;
           break;
+     
         case EmployeeFormSteps.SalaryDetails:
           nextStep = EmployeeFormSteps.LeaveDetails;
           break;
@@ -114,7 +116,7 @@ const AddEmployee = () => {
       console.log(response.emergencyContactName)
       setFormData({
         personalInfo: {
-          imgUrl: response?.imgUrl || '',
+          imgUrl: response?.imgUrl || '', 
           email: response?.user?.email || '',
           phone: String(response?.user?.phone) || '',
           dob: response?.dob || '',
@@ -143,6 +145,11 @@ const AddEmployee = () => {
         },
       });
     }
+    if(response){
+      const userId = response?.user?.id as string;
+      setSearchParams({userId:userId })
+    }
+
     setLoading(false);
   };
 

@@ -165,22 +165,21 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
       <div className="overflow-y-auto no-scrollbar max-h-[70vh] ">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
-            <Typography variant="small" className="text-[#222431] mb-3 rounde">
-              Search Employee ID below to add rating.
-            </Typography>
-            <div className="my-1">
+            <div className="flex gap-3 mb-2">
               <SelectField
+                label="Search Employee ID below to add rating."
                 name="employeeId"
                 control={form.control}
                 options={empOptions}
                 placeholder="Select an employee"
               />
-            </div>
-            <div className="mt-1 mb-2">
-              <Typography variant="small" className="text-[#222431] mb-3">
-                Select month and year
-              </Typography>
-              <MonthYearField disabled={!form.watch('employeeId')} control={form.control} name="month_year" />
+
+              <MonthYearField
+                label=" Select month and year"
+                disabled={!form.watch('employeeId')}
+                control={form.control}
+                name="month_year"
+              />
             </div>
             {employeesLoading || factorLoading ? (
               <div className="h-40">
@@ -189,7 +188,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
             ) : (
               <>
                 {departmentFactors && departmentFactors.length > 0 && (
-                  <div className="box-shadow rounded-lg px-1 py-2 pb-4 mb-5">
+                  <div className="box-shadow rounded-lg mx-1 py-2 pb-4 mb-5">
                     <div></div>
                     {selectedEmployee && (
                       <div className="rounded-lg w-full px-3 py-2">
@@ -243,7 +242,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
               </>
             )}
 
-            {departmentFactors && departmentFactors.length <= 0 && (
+            {form.watch('employeeId') && departmentFactors && departmentFactors.length <= 0 && (
               <Typography variant="body" className="text-gray-800 text-center mb-3">
                 Factors not Available
               </Typography>

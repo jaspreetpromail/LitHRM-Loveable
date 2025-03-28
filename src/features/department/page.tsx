@@ -13,6 +13,7 @@ import DebouncedSearchInput from '@/components/common/debounced-input';
 import DeleteDepartment from './components/delete-department';
 import Loader from '@/components/common/loaders/loader';
 import EntitiesNotFound from '../shared/entities-not-found';
+import { Edit, Trash } from 'lucide-react';
 
 const Department = () => {
   const { onDialogChange } = useDialogStore();
@@ -106,7 +107,7 @@ const Department = () => {
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
                 <th className="pl-10 font-thin">Department Name</th>
-                <th className="text-right font-thin pr-8">Action</th>
+                <th className="text-end font-thin pr-24">Action</th>
               </tr>
             </thead>
             <tbody>
@@ -123,20 +124,24 @@ const Department = () => {
                       <td>
                         <span className="pl-10 text-[#4a4949] text-xs">{item?.name}</span>
                       </td>
-                      <td className="pr-8 p-3 text-end">
-                        <div className="flex justify-end gap-4">
-                          <img
+                      <td className="pr-8 p-2 text-end">
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
                             onClick={() => editDepartment(item)}
-                            className="h-3 w-3 cursor-pointer"
-                            src="/images/edit.svg"
-                            alt="edit-button"
-                          />
-                          <img
+                            className="border-orange-400"
+                          >
+                            <Edit size={16} />
+                          </Button>
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="border-red-500 text-red-500"
                             onClick={() => deleteDepartment(item.id)}
-                            className="h-3 w-3 cursor-pointer"
-                            src="/images/trash.svg"
-                            alt="delete-button"
-                          />
+                          >
+                            <Trash size={16} />
+                          </Button>
                         </div>
                       </td>
                     </tr>

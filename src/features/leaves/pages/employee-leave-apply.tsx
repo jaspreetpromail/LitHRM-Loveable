@@ -20,6 +20,7 @@ import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
 import EmployeeCreateLeave from '../components/employee-create-leave';
 import EmployeeDeleteLeave from '../components/employee-cancel-leave';
+import EmployeeLeaveDetails from '../components/employee-leave-detail';
 
 const EmployeeLeaveApply = () => {
   const { expanded } = useSidebarStore();
@@ -58,12 +59,12 @@ const EmployeeLeaveApply = () => {
   const fetch = async () => {
     try {
       setLoadingLeaves(true);
-      const id = store?.user?.id;
       const response = await search<ILeave>('leaves', {
         pageNo,
         pageSize,
-        query: { status: 'pending', profileId: id, ...filters },
+        query: { status: 'pending', ...filters },
       });
+
       if (response) setEntities(response);
     } catch (error) {
       toast.error('Error getting Leave');
@@ -78,6 +79,10 @@ const EmployeeLeaveApply = () => {
 
   const deleteLeave = (id: string) => {
     onDialogChange('deleteLeave', true, id);
+  };
+
+  const openLeave = (item: ILeave) => {
+    onDialogChange('detailLeave', true, item);
   };
 
   useEffect(() => {
@@ -147,8 +152,9 @@ const EmployeeLeaveApply = () => {
                   <th className="pl-6 font-thin">Appliled Date</th>
                   <th className="pl-2 font-thin">Duration</th>
                   <th className="pl-2 font-thin">Type</th>
-                  <th className="pl-2 font-thin">Subject</th>
-                  <th className="pl-8 font-thin">Reason</th>
+
+                  <th className="pl-8 font-thin ">Description</th>
+
                   {action !== 'pending' && (
                     <th align="center" className="p-2 font-thin">
                       <CustomSelect
@@ -159,7 +165,8 @@ const EmployeeLeaveApply = () => {
                       />
                     </th>
                   )}
-                  <th className="pl-8 font-thin"></th>
+
+                  <th className="pl-8 font-thin  text-center">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -168,7 +175,7 @@ const EmployeeLeaveApply = () => {
                     <td className="p-2 pl-6">
                       <Typography variant="table">{dateUtil(leave?.createdAt).format('dd MMM yyyy')}</Typography>
                     </td>
-                    
+
                     <td className="p-2">
                       <div className="flex items-center gap-2">
                         <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
@@ -178,11 +185,8 @@ const EmployeeLeaveApply = () => {
                       </div>
                     </td>
 
-                    <td className="p-2">
+                    <td className="p-2 ">
                       <Typography variant="table">{leave?.leaveType?.name || 'N/A'}</Typography>
-                    </td>
-                    <td className="p-2">
-                      <Typography variant="table">{leave?.subject || 'N/A'}</Typography>
                     </td>
 
                     <td className="p-2">
@@ -190,12 +194,12 @@ const EmployeeLeaveApply = () => {
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <Button variant="white" className="bg-transparent">
-                              {leave?.reason.substring(0, 10)}...
+                              {leave?.description?.substring(0, 10)}...
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent className="bg-gray-100 box-shadow">
                             <Typography variant="small" className="text-black">
-                              {leave?.reason}
+                              {leave?.description}
                             </Typography>
                           </TooltipContent>
                         </Tooltip>
@@ -226,18 +230,18 @@ const EmployeeLeaveApply = () => {
                       </td>
                     )}
 
-                    {action === 'pending' && (
                     <td className="pr-8 p-3 text-end">
-                      <div className="flex justify-end gap-4">
-                        <Button 
-                         onClick={() => deleteLeave(leave.id)} 
-                         className="rounded-lg px-4"
-                        >
-                          Cancel
+                      <div className="flex  justify-end gap-4">
+                        <Button onClick={() => openLeave(leave)} className="rounded-lg px-4">
+                          View
                         </Button>
+                        {action === 'pending' && (
+                          <Button onClick={() => deleteLeave(leave.id)} className="rounded-lg px-4">
+                            Cancel
+                          </Button>
+                        )}
                       </div>
                     </td>
-                    )}
                   </tr>
                 ))}
 
@@ -264,6 +268,7 @@ const EmployeeLeaveApply = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
+      <EmployeeLeaveDetails dialogKey="detailLeave" />
       <EmployeeCreateLeave dialogKey="createLeave" refetch={fetch} />
       <EmployeeDeleteLeave dialogKey="deleteLeave" fetchAgain={fetch} />
     </Fragment>
