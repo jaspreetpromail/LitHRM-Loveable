@@ -4,10 +4,14 @@ import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form } from '@/components/ui/form';
-import { useDialogStore } from '@/stores';
+import { search, update } from '@/http/generic-api';
+import { useDialogStore, useManageLeaveTypeStore } from '@/stores';
+import { ILeaveType } from '@/types/leave-management';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { create } from 'lodash';
+import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface AddEditNoticeRuleProps {
@@ -16,62 +20,88 @@ interface AddEditNoticeRuleProps {
 }
 
 const Schema = z.object({
-  name: z.string(),
+  name: z.string().min(1, 'Name is required'),
+  leaveType: z.string().min(1, 'Leave Type is required'),
+  maxLeaveCount: z.string().min(1, 'Max Leave Count is required'),
+  minNotice: z.string().min(1, 'Min Notice is required'),
+  failureMessage: z.string().min(1, 'Failure Message is required'),
+  approvalAllowed: z.boolean().optional(),
 });
 
 export type NoticeRuleDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchAgain }) => {
-  const { dialogs, onDialogChange ,data} = useDialogStore();
+  const { dialogs, onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState(false);
-  const [ action, setAction ] = useState('add-notice-rule');
+  const title = data ? 'Edit Notice Rule' : 'Add Notice Rule';
+  const { entities, setEntities } = useManageLeaveTypeStore();
 
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
-      name: data?.name || '',
+      name: '',
+      leaveType: '',
+      maxLeaveCount: '',
+      minNotice: '',
+      failureMessage: '',
+      approvalAllowed: false,
+      status: 'noticeRules',
     },
   });
 
-  const title = data ? 'Edit Notice Rule' : 'Add Notice Rule';
-
-  const onSubmit: SubmitHandler<NoticeRuleDetailsInput> = async (values) => {
-    const payload = {
-      name: values.name,
-    };
-
-    // try {
-    //   setLoading(true);
-    //   await create<IAddDepartment, IDepartment>('departments', payload);
-    //   onDialogChange('addDepartment', false);
-    //   fetchAgain();
-    // } catch (error) {
-    //   toast.error('Unable to add department');
-    // } finally {
-    //   setLoading(false);
-    // }
+  const fetchLeaveTypes = async () => {
+    try {
+      const response = await search<ILeaveType>('leaveTypes', {
+        serverPaging: false,
+      });
+      if (response) {
+        setEntities(response);
+      }
+    } catch (error) {
+      console.log('error', error);
+    }
   };
 
-  //    useEffect(()=>{
-  //       return ()=> form.reset()
-  //     },[dialogs[dialogKey]])
+  const submit: SubmitHandler<NoticeRuleDetailsInput> = async (values) => {
+    try {
+      setLoading(true);
+      if (data) {
+        // Update existing notice rule
+        await update<any, any>('leaveRules', data.id, values);
+        toast.success('Notice Rule updated successfully');
+      } else {
+        // Create a new notice rule
+        await create<any, any>('leaveRules', values);
+        toast.success('Notice Rule added successfully');
+      }
+      onDialogChange(dialogKey, false);
+      fetchAgain();
+    } catch (error) {
+      toast.error('Unable to save notice rule');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const leaveTypes = [
-    { label: 'Full Day', value: 'fullday' },
-    { label: 'HalfDay', value: 'halfday' },
-    { label: 'Short Leave', value: 'short' },
-  ];
+  const leaveTypes = entities.map((leaveType) => ({ label: leaveType.name, value: leaveType.id }));
 
-  const handleSameAsCurrent = () => {};
+  const handleSameAsCurrent = (e: any) => {
+    form.setValue('approvalAllowed', e.target.checked);
+    console.log(e.target.checked);
+  };
+
+  useEffect(() => {
+    fetchLeaveTypes();
+  }, []);
+
+  useEffect(() => {
+    return () => form.reset();
+  }, [dialogs[dialogKey]]);
 
   return (
-    <CustomDialog
-    title={title}
-    className="max-w-[500px]"
-      dialogKey={dialogKey}
-    >
+    <CustomDialog title={title} className="max-w-[500px]" dialogKey={dialogKey}>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
+        <form onSubmit={form.handleSubmit(submit)} className="flex flex-col justify-between" noValidate>
           <div className="space-y-4">
             <div className=" w-full mt-4 space-y-1">
               <TextField
@@ -84,7 +114,7 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
               />
               <SelectField
                 isMandatory={true}
-                name="name"
+                name="leaveType"
                 options={leaveTypes}
                 control={form.control}
                 label="Leave Type"
@@ -93,7 +123,7 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
               <div className="flex gap-4">
                 <TextField
                   isMandatory={true}
-                  name="name"
+                  name="maxLeaveCount"
                   control={form.control}
                   type="text"
                   label="Max Leave Count"
@@ -101,7 +131,7 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
                 />
                 <TextField
                   isMandatory={true}
-                  name="name"
+                  name="minNotice"
                   control={form.control}
                   type="text"
                   label="Min Notice"
@@ -110,7 +140,7 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
               </div>
               <TextField
                 isMandatory={true}
-                name="name"
+                name="failureMessage"
                 control={form.control}
                 type="text"
                 label="Failure Message"
@@ -118,18 +148,10 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
                 className="mb-4"
               />
 
-              {/* <div className="flex flex-col gap-2">
-                <Typography variant="small" className="mt-1">
-                  Approval Allowed
-                </Typography>
-
-                <Checkbox onCheckedChange={form.setValue('rule break')} id="isAllowedOnPastDate" />
-              </div> */}
-
               <div className="">
                 <span className="text-xs font-medium"> Approval Allowed</span>
                 <div className="flex items-center gap-2 mt-2">
-                  <Checkbox onCheckedChange={handleSameAsCurrent} id="sameAsCurrent" />
+                  <Checkbox id="sameAsCurrent" />
                   <label htmlFor="sameAsCurrent" className="text-xs text-gray-950">
                     rule break
                   </label>

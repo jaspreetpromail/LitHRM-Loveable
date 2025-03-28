@@ -11,6 +11,7 @@ import { useCategoryTabsStore } from './categories-tabs-store';
 import { useDialogStore } from './dialog';
 import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
+import { INoticeRule } from '@/types/rules';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');
@@ -36,6 +37,7 @@ const useFactorStore = createEntityStore<any>('factor');
 const useManageLeaveTypeStore = createEntityStore<any>('manageLeaveTypes');
 const useLeaveBalanceStore = createEntityStore<any>('leave-balance');
 const useDocumentsStore = createEntityStore<IDocuments>('documents');
+const useLeaveRulesStore = createEntityStore<INoticeRule>('leave-rules');
 
 const resetStore = () => {
   useAlertStore.getState().reset?.();
@@ -67,6 +69,7 @@ const resetStore = () => {
   useManageLeaveTypeStore.getState().reset?.();
   useLeaveBalanceStore.getState().reset?.();
   useDocumentsStore.getState().reset?.();
+  useLeaveRulesStore.getState().reset?.();
 };
 
 export {
@@ -101,4 +104,5 @@ export {
   useAttendanceStore,
   useManageLeaveTypeStore,
   useDocumentsStore,
+  useLeaveRulesStore,
 };
