@@ -1,14 +1,14 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
-import SelectField from '@/components/form/select-field';
+import CheckboxField from '@/components/form/checkbox-field';
+import MultiSelectTags from '@/components/form/tags-input/select-tag';
 import TextField from '@/components/form/text-field';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Form } from '@/components/ui/form';
-import { search, update } from '@/http/generic-api';
+import { create, search, update } from '@/http/generic-api';
 import { useDialogStore, useManageLeaveTypeStore } from '@/stores';
 import { ILeaveType } from '@/types/leave-management';
+import { INoticeRule } from '@/types/rules';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { create } from 'lodash';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
@@ -19,13 +19,23 @@ interface AddEditNoticeRuleProps {
   fetchAgain: () => void;
 }
 
+interface IAddRules {
+  name: string;
+  leaveTypes: string[];
+  maxLeaveCount: number;
+  minNoticeDays: number;
+  failureMessage: string;
+  allowManagerApproval: boolean;
+  status: string;
+}
+
 const Schema = z.object({
   name: z.string().min(1, 'Name is required'),
-  leaveType: z.string().min(1, 'Leave Type is required'),
-  maxLeaveCount: z.string().min(1, 'Max Leave Count is required'),
-  minNotice: z.string().min(1, 'Min Notice is required'),
+  leaveTypes: z.array(z.string().min(1, 'leave type is required')),
+  maxLeaveCount: z.number().gte(1, 'Max Leave Count is required'),
+  minNoticeDays: z.number().gte(1, 'Min Notice is required'),
   failureMessage: z.string().min(1, 'Failure Message is required'),
-  approvalAllowed: z.boolean().optional(),
+  allowManagerApproval: z.boolean().default(false),
 });
 
 export type NoticeRuleDetailsInput = z.TypeOf<typeof Schema>;
@@ -40,11 +50,11 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
     resolver: zodResolver(Schema),
     defaultValues: {
       name: '',
-      leaveType: '',
-      maxLeaveCount: '',
-      minNotice: '',
+      leaveTypes: [],
+      maxLeaveCount: 0,
+      minNoticeDays: 0,
       failureMessage: '',
-      approvalAllowed: false,
+      allowManagerApproval: false,
       status: 'noticeRules',
     },
   });
@@ -58,24 +68,36 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
         setEntities(response);
       }
     } catch (error) {
-      console.log('error', error);
+      toast.error('Unable to get leave types');
     }
   };
 
   const submit: SubmitHandler<NoticeRuleDetailsInput> = async (values) => {
     try {
+      const payload = {
+        ...values,
+        status: 'noticeRule',
+      };
+
       setLoading(true);
       if (data) {
         // Update existing notice rule
-        await update<any, any>('leaveRules', data.id, values);
-        toast.success('Notice Rule updated successfully');
+        const response = await update<any, any>('leaveRules', data.id, payload);
+        if (response) {
+          onDialogChange(dialogKey, false);
+          fetchAgain();
+          form.reset();
+          toast.success('Notice Rule updated successfully');
+        }
       } else {
         // Create a new notice rule
-        await create<any, any>('leaveRules', values);
-        toast.success('Notice Rule added successfully');
+        const response = await create<IAddRules, INoticeRule>('leaveRules', payload);
+        if (response) {
+          onDialogChange(dialogKey, false);
+          fetchAgain();
+          form.reset();
+        }
       }
-      onDialogChange(dialogKey, false);
-      fetchAgain();
     } catch (error) {
       toast.error('Unable to save notice rule');
     } finally {
@@ -84,11 +106,6 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
   };
 
   const leaveTypes = entities.map((leaveType) => ({ label: leaveType.name, value: leaveType.id }));
-
-  const handleSameAsCurrent = (e: any) => {
-    form.setValue('approvalAllowed', e.target.checked);
-    console.log(e.target.checked);
-  };
 
   useEffect(() => {
     fetchLeaveTypes();
@@ -112,30 +129,32 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
                 label="Name"
                 placeholder="Name"
               />
-              <SelectField
-                isMandatory={true}
-                name="leaveType"
-                options={leaveTypes}
-                control={form.control}
+              <MultiSelectTags
                 label="Leave Type"
-                placeholder="Select leave Type"
+                name="leaveTypes"
+                isMandatory
+                control={form.control}
+                items={leaveTypes}
+                placeholder="Leave Type"
               />
               <div className="flex gap-4">
                 <TextField
                   isMandatory={true}
                   name="maxLeaveCount"
                   control={form.control}
-                  type="text"
+                  type="number"
                   label="Max Leave Count"
                   placeholder="Max Leave Count"
+                  maxLength={2}
                 />
                 <TextField
                   isMandatory={true}
-                  name="minNotice"
+                  name="minNoticeDays"
                   control={form.control}
-                  type="text"
-                  label="Min Notice"
+                  type="number"
+                  label="Min Notice(days)"
                   placeholder="Min Notice"
+                  maxLength={2}
                 />
               </div>
               <TextField
@@ -148,15 +167,13 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
                 className="mb-4"
               />
 
-              <div className="">
-                <span className="text-xs font-medium"> Approval Allowed</span>
-                <div className="flex items-center gap-2 mt-2">
-                  <Checkbox id="sameAsCurrent" />
-                  <label htmlFor="sameAsCurrent" className="text-xs text-gray-950">
-                    rule break
-                  </label>
-                </div>
-              </div>
+              <CheckboxField
+                name="allowManagerApproval"
+                control={form.control}
+                label="Allow manager approval for rule-breaking?"
+                isMandatory={true}
+                className="mt-2"
+              />
             </div>
           </div>
           <div className=" flex justify-center ml-1 gap-3 mt-4">

@@ -2,22 +2,46 @@ import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
-import { Checkbox } from '@/components/ui/checkbox';
+import CheckboxField from '@/components/form/checkbox-field'; // Updated to use CheckboxField
 import { Form } from '@/components/ui/form';
-import { useActionStore } from '@/features/leaves/components/toggle-store';
-import { useDialogStore } from '@/stores';
+import { useDialogStore, useManageLeaveTypeStore } from '@/stores';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
+import MultiSelectTags from '@/components/form/tags-input/select-tag';
+import { ILeaveType } from '@/types/leave-management';
+import { create, search, update } from '@/http/generic-api';
+import toast from 'react-hot-toast';
+import { INoticeRule } from '@/types/rules';
 
 interface AddEditMaxRuleProps {
   dialogKey: string;
   fetchAgain: () => void;
 }
 
+interface IAddRules {
+  name: string;
+  leaveTypes: string[];
+  maxLeaveCount: number;
+  maxTimes: number;
+  failureMessage: string;
+  allowManagerApproval: boolean;
+  includeWeekends: boolean;
+  includeHolidays: boolean;
+  status: string;
+}
+
+// Zod Schema
 const Schema = z.object({
-  name: z.string(),
+  name: z.string().min(1, 'Name is required'),
+  leaveTypes: z.array(z.string()).nonempty('At least one leave type is required'),
+  maxLeaveCount: z.number().min(1, 'Max Leave Count must be greater than 0'),
+  maxTimes: z.string().min(1, 'Max Times is required'),
+  includeWeekends: z.boolean().default(false),
+  includeHolidays: z.boolean().default(false),
+  failureMessage: z.string().min(1, 'Failure Message is required'),
+  allowManagerApproval: z.boolean().default(false),
 });
 
 export type MaxRuleDetailsInput = z.TypeOf<typeof Schema>;
@@ -25,142 +49,173 @@ export type MaxRuleDetailsInput = z.TypeOf<typeof Schema>;
 const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState(false);
-  const { action, setAction } = useActionStore();
+  const { entities, setEntities } = useManageLeaveTypeStore();
 
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
-        name: data?.name || '',
+      name: data?.name || '',
+      leaveTypes: data?.leaveTypes || [],
+      maxLeaveCount: data?.maxLeaveCount || 0,
+      maxTimes: data?.maxTimes || '',
+      includeWeekends: data?.includeWeekends || false,
+      includeHolidays: data?.includeHolidays || false,
+      failureMessage: data?.failureMessage || '',
+      allowManagerApproval: data?.allowManagerApproval || false,
     },
   });
 
-const title = data ? 'Edit Max Rule' : 'Add Max Rule';
+  const title = data ? 'Edit Max Rule' : 'Add Max Rule';
 
-  const onSubmit: SubmitHandler<MaxRuleDetailsInput> = async (values) => {
-    const payload = {
-      name: values.name,
-    };
-
-    // try {
-    //   setLoading(true);
-    //   await create<IAddDepartment, IDepartment>('departments', payload);
-    //   onDialogChange('addDepartment', false);
-    //   fetchAgain();
-    // } catch (error) {
-    //   toast.error('Unable to add department');
-    // } finally {
-    //   setLoading(false);
-    // }
-  };
-
-  //    useEffect(()=>{
-  //       return ()=> form.reset()
-  //     },[dialogs[dialogKey]])
-
-  const leaveTypes = [
-    { label: 'Full Day', value: 'fullday' },
-    { label: 'HalfDay', value: 'halfday' },
-    { label: 'Short Leave', value: 'short' },
+  const maxTimesOptions = [
+    { label: 'Monthly', value: '1' },
+    { label: 'Quarterly', value: '3' },
+    { label: 'Yearly', value: '12' },
   ];
 
-  const handleSameAsCurrent = () => {};
+  const fetchLeaveTypes = async () => {
+    try {
+      const response = await search<ILeaveType>('leaveTypes', {
+        serverPaging: false,
+      });
+      if (response) {
+        setEntities(response);
+      }
+    } catch (error) {
+      toast.error('Unable to get leave types');
+    }
+  };
+
+  const onSubmit: SubmitHandler<MaxRuleDetailsInput> = async (values) => {
+    const payload = { ...values, status: 'maxRule', maxTimes: Number(values.maxTimes) };
+
+    try {
+      setLoading(true);
+      if (data) {
+        // Update existing notice rule
+        const response = await update<any, any>('leaveRules', data.id, payload);
+        if (response) {
+          onDialogChange(dialogKey, false);
+          fetchAgain();
+          toast.success('Notice Rule updated successfully');
+          form.reset();
+        }
+      } else {
+        // Create a new notice rule
+        const response = await create<IAddRules, INoticeRule>('leaveRules', payload);
+        if (response) {
+          onDialogChange(dialogKey, false);
+          fetchAgain();
+          form.reset();
+        }
+      }
+    } catch (error) {
+      toast.error('Unable to save notice rule');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const leaveTypes = entities.map((leaveType) => ({ label: leaveType.name, value: leaveType.id }));
+
+  useEffect(() => {
+    fetchLeaveTypes();
+  }, []);
+
+  useEffect(() => {
+    return () => form.reset();
+  }, [dialogs[dialogKey]]);
 
   return (
-    <CustomDialog 
-    title={title} 
-    className="max-w-[500px]" dialogKey={dialogKey}>
+    <CustomDialog title={title} className="max-w-[500px]" dialogKey={dialogKey}>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="space-y-4">
-            <div className=" w-full mt-4 space-y-1">
+            <div className="w-full mt-4 space-y-1">
+              {/* Name */}
               <TextField
                 name="name"
                 isMandatory={true}
                 control={form.control}
                 type="text"
                 label="Name"
-                placeholder="Name"
+                placeholder="Enter name"
               />
+
+              {/* Leave Types */}
+
+              <MultiSelectTags
+                isMandatory={true}
+                name="leaveTypes"
+                items={leaveTypes}
+                control={form.control}
+                label="Leave Types (can select multiple)"
+                placeholder="Select leave types"
+              />
+              <p className="text-xs text-gray-500">
+                NOTE: Leaves of each type selected will be clubbed together to determine the count of leaves and then
+                the rule will be applied.
+              </p>
+
+              {/* Max Leave Count */}
+              <TextField
+                isMandatory={true}
+                name="maxLeaveCount"
+                control={form.control}
+                type="number"
+                label="Max Leave Count"
+                placeholder="Enter max leave count"
+              />
+
+              {/* Max Times */}
               <SelectField
                 isMandatory={true}
-                name="name"
-                options={leaveTypes}
+                name="maxTimes"
+                options={maxTimesOptions}
                 control={form.control}
-                label="Leave Type"
-                placeholder="Select leave Type"
+                label="Max Times (Select number & Month, Quarter, Year)"
+                placeholder="Select max times"
               />
+
+              {/* Include Weekends & Include Holidays */}
               <div className="flex gap-4">
-                <TextField
-                  isMandatory={true}
-                  name="name"
+                <CheckboxField
+                  name="includeWeekends"
                   control={form.control}
-                  type="text"
-                  label="Max Leave Count"
-                  placeholder="Max Leave Count"
+                  label="Include Weekends for Leave Count?"
                 />
-                <TextField
-                  isMandatory={true}
-                  name="name"
+                <CheckboxField
+                  name="includeHolidays"
                   control={form.control}
-                  type="text"
-                  label="Max Times"
-                  placeholder="Min Times"
-                />
-              </div>
-              <div className="flex gap-4">
-                <TextField
-                  isMandatory={true}
-                  name="name"
-                  control={form.control}
-                  type="text"
-                  label="Weekends Included"
-                  placeholder="Weekends Included"
-                  className="mb-4"
-                />
-                <TextField
-                  isMandatory={true}
-                  name="name"
-                  control={form.control}
-                  type="text"
-                  label="Holidays Included"
-                  placeholder="Holidays Included"
-                  className="mb-4"
+                  label="Include Holidays for Leave Count?"
                 />
               </div>
 
+              {/* Failure Message */}
               <TextField
                 isMandatory={true}
-                name="name"
+                name="failureMessage"
                 control={form.control}
                 type="text"
                 label="Failure Message"
-                placeholder="Failure Message"
+                placeholder="Enter failure message"
                 className="mb-4"
               />
 
-              {/* <div className="flex flex-col gap-2">
-                <Typography variant="small" className="mt-1">
-                  Approval Allowed
-                </Typography>
-
-                <Checkbox onCheckedChange={form.setValue('rule break')} id="isAllowedOnPastDate" />
-              </div> */}
-
-              <div className="">
-                <span className="text-xs font-medium">Manager Approval</span>
-                <div className="flex items-center gap-2 mt-2">
-                  <Checkbox onCheckedChange={handleSameAsCurrent} id="sameAsCurrent" />
-                  <label htmlFor="sameAsCurrent" className="text-xs text-gray-950">
-                    rule break
-                  </label>
-                </div>
-              </div>
+              {/* Allow Manager Approval */}
+              <CheckboxField
+                name="allowManagerApproval"
+                control={form.control}
+                label="Allow manager approval for rule-breaking?"
+              />
             </div>
           </div>
-          <div className=" flex justify-center ml-1 gap-3 mt-4">
+
+          {/* Save Button */}
+          <div className="flex justify-center ml-1 gap-3 mt-4">
             <LoadingButton
               isLoading={loading}
-              className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400"
+              className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-500"
             >
               Save
             </LoadingButton>

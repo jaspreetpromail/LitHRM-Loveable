@@ -36,10 +36,10 @@ const handleResponse = (response: AxiosResponse<any>): any => {
   if (!response.data.isSuccess) {
     throw new Error(response.data.error || response.data.message || response.data.code || 'failed');
   }
-  if (response.data?.message) {
-    toast.success(response.data?.message);
-  }
-  return response.data?.items ? response.data : response.data.data;
+  // if (response.data?.message) {
+  //   toast.success(response.data?.message);
+  // }
+  return response.data?.items ? response.data.data || response.data : response.data?.data || response.data;
 };
 
 const handleError = (error: any): Promise<any> => {

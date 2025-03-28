@@ -19,6 +19,7 @@ type MultiSelectProps<TFieldValues extends FieldValues, TFieldName extends Field
   items: Item[];
   disabled?: boolean;
   onChange?: (value: string[]) => void;
+  isMandatory?: boolean;
 };
 
 const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends FieldPath<TFieldValues>>({
@@ -29,6 +30,7 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
   items,
   disabled,
   onChange,
+  isMandatory = false,
 }: MultiSelectProps<TFieldValues, TFieldName>): JSX.Element => {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
@@ -60,7 +62,11 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
       name={name}
       render={({ field, fieldState }) => (
         <FormItem>
-          {label && <FormLabel>{label}</FormLabel>}
+          {label && (
+            <FormLabel>
+              {label} {isMandatory && <span className="text-red-500">*</span>}
+            </FormLabel>
+          )}
           <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
               <FormControl>

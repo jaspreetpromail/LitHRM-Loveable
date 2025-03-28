@@ -157,7 +157,9 @@ const Employees = () => {
                   <th className="px-2 font-thin">Designation</th>
                   <th className="px-2 font-thin">Contact Details</th>
                   <th className="px-2 font-thin">Joined on</th>
-                  <th className="px-2 font-thin">Status</th>
+                  <th align="center" className="px-2 font-thin">
+                    Status
+                  </th>
                   <th className="p-2 font-thin items-end"></th>
                 </tr>
               </thead>
@@ -201,8 +203,10 @@ const Employees = () => {
                         <Typography variant="table">{dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}</Typography>
                       </div>
                     </td>
-                    <td className="p-2">
-                      <span className="text-xs text-[#4a4949]">{user?.user?.status}</span>
+                    <td align="center" className="p-2">
+                      <span className="text-xs w-max text-green-500 bg-green-100 rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center">
+                        {user?.user?.status}
+                      </span>
                     </td>
                     <td className="pl-2 items-end">
                       <div className="flex gap-2">
@@ -213,7 +217,8 @@ const Employees = () => {
                           onClick={(e) => {
                             e.stopPropagation();
                             deleteEmployee(user.id);
-                          }}                        >
+                          }}
+                        >
                           <Trash size={16} />
                         </Button>
                       </div>

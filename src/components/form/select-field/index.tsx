@@ -66,45 +66,47 @@ const SelectField = <TFieldValues extends FieldValues, TFieldName extends FieldP
       control={control}
       name={name}
       render={({ field }) => {
-       return <FormItem className="w-full">
-          {label && (
-            <FormLabel>
-              {label} {isMandatory && <span className="text-red-500">*</span>}
-            </FormLabel>
-          )}
-          <Select
-            onValueChange={(value) => {
-              field.onChange(value);
-              if (typeof onChange === 'function') {
-                onChange(value);
-              }
-            }}
-            defaultValue={field.value}
-            value={field.value}
-            disabled={disabled}
-          >
-            <FormControl>
-              <SelectTrigger disabled={disabled} className={cn(!field.value && '')}>
-                <div className="flex items-center">
-                  {iconPath && <img src={iconPath} className="mr-2 size-5" />}
-                  <SelectValue placeholder={placeholder} />
-                </div>
-              </SelectTrigger>
-            </FormControl>
-            <SelectContent>
-              {options.length > 0 ? (
-                options.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))
-              ) : (
-                <Typography variant="small">No item found</Typography>
-              )}
-            </SelectContent>
-          </Select>
-          <FormMessage />
-        </FormItem>
+        return (
+          <FormItem className="w-full">
+            {label && (
+              <FormLabel>
+                {label} {isMandatory && <span className="text-red-500">*</span>}
+              </FormLabel>
+            )}
+            <Select
+              onValueChange={(value) => {
+                field.onChange(value);
+                if (typeof onChange === 'function') {
+                  onChange(value);
+                }
+              }}
+              defaultValue={field.value}
+              value={field.value}
+              disabled={disabled}
+            >
+              <FormControl>
+                <SelectTrigger disabled={disabled} className={cn(!field.value && '')}>
+                  <div className="flex items-center">
+                    {iconPath && <img src={iconPath} className="mr-2 size-5" />}
+                    <SelectValue placeholder={placeholder} />
+                  </div>
+                </SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                {options.length > 0 ? (
+                  options.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))
+                ) : (
+                  <Typography variant="small">No item found</Typography>
+                )}
+              </SelectContent>
+            </Select>
+            <FormMessage />
+          </FormItem>
+        );
       }}
     />
   );
