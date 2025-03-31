@@ -5,10 +5,11 @@ import ImgVidUploader from '@/components/common/uploader';
 import PasswordField from '@/components/form/password-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import { update } from '@/http/generic-api';
+import { create, update, upload } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { getImgFromFile, removeKey } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
+import axios from 'axios';
 import { X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -17,6 +18,7 @@ import { z } from 'zod';
 
 interface UploadDocumentsProps {
   dialogKey: string;
+  refetch: () => void;
 }
 
 const UploadDocumentsSchema = z.object({
@@ -25,12 +27,7 @@ const UploadDocumentsSchema = z.object({
 
 export type UploadDocumentsInput = z.TypeOf<typeof UploadDocumentsSchema>;
 
-interface IResetPassword {
-  password: string;
-  oldPassword: string;
-}
-
-const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey }) => {
+const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const [files, setFiles] = useState<File[]>([]);
@@ -46,10 +43,14 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey }) => {
   const setMediaFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = e.target.files;
 
-    if (selectedFiles) {
+    if (selectedFiles && selectedFiles.length > 5) {
+      toast.error('You can select a maximum of 5 files.');
+      return;
+    } else if (selectedFiles) {
       const fileArray = Array.from(selectedFiles); // Convert FileList to Array
       setFiles([...files, ...fileArray]); // Append new files to existing files
     }
+    console.log(selectedFiles);
   };
 
   const removeMedia = (index: number) => {
@@ -61,18 +62,21 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey }) => {
     const formData = new FormData();
 
     files.forEach((file) => {
-      formData.append('media', file);
+      formData.append('documents', file);
     });
 
-    formData.append('postData', JSON.stringify(values));
+    formData.append('employee', data?.id);
+    formData.append('name', values.name);
     try {
       setLoading(true);
 
-      for (const pair of formData.entries()) {
-        console.log(`${pair[0]}:`, pair[1]);
+      const response = await upload('/documents', formData);
+      if (response) {
+        onDialogChange(dialogKey, false);
+        refetch();
       }
     } catch (error) {
-      toast.error('Unable to change password');
+      toast.error('Unable to upload documents');
     } finally {
       setLoading(false);
     }
@@ -94,7 +98,15 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey }) => {
             className="w-full h-20 flex items-center justify-center border-2 border-dashed rounded-lg"
             onClick={() => fileInputRef.current?.click()}
           >
-            <input type="file" hidden={true} ref={fileInputRef} onChange={setMediaFile} multiple />
+            <input
+              type="file"
+              hidden={true}
+              maxLength={5}
+              ref={fileInputRef}
+              onChange={setMediaFile}
+              multiple
+              accept=".png, .jpeg, .jpg, .heic, .heif, .pdf"
+            />
             <Typography variant="body-small" className="text-gray-400">
               Select Documents
             </Typography>

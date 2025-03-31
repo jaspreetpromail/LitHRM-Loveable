@@ -394,9 +394,21 @@ export interface Employee {
   user: User;
 }
 
+interface Media {
+  type?: string;
+  name?: string;
+  url?: string;
+}
+
+interface Document {
+  name?: string;
+  media?: Media[];
+}
+
 export interface IDocuments {
-  id: string;
-  name: string;
-  employee: string;
-  documents: string[];
+  id?: string;
+  documents?: Document[];
+  createdAt?: string;
+  updatedAt?: string;
+  employee?: Employee;
 }

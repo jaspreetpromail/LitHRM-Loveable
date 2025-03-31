@@ -11,6 +11,8 @@ import toast from 'react-hot-toast';
 import { useParams } from 'react-router-dom';
 import UploadDocuments from './components/upload-documents';
 import { Typography } from '@/components/common/typography';
+import DocumentsDetails from './components/documents-detials';
+import DeleteDocument from './components/delete-document';
 
 const EmployeeDetailsTabs = ({ id }: { id: string }) => {
   const { onDialogChange } = useDialogStore();
@@ -67,26 +69,40 @@ const EmployeeDetailsTabs = ({ id }: { id: string }) => {
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
-                <TableHead>Created At</TableHead>
+                <TableHead>Documents</TableHead>
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {entities.length > 0 &&
                 entities.map((item) => (
-                  <TableRow key={item?.id}>
-                    <TableCell className="font-medium py-3">{item?.name || 'N/a'}</TableCell>
+                  <>
+                    {item.documents?.map((doc) => (
+                      <TableRow key={item?.id}>
+                        <TableCell className="font-medium py-3">{doc.name || 'N/a'}</TableCell>
+                        <TableCell className="font-medium py-3">{doc.media?.length || 'N/a'}</TableCell>
 
-                    <TableCell className="text-right py-3 flex justify-end gap-2 items-center">
-                      <Button size={'sm'} className="box-shadow rounded-md">
-                        View
-                      </Button>
+                        <TableCell className="text-right py-3 flex justify-end gap-2 items-center">
+                          <Button
+                            size={'sm'}
+                            className="box-shadow rounded-md"
+                            onClick={() => onDialogChange('doc-details', true, { id: item.id })}
+                          >
+                            View
+                          </Button>
 
-                      <Button size={'sm'} variant={'outline'} className="box-shadow rounded-md ">
-                        <Trash size={16} />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="box-shadow rounded-md "
+                            onClick={() => onDialogChange('doc-delete', true, { id: item.id })}
+                          >
+                            <Trash size={16} />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </>
                 ))}
             </TableBody>
           </Table>
@@ -97,7 +113,9 @@ const EmployeeDetailsTabs = ({ id }: { id: string }) => {
         )}
       </div>
 
-      <UploadDocuments dialogKey="upload-documents" />
+      <UploadDocuments refetch={fetch} dialogKey="upload-documents" />
+      <DocumentsDetails refetch={fetch} dialogKey="doc-details" />
+      <DeleteDocument refetch={fetch} dialogKey="doc-delete" />
     </Fragment>
   );
 };

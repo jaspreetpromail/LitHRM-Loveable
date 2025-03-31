@@ -125,7 +125,7 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
       form.reset();
       fillForm([]);
     };
-  }, []);
+  }, [dialogs[dialogKey]]);
 
   return (
     <CustomDialog title={title} className="max-w-[500px]" dialogKey={dialogKey}>
@@ -149,7 +149,7 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
                 items={leaveTypes}
                 placeholder="Leave Type"
               />
-               <p className="text-xs text-gray-500">
+              <p className="text-xs text-gray-500">
                 NOTE: Leaves of each type selected will be clubbed together to determine the count of leaves and then
                 the rule will be applied.
               </p>
