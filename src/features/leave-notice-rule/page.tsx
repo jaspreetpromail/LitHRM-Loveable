@@ -146,7 +146,7 @@ const LeaveNoticeRule = () => {
                     <th align="center" className="p-2 font-thin text-center">
                       Min Notice (Days)
                     </th>
-                    <th align="center" className="p-2 font-thin">
+                    <th align="left" className="p-2 font-thin">
                       Failure Message
                     </th>
                     <th align="center" className="p-2 font-thin">
@@ -164,9 +164,11 @@ const LeaveNoticeRule = () => {
                         <Typography variant="table">{item?.name}</Typography>
                       </td>
                       <td align="center" className="p-2">
-                        <div className="grid grid-cols-1 gap-1">
-                          {item?.leaveTypes?.map((leave) => <Typography variant="table"> {leave?.name} </Typography>)}
-                        </div>
+                        {item?.leaveTypes?.map((leave, index) => (
+                          <Typography key={`leave-${index}`} variant="table">
+                            {leave?.name}
+                          </Typography>
+                        ))}
                       </td>
                       <td align="center" className="p-2 text-center">
                         <Typography variant="table">{item?.maxLeaveCount}</Typography>
@@ -188,7 +190,7 @@ const LeaveNoticeRule = () => {
                             size={'sm'}
                             variant={'outline'}
                             className="border-orange-400"
-                            onClick={() => onDialogChange('add-edit-notice-rule', true, { id: item?.id })}
+                            onClick={() => onDialogChange('add-edit-notice-rule', true,  item)}
                           >
                             <Edit size={16} />
                           </Button>
@@ -289,7 +291,7 @@ const LeaveNoticeRule = () => {
                               size="sm"
                               variant="outline"
                               className="border-orange-400"
-                              onClick={() => onDialogChange('add-edit-max-rule', true, { id: item?.id })}
+                              onClick={() => onDialogChange('add-edit-max-rule', true, item)}
                             >
                               <Edit size={16} />
                             </Button>

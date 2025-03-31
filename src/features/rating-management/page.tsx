@@ -187,7 +187,7 @@ const RatingManagement = () => {
                 <th className="p-3 font-thin">Values</th>
                 <th className="p-3 font-thin">Department</th>
                 <th className="p-3 font-thin">Designation</th>
-                <th className="font-thin text-end pr-24">Action</th>
+                <th className="font-thin text-end pr-10">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">

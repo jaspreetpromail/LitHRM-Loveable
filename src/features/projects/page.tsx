@@ -90,7 +90,7 @@ const Projects = () => {
               <th className="font-thin">Start Date</th>
               <th className="font-thin">Project Name</th>
               <th className="font-thin">Status</th>
-              <th className="text-center pl-14 font-thin">Action</th>
+              <th className="text-end pr-5 font-thin">Action</th>
             </tr>
           </thead>
           <tbody className="w-max">
@@ -119,7 +119,7 @@ const Projects = () => {
                   </span>
                 </td>
 
-                <td className="p-2 pr-5">
+                <td className="p-2 pr-3">
                   <div className="flex justify-end gap-2">
                     <Button
                       size={'sm'}

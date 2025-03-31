@@ -1,20 +1,19 @@
+import DebouncedSearchInput from '@/components/common/debounced-input';
+import Loader from '@/components/common/loaders/loader';
+import { Typography } from '@/components/common/typography';
+import { Button } from '@/components/ui/button';
+import { search } from '@/http/generic-api';
+import { useDialogStore, useManageLeaveTypeStore, useSidebarStore } from '@/stores';
+import { ILeaveType } from '@/types/leave-management';
+import cn from '@/utils/cn';
+import { Edit, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import Header, { HeaderPageTitle } from '../shared/header';
-import DebouncedSearchInput from '@/components/common/debounced-input';
-import FilterSelect from '@/components/common/filter-select';
-import { useDialogStore, useManageLeaveTypeStore, useSidebarStore } from '@/stores';
 import Pagination from '../shared/pagination';
-import { search } from '@/http/generic-api';
-import cn from '@/utils/cn';
-import { Typography } from '@/components/common/typography';
-import Loader from '@/components/common/loaders/loader';
-import { Button } from '@/components/ui/button';
-import { ILeaveType } from '@/types/leave-management';
-import DeleteLeaveType from './components/delete-leave-type';
 import AddEditLeaveTypesForm from './components/add-edit-leavetypes.form';
-import { Edit, Trash } from 'lucide-react';
+import DeleteLeaveType from './components/delete-leave-type';
 
-const LeaveBalence = () => {
+const LeaveTypes = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
@@ -97,20 +96,20 @@ const LeaveBalence = () => {
               <table className="md:w-full w-max text-left">
                 <thead className="text-[#a9abac] text-xs">
                   <tr className="h-12 border-b">
-                    <th className="pl-6 font-thin">Name</th>
+                    <th className="pl-5 font-thin">Name</th>
                     <th className="px-2 font-thin text-center">Salry Deduction</th>
                     <th className="px-2 font-thin text-center">Leave Allowance</th>
                     <th className="px-2 font-thin text-center">Without Pay</th>
                     <th className="px-2 text-center font-thin">Work Frome Home</th>
                     <th className="px-2 text-center font-thin">No Leave Date</th>
                     <th className="px-2 text-center font-thin">Allowed On Past Date</th>
-                    <th className="px-2 pl-4 font-thin">Actions</th>
+                    <th align='right' className="pr-5 font-thin">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {items?.map((item) => (
                     <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                      <td className="pl-6 p-2">
+                      <td className="pl-5 p-2">
                         <Typography variant="table">{item?.name || 'N/a'}</Typography>
                       </td>
                       <td className="p-2 text-center">
@@ -133,7 +132,7 @@ const LeaveBalence = () => {
                       </td>
 
                       <td className="pl-3 p-2">
-                        <div className="flex gap-2">
+                        <div className="flex gap-2 justify-end pr-3">
                           <Button
                             size={'sm'}
                             variant={'outline'}
@@ -187,4 +186,4 @@ const LeaveBalence = () => {
   );
 };
 
-export default LeaveBalence;
+export default LeaveTypes;

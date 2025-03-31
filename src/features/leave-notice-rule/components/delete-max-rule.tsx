@@ -1,6 +1,8 @@
+import { useAuthStore } from '@/stores/auth';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useDialogStore } from '@/stores/dialog';
+import { remove } from '@/http/generic-api';
 
 interface DeleteMaxRuleProps {
   dialogKey: string;

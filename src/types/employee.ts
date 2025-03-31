@@ -223,6 +223,27 @@ export interface IAddAttendance {
   employeeId: string;
 }
 
+export interface IAddRules {
+  name?: string;
+  leaveTypes?: string[];
+  maxLeaveCount?: number;
+  minNoticeDays?: number;
+  failureMessage?: string;
+  allowManagerApproval?: boolean;
+  status?: string;
+}
+
+export interface IEditRules {
+  name?: string;
+  leaveTypes?: string[];
+  maxLeaveCount?: number;
+  minNoticeDays?: number;
+  failureMessage?: string;
+  allowManagerApproval?: boolean;
+  status?: string;
+  maxTimes?: number;
+}
+
 export interface IAddCategories {
   name: string;
 }
@@ -373,9 +394,21 @@ export interface Employee {
   user: User;
 }
 
+interface Media {
+  type?: string;
+  name?: string;
+  url?: string;
+}
+
+interface Document {
+  name?: string;
+  media?: Media[];
+}
+
 export interface IDocuments {
-  id: string;
-  name: string;
-  employee: string;
-  documents: string[];
+  id?: string;
+  documents?: Document[];
+  createdAt?: string;
+  updatedAt?: string;
+  employee?: Employee;
 }

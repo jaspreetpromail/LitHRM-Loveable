@@ -6,6 +6,7 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { create, search, update } from '@/http/generic-api';
 import { useDialogStore, useManageLeaveTypeStore } from '@/stores';
+import { IAddRules, IEditRules } from '@/types/employee';
 import { ILeaveType } from '@/types/leave-management';
 import { INoticeRule } from '@/types/rules';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -17,16 +18,6 @@ import { z } from 'zod';
 interface AddEditNoticeRuleProps {
   dialogKey: string;
   fetchAgain: () => void;
-}
-
-interface IAddRules {
-  name: string;
-  leaveTypes: string[];
-  maxLeaveCount: number;
-  minNoticeDays: number;
-  failureMessage: string;
-  allowManagerApproval: boolean;
-  status: string;
 }
 
 const Schema = z.object({
@@ -82,7 +73,7 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
       setLoading(true);
       if (data) {
         // Update existing notice rule
-        const response = await update<any, any>('leaveRules', data.id, payload);
+        const response = await update<IEditRules, INoticeRule>('leaveRules', data.id, payload);
         if (response) {
           onDialogChange(dialogKey, false);
           fetchAgain();
@@ -105,14 +96,35 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
     }
   };
 
-  const leaveTypes = entities.map((leaveType) => ({ label: leaveType.name, value: leaveType.id }));
+  const leaveTypes = entities?.map((leaveType) => ({ label: leaveType.name, value: leaveType.id }));
 
   useEffect(() => {
     fetchLeaveTypes();
   }, []);
 
+  const fillForm = (data: any) => {
+    form.reset({
+      name: data.name || '',
+      maxLeaveCount: data.maxLeaveCount || 0,
+      minNoticeDays: data.minNoticeDays || 0,
+      failureMessage: data.failureMessage || '',
+      allowManagerApproval: data.allowManagerApproval ?? false,
+      leaveTypes: data?.leaveTypes?.map((item: any) => item.id) || [],
+    });
+  };
+
   useEffect(() => {
-    return () => form.reset();
+    if (data) {
+      console.log(data);
+      fillForm(data);
+    }
+  }, [data]);
+
+  useEffect(() => {
+    return () => {
+      form.reset();
+      fillForm([]);
+    };
   }, [dialogs[dialogKey]]);
 
   return (
@@ -137,6 +149,11 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
                 items={leaveTypes}
                 placeholder="Leave Type"
               />
+              <p className="text-xs text-gray-500">
+                NOTE: Leaves of each type selected will be clubbed together to determine the count of leaves and then
+                the rule will be applied.
+              </p>
+
               <div className="flex gap-4">
                 <TextField
                   isMandatory={true}

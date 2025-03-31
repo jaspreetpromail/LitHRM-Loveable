@@ -131,7 +131,7 @@ const WorkShift = () => {
               <tr className="h-12 border-b">
                 <th className="pl-10 font-thin">Department Name</th>
                 <th className="font-thin">Work Shift</th>
-                <th className="text-end font-thin pr-24">Action</th>
+                <th className="text-end font-thin pr-10">Action</th>
               </tr>
             </thead>
             <tbody>
