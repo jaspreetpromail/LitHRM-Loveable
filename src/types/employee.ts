@@ -223,6 +223,27 @@ export interface IAddAttendance {
   employeeId: string;
 }
 
+export interface IAddRules {
+  name?: string;
+  leaveTypes?: string[];
+  maxLeaveCount?: number;
+  minNoticeDays?: number;
+  failureMessage?: string;
+  allowManagerApproval?: boolean;
+  status?: string;
+}
+
+export interface IEditRules {
+  name?: string;
+  leaveTypes?: string[];
+  maxLeaveCount?: number;
+  minNoticeDays?: number;
+  failureMessage?: string;
+  allowManagerApproval?: boolean;
+  status?: string;
+  maxTimes?: number;
+}
+
 export interface IAddCategories {
   name: string;
 }

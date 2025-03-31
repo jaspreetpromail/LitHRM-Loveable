@@ -78,7 +78,7 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
                   className={cn(
                     'text-current w-full justify-between rounded-lg px-4 border border-input-border',
                     field.value?.length === 0 && 'text-input-placeholder',
-                    field.value.length > 0 ? 'h-auto' : 'h-10',
+                    field.value?.length > 0 ? 'h-auto' : 'h-10',
                   )}
                 >
                   {field.value?.length > 0 ? (

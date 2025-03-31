@@ -133,7 +133,7 @@ const LeaveBalence = () => {
           <Fragment>
             <div
               className={cn(
-                'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-100px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+                'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-183px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
                 expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
               )}
             >
@@ -147,7 +147,7 @@ const LeaveBalence = () => {
                     <th className="p-2 text-center font-thin">Remaning Leave</th>
                     <th className="p-2 font-thin">Valid From</th>
                     <th className="p-2 font-thin">Valid To</th>
-                    <th className="p-2 pl-3 text-left font-thin">Actions</th>
+                    <th align='right' className="pr-5 font-thin">Actions</th>
                   </tr>
                 </thead>
                 <tbody>

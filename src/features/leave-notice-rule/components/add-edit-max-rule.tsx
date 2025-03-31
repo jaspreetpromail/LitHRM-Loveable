@@ -2,7 +2,7 @@ import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
-import CheckboxField from '@/components/form/checkbox-field'; // Updated to use CheckboxField
+import CheckboxField from '@/components/form/checkbox-field';
 import { Form } from '@/components/ui/form';
 import { useDialogStore, useManageLeaveTypeStore } from '@/stores';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -14,29 +14,18 @@ import { ILeaveType } from '@/types/leave-management';
 import { create, search, update } from '@/http/generic-api';
 import toast from 'react-hot-toast';
 import { INoticeRule } from '@/types/rules';
+import { IAddRules, IEditRules } from '@/types/employee';
 
 interface AddEditMaxRuleProps {
   dialogKey: string;
   fetchAgain: () => void;
 }
 
-interface IAddRules {
-  name: string;
-  leaveTypes: string[];
-  maxLeaveCount: number;
-  maxTimes: number;
-  failureMessage: string;
-  allowManagerApproval: boolean;
-  includeWeekends: boolean;
-  includeHolidays: boolean;
-  status: string;
-}
-
 // Zod Schema
 const Schema = z.object({
   name: z.string().min(1, 'Name is required'),
-  leaveTypes: z.array(z.string()).nonempty('At least one leave type is required'),
-  maxLeaveCount: z.number().min(1, 'Max Leave Count must be greater than 0'),
+  leaveTypes: z.array(z.string().min(1, 'leave type is required')),
+  maxLeaveCount: z.number().gte(1, 'Max Leave Count is required'),
   maxTimes: z.string().min(1, 'Max Times is required'),
   includeWeekends: z.boolean().default(false),
   includeHolidays: z.boolean().default(false),
@@ -50,22 +39,21 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState(false);
   const { entities, setEntities } = useManageLeaveTypeStore();
+  const title = data ? 'Edit Max Rule' : 'Add Max Rule';
 
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
-      name: data?.name || '',
-      leaveTypes: data?.leaveTypes || [],
-      maxLeaveCount: data?.maxLeaveCount || 0,
-      maxTimes: data?.maxTimes || '',
-      includeWeekends: data?.includeWeekends || false,
-      includeHolidays: data?.includeHolidays || false,
-      failureMessage: data?.failureMessage || '',
-      allowManagerApproval: data?.allowManagerApproval || false,
+      name: '',
+      leaveTypes: [],
+      maxLeaveCount: 0,
+      maxTimes: '',
+      includeWeekends: false,
+      includeHolidays: false,
+      failureMessage: '',
+      allowManagerApproval: false,
     },
   });
-
-  const title = data ? 'Edit Max Rule' : 'Add Max Rule';
 
   const maxTimesOptions = [
     { label: 'Monthly', value: '1' },
@@ -87,13 +75,16 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
   };
 
   const onSubmit: SubmitHandler<MaxRuleDetailsInput> = async (values) => {
-    const payload = { ...values, status: 'maxRule', maxTimes: Number(values.maxTimes) };
+    const payload: IEditRules = {
+      ...values,
+      status: 'maxRule',
+      maxTimes: Number(values.maxTimes),
+    };
 
     try {
       setLoading(true);
       if (data) {
-        // Update existing notice rule
-        const response = await update<any, any>('leaveRules', data.id, payload);
+        const response = await update<IEditRules, INoticeRule>('leaveRules', data.id, payload);
         if (response) {
           onDialogChange(dialogKey, false);
           fetchAgain();
@@ -101,7 +92,6 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
           form.reset();
         }
       } else {
-        // Create a new notice rule
         const response = await create<IAddRules, INoticeRule>('leaveRules', payload);
         if (response) {
           onDialogChange(dialogKey, false);
@@ -122,8 +112,31 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
     fetchLeaveTypes();
   }, []);
 
+  const fillForm = (data: any) => {
+    form.reset({
+      name: data?.name || '',
+      maxLeaveCount: data?.maxLeaveCount || 0,
+      maxTimes: data?.maxTimes ? String(data.maxTimes) : '',
+      includeWeekends: data?.includeWeekends ?? false,
+      includeHolidays: data?.includeHolidays ?? false,
+      failureMessage: data?.failureMessage || '',
+      allowManagerApproval: data?.allowManagerApproval ?? false,
+      leaveTypes: data?.leaveTypes?.map((item: any) => item.id) || [],
+    });
+  };
+
   useEffect(() => {
-    return () => form.reset();
+    if (data) {
+      fillForm(data);
+    }
+  }, [data]);
+
+  useEffect(() => {
+    return () => {
+      console.log('e');
+      form.reset();
+      fillForm([])
+    };
   }, [dialogs[dialogKey]]);
 
   return (
@@ -131,7 +144,7 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="space-y-4">
-            <div className="w-full mt-4 space-y-1">
+            <div className="w-full mt-1 space-y-1">
               {/* Name */}
               <TextField
                 name="name"
@@ -165,6 +178,7 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
                 type="number"
                 label="Max Leave Count"
                 placeholder="Enter max leave count"
+                maxLength={2}
               />
 
               {/* Max Times */}
