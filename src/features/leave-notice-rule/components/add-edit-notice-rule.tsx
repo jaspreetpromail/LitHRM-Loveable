@@ -123,7 +123,6 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
   useEffect(() => {
     return () => {
       form.reset();
-      console.log('e');
       fillForm([]);
     };
   }, []);
@@ -154,7 +153,7 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
                 NOTE: Leaves of each type selected will be clubbed together to determine the count of leaves and then
                 the rule will be applied.
               </p>
-              
+
               <div className="flex gap-4">
                 <TextField
                   isMandatory={true}

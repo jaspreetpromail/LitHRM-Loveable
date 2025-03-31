@@ -15,7 +15,9 @@ import Pagination from '../shared/pagination';
 import AddEditLeaveBalanceForm from './component/add-edit-leavebalance-form';
 import DeleteLeaveBalance from './component/delete-leave-balance';
 import { Edit, Trash } from 'lucide-react';
-const LeaveBalence = () => {
+
+
+const LeaveBalance = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
@@ -201,8 +203,8 @@ const LeaveBalence = () => {
                         </div>
                       </td>
 
-                      <td className="p-2">
-                        <div className="flex gap-2">
+                      <td align='center' className="p-2 text-end">
+                        <div className="flex gap-2 justify-end pr-3">
                           <Button
                             size={'sm'}
                             variant={'outline'}
@@ -256,4 +258,4 @@ const LeaveBalence = () => {
   );
 };
 
-export default LeaveBalence;
+export default LeaveBalance;

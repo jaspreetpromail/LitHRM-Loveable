@@ -13,7 +13,7 @@ import Pagination from '../shared/pagination';
 import AddEditLeaveTypesForm from './components/add-edit-leavetypes.form';
 import DeleteLeaveType from './components/delete-leave-type';
 
-const LeaveBalence = () => {
+const LeaveTypes = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
@@ -132,7 +132,7 @@ const LeaveBalence = () => {
                       </td>
 
                       <td className="pl-3 p-2">
-                        <div className="flex gap-2">
+                        <div className="flex gap-2 justify-end pr-3">
                           <Button
                             size={'sm'}
                             variant={'outline'}
@@ -186,4 +186,4 @@ const LeaveBalence = () => {
   );
 };
 
-export default LeaveBalence;
+export default LeaveTypes;

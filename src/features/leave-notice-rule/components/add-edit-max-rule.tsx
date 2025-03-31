@@ -133,9 +133,8 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
 
   useEffect(() => {
     return () => {
-      console.log('e');
       form.reset();
-      fillForm([])
+      fillForm([]);
     };
   }, [dialogs[dialogKey]]);
 

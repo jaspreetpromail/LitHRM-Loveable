@@ -194,7 +194,7 @@ const AdminLeaves = () => {
                   <th className="p-2 font-thin">Duration</th>
                   <th className="p-2 font-thin">Type</th>
 
-                  <th className="p-2 font-thin">Description</th>
+                  <th className="p-2 pl-7 font-thin">Description</th>
 
                   {action !== 'pending' && (
                     <th align="center" className="p-2 font-thin">
@@ -240,7 +240,7 @@ const AdminLeaves = () => {
                       <span className="text-xs capitalize text-[#4a4949]">{leave?.leaveType?.name ?? 'N/A'}</span>
                     </td>
 
-                    <td className="p-2 text-left">
+                    <td className="p-2">
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
