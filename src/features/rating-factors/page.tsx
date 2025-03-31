@@ -103,7 +103,7 @@ const RatingFactors = () => {
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
                 <th className="pl-10 font-thin">Factors</th>
-                <th className="font-thin text-end pr-24">Action</th>
+                <th className="font-thin text-end pr-10">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">

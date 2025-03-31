@@ -97,7 +97,7 @@ const AdminPolicies: React.FC = () => {
                 <th className="pl-10 font-thin">Name</th>
                 <th className="px-2 font-thin">Created At</th>
                 <th className="px-2 font-thin">Updated At</th>
-                <th className="px-2 pl-20 text-center font-thin">Action</th>
+                <th className="px-2 pr-10 text-end font-thin">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">
@@ -116,7 +116,7 @@ const AdminPolicies: React.FC = () => {
                   </td>
 
                   <td className='p-2'>
-                    <div className="flex justify-end items-center pr-9 gap-2">
+                    <div className="flex justify-end items-center pr-8 gap-2">
                       <Button onClick={() => navigate(Paths.POLICIES + '/' + item?.id)} size={'sm'}>
                         View
                       </Button>

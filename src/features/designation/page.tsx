@@ -145,7 +145,7 @@ const Designation = () => {
               <tr className="h-12 border-b w-max">
                 <th className="pl-10 font-thin">Designation</th>
                 <th className="font-thin">Department Name</th>
-                <th className="text-end font-thin pr-24">Action</th>
+                <th className="text-end font-thin pr-10">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">
