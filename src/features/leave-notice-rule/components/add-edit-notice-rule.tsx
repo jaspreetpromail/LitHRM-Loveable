@@ -24,7 +24,7 @@ const Schema = z.object({
   name: z.string().min(1, 'Name is required'),
   leaveTypes: z.array(z.string().min(1, 'leave type is required')),
   maxLeaveCount: z.number().gte(1, 'Max Leave Count is required'),
-  minNoticeDays: z.number(),
+  minNoticeDays: z.number().gte(0, 'Min notice days is required'),
   failureMessage: z.string().min(1, 'Failure Message is required'),
   allowManagerApproval: z.boolean().default(false),
 });

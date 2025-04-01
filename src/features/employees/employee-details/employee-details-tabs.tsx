@@ -5,7 +5,7 @@ import { get, search } from '@/http/generic-api';
 import { useDialogStore, useDocumentsStore } from '@/stores';
 import { IDocuments } from '@/types/employee';
 import cn from '@/utils/cn';
-import { Loader, Trash } from 'lucide-react';
+import { Edit, Loader, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useParams } from 'react-router-dom';
@@ -91,6 +91,14 @@ const EmployeeDetailsTabs = ({ id }: { id: string }) => {
                             View
                           </Button>
 
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="box-shadow rounded-md "
+                            onClick={() => onDialogChange('doc-details', true, { id: item.id })}
+                          >
+                            <Edit size={16} />
+                          </Button>
                           <Button
                             size={'sm'}
                             variant={'outline'}

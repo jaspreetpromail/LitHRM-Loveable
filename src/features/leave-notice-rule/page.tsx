@@ -12,10 +12,10 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEditMaxRule from './components/add-edit-max-rule';
 import AddEditNoticeRule from './components/add-edit-notice-rule';
-import DeleteNoticeRule from './components/delete-rule';
 import { INoticeRule } from '@/types/rules';
 import { useActionStore } from './components/toggle-store';
 import EntitiesNotFound from '../shared/entities-not-found';
+import DeleteRule from './components/delete-rule';
 
 const LeaveNoticeRule = () => {
   const { expanded } = useSidebarStore();
@@ -190,7 +190,7 @@ const LeaveNoticeRule = () => {
                             size={'sm'}
                             variant={'outline'}
                             className="border-orange-400"
-                            onClick={() => onDialogChange('add-edit-notice-rule', true,  item)}
+                            onClick={() => onDialogChange('add-edit-notice-rule', true, item)}
                           >
                             <Edit size={16} />
                           </Button>
@@ -224,7 +224,7 @@ const LeaveNoticeRule = () => {
                       Max Leave Count
                     </th>
                     <th align="center" className="p-1 font-thin">
-                      Max Times
+                      Max Times(period)
                     </th>
                     <th align="center" className="p-1 font-thin">
                       Weekends Included?
@@ -269,7 +269,10 @@ const LeaveNoticeRule = () => {
                           <Typography variant="table">{item?.maxLeaveCount}</Typography>
                         </td>
                         <td align="center" className="p-2">
-                          <Typography variant="table">{item?.maxTimes}</Typography>
+                          <Typography variant="table">
+                            {item?.maxTimes}
+                            {item.timePeriod ? '(' + item.timePeriod + ')' : ''}
+                          </Typography>
                         </td>
                         <td align="center" className="p-2">
                           <Typography variant="table">{item?.includeWeekends ? 'Yes' : 'No'}</Typography>
@@ -328,7 +331,7 @@ const LeaveNoticeRule = () => {
       />
       <AddEditMaxRule fetchAgain={fetch} dialogKey="add-edit-max-rule" />
       <AddEditNoticeRule fetchAgain={fetch} dialogKey="add-edit-notice-rule" />
-      <DeleteNoticeRule fetchAgain={fetch} dialogKey="delete-rule" />
+      <DeleteRule fetchAgain={fetch} dialogKey="delete-rule" />
     </Fragment>
   );
 };
