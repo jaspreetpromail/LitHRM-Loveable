@@ -50,7 +50,7 @@ const AdminLeaves = () => {
   } = useLeaveStore();
 
   const onSearch = (value: string) => {
-    setFilters({ search: value });
+    setFilters({ ...filters, search: value });
   };
 
   const actionToggle = (value: string) => {
@@ -314,7 +314,11 @@ const AdminLeaves = () => {
                             >
                               <Typography variant="small">Cancel</Typography>
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={(e) => deleteLeave(leave?.id)}>
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                deleteLeave(leave?.id), e.stopPropagation();
+                              }}
+                            >
                               <Typography variant="small">Delete</Typography>
                             </DropdownMenuItem>
                           </DropdownMenuContent>
