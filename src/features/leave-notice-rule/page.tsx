@@ -184,7 +184,7 @@ const LeaveNoticeRule = () => {
                       <td align="center" className="p-2 text-center">
                         <Typography variant="table">{item?.allowManagerApproval ? 'yes' : 'no'}</Typography>
                       </td>
-                      <td align="right" className="pr-5 p-2">
+                      <td align="right" className="pr-4 p-2">
                         <div className="flex justify-end w-full gap-2">
                           <Button
                             size={'sm'}
@@ -238,7 +238,7 @@ const LeaveNoticeRule = () => {
                     <th align="center" className="p-1 font-thin">
                       Manager Approval
                     </th>
-                    <th align="right" className="p-1 font-thin">
+                    <th align="right" className="p-1 pr-5 font-thin">
                       Actions
                     </th>
                   </tr>
@@ -285,7 +285,7 @@ const LeaveNoticeRule = () => {
                             {item?.allowManagerApproval ? 'Required' : 'Not Required'}
                           </Typography>
                         </td>
-                        <td align="right" className="pl-3 p-2">
+                        <td align="right" className="pr-4 p-2">
                           <div className="flex w-full justify-end gap-2">
                             <Button
                               size="sm"

@@ -26,7 +26,8 @@ const Schema = z.object({
   name: z.string().min(1, 'Name is required'),
   leaveTypes: z.array(z.string().min(1, 'leave type is required')),
   maxLeaveCount: z.number().gte(1, 'Max Leave Count is required'),
-  maxTimes: z.string().min(1, 'Max Times is required'),
+  maxTimes: z.number().min(1, 'Max Times is required'),
+  timePeriod: z.string().min(1, 'time period is required'),
   includeWeekends: z.boolean().default(false),
   includeHolidays: z.boolean().default(false),
   failureMessage: z.string().min(1, 'Failure Message is required'),
@@ -47,7 +48,8 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
       name: '',
       leaveTypes: [],
       maxLeaveCount: 0,
-      maxTimes: '',
+      maxTimes: 0,
+      timePeriod: '',
       includeWeekends: false,
       includeHolidays: false,
       failureMessage: '',
@@ -56,9 +58,9 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
   });
 
   const maxTimesOptions = [
-    { label: 'Monthly', value: '1' },
-    { label: 'Quarterly', value: '3' },
-    { label: 'Yearly', value: '12' },
+    { label: 'Monthly', value: 'monthly' },
+    { label: 'Quarterly', value: 'quarterly' },
+    { label: 'Yearly', value: 'yearly' },
   ];
 
   const fetchLeaveTypes = async () => {
@@ -116,7 +118,8 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
     form.reset({
       name: data?.name || '',
       maxLeaveCount: data?.maxLeaveCount || 0,
-      maxTimes: data?.maxTimes ? String(data.maxTimes) : '',
+      maxTimes: data?.maxTimes || 0,
+      timePeriod: data?.timePeriod ? String(data.timePeriod) : '',
       includeWeekends: data?.includeWeekends ?? false,
       includeHolidays: data?.includeHolidays ?? false,
       failureMessage: data?.failureMessage || '',
@@ -142,90 +145,95 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
     <CustomDialog title={title} className="max-w-[500px]" dialogKey={dialogKey}>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="space-y-4">
-            <div className="w-full mt-1 space-y-1">
-              {/* Name */}
-              <TextField
-                name="name"
-                isMandatory={true}
-                control={form.control}
-                type="text"
-                label="Name"
-                placeholder="Enter name"
-              />
+          <div className="w-full mt-1 space-y-1">
+            {/* Name */}
+            <TextField
+              name="name"
+              isMandatory={true}
+              control={form.control}
+              type="text"
+              label="Name"
+              placeholder="Enter name"
+            />
 
-              {/* Leave Types */}
+            {/* Leave Types */}
 
-              <MultiSelectTags
-                isMandatory={true}
-                name="leaveTypes"
-                items={leaveTypes}
-                control={form.control}
-                label="Leave Types (can select multiple)"
-                placeholder="Select leave types"
-              />
-              <p className="text-xs text-gray-500">
-                NOTE: Leaves of each type selected will be clubbed together to determine the count of leaves and then
-                the rule will be applied.
-              </p>
+            <MultiSelectTags
+              isMandatory={true}
+              name="leaveTypes"
+              items={leaveTypes}
+              control={form.control}
+              label="Leave Types (can select multiple)"
+              placeholder="Select leave types"
+            />
+            <p className="text-xs text-gray-500">
+              NOTE: Leaves of each type selected will be clubbed together to determine the count of leaves and then the
+              rule will be applied.
+            </p>
 
-              {/* Max Leave Count */}
-              <TextField
-                isMandatory={true}
-                name="maxLeaveCount"
-                control={form.control}
-                type="number"
-                label="Max Leave Count"
-                placeholder="Enter max leave count"
-                maxLength={2}
-              />
-
-              {/* Max Times */}
-              <SelectField
-                isMandatory={true}
-                name="maxTimes"
-                options={maxTimesOptions}
-                control={form.control}
-                label="Max Times (Select number & Month, Quarter, Year)"
-                placeholder="Select max times"
-              />
-
-              {/* Include Weekends & Include Holidays */}
-              <div className="flex gap-4">
-                <CheckboxField
-                  name="includeWeekends"
+            {/* Max Leave Count */}
+            <TextField
+              isMandatory={true}
+              name="maxLeaveCount"
+              control={form.control}
+              type="number"
+              label="Max Leave Count"
+              placeholder="Enter max leave count"
+              maxLength={2}
+            />
+            <div className="flex gap-4">
+              <div className='w-full'>
+                <TextField
+                  isMandatory={true}
+                  name="maxTimes"
                   control={form.control}
-                  label="Include Weekends for Leave Count?"
-                />
-                <CheckboxField
-                  name="includeHolidays"
-                  control={form.control}
-                  label="Include Holidays for Leave Count?"
+                  type="number"
+                  label="Max Times"
+                  placeholder="Enter max times"
+                  maxLength={2}
                 />
               </div>
 
-              {/* Failure Message */}
-              <TextField
-                isMandatory={true}
-                name="failureMessage"
-                control={form.control}
-                type="text"
-                label="Failure Message"
-                placeholder="Enter failure message"
-                className="mb-4"
-              />
-
-              {/* Allow Manager Approval */}
-              <CheckboxField
-                name="allowManagerApproval"
-                control={form.control}
-                label="Allow manager approval for rule-breaking?"
-              />
+              {/* Max Times */}
+              <div className="w-full">
+                <SelectField
+                  isMandatory={true}
+                  name="timePeriod"
+                  options={maxTimesOptions}
+                  control={form.control}
+                  label="Time Period"
+                  placeholder="Select max times"
+                />
+              </div>
             </div>
+
+            {/* Include Weekends & Include Holidays */}
+            <div className="flex gap-4">
+              <CheckboxField name="includeWeekends" control={form.control} label="Include Weekends for Leave Count?" />
+              <CheckboxField name="includeHolidays" control={form.control} label="Include Holidays for Leave Count?" />
+            </div>
+
+            {/* Failure Message */}
+            <TextField
+              isMandatory={true}
+              name="failureMessage"
+              control={form.control}
+              type="text"
+              label="Failure Message"
+              placeholder="Enter failure message"
+              className="mb-4"
+            />
+
+            {/* Allow Manager Approval */}
+            <CheckboxField
+              name="allowManagerApproval"
+              control={form.control}
+              label="Allow manager approval for rule-breaking?"
+            />
           </div>
 
           {/* Save Button */}
-          <div className="flex justify-center ml-1 gap-3 mt-4">
+          <div className="flex justify-center ml-1 gap-3 mt-2">
             <LoadingButton
               isLoading={loading}
               className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-500"
