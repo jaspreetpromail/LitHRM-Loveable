@@ -76,7 +76,6 @@ input:-webkit-autofill {
 }
 
 input[type='number'] {
-
   &::-webkit-outer-spin-button,
   &::-webkit-inner-spin-button {
     appearance: none;
@@ -125,6 +124,10 @@ menu {
   padding: 0px 0px 0px 30px;
 }
 
+.container-policies div:first-child {
+  width: 100% !important;
+}
+
 .jodit-container {
   margin-top: 2px;
   box-shadow: rgba(99, 99, 99, 0.2) 0px 0px 8px 0px !important;
@@ -142,7 +145,6 @@ menu {
     margin: auto;
     padding: 0px 0px 0px 30px;
   }
- 
 }
 .jodit-container h1,
 .jodit-container h2,

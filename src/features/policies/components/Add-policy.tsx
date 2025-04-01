@@ -3,8 +3,7 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
-import { create, search, update } from '@/http/generic-api';
-import { useDialogStore, usePoliciesCategoryStore } from '@/stores';
+import { create, update } from '@/http/generic-api';
 import { IEditPolicy } from '@/types/employee';
 import { IPolicies } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -23,9 +22,7 @@ export type PolicyDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddPolicy = () => {
   const editor = useRef(null);
-  const {id} = useParams()
-  const { entities: policiesCategory, setEntities, filters } = usePoliciesCategoryStore();
-  const { dialogs, onDialogChange } = useDialogStore();
+  const { id } = useParams();
   const [loading, setLoading] = useState(false);
   const [content, setContent] = useState('');
   const navigate = useNavigate();
@@ -45,7 +42,6 @@ const AddPolicy = () => {
         'ul',
         'ol',
         'paragraph',
-
         'link',
         'hr',
         'fullsize',
@@ -79,50 +75,15 @@ const AddPolicy = () => {
     },
   });
 
-  const fetchPolicyCategory = async () => {
-    try {
-      setLoading(true);
-      const response = await search<IPolicies>('policyCategories', {
-        serverPaging: false,
-        query: { ...filters },
-      });
-      if (response) {
-        setEntities(response);
-      }
-    } catch (error) {
-      console.error('Error', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchPolicy =async () => {
-    try {
-      setLoading(true)
-      const response = await search<IPolicies>('policies', {
-        serverPaging:false,
-        query: {...filters},
-      });
-      if (response) {
-        setEntities(response);
-      }
-    } catch (error) {
-      console.error('Error', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const onSubmit: SubmitHandler<PolicyDetailsInput> = async (values) => {
     const payload = {
       ...values,
       text: content,
-      
     };
 
     try {
       setLoading(true);
-    
+
       if (id) {
         await update<IEditPolicy, IPolicies>('policies', id, payload);
         console.log('Policy updated successfully');
@@ -137,10 +98,6 @@ const AddPolicy = () => {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    fetchPolicyCategory();
-  }, []);
 
   useEffect(() => {
     return () => form.reset();
@@ -159,10 +116,10 @@ const AddPolicy = () => {
             <div className="flex justify-between mb-3">
               <div className="mt-4 w-[30%]">
                 <TextField
-                  type='text'
+                  type="text"
                   name="policyCategory"
                   control={form.control}
-                  label='Policy Name'
+                  label="Policy Name"
                   placeholder="Select policy type..."
                 />
               </div>
