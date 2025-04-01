@@ -105,7 +105,7 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
               ref={fileInputRef}
               onChange={setMediaFile}
               multiple
-              accept=".png, .jpeg, .jpg, .heic, .heif, .pdf"
+              accept=".png, .jpeg, .jpg, .heic, .heif, .pdf, .webp"
             />
             <Typography variant="body-small" className="text-gray-400">
               Select Documents

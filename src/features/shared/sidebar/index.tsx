@@ -41,7 +41,7 @@ const SIDEBAR_ITEMS = [
     path: Paths.LEAVES,
     title: 'Leaves',
     extras: true,
-    options:[
+    options: [
       {
         path: Paths.LEAVES_LIST,
         title: 'Leaves List',
@@ -63,7 +63,7 @@ const SIDEBAR_ITEMS = [
         title: 'Leave Rules',
         extras: false,
       },
-     ],
+    ],
     roles: ['SUPER_ADMIN'],
   },
   {
@@ -156,10 +156,6 @@ const SIDEBAR_ITEMS = [
     ],
   },
 
-
- 
-
-
   // employee routes
 
   {
@@ -208,10 +204,9 @@ const SIDEBAR_ITEMS = [
 
 const Sidebar = (): JSX.Element => {
   const { expanded, toggleExpanded, isSmallExpanded, expandedMenus, setExpandedMenus } = useSidebarStore();
-  
 
   const { user } = useAuthStore();
-  
+
   const role_type = user!.role?.code;
 
   const tabs = SIDEBAR_ITEMS.filter((tab) => tab.roles.includes(role_type));
@@ -249,44 +244,45 @@ const Sidebar = (): JSX.Element => {
         {tabs.length > 0 &&
           tabs.map((menu, index) => (
             <Fragment key={index}>
-              {menu.extras ?
-               (
+              {menu.extras ? (
                 <span
                   onClick={() => setExpandedMenus(index)}
-                  className={cn('group flex items-center justify-between gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md', {
-                    'bg-white active': expandedMenus[index],
-                    'border-transparent bg-[#393A46] hover:bg-white': !expandedMenus[index],
-                  })}
+                  className={cn(
+                    'group flex items-center justify-between gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md',
+                    {
+                      'bg-white active': expandedMenus[index],
+                      'border-transparent bg-[#393A46] hover:bg-white': !expandedMenus[index],
+                    },
+                  )}
                 >
-                  <div className='flex items-center gap-3.5'>
-                  <img
-                    src={`/images/sidebar-inactive/${menu.title}.svg`}
-                    className="inactive block w-4 flex-shrink-0 group-hover:hidden"
-                    alt={menu.title}
-                  />
-                  <img
-                    src={`/images/sidebar-active/${menu.title}.svg`}
-                    className="active hidden w-4 flex-shrink-0 group-hover:block"
-                    alt={menu.title}
-                  />
-                  <h2
-                    className={cn(
-                      'text-sm whitespace-pre duration-500 transition-opacity text-basic group-hover:hidden',
-                      !expanded && 'opacity-0 overflow-hidden',
-                    )}
-                  >
-                    {menu?.title}
-                  </h2>
-                  <h2
-                    className={cn(
-                      'text-sm hidden whitespace-pre duration-500 transition-opacity text-theme-basic group-hover:block',
-                      !expanded && 'opacity-0 overflow-hidden',
-                    )}
-                  >
-                    {menu?.title}
-                  </h2>
+                  <div className="flex items-center gap-3.5">
+                    <img
+                      src={`/images/sidebar-inactive/${menu.title}.svg`}
+                      className="inactive block w-4 flex-shrink-0 group-hover:hidden"
+                      alt={menu.title}
+                    />
+                    <img
+                      src={`/images/sidebar-active/${menu.title}.svg`}
+                      className="active hidden w-4 flex-shrink-0 group-hover:block"
+                      alt={menu.title}
+                    />
+                    <h2
+                      className={cn(
+                        'text-sm whitespace-pre duration-500 transition-opacity text-basic group-hover:hidden',
+                        !expanded && 'opacity-0 overflow-hidden',
+                      )}
+                    >
+                      {menu?.title}
+                    </h2>
+                    <h2
+                      className={cn(
+                        'text-sm hidden whitespace-pre duration-500 transition-opacity text-theme-basic group-hover:block',
+                        !expanded && 'opacity-0 overflow-hidden',
+                      )}
+                    >
+                      {menu?.title}
+                    </h2>
                   </div>
-                
 
                   <ChevronRight
                     color="white"
@@ -349,10 +345,14 @@ const Sidebar = (): JSX.Element => {
                     key={option.title}
                     to={option.path}
                     className={({ isActive }) =>
-                      cn('group flex ml-4 items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md', {
-                        'bg-white active': isActive,
-                        'border-transparent bg-[#393A46] hover:bg-white': !isActive,
-                      })
+                      cn(
+                        'group flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md',
+                        {
+                          'bg-white active': isActive,
+                          'border-transparent bg-[#393A46] hover:bg-white': !isActive,
+                        },
+                        expanded && 'transition-all duration-200 ml-4',
+                      )
                     }
                   >
                     <img

@@ -6,12 +6,12 @@ import { useDialogStore } from '@/stores/dialog';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 
-interface DeleteNoticeRuleProps {
+interface DeleteRuleProps {
   dialogKey: string;
   fetchAgain: () => void;
 }
 
-const DeleteNoticeRule: React.FC<DeleteNoticeRuleProps> = ({ dialogKey, fetchAgain }) => {
+const DeleteRule: React.FC<DeleteRuleProps> = ({ dialogKey, fetchAgain }) => {
   const { onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState(false);
 
@@ -33,7 +33,7 @@ const DeleteNoticeRule: React.FC<DeleteNoticeRuleProps> = ({ dialogKey, fetchAga
   return (
     <CustomDialog dialogKey={dialogKey} title="Delete Rule">
       <div className="flex items-center gap-2">
-        <Typography variant="small">Are you sure you really wanna Delete Notice Rule ?</Typography>
+        <Typography variant="small">Are you sure you really wanna Delete Rule?</Typography>
         <LoadingButton isLoading={loading} onClick={() => deleteLaveRules()}>
           Yes
         </LoadingButton>
@@ -42,4 +42,4 @@ const DeleteNoticeRule: React.FC<DeleteNoticeRuleProps> = ({ dialogKey, fetchAga
   );
 };
 
-export default DeleteNoticeRule;
+export default DeleteRule;

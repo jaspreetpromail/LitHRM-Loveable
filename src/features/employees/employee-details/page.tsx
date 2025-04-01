@@ -1,6 +1,7 @@
 import Loader from '@/components/common/loaders/loader';
 import { Typography } from '@/components/common/typography';
 import { DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Separator } from '@/components/ui/separator';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { get } from '@/http/generic-api';
 import { useDialogStore, useSidebarStore } from '@/stores';
@@ -15,8 +16,6 @@ import { Fragment } from 'react/jsx-runtime';
 import { useEmployeeStore } from './components/employee-store';
 import ChangePassword from './components/reset-password';
 import EmployeeDetailsTabs from './employee-details-tabs';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 
 const EmployeeDetails = () => {
   const { id } = useParams();
@@ -161,7 +160,6 @@ const EmployeeDetails = () => {
                 Date of Joining
               </Typography>
               <Typography variant="small">
-                {' '}
                 {dateUtil(employee?.dateOfJoining).format('dd MMM yyyy') || 'N/a'}
               </Typography>
             </div>
