@@ -9,6 +9,7 @@ import { search, update } from '@/http/generic-api';
 import { useDialogStore, useEmployeeStore } from '@/stores';
 import { IAttendance, IEditAttendance, IEmployee } from '@/types/employee';
 import { dateUtil } from '@/utils/date';
+import { removeKey } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -57,8 +58,10 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
     const startDateTime = new Date(`${formattedDate}T${values.startTime}`).toISOString();
     const endDateTime = new Date(`${formattedDate}T${values.endTime}`).toISOString();
 
+    const filterdData =  removeKey(values,['employeeId'])
+
     const payload = {
-      ...values,
+      ...filterdData,
       startTime: startDateTime,
       endTime: endDateTime,
     };

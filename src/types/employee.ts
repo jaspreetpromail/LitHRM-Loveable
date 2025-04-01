@@ -297,7 +297,6 @@ export interface IEditAttendance {
   endTime: string;
   date: string | Date;
   status: string;
-  employeeId: string;
 }
 
 export interface IEditCategories {
