@@ -73,6 +73,8 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
       const response = await upload('/documents', formData);
       if (response) {
         onDialogChange(dialogKey, false);
+        form.reset();
+        setFiles([]);
         refetch();
       }
     } catch (error) {
@@ -83,7 +85,9 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
   };
 
   useEffect(() => {
-    return () => form.reset();
+    return () => {
+      form.reset(), setFiles([]);
+    };
   }, [dialogs[dialogKey]]);
 
   return (
@@ -112,17 +116,25 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
             </Typography>
           </div>
           <div className="grid grid-cols-3 gap-3">
-            {files.map((file, i) => (
-              <div key={i} className="relative w-28 h-28 bg-gray-100 rounded-lg border ">
-                <img src={URL.createObjectURL(file)} alt="" className="w-full h-full object-contain" />
-                <div
-                  onClick={() => removeMedia(i)}
-                  className="bg-gray-300 rounded-full w-5 h-5 flex justify-center items-center -right-1 -top-2 absolute"
-                >
-                  <X size={16} />
+            {files.map((file, i) => {
+              const objectURL = URL.createObjectURL(file);
+              return (
+                <div key={i} className="relative w-28 h-28 bg-gray-100 rounded-lg border ">
+                  {file.type.includes('image') && (
+                    <img src={URL.createObjectURL(file)} alt="" className="w-full h-full object-contain" />
+                  )}
+                  {file.type.includes('pdf') && (
+                    <iframe src={objectURL} height="112px" width="100%" className="rounded-lg"></iframe>
+                  )}
+                  <div
+                    onClick={() => removeMedia(i)}
+                    className="bg-gray-300 rounded-full w-5 h-5 flex justify-center items-center -right-1 -top-2 absolute"
+                  >
+                    <X size={16} />
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <div className="flex items-center justify-center">

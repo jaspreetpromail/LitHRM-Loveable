@@ -2,18 +2,22 @@ import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
+import { Paths } from '@/constants';
+import { create } from '@/http/generic-api';
+import { IEmployee, IUpdate } from '@/types/employee';
+import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { AxiosError } from 'axios';
+import { useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
-import { useEffect } from 'react';
-import { useParams } from 'react-router-dom';
 
 const schema = z.object({
   esiNumber: z.union([z.string(), z.number(), z.null()]).transform((val) => (val !== null ? String(val) : val)),
-
   pfNo: z.union([z.string(), z.number(), z.null()]).transform((val) => (val !== null ? String(val) : val)),
-
   aadharNumber: z.union([z.string(), z.number(), z.null()]).transform((val) => (val !== null ? String(val) : val)),
   panNumber: z.string().length(10, 'PAN card number must be exactly 10 characters.'),
 });
@@ -22,7 +26,10 @@ export type TaxInformationInput = z.TypeOf<typeof schema>;
 
 const TaxInformation = () => {
   const { id } = useParams();
-  const { taxInfo, setFormData, completeStep } = useAddEmployeeFormStore();
+  const [serachParams] = useSearchParams();
+  const { taxInfo, setFormData, completeStep, personalInfo, officialInfo, reset } = useAddEmployeeFormStore();
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const form = useForm<TaxInformationInput>({
     resolver: zodResolver(schema),
@@ -35,17 +42,42 @@ const TaxInformation = () => {
   });
 
   const onSubmit: SubmitHandler<TaxInformationInput> = async (values) => {
-    setFormData({ taxInfo: values, currentStep: EmployeeFormSteps.SetPassword });
+    setFormData({ taxInfo: values, currentStep: id ? EmployeeFormSteps.TaxInfo : EmployeeFormSteps.SetPassword });
     completeStep(EmployeeFormSteps.TaxInfo);
+
+    const update = {
+      userId: serachParams.get('userId'),
+      ...personalInfo,
+      ...officialInfo,
+      ...values,
+      phone: String(personalInfo?.phone),
+      emergencyContactNumber: String(personalInfo?.emergencyContactNumber),
+    };
+
+    const filteredPayload = removeEmptyKeysValues(update as IUpdate);
+
+    try {
+      if (id) {
+        setLoading(true);
+        await create<IUpdate, IEmployee>('profiles/createAndUpdate', filteredPayload);
+        reset();
+        navigate(Paths.EMPLOYEES);
+      }
+    } catch (error) {
+      const errorMessage =
+        error instanceof AxiosError
+          ? error.response?.data?.message || 'Unable to update Employee'
+          : typeof error === 'string'
+            ? error
+            : 'Something went wrong';
+
+      toast.error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const { setValue } = form;
-
-  useEffect(() => {
-    if (id) {
-      completeStep(EmployeeFormSteps.SetPassword);
-    }
-  }, [id]);
 
   return (
     <Form {...form}>
@@ -98,7 +130,10 @@ const TaxInformation = () => {
           />
         </div>
         <div className="flex items-center gap-4 justify-center">
-          <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
+          <LoadingButton
+            isLoading={loading}
+            className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400"
+          >
             Continue
           </LoadingButton>
         </div>

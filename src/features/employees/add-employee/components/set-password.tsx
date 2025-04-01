@@ -21,7 +21,9 @@ const schema = z
       .min(1, 'Password is required')
       .regex(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/, {
         message: 'At least 8 characters with uppercase, lowercase, number, and special character.',
-      }).optional().or(z.literal('')),
+      })
+      .optional()
+      .or(z.literal('')),
     confirmPassword: z.string().optional().or(z.literal('')),
   })
   .refine((data) => !data.password || data.password === data.confirmPassword, {
@@ -33,8 +35,6 @@ export type SetPasswordInput = z.TypeOf<typeof schema>;
 
 const SetPassword = () => {
   const navigate = useNavigate();
-  const { id } = useParams();
-  const [serachParams] = useSearchParams();
   const [submitLoading, setSubmitLoading] = useState<boolean>(false);
   const { personalInfo, officialInfo, taxInfo, password, setFormData, reset } = useAddEmployeeFormStore();
 
@@ -78,29 +78,12 @@ const SetPassword = () => {
         ...(Object.keys(removeEmptyKeysValues(officialInfo as IOfficialInfo)).length > 0 && {
           ...removeEmptyKeysValues(officialInfo as IOfficialInfo),
         }),
-
       },
     };
 
-    const update = {
-      userId: serachParams.get('userId'),
-      ...personalInfo,
-      ...officialInfo,
-      ...taxInfo,
-    };
-
-    const filterdPaload = removeEmptyKeysValues(update as IUpdate);
-
     try {
       setSubmitLoading(true);
-
-      if (id) {
-        await create<IUpdate, IEmployee>('profiles/createAndUpdate', filterdPaload);
-        toast.success('Employee updated successfully');
-      } else {
-        await create<IAddEmployee, IEmployee>('users', payload);
-        toast.success('Employee added successfully');
-      }
+      await create<IAddEmployee, IEmployee>('users', payload);
       reset();
       navigate(Paths.EMPLOYEES);
     } catch (error: any) {

@@ -87,7 +87,7 @@ const AddEmployee = () => {
         case EmployeeFormSteps.SetPassword:
           nextStep = EmployeeFormSteps.SalaryDetails;
           break;
-     
+
         case EmployeeFormSteps.SalaryDetails:
           nextStep = EmployeeFormSteps.LeaveDetails;
           break;
@@ -113,10 +113,10 @@ const AddEmployee = () => {
     if (response) {
       completeStep(EmployeeFormSteps.PersonalInfo);
       delayedSwitchCase(EmployeeFormSteps.PersonalInfo);
-      console.log(response.emergencyContactName)
+      console.log(response.emergencyContactName);
       setFormData({
         personalInfo: {
-          imgUrl: response?.imgUrl || '', 
+          imgUrl: response?.imgUrl || '',
           email: response?.user?.email || '',
           phone: String(response?.user?.phone) || '',
           dob: response?.dob || '',
@@ -145,9 +145,9 @@ const AddEmployee = () => {
         },
       });
     }
-    if(response){
+    if (response) {
       const userId = response?.user?.id as string;
-      setSearchParams({userId:userId })
+      setSearchParams({ userId: userId });
     }
 
     setLoading(false);
@@ -190,38 +190,40 @@ const AddEmployee = () => {
               expanded ? 'lg:w-full w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-144px)] lg:w-full',
             )}
           >
-            {steps.map((step, index) => {
-              const isActive = completedSteps.includes(step.stepName);
-              return (
-                <div key={step.step} className="flex flex-col lg:flex-row gap-4">
-                  <div className="flex flex-row lg:flex-col gap-1 items-center">
-                    <div
-                      className={cn(
-                        'h-8 w-8 text-basic border rounded-sm flex items-center justify-center cursor-pointer ',
-                        step.stepName === currentStep || completedSteps.includes(step.stepName)
-                          ? 'border-primary text-primary'
-                          : '',
-                      )}
-                      onClick={() => handleStepChange(step.stepName)}
-                    >
-                      0{index + 1}
-                    </div>
-                    {step.stepName !== EmployeeFormSteps.SetPassword && (
+            {steps
+              .filter((step) => !id || step.name !== 'Set Password')
+              .map((step, index, filteredSteps) => {
+                const isActive = completedSteps.includes(step.stepName);
+                return (
+                  <div key={step.step} className="flex flex-col lg:flex-row gap-4">
+                    <div className="flex flex-row lg:flex-col gap-1 items-center">
                       <div
                         className={cn(
-                          'border-b-2 w-12 lg:w-0 lg:border-b-0 lg:border-r-2 lg:h-12',
-                          isActive ? 'border-primary ' : '',
+                          'h-8 w-8 text-basic border rounded-sm flex items-center justify-center cursor-pointer ',
+                          step.stepName === currentStep || completedSteps.includes(step.stepName)
+                            ? 'border-primary text-primary'
+                            : '',
                         )}
-                      />
-                    )}
+                        onClick={() => handleStepChange(step.stepName)}
+                      >
+                        0{index + 1}
+                      </div>
+                      {index !== filteredSteps.length - 1 && (
+                        <div
+                          className={cn(
+                            'border-b-2 w-12 lg:w-0 lg:border-b-0 lg:border-r-2 lg:h-12',
+                            isActive ? 'border-primary ' : '',
+                          )}
+                        />
+                      )}
+                    </div>
+                    <div>
+                      <div className={cn('text-xs', isActive ? 'text-primary' : '')}>{step.step}</div>
+                      <div className="lg:block hidden text-sm">{step.name}</div>
+                    </div>
                   </div>
-                  <div>
-                    <div className={cn('text-xs', isActive ? 'text-primary' : '')}>{step.step}</div>
-                    <div className="lg:block hidden text-sm">{step.name}</div>
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
           </div>
         </div>
       </div>
