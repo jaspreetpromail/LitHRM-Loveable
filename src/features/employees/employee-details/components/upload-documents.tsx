@@ -73,6 +73,8 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
       const response = await upload('/documents', formData);
       if (response) {
         onDialogChange(dialogKey, false);
+        form.reset();
+        setFiles([]);
         refetch();
       }
     } catch (error) {
@@ -83,7 +85,9 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
   };
 
   useEffect(() => {
-    return () => form.reset();
+    return () => {
+      form.reset(), setFiles([]);
+    };
   }, [dialogs[dialogKey]]);
 
   return (
