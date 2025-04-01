@@ -37,8 +37,9 @@ type TextFieldProps<TFieldValues extends FieldValues, TFieldName extends FieldPa
    */
   iconPath?: string;
   className?: string;
-  formClass?:string;
-  isMandatory?:boolean;
+  formClass?: string;
+  isMandatory?: boolean;
+  lettersOnly?: boolean;
   /**
    * Maximum length for number inputs.
    */
@@ -64,9 +65,9 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
   isMandatory,
   formClass,
   max,
+  lettersOnly,
   ...rest
 }: TextFieldProps<TFieldValues, TFieldName>): JSX.Element => {
-
   /**
    * Handles max length for number input
    */
@@ -77,13 +78,15 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
       newValue = newValue.slice(0, maxLength);
     }
 
-    if (type === "number" && !/^\d*$/.test(newValue)) {
+    if (type === 'number' && !/^\d*$/.test(newValue)) {
       return;
     }
 
- 
+    if (lettersOnly && type === 'text' && !/^[A-Za-z]*$/.test(newValue)) {
+      return;
+    }
 
-    fieldChange( type === "number" ? parseInt(newValue) : newValue);
+    fieldChange(type === 'number' ? parseInt(newValue) : newValue);
   };
 
   return (
@@ -92,7 +95,12 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
       name={name}
       render={({ field }) => (
         <FormItem className={formClass}>
-          {label && <FormLabel>  {label} {isMandatory && <span className="text-red-500">*</span>} </FormLabel>}
+          {label && (
+            <FormLabel>
+              {' '}
+              {label} {isMandatory && <span className="text-red-500">*</span>}{' '}
+            </FormLabel>
+          )}
           <div
             className={cn(
               'h-10 flex items-center bg-white border border-input-border rounded-lg',
@@ -114,6 +122,7 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
                 disabled={disabled}
                 onChange={(e) => handleChange(e, field.onChange)}
                 max={max}
+                pattern="[A-Za-z]+"
                 {...rest}
               />
             </FormControl>
