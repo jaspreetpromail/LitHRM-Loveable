@@ -58,8 +58,6 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
     },
   });
 
- 
-
   const timePeriodOptions = [
     { label: 'One Month', value: 'oneMonth' },
     { label: 'Quarter', value: 'quarter' },

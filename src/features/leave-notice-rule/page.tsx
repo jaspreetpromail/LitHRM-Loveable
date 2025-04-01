@@ -215,7 +215,7 @@ const LeaveNoticeRule = () => {
                 <thead className="text-[#a9abac] text-xs">
                   <tr className="h-12 border-b">
                     <th align="left" className="pl-5 p-2 font-thin">
-                      Name
+                      Name 
                     </th>
                     <th align="center" className="p-1 font-thin">
                       Leave Types
