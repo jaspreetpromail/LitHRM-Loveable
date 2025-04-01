@@ -122,6 +122,7 @@ const PersonalInformation = () => {
               isMandatory={true}
               formClass="w-full"
               name="fullName"
+              lettersOnly={true}
               control={form.control}
               label="Full Name"
               placeholder="Full name"
@@ -171,6 +172,9 @@ const PersonalInformation = () => {
               control={form.control}
               label="Emergency Contact Name"
               placeholder="Emergency Contact Name"
+              lettersOnly={true}
+              type="text"
+              typeof=""
             />
             <TextField
               isMandatory={true}
