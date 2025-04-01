@@ -43,7 +43,7 @@ const handleResponse = (response: AxiosResponse<any>): any => {
 };
 
 const handleError = (error: any): Promise<any> => {
-  // toast.error(error?.response?.data?.message || error?.response?.statusText || 'An unknown error occurred');
+  toast.error(error?.response?.data?.message || error?.response?.statusText || 'An unknown error occurred');
   return Promise.reject<string>(error.response?.data);
 };
 

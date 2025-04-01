@@ -2,22 +2,20 @@ import Loader from '@/components/common/loaders/loader';
 import { Typography } from '@/components/common/typography';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { getById } from '@/http/generic-api';
-import { useDialogStore, useSidebarStore } from '@/stores';
+import { useSidebarStore } from '@/stores';
 import { Policy } from '@/types/policies';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import DOMPurify from 'dompurify';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 const PoliciesDetails = () => {
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState(false);
   const { id } = useParams();
-  const { onDialogChange } = useDialogStore();
   const [policies, setPolicies] = useState<Policy | null>(null);
-  const navigate = useNavigate();
 
   const fetchPolicy = async () => {
     try {
@@ -32,25 +30,6 @@ const PoliciesDetails = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const decodeHtml = (html: string) => {
-    // Decode HTML entities using a temporary textarea
-    const textarea = document.createElement('textarea');
-    textarea.innerHTML = html;
-    const decodedString = textarea.value;
-
-    // Parse the decoded HTML as a full document
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(decodedString, 'text/html');
-
-    // Serialize back to a full HTML string
-    const fullHtml = `<!DOCTYPE html>\n${doc.documentElement.outerHTML}`;
-
-    // Sanitize the full document, allowing `<html>` and `<head>`
-    const sanitizedHtml = DOMPurify.sanitize(fullHtml, { WHOLE_DOCUMENT: true });
-
-    return sanitizedHtml;
   };
 
   useEffect(() => {
@@ -86,7 +65,7 @@ const PoliciesDetails = () => {
                 </div>
               </div>
               {policies?.link}
-              <div dangerouslySetInnerHTML={{ __html: policies?.text || '' }} />
+              <div className='container-policies' dangerouslySetInnerHTML={{ __html: policies?.text || '' }} />
             </div>
           </div>
         )}
