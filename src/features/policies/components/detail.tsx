@@ -57,15 +57,15 @@ const PoliciesDetails = () => {
           <div className="p-4 bg-white">
             <div className="h-full space-y-4">
               <div className="flex gap-2 items-center">
-                <Typography variant="body"> {policies?.policyCategory}</Typography>
+                <Typography variant="body"> {policies?.name}</Typography>
 
                 <div className="flex gap-2">
                   <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" alt="calendar icon" />
                   <Typography variant="small">{dateUtil(policies?.createdAt).format('dd MMM, yyyy HH:mm')}</Typography>
                 </div>
               </div>
-              {policies?.link}
-              <div className='container-policies' dangerouslySetInnerHTML={{ __html: policies?.text || '' }} />
+
+              <div className="container-policies" dangerouslySetInnerHTML={{ __html: policies?.html || '' }} />
             </div>
           </div>
         )}

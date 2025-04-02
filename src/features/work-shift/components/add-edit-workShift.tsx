@@ -1,6 +1,7 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
+import CheckboxField from '@/components/form/checkbox-field';
 import SelectField from '@/components/form/select-field';
 import { Form } from '@/components/ui/form';
 import { useActionStore } from '@/features/leaves/components/toggle-store';
@@ -26,6 +27,7 @@ const Schema = z.object({
     saturday: z.string(),
     sunday: z.string(),
   }),
+  isDefault: z.boolean().default(false),
 });
 
 export type WorkShiftDetailsInput = z.TypeOf<typeof Schema>;
@@ -48,6 +50,7 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
         saturday: '',
         sunday: '',
       },
+      isDefault: false,
     },
   });
 
@@ -62,8 +65,7 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
   const shiftOptions = [
     { label: 'Full Day', value: 'Full Day' },
     { label: 'Half Day', value: 'Half Day' },
-    { label: 'Holiday', value: 'Holiday' },
-    { label: 'Weekend', value: 'Weekend' },
+    { label: 'No Working', value: 'noWorking' },
   ];
 
   const onSubmit: SubmitHandler<WorkShiftDetailsInput> = async (values) => {
@@ -84,135 +86,133 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
   //       return ()=> form.reset()
   //     },[dialogs[dialogKey]])
 
-  const handleSameAsCurrent = () => {};
-
   return (
     <CustomDialog title={title} className="max-w-[500px]" dialogKey={dialogKey}>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="space-y-4">
-            <div className="mt-2">
-              <SelectField
-                isMandatory={true}
-                name="name"
-                options={departmentOptions}
-                control={form.control}
-                label="Department Name"
-                placeholder="Select Department"
-              />
-              <div className="flex justify-between items-center mt-2">
-                <div className="items-center">
-                  <Typography variant="table" className="font-semibold">
-                    Monday
-                  </Typography>
-                </div>
-                <div className="w-[50%]">
-                  <SelectField
-                    isMandatory={true}
-                    name={`shifts.monday`}
-                    options={shiftOptions}
-                    control={form.control}
-                    placeholder="Select Shift"
-                  />
-                </div>
+          <div className="space-y-2">
+            <SelectField
+              isMandatory={true}
+              name="name"
+              options={departmentOptions}
+              control={form.control}
+              label="Department Name"
+              placeholder="Select Department"
+            />
+            <div className="flex justify-between items-center mt-2">
+              <div className="items-center">
+                <Typography variant="table" className="font-semibold">
+                  Monday
+                </Typography>
               </div>
-              <div className="flex justify-between items-center mt-2">
-                <div className="items-center">
-                  <Typography variant="table" className="font-semibold">
-                    Tuesday
-                  </Typography>
-                </div>
-                <div className="w-[50%]">
-                  <SelectField
-                    isMandatory={true}
-                    name={`shifts.tuesday`}
-                    options={shiftOptions}
-                    control={form.control}
-                    placeholder="Select Shift"
-                  />
-                </div>
-              </div>
-              <div className="flex justify-between items-center mt-2">
-                <div className="items-center">
-                  <Typography variant="table" className="font-semibold">
-                    Wednesday
-                  </Typography>
-                </div>
-                <div className="w-[50%]">
-                  <SelectField
-                    isMandatory={true}
-                    name={`shifts.wednesday`}
-                    options={shiftOptions}
-                    control={form.control}
-                    placeholder="Select Shift"
-                  />
-                </div>
-              </div>
-              <div className="flex justify-between items-center mt-2">
-                <div className="items-center">
-                  <Typography variant="table" className="font-semibold">
-                    Thursday
-                  </Typography>
-                </div>
-                <div className="w-[50%]">
-                  <SelectField
-                    isMandatory={true}
-                    name={`shifts.thursday`}
-                    options={shiftOptions}
-                    control={form.control}
-                    placeholder="Select Shift"
-                  />
-                </div>
-              </div>
-              <div className="flex justify-between items-center mt-2">
-                <div className="items-center">
-                  <Typography variant="table" className="font-semibold">
-                    Friday
-                  </Typography>
-                </div>
-                <div className="w-[50%]">
-                  <SelectField
-                    isMandatory={true}
-                    name={`shifts.friday`}
-                    options={shiftOptions}
-                    control={form.control}
-                    placeholder="Select Shift"
-                  />
-                </div>
-              </div>
-              <div className="flex justify-between items-center mt-2">
-                <div className="items-center">
-                  <Typography variant="table" className="font-semibold">
-                    Saturday
-                  </Typography>
-                </div>
-                <div className="w-[50%]">
-                  <SelectField
-                    isMandatory={true}
-                    name={`shifts.saturday`}
-                    options={shiftOptions}
-                    control={form.control}
-                    placeholder="Select Shift"
-                  />
-                </div>
-              </div>
-              <div className="flex justify-between items-center mt-2">
-                <div className="items-center">
-                  <Typography variant="table" className="font-semibold">
-                    Sunday
-                  </Typography>
-                </div>
-                <div className="w-[50%]">
-                  <SelectField
-                    isMandatory={true}
-                    name={`shifts.sunday`}
-                    options={shiftOptions}
-                    control={form.control}
-                    placeholder="Select Shift"
-                  />
-                </div>
+              <div className="w-[50%]">
+                <SelectField
+                  isMandatory={true}
+                  name={`shifts.monday`}
+                  options={shiftOptions}
+                  control={form.control}
+                  placeholder="Select Shift"
+                />
               </div>
             </div>
+            <div className="flex justify-between items-center mt-2">
+              <div className="items-center">
+                <Typography variant="table" className="font-semibold">
+                  Tuesday
+                </Typography>
+              </div>
+              <div className="w-[50%]">
+                <SelectField
+                  isMandatory={true}
+                  name={`shifts.tuesday`}
+                  options={shiftOptions}
+                  control={form.control}
+                  placeholder="Select Shift"
+                />
+              </div>
+            </div>
+            <div className="flex justify-between items-center mt-2">
+              <div className="items-center">
+                <Typography variant="table" className="font-semibold">
+                  Wednesday
+                </Typography>
+              </div>
+              <div className="w-[50%]">
+                <SelectField
+                  isMandatory={true}
+                  name={`shifts.wednesday`}
+                  options={shiftOptions}
+                  control={form.control}
+                  placeholder="Select Shift"
+                />
+              </div>
+            </div>
+            <div className="flex justify-between items-center mt-2">
+              <div className="items-center">
+                <Typography variant="table" className="font-semibold">
+                  Thursday
+                </Typography>
+              </div>
+              <div className="w-[50%]">
+                <SelectField
+                  isMandatory={true}
+                  name={`shifts.thursday`}
+                  options={shiftOptions}
+                  control={form.control}
+                  placeholder="Select Shift"
+                />
+              </div>
+            </div>
+            <div className="flex justify-between items-center mt-2">
+              <div className="items-center">
+                <Typography variant="table" className="font-semibold">
+                  Friday
+                </Typography>
+              </div>
+              <div className="w-[50%]">
+                <SelectField
+                  isMandatory={true}
+                  name={`shifts.friday`}
+                  options={shiftOptions}
+                  control={form.control}
+                  placeholder="Select Shift"
+                />
+              </div>
+            </div>
+            <div className="flex justify-between items-center mt-2">
+              <div className="items-center">
+                <Typography variant="table" className="font-semibold">
+                  Saturday
+                </Typography>
+              </div>
+              <div className="w-[50%]">
+                <SelectField
+                  isMandatory={true}
+                  name={`shifts.saturday`}
+                  options={shiftOptions}
+                  control={form.control}
+                  placeholder="Select Shift"
+                />
+              </div>
+            </div>
+            <div className="flex justify-between items-center mt-2">
+              <div className="items-center">
+                <Typography variant="table" className="font-semibold">
+                  Sunday
+                </Typography>
+              </div>
+              <div className="w-[50%]">
+                <SelectField
+                  isMandatory={true}
+                  name={`shifts.sunday`}
+                  options={shiftOptions}
+                  control={form.control}
+                  placeholder="Select Shift"
+                />
+              </div>
+            </div>
+
+            <CheckboxField name="isDefault" control={form.control} label="For All Departments" />
           </div>
           <div className=" flex justify-center ml-1 gap-3 mt-6">
             <LoadingButton

@@ -43,7 +43,7 @@ const LeaveNoticeRule = () => {
 
   const actionToggle = (value: string) => {
     setAction(value);
-    setFilters({ status: value });
+    setFilters({ ruleType: value });
   };
 
   const fetch = async () => {
@@ -52,7 +52,7 @@ const LeaveNoticeRule = () => {
       const response = await search<INoticeRule>('leaveRules', {
         pageNo,
         pageSize,
-        query: { status: action, ...filters },
+        query: { ruleType: action, ...filters },
       });
       if (response) setEntities(response);
     } catch (error) {
@@ -272,7 +272,7 @@ const LeaveNoticeRule = () => {
                         <td align="center" className="p-2">
                           <Typography variant="table">
                             {item?.maxTimes}&nbsp;in&nbsp;
-                            {item.timePeriod && (item.timePeriod === 'oneMonth' ? 'month' : item.timePeriod)}
+                            {item.timePeriod && item.timePeriod}
                           </Typography>
                         </td>
                         <td align="center" className="p-2">

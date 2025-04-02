@@ -14,8 +14,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { z } from 'zod';
 
 const Schema = z.object({
-  text: z.string(),
-  policyCategory: z.string(),
+  html: z.string(),
+  name: z.string(),
 });
 
 export type PolicyDetailsInput = z.TypeOf<typeof Schema>;
@@ -70,15 +70,15 @@ const AddPolicy = () => {
   const form = useForm<PolicyDetailsInput>({
     resolver: zodResolver(Schema),
     defaultValues: {
-      text: '',
-      policyCategory: '',
+      html: '',
+      name: '',
     },
   });
 
   const onSubmit: SubmitHandler<PolicyDetailsInput> = async (values) => {
     const payload = {
       ...values,
-      text: content,
+      html: content,
     };
 
     try {
@@ -117,7 +117,7 @@ const AddPolicy = () => {
               <div className="mt-4 w-[30%]">
                 <TextField
                   type="text"
-                  name="policyCategory"
+                  name="name"
                   control={form.control}
                   label="Policy Name"
                   placeholder="Select policy type..."

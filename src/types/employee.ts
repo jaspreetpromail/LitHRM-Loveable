@@ -230,7 +230,7 @@ export interface IAddRules {
   minNoticeDays?: number;
   failureMessage?: string;
   allowManagerApproval?: boolean;
-  status?: string;
+  ruleType?: string;
 }
 
 export interface IEditRules {
@@ -240,7 +240,7 @@ export interface IEditRules {
   minNoticeDays?: number;
   failureMessage?: string;
   allowManagerApproval?: boolean;
-  status?: string;
+  ruleType?: string;
   maxTimes?: number;
 }
 
@@ -304,12 +304,13 @@ export interface IEditCategories {
 }
 
 export interface IEditPolicy {
-  text: string;
+  html: string;
+  name: string;
 }
 
 export interface IPolicies {
-  text: string;
-  link: string;
+  html: string;
+  name: string;
 }
 
 export interface IEditDesignation {

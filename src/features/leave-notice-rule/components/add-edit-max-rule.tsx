@@ -59,8 +59,8 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
   });
 
   const timePeriodOptions = [
-    { label: 'Month', value: 'oneMonth' },
-    { label: 'Quarter', value: 'quarter' },
+    { label: 'Month', value: 'month' },
+    { label: 'Quarter', value: 'quater' },
     { label: 'Year', value: 'year' },
   ];
 
@@ -80,7 +80,7 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
   const onSubmit: SubmitHandler<MaxRuleDetailsInput> = async (values) => {
     const payload: IEditRules = {
       ...values,
-      status: 'maxRule',
+      ruleType: 'maxRule',
       maxTimes: Number(values.maxTimes),
     };
 
