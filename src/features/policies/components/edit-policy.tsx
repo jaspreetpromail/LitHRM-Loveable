@@ -15,14 +15,9 @@ import toast from 'react-hot-toast';
 import { useNavigate, useParams } from 'react-router-dom';
 import { z } from 'zod';
 
-interface IrPolicies {
-  text: string;
-  policyCategory: string;
-}
-
 const Schema = z.object({
-  text: z.string(),
-  policyCategory: z.string(),
+  html: z.string(),
+  name: z.string(),
 });
 
 export type PolicyDetailsInput = z.TypeOf<typeof Schema>;
@@ -80,8 +75,8 @@ const EditPolicy = () => {
   const form = useForm<PolicyDetailsInput>({
     resolver: zodResolver(Schema),
     defaultValues: {
-      text: '',
-      policyCategory: '',
+      html: '',
+      name: '',
     },
   });
 
@@ -90,8 +85,8 @@ const EditPolicy = () => {
       setLoading(true);
       const response = await getById<IPolicies>('policies', policyId);
       if (response) {
-        setContent(response?.text || '');
-        form.setValue('policyCategory', response.policyCategory);
+        setContent(response?.html || '');
+        form.setValue('name', response.name);
       }
     } catch (error) {
       console.error('Error', error);
@@ -103,7 +98,7 @@ const EditPolicy = () => {
   const onSubmit: SubmitHandler<PolicyDetailsInput> = async (values) => {
     const payload = {
       ...values,
-      text: content,
+      html: content,
     };
 
     try {
@@ -147,10 +142,10 @@ const EditPolicy = () => {
               <div className="flex justify-between items-center mb-4">
                 <TextField
                   type="text"
-                  name="policyCategory"
+                  name="name"
                   control={form.control}
-                  label='Policy Name'
-                  placeholder="Select policy type..."
+                  label="Policy Name"
+                  placeholder="policy name type..."
                 />
 
                 <LoadingButton

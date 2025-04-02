@@ -39,6 +39,8 @@ const Login = () => {
       setIsLoading(true);
       const response = await create<LoginInput, AuthModel>('auths/login', values);
       if (response) login(response);
+    } catch (error) {
+      console.error(error);
     } finally {
       setIsLoading(false);
     }

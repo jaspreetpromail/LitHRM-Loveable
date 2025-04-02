@@ -46,7 +46,7 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
       minNoticeDays: 0,
       failureMessage: '',
       allowManagerApproval: false,
-      status: 'noticeRules',
+      ruleType: 'noticeRules',
     },
   });
 
@@ -67,7 +67,7 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
     try {
       const payload = {
         ...values,
-        status: 'noticeRule',
+        ruleType: 'noticeRule',
       };
 
       setLoading(true);

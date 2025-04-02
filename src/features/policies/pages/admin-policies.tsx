@@ -112,7 +112,7 @@ const AdminPolicies: React.FC = () => {
                 entities.map((item) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2]">
                     <td className="pl-10 p-2">
-                      <Typography variant="table">{item.policyCategory}</Typography>
+                      <Typography variant="table">{item.name}</Typography>
                     </td>
 
                     <td className="p-2">

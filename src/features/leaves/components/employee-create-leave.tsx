@@ -93,6 +93,8 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
   }, [form.watch('leaveType'), entities]);
 
   const onSubmit: SubmitHandler<CreateLeaveInput> = async (values) => {
+    const fromDate = dateUtil(values.fromDate).toISO();
+    const toDate = dateUtil(values.fromDate).toISO();
     const payload = {
       ...values,
       profileId: store?.user?.id,
@@ -148,7 +150,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
       remove();
       return;
     }
-    console.log("i am here")
+    console.log('i am here');
     const isShortLeave = typeOfLeave?.name === 'Short leave';
     const endDate = isShortLeave || !dateTo ? dateFrom : dateTo;
     const diffDays = getDatesAndCount(dateFrom, endDate);
@@ -161,14 +163,13 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
       timeOfDay: 'morning',
     }));
     append(newDays);
-    
   }, [dateFrom, dateTo, append, remove, typeOfLeave]);
 
-useEffect(()=>{
-  if(typeOfLeave?.name === 'Short leave' && dateFrom){
-    form.setValue("toDate",dateFrom)
-  } 
-},[typeOfLeave,dateFrom])
+  useEffect(() => {
+    if (typeOfLeave?.name === 'Short leave' && dateFrom) {
+      form.setValue('toDate', dateFrom);
+    }
+  }, [typeOfLeave, dateFrom]);
 
   useEffect(() => {
     fetchLeaveTypes();
