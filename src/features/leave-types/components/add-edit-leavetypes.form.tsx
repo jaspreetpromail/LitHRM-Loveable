@@ -106,7 +106,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
     return () => {
       form.reset({
         name: '',
-        type: '',
+        type: '', 
         isWFH: false,
         isWithoutPay: false,
         isAllowedOnNoLeaveDate: false,
