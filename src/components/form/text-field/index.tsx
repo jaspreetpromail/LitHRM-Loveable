@@ -73,19 +73,19 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
    */
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>, fieldChange: (value: any) => void) => {
     let newValue = e.target.value;
-
+  
     if (maxLength && newValue.length > maxLength) {
       newValue = newValue.slice(0, maxLength);
     }
-
+  
     if (type === 'number' && !/^\d*$/.test(newValue)) {
       return;
     }
-
-    if (lettersOnly && type === 'text' && !/^[A-Za-z]*$/.test(newValue)) {
+  
+    if (lettersOnly && type === 'text' && !/^[A-Za-z\s]*$/.test(newValue)) {
       return;
     }
-
+  
     fieldChange(type === 'number' ? parseInt(newValue) : newValue);
   };
 

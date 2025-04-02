@@ -47,7 +47,6 @@ const ForgotPassword = () => {
           <Typography variant="h2" className="font-semibold">
             Forgot
             <Typography as="span" variant="h2" className="font-semibold text-primary">
-              {' '}
               Password
             </Typography>
           </Typography>

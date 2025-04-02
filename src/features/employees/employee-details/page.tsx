@@ -57,23 +57,23 @@ const EmployeeDetails = () => {
       ) : (
         <div
           className={cn(
-            'bg-white shadow-lg h-[calc(100dvh-100px)] sm:h-[calc(100dvh-100px)] md:h-[calc(100dvh-100px)] lg:h-[calc(100dvh-100px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+            'bg-white mt-[2px] rounded-xl box-shadow h-[calc(100dvh-100px)] sm:h-[calc(100dvh-100px)] md:h-[calc(100dvh-100px)] lg:h-[calc(100dvh-100px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
             expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
           )}
         >
-          <div className="flex justify-between">
-            <div className="flex md:flex-row gap-8 px-10 py-10 flex-col">
-              <div className="border w-28 h-28 rounded-full relative">
+          <div className="flex justify-between gap-4 p-5">
+            <div className="flex md:flex-row flex-col gap-8">
+              <div className="border w-28 h-28 rounded-full">
                 <img
-                  className="object-cover w-28 h-28 rounded-full object-top"
+                  className="object-cover w-28 h-28 rounded-full object-top max-w-none"
                   src={employee?.imgUrl ? employee?.imgUrl : '/images/sidebar-inactive/Employees.svg'}
                 />
               </div>
-              <div className="flex flex-col gap-5">
-                <Typography variant="body-small" className="font-medium">
+              <div className="flex flex-col gap-3 w-full">
+                <Typography variant="body-small" className="font-medium pl-5">
                   {employee?.fullName || 'N/a'}
                 </Typography>
-                <div className="grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1   gap-5 ">
+                <div className="grid xl:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-3">
                   <div className="flex gap-2 items-center">
                     <img src="/images/phone.svg" />
                     <Typography variant="small">{employee?.user?.phone || 'N/a'}</Typography>
@@ -102,8 +102,8 @@ const EmployeeDetails = () => {
 
             <div>
               <DropdownMenu>
-                <DropdownMenuTrigger className="focus:outline-none px-5">
-                  <img src="/images/options.svg" className="w-6 h-6 mt-5" alt="" />
+                <DropdownMenuTrigger className="focus:outline-none">
+                  <img src="/images/options.svg" className="w-10 h-10  mt-5" alt="" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
                   <DropdownMenuItem onClick={() => navigate('/employees/edit-employee/' + employee.id)}>
@@ -180,7 +180,7 @@ const EmployeeDetails = () => {
           <EmployeeDetailsTabs id={id || ''} />
         </div>
       )}
-      <ChangePassword dialogKey="changePassword" /> :
+      <ChangePassword dialogKey="changePassword" />
     </Fragment>
   );
 };

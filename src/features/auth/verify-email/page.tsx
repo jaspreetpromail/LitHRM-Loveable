@@ -55,11 +55,14 @@ const VerifyEmail = () => {
       });
       login(response);
     } else if (state.type == 'forgot') {
-      const user = await create<VerifyOTP, UserModel>('auths/verifyOTP', {
+      const user = await create<VerifyOTP, AuthModel>('auths/verifyOTP', {
         authTokenId: state.authTokenId,
         activationCode: otp,
       });
-      route(Paths.RESET_PASSWORD, { replace: true, state: { OTPverified: true, userId: user.id } });
+      route(Paths.RESET_PASSWORD, {
+        replace: true,
+        state: { OTPverified: true, userId: user.id, authToken: user.session.accessToken },
+      });
     }
   };
 

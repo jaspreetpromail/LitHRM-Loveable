@@ -16,6 +16,7 @@ import { dateUtil } from '@/utils/date';
 import { Fragment, useEffect } from 'react';
 import CheckInOut from '../components/check-in-out';
 import NotificationsList from '../components/notifications-list';
+import SEO from '@/components/common/seo';
 
 interface IRequestStatus {
   leaveId: string;
@@ -97,6 +98,7 @@ const AdminDashboard = () => {
     <Fragment>
       <Header>
         <HeaderPageTitle>Dashboard</HeaderPageTitle>
+        <SEO title="Dashboard | Bteam" description="Dashboard page for Bteam" name="Bteam" type="webapp" />
         <div className="hidden sm:flex items-center gap-2 border-r-2 pr-4 justify-center">
           <div className="flex justify-end mr-3">
             <div className="flex items-center gap-2">

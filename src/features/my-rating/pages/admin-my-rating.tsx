@@ -17,6 +17,7 @@ import { Fragment, useEffect, useState } from 'react';
 import AddEmployeeRating from '../components/add-employee-rating';
 import DeleteRating from '../components/delete-rating';
 import EmployeeRating from '../components/rating-detail';
+import SEO from '@/components/common/seo';
 
 const AdminMyRating = () => {
   const { expanded } = useSidebarStore();
@@ -95,6 +96,7 @@ const AdminMyRating = () => {
         <HeaderPageTitle>Ratings</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
+      <SEO title="Rating | Bteam" description="Rating page for Bteam" name="Bteam" type="webapp" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 justify-items-start  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <div className="flex gap-4">
