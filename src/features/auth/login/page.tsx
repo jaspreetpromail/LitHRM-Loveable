@@ -14,6 +14,8 @@ import logo from '../../../assets/images/bCoder Logo.png';
 import AuthTextField from '../components/auth-text-field';
 import emailIcon from '@/assets/images/ic_email.svg';
 import passwordIcon from '@/assets/images/ic_password.svg';
+import toast from 'react-hot-toast';
+import { AxiosError } from 'axios';
 
 const schema = z.object({
   email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
@@ -33,10 +35,13 @@ const Login = () => {
   });
 
   const onSubmit: SubmitHandler<LoginInput> = async (values) => {
-    setIsLoading(true);
-    const response = await create<LoginInput, AuthModel>('auths/login', values);
-    setIsLoading(false);
-    login(response);
+    try {
+      setIsLoading(true);
+      const response = await create<LoginInput, AuthModel>('auths/login', values);
+      if (response) login(response);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -71,7 +76,10 @@ const Login = () => {
               </Link>
             </span>
             <div className="flex items-center justify-center">
-              <LoadingButton isLoading={isLoading} className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
+              <LoadingButton
+                isLoading={isLoading}
+                className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400"
+              >
                 Log in
               </LoadingButton>
             </div>
