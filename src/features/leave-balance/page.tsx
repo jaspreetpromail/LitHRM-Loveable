@@ -17,7 +17,6 @@ import DeleteLeaveBalance from './component/delete-leave-balance';
 import { Edit, Trash } from 'lucide-react';
 import SEO from '@/components/common/seo';
 
-
 const LeaveBalance = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
@@ -46,14 +45,14 @@ const LeaveBalance = () => {
     { value: 'all', label: 'All' },
   ];
 
-  const leaveBalenceAdd = () => {
+  const leaveBalanceAdd = () => {
     onDialogChange('addEditBalance', true);
   };
-  const leaveBalenceEdit = (leaveBalenceItem: ILeaveBalance) => {
-    onDialogChange('addEditBalance', true, leaveBalenceItem);
+  const leaveBalanceEdit = (leaveBalanceItem: ILeaveBalance) => {
+    onDialogChange('addEditBalance', true, leaveBalanceItem);
   };
 
-  const leaveBalenceDelete = (id: string) => {
+  const leaveBalanceDelete = (id: string) => {
     onDialogChange('deleteBalance', true, id);
   };
 
@@ -125,133 +124,137 @@ const LeaveBalance = () => {
         <FilterSelect className="w-full" placeholder="Filter" options={leaveTypeOptions} onChange={onSelectChange} />
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max gap-2" onClick={leaveBalenceAdd}>
-            +Add Leave Balence
+          <Button variant="primary" className="w-max gap-2" onClick={leaveBalanceAdd}>
+            +Add Leave Balance
           </Button>
         </div>
       </div>
 
-    
-        {!requestLoading ? (
-          <Fragment>
-            <div
-              className={cn(
-                'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-183px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-                expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-              )}
-            >
-              <table className="md:w-full text-left w-max">
-                <thead className="text-[#a9abac] text-xs">
-                  <tr className="h-12 border-b">
-                    <th className="pl-5 font-thin">Name</th>
-                    <th className="p-2 font-thin">Employee Type</th>
-                    <th className="p-2 font-thin">Leave Type</th>
-                    <th className="p-2 text-center font-thin">Total Leave</th>
-                    <th className="p-2 text-center font-thin">Remaning Leave</th>
-                    <th className="p-2 font-thin">Valid From</th>
-                    <th className="p-2 font-thin">Valid To</th>
-                    <th align='right' className="pr-5 font-thin">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {items?.map((item) => (
-                    <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                      <td className="pl-5 p-2">
-                        <div className="flex gap-3 items-center">
-                          <Avatar className="border border-theme-border">
-                            <AvatarImage className="object-cover object-top" src={item?.employee?.imgUrl} />
-                            <AvatarFallback>
-                              <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex flex-col">
-                            <Typography variant="small" className=" font-bold">
-                              {item?.employee?.employeeId}
+      {!requestLoading ? (
+        <Fragment>
+          <div
+            className={cn(
+              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-183px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
+            )}
+          >
+            <table className="md:w-full text-left w-max">
+              <thead className="text-[#a9abac] text-xs">
+                <tr className="h-12 border-b">
+                  <th className="pl-5 font-thin">Name</th>
+                  <th className="p-2 font-thin">Employee Type</th>
+                  <th className="p-2 font-thin">Leave Type</th>
+                  <th className="p-2 text-center font-thin">Total Leave</th>
+                  <th className="p-2 text-center font-thin">Remaning Leave</th>
+                  <th className="p-2 font-thin">Valid From</th>
+                  <th className="p-2 font-thin">Valid To</th>
+                  <th align="right" className="pr-5 font-thin">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {items?.map((item) => (
+                  <tr key={item.id} className="hover:bg-[#F2F2F2]">
+                    <td className="pl-5 p-2">
+                      <div className="flex gap-3 items-center">
+                        <Avatar className="border border-theme-border">
+                          <AvatarImage className="object-cover object-top" src={item?.employee?.imgUrl} />
+                          <AvatarFallback>
+                            <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex flex-col">
+                          <Typography variant="small" className=" font-bold">
+                            {item?.employee?.employeeId}
+                          </Typography>
+                          <Typography variant="table">{item?.employee?.fullName || 'N/A'}</Typography>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td className="p-2">
+                      <Typography variant="table">{item?.employee?.employeeType || 'N/a'}</Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">{item?.leaveType?.name || 'N/a'}</Typography>
+                    </td>
+                    <td className="p-2 text-center">
+                      <Typography variant="table">{item?.total}</Typography>
+                    </td>
+                    <td className="p-2 text-center">
+                      <Typography variant="table">{item?.remaining}</Typography>
+                    </td>
+
+                    <td className="p-2">
+                      <div className="flex gap-2">
+                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                        <Typography variant="table" className="w-max">
+                          {dateUtil(item.validFrom).format('dd-MM-yyyy') || 'N/a'}
+                        </Typography>
+                      </div>
+                    </td>
+
+                    <td className="p-2 w-max">
+                      <div className="flex gap-2">
+                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                        <Typography variant="table" className="w-max">
+                          <Typography variant="table" className="w-max">
+                            <Typography variant="table" className="w-max">
+                              {dateUtil(item.validTo).format('dd-MM-yyyy') || 'N/a'}
                             </Typography>
-                            <Typography variant="table">{item?.employee?.fullName || 'N/A'}</Typography>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td className="p-2">
-                        <Typography variant="table">{item?.employee?.employeeType || 'N/a'}</Typography>
-                      </td>
-                      <td className="p-2">
-                        <Typography variant="table">{item?.leaveType?.name || 'N/a'}</Typography>
-                      </td>
-                      <td className="p-2 text-center">
-                        <Typography variant="table">{item?.total}</Typography>
-                      </td>
-                      <td className="p-2 text-center">
-                        <Typography variant="table">{item?.remaining}</Typography>
-                      </td>
-
-                      <td className="p-2">
-                        <div className="flex gap-2">
-                          <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                          <Typography variant="table" className="w-max">
-                            {dateUtil(item?.validFrom).format('dd-MM-yyyy') || 'N/a'}
                           </Typography>
-                        </div>
-                      </td>
+                        </Typography>
+                      </div>
+                    </td>
 
-                      <td className="p-2 w-max">
-                        <div className="flex gap-2">
-                          <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                          <Typography variant="table" className="w-max">
-                            {dateUtil(item?.validTo).format('dd-MM-yyyy') || 'N/a'}
-                          </Typography>
-                        </div>
-                      </td>
+                    <td align="center" className="p-2 text-end">
+                      <div className="flex gap-2 justify-end pr-3">
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            leaveBalanceEdit(item);
+                          }}
+                          className="border-orange-400"
+                        >
+                          <Edit size={16} />
+                        </Button>
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          className="border-red-500 text-red-500"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            leaveBalanceDelete(item?.id);
+                          }}
+                        >
+                          <Trash size={16} />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Fragment>
+      ) : (
+        <Loader />
+      )}
 
-                      <td align='center' className="p-2 text-end">
-                        <div className="flex gap-2 justify-end pr-3">
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              leaveBalenceEdit(item);
-                            }}
-                            className="border-orange-400"
-                          >
-                            <Edit size={16} />
-                          </Button>
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            className="border-red-500 text-red-500"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              leaveBalenceDelete(item?.id);
-                            }}
-                          >
-                            <Trash size={16} />
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Fragment>
-        ) : (
-          <Loader />
-        )}
-
-        {!requestLoading && (
-          <Pagination
-            pageNo={pageNo}
-            pageSize={pageSize}
-            totalRecords={totalRecords}
-            isNextDisabled={isNextDisabled}
-            isPrevDisabled={isPrevDisabled}
-            setPageNumber={setPageNumber}
-            setPageSize={setPageSize}
-          />
-        )}
-   
+      {!requestLoading && (
+        <Pagination
+          pageNo={pageNo}
+          pageSize={pageSize}
+          totalRecords={totalRecords}
+          isNextDisabled={isNextDisabled}
+          isPrevDisabled={isPrevDisabled}
+          setPageNumber={setPageNumber}
+          setPageSize={setPageSize}
+        />
+      )}
 
       <DeleteLeaveBalance dialogKey="deleteBalance" refetch={fetch} />
       <AddEditLeaveBalanceForm dialogKey="addEditBalance" refetch={fetch} />
