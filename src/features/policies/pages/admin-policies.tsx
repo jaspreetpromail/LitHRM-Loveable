@@ -15,6 +15,7 @@ import { Fragment } from 'react/jsx-runtime';
 import DeletePolicy from '../components/delete-policy';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Pagination from '@/features/shared/pagination';
+import SEO from '@/components/common/seo';
 
 const AdminPolicies: React.FC = () => {
   const { expanded } = useSidebarStore();
@@ -69,6 +70,7 @@ const AdminPolicies: React.FC = () => {
         <HeaderPageTitle>Policies</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
+      <SEO title="Policies | Bteam" description="Policies page for Bteam" name="Bteam" type="webapp" />
       {role !== 'EMPLOYEE' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
           <div></div>

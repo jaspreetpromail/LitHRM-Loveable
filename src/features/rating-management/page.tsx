@@ -21,6 +21,7 @@ import AddRatings, { LoadingSkeleton } from './components/add-ratings';
 import DeleteRatings from './components/delete-ratings';
 import EditRatings from './components/edit-ratings';
 import { Edit, Trash } from 'lucide-react';
+import SEO from '@/components/common/seo';
 
 const RatingManagement = () => {
   const { onDialogChange } = useDialogStore();
@@ -142,6 +143,7 @@ const RatingManagement = () => {
         <HeaderPageTitle>Rating Management </HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
+      <SEO title="Management | Bteam" description="Management page for Bteam" name="Bteam" type="webapp" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <FilterSelect

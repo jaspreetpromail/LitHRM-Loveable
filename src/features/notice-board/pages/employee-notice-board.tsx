@@ -1,4 +1,5 @@
 import DebouncedSearchInput from "@/components/common/debounced-input";
+import SEO from "@/components/common/seo";
 import { Typography } from "@/components/common/typography";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import Header, { HeaderPageTitle } from "@/features/shared/header";
@@ -45,6 +46,7 @@ const EmployeeNoticeBoard = () => {
         <HeaderPageTitle>Notice Board</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
+      <SEO title="Notice Board | Bteam" description="Notice Board page for Bteam" name="Bteam" type="webapp" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <div></div>

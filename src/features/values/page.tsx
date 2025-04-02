@@ -13,6 +13,7 @@ import DeleteValue from './components/delete-value';
 import { IValue } from '@/types/leaves';
 import EntitiesNotFound from '../shared/entities-not-found';
 import { Edit, Trash } from 'lucide-react';
+import SEO from '@/components/common/seo';
 
 const Values = () => {
   const { onDialogChange } = useDialogStore();
@@ -81,6 +82,7 @@ const Values = () => {
         <HeaderPageTitle>Values</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
+      <SEO title="Values | Bteam" description="Values page for Bteam" name="Bteam" type="webapp" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.name} placeholder="Search..." />
         <div></div>

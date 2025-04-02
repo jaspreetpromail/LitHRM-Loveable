@@ -15,6 +15,7 @@ import Pagination from '../shared/pagination';
 import AddEditLeaveBalanceForm from './component/add-edit-leavebalance-form';
 import DeleteLeaveBalance from './component/delete-leave-balance';
 import { Edit, Trash } from 'lucide-react';
+import SEO from '@/components/common/seo';
 
 
 const LeaveBalance = () => {
@@ -113,7 +114,7 @@ const LeaveBalance = () => {
         <HeaderPageTitle>Leave Balance</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
-
+      <SEO title="Leave Balance | Bteam" description="Leave Balance page for Bteam" name="Bteam" type="webapp" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput
           className="w-full"
