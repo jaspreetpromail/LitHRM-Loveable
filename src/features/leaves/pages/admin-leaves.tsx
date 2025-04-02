@@ -262,7 +262,7 @@ const AdminLeaves = () => {
                     </td>
 
                     {action !== 'pending' && (
-                      <td className="p-2" align="left">
+                      <td className="p-2" align="center">
                         <span
                           className={cn(
                             'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1',

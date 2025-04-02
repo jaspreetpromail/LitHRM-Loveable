@@ -25,6 +25,7 @@ const STATUS_LEAVES = [
   { value: 'approved', label: 'Approved' },
   { value: 'cancelled', label: 'Cancelled' },
   { value: 'rejected', label: 'Rejected' },
+  { value: 'actioned', label: 'All' },
 ];
 
 const DESIGNATION = [
@@ -36,19 +37,18 @@ const DESIGNATION = [
   { label: 'All', value: 'All' },
 ];
 
-const STATUS =[
+const STATUS = [
   { label: 'Active', value: 'active' },
   { label: 'Inactive', value: 'inactive' },
   { label: 'All', value: 'All' },
-]
+];
 
-const LEAVETYPEOPTIONS =[
-  { label: "Full day", value: "fullDay" },
-  { label: "Half Day", value: "halfDay"},
-  { label: "Short Leave", value: "shortLeave"},
-  { label: "WFH", value: "WFH" },
- 
-]
+const LEAVETYPEOPTIONS = [
+  { label: 'Full day', value: 'fullDay' },
+  { label: 'Half Day', value: 'halfDay' },
+  { label: 'Short Leave', value: 'shortLeave' },
+  { label: 'WFH', value: 'WFH' },
+];
 
 const POLICIES = [
   { label: 'Asset', value: 'asset' },
@@ -99,23 +99,23 @@ const BLOOD_GROUP = [
 ];
 
 const ATTENDANCE_STATUS = [
-  { label: 'Full Day', value: 'fullday'},
-  { label: 'HalfDay', value: 'halfday'},
-  { label: 'Short Leave', value: 'short'},
-  { label: 'WFH', value: 'wfh'},
-  { label: 'Absent', value: 'absent'},
-]
+  { label: 'Full Day', value: 'fullday' },
+  { label: 'HalfDay', value: 'halfday' },
+  { label: 'Short Leave', value: 'short' },
+  { label: 'WFH', value: 'wfh' },
+  { label: 'Absent', value: 'absent' },
+];
 
 const PRESENT_TYPES = [
-  {label: 'WFH', value: 'wfh'},
-  {label: 'Half', value: 'half'},
-  {label: 'Short', value: 'short'},
-]
+  { label: 'WFH', value: 'wfh' },
+  { label: 'Half', value: 'half' },
+  { label: 'Short', value: 'short' },
+];
 
 const ABSENT_TYPES = [
-  {label: 'Weekend', value: 'weekend'},
-  {label: 'Holiday', value: 'holiday'},
-]
+  { label: 'Weekend', value: 'weekend' },
+  { label: 'Holiday', value: 'holiday' },
+];
 
 const RATING_VALUE = [
   { label: 'Excellent', value: 'excellent' },

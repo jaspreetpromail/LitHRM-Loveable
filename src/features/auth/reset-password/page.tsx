@@ -30,7 +30,7 @@ export type ResetPasswordInput = z.TypeOf<typeof ResetPasswordSchema>;
 interface ResetPasswordPayload {
   password: string;
 
-  authToken: string;
+  token: string;
 }
 
 const ResetPassword = () => {
@@ -55,7 +55,7 @@ const ResetPassword = () => {
   const onSubmit: SubmitHandler<ResetPasswordInput> = async (data) => {
     await create<ResetPasswordPayload, unknown>('auths/resetPassword', {
       password: data.password,
-      authToken: state.authToken,
+      token: state.authToken,
     });
     navigate(Paths.LOGIN);
   };
