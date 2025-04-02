@@ -1,8 +1,9 @@
-import { IEmployee } from "./employee";
+import { IEmployee } from './employee';
 
 export interface ILeaveType {
   id: string;
   name: string;
+  type?: string;
   isWFH: boolean;
   isWithoutPay: boolean;
   isAllowedOnNoLeaveDate: boolean;
@@ -13,8 +14,9 @@ export interface ILeaveType {
   updatedAt: string;
 }
 
- export interface ILeaveTypeForm {
+export interface ILeaveTypeForm {
   name: string;
+  type?: string;
   isWFH: boolean;
   isWithoutPay: boolean;
   isAllowedOnNoLeaveDate: boolean;
@@ -22,9 +24,6 @@ export interface ILeaveType {
   multiplyingFactorForLeaveAllowance: number;
   salaryDeductionMultiplier: number;
 }
-
-
-
 
 // sdsd
 export interface ILeaveBalance {
@@ -37,22 +36,17 @@ export interface ILeaveBalance {
   leaveType: ILeaveType;
 }
 
-export interface IRLeaveBalanceFrom{
-  
-    id: string,
-    validFrom:string,
-    validTo: string,
-    total: number,
-    remaining: number,
-    employee: {
-        id: string,
-        imgUrl?: string 
-    },
-    leaveType: {
-        id: string
-    }
-
+export interface IRLeaveBalanceFrom {
+  id: string;
+  validFrom: string;
+  validTo: string;
+  total: number;
+  remaining: number;
+  employee: {
+    id: string;
+    imgUrl?: string;
+  };
+  leaveType: {
+    id: string;
+  };
 }
-
-
-

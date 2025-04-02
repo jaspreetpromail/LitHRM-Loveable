@@ -11,6 +11,8 @@ import { useDialogStore, useLeaveTypeStore } from '@/stores';
 import { create, update } from '@/http/generic-api';
 import toast from 'react-hot-toast';
 import { ILeaveType, ILeaveTypeForm } from '@/types/leave-management';
+import MultiSelectTags from '@/components/form/tags-input/select-tag';
+import SelectField from '@/components/form/select-field';
 
 interface AddLeaveTypesProps {
   dialogKey: string;
@@ -19,6 +21,7 @@ interface AddLeaveTypesProps {
 
 const Schema = z.object({
   name: z.string().min(1, 'Name is required'),
+  type: z.string().min(1, 'Type is required'),
   isWFH: z.boolean(),
   isWithoutPay: z.boolean(),
   isAllowedOnNoLeaveDate: z.boolean(),
@@ -37,6 +40,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
     resolver: zodResolver(Schema),
     defaultValues: {
       name: '',
+      type: '',
       isWFH: false,
       isWithoutPay: false,
       isAllowedOnNoLeaveDate: false,
@@ -49,6 +53,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
   const submitHandler: SubmitHandler<LeaveTypes> = async (value) => {
     const payload: ILeaveTypeForm = {
       name: value?.name,
+      type: value?.type,
       isWFH: value?.isWFH,
       isWithoutPay: value?.isWithoutPay,
       isAllowedOnNoLeaveDate: value?.isAllowedOnNoLeaveDate,
@@ -76,7 +81,6 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
 
   useEffect(() => {
     if (isEditTrue) {
-     
       const {
         isAllowedOnPastDate,
         isAllowedOnNoLeaveDate,
@@ -84,10 +88,12 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
         isWithoutPay,
         salaryDeductionMultiplier,
         name,
+        type,
         multiplyingFactorForLeaveAllowance,
       } = data;
       form.reset({
         name: name || '',
+        type: type || '',
         isWFH: isWFH || false,
         isWithoutPay: isWithoutPay || false,
         isAllowedOnNoLeaveDate: isAllowedOnNoLeaveDate || false,
@@ -100,6 +106,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
     return () => {
       form.reset({
         name: '',
+        type: '', 
         isWFH: false,
         isWithoutPay: false,
         isAllowedOnNoLeaveDate: false,
@@ -110,6 +117,14 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
     };
   }, [dialogs[dialogKey]]);
 
+  const leaveTypes = [
+    { label: 'Unpaid', value: 'unpaid' },
+    { label: 'Casual', value: 'casual' },
+    { label: 'Short Notice', value: 'shortNotice' },
+    { label: 'Short', value: 'short' },
+
+  ];
+
   return (
     <CustomDialog
       title={isEditTrue ? 'Edit Leave Type' : 'Add Leave Type'}
@@ -119,7 +134,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
       <Form {...form}>
         <form onSubmit={form.handleSubmit(submitHandler)}>
           {/* name */}
-          <div>
+          <div className="flex gap-2">
             <TextField
               formClass="w-full"
               type="text"
@@ -129,13 +144,23 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
               label="Name"
               placeholder="eg.Casual Leave"
             />
+            <div className='w-full'>
+              <SelectField
+              isMandatory={true}
+              name="type"
+              control={form.control}
+              options={leaveTypes}
+              label="Select Leave Type"
+              placeholder="eg.Casual"
+            />
+            </div>
           </div>
 
           {/* multiplyingFactorForLeaveAllowance */}
 
           <div>
             <TextField
-            isMandatory={true}
+              isMandatory={true}
               formClass="w-full"
               type="number"
               name="leaveAllowence"
@@ -148,7 +173,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
           {/* salaryDeductionMultiplier */}
           <div>
             <TextField
-             isMandatory={true}
+              isMandatory={true}
               formClass="w-full"
               type="number"
               name="salaryDeduction"
