@@ -78,7 +78,7 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
       newValue = newValue.slice(0, maxLength);
     }
 
-    if (type === 'number' && !/^\d*$/.test(newValue)) {
+    if (type === 'number' && !/^\d*\.?\d*$/.test(newValue)) {
       return;
     }
 
@@ -86,7 +86,7 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
       return;
     }
 
-    fieldChange(type === 'number' ? parseInt(newValue) : newValue);
+    fieldChange(type === 'number' ? parseFloat(newValue) : newValue);
   };
 
   return (
