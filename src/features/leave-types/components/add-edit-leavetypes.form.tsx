@@ -120,8 +120,9 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
   const leaveTypes = [
     { label: 'Unpaid', value: 'unpaid' },
     { label: 'Casual', value: 'casual' },
-    { label: 'Half', value: 'half' },
+    { label: 'Short Notice', value: 'shortNotice' },
     { label: 'Short', value: 'short' },
+
   ];
 
   return (
