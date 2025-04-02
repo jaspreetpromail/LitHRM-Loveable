@@ -176,5 +176,8 @@ menu {
   .jodit-wysiwyg {
     height: calc(100dvh - 210px) !important;
     min-height: 100% !important;
+    div:first-child {
+      width: 100% !important;
+    }
   }
 }

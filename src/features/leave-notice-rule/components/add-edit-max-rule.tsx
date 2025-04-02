@@ -59,7 +59,7 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
   });
 
   const timePeriodOptions = [
-    { label: 'One Month', value: 'oneMonth' },
+    { label: 'Month', value: 'oneMonth' },
     { label: 'Quarter', value: 'quarter' },
     { label: 'Year', value: 'year' },
   ];
@@ -115,7 +115,7 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
     label: `${i + 1}`,
     value: `${i + 1}`,
   }));
-  
+
   useEffect(() => {
     fetchLeaveTypes();
   }, []);
@@ -124,7 +124,7 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
     form.reset({
       name: data?.name || '',
       maxLeaveCount: data?.maxLeaveCount || 0,
-      maxTimes: data?.maxTimes || '',
+      maxTimes: String(data?.maxTimes) || '',
       timePeriod: data?.timePeriod ? String(data.timePeriod) : '',
       includeWeekends: data?.includeWeekends ?? false,
       includeHolidays: data?.includeHolidays ?? false,
@@ -188,7 +188,7 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
               maxLength={2}
             />
             <div className="flex gap-4">
-              <div className='w-full'>
+              <div className="w-full">
                 <SelectField
                   isMandatory={true}
                   name="maxTimes"

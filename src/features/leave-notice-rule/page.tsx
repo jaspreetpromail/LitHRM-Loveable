@@ -216,7 +216,7 @@ const LeaveNoticeRule = () => {
                 <thead className="text-[#a9abac] text-xs">
                   <tr className="h-12 border-b">
                     <th align="left" className="pl-5 p-2 font-thin">
-                      Name 
+                      Name
                     </th>
                     <th align="center" className="p-1 font-thin">
                       Leave Types
@@ -271,8 +271,8 @@ const LeaveNoticeRule = () => {
                         </td>
                         <td align="center" className="p-2">
                           <Typography variant="table">
-                            {item?.maxTimes}
-                            {item.timePeriod ? '(' + item.timePeriod + ')' : ''}
+                            {item?.maxTimes}&nbsp;in&nbsp;
+                            {item.timePeriod && (item.timePeriod === 'oneMonth' ? 'month' : item.timePeriod)}
                           </Typography>
                         </td>
                         <td align="center" className="p-2">

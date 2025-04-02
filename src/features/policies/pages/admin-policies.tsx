@@ -16,12 +16,12 @@ import DeletePolicy from '../components/delete-policy';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Pagination from '@/features/shared/pagination';
 import SEO from '@/components/common/seo';
+import Loader from '@/components/common/loaders/loader';
 
 const AdminPolicies: React.FC = () => {
   const { expanded } = useSidebarStore();
   const user = useAuthStore((store) => store.user);
   const role = user?.role?.code;
-  console.log('user', user);
   const { onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const {
@@ -35,7 +35,6 @@ const AdminPolicies: React.FC = () => {
     isPrevDisabled,
     entities,
   } = usePoliciesStore();
-  const { id } = useParams();
 
   const navigate = useNavigate();
 
@@ -47,9 +46,7 @@ const AdminPolicies: React.FC = () => {
         pageSize,
       });
       if (response) setEntities(response);
-      console.log(response);
     } catch (error) {
-      console.log(error);
       toast.error('Unable to get policies');
     } finally {
       setLoading(false);
@@ -103,49 +100,59 @@ const AdminPolicies: React.FC = () => {
               </tr>
             </thead>
             <tbody className="w-max">
-              {entities.map((item) => (
-                <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                  <td className="pl-10 p-2">
-                    <Typography variant="table">{item.policyCategory}</Typography>
-                  </td>
-
-                  <td className="p-2">
-                    <Typography variant="table">{dateUtil(item?.createdAt).format('dd-MM-yyyy')}</Typography>
-                  </td>
-
-                  <td className="p-2">
-                    <Typography variant="table">{dateUtil(item?.updatedAt).format('dd-MM-yyyy')}</Typography>
-                  </td>
-
-                  <td className='p-2'>
-                    <div className="flex justify-end items-center pr-8 gap-2">
-                      <Button onClick={() => navigate(Paths.POLICIES + '/' + item?.id)} size={'sm'}>
-                        View
-                      </Button>
-                      {role !== 'EMPLOYEE' && (
-                        <>
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            onClick={() => navigate('/policies/edit/' + item.id)}
-                            className="border-orange-400"
-                          >
-                            <Edit size={16} />
-                          </Button>
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            className="border-red-500 text-red-500"
-                            onClick={(e) => deletePolicy(item?.id)}
-                          >
-                            <Trash size={16} />
-                          </Button>
-                        </>
-                      )}
+              {loading ? (
+                <tr>
+                  <td colSpan={4}>
+                    <div className="h-96 flex justify-center items-center">
+                      <Loader />
                     </div>
                   </td>
                 </tr>
-              ))}
+              ) : (
+                entities.map((item) => (
+                  <tr key={item.id} className="hover:bg-[#F2F2F2]">
+                    <td className="pl-10 p-2">
+                      <Typography variant="table">{item.policyCategory}</Typography>
+                    </td>
+
+                    <td className="p-2">
+                      <Typography variant="table">{dateUtil(item?.createdAt).format('dd-MM-yyyy')}</Typography>
+                    </td>
+
+                    <td className="p-2">
+                      <Typography variant="table">{dateUtil(item?.updatedAt).format('dd-MM-yyyy')}</Typography>
+                    </td>
+
+                    <td className="p-2">
+                      <div className="flex justify-end items-center pr-8 gap-2">
+                        <Button onClick={() => navigate(Paths.POLICIES + '/' + item?.id)} size={'sm'}>
+                          View
+                        </Button>
+                        {role !== 'EMPLOYEE' && (
+                          <>
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              onClick={() => navigate('/policies/edit/' + item.id)}
+                              className="border-orange-400"
+                            >
+                              <Edit size={16} />
+                            </Button>
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              className="border-red-500 text-red-500"
+                              onClick={(e) => deletePolicy(item?.id)}
+                            >
+                              <Trash size={16} />
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
 
               {entities.length === 0 && (
                 <tr>

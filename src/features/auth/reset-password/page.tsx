@@ -10,10 +10,9 @@ import { Paths } from '@/constants';
 import { Typography } from '@/components/common/typography';
 import TextField from '@/components/form/text-field';
 import { create } from '@/http/generic-api';
-
 interface LocationState {
   OTPverified: boolean;
-  userId: string;
+  authToken: string;
 }
 
 const ResetPasswordSchema = z
@@ -30,7 +29,8 @@ export type ResetPasswordInput = z.TypeOf<typeof ResetPasswordSchema>;
 
 interface ResetPasswordPayload {
   password: string;
-  userId: string;
+
+  authToken: string;
 }
 
 const ResetPassword = () => {
@@ -50,10 +50,12 @@ const ResetPassword = () => {
     },
   });
 
+  console.log(state);
+
   const onSubmit: SubmitHandler<ResetPasswordInput> = async (data) => {
     await create<ResetPasswordPayload, unknown>('auths/resetPassword', {
       password: data.password,
-      userId: state.userId,
+      authToken: state.authToken,
     });
     navigate(Paths.LOGIN);
   };
@@ -61,9 +63,9 @@ const ResetPassword = () => {
   return (
     <Fragment>
       <SEO
-        title="Reset password | Project Name"
-        description="Reset password page for project name"
-        name="Company name."
+        title="Reset password | Bteam"
+        description="Reset password page for project Bteam"
+        name="Bcoder."
         type="article"
       />
       <div className="w-[300px] space-y-6">
@@ -71,7 +73,6 @@ const ResetPassword = () => {
           <Typography variant="h2" className="font-semibold">
             Reset
             <Typography as="span" variant="h2" className="font-semibold text-primary">
-              {' '}
               password
             </Typography>
           </Typography>
