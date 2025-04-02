@@ -65,7 +65,7 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
   isMandatory,
   formClass,
   max,
-  lettersOnly,
+  lettersOnly = false,
   ...rest
 }: TextFieldProps<TFieldValues, TFieldName>): JSX.Element => {
   /**
@@ -73,19 +73,19 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
    */
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>, fieldChange: (value: any) => void) => {
     let newValue = e.target.value;
-  
+
     if (maxLength && newValue.length > maxLength) {
       newValue = newValue.slice(0, maxLength);
     }
-  
+
     if (type === 'number' && !/^\d*$/.test(newValue)) {
       return;
     }
-  
+
     if (lettersOnly && type === 'text' && !/^[A-Za-z\s]*$/.test(newValue)) {
       return;
     }
-  
+
     fieldChange(type === 'number' ? parseInt(newValue) : newValue);
   };
 
@@ -122,7 +122,6 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
                 disabled={disabled}
                 onChange={(e) => handleChange(e, field.onChange)}
                 max={max}
-                pattern="[A-Za-z]+"
                 {...rest}
               />
             </FormControl>
