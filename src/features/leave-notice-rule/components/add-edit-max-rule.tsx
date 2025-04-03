@@ -15,7 +15,7 @@ import { create, search, update } from '@/http/generic-api';
 import toast from 'react-hot-toast';
 import { INoticeRule } from '@/types/rules';
 import { IAddRules, IEditRules } from '@/types/employee';
-import { Label } from '@radix-ui/react-select';
+import { LEAVE_COUNT_OPTIONS } from '@/constants/select-options';
 
 interface AddEditMaxRuleProps {
   dialogKey: string;
@@ -26,7 +26,8 @@ interface AddEditMaxRuleProps {
 const Schema = z.object({
   name: z.string().min(1, 'Name is required'),
   leaveTypes: z.array(z.string().min(1, 'leave type is required')),
-  maxLeaveCount: z.number().gte(1, 'Max Leave Count is required'),
+  maxLeaveCount: z.string().default('-1'),
+  minLeaveCount: z.string().default('-1'),
   maxTimes: z.string().min(1, 'Max Times is required'),
   timePeriod: z.string().min(1, 'time period is required'),
   includeWeekends: z.boolean().default(false),
@@ -48,7 +49,8 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
     defaultValues: {
       name: '',
       leaveTypes: [],
-      maxLeaveCount: 0,
+      maxLeaveCount: '-1',
+      minLeaveCount: '-1',
       maxTimes: '',
       timePeriod: '',
       includeWeekends: false,
@@ -82,6 +84,8 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
       ...values,
       ruleType: 'maxRule',
       maxTimes: Number(values.maxTimes),
+      minLeaveCount: Number(values.minLeaveCount),
+      maxLeaveCount: Number(values.maxLeaveCount),
     };
 
     try {
@@ -123,8 +127,9 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
   const fillForm = (data: any) => {
     form.reset({
       name: data?.name || '',
-      maxLeaveCount: data?.maxLeaveCount || 0,
-      maxTimes: String(data?.maxTimes) || '',
+      maxLeaveCount: data.maxLeaveCount ? String(data.maxLeaveCount) : '-1',
+      minLeaveCount: data.minLeaveCount ? String(data.maxLeaveCount) : '-1',
+      maxTimes: data.maxTimes ? String(data?.maxTimes) : '',
       timePeriod: data?.timePeriod ? String(data.timePeriod) : '',
       includeWeekends: data?.includeWeekends ?? false,
       includeHolidays: data?.includeHolidays ?? false,
@@ -178,15 +183,22 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
             </p>
 
             {/* Max Leave Count */}
-            <TextField
-              isMandatory={true}
-              name="maxLeaveCount"
-              control={form.control}
-              type="number"
-              label="Max Leave Count"
-              placeholder="Enter max leave count"
-              maxLength={2}
-            />
+            <div className="flex gap-4">
+              <SelectField
+                name="minLeaveCount"
+                control={form.control}
+                options={LEAVE_COUNT_OPTIONS}
+                label="Min Leave Count"
+                placeholder="Select min Leave Count"
+              />
+              <SelectField
+                name="maxLeaveCount"
+                control={form.control}
+                options={LEAVE_COUNT_OPTIONS}
+                label="Max Leave Count"
+                placeholder="Select max Leave Count"
+              />
+            </div>
             <div className="flex gap-4">
               <div className="w-full">
                 <SelectField

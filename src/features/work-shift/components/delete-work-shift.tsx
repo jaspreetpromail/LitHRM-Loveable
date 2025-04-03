@@ -1,6 +1,9 @@
+import LoadingButton from '@/components/common/loading-button';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
+import { useState } from 'react';
 
 interface DeleteWorkShiftProps {
   dialogKey: string;
@@ -8,13 +11,24 @@ interface DeleteWorkShiftProps {
 }
 
 const DeleteWorkShift: React.FC<DeleteWorkShiftProps> = ({ dialogKey, fetchAgain }) => {
-  const { data, dialogs, onDialogChange } = useDialogStore();
+  const { dialogs, onDialogChange, data } = useDialogStore();
 
-//   const deleteDepartment = async () => {
-//     await remove('departments', data);
-//     onDialogChange(dialogKey, false);
-//     fetchAgain();
-//   };
+  const [loading, setLoading] = useState(false);
+
+  const deleteWorkShift = async () => {
+    try {
+      setLoading(true);
+      const response = await remove('workWeekAndShifts', data?.id);
+      if (response) {
+        onDialogChange(dialogKey, false);
+        if (fetchAgain) fetchAgain();
+      }
+    } catch (error) {
+      console.error('Unable to delete Work shift', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
@@ -24,7 +38,9 @@ const DeleteWorkShift: React.FC<DeleteWorkShiftProps> = ({ dialogKey, fetchAgain
         </DialogHeader>
         <div className="flex items-center gap-2">
           <DialogDescription>Are you sure you really wanna Delete Work Shift ?</DialogDescription>
-          <Button>Yes</Button>
+          <LoadingButton onClick={() => deleteWorkShift()} isLoading={loading}>
+            Yes
+          </LoadingButton>
         </div>
       </DialogContent>
     </Dialog>

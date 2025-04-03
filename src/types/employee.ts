@@ -227,6 +227,7 @@ export interface IAddRules {
   name?: string;
   leaveTypes?: string[];
   maxLeaveCount?: number;
+  minLeaveCount?: number;
   minNoticeDays?: number;
   failureMessage?: string;
   allowManagerApproval?: boolean;
@@ -237,6 +238,7 @@ export interface IEditRules {
   name?: string;
   leaveTypes?: string[];
   maxLeaveCount?: number;
+  minLeaveCount?: number;
   minNoticeDays?: number;
   failureMessage?: string;
   allowManagerApproval?: boolean;
