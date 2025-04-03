@@ -67,7 +67,7 @@ const LeaveNoticeRule = () => {
   }, [pageNo, pageSize, filters]);
 
   return (
-    <Fragment>
+    <Fragment> 
       <Header>
         <HeaderPageTitle>{action === 'noticeRule' ? 'Leave Notice Rule' : 'Leave Max Rule'}</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />

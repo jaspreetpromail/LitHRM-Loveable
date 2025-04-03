@@ -1,25 +1,25 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
-import SelectField from '@/components/form/select-field';
-import TextField from '@/components/form/text-field';
 import CheckboxField from '@/components/form/checkbox-field';
+import SelectField from '@/components/form/select-field';
+import MultiSelectTags from '@/components/form/tags-input/select-tag';
+import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
+import { TIME_PERIOD } from '@/constants/select-options';
+import { create, search, update } from '@/http/generic-api';
 import { useDialogStore, useManageLeaveTypeStore } from '@/stores';
+import { IAddRules, IEditRules } from '@/types/employee';
+import { ILeaveType } from '@/types/leave-management';
+import { INoticeRule } from '@/types/rules';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { z } from 'zod';
-import MultiSelectTags from '@/components/form/tags-input/select-tag';
-import { ILeaveType } from '@/types/leave-management';
-import { create, search, update } from '@/http/generic-api';
 import toast from 'react-hot-toast';
-import { INoticeRule } from '@/types/rules';
-import { IAddRules, IEditRules } from '@/types/employee';
-import { Label } from '@radix-ui/react-select';
+import { z } from 'zod';
 
 interface AddEditMaxRuleProps {
   dialogKey: string;
-  fetchAgain: () => void;
+  fetchAgain: () => void; 
 }
 
 // Zod Schema
@@ -57,12 +57,6 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
       allowManagerApproval: false,
     },
   });
-
-  const timePeriodOptions = [
-    { label: 'Month', value: 'month' },
-    { label: 'Quarter', value: 'quater' },
-    { label: 'Year', value: 'year' },
-  ];
 
   const fetchLeaveTypes = async () => {
     try {
@@ -204,7 +198,7 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
                 <SelectField
                   isMandatory={true}
                   name="timePeriod"
-                  options={timePeriodOptions}
+                  options={TIME_PERIOD}
                   control={form.control}
                   label="Time Period"
                   placeholder="Select Time Period"

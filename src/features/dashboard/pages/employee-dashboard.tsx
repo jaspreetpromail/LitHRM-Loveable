@@ -1,13 +1,16 @@
 import FilterSelect from '@/components/common/filter-select';
+import SEO from '@/components/common/seo';
 import { useActionStore } from '@/features/leaves/components/toggle-store';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
-import { create, search } from '@/http/generic-api';
-import { useDialogStore, useLeaveStore } from '@/stores';
+import { create, get, search } from '@/http/generic-api';
+import { useAuthStore, useDialogStore, useLeaveStore } from '@/stores';
+import { IEmployee } from '@/types/employee';
 import { ILeave } from '@/types/leaves';
-import { Fragment, useEffect } from 'react';
+import { dateUtil } from '@/utils/date';
+import { Fragment, useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import CheckInOut from '../components/check-in-out';
 import NotificationsList from '../components/notifications-list';
-import SEO from '@/components/common/seo';
 
 interface IRequestStatus {
   leaveId: string;
@@ -48,6 +51,9 @@ const AdminDashboard = () => {
   const { entities: leaves, pageNo, pageSize, filters, setEntities, setFilters } = useLeaveStore();
   const { action, setAction } = useActionStore();
   const { onDialogChange } = useDialogStore();
+  const [loading, setLoading] = useState<boolean>(false);
+  const [profile, setProfile] = useState<IEmployee | null>(null);
+  const user = useAuthStore((store) => store.user);
 
   const fetch = async () => {
     const response = await search<ILeave>('leaves', { serverPaging: false });
@@ -58,6 +64,27 @@ const AdminDashboard = () => {
     await create<IRequestStatus, ILeave>('leaves', { leaveId }, path);
     fetch();
   };
+
+  const fetchProfile = async () => {
+    try {
+      setLoading(true);
+      const id = user?.id;
+      const response = await get<IEmployee>('users', { id });
+      if (response) {
+        setProfile(response);
+      }
+    } catch (error) {
+      toast.error('Unable to get Employee');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (user) {
+      fetchProfile();
+    }
+  }, [user]);
 
   useEffect(() => {
     fetch();
@@ -113,9 +140,11 @@ const AdminDashboard = () => {
             <div>
               <div className="flex gap-2 pb-4">
                 <img className="w-4 h-4" src="/images/sidebar-inactive/whiteCalendar.svg" />
-                <h3 className="text-xs">07 Oct, 2020 10:30 AM</h3>
+                <h3 className="text-xs">
+                  {dateUtil(profile?.createdAt).format('dd-MM-yyyy hh:mm a') || 'N/A'} 
+                  </h3>
               </div>
-              <h4 className="pb-2 text-xs">Hello, Johnson Marshall</h4>
+              <h4 className="pb-2 text-xs">Hello, {profile?.fullName}</h4>
               <p className="text-sm font-bold">Manage all task related activities</p>
             </div>
             <div>

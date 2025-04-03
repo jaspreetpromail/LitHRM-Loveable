@@ -87,7 +87,7 @@ const DESIGNATION_OFFICIAL = [
   { label: 'Content Writing', value: 'Content Writing' },
 ];
 
-const BLOOD_GROUP = [
+const BLOOD_GROUP = [ 
   { label: 'A+', value: 'A+' },
   { label: 'A-', value: 'A-' },
   { label: 'B+', value: 'B+' },
@@ -97,6 +97,13 @@ const BLOOD_GROUP = [
   { label: 'AB+', value: 'AB+' },
   { label: 'AB-', value: 'AB-' },
 ];
+
+const TIME_PERIOD = [
+  { label: 'Month', value: 'month' },
+  { label: 'Quarter', value: 'quater' },
+  { label: 'Year', value: 'year' },
+];
+
 
 const ATTENDANCE_STATUS = [
   { label: 'Full Day', value: 'fullday' },
@@ -239,7 +246,15 @@ const ADD_DEPARTMENT = [
   { label: 'Sales', value: 'Sales' },
 ];
 
+const HOLIDAYS =[
+  { label: 'Holiday', value: 'holiday' },
+  { label: 'Early Leave', value: 'earlyLeave' },
+  { label: 'Office Celebration', value: 'officeCelebration' },
+]
+
 export {
+  HOLIDAYS,
+  TIME_PERIOD,
   LEAVETYPEOPTIONS,
   STATUS,
   RATING_FACTOR,

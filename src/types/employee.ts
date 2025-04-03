@@ -215,6 +215,20 @@ export interface IAddDepartment {
   name: string;
 }
 
+export interface IAddHoliday {
+  date: string | Date;
+  day: string;
+  type: string;
+  reason: string;
+}
+
+export interface IEditHoliday {
+  date: string | Date;
+  day: string;
+  type: string;
+  reason: string;
+}
+
 export interface IAddAttendance {
   startTime: string;
   endTime: string;

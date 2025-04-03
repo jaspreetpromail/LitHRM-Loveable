@@ -3,20 +3,17 @@ import { Typography } from '@/components/common/typography';
 import SelectCustomField from '@/components/form/custom-select';
 import DateField from '@/components/form/date-field';
 import TextAreaField from '@/components/form/form-text-area';
-import TextField from '@/components/form/text-field';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Form, FormLabel } from '@/components/ui/form';
 import { GroupButton } from '@/components/ui/group-button';
-import { Switch } from '@/components/ui/switch';
 import { create, search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useLeaveTypeStore } from '@/stores';
 import { ICreateLeave, ILeave } from '@/types/employee';
 import { ILeaveType } from '@/types/leaves';
 import { dateUtil } from '@/utils/date';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { watch } from 'fs';
 import { useEffect, useMemo, useState } from 'react';
-import { SubmitHandler, useForm, useFieldArray, Controller } from 'react-hook-form';
+import { Controller, SubmitHandler, useFieldArray, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 interface CreateLeaveProps {
@@ -85,7 +82,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
   const typeOfLeave: any = useMemo(() => {
     const leaveType = form.watch('leaveType');
 
-    if (!leaveType) {
+    if (!leaveType) { 
       return null;
     }
 

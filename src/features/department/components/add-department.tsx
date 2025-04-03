@@ -53,7 +53,7 @@ const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey, fetchAgain }) 
    useEffect(()=>{
       return ()=> form.reset()
     },[dialogs[dialogKey]])
-
+ 
   return (
     <CustomDialog className='max-w-[500px]' dialogKey={dialogKey} title="Add Department">
       <Form {...form}>

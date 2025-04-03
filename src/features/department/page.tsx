@@ -83,7 +83,7 @@ const Department = () => {
 
   return (
     <Fragment>
-      <Header>
+      <Header> 
         <HeaderPageTitle>Department</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
