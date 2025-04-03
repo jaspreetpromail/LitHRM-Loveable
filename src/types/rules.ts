@@ -16,6 +16,7 @@ export interface INoticeRule {
   name?: string;
   leaveTypes?: ILeaveType[];
   maxLeaveCount?: number;
+  minLeaveCount?: number;
   failureMessage?: string;
   allowManagerApproval?: boolean;
   maxTimes?: number;

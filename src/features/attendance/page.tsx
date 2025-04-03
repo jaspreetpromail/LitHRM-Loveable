@@ -8,7 +8,7 @@ import { useAttendanceStore, useDialogStore, useLoadingStore, useSidebarStore } 
 import { IAttendance } from '@/types/employee';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
@@ -31,11 +31,12 @@ const Attendance = () => {
     setPageSize,
     isNextDisabled,
     isPrevDisabled,
+    reset,
   } = useAttendanceStore();
-  const { requestLoading: isLoading } = useLoadingStore();
+
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
-  const [loadingAttendance, setLoadingAttendance] = useState<boolean>(false);
+  const [isLoading, setLoading] = useState<boolean>(false);
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -55,7 +56,7 @@ const Attendance = () => {
 
   const fetch = async () => {
     try {
-      setLoadingAttendance(true);
+      setLoading(true);
       const response = await search<IAttendance>('attendances', {
         pageNo,
         pageSize,
@@ -65,9 +66,9 @@ const Attendance = () => {
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      console.error('Error fetching attendance:', error);
     } finally {
-      setLoadingAttendance(false);
+      setLoading(false);
     }
   };
 
@@ -79,13 +80,15 @@ const Attendance = () => {
     setFilters({ ...filters, departmentName: value });
   };
 
-  const fetchAgain = () => {
-    fetch();
-  };
-
   useEffect(() => {
     fetch();
   }, [pageNo, pageSize, filters]);
+
+  useEffect(() => {
+    return () => {
+      setFilters({});
+    };
+  },[]);
 
   return (
     <Fragment>
@@ -175,7 +178,7 @@ const Attendance = () => {
                       </div>
                     </td>
 
-                    <td className='p-2'>
+                    <td className="p-2">
                       <Typography variant="table">{item.status}</Typography>
                     </td>
 
@@ -217,9 +220,9 @@ const Attendance = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <AddAttendance fetchAgain={fetchAgain} dialogKey="addAttendance" />
-      <DeleteAttendance fetchAgain={fetchAgain} dialogKey="deleteAttendance" />
-      <EditAttendance fetchAgain={fetchAgain} dialogKey="editAttendance" />
+      <AddAttendance fetchAgain={fetch} dialogKey="addAttendance" />
+      <DeleteAttendance fetchAgain={fetch} dialogKey="deleteAttendance" />
+      <EditAttendance fetchAgain={fetch} dialogKey="editAttendance" />
     </Fragment>
   );
 };

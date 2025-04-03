@@ -12,6 +12,7 @@ import { useDialogStore } from './dialog';
 import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
 import { INoticeRule } from '@/types/rules';
+import { IWorkShift } from '@/types/work-shift';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');
@@ -38,6 +39,7 @@ const useManageLeaveTypeStore = createEntityStore<any>('manageLeaveTypes');
 const useLeaveBalanceStore = createEntityStore<any>('leave-balance');
 const useDocumentsStore = createEntityStore<IDocuments>('documents');
 const useLeaveRulesStore = createEntityStore<INoticeRule>('leave-rules');
+const useWorkShiftStore = createEntityStore<IWorkShift>('work-shift');
 
 const resetStore = () => {
   useAlertStore.getState().reset?.();
@@ -70,6 +72,7 @@ const resetStore = () => {
   useLeaveBalanceStore.getState().reset?.();
   useDocumentsStore.getState().reset?.();
   useLeaveRulesStore.getState().reset?.();
+  useWorkShiftStore.getState().reset?.();
 };
 
 export {
@@ -105,4 +108,5 @@ export {
   useManageLeaveTypeStore,
   useDocumentsStore,
   useLeaveRulesStore,
+  useWorkShiftStore,
 };

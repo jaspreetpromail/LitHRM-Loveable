@@ -133,81 +133,6 @@ const RATING_VALUE = [
   { label: 'Worst', value: 'worst' },
 ];
 
-const RATING_FACTOR = [
-  {
-    label: 'Timeliness: Meeting deadlines and managing schedules well.',
-    value: 'timeliness: meeting deadlines and managing schedules well',
-  },
-  {
-    label: 'Resource Allocation: Using resources like people, tools, and budget wisely.',
-    value: 'resource allocation: using resources like people, tools, and budget wisely',
-  },
-  {
-    label: 'Stakeholder Communication: Communicating clearly with the team and others involved.',
-    value: 'stakeholder communication: communicating clearly with the team and others involved',
-  },
-  {
-    label: 'Code Quality: Writing clean, efficient, and easy-to-understand code.',
-    value: 'code quality: writing clean, efficient, and easy-to-understand code',
-  },
-  {
-    label: 'Feature Delivery: Completing app features on time.',
-    value: 'feature delivery: completing app features on time',
-  },
-  {
-    label: 'Innovation: Using new methods and ideas to solve problems.',
-    value: 'innovation: using new methods and ideas to solve problems',
-  },
-  {
-    label: 'System Performance: Ensuring backend systems work fast and reliably.',
-    value: 'system performance: ensuring backend systems work fast and reliably',
-  },
-  {
-    label: 'Database Management: Designing and handling databases effectively.',
-    value: 'database management: designing and handling databases effectively',
-  },
-  {
-    label: 'API Integration: Building strong and accurate APIs.',
-    value: 'API integration: building strong and accurate APIs',
-  },
-  {
-    label: 'Bug Detection: Finding and documenting issues quickly.',
-    value: 'bug detection: finding and documenting issues quickly',
-  },
-  {
-    label: 'Test Coverage: Thoroughly testing different scenarios.',
-    value: 'test coverage: thoroughly testing different scenarios',
-  },
-  {
-    label: 'Reporting and Communication: Clearly sharing test results and working with developers.',
-    value: 'reporting and communication: clearly sharing test results and working with developers',
-  },
-  {
-    label: 'Employee Engagement: Keeping the team motivated and happy.',
-    value: 'employee engagement: keeping the team motivated and happy',
-  },
-  {
-    label: 'Recruitment Efficiency: Hiring the right people quickly.',
-    value: 'recruitment efficiency: Hiring the right people quickly',
-  },
-  {
-    label: 'Conflict Resolution: Solving workplace issues effectively.',
-    value: 'conflict resolution: solving workplace issues effectively',
-  },
-  {
-    label: 'User-Centered Design: Designing with the users needs in mind.',
-    value: 'user-centered design: designing with the users needs in mind',
-  },
-  {
-    label: 'Aesthetic Appeal: Making designs visually appealing.',
-    value: 'aesthetic appeal: making designs visually appealing',
-  },
-  {
-    label: 'Prototype Functionality: Creating clear and easy-to-use design prototypes.',
-    value: 'prototype functionality: creating clear and easy-to-use design prototypes',
-  },
-];
-
 const POLICY_TYPE = [
   { label: 'Assets Policy', value: 'AssetsPolicy' },
   { label: 'Privacy Policy', value: 'privacyPolicy' },
@@ -251,13 +176,28 @@ const HOLIDAYS =[
   { label: 'Early Leave', value: 'earlyLeave' },
   { label: 'Office Celebration', value: 'officeCelebration' },
 ]
+const LEAVE_COUNT_OPTIONS = [
+  { label: 'Not Applicable', value: '-1' },
+  { label: '0.5', value: '0.5' },
+  { label: '1', value: '1' },
+  { label: '2', value: '2' },
+  { label: '3', value: '3' },
+  { label: '4', value: '4' },
+  { label: '5', value: '5' },
+  { label: '6', value: '6' },
+  { label: '7', value: '7' },
+  { label: '8', value: '8' },
+  { label: '9', value: '9' },
+  { label: '10', value: '10' },
+  { label: '11', value: '11' },
+  { label: '12', value: '12' },
+];
 
 export {
   HOLIDAYS,
   TIME_PERIOD,
   LEAVETYPEOPTIONS,
   STATUS,
-  RATING_FACTOR,
   RATING_VALUE,
   POLICIES,
   POLICY_TYPE,
@@ -277,4 +217,5 @@ export {
   ATTENDANCE_STATUS,
   PRESENT_TYPES,
   ABSENT_TYPES,
+  LEAVE_COUNT_OPTIONS,
 };

@@ -142,6 +142,9 @@ const LeaveNoticeRule = () => {
                       Leave Types
                     </th>
                     <th align="center" className="p-2 font-thin text-center">
+                      Min Leave Count
+                    </th>
+                    <th align="center" className="p-2 font-thin text-center">
                       Max Leave Count
                     </th>
                     <th align="center" className="p-2 font-thin text-center">
@@ -170,6 +173,9 @@ const LeaveNoticeRule = () => {
                             {leave?.name}
                           </Typography>
                         ))}
+                      </td>
+                      <td align="center" className="p-2 text-center">
+                        <Typography variant="table">{item?.minLeaveCount || 'N/a'}</Typography>
                       </td>
                       <td align="center" className="p-2 text-center">
                         <Typography variant="table">{item?.maxLeaveCount}</Typography>
@@ -222,6 +228,9 @@ const LeaveNoticeRule = () => {
                       Leave Types
                     </th>
                     <th align="center" className="p-1 font-thin">
+                      Min Leave Count
+                    </th>
+                    <th align="center" className="p-1 font-thin">
                       Max Leave Count
                     </th>
                     <th align="center" className="p-1 font-thin">
@@ -265,6 +274,9 @@ const LeaveNoticeRule = () => {
                               ))}
                             </div>
                           </Typography>
+                        </td>
+                        <td align="center" className="p-2">
+                          <Typography variant="table">{item?.minLeaveCount || 'N/a'}</Typography>
                         </td>
                         <td align="center" className="p-2">
                           <Typography variant="table">{item?.maxLeaveCount}</Typography>
