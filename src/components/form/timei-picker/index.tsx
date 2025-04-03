@@ -24,12 +24,18 @@ const TimePickerField = <TFieldValues extends FieldValues, TFieldName extends Fi
   formClass,
   isMandatory,
 }: TimePickerFieldProps<TFieldValues, TFieldName>): JSX.Element => {
-  const [isOpen, setIsOpen] = useState(false);
   const [selectedHour, setSelectedHour] = useState<string>('');
   const [selectedMinute, setSelectedMinute] = useState<string>('');
   const [selectedPeriod, setSelectedPeriod] = useState<'AM' | 'PM'>('AM');
-  const timeOptions = [...Array(12).keys()].map((h) => ({ label: String(h + 1), value: String(h + 1) }));
-  const minuteOptions = [...Array(60).keys()].map((m) => ({ label: m < 10 ? `0${m}` : String(m), value: String(m) }));
+
+  const timeOptions = [...Array(12).keys()].map((h) => ({
+    label: h < 9 ? `0${h + 1}` : String(h + 1),
+    value: h < 9 ? `0${h + 1}` : String(h + 1),
+  }));
+  const minuteOptions = [...Array(60).keys()].map((m) => ({
+    label: m < 10 ? `0${m}` : String(m),
+    value: m < 10 ? `0${m}` : String(m),
+  }));
   const periodOptions = [
     { label: 'AM', value: 'AM' },
     { label: 'PM', value: 'PM' },
@@ -47,12 +53,12 @@ const TimePickerField = <TFieldValues extends FieldValues, TFieldName extends Fi
           const newMinute = minute || selectedMinute;
           const newPeriod = period || selectedPeriod;
           const formattedTime = `${newHour}:${newMinute} ${newPeriod}`;
-          field.onChange(name, formattedTime);
+
+          field.onChange(formattedTime);
 
           setSelectedHour(newHour);
           setSelectedMinute(newMinute);
           setSelectedPeriod(newPeriod);
-          setIsOpen(false);
         };
 
         return (
@@ -69,18 +75,21 @@ const TimePickerField = <TFieldValues extends FieldValues, TFieldName extends Fi
                 onChange={(v) => handleTimeChange(v, selectedMinute, selectedPeriod)}
                 options={timeOptions}
                 placeholder="hour"
+                className="border-r-0 rounded-r-none w-full ps-4"
               />
               <CommonSelectCustom
                 value={selectedMinute}
                 onChange={(v) => handleTimeChange(selectedHour, v, selectedPeriod)}
                 options={minuteOptions}
                 placeholder="mint"
+                className="border-x-0 rounded-none w-full"
               />
               <CommonSelectCustom
                 value={selectedPeriod}
                 onChange={(v) => handleTimeChange(selectedHour, selectedMinute, v as 'AM' | 'PM')}
                 options={periodOptions}
                 placeholder="am"
+                className="border-l-0 rounded-l-none w-full"
               />
             </div>
 

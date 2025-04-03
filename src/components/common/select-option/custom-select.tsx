@@ -29,7 +29,7 @@ const CommonSelectCustom: React.FC<CommonSelectProps> = ({
 
   return (
     <Select value={value} onValueChange={onChange} disabled={disabled}>
-      <div className={cn('flex items-center border border-input-border rounded-lg px-3 h-10', className)}>
+      <div className={cn('flex items-center border border-input-border rounded-lg px-2 h-10', className)}>
         {clearable && value ? (
           <button type="button" onClick={handleClear}>
             <X className="size-4 mr-2" />

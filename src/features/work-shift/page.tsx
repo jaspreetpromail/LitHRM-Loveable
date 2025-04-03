@@ -90,9 +90,9 @@ const WorkShift = () => {
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
                 <th className="pl-10 font-thin">Department</th>
-                <th className="pl-10 font-thin">Start Time</th>
-                <th className="pl-10 font-thin">End Time</th>
-                <th className="font-thin">Work Shift</th>
+                <th className="  font-thin">Start Time</th>
+                <th className="  font-thin">End Time</th>
+                <th className="font-thin w-[40%]">Work Shift</th>
                 <th className="text-end font-thin pr-10">Action</th>
               </tr>
             </thead>
@@ -100,24 +100,22 @@ const WorkShift = () => {
               {entities?.map((item: IWorkShift) => (
                 <tr key={item.id} className="hover:bg-[#F2F2F2]">
                   <td>
-                    <span className="pl-10 text-[#4a4949] text-xs">
+                    <span className=" pl-10 text-[#4a4949] text-xs">
                       {item.isDefault ? 'All' : item.department?.name}
                     </span>
                   </td>
                   <td>
-                    <span className="pl-10 text-[#4a4949] text-xs">{item.startTime}</span>
+                    <span className="text-[#4a4949] text-xs">{item.startTime}</span>
                   </td>
                   <td>
-                    <span className="pl-10 text-[#4a4949] text-xs">{item.endTime}</span>
+                    <span className="  text-[#4a4949] text-xs">{item.endTime}</span>
                   </td>
-                  <td className="break-words w-1/2">
-                    <div className="grid grid-cols-3 w-7/12 gap-1">
-                      {['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => (
-                        <div key={day} className="text-[#4a4949] text-xs">
-                          {day.charAt(0).toUpperCase() + day.slice(1)}: {item[day as keyof IWorkShiftDays]}
-                        </div>
-                      ))}
-                    </div>
+                  <td className="grid grid-cols-3 w-full gap-1">
+                    {['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => (
+                      <div key={day} className="text-[#4a4949] text-xs">
+                        {day.charAt(0).toUpperCase() + day.slice(1)}: {item[day as keyof IWorkShiftDays]}
+                      </div>
+                    ))}
                   </td>
                   <td className="pr-8 p-2 text-end">
                     <div className="flex justify-end gap-2">
