@@ -43,7 +43,7 @@ const EmployeeDetails = () => {
 
   useEffect(() => {
     fetch();
-  }, [id]);
+  }, [id]); 
 
   return (
     <Fragment>

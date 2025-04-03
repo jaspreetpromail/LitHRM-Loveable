@@ -11,6 +11,7 @@ import { IDepartment } from '@/types/leaves';
 import { dateUtil } from '@/utils/date';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { fromPairs } from 'lodash';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -44,7 +45,7 @@ const Schema = z.object({
   sunday: z.string().min(1, 'required'),
   startTime: z.string().min(1, 'required'),
   endTime: z.string().min(1, 'required'),
-  isDefault: z.boolean().default(false),
+  isDefault: z.boolean().default(true),
 });
 
 export type WorkShiftDetailsInput = z.TypeOf<typeof Schema>;
@@ -57,7 +58,7 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
-      departmentId: data?.name || '',
+      departmentId: '',
       monday: '',
       tuesday: '',
       wednesday: '',
@@ -67,7 +68,7 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
       sunday: '',
       startTime: '',
       endTime: '',
-      isDefault: false,
+      isDefault: true,
     },
   });
 
@@ -124,31 +125,19 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="grid grid-cols-2 gap-2">
-            {/* <TimePickerField
+            <TimePickerField
               isMandatory={true}
               formClass="w-full"
               name="startTime"
               control={form.control}
               label="Start Time"
-            /> */}
-
-            <TextField
-              type="time"
-              isMandatory={true}
-              formClass="w-full"
-              name="startTime"
-              control={form.control}
-              label="Start Time"
-              placeholder="Start time"
             />
-            <TextField
+            <TimePickerField
               isMandatory={true}
               formClass="w-full"
               name="endTime"
-              type="time"
               control={form.control}
               label="End Time"
-              placeholder="End time"
             />
 
             <SelectField
