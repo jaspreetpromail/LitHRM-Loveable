@@ -1,0 +1,28 @@
+import { IDepartment } from './employee';
+
+export interface IWorkShift {
+  id?: string;
+  department?: IDepartment;
+  monday?: string;
+  tuesday?: string;
+  wednesday?: string;
+  thursday?: string;
+  friday?: string;
+  saturday?: string;
+  sunday?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  isDefault?: boolean;
+  startTime?: string;
+  endTime?: string;
+}
+
+export interface IWorkShiftDays {
+  monday?: string;
+  tuesday?: string;
+  wednesday?: string;
+  thursday?: string;
+  friday?: string;
+  saturday?: string;
+  sunday?: string;
+}

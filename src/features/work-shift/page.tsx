@@ -1,15 +1,17 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
+import SEO from '@/components/common/seo';
 import { Button } from '@/components/ui/button';
-import { useDepartmentsStore, useDialogStore, useSidebarStore } from '@/stores';
+import { search } from '@/http/generic-api';
+import { useDialogStore, useSidebarStore, useWorkShiftStore } from '@/stores';
+import { IWorkShift, IWorkShiftDays } from '@/types/work-shift';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
-import DeleteWorkShift from './components/delete-work-shift';
 import AddEditWorkShift from './components/add-edit-workShift';
-import SEO from '@/components/common/seo';
+import DeleteWorkShift from './components/delete-work-shift';
 
 const WorkShift = () => {
   const { onDialogChange } = useDialogStore();
@@ -17,7 +19,7 @@ const WorkShift = () => {
   const [loadingDepartments, setLoadingDepartments] = useState<boolean>(false);
 
   const {
-    entities: items,
+    entities,
     pageNo,
     pageSize,
     filters,
@@ -28,81 +30,37 @@ const WorkShift = () => {
     setPageSize,
     isNextDisabled,
     isPrevDisabled,
-  } = useDepartmentsStore();
+  } = useWorkShiftStore();
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
   };
 
-  // const fetch = async () => {
-  //   try {
-  //     setLoadingDepartments(true);
-  //     const response = await search<IDepartment>('departments', {
-  //       pageNo,
-  //       pageSize,
-  //       query: { ...filters },
-  //     });
-  //     if (response) {
-  //       setEntities(response);
-  //     }
-  //   } catch (error) {
-  //     console.error('Error', error);
-  //   } finally {
-  //     setLoadingDepartments(false);
-  //   }
-  // };
+  const fetch = async () => {
+    try {
+      setLoadingDepartments(true);
+      const response = await search<IWorkShift>('workWeekAndShifts', {
+        pageNo,
+        pageSize,
+        query: { ...filters },
+      });
+      if (response) {
+        setEntities(response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    } finally {
+      setLoadingDepartments(false);
+    }
+  };
 
-  // useEffect(() => {
-  //   fetch();
-  // }, [pageNo, pageSize, filters]);
+  useEffect(() => {
+    fetch();
+  }, [pageNo, pageSize, filters]);
 
   useEffect(() => {
     return () => setFilters({});
   }, []);
-
-  const workShift = [
-    {
-      id: 1,
-      department: 'Engineering',
-      shifts: {
-        Monday: 'Full Day',
-        Tuesday: 'Full Day',
-        Wednesday: 'Half Day',
-        Thursday: 'Full Day',
-        Friday: 'No Working',
-      },
-    },
-    {
-      id: 2,
-      department: 'HR',
-      shifts: {
-        Monday: 'Half Day',
-        Tuesday: 'Full Day',
-        Wednesday: 'Full Day',
-        Thursday: 'Full Day',
-        Friday: 'Full Day',
-      },
-    },
-    {
-      id: 3,
-      department: 'Finance',
-      shifts: {
-        Monday: 'No Working',
-        Tuesday: 'Full Day',
-        Wednesday: 'Full Day',
-        Thursday: 'Full Day',
-        Friday: 'Half Day',
-      },
-    },
-  ];
-  
-  const fetchAgain = () => {
-    fetchAgain();
-  };
-
-  const deleteWorkShift = (id: string) => {
-    onDialogChange('delete-work-shift', true, id);
-  };
 
   return (
     <Fragment>
@@ -131,23 +89,35 @@ const WorkShift = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
-                <th className="pl-10 font-thin">Department Name</th>
+                <th className="pl-10 font-thin">Department</th>
+                <th className="pl-10 font-thin">Start Time</th>
+                <th className="pl-10 font-thin">End Time</th>
                 <th className="font-thin">Work Shift</th>
                 <th className="text-end font-thin pr-10">Action</th>
               </tr>
             </thead>
             <tbody>
-              {workShift.map((item) => (
+              {entities?.map((item: IWorkShift) => (
                 <tr key={item.id} className="hover:bg-[#F2F2F2]">
                   <td>
-                    <span className="pl-10 text-[#4a4949] text-xs">{item.department}</span>
+                    <span className="pl-10 text-[#4a4949] text-xs">
+                      {item.isDefault ? 'All' : item.department?.name}
+                    </span>
+                  </td>
+                  <td>
+                    <span className="pl-10 text-[#4a4949] text-xs">{item.startTime}</span>
+                  </td>
+                  <td>
+                    <span className="pl-10 text-[#4a4949] text-xs">{item.endTime}</span>
                   </td>
                   <td className="break-words w-1/2">
-                    <span className="text-[#4a4949] text-xs">
-                      {Object.entries(item.shifts)
-                        .map(([day, shift]) => `${day}: ${shift}`)
-                        .join(', ')}
-                    </span>
+                    <div className="grid grid-cols-3 w-7/12 gap-1">
+                      {['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => (
+                        <div key={day} className="text-[#4a4949] text-xs">
+                          {day.charAt(0).toUpperCase() + day.slice(1)}: {item[day as keyof IWorkShiftDays]}
+                        </div>
+                      ))}
+                    </div>
                   </td>
                   <td className="pr-8 p-2 text-end">
                     <div className="flex justify-end gap-2">
@@ -163,7 +133,7 @@ const WorkShift = () => {
                         size="sm"
                         variant="outline"
                         className="border-red-500 text-red-500"
-                        onClick={() => deleteWorkShift(item.id.toString())}
+                        onClick={() => onDialogChange('delete-work-shift', true, { id: item?.id })}
                       >
                         <Trash size={16} />
                       </Button>
@@ -184,8 +154,8 @@ const WorkShift = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <AddEditWorkShift fetchAgain={fetchAgain} dialogKey='add-edit-work-shift'/>
-      <DeleteWorkShift fetchAgain={fetchAgain} dialogKey="delete-work-shift" />
+      <AddEditWorkShift fetchAgain={fetch} dialogKey="add-edit-work-shift" />
+      <DeleteWorkShift fetchAgain={fetch} dialogKey="delete-work-shift" />
     </Fragment>
   );
 };

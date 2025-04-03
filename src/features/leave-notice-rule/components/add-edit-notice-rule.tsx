@@ -1,9 +1,11 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import CheckboxField from '@/components/form/checkbox-field';
+import SelectField from '@/components/form/select-field';
 import MultiSelectTags from '@/components/form/tags-input/select-tag';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
+import { LEAVE_COUNT_OPTIONS } from '@/constants/select-options';
 import { create, search, update } from '@/http/generic-api';
 import { useDialogStore, useManageLeaveTypeStore } from '@/stores';
 import { IAddRules, IEditRules } from '@/types/employee';
@@ -23,7 +25,8 @@ interface AddEditNoticeRuleProps {
 const Schema = z.object({
   name: z.string().min(1, 'Name is required'),
   leaveTypes: z.array(z.string().min(1, 'leave type is required')),
-  maxLeaveCount: z.number().gte(1, 'Max Leave Count is required'),
+  maxLeaveCount: z.string().default('-1'),
+  minLeaveCount: z.string().default('-1'),
   minNoticeDays: z.number().gte(0, 'Min notice days is required'),
   failureMessage: z.string().min(1, 'Failure Message is required'),
   allowManagerApproval: z.boolean().default(false),
@@ -42,7 +45,8 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
     defaultValues: {
       name: '',
       leaveTypes: [],
-      maxLeaveCount: 0,
+      maxLeaveCount: '-1',
+      minLeaveCount: '-1',
       minNoticeDays: 0,
       failureMessage: '',
       allowManagerApproval: false,
@@ -68,6 +72,8 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
       const payload = {
         ...values,
         ruleType: 'noticeRule',
+        minLeaveCount: Number(values.minLeaveCount),
+        maxLeaveCount: Number(values.maxLeaveCount),
       };
 
       setLoading(true);
@@ -105,7 +111,8 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
   const fillForm = (data: any) => {
     form.reset({
       name: data.name || '',
-      maxLeaveCount: data.maxLeaveCount || 0,
+      maxLeaveCount: data.maxLeaveCount ? String(data.maxLeaveCount) : '-1',
+      minLeaveCount: data.minLeaveCount ? String(data.maxLeaveCount) : '-1',
       minNoticeDays: data.minNoticeDays || 0,
       failureMessage: data.failureMessage || '',
       allowManagerApproval: data.allowManagerApproval ?? false,
@@ -115,7 +122,6 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
 
   useEffect(() => {
     if (data) {
-      console.log(data);
       fillForm(data);
     }
   }, [data]);
@@ -155,25 +161,30 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
               </p>
 
               <div className="flex gap-4">
-                <TextField
-                  isMandatory={true}
+                <SelectField
+                  name="minLeaveCount"
+                  control={form.control}
+                  options={LEAVE_COUNT_OPTIONS}
+                  label="Min Leave Count"
+                  placeholder="Select min Leave Count"
+                />
+                <SelectField
                   name="maxLeaveCount"
                   control={form.control}
-                  type="number"
+                  options={LEAVE_COUNT_OPTIONS}
                   label="Max Leave Count"
-                  placeholder="Max Leave Count"
-                  maxLength={2}
-                />
-                <TextField
-                  isMandatory={true}
-                  name="minNoticeDays"
-                  control={form.control}
-                  type="number"
-                  label="Min Notice(days)"
-                  placeholder="Min Notice"
-                  maxLength={2}
+                  placeholder="Select max Leave Count"
                 />
               </div>
+              <TextField
+                isMandatory={true}
+                name="minNoticeDays"
+                control={form.control}
+                type="number"
+                label="Min Notice(days)"
+                placeholder="Min Notice"
+                maxLength={2}
+              />
               <TextField
                 isMandatory={true}
                 name="failureMessage"
