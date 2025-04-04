@@ -23,9 +23,8 @@ interface AddEditEventProps {
 
 const Schema = z.object({
   date: z.union([z.string().min(1, 'Valid From is required'), z.date()]),
-  day: z.string(),
-  type: z.string(),
-  reason: z.string(),
+  type: z.string().min(1, 'Type is required'),
+  reason: z.string().min(1, 'Reason is required'),
 });
 
 export type EventDetailsInput = z.TypeOf<typeof Schema>;
@@ -47,17 +46,10 @@ const AddEditEvent: React.FC<AddEditEventProps> = ({ dialogKey, fetchAgain }) =>
   });
 
   const onSubmit: SubmitHandler<EventDetailsInput> = async (values) => {
-    const payload = {
-      date: values.date,
-      day: values.day,
-      type: values.type,
-      reason: values.reason,
-    };
-
     try {
       setLoading(true);
       if (data) {
-        const response = await update<IEditHoliday, IHoliday>('holidays', data.id, payload);
+        const response = await update<IEditHoliday, IHoliday>('holidays', data.id, values);
         if (response) {
           onDialogChange(dialogKey, false);
           fetchAgain();
@@ -65,7 +57,7 @@ const AddEditEvent: React.FC<AddEditEventProps> = ({ dialogKey, fetchAgain }) =>
           form.reset();
         }
       } else {
-        const response = await create<IAddHoliday, IHoliday>('holidays', payload);
+        const response = await create<IAddHoliday, IHoliday>('holidays', values);
         if (response) {
           onDialogChange(dialogKey, false);
           fetchAgain();
@@ -84,7 +76,7 @@ const AddEditEvent: React.FC<AddEditEventProps> = ({ dialogKey, fetchAgain }) =>
       date: data?.date || '',
       day: data?.day || '',
       reason: data?.reason || '',
-      type: data?.type ||''
+      type: data?.type || '',
     });
   };
 
