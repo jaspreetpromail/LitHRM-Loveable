@@ -45,7 +45,7 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
     defaultValues: {
       name: '',
       leaveTypes: [],
-      maxLeaveCount: '-1',
+      maxLeaveCount: '',
       minLeaveCount: '-1',
       minNoticeDays: 0,
       failureMessage: '',
@@ -78,7 +78,6 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
 
       setLoading(true);
       if (data) {
-        // Update existing notice rule
         const response = await update<IEditRules, INoticeRule>('leaveRules', data.id, payload);
         if (response) {
           onDialogChange(dialogKey, false);
@@ -87,7 +86,6 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
           toast.success('Notice Rule updated successfully');
         }
       } else {
-        // Create a new notice rule
         const response = await create<IAddRules, INoticeRule>('leaveRules', payload);
         if (response) {
           onDialogChange(dialogKey, false);
@@ -111,8 +109,8 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
   const fillForm = (data: any) => {
     form.reset({
       name: data.name || '',
-      maxLeaveCount: data.maxLeaveCount ? String(data.maxLeaveCount) : '-1',
-      minLeaveCount: data.minLeaveCount ? String(data.maxLeaveCount) : '-1',
+      maxLeaveCount: data.maxLeaveCount ? String(data.maxLeaveCount) : '',
+      minLeaveCount: data.minLeaveCount ? String(data.minLeaveCount) : '',
       minNoticeDays: data.minNoticeDays || 0,
       failureMessage: data.failureMessage || '',
       allowManagerApproval: data.allowManagerApproval ?? false,

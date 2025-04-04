@@ -12,6 +12,7 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEditWorkShift from './components/add-edit-workShift';
 import DeleteWorkShift from './components/delete-work-shift';
+import { Typography } from '@/components/common/typography';
 
 const WorkShift = () => {
   const { onDialogChange } = useDialogStore();
@@ -89,41 +90,66 @@ const WorkShift = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
-                <th className="pl-10 font-thin">Department</th>
-                <th className="  font-thin">Start Time</th>
-                <th className="  font-thin">End Time</th>
-                <th className="font-thin w-[40%]">Work Shift</th>
-                <th className="text-end font-thin pr-10">Action</th>
+                <th className="pl-5 p-2 font-thin">Department</th>
+                <th className="p-2 font-thin">Start Time</th>
+                <th className="p-2 font-thin">End Time</th>
+                <th className="p-2 font-thin">Mon</th>
+                <th className="p-2 font-thin">Tus</th>
+                <th className="p-2 font-thin">Wed</th>
+                <th className="p-2 font-thin">thus</th>
+                <th className="p-2 font-thin">fri</th>
+                <th className="p-2 font-thin">sat</th>
+                <th className="p-2 font-thin">sun</th>
+                <th className="text-end font-thin pr-5 p-2">Action</th>
               </tr>
             </thead>
             <tbody>
               {entities?.map((item: IWorkShift) => (
                 <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                  <td>
-                    <span className=" pl-10 text-[#4a4949] text-xs">
-                      {item.isDefault ? 'All' : item.department?.name}
-                    </span>
+                  <td className='pl-5 p-2'>
+                    <Typography variant="table"> {item.isDefault ? 'All' : item.department?.name}</Typography>
                   </td>
-                  <td>
-                    <span className="text-[#4a4949] text-xs">{item.startTime}</span>
+                  <td className='p-2'>
+                    <Typography variant="table">{item.startTime}</Typography>
                   </td>
-                  <td>
-                    <span className="  text-[#4a4949] text-xs">{item.endTime}</span>
+                  <td className='p-2'>
+                    <Typography variant="table">{item.endTime}</Typography>
                   </td>
-                  <td className="grid grid-cols-3 w-full gap-1">
+                  {/* <td className="grid grid-cols-3 w-full gap-1">
                     {['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => (
                       <div key={day} className="text-[#4a4949] text-xs">
                         {day.charAt(0).toUpperCase() + day.slice(1)}: {item[day as keyof IWorkShiftDays]}
                       </div>
                     ))}
+                  </td> */}
+                  <td className='p-2'>
+                  <Typography variant="table">{item.monday}</Typography>
                   </td>
-                  <td className="pr-8 p-2 text-end">
+                  <td className='p-2'>
+                    <Typography variant="table">{item.tuesday}</Typography>
+                  </td>
+                  <td className='p-2'>
+                    <Typography variant="table">{item.wednesday}</Typography>
+                  </td>
+                  <td className='p-2'>
+                    <Typography variant="table">{item.thursday}</Typography>
+                  </td>
+                  <td className='p-2'>
+                    <Typography variant="table">{item.friday}</Typography>
+                  </td>
+                  <td className='p-2'>
+                    <Typography variant="table">{item.saturday}</Typography>
+                  </td>
+                  <td className='p-2'>
+                    <Typography variant="table">{item.sunday}</Typography>
+                  </td>
+                  <td className="pr-5 p-2 text-end">
                     <div className="flex justify-end gap-2">
                       <Button
                         size="sm"
                         variant="outline"
                         className="border-orange-400"
-                        onClick={() => onDialogChange('add-edit-work-shift', true, { id: item.id })}
+                        onClick={() => onDialogChange('add-edit-work-shift', true, item)}
                       >
                         <Edit size={16} />
                       </Button>

@@ -2,16 +2,15 @@ import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import CheckboxField from '@/components/form/checkbox-field';
 import SelectField from '@/components/form/select-field';
-import TextField from '@/components/form/text-field';
 import TimePickerField from '@/components/form/timei-picker';
 import { Form } from '@/components/ui/form';
-import { create, search } from '@/http/generic-api';
+import { create, search, update } from '@/http/generic-api';
 import { useDepartmentsStore, useDialogStore } from '@/stores';
+import { IAddWorkShift, IEditWorkShift } from '@/types/employee';
 import { IDepartment } from '@/types/leaves';
-import { dateUtil } from '@/utils/date';
+import { IWorkShift } from '@/types/work-shift';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { fromPairs } from 'lodash';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -19,19 +18,6 @@ import { z } from 'zod';
 interface AddEditWorkShiftProps {
   dialogKey: string;
   fetchAgain: () => void;
-}
-interface IAddDepartment {
-  departmentId?: string;
-  monday?: string;
-  tuesday?: string;
-  wednesday?: string;
-  thursday?: string;
-  friday?: string;
-  saturday?: string;
-  sunday?: string;
-  startTime?: string;
-  endTime?: string;
-  isDefault?: boolean;
 }
 
 const Schema = z.object({
@@ -45,7 +31,7 @@ const Schema = z.object({
   sunday: z.string().min(1, 'required'),
   startTime: z.string().min(1, 'required'),
   endTime: z.string().min(1, 'required'),
-  isDefault: z.boolean().default(true),
+  isDefault: z.boolean().default(false),
 });
 
 export type WorkShiftDetailsInput = z.TypeOf<typeof Schema>;
@@ -58,17 +44,17 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
-      departmentId: '',
-      monday: '',
-      tuesday: '',
-      wednesday: '',
-      thursday: '',
-      friday: '',
-      saturday: '',
-      sunday: '',
-      startTime: '',
-      endTime: '',
-      isDefault: true,
+      departmentId: data?.department?.id || '',
+      monday: data?.monday || '',
+      tuesday: data?.tuesday || '',
+      wednesday: data?.wednesday || '',
+      thursday: data?.thursday || '',
+      friday: data?.friday || '',
+      saturday: data?.saturday || '',
+      sunday: data?.sunday || '',
+      startTime: data?.startTime || '',
+      endTime: data?.endTime || '',
+      isDefault: data?.isDefault || false,
     },
   });
 
@@ -92,7 +78,7 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
       console.error('Error', error);
     }
   };
-
+  console.log(data);
   const departmentOptions = entities?.map((dep) => ({ label: dep?.name, value: dep?.id }));
 
   const onSubmit: SubmitHandler<WorkShiftDetailsInput> = async (values) => {
@@ -100,13 +86,23 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
 
     try {
       setLoading(true);
-      const response = await create<IAddDepartment, any>('workWeekAndShifts', payload);
-      if (response) {
-        onDialogChange(dialogKey, false);
-        fetchAgain();
+      if (data) {
+        const response = await update<IEditWorkShift, IWorkShift>('workWeekAndShifts', data?.id, payload);
+        if (response) {
+          onDialogChange(dialogKey, false);
+          fetchAgain();
+          form.reset();
+        }
+      } else {
+        const response = await create<IAddWorkShift, IWorkShift>('workWeekAndShifts', payload);
+        if (response) {
+          onDialogChange(dialogKey, false);
+          fetchAgain();
+          form.reset();
+        }
       }
     } catch (error) {
-      console.error('Unable to add department', error);
+      console.error('Unable to save notice rule');
     } finally {
       setLoading(false);
     }
@@ -116,91 +112,115 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
     fetchDepartment();
   }, []);
 
+  const fillForm = (data: any) => {
+    form.reset({
+      startTime: data?.startTime || '',
+      endTime: data?.endTime || '',
+      monday: data?.monday || '',
+      tuesday: data?.tuesday || '',
+      wednesday: data?.wednesday || '',
+      thursday: data?.thursday || '',
+      friday: data?.friday || '',
+      saturday: data?.saturday || '',
+      sunday: data?.sunday || '',
+      isDefault: data?.isDefault || false,
+      departmentId: data?.department?.id || '',
+    });
+  };
+
   useEffect(() => {
-    return () => form.reset();
+    if (data) {
+      fillForm(data);
+    }
+  }, [data]);
+
+  useEffect(() => {
+    return () => {
+      form.reset();
+      if (!data) {
+        fillForm({});
+      }
+    };
   }, [dialogs[dialogKey]]);
 
   return (
     <CustomDialog title={title} className="max-w-[500px]" dialogKey={dialogKey}>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="grid grid-cols-2 gap-2">
-            <TimePickerField
-              isMandatory={true}
-              formClass="w-full"
-              name="startTime"
-              control={form.control}
-              label="Start Time"
-            />
-            <TimePickerField
-              isMandatory={true}
-              formClass="w-full"
-              name="endTime"
-              control={form.control}
-              label="End Time"
-            />
+          <div className="grid gap-1">
+            <div className="flex gap-2">
+              <TimePickerField
+                isMandatory={true}
+                formClass="w-full"
+                name="startTime"
+                control={form.control}
+                label="Start Time"
+              />
+              <TimePickerField
+                isMandatory={true}
+                formClass="w-full"
+                name="endTime"
+                control={form.control}
+                label="End Time"
+              />
+            </div>
+            <div className="flex gap-2">
+              <SelectField
+                isMandatory={true}
+                name="monday"
+                label="Monday"
+                options={shiftOptions}
+                control={form.control}
+                placeholder="Select Shift"
+              />
 
-            <SelectField
-              name="departmentId"
-              options={departmentOptions}
-              control={form.control}
-              label="Department(optional)"
-              placeholder="Select Department "
-            />
+              <SelectField
+                isMandatory={true}
+                name="tuesday"
+                label="Tuesday"
+                options={shiftOptions}
+                control={form.control}
+                placeholder="Select Shift"
+              />
+            </div>
+            <div className="flex gap-2">
+              <SelectField
+                isMandatory={true}
+                name="wednesday"
+                label="Wednesday"
+                options={shiftOptions}
+                control={form.control}
+                placeholder="Select Shift"
+              />
 
-            <SelectField
-              isMandatory={true}
-              name="monday"
-              label="Monday"
-              options={shiftOptions}
-              control={form.control}
-              placeholder="Select Shift"
-            />
+              <SelectField
+                isMandatory={true}
+                name="thursday"
+                label="Thursday"
+                options={shiftOptions}
+                control={form.control}
+                placeholder="Select Shift"
+              />
+            </div>
+            <div className="flex gap-2">
+              <SelectField
+                isMandatory={true}
+                name="friday"
+                label="Friday"
+                options={shiftOptions}
+                control={form.control}
+                placeholder="Select Shift"
+              />
 
-            <SelectField
-              isMandatory={true}
-              name="tuesday"
-              label="Tuesday"
-              options={shiftOptions}
-              control={form.control}
-              placeholder="Select Shift"
-            />
-
-            <SelectField
-              isMandatory={true}
-              name="wednesday"
-              label="Wednesday"
-              options={shiftOptions}
-              control={form.control}
-              placeholder="Select Shift"
-            />
-
-            <SelectField
-              isMandatory={true}
-              name="thursday"
-              label="Thursday"
-              options={shiftOptions}
-              control={form.control}
-              placeholder="Select Shift"
-            />
-
-            <SelectField
-              isMandatory={true}
-              name="friday"
-              label="Friday"
-              options={shiftOptions}
-              control={form.control}
-              placeholder="Select Shift"
-            />
-
-            <SelectField
-              isMandatory={true}
-              name="saturday"
-              label="Saturday"
-              options={shiftOptions}
-              control={form.control}
-              placeholder="Select Shift"
-            />
+              <SelectField
+                isMandatory={true}
+                name="saturday"
+                label="Saturday"
+                options={shiftOptions}
+                control={form.control}
+                placeholder="Select Shift"
+              />
+            </div>
 
             <SelectField
               isMandatory={true}
@@ -210,8 +230,18 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
               control={form.control}
               placeholder="Select Shift"
             />
-
-            <CheckboxField name="isDefault" control={form.control} label="For All Departments" />
+            <div className="grid grid-cols-2 items-center">
+              <CheckboxField name="isDefault" control={form.control} label="For All Departments" />
+              {!form.watch('isDefault') && (
+                <SelectField
+                  name="departmentId"
+                  options={departmentOptions}
+                  control={form.control}
+                  label="Department (optional)"
+                  placeholder="Select Department"
+                />
+              )}
+            </div>
           </div>
           <div className=" flex justify-center ml-1 gap-3 mt-6">
             <LoadingButton

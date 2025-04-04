@@ -6,6 +6,7 @@ import { Control, FieldPath, FieldValues, useForm } from 'react-hook-form';
 import cn from '@/utils/cn';
 import CommonSelect from '@/components/common/select-option';
 import CommonSelectCustom from '@/components/common/select-option/custom-select';
+import { min } from 'lodash';
 
 interface TimePickerFieldProps<TFieldValues extends FieldValues, TFieldName extends FieldPath<TFieldValues>> {
   name: TFieldName;
@@ -24,23 +25,6 @@ const TimePickerField = <TFieldValues extends FieldValues, TFieldName extends Fi
   formClass,
   isMandatory,
 }: TimePickerFieldProps<TFieldValues, TFieldName>): JSX.Element => {
-  const [selectedHour, setSelectedHour] = useState<string>('');
-  const [selectedMinute, setSelectedMinute] = useState<string>('');
-  const [selectedPeriod, setSelectedPeriod] = useState<'AM' | 'PM'>('AM');
-
-  const timeOptions = [...Array(12).keys()].map((h) => ({
-    label: h < 9 ? `0${h + 1}` : String(h + 1),
-    value: h < 9 ? `0${h + 1}` : String(h + 1),
-  }));
-  const minuteOptions = [...Array(60).keys()].map((m) => ({
-    label: m < 10 ? `0${m}` : String(m),
-    value: m < 10 ? `0${m}` : String(m),
-  }));
-  const periodOptions = [
-    { label: 'AM', value: 'AM' },
-    { label: 'PM', value: 'PM' },
-  ];
-
   return (
     <FormField
       disabled={disabled}
@@ -48,6 +32,15 @@ const TimePickerField = <TFieldValues extends FieldValues, TFieldName extends Fi
       name={name}
       render={({ field, fieldState }) => {
         const errorState = fieldState as any;
+
+        // Parse existing value (e.g., "10:00 AM") into parts
+        const [hour, minute] = field.value.split(' ')[0].split(':');
+        const period = field.value.split(' ')[1];
+
+        const [selectedHour, setSelectedHour] = useState<string>(hour);
+        const [selectedMinute, setSelectedMinute] = useState<string>(minute);
+        const [selectedPeriod, setSelectedPeriod] = useState<'AM' | 'PM'>(period as 'AM' | 'PM');
+
         const handleTimeChange = (hour?: string, minute?: string, period?: 'AM' | 'PM') => {
           const newHour = hour || selectedHour;
           const newMinute = minute || selectedMinute;
@@ -61,6 +54,22 @@ const TimePickerField = <TFieldValues extends FieldValues, TFieldName extends Fi
           setSelectedPeriod(newPeriod);
         };
 
+        const timeOptions = [...Array(12).keys()].map((h) => ({
+          label: h < 9 ? `0${h + 1}` : String(h + 1),
+          value: h < 9 ? `0${h + 1}` : String(h + 1),
+        }));
+
+        const minuteOptions = [
+          { label: '00', value: '00' },
+          { label: '15', value: '15' },
+          { label: '30', value: '30' },
+          { label: '45', value: '45' },
+        ];
+
+        const periodOptions = [
+          { label: 'AM', value: 'AM' },
+          { label: 'PM', value: 'PM' },
+        ];
         return (
           <FormItem className={formClass}>
             {label && (
@@ -81,14 +90,14 @@ const TimePickerField = <TFieldValues extends FieldValues, TFieldName extends Fi
                 value={selectedMinute}
                 onChange={(v) => handleTimeChange(selectedHour, v, selectedPeriod)}
                 options={minuteOptions}
-                placeholder="mint"
+                placeholder="min"
                 className="border-x-0 rounded-none w-full"
               />
               <CommonSelectCustom
                 value={selectedPeriod}
                 onChange={(v) => handleTimeChange(selectedHour, selectedMinute, v as 'AM' | 'PM')}
                 options={periodOptions}
-                placeholder="am"
+                placeholder="AM/PM"
                 className="border-l-0 rounded-l-none w-full"
               />
             </div>
