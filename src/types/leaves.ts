@@ -85,7 +85,6 @@ export interface Role {
 export interface IHoliday {
   id: string;
   date: string;
-  day: string;
   type: string;
   reason: string;
 }

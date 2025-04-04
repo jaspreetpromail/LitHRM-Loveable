@@ -217,14 +217,12 @@ export interface IAddDepartment {
 
 export interface IAddHoliday {
   date: string | Date;
-  day: string;
   type: string;
   reason: string;
 }
 
 export interface IEditHoliday {
   date: string | Date;
-  day: string;
   type: string;
   reason: string;
 }
@@ -275,7 +273,6 @@ export interface IEditWorkShift {
   endTime?: string;
   isDefault?: boolean;
 }
-
 
 export interface IEditRules {
   name?: string;
