@@ -124,7 +124,7 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
     form.reset({
       name: data?.name || '',
       maxLeaveCount: data.maxLeaveCount ? String(data.maxLeaveCount) : '-1',
-      minLeaveCount: data.minLeaveCount ? String(data.maxLeaveCount) : '-1',
+      minLeaveCount: data.minLeaveCount ? String(data.minLeaveCount) : '-1',
       maxTimes: data.maxTimes ? String(data?.maxTimes) : '',
       timePeriod: data?.timePeriod ? String(data.timePeriod) : '',
       includeWeekends: data?.includeWeekends ?? false,

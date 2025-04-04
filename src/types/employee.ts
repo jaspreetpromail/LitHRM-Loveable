@@ -248,6 +248,35 @@ export interface IAddRules {
   ruleType?: string;
 }
 
+export interface IAddWorkShift {
+  departmentId?: string;
+  monday?: string;
+  tuesday?: string;
+  wednesday?: string;
+  thursday?: string;
+  friday?: string;
+  saturday?: string;
+  sunday?: string;
+  startTime?: string;
+  endTime?: string;
+  isDefault?: boolean;
+}
+
+export interface IEditWorkShift {
+  departmentId?: string;
+  monday?: string;
+  tuesday?: string;
+  wednesday?: string;
+  thursday?: string;
+  friday?: string;
+  saturday?: string;
+  sunday?: string;
+  startTime?: string;
+  endTime?: string;
+  isDefault?: boolean;
+}
+
+
 export interface IEditRules {
   name?: string;
   leaveTypes?: string[];

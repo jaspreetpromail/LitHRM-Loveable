@@ -12,16 +12,30 @@ import { Fragment } from 'react/jsx-runtime';
 import AddEditEvent from '../components/add-edit-event';
 import { Edit, Trash } from 'lucide-react';
 import DeleteEvent from '../components/delete-event';
+import Pagination from '@/features/shared/pagination';
 
 const AdminCalendar = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
 
-  const { entities: items, filters, setEntities } = useHolidaysStore();
+  const {
+    entities: items,
+    pageNo,
+    pageSize,
+    filters,
+    setEntities,
+    totalRecords,
+    setPageNumber,
+    setPageSize,
+    isNextDisabled,
+    isPrevDisabled,
+  } = useHolidaysStore();
 
   const fetch = async () => {
     try {
       const response = await search<IHoliday>('holidays', {
+        pageNo,
+        pageSize,
         query: { ...filters },
       });
       if (response) {
@@ -34,7 +48,7 @@ const AdminCalendar = () => {
 
   useEffect(() => {
     fetch();
-  }, []);
+  }, [pageNo, pageSize, filters]);
 
   return (
     <Fragment>
@@ -46,7 +60,7 @@ const AdminCalendar = () => {
       <div className="flex gap-5">
         <div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-            <div className='w-[97%]'>
+            <div className="w-[97%]">
               <h3 className="font-semibold text-sm mt-2 mr-10">All Holidays</h3>
             </div>
             <div></div>
@@ -60,7 +74,7 @@ const AdminCalendar = () => {
           <Fragment>
             <div
               className={cn(
-                'bg-white shadow-lg hexpended-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-160px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+                'bg-white shadow-lg hexpended-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-190px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
                 expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
               )}
             >
@@ -85,10 +99,16 @@ const AdminCalendar = () => {
 
                       <td className="p-2 w-3/12">
                         <span className="text-[#4a4949] text-xs">{item.reason}</span>
-                      </td>
+                      </td> 
 
-                      <td className="p-2">
-                        <div className="text-[#F35162] w-max text-xs px-4 bg-[#fedde0] py-1 rounded-3xl">
+                      <td>
+                        <div
+                          className={cn('p-2 text-xs w-max px-4 py-2 rounded-3xl', {
+                            'text-[#F35162] bg-[#fedde0]': item.type === 'holiday',
+                            'text-[#007BFF] bg-[#d3e7fa]': item.type === 'earlyLeave',
+                            'text-[#6C757D] bg-[#E9ECEF]': item.type === 'officeCelebration',
+                          })}
+                        >
                           {item.type}
                         </div>
                       </td>
@@ -119,6 +139,15 @@ const AdminCalendar = () => {
               </table>
             </div>
           </Fragment>
+          <Pagination
+            pageNo={pageNo}
+            pageSize={pageSize}
+            totalRecords={totalRecords}
+            isNextDisabled={isNextDisabled}
+            isPrevDisabled={isPrevDisabled}
+            setPageNumber={setPageNumber}
+            setPageSize={setPageSize}
+          />
         </div>
       </div>
       <AddEditEvent fetchAgain={fetch} dialogKey="add-edit-event" />

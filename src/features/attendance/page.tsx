@@ -30,7 +30,7 @@ const Attendance = () => {
     setPageNumber,
     setPageSize,
     isNextDisabled,
-    isPrevDisabled,
+    isPrevDisabled, 
     reset,
   } = useAttendanceStore();
 

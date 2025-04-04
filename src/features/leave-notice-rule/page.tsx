@@ -67,7 +67,7 @@ const LeaveNoticeRule = () => {
   }, [pageNo, pageSize, filters]);
 
   return (
-    <Fragment> 
+    <Fragment>
       <Header>
         <HeaderPageTitle>{action === 'noticeRule' ? 'Leave Notice Rule' : 'Leave Max Rule'}</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
@@ -175,10 +175,14 @@ const LeaveNoticeRule = () => {
                         ))}
                       </td>
                       <td align="center" className="p-2 text-center">
-                        <Typography variant="table">{item?.minLeaveCount || 'N/a'}</Typography>
+                        <Typography variant="table">
+                          {item?.minLeaveCount === -1 ? '---' : item?.minLeaveCount}
+                        </Typography>
                       </td>
                       <td align="center" className="p-2 text-center">
-                        <Typography variant="table">{item?.maxLeaveCount}</Typography>
+                        <Typography variant="table">
+                          {item?.maxLeaveCount === -1 ? '---' : item?.maxLeaveCount}
+                        </Typography>
                       </td>
                       <td align="center" className="p-2 text-center">
                         <Typography variant="table">{item?.minNoticeDays}</Typography>
@@ -276,10 +280,14 @@ const LeaveNoticeRule = () => {
                           </Typography>
                         </td>
                         <td align="center" className="p-2">
-                          <Typography variant="table">{item?.minLeaveCount || 'N/a'}</Typography>
+                          <Typography variant="table">
+                            {item?.minLeaveCount === -1 ? '---' : item?.minLeaveCount}
+                          </Typography>
                         </td>
                         <td align="center" className="p-2">
-                          <Typography variant="table">{item?.maxLeaveCount}</Typography>
+                          <Typography variant="table">
+                            {item?.maxLeaveCount === -1 ? '---' : item?.maxLeaveCount}
+                          </Typography>
                         </td>
                         <td align="center" className="p-2">
                           <Typography variant="table">
