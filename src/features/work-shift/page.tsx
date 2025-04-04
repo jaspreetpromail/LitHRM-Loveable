@@ -96,10 +96,10 @@ const WorkShift = () => {
                 <th className="p-2 font-thin">Mon</th>
                 <th className="p-2 font-thin">Tus</th>
                 <th className="p-2 font-thin">Wed</th>
-                <th className="p-2 font-thin">thus</th>
-                <th className="p-2 font-thin">fri</th>
-                <th className="p-2 font-thin">sat</th>
-                <th className="p-2 font-thin">sun</th>
+                <th className="p-2 font-thin">Thus</th>
+                <th className="p-2 font-thin">Fri</th>
+                <th className="p-2 font-thin">Sat</th>
+                <th className="p-2 font-thin">Sun</th>
                 <th className="text-end font-thin pr-5 p-2">Action</th>
               </tr>
             </thead>

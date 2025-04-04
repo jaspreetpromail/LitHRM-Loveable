@@ -110,15 +110,6 @@ const AddEditEvent: React.FC<AddEditEventProps> = ({ dialogKey, fetchAgain }) =>
             <TextField
               isMandatory={true}
               formClass="w-full"
-              name="day"
-              type="text"
-              control={form.control}
-              label="Day"
-              placeholder="Day"
-            />
-            <TextField
-              isMandatory={true}
-              formClass="w-full"
               name="reason"
               type="text"
               control={form.control}

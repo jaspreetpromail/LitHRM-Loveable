@@ -80,7 +80,7 @@ const EmployeeCalendar = () => {
                       <td className="p-2 pl-6 text-[#4a4949] text-xs">{dateUtil(item?.date).format('MMM-dd-yyyy')}</td>
 
                       <td className="p-2">
-                        <span className="text-[#4a4949] text-xs w-max">{item.day}</span>
+                        <span className="text-[#4a4949] text-xs w-max">{dateUtil(item.date).format('EEEE')}</span>
                       </td>
 
                       <td className="p-2 w-3/12">
