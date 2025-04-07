@@ -12,6 +12,7 @@ import { Check, Info, X } from 'lucide-react';
 import { Fragment, useEffect } from 'react';
 import CheckInOut from '../components/check-in-out';
 import NotificationsList from '../components/notifications-list';
+import { Typography } from '@/components/common/typography';
 
 interface IRequestStatus {
   leaveId: string;
@@ -112,7 +113,7 @@ const AdminDashboard = () => {
         </div>
       </Header>
 
-      <div className="lg:flex h-[calc(100dvh-142px)] bg-white overflow-y-scroll no-scrollbar">
+      <div className="lg:flex  bg-white overflow-y-scroll no-scrollbar">
         <div className="flex-[1.3]">
           <div className="flex flex-col md:flex-row p-2 justify-between items-center bg-gradient-to-b from-primary-light to-primary text-white px-5 rounded-3xl mb-4">
             <div>
@@ -129,23 +130,29 @@ const AdminDashboard = () => {
           </div>
 
           {leaves?.length > 0 && (
-            <div className="bg-white shadow-md shadow-[#0000001C] mb-4 rounded-lg ">
-              <div className=" items-center pl-5 p-1 border-b">
-                <h3 className="text-[#1C1D1E] text-sm font-bold">Upcoming Leaves</h3>
-              </div>
-              <div className="">
-                <table className="md:w-full w-max text-left">
+            <div className="bg-white  mb-4 rounded-lg ">
+              <Typography variant="body" className="font-semibold mb-2">
+                Upcoming Leaves
+              </Typography>
+              <div className="border rounded-xl">
+                <table className="md:w-full w-max  ">
                   <thead className="text-[#a9abac] text-xs">
                     <tr className="h-10 border-b">
-                      <th className="pl-6 font-thin">Detail</th>
-                      <th className="pl-2 font-thin">Duration</th>
-                      <th className="pl-8 font-thin  text-center">Action</th>
+                      <th align="left" className="p-2 pl-4 font-thin">
+                        Detail
+                      </th>
+                      <th align="center" className="p-2 font-thin">
+                        Duration
+                      </th>
+                      <th align="right" className="p-2 pr-4 font-thin w-1/4">
+                        Status
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     {leaves.map((leave: ILeave, index) => (
                       <tr key={index}>
-                        <td className="p-2 px-4">
+                        <td align="left" className="p-2 pl-4">
                           <div className="flex gap-3 items-center ">
                             <Avatar className="border border-primary">
                               <AvatarImage className="object-cover object-top" src={leave?.createdBy?.imgUrl} />
@@ -162,8 +169,8 @@ const AdminDashboard = () => {
                           </div>
                         </td>
 
-                        <td className="p-2">
-                          <div className="flex gap-2">
+                        <td align="center" className="p-2">
+                          <div className="flex gap-2 justify-center">
                             <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                             <span className="text-xs text-[#4a4949] w-max">
                               {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
@@ -171,7 +178,7 @@ const AdminDashboard = () => {
                           </div>
                         </td>
 
-                        <td className="p-2" align="center">
+                        <td className="p-2 pr-4 w-1/4" align="right">
                           <span
                             className={cn(
                               'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1',
@@ -200,78 +207,73 @@ const AdminDashboard = () => {
             </div>
           )}
 
-       {entities.length > 0 && (
-           <div className="bg-white shadow-md shadow-[#0000001C] rounded-lg mb-4">
-           <div className="flex justify-between item-center pl-5 p-4 border-b">
-             <h3 className="text-[#1C1D1E] text-sm font-bold">Leave Requests</h3>
-           </div>
-           <div>
-             <table className="md:w-full w-max text-left">
-               <thead className="text-[#a9abac] text-xs">
-                 <tr className="h-10 border-b">
-                   <th className="pl-6 font-thin">Detail</th>
-                   <th className="pl-2 font-thin">Duration</th>
-                   <th className="pl-8 font-thin  text-center">Action</th>
-                 </tr>
-               </thead>
-               <tbody>
-                 {entities.map((leave: ILeave, index) => (
-                   <tr key={index}>
-                     <td className="p-2 px-4">
-                       <div className="flex gap-3 items-center">
-                         <Avatar className="border border-primary">
-                           <AvatarImage className="object-cover object-top" src={leave?.createdBy?.imgUrl} />
-                           <AvatarFallback>
-                             <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                           </AvatarFallback>
-                         </Avatar>
-                         <div className="flex flex-col">
-                           <span className="text-xs font-bold w-max">{leave?.createdBy?.employeeId}</span>
-                           <span className="text-xs text-[#5c5b5b] w-max">{leave?.createdBy?.fullName || 'N/A'}</span>
-                         </div>
-                       </div>
-                     </td>
+          {entities?.length > 0 && (
+            <div className="bg-white mb-4 rounded-lg">
+              <Typography variant="body" className="font-semibold mb-2">
+                Requested Leaves
+              </Typography>
+              <div className="border rounded-xl">
+                <table className="md:w-full w-max">
+                  <thead className="text-[#a9abac] text-xs">
+                    <tr className="h-10 border-b">
+                      <th align="left" className="p-2 pl-4 font-thin">
+                        Detail
+                      </th>
+                      <th align="center" className="p-2 font-thin">
+                        Duration
+                      </th>
+                      <th align="right" className="p-2 pr-4 font-thin w-1/4">
+                        Status
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {entities.map((leave: ILeave, index) => (
+                      <tr key={index}>
+                        <td align="left" className="p-2 pl-4">
+                          <div className="flex gap-3 items-center ">
+                            <Avatar className="border border-primary">
+                              <AvatarImage className="object-cover object-top" src={leave?.createdBy?.imgUrl} />
+                              <AvatarFallback>
+                                <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex flex-col">
+                              <span className="text-xs font-bold w-max">{leave?.createdBy?.employeeId}</span>
+                              <span className="text-xs text-[#5c5b5b] w-max">
+                                {leave?.createdBy?.fullName || 'N/A'}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
 
-                     <td className="p-2">
-                       <div className="flex items-center gap-3">
-                         <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                         <div className="flex flex-col">
-                           <span className="text-xs text-[#4a4949] w-max">
-                             {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
-                           </span>
-                           <span className="text-xs text-basic">{leave?.description}</span>
-                         </div>
-                       </div>
-                     </td>
+                        <td align="center" className="p-2">
+                          <div className="flex gap-2 justify-center">
+                            <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                            <span className="text-xs text-[#4a4949] w-max">
+                              {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
+                            </span>
+                          </div>
+                        </td>
 
-                     <td className="p-2" align="center">
-                       <span
-                         className={cn(
-                           'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1',
-                           leave?.status === 'approved'
-                             ? 'bg-green-600'
-                             : leave.status === 'cancelled'
-                               ? 'bg-primary'
-                               : 'bg-yellow-500',
-                         )}
-                       >
-                         {leave?.status === 'approved' ? (
-                           <Check size={14} />
-                         ) : leave.status === 'cancelled' ? (
-                           <Info size={14} />
-                         ) : (
-                           <X size={14} />
-                         )}
-                         {leave?.status || 'N/A'}
-                       </span>
-                     </td>
-                   </tr>
-                 ))}
-               </tbody>
-             </table>
-           </div>
-         </div>
-       )}
+                        <td className="p-2 pr-4 w-1/4" align="right">
+                          <span
+                            className={cn(
+                              'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1 bg-primary',
+                            )}
+                          >
+                            <Info size={14} />
+
+                            {leave?.status || 'N/A'}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="flex-1 sm:ml-1 lg:ml-6 ml-auto">
