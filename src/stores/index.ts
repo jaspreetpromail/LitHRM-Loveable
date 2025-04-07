@@ -18,6 +18,7 @@ const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');
 const useRolesStore = createEntityStore<IRole>('roles');
 const useLeaveStore = createEntityStore<ILeave>('leaves');
+const useLeavePendigsStore = createEntityStore<ILeave>('leaves-pendings');
 const useLeaveTypeStore = createEntityStore<ILeaveType>('leaveTypes');
 const useHolidaysStore = createEntityStore<IHoliday>('holidays');
 const useDepartmentsStore = createEntityStore<IDepartment>('department');
@@ -73,6 +74,7 @@ const resetStore = () => {
   useDocumentsStore.getState().reset?.();
   useLeaveRulesStore.getState().reset?.();
   useWorkShiftStore.getState().reset?.();
+  useLeavePendigsStore.getState().reset?.();
 };
 
 export {
@@ -109,4 +111,5 @@ export {
   useDocumentsStore,
   useLeaveRulesStore,
   useWorkShiftStore,
+  useLeavePendigsStore
 };

@@ -90,7 +90,7 @@ const LeaveTypes = () => {
           <Fragment>
             <div
               className={cn(
-                'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+                'bg-white shadow-lg h-[calc(100dvh-200px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-190px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
                 expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
               )}
             >
@@ -132,7 +132,7 @@ const LeaveTypes = () => {
                         <Typography variant="table">{item?.isAllowedOnPastDate ? 'YES' : 'NO'}</Typography>
                       </td>
 
-                      <td className="pl-3 p-2">
+                      <td className="p-2">
                         <div className="flex gap-2 justify-end pr-3">
                           <Button
                             size={'sm'}

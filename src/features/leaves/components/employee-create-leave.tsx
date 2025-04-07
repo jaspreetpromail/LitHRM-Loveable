@@ -196,7 +196,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                 />
               </div>
 
-              <div className="flex gap-4">
+              <div className="flex flex-col md:flex-row gap-4">
                 <DateField
                   isMandatory={true}
                   disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}

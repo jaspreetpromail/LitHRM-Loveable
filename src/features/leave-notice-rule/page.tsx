@@ -291,7 +291,7 @@ const LeaveNoticeRule = () => {
                         </td>
                         <td align="center" className="p-2">
                           <Typography variant="table">
-                            {item?.maxTimes}&nbsp;in&nbsp;
+                            {item?.maxTimes}&nbsp;
                             {item.timePeriod && item.timePeriod}
                           </Typography>
                         </td>

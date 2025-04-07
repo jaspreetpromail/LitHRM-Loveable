@@ -149,7 +149,7 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
   }, [dialogs[dialogKey]]);
 
   return (
-    <CustomDialog title={title} className="max-w-[500px]" dialogKey={dialogKey}>
+    <CustomDialog title={title} className="max-h-[520px] md:max-h-[100%] max-w-[500px] overflow-auto no-scrollbar" dialogKey={dialogKey}>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="w-full mt-1 space-y-1">
@@ -179,7 +179,7 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
             </p>
 
             {/* Max Leave Count */}
-            <div className="flex gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <SelectField
                 name="minLeaveCount"
                 control={form.control}
@@ -195,7 +195,7 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
                 placeholder="Select max Leave Count"
               />
             </div>
-            <div className="flex gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div className="w-full">
                 <SelectField
                   isMandatory={true}

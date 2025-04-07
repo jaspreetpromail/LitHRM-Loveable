@@ -121,7 +121,7 @@ const Employees = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Employees | Bteam" description="Employees page for Bteam" name="Bteam" type="webapp" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <FilterSelect
           title="Departments"
@@ -137,7 +137,7 @@ const Employees = () => {
           options={STATUS}
           onChange={onSelectChange}
         />
-        <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-1 items-end">
+        <div className="flex justify-end w-full items-end">
           <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
             + Add Employee
           </Button>
@@ -148,21 +148,21 @@ const Employees = () => {
         <Fragment>
           <div
             className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-293px)] lg:h-[calc(100dvh-190px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+              'bg-white shadow-lg h-[calc(100dvh-340px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-200px)] lg:h-[calc(100dvh-190px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
               expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
             )}
           >
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
-                  <th className="pl-6 font-thin">Details</th>
+                  <th className="pl-5 font-thin">Details</th>
                   <th className="px-2 font-thin">Designation</th>
                   <th className="px-2 font-thin">Contact Details</th>
                   <th className="px-2 font-thin">Joined on</th>
                   <th align="center" className="px-2 font-thin">
                     Status
                   </th>
-                  <th className="p-2 font-thin items-end"></th>
+                  <th className="p-2 pr-5 font-thin items-end"></th>
                 </tr>
               </thead>
               <tbody>
@@ -172,7 +172,7 @@ const Employees = () => {
                     key={user.id}
                     className="hover:bg-[#F2F2F2]"
                   >
-                    <td className="pl-6 p-2">
+                    <td className="pl-5 p-2">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-theme-border">
                           <AvatarImage className="object-cover object-top" src={user?.imgUrl} />
@@ -194,7 +194,7 @@ const Employees = () => {
                       </span>
                     </td>
                     <td className="p-2">
-                      <div className="flex flex-col break-words w-32">
+                      <div className="flex flex-col break-words w-24">
                         <Typography variant="table">{user?.user?.phone || 'N/A'}</Typography>
                         <Typography variant="table">{user?.user?.email || 'N/A'}</Typography>
                       </div>
@@ -210,7 +210,7 @@ const Employees = () => {
                         {user?.user?.status}
                       </span>
                     </td>
-                    <td className="pl-2 items-end">
+                    <td className="pr-5 p-2 items-end">
                       <div className="flex gap-2">
                         <Button
                           size={'sm'}

@@ -132,8 +132,8 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
   }, [dialogs[dialogKey]]);
 
   return (
-    <CustomDialog title={title} className="max-w-[500px]" dialogKey={dialogKey}>
-      <Form {...form}>
+    <CustomDialog title={title} className="max-h-[520px] md:max-h-[100%] max-w-[500px] overflow-auto no-scrollbar" dialogKey={dialogKey}>
+      <Form {...form} >
         <form onSubmit={form.handleSubmit(submit)} className="flex flex-col justify-between" noValidate>
           <div className="space-y-4">
             <div className=" w-full mt-4 space-y-1">
@@ -158,7 +158,7 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
                 the rule will be applied.
               </p>
 
-              <div className="flex gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <SelectField
                   name="minLeaveCount"
                   control={form.control}

@@ -94,7 +94,7 @@ const WorkShift = () => {
                 <th className="p-2 font-thin">Start Time</th>
                 <th className="p-2 font-thin">End Time</th>
                 <th className="p-2 font-thin">Mon</th>
-                <th className="p-2 font-thin">Tus</th>
+                <th className="p-2 font-thin">Tues</th>
                 <th className="p-2 font-thin">Wed</th>
                 <th className="p-2 font-thin">Thus</th>
                 <th className="p-2 font-thin">Fri</th>

@@ -1,14 +1,14 @@
-import FilterSelect from '@/components/common/filter-select';
 import SEO from '@/components/common/seo';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useActionStore } from '@/features/leaves/components/toggle-store';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
-import { create, get, search } from '@/http/generic-api';
-import { useAuthStore, useDialogStore, useLeaveStore } from '@/stores';
-import { IEmployee } from '@/types/employee';
+import { create, search } from '@/http/generic-api';
+import { useDialogStore, useLeavePendigsStore, useLeaveStore } from '@/stores';
 import { ILeave } from '@/types/leaves';
+import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
-import { Fragment, useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
+import { Check, Info, X } from 'lucide-react';
+import { Fragment, useEffect } from 'react';
 import CheckInOut from '../components/check-in-out';
 import NotificationsList from '../components/notifications-list';
 
@@ -16,7 +16,7 @@ interface IRequestStatus {
   leaveId: string;
 }
 
-const AdminDashboard = () => {
+const EmployeeDashboard = () => {
   const projects = [
     {
       id: 1,
@@ -48,16 +48,18 @@ const AdminDashboard = () => {
     },
   ];
 
-  const { entities: leaves, pageNo, pageSize, filters, setEntities, setFilters } = useLeaveStore();
+  const { entities: leaves, setEntities } = useLeaveStore();
+  const { entities, setEntities: setPendingEntities } = useLeavePendigsStore();
   const { action, setAction } = useActionStore();
   const { onDialogChange } = useDialogStore();
-  const [loading, setLoading] = useState<boolean>(false);
-  const [profile, setProfile] = useState<IEmployee | null>(null);
-  const user = useAuthStore((store) => store.user);
 
   const fetch = async () => {
-    const response = await search<ILeave>('leaves', { serverPaging: false });
+    const response = await search<ILeave>('leaves', { query: { status: 'approved' }, serverPaging: false });
     if (response) setEntities(response);
+  };
+  const fetchPending = async () => {
+    const response = await search<ILeave>('leaves', { query: { status: 'pending' }, serverPaging: false });
+    if (response) setPendingEntities(response);
   };
 
   const approveRejectrequest = async (path: string, leaveId: string) => {
@@ -65,30 +67,10 @@ const AdminDashboard = () => {
     fetch();
   };
 
-  const fetchProfile = async () => {
-    try {
-      setLoading(true);
-      const id = user?.id;
-      const response = await get<IEmployee>('users', { id });
-      if (response) {
-        setProfile(response);
-      }
-    } catch (error) {
-      toast.error('Unable to get Employee');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (user) {
-      fetchProfile();
-    }
-  }, [user]);
-
   useEffect(() => {
     fetch();
-  }, [pageNo, pageSize, filters]);
+    fetchPending();
+  }, []);
 
   const options = [
     { label: 'UI/UX Department', value: 'UI/UX Department' },
@@ -97,10 +79,6 @@ const AdminDashboard = () => {
     { label: 'Android', value: 'Android' },
     { label: 'IOS', value: 'IOS' },
   ];
-
-  const onSelectChange = (value: string) => {
-    setFilters({ search: value });
-  };
 
   const checkInOut = () => {
     onDialogChange('checkInOut', true);
@@ -133,28 +111,170 @@ const AdminDashboard = () => {
         </div>
       </Header>
 
-      <div className="h-2"></div>
       <div className="lg:flex h-[calc(100dvh-142px)] bg-white overflow-y-scroll no-scrollbar">
         <div className="flex-[1.3]">
-          <div className=" flex justify-between items-center bg-gradient-to-b from-primary-light to-primary text-white px-5 rounded-3xl mb-6">
+          <div className="flex flex-col md:flex-row p-2 justify-between items-center bg-gradient-to-b from-primary-light to-primary text-white px-5 rounded-3xl mb-4">
             <div>
               <div className="flex gap-2 pb-4">
                 <img className="w-4 h-4" src="/images/sidebar-inactive/whiteCalendar.svg" />
-                <h3 className="text-xs">
-                  {dateUtil(profile?.createdAt).format('dd-MM-yyyy hh:mm a') || 'N/A'} 
-                  </h3>
+                <h3 className="text-xs">07 Oct, 2020 10:30 AM</h3>
               </div>
-              <h4 className="pb-2 text-xs">Hello, {profile?.fullName}</h4>
+              <h4 className="pb-2 text-xs">Hello, Johnson Marshall</h4>
               <p className="text-sm font-bold">Manage all task related activities</p>
             </div>
             <div>
               <img src="/images/2206 (1) copy.png" className="h-28 w-40" />
             </div>
           </div>
+
+          {leaves?.length > 0 && (
+            <div className="bg-white shadow-md shadow-[#0000001C] mb-4 rounded-lg ">
+              <div className=" items-center pl-5 p-1 border-b">
+                <h3 className="text-[#1C1D1E] text-sm font-bold">Upcoming Leaves</h3>
+              </div>
+              <div className="">
+                <table className="md:w-full w-max text-left">
+                  <thead className="text-[#a9abac] text-xs">
+                    <tr className="h-10 border-b">
+                      <th className="pl-6 font-thin">Detail</th>
+                      <th className="pl-2 font-thin">Duration</th>
+                      <th className="pl-8 font-thin  text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {leaves.map((leave: ILeave, index) => (
+                      <tr key={index}>
+                        <td className="p-2 px-4">
+                          <div className="flex gap-3 items-center ">
+                            <Avatar className="border border-primary">
+                              <AvatarImage className="object-cover object-top" src={leave?.createdBy?.imgUrl} />
+                              <AvatarFallback>
+                                <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex flex-col">
+                              <span className="text-xs font-bold w-max">{leave?.createdBy?.employeeId}</span>
+                              <span className="text-xs text-[#5c5b5b] w-max">
+                                {leave?.createdBy?.fullName || 'N/A'}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="p-2">
+                          <div className="flex gap-2">
+                            <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                            <span className="text-xs text-[#4a4949] w-max">
+                              {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
+                            </span>
+                          </div>
+                        </td>
+
+                        <td className="p-2" align="center">
+                          <span
+                            className={cn(
+                              'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1',
+                              leave?.status === 'approved'
+                                ? 'bg-green-600'
+                                : leave.status === 'cancelled'
+                                  ? 'bg-primary'
+                                  : 'bg-gray-500',
+                            )}
+                          >
+                            {leave?.status === 'approved' ? (
+                              <Check size={14} />
+                            ) : leave.status === 'cancelled' ? (
+                              <Info size={14} />
+                            ) : (
+                              <X size={14} />
+                            )}
+                            {leave?.status || 'N/A'}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+       {entities.length > 0 && (
+           <div className="bg-white shadow-md shadow-[#0000001C] rounded-lg mb-4">
+           <div className="flex justify-between item-center pl-5 p-4 border-b">
+             <h3 className="text-[#1C1D1E] text-sm font-bold">Leave Requests</h3>
+           </div>
+           <div>
+             <table className="md:w-full w-max text-left">
+               <thead className="text-[#a9abac] text-xs">
+                 <tr className="h-10 border-b">
+                   <th className="pl-6 font-thin">Detail</th>
+                   <th className="pl-2 font-thin">Duration</th>
+                   <th className="pl-8 font-thin  text-center">Action</th>
+                 </tr>
+               </thead>
+               <tbody>
+                 {entities.map((leave: ILeave, index) => (
+                   <tr key={index}>
+                     <td className="p-2 px-4">
+                       <div className="flex gap-3 items-center">
+                         <Avatar className="border border-primary">
+                           <AvatarImage className="object-cover object-top" src={leave?.createdBy?.imgUrl} />
+                           <AvatarFallback>
+                             <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
+                           </AvatarFallback>
+                         </Avatar>
+                         <div className="flex flex-col">
+                           <span className="text-xs font-bold w-max">{leave?.createdBy?.employeeId}</span>
+                           <span className="text-xs text-[#5c5b5b] w-max">{leave?.createdBy?.fullName || 'N/A'}</span>
+                         </div>
+                       </div>
+                     </td>
+
+                     <td className="p-2">
+                       <div className="flex items-center gap-3">
+                         <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                         <div className="flex flex-col">
+                           <span className="text-xs text-[#4a4949] w-max">
+                             {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
+                           </span>
+                           <span className="text-xs text-basic">{leave?.description}</span>
+                         </div>
+                       </div>
+                     </td>
+
+                     <td className="p-2" align="center">
+                       <span
+                         className={cn(
+                           'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1',
+                           leave?.status === 'approved'
+                             ? 'bg-green-600'
+                             : leave.status === 'cancelled'
+                               ? 'bg-primary'
+                               : 'bg-yellow-500',
+                         )}
+                       >
+                         {leave?.status === 'approved' ? (
+                           <Check size={14} />
+                         ) : leave.status === 'cancelled' ? (
+                           <Info size={14} />
+                         ) : (
+                           <X size={14} />
+                         )}
+                         {leave?.status || 'N/A'}
+                       </span>
+                     </td>
+                   </tr>
+                 ))}
+               </tbody>
+             </table>
+           </div>
+         </div>
+       )}
         </div>
 
         <div className="flex-1 sm:ml-1 lg:ml-6 ml-auto">
-          <div className="flex mb-6">
+          <div className="flex flex-col md:flex-row gap-2 mb-4">
             <div className="flex-1 bg-[#FF7476] bg-cover bg-center text-[#FFFFFF] px-4 pt-4 mr-4 h-24 rounded-2xl">
               <div className="flex justify-between items-end mb-4">
                 <h2 className="text-2xl font-bold">27</h2>
@@ -185,11 +305,10 @@ const AdminDashboard = () => {
             </div>
           </div>
           <div className="bg-white shadow-md shadow-[#0000001C] mb-6 rounded-lg ">
-            <div className="flex justify-between items-center pl-5 p-1 border-b">
+            <div className="h-14 flex justify-between items-center pl-5 p-1 border-b">
               <h2 className="text-[#1C1D1E] text-sm font-bold">Projects Timeline Overview</h2>
-              <FilterSelect className="w-24 pr-5" placeholder="Filter" options={options} onChange={onSelectChange} />
             </div>
-            <div className="h-[calc(100dvh-270px)] overflow-y-scroll no-scrollbar">
+            <div className="h-[calc(100dvh-230px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-294px)] lg:h-[calc(100dvh-270px)] overflow-y-scroll no-scrollbar">
               {projects?.map((project, index) => (
                 <div key={index} className="p-3 px-4 flex border-b">
                   <div className="flex h-10 w-10 text-center bg-gradient-to-b from-[#058BF7] to-[#1AADFD] shadow-lg shadow-[#0A93F83B] text-white rounded-lg">
@@ -220,4 +339,4 @@ const AdminDashboard = () => {
     </Fragment>
   );
 };
-export default AdminDashboard;
+export default EmployeeDashboard;
