@@ -45,6 +45,13 @@ export function dateUtil(date: any) {
   date = dateParser(date);
 
   return {
+    utcDate: (value: any, formatStr: string) => {
+      // Fixed IST offset: UTC +5:30 = 330 minutes
+      const date = addMinutes(value, 330);
+
+      return format(date, formatStr);
+    },
+
     format: (formatStr: string, value?: any) => {
       return format(value || date, formatStr);
     },

@@ -1,18 +1,17 @@
+import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
-import { get, search } from '@/http/generic-api';
+import { search } from '@/http/generic-api';
 import { useDialogStore, useDocumentsStore } from '@/stores';
 import { IDocuments } from '@/types/employee';
 import cn from '@/utils/cn';
 import { Edit, Loader, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useParams } from 'react-router-dom';
-import UploadDocuments from './components/upload-documents';
-import { Typography } from '@/components/common/typography';
-import DocumentsDetails from './components/documents-detials';
 import DeleteDocument from './components/delete-document';
+import DocumentsDetails from './components/documents-detials';
+import UploadDocuments from './components/upload-documents';
 
 const EmployeeDetailsTabs = ({ id }: { id: string }) => {
   const { onDialogChange } = useDialogStore();
@@ -43,7 +42,7 @@ const EmployeeDetailsTabs = ({ id }: { id: string }) => {
 
   return (
     <Fragment>
-      <div className="flex px-5 justify-between items-center">
+      <div className="flex gap-4 px-5 justify-between items-center">
         <div className="flex items-center">
           <div className="flex items-center">
             <div className="bg-primary h-2 w-2 rounded-full" />
@@ -65,7 +64,7 @@ const EmployeeDetailsTabs = ({ id }: { id: string }) => {
             </TableCell>
           </TableRow>
         ) : entities && entities.length > 0 ? (
-          <Table className={cn('w-max lg:w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
+          <Table className={cn('w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>

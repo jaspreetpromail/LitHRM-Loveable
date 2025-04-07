@@ -291,7 +291,7 @@ const LeaveNoticeRule = () => {
                         </td>
                         <td align="center" className="p-2">
                           <Typography variant="table">
-                            {item?.maxTimes}&nbsp;in&nbsp;
+                            {item?.maxTimes}&nbsp;
                             {item.timePeriod && item.timePeriod}
                           </Typography>
                         </td>
@@ -301,7 +301,7 @@ const LeaveNoticeRule = () => {
                         <td align="center" className="p-2">
                           <Typography variant="table">{item?.includeHolidays ? 'Yes' : 'No'}</Typography>
                         </td>
-                        <td align="left" className="p-2 w-3/12 break-words">
+                        <td align="left" className="p-2 w-2/12 break-words">
                           <Typography variant="table">{item?.failureMessage}</Typography>
                         </td>
                         <td align="center" className="p-2">

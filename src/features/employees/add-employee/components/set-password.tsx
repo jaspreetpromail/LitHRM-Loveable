@@ -3,16 +3,16 @@ import { Typography } from '@/components/common/typography';
 import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
 import { create } from '@/http/generic-api';
-import { IAddEmployee, IEmployee, IOfficialInfo, IUpdate } from '@/types/employee';
+import { IAddEmployee, IEmployee, IOfficialInfo } from '@/types/employee';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import AuthTextField from '../../../auth/components/auth-text-field';
 import { useAddEmployeeFormStore } from '../add-employee-form.store';
-import { useState } from 'react';
-import toast from 'react-hot-toast';
 
 const schema = z
   .object({
@@ -104,7 +104,7 @@ const SetPassword = () => {
             <Typography variant="h4">Setup Employee ID Password</Typography>
             <Typography variant="small">Create new password for Employee which will be sent to email ID</Typography>
           </div>
-          <div className="flex gap-4 w-full">
+          <div className="flex flex-col md:flex-row gap-4 w-full">
             <AuthTextField
               isMandatory={true}
               type="password"

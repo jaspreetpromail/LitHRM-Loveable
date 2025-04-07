@@ -132,7 +132,7 @@ const OfficialInformation = () => {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between w-full h-3/4" noValidate>
-        <div className="space-y-4">
+        <div className="space-y-2">
           <Typography variant="h4">Employee Official Details</Typography>
             <SelectField
               isMandatory={true}
@@ -142,7 +142,7 @@ const OfficialInformation = () => {
               label="Employee Type"
               placeholder="Employee Type"
             />
-          <div className="grid grid-cols-2 gap-4 w-full">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
             <SelectField
               isMandatory={true}
               name="departmentId"
@@ -162,7 +162,7 @@ const OfficialInformation = () => {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4 w-full">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
             <DateYearField
               isMandatory={true}
               maxYear={new Date().getFullYear()}
@@ -182,7 +182,7 @@ const OfficialInformation = () => {
           </div>
         </div>
 
-        <div className="flex items-center justify-center">
+        <div className="flex items-center justify-center mt-8">
           <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
             Continue
           </LoadingButton>

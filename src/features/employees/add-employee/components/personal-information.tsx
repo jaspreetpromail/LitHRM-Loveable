@@ -117,7 +117,7 @@ const PersonalInformation = () => {
               <ImgVidUploader openUpload={open} setOpenUpload={setOpen} setImgUrl={patchUrl} accept="image" />
             </div>
           </div>
-          <div className="flex gap-4 w-full">
+          <div className="flex flex-col md:flex-row gap-4 w-full">
             <TextField
               isMandatory={true}
               formClass="w-full"
@@ -146,7 +146,7 @@ const PersonalInformation = () => {
             label="Email"
             placeholder="Enter email"
           />
-          <div className="flex gap-4 w-full">
+          <div className="flex flex-col md:flex-row gap-4 w-full">
             <DateYearField
               isMandatory={true}
               maxYear={calculateTeen()}
@@ -164,7 +164,7 @@ const PersonalInformation = () => {
               placeholder="Blood group"
             />
           </div>
-          <div className="flex gap-4 w-full">
+          <div className="flex flex-col md:flex-row gap-4 w-full">
             <TextField
               isMandatory={true}
               formClass="w-full"
@@ -214,7 +214,7 @@ const PersonalInformation = () => {
             label="Address"
             placeholder="Address"
           />
-          <div className="flex items-center justify-between">
+          <div className="flex gap-4 items-center justify-between">
             <span className="text-xs">Permanent Address</span>
             <div className="flex items-center gap-2">
               <Checkbox onCheckedChange={handleSameAsCurrent} id="sameAsCurrent" />

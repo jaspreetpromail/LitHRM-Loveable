@@ -165,15 +165,14 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
       <div className="overflow-y-auto no-scrollbar max-h-[70vh] ">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
-            <div className="flex gap-3 mb-2">
+            <div className="flex md:flex-row flex-col gap-3 mb-2">
               <SelectField
-                label="Search Employee ID below to add rating."
+                label="Select Employee"
                 name="employeeId"
                 control={form.control}
                 options={empOptions}
                 placeholder="Select an employee"
               />
-
               <MonthYearField
                 label=" Select month and year"
                 disabled={!form.watch('employeeId')}

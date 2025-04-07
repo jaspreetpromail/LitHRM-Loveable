@@ -195,7 +195,6 @@ const AdminLeaves = () => {
                   <th className="pl-6 font-thin">Employee details</th>
                   <th className="p-2 font-thin">Duration</th>
                   <th className="p-2 font-thin">Type</th>
-
                   <th className="p-2 pl-7 font-thin">Description</th>
 
                   {action !== 'pending' && (
@@ -238,7 +237,7 @@ const AdminLeaves = () => {
                       </div>
                     </td>
 
-                    <td className="p-2">
+                    <td className="p-2 w-28">
                       <span className="text-xs capitalize text-[#4a4949]">{leave?.leaveType?.name ?? 'N/A'}</span>
                     </td>
 
