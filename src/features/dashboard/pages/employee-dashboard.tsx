@@ -1,3 +1,4 @@
+import FilterSelect from '@/components/common/filter-select';
 import SEO from '@/components/common/seo';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useActionStore } from '@/features/leaves/components/toggle-store';
@@ -12,6 +13,9 @@ import { Fragment, useEffect } from 'react';
 import CheckInOut from '../components/check-in-out';
 import NotificationsList from '../components/notifications-list';
 import { Typography } from '@/components/common/typography';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import DeleteLeave from '@/features/leaves/components/delete-leave';
+import LeaveAction from '@/features/leaves/components/leave-action';
 
 interface IRequestStatus {
   leaveId: string;
@@ -91,6 +95,10 @@ const EmployeeDashboard = () => {
     fetch();
   };
 
+  const deleteLeave = (id: string) => {
+    onDialogChange('deleteLeave', true, id);
+  };
+
   return (
     <Fragment>
       <Header>
@@ -112,7 +120,7 @@ const EmployeeDashboard = () => {
         </div>
       </Header>
 
-      <div className="lg:flex h-[calc(100dvh-142px)] bg-white overflow-y-scroll no-scrollbar">
+      <div className="lg:flex  bg-white overflow-y-scroll no-scrollbar">
         <div className="flex-[1.3]">
           <div className="flex flex-col md:flex-row p-2 justify-between items-center bg-gradient-to-b from-primary-light to-primary text-white px-5 rounded-3xl mb-4">
             <div>
@@ -255,7 +263,7 @@ const EmployeeDashboard = () => {
                           </div>
                         </td>
 
-                        <td className="p-2 pr-4 w-1/4" align="right">
+                        <td className="flex p-2 pr-4 gap-3 justify-end" align="right">
                           <span
                             className={cn(
                               'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1 bg-primary',
@@ -265,6 +273,45 @@ const EmployeeDashboard = () => {
 
                             {leave?.status || 'N/A'}
                           </span>
+
+                          <DropdownMenu>
+                          <DropdownMenuTrigger className="focus:outline-none">
+                            <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id }),
+                                  e.stopPropagation();
+                              }}
+                            >
+                              <Typography variant="small">Reject</Typography>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id }),
+                                  e.stopPropagation();
+                              }}
+                            >
+                              <Typography variant="small">Approve</Typography>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                onDialogChange('leaveAction', true, { path: 'cancel', leaveId: leave?.id }),
+                                  e.stopPropagation();
+                              }}
+                            >
+                              <Typography variant="small">Cancel</Typography>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                deleteLeave(leave?.id), e.stopPropagation();
+                              }}
+                            >
+                              <Typography variant="small">Delete</Typography>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                         </td>
                       </tr>
                     ))}
@@ -307,7 +354,7 @@ const EmployeeDashboard = () => {
             </div>
           </div>
           <div className="bg-white shadow-md shadow-[#0000001C] mb-6 rounded-lg ">
-            <div className="h-14 flex justify-between items-center pl-5 p-1 border-b">
+            <div className="h-12 flex justify-between items-center pl-5 p-1 border-b">
               <h2 className="text-[#1C1D1E] text-sm font-bold">Projects Timeline Overview</h2>
             </div>
             <div className="h-[calc(100dvh-230px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-294px)] lg:h-[calc(100dvh-270px)] overflow-y-scroll no-scrollbar">
@@ -338,6 +385,9 @@ const EmployeeDashboard = () => {
       </div>
       <CheckInOut dialogKey="checkInOut" />
       <NotificationsList dialogKey="notificationsList" />
+      <DeleteLeave fetchAgain={fetch} dialogKey="deleteLeave" />
+      <LeaveAction fetchAgain={fetch} dialogKey='leaveAction' />
+
     </Fragment>
   );
 };

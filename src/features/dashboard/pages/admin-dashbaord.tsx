@@ -263,7 +263,7 @@ const AdminDashboard = () => {
                           </div>
                         </td>
 
-                        <td className="flex p-2 pr-4 gap-3 " align="right">
+                        <td className="flex p-2 pr-4 gap-3 justify-end" align="right">
                           <span
                             className={cn(
                               'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1 bg-primary',
