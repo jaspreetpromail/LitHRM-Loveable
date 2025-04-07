@@ -2,33 +2,39 @@ import CustomSelect from '@/components/common/custom-select';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
 import { Typography } from '@/components/common/typography';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { STATUS_LEAVES } from '@/constants/select-options';
-import { useActionStore } from '@/features/leaves/components/toggle-store';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
 import { search } from '@/http/generic-api';
-import { useAuthStore, useDialogStore, useLeaveStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useLeaveStore, useSidebarStore } from '@/stores';
 import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
+import { DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
 import { Check, Info, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Fragment } from 'react/jsx-runtime';
-import EmployeeCreateLeave from '../components/employee-create-leave';
-import EmployeeDeleteLeave from '../components/employee-cancel-leave';
+import DeleteLeave from '../components/delete-leave';
 import EmployeeLeaveDetails from '../components/employee-leave-detail';
+import LeaveAction from '../components/leave-action';
+import LeaveBalance from '../components/leave-balance';
+import { useActionStore } from '../components/toggle-store';
 import SEO from '@/components/common/seo';
 
-const EmployeeLeaveApply = () => {
+interface ILeaveStatus {
+  leaveId: string;
+}
+
+const EmployeeLeaves = () => {
   const { expanded } = useSidebarStore();
   const { action, setAction } = useActionStore();
-  const { onDialogChange } = useDialogStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
-  const store = useAuthStore();
+  const { onDialogChange } = useDialogStore();
 
   const {
     entities,
@@ -45,7 +51,7 @@ const EmployeeLeaveApply = () => {
   } = useLeaveStore();
 
   const onSearch = (value: string) => {
-    setFilters({ search: value });
+    setFilters({ ...filters, search: value });
   };
 
   const actionToggle = (value: string) => {
@@ -65,35 +71,69 @@ const EmployeeLeaveApply = () => {
         pageSize,
         query: { status: 'pending', ...filters },
       });
-
       if (response) setEntities(response);
     } catch (error) {
-      toast.error('Error getting Leave');
+      toast.error('Error getting Leaves');
     } finally {
       setLoadingLeaves(false);
     }
   };
 
-  const createLeave = () => {
-    onDialogChange('createLeave', true);
-  };
+  // const approveRejectLeave = async (path: string, leaveId: string) => {
+  //   await create<ILeaveStatus, ILeave>('leaves', { leaveId }, path);
+  //   fetch();
+  // };
 
-  const deleteLeave = (id: string) => {
-    onDialogChange('deleteLeave', true, id);
-  };
-
-  const openLeave = (item: ILeave) => {
-    onDialogChange('detailLeave', true, item);
-  };
+  // const deleteLeaves = async (leaveId: string) => {
+  //   await remove<ILeave>('leaves', leaveId );
+  //   fetch();
+  // };
 
   useEffect(() => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
+  const getStatusBasedActions = (status: string) => {
+    switch (status) {
+      case 'approved':
+        return [
+          { label: 'Reject', action: 'reject' },
+          { label: 'Cancel', action: 'cancel' },
+          { label: 'Delete', action: 'delete' },
+          // { label: 'edit', action: 'edit' },
+        ];
+      case 'cancelled':
+        return [
+          { label: 'Approve', action: 'approve' },
+          { label: 'Reject', action: 'reject' },
+          { label: 'Delete', action: 'delete' },
+        ];
+      case 'rejected':
+        return [
+          { label: 'Approve', action: 'approve' },
+          { label: 'Cancel', action: 'cancel' },
+          { label: 'Delete', action: 'delete' },
+        ];
+      default:
+        return [];
+    }
+  };
+
+  const leaveBalance = () => {
+    onDialogChange('leaveBalance', true);
+  };
+
+  const deleteLeave = (id: string) => {
+    onDialogChange('deleteLeave', true, id);
+  };
+  const openLeave = (item: ILeave) => {
+    onDialogChange('detailLeaves', true, item);
+  };
+
   return (
     <Fragment>
       <Header>
-        <HeaderPageTitle>Leave Apply</HeaderPageTitle>
+        <HeaderPageTitle>Leaves</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Leaves | Bteam" description="Leaves page for Bteam" name="Bteam" type="webapp" />
@@ -135,11 +175,12 @@ const EmployeeLeaveApply = () => {
         </div>
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max" onClick={createLeave}>
-            Create leave
+          <Button variant="primary" className="w-max" onClick={leaveBalance}>
+            Leave Balance
           </Button>
         </div>
       </div>
+
       {!loadingLeaves ? (
         <Fragment>
           <div
@@ -151,11 +192,10 @@ const EmployeeLeaveApply = () => {
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
-                  <th className="pl-6 font-thin">Appliled Date</th>
-                  <th className="pl-2 font-thin">Duration</th>
-                  <th className="pl-2 font-thin">Type</th>
-
-                  <th className="pl-8 font-thin ">Description</th>
+                  <th className="pl-6 font-thin">Employee details</th>
+                  <th className="p-2 font-thin">Duration</th>
+                  <th className="p-2 font-thin">Type</th>
+                  <th className="p-2 pl-7 font-thin">Description</th>
 
                   {action !== 'pending' && (
                     <th align="center" className="p-2 font-thin">
@@ -168,16 +208,26 @@ const EmployeeLeaveApply = () => {
                     </th>
                   )}
 
-                  <th className="pl-8 font-thin  text-center">Action</th>
+                  <th className="pl-2 font-thin">Action</th>
                 </tr>
               </thead>
               <tbody>
-                {entities?.map((leave) => (
-                  <tr key={leave.id} className="hover:bg-[#F2F2F2]">
+                {entities.map((leave) => (
+                  <tr onClick={() => openLeave(leave)} key={leave.id} className="hover:bg-[#F2F2F2]">
                     <td className="p-2 pl-6">
-                      <Typography variant="table">{dateUtil(leave?.createdAt).format('dd MMM yyyy')}</Typography>
+                      <div className="flex gap-3 items-center">
+                        <Avatar className="border border-primary">
+                          <AvatarImage className="object-cover object-top" src={leave?.createdBy?.imgUrl} />
+                          <AvatarFallback>
+                            <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex flex-col">
+                          <span className="text-xs font-bold w-max">{leave?.createdBy?.employeeId}</span>
+                          <span className="text-xs text-[#5c5b5b] w-max">{leave?.createdBy?.fullName || 'N/A'}</span>
+                        </div>
+                      </div>
                     </td>
-
                     <td className="p-2">
                       <div className="flex items-center gap-2">
                         <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
@@ -187,8 +237,8 @@ const EmployeeLeaveApply = () => {
                       </div>
                     </td>
 
-                    <td className="p-2 ">
-                      <Typography variant="table">{leave?.leaveType?.name || 'N/A'}</Typography>
+                    <td className="p-2 w-28">
+                      <span className="text-xs capitalize text-[#4a4949]">{leave?.leaveType?.name ?? 'N/A'}</span>
                     </td>
 
                     <td className="p-2">
@@ -196,12 +246,14 @@ const EmployeeLeaveApply = () => {
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <Button variant="white" className="bg-transparent">
-                              {leave?.description?.substring(0, 10)}...
+                              {leave?.description?.length > 10
+                                ? `${leave?.description.substring(0, 10)}...`
+                                : leave?.description || 'N/A'}
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent className="bg-gray-100 box-shadow">
-                            <Typography variant="small" className="text-black">
-                              {leave?.description}
+                            <Typography variant="small" className="text-gray-700">
+                              {leave?.description || 'N/A'}
                             </Typography>
                           </TooltipContent>
                         </Tooltip>
@@ -232,18 +284,73 @@ const EmployeeLeaveApply = () => {
                       </td>
                     )}
 
-                    <td className="pr-8 p-3 text-end">
-                      <div className="flex  justify-end gap-4">
-                        <Button onClick={() => openLeave(leave)} className="rounded-lg px-4">
-                          View
-                        </Button>
-                        {action === 'pending' && (
-                          <Button onClick={() => deleteLeave(leave.id)} className="rounded-lg px-4">
-                            Cancel
-                          </Button>
-                        )}
-                      </div>
-                    </td>
+                    {action === 'pending' && (
+                      <td className="p-2" align="left">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger className="focus:outline-none">
+                            <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id }),
+                                  e.stopPropagation();
+                              }}
+                            >
+                              <Typography variant="small">Reject</Typography>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id }),
+                                  e.stopPropagation();
+                              }}
+                            >
+                              <Typography variant="small">Approve</Typography>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                onDialogChange('leaveAction', true, { path: 'cancel', leaveId: leave?.id }),
+                                  e.stopPropagation();
+                              }}
+                            >
+                              <Typography variant="small">Cancel</Typography>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                deleteLeave(leave?.id), e.stopPropagation();
+                              }}
+                            >
+                              <Typography variant="small">Delete</Typography>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </td>
+                    )}
+
+                    {action === 'actioned' && (
+                      <td className="pr-2" align="left">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger className="focus:outline-none">
+                            <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
+                            {getStatusBasedActions(leave?.status).map((option) => (
+                              <DropdownMenuItem
+                                key={option.action}
+                                onClick={(e) => {
+                                  option.action === 'delete'
+                                    ? deleteLeave(leave?.id)
+                                    : onDialogChange('leaveAction', true, { path: option.action, leaveId: leave?.id }),
+                                    e.stopPropagation();
+                                }}
+                              >
+                                <Typography variant="small">{option.label}</Typography>
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </td>
+                    )}
                   </tr>
                 ))}
 
@@ -257,23 +364,25 @@ const EmployeeLeaveApply = () => {
               </tbody>
             </table>
           </div>
+          <Pagination
+            pageNo={pageNo}
+            pageSize={pageSize}
+            totalRecords={totalRecords}
+            isNextDisabled={isNextDisabled}
+            isPrevDisabled={isPrevDisabled}
+            setPageNumber={setPageNumber}
+            setPageSize={setPageSize}
+          />
         </Fragment>
       ) : (
         <Loader />
       )}
-      <Pagination
-        pageNo={pageNo}
-        pageSize={pageSize}
-        totalRecords={totalRecords}
-        isNextDisabled={isNextDisabled}
-        isPrevDisabled={isPrevDisabled}
-        setPageNumber={setPageNumber}
-        setPageSize={setPageSize}
-      />
-      <EmployeeLeaveDetails dialogKey="detailLeave" />
-      <EmployeeCreateLeave dialogKey="createLeave" refetch={fetch} />
-      <EmployeeDeleteLeave dialogKey="deleteLeave" fetchAgain={fetch} />
+      <EmployeeLeaveDetails dialogKey="detailLeaves" />
+      <LeaveBalance dialogKey="leaveBalance" />
+      <DeleteLeave fetchAgain={fetch} dialogKey="deleteLeave" />
+      <LeaveAction fetchAgain={fetch} dialogKey="leaveAction" />
     </Fragment>
   );
 };
-export default EmployeeLeaveApply;
+
+export default EmployeeLeaves;

@@ -13,6 +13,9 @@ import { Fragment, useEffect } from 'react';
 import CheckInOut from '../components/check-in-out';
 import NotificationsList from '../components/notifications-list';
 import { Typography } from '@/components/common/typography';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import DeleteLeave from '@/features/leaves/components/delete-leave';
+import LeaveAction from '@/features/leaves/components/leave-action';
 
 interface IRequestStatus {
   leaveId: string;
@@ -90,6 +93,10 @@ const AdminDashboard = () => {
   const notificationsList = () => {
     onDialogChange('notificationsList', true);
     fetch();
+  };
+
+  const deleteLeave = (id: string) => {
+    onDialogChange('deleteLeave', true, id);
   };
 
   return (
@@ -256,7 +263,7 @@ const AdminDashboard = () => {
                           </div>
                         </td>
 
-                        <td className="p-2 pr-4 w-1/4" align="right">
+                        <td className="flex p-2 pr-4 gap-3 " align="right">
                           <span
                             className={cn(
                               'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1 bg-primary',
@@ -266,6 +273,45 @@ const AdminDashboard = () => {
 
                             {leave?.status || 'N/A'}
                           </span>
+
+                          <DropdownMenu>
+                          <DropdownMenuTrigger className="focus:outline-none">
+                            <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id }),
+                                  e.stopPropagation();
+                              }}
+                            >
+                              <Typography variant="small">Reject</Typography>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id }),
+                                  e.stopPropagation();
+                              }}
+                            >
+                              <Typography variant="small">Approve</Typography>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                onDialogChange('leaveAction', true, { path: 'cancel', leaveId: leave?.id }),
+                                  e.stopPropagation();
+                              }}
+                            >
+                              <Typography variant="small">Cancel</Typography>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                deleteLeave(leave?.id), e.stopPropagation();
+                              }}
+                            >
+                              <Typography variant="small">Delete</Typography>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                         </td>
                       </tr>
                     ))}
@@ -339,6 +385,9 @@ const AdminDashboard = () => {
       </div>
       <CheckInOut dialogKey="checkInOut" />
       <NotificationsList dialogKey="notificationsList" />
+      <DeleteLeave fetchAgain={fetch} dialogKey="deleteLeave" />
+      <LeaveAction fetchAgain={fetch} dialogKey='leaveAction' />
+
     </Fragment>
   );
 };
