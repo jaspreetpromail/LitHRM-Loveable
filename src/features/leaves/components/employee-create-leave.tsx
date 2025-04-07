@@ -82,7 +82,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
   const typeOfLeave: any = useMemo(() => {
     const leaveType = form.watch('leaveType');
 
-    if (!leaveType) { 
+    if (!leaveType) {
       return null;
     }
 
@@ -142,12 +142,17 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
   };
 
   useEffect(() => {
+    if (form.watch('fromDate') !== form.watch('toDate')) {
+      form.setValue('toDate', '');
+    }
+  }, [form.watch('fromDate')]);
+
+  useEffect(() => {
     if (!typeOfLeave || !dateFrom) {
       setDaysCount(0);
       remove();
       return;
     }
-    console.log('i am here');
     const isShortLeave = typeOfLeave?.name === 'Short leave';
     const endDate = isShortLeave || !dateTo ? dateFrom : dateTo;
     const diffDays = getDatesAndCount(dateFrom, endDate);

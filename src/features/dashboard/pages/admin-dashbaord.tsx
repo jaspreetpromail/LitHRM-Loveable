@@ -9,7 +9,7 @@ import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { Check, Info, X } from 'lucide-react';
-import { Fragment, useEffect } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import CheckInOut from '../components/check-in-out';
 import NotificationsList from '../components/notifications-list';
 import { Typography } from '@/components/common/typography';
@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import DeleteLeave from '@/features/leaves/components/delete-leave';
 import LeaveAction from '@/features/leaves/components/leave-action';
+import toast from 'react-hot-toast';
 
 interface IRequestStatus {
   leaveId: string;
@@ -62,6 +63,7 @@ const AdminDashboard = () => {
   const { entities, setEntities: setPendingEntities } = useLeavePendigsStore();
   const { action, setAction } = useActionStore();
   const { onDialogChange } = useDialogStore();
+  const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
 
   const fetch = async () => {
     const response = await search<ILeave>('leaves', {
@@ -70,14 +72,29 @@ const AdminDashboard = () => {
     });
     if (response) setEntities(response);
   };
+
   const fetchPending = async () => {
-    const response = await search<ILeave>('leaves', { query: { status: 'pending' }, serverPaging: false });
-    if (response) setPendingEntities(response);
+    try {
+      setLoadingLeaves(true);
+      const response = await search<ILeave>('leaves', {
+        query: { status: 'pending', serverPaging: false },
+      });
+      if (response) setPendingEntities(response);
+    } catch (error) {
+      toast.error('Error getting Leaves');
+    } finally {
+      setLoadingLeaves(false);
+    }
   };
 
   const approveRejectrequest = async (path: string, leaveId: string) => {
     await create<IRequestStatus, ILeave>('leaves', { leaveId }, path);
     fetch();
+  };
+
+  const fetchAgain = () => {
+    fetch();
+    fetchPending();
   };
 
   useEffect(() => {
@@ -145,21 +162,21 @@ const AdminDashboard = () => {
           </div>
 
           {leaves?.length > 0 && (
-            <div className="bg-white  mb-4 rounded-lg ">
+            <div className="bg-white mb-4 rounded-lg ">
               <Typography variant="body" className="font-semibold mb-2">
                 Upcoming Leaves
               </Typography>
-              <div className="border rounded-xl">
+              <div className="border overflow-auto no-scrollbar rounded-xl">
                 <table className="md:w-full w-max  ">
                   <thead className="text-[#a9abac] text-xs">
                     <tr className="h-10 border-b">
-                      <th align="left" className="p-2 pl-4 font-thin">
+                      <th align="left" className="p-2 pl-4 font-thin w-2/6">
                         Detail
                       </th>
-                      <th align="center" className="p-2 font-thin">
+                      <th align="center" className="p-2 font-thin w-2/6">
                         Duration
                       </th>
-                      <th align="right" className="p-2 pr-4 font-thin w-1/4">
+                      <th align="center" className="p-2 font-thin w-2/6">
                         Status
                       </th>
                     </tr>
@@ -167,7 +184,7 @@ const AdminDashboard = () => {
                   <tbody>
                     {leaves.map((leave: ILeave, index) => (
                       <tr key={index}>
-                        <td align="left" className="p-2 pl-4">
+                        <td align="left" className="p-2 pl-4 w-2/6">
                           <div className="flex gap-3 items-center ">
                             <Avatar className="border border-primary">
                               <AvatarImage className="object-cover object-top" src={leave?.createdBy?.imgUrl} />
@@ -184,7 +201,7 @@ const AdminDashboard = () => {
                           </div>
                         </td>
 
-                        <td align="center" className="p-2">
+                        <td align="center" className="p-2 w-2/6">
                           <div className="flex gap-2 justify-center">
                             <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                             <span className="text-xs text-[#4a4949] w-max">
@@ -193,7 +210,7 @@ const AdminDashboard = () => {
                           </div>
                         </td>
 
-                        <td className="p-2 pr-4 w-1/4" align="right">
+                        <td className="p-2 pr-4 w-2/6" align="center">
                           <span
                             className={cn(
                               'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1',
@@ -227,17 +244,17 @@ const AdminDashboard = () => {
               <Typography variant="body" className="font-semibold mb-2">
                 Requested Leaves
               </Typography>
-              <div className="border rounded-xl">
+              <div className="border overflow-auto no-scrollbar rounded-xl">
                 <table className="md:w-full w-max">
                   <thead className="text-[#a9abac] text-xs">
                     <tr className="h-10 border-b">
-                      <th align="left" className="p-2 pl-4 font-thin">
+                      <th align="left" className="p-2 pl-4 font-thin w-2/6">
                         Detail
                       </th>
-                      <th align="center" className="p-2 font-thin">
+                      <th align="center" className="p-2 font-thin w-2/6">
                         Duration
                       </th>
-                      <th align="right" className="p-2 pr-4 font-thin w-1/4">
+                      <th align="center" className="p-2 pl-3 font-thin w-2/6">
                         Status
                       </th>
                     </tr>
@@ -245,7 +262,7 @@ const AdminDashboard = () => {
                   <tbody>
                     {entities.map((leave: ILeave, index) => (
                       <tr key={index}>
-                        <td align="left" className="p-2 pl-4">
+                        <td align="left" className="p-2 pl-4 w-2/6">
                           <div className="flex gap-3 items-center ">
                             <Avatar className="border border-primary">
                               <AvatarImage className="object-cover object-top" src={leave?.createdBy?.imgUrl} />
@@ -262,7 +279,7 @@ const AdminDashboard = () => {
                           </div>
                         </td>
 
-                        <td align="center" className="p-2">
+                        <td align="center" className="p-2 w-2/6">
                           <div className="flex gap-2 justify-center">
                             <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                             <span className="text-xs text-[#4a4949] w-max">
@@ -271,55 +288,56 @@ const AdminDashboard = () => {
                           </div>
                         </td>
 
-                        <td className="flex p-2 pr-4 gap-3 justify-end" align="right">
-                          <span
-                            className={cn(
-                              'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1 bg-primary',
-                            )}
-                          >
-                            <Info size={14} />
+                        <td className="p-2 w-2/6" align="center">
+                          <div className='flex justify-center items-center gap-3'>
+                            <span
+                              className={cn(
+                                'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1 bg-primary',
+                              )}
+                            >
+                              <Info size={14} />
 
-                            {leave?.status || 'N/A'}
-                          </span>
-
-                          <DropdownMenu>
-                            <DropdownMenuTrigger className="focus:outline-none">
-                              <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                              <DropdownMenuItem
-                                onClick={(e) => {
-                                  onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id }),
-                                    e.stopPropagation();
-                                }}
-                              >
-                                <Typography variant="small">Reject</Typography>
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={(e) => {
-                                  onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id }),
-                                    e.stopPropagation();
-                                }}
-                              >
-                                <Typography variant="small">Approve</Typography>
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={(e) => {
-                                  onDialogChange('leaveAction', true, { path: 'cancel', leaveId: leave?.id }),
-                                    e.stopPropagation();
-                                }}
-                              >
-                                <Typography variant="small">Cancel</Typography>
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={(e) => {
-                                  deleteLeave(leave?.id), e.stopPropagation();
-                                }}
-                              >
-                                <Typography variant="small">Delete</Typography>
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                              {leave?.status || 'N/A'}
+                            </span>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger className="focus:outline-none">
+                                <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
+                                <DropdownMenuItem
+                                  onClick={(e) => {
+                                    onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id }),
+                                      e.stopPropagation();
+                                  }}
+                                >
+                                  <Typography variant="small">Reject</Typography>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={(e) => {
+                                    onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id }),
+                                      e.stopPropagation();
+                                  }}
+                                >
+                                  <Typography variant="small">Approve</Typography>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={(e) => {
+                                    onDialogChange('leaveAction', true, { path: 'cancel', leaveId: leave?.id }),
+                                      e.stopPropagation();
+                                  }}
+                                >
+                                  <Typography variant="small">Cancel</Typography>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={(e) => {
+                                    deleteLeave(leave?.id), e.stopPropagation();
+                                  }}
+                                >
+                                  <Typography variant="small">Delete</Typography>
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -393,8 +411,8 @@ const AdminDashboard = () => {
       </div>
       <CheckInOut dialogKey="checkInOut" />
       <NotificationsList dialogKey="notificationsList" />
-      <DeleteLeave fetchAgain={fetch} dialogKey="deleteLeave" />
-      <LeaveAction fetchAgain={fetch} dialogKey="leaveAction" />
+      <DeleteLeave fetchAgain={fetchAgain} dialogKey="deleteLeave" />
+      <LeaveAction fetchAgain={fetchAgain} dialogKey="leaveAction" />
     </Fragment>
   );
 };
