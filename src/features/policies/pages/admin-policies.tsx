@@ -69,12 +69,10 @@ const AdminPolicies: React.FC = () => {
       </Header>
       <SEO title="Policies | Bteam" description="Policies page for Bteam" name="Bteam" type="webapp" />
       {role !== 'EMPLOYEE' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          <div className="gap-3 flex justify-end w-full items-end">
+        <div className="flex justify-end gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
             <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_POLICY)}>
               + Add Policy
             </Button>
-          </div>
         </div>
       )}
 
@@ -85,7 +83,7 @@ const AdminPolicies: React.FC = () => {
             expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
             role === 'EMPLOYEE'
               ? 'box-shadow h-[calc(100dvh-130px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-130px)] lg:h-[calc(100dvh-140px)]'
-              : 'shadow-lg h-[calc(100dvh-220px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-200px)] lg:h-[calc(100dvh-192px)]',
+              : 'shadow-lg h-[calc(100dvh-140px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-190px)] lg:h-[calc(100dvh-192px)]',
           )}
         >
           <table className="md:w-full w-max text-left">
