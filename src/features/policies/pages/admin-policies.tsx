@@ -69,10 +69,8 @@ const AdminPolicies: React.FC = () => {
       </Header>
       <SEO title="Policies | Bteam" description="Policies page for Bteam" name="Bteam" type="webapp" />
       {role !== 'EMPLOYEE' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          <div></div>
-          <div></div>
-          <div className="gap-3 flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+          <div className="gap-3 flex justify-end w-full items-end">
             <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_POLICY)}>
               + Add Policy
             </Button>
