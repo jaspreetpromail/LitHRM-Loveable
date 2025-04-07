@@ -67,7 +67,7 @@ const EmployeeDashboard = () => {
 
   const fetch = async () => {
     const response = await search<ILeave>('leaves', {
-      query: { statusType: true, currentDate: true },
+      query: { status: 'approved', currentDate: true },
       serverPaging: false,
     });
     if (response) setEntities(response);
@@ -164,7 +164,7 @@ const EmployeeDashboard = () => {
           {leaves?.length > 0 && (
             <div className="bg-white mb-4 rounded-lg ">
               <Typography variant="body" className="font-semibold mb-2">
-                On Leave
+                Upcoming Leaves
               </Typography>
               <div className="border overflow-auto no-scrollbar rounded-xl">
                 <table className="md:w-full w-max  ">
@@ -289,7 +289,7 @@ const EmployeeDashboard = () => {
                         </td>
 
                         <td className="p-2 w-2/6" align="center">
-                          <div className='flex justify-center items-center gap-3'>
+                          <div className="flex justify-center items-center gap-3">
                             <span
                               className={cn(
                                 'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1 bg-primary',
