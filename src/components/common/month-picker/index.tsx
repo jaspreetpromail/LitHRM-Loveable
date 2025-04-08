@@ -13,9 +13,17 @@ interface MonthYearPickerProps {
   isMandatory?: boolean;
   onSelect: (month?: string) => void;
   resetFields: () => void;
+  full?: boolean;
 }
 
-const MonthPicker = ({ label, disabled, className, onSelect, resetFields }: MonthYearPickerProps): JSX.Element => {
+const MonthPicker = ({
+  label,
+  disabled,
+  className,
+  onSelect,
+  resetFields,
+  full = false,
+}: MonthYearPickerProps): JSX.Element => {
   const [isMonthOpen, setIsMonthOpen] = useState(false);
 
   const [selectedMonth, setSelectedMonth] = useState<string>('');
@@ -38,7 +46,7 @@ const MonthPicker = ({ label, disabled, className, onSelect, resetFields }: Mont
     <div className={className}>
       {label && <span>{label}</span>}
 
-      <div className="flex w-max items-center rounded-lg py-2 px-4 bg-white h-10">
+      <div className={cn('flex items-center rounded-lg py-2 px-4 bg-white h-10', full ? 'w-full' : 'w-max')}>
         {/* Month Picker */}
         <Popover open={isMonthOpen} onOpenChange={setIsMonthOpen}>
           <PopoverTrigger asChild disabled={disabled}>
@@ -47,6 +55,7 @@ const MonthPicker = ({ label, disabled, className, onSelect, resetFields }: Mont
               className={cn(
                 'flex items-center gap-x-2 ps-0 py-0 h-5 pe-0 rounded-lg border-0 text-input-placeholder text-xs',
                 disabled && 'opacity-70',
+                full ? 'w-full justify-between' : '',
               )}
             >
               {selectedMonth || 'Filter by Month'}

@@ -13,6 +13,7 @@ interface YearPickerProps {
   placeholder?: string;
   disabled?: boolean;
   resetTrigger: () => void;
+  full?: boolean;
 }
 
 const YearPickerCustom: React.FC<YearPickerProps> = ({
@@ -22,6 +23,7 @@ const YearPickerCustom: React.FC<YearPickerProps> = ({
   placeholder,
   disabled,
   resetTrigger,
+  full,
 }) => {
   const [year, setYear] = useState<number | undefined>(initialState);
   const [open, setOpen] = useState<boolean>(false);

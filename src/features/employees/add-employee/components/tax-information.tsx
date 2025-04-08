@@ -77,7 +77,6 @@ const TaxInformation = () => {
     }
   };
 
-  const { setValue } = form;
 
   return (
     <Form {...form}>
