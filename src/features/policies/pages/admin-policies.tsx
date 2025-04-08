@@ -89,7 +89,7 @@ const AdminPolicies: React.FC = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-basic text-xs">
               <tr className="h-12 border-b">
-                <th className="pl-10 font-thin">Name</th>
+                <th className="pl-10 font-thin w-2/6">Name</th>
                 <th className="px-2 font-thin">Created At</th>
                 <th className="px-2 font-thin">Updated At</th>
                 <th className="px-2 pr-10 text-end font-thin">Action</th>
@@ -107,7 +107,7 @@ const AdminPolicies: React.FC = () => {
               ) : (
                 entities.map((item) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                    <td className="pl-10 p-2">
+                    <td className="pl-10 p-2 w-2/6">
                       <Typography variant="table">{item.name}</Typography>
                     </td>
 

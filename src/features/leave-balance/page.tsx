@@ -176,7 +176,7 @@ const LeaveBalance = () => {
                     <td className="p-2">
                       <Typography variant="table">{item?.employee?.employeeType || 'N/a'}</Typography>
                     </td>
-                    <td className="p-2">
+                    <td className="p-2 w-28">
                       <Typography variant="table">{item?.leaveType?.name || 'N/a'}</Typography>
                     </td>
                     <td className="p-2 text-center">
