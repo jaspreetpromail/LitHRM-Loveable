@@ -45,11 +45,11 @@ export function dateUtil(date: any) {
   date = dateParser(date);
 
   return {
-    utcDate: (value: any, formatStr: string) => {
+    utcDate: (value: any, formatStr?: string) => {
       // Fixed IST offset: UTC +5:30 = 330 minutes
       const date = addMinutes(value, 330);
 
-      return format(date, formatStr);
+      return date
     },
 
     format: (formatStr: string, value?: any) => {
@@ -139,7 +139,6 @@ export function dateUtil(date: any) {
     setTime: function (time: any, value: any) {
       const newTime = time || new Date();
       const updatedDate = value || date;
-
       return new Date(
         updatedDate.getFullYear(),
         updatedDate.getMonth(),
