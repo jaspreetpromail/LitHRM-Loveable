@@ -13,7 +13,7 @@ import { useParams } from 'react-router-dom';
 
 const PoliciesDetails = () => {
   const { expanded } = useSidebarStore();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false); 
   const { id } = useParams();
   const [policies, setPolicies] = useState<Policy | null>(null);
 

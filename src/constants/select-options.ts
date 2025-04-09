@@ -43,6 +43,21 @@ const STATUS = [
   { label: 'All', value: 'All' },
 ];
 
+const PROJECT_STATUS = [
+  { label: 'To Do', value: 'toDo' },
+  { label: 'In Progress', value: 'inProgress' },
+  { label: 'In Review', value: 'inReview' },
+  { label: 'Completed', value: 'completed' },
+  { label: 'Blocked', value: 'blocked' },
+]
+
+const PRIORITY = [
+  { label: 'Low', value: 'Low' },
+  { label: 'Medium', value: 'Medium' },
+  { label: 'High', value: 'High' },
+  { label: 'Critical', value: 'Critical' },
+]
+
 const LEAVETYPEOPTIONS = [
   { label: 'Full day', value: 'fullDay' },
   { label: 'Half Day', value: 'halfDay' },
@@ -194,6 +209,8 @@ const LEAVE_COUNT_OPTIONS = [
 ];
 
 export {
+  PRIORITY,
+  PROJECT_STATUS,
   HOLIDAYS,
   TIME_PERIOD,
   LEAVETYPEOPTIONS,
