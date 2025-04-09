@@ -66,8 +66,8 @@ const EmployeeDashboard = () => {
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
 
   const fetch = async () => {
-    const response = await search<ILeave>('leaves', {
-      query: { status: 'approved', currentDate: true },
+    const response = await search<ILeave>('leaves/dashboard/search', {
+      query: { statusType: new Date().toISOString() },
       serverPaging: false,
     });
     if (response) setEntities(response);
@@ -164,7 +164,7 @@ const EmployeeDashboard = () => {
           {leaves?.length > 0 && (
             <div className="bg-white mb-4 rounded-lg ">
               <Typography variant="body" className="font-semibold mb-2">
-                Upcoming Leaves
+                Today's Leaves
               </Typography>
               <div className="border overflow-auto no-scrollbar rounded-xl">
                 <table className="md:w-full w-max  ">
@@ -301,7 +301,7 @@ const EmployeeDashboard = () => {
                             </span>
                             <DropdownMenu>
                               <DropdownMenuTrigger className="focus:outline-none">
-                                <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
+                                <img src="/images/options.svg" className="w-5 h-5" alt="" />
                               </DropdownMenuTrigger>
                               <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
                                 <DropdownMenuItem

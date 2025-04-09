@@ -66,8 +66,8 @@ const AdminDashboard = () => {
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
 
   const fetch = async () => {
-    const response = await search<ILeave>('leaves', {
-      query: { status: 'approved', currentDate: true },
+    const response = await search<ILeave>('leaves/dashboard/search', {
+      query: { status: 'approved', currentDate: new Date().toISOString() },
       serverPaging: false,
     });
     if (response) setEntities(response);
@@ -76,8 +76,9 @@ const AdminDashboard = () => {
   const fetchPending = async () => {
     try {
       setLoadingLeaves(true);
-      const response = await search<ILeave>('leaves', {
-        query: { status: 'pending', serverPaging: false },
+      const response = await search<ILeave>('leaves/dashboard/search', {
+        query: { status: 'pending' },
+        serverPaging: false,
       });
       if (response) setPendingEntities(response);
     } catch (error) {
@@ -289,7 +290,7 @@ const AdminDashboard = () => {
                         </td>
 
                         <td className="p-2 w-2/6" align="center">
-                          <div className='flex justify-center items-center gap-3'>
+                          <div className="flex justify-center items-center gap-3">
                             <span
                               className={cn(
                                 'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1 bg-primary',
@@ -301,7 +302,7 @@ const AdminDashboard = () => {
                             </span>
                             <DropdownMenu>
                               <DropdownMenuTrigger className="focus:outline-none">
-                                <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
+                                <img src="/images/options.svg" className="w-5 h-5" alt="" />
                               </DropdownMenuTrigger>
                               <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
                                 <DropdownMenuItem
@@ -322,7 +323,10 @@ const AdminDashboard = () => {
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   onClick={(e) => {
-                                    onDialogChange('leaveAction', true, { path: 'cancel', leaveId: leave?.id }),
+                                    onDialogChange('leaveAction', true, {
+                                      path: 'cancel',
+                                      leaveId: leave?.id,
+                                    }),
                                       e.stopPropagation();
                                   }}
                                 >
