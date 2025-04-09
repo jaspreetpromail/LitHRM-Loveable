@@ -90,27 +90,9 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
   }, [form.watch('leaveType'), entities]);
 
   const onSubmit: SubmitHandler<CreateLeaveInput> = async (values) => {
-    let fromDate = dateUtil(values.fromDate).setTime(new Date(), values.fromDate);
-    let toDate = dateUtil(values.toDate).setTime(new Date(), values.toDate);
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0); // Set today's time to 00:00:00 for accurate comparison
-    // If fromDate is in the future, set its time to 00:00:00
-
-    if (fromDate.getDate() > today.getDate()) {
-      fromDate.setHours(0, 0, 0, 0);
-    }
-
-    // Same for toDate
-    if (fromDate.getDate() > today.getDate()) {
-      toDate.setHours(0, 0, 0, 0);
-    }
-
     const payload = {
       ...values,
       profileId: store?.user?.id,
-      fromDate: fromDate,
-      toDate: toDate,
     };
     await create<ICreateLeave, ILeave>('leaves', payload);
     onDialogChange(dialogKey, false);

@@ -66,8 +66,10 @@ const EmployeeDashboard = () => {
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
 
   const fetch = async () => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
     const response = await search<ILeave>('leaves/dashboard/search', {
-      query: { statusType: new Date().toISOString() },
+      query: { statusType: today.toISOString() },
       serverPaging: false,
     });
     if (response) setEntities(response);
