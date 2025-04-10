@@ -11,6 +11,8 @@ import { Typography } from '@/components/common/typography';
 import { Edit, Trash } from 'lucide-react';
 import FilterSelect from '@/components/common/filter-select';
 import { PRIORITY, PROJECT_STATUS } from '@/constants/select-options';
+import AddEditTask from './add-edit-task';
+import DeleteTask from './delete-task';
 
 const ProjectsDetails = () => {
   const { expanded } = useSidebarStore();
@@ -36,10 +38,6 @@ const ProjectsDetails = () => {
   const actionToggle = (value: string) => {
     setAction(value);
     setFilters({ projectsType: value });
-  };
-
-  const addTask = () => {
-    onDialogChange('add-task', true);
   };
 
   const fetchAgain = () => {
@@ -169,7 +167,7 @@ const ProjectsDetails = () => {
           </Button>
           )} */}
           {action !== 'project-details' && (
-            <Button variant="primary" className="w-max" onClick={addTask}>
+            <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-task', true)}>
               + Add Task
             </Button>
           )}
@@ -231,10 +229,10 @@ const ProjectsDetails = () => {
                   <td align="right" className="pr-4 p-2">
                     <div className="flex justify-end w-full gap-2 md:flex-col lg:flex-row">
                       <Button size={'sm'} variant={'outline'} className="border-orange-400">
-                        <Edit size={16} />
+                        <Edit size={16} onClick={() => onDialogChange('add-edit-task', true, task)} />
                       </Button>
                       <Button size={'sm'} variant={'outline'} className="border-red-500 text-red-500">
-                        <Trash size={16} />
+                        <Trash size={16} onClick={() => onDialogChange('delete-task', true, { id: task?.id })} />
                       </Button>
                     </div>
                   </td>
@@ -245,7 +243,8 @@ const ProjectsDetails = () => {
         </div>
       )}
 
-      <AddTask fetchAgain={fetchAgain} dialogKey="add-task" />
+      <AddEditTask fetchAgain={fetchAgain} dialogKey="add-edit-task" />
+      <DeleteTask fetchAgain={fetchAgain} dialogKey='delete-task' />
     </Fragment>
   );
 };

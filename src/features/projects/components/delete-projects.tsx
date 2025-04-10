@@ -19,12 +19,12 @@ const DeleteProjects: React.FC<DeleteProjectsProps> = ({ dialogKey, fetchAgain }
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Delete designation</DialogTitle>
+      <DialogContent className='md:max-w-[450px] max-w-[340px] rounded-md'>
+      <DialogHeader>
+          <DialogTitle>Delete Project</DialogTitle>
         </DialogHeader>
         <div className="flex items-center gap-2">
-          <DialogDescription>Are you sure you really wanna Delete designation ?</DialogDescription>
+          <DialogDescription>Are you sure you really wanna Delete Project ?</DialogDescription>
           <Button onClick={DeleteProjects}>Yes</Button>
         </div>
       </DialogContent>

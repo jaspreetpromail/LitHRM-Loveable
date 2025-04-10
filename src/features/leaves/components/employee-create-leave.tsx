@@ -178,7 +178,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="max-w-lg  max-h-[90%] overflow-y-scroll no-scrollbar ">
+      <DialogContent className="max-w-lg max-h-[90%] ">
         <DialogHeader>
           <DialogTitle>
             <Typography variant="body" className="font-semibold mb-6">
@@ -199,8 +199,8 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                 />
               </div>
 
-              <div className="flex flex-col md:flex-row gap-4">
-                <DateField
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
+              <DateField
                   isMandatory={true}
                   disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                   formClass="w-full"
@@ -218,8 +218,8 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                   label="To"
                 />
               </div>
-              <div className="my-2 grid grid-cols-2 gap-4">
-                {daysCount > 0 &&
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
+              {daysCount > 0 &&
                   fields.map((field, index) => (
                     <div
                       key={field.id}

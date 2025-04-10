@@ -1,17 +1,16 @@
-import { Fragment } from 'react/jsx-runtime';
-import Header, { HeaderPageTitle } from '../shared/header';
 import DebouncedSearchInput from '@/components/common/debounced-input';
+import SEO from '@/components/common/seo';
 import { Button } from '@/components/ui/button';
+import { Paths } from '@/constants';
 import { useDialogStore, useProjectsStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
-import AddProjects from './components/add-projects';
-import DeleteProjects from './components/delete-projects';
-import EditProjects from './components/edit-projects';
 import { Edit, Trash } from 'lucide-react';
-import SEO from '@/components/common/seo';
 import { useNavigate } from 'react-router-dom';
-import { Paths } from '@/constants';
+import { Fragment } from 'react/jsx-runtime';
+import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
+import AddEditProjects from './components/add-edit-projects';
+import DeleteProjects from './components/delete-projects';
 
 const Projects = () => {
   const { expanded } = useSidebarStore();
@@ -84,9 +83,14 @@ const Projects = () => {
       </Header>
       <SEO title="Projects | Bteam" description="Projects page for Bteam" name="Bteam" type="webapp" />
       <div className="flex flex-col md:flex-row justify-between justify-items-center gap-2 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-      <DebouncedSearchInput className="w-full md:w-[70%] lg:w-[35%]" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
-      <div className="flex justify-end w-full items-end">
-          <Button variant="primary" className="w-max" onClick={addProjects}>
+        <DebouncedSearchInput
+          className="w-full md:w-[70%] lg:w-[35%]"
+          onSearch={onSearch}
+          value={filters?.search}
+          placeholder="Search..."
+        />
+        <div className="flex justify-end w-full items-end">
+          <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-project', true)}>
             + Add Project
           </Button>
         </div>
@@ -140,7 +144,12 @@ const Projects = () => {
                     <Button onClick={() => navigate(Paths.PROJECTS + '/' + project?.id)} size={'sm'}>
                       View
                     </Button>
-                    <Button size={'sm'} variant={'outline'} onClick={editProjects} className="border-orange-400">
+                    <Button
+                      size={'sm'}
+                      variant={'outline'}
+                      className="border-orange-400"
+                      onClick={() => onDialogChange('add-edit-project', true, project)}
+                    >
                       <Edit size={16} />
                     </Button>
                     <Button
@@ -167,10 +176,8 @@ const Projects = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-
-      <EditProjects fetchAgain={fetch} dialogKey="editProjects" />
+      <AddEditProjects fetchAgain={fetch} dialogKey="add-edit-project" />
       <DeleteProjects fetchAgain={fetch} dialogKey="deleteProjects" />
-      <AddProjects fetchAgain={fetch} dialogKey="addProjects" />
     </Fragment>
   );
 };

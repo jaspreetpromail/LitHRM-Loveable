@@ -19,7 +19,7 @@ const EmployeeCancelLeave: React.FC<CancelLeaveProps> = ({ dialogKey, fetchAgain
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent>
+      <DialogContent className='md:max-w-[450px] max-w-[340px] rounded-md'>
         <DialogHeader>
           <DialogTitle>Cancel Leave</DialogTitle>
         </DialogHeader>

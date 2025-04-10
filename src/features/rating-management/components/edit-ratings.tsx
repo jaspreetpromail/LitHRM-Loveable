@@ -88,7 +88,7 @@ const EditRatings: React.FC<EditRatingsProps> = ({ dialogKey, fetchAgain }) => {
   }, [data]);  
 
   return (
-    <CustomDialog dialogKey={dialogKey} className='max-w-[500px]' title="Edit Value">
+    <CustomDialog dialogKey={dialogKey} className='max-w-[350px] md:max-w-[500px] rounded-md' title="Edit Value">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="w-full mt-8">

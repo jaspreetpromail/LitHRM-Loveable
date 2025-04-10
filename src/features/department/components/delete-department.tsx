@@ -20,8 +20,8 @@ const DeleteDepartment: React.FC<DeleteDepartmentProps> = ({ dialogKey, fetchAga
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent>
-        <DialogHeader>
+    <DialogContent className='md:max-w-[490px] max-w-[350px] rounded-md'>
+    <DialogHeader>
           <DialogTitle>Delete Department</DialogTitle>
         </DialogHeader>
         <div className="flex items-center gap-2">

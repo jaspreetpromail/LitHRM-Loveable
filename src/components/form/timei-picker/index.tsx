@@ -34,8 +34,9 @@ const TimePickerField = <TFieldValues extends FieldValues, TFieldName extends Fi
         const errorState = fieldState as any;
 
         // Parse existing value (e.g., "10:00 AM") into parts
-        const [hour, minute] = field.value.split(' ')[0].split(':');
-        const period = field.value.split(' ')[1];
+        const value  = field.value ? field.value : ''
+        const [hour, minute] = value.split(' ')[0].split(':');
+        const period = value.split(' ')[1];
 
         const [selectedHour, setSelectedHour] = useState<string>(hour);
         const [selectedMinute, setSelectedMinute] = useState<string>(minute);

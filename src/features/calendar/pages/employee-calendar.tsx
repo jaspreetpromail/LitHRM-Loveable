@@ -54,7 +54,7 @@ const EmployeeCalendar = () => {
       <Fragment>
           <div
             className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-130px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-130px)] lg:h-[calc(100dvh-130px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+              'bg-white shadow-lg h-[calc(100dvh-120px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-120px)] lg:h-[calc(100dvh-120px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
               expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
             )}
           >

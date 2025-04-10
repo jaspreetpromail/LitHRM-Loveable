@@ -1,3 +1,4 @@
+import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -22,7 +23,7 @@ const Schema = z.object({
 
 export type FactorDetailsInput = z.TypeOf<typeof Schema>;
 
-const EditFactor: React.FC<EditFactorProps> = ({ dialogKey,fetchAgain }) => {
+const EditFactor: React.FC<EditFactorProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
 
   const form = useForm({
@@ -52,27 +53,22 @@ const EditFactor: React.FC<EditFactorProps> = ({ dialogKey,fetchAgain }) => {
   }, [data, form]);
 
   return (
-    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle className="text-base font-semibold text-[#36393c] mb-8">Edit Factor</DialogTitle>
-        </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-            <div className="space-y-4">
-              <div className=" w-full">
-                <TextField name="name" control={form.control} type="text" placeholder="Edit factor" />
-              </div>
+    <CustomDialog dialogKey={dialogKey} className="max-w-[350px] md:max-w-[500px] rounded-md" title="Edit Factor">
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
+          <div className="space-y-4 mt-4">
+            <div className=" w-full">
+              <TextField name="name" control={form.control} type="text" placeholder="Edit factor" />
             </div>
-            <div className=" flex justify-center ml-1 gap-3 mt-4">
-              <LoadingButton className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400">
-                Save
-              </LoadingButton>
-            </div>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+          </div>
+          <div className=" flex justify-center ml-1 gap-3 mt-4">
+            <LoadingButton className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400">
+              Save
+            </LoadingButton>
+          </div>
+        </form>
+      </Form>
+    </CustomDialog>
   );
 };
 

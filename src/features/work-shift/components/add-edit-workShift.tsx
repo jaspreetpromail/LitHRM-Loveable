@@ -152,7 +152,7 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="grid gap-1">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
               <TimePickerField
                 disabled={data}
                 isMandatory={true}
@@ -169,8 +169,8 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
                 label="End Time"
               />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <SelectField
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
+            <SelectField
                 isMandatory={true}
                 name="monday"
                 label="Monday"
@@ -188,8 +188,8 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
                 placeholder="Select Shift"
               />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <SelectField
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
+            <SelectField
                 isMandatory={true}
                 name="wednesday"
                 label="Wednesday"
@@ -207,8 +207,8 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
                 placeholder="Select Shift"
               />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <SelectField
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
+            <SelectField
                 isMandatory={true}
                 name="friday"
                 label="Friday"
@@ -236,8 +236,8 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
                 placeholder="Select Shift"
               />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 items-center">
-              <CheckboxField name="isDefault" control={form.control} label="For All Departments" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
+            <CheckboxField name="isDefault" control={form.control} label="For All Departments" />
               {!form.watch('isDefault') && (
                 <SelectField
                   name="departmentId"

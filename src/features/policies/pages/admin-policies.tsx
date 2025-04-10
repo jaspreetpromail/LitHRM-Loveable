@@ -1,7 +1,11 @@
+import Loader from '@/components/common/loaders/loader';
+import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
+import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
+import Pagination from '@/features/shared/pagination';
 import { search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, usePoliciesStore, useSidebarStore } from '@/stores';
 import { Policy } from '@/types/policies';
@@ -10,13 +14,9 @@ import { dateUtil } from '@/utils/date';
 import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import DeletePolicy from '../components/delete-policy';
-import EntitiesNotFound from '@/features/shared/entities-not-found';
-import Pagination from '@/features/shared/pagination';
-import SEO from '@/components/common/seo';
-import Loader from '@/components/common/loaders/loader';
 
 const AdminPolicies: React.FC = () => {
   const { expanded } = useSidebarStore();
@@ -82,8 +82,8 @@ const AdminPolicies: React.FC = () => {
             'bg-white  overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
             expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
             role === 'EMPLOYEE'
-              ? 'box-shadow h-[calc(100dvh-130px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-130px)] lg:h-[calc(100dvh-140px)]'
-              : 'shadow-lg h-[calc(100dvh-140px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-190px)] lg:h-[calc(100dvh-192px)]',
+              ? 'box-shadow h-[calc(100dvh-120px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-120px)] lg:h-[calc(100dvh-120px)]'
+              : 'shadow-lg h-[calc(100dvh-180px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-180px)] lg:h-[calc(100dvh-180px)]',
           )}
         >
           <table className="md:w-full w-max text-left">

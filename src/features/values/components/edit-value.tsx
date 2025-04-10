@@ -55,14 +55,14 @@ const EditValue: React.FC<EditValueProps> = ({ dialogKey,fetchAgain }) => {
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="max-w-[500px]">
+      <DialogContent className="max-w-[350px] md:max-w-[500px] rounded-md">
         <DialogHeader>
           <h2 className="text-base font-semibold text-[#36393c] mb-8">Edit Value</h2>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-            <div className="flex gap-5">
-              <div className="w-full">
+          <div className="flex flex-col md:flex-row gap-4 w-full">
+          <div className="w-full">
                 <TextField name="ratingName" control={form.control} type="text" placeholder="Rating name" />
               </div>
               <div className="w-full">

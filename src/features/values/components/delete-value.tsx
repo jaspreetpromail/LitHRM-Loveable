@@ -20,7 +20,7 @@ const DeleteValue: React.FC<DeleteValueProps> = ({ dialogKey,fetchAgain }) => {
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent>
+      <DialogContent className='md:max-w-[440px] max-w-[340px] rounded-md'>
         <DialogHeader>
           <DialogTitle>Delete value</DialogTitle>
         </DialogHeader>

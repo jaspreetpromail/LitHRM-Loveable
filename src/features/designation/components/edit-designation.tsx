@@ -78,9 +78,9 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle className="text-base font-semibold text-[#36393c] mb-8">Edit Designation</DialogTitle>
+      <DialogContent className="max-w-[350px] md:max-w-[500px] rounded-md">
+      <DialogHeader>
+          <DialogTitle className="text-base font-semibold text-[#36393c] mb-4">Edit Designation</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
