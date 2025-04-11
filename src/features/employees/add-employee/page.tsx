@@ -132,7 +132,7 @@ const AddEmployee = () => {
         officialInfo: {
           dateOfJoining: response.dateOfJoining,
           departmentId: response?.department?.id,
-          designation: response?.designation?.id,
+          designationId: response?.designation?.id,
           employeeId: response.employeeId,
           employeeType: response.employeeType,
           reportingManager: response.reportingManager,
