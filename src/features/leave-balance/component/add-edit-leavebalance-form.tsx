@@ -89,7 +89,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
 
   const fetchEmployee = async () => {
     try {
-      const response = await search<IEmployee>('profiles', { serverPaging: false });
+      const response = await search<IEmployee>('profiles', { serverPaging: false, query: { status: 'active ' } });
       if (response) setEntities(response);
     } catch (error) {
       toast.error('Error getting Employees ');
@@ -146,8 +146,8 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-        {/* total */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
+            {/* total */}
             <div>
               <TextField
                 isMandatory={true}
@@ -197,13 +197,13 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
             />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-          {/* valid from  */}
+            {/* valid from  */}
             <div>
               <DateField
                 isMandatory={true}
                 formClass="w-full"
                 name="validFrom"
-                disabledDates={(date) => date < new Date()}
+                // disabledDates={(date) => date < new Date()}
                 control={form.control}
                 label="Valid From"
               />
