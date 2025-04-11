@@ -169,7 +169,7 @@ export interface IOfficialInfo {
   employeeType?: string;
   dateOfJoining?: Date | string;
   employeeId?: string;
-  designation?: string;
+  designationId?: string;
   departmentId?: string;
   reportingManager?: string;
 }
