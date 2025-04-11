@@ -11,6 +11,7 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEditProjects from './components/add-edit-projects';
 import DeleteProjects from './components/delete-projects';
+import { Typography } from '@/components/common/typography';
 
 const Projects = () => {
   const { expanded } = useSidebarStore();
@@ -34,16 +35,8 @@ const Projects = () => {
     setFilters({ search: value });
   };
 
-  const addProjects = () => {
-    onDialogChange('addProjects', true);
-  };
-
   const deleteProjects = () => {
     onDialogChange('deleteProjects', true);
-  };
-
-  const editProjects = () => {
-    onDialogChange('editProjects', true);
   };
 
   const fetch = () => {};
@@ -90,7 +83,7 @@ const Projects = () => {
           placeholder="Search..."
         />
         <div className="flex justify-end w-full items-end">
-          <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-project', true)}>
+          <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-projects', true)}>
             + Add Project
           </Button>
         </div>
@@ -117,16 +110,16 @@ const Projects = () => {
             {projects.map((project) => (
               <tr key={project.id} className="hover:bg-[#F2F2F2] ">
                 <td className="p-2 pl-5">
-                  <span className="text-[#4a4949] w-max text-xs">{project.srNo}</span>
+                  <Typography variant='table'>{project.srNo}</Typography>
                 </td>
                 <td className="py-2">
-                  <span className="text-[#4a4949] w-max text-xs">{project?.projectCode}</span>
+                  <Typography variant='table'>{project?.projectCode}</Typography>
                 </td>
                 <td className="py-2">
-                  <span className="text-[#4a4949] w-max text-xs">{project?.startDate}</span>
+                  <Typography variant='table'>{project?.startDate}</Typography>
                 </td>
                 <td className="py-2">
-                  <span className="text-[#4a4949] w-max text-xs">{project?.projectName}</span>
+                  <Typography variant='table'>{project?.projectName}</Typography>
                 </td>
 
                 <td className="py-2">
@@ -148,7 +141,7 @@ const Projects = () => {
                       size={'sm'}
                       variant={'outline'}
                       className="border-orange-400"
-                      onClick={() => onDialogChange('add-edit-project', true, project)}
+                      onClick={() => onDialogChange('add-edit-projects', true, project)}
                     >
                       <Edit size={16} />
                     </Button>
@@ -176,7 +169,7 @@ const Projects = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <AddEditProjects fetchAgain={fetch} dialogKey="add-edit-project" />
+      <AddEditProjects fetchAgain={fetch} dialogKey="add-edit-projects" />
       <DeleteProjects fetchAgain={fetch} dialogKey="deleteProjects" />
     </Fragment>
   );

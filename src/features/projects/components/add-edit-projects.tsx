@@ -4,12 +4,11 @@ import { Typography } from '@/components/common/typography';
 import DateField from '@/components/form/date-field';
 import MultiSelectTags from '@/components/form/tags-input/select-tag';
 import TextField from '@/components/form/text-field';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { useDialogStore } from '@/stores';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
-import { SubmitHandler, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 interface AddProjectsProps {
@@ -90,7 +89,7 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
     setFormData((prev) => ({ ...prev, ...newData }));
   };
 
-  const prjctmbrsOptions = [
+  const membersOptions = [
     { label: 'Jashan', value: 'jashan' },
     { label: 'Balwinder', value: 'balwinder' },
     { label: 'Mohit', value: 'mohit' },
@@ -101,12 +100,19 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
     { label: 'Vinay', value: 'vinay' },
     { label: 'Navdeep', value: 'navdeep' },
     { label: 'Tanush', value: 'tanush' },
+  ]
 
+  const InchargeOption =[
+    { label: 'Mohit', value: 'mohit' },
+    { label: 'Jass', value: 'jass' },
+    { label: 'Rajat', value: 'rajat' },
+    { label: 'Karan', value: 'karan' },
+    { label: 'Vinay', value: 'vinay' },
   ]
 
   return (
     <CustomDialog
-      className="max-h-[520px] md:max-h-[100%] max-w-[500px] overflow-auto no-scrollbar"
+      className="max-h-[520px] md:max-h-[90%] max-w-[500px] overflow-auto no-scrollbar"
       dialogKey={dialogKey}
       title={isEditTrue ? 'Edit Project' : 'Add Project'}
     >
@@ -163,20 +169,21 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-            <TextField
-              name="projectIncharge"
-              control={form.control}
-              type="text"
-              placeholder="Project Incharge"
-              label="Project Incharge"
-              className="w-full mt-4"
-            />
+            <div className='w-full'>
+              <MultiSelectTags
+                name="projectIncharge"
+                control={form.control}
+                items={InchargeOption}
+                placeholder="Project Incharge"
+                label="Project Incharge"
+                />
+            </div>
 
             <div className='w-full'>
               <MultiSelectTags
                 name="projectMembers"
                 control={form.control}
-                items={prjctmbrsOptions}
+                items={membersOptions}
                 placeholder="Project Members"
                 label="Project Members"
               />
@@ -202,8 +209,8 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
           />
 
           <div className="flex flex-col">
-            <Typography variant="small">Project Status</Typography>
-            <div className="flex border rounded-lg overflow-hidden h-10">
+            <Typography variant="small" className='mt-1'>Project Status</Typography>
+            <div className="flex border rounded-lg overflow-hidden h-10 mt-1">
               {statusOptions.map((status) => (
                 <button
                   key={status}
@@ -224,8 +231,8 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
             </div>
           </div>
           <div className="flex flex-col">
-            <Typography variant="small">Priority</Typography>
-            <div className="flex border rounded-lg overflow-hidden h-10">
+            <Typography variant="small" className='mt-1'>Priority</Typography>
+            <div className="flex border rounded-lg overflow-hidden h-10 mt-1">
               {priorityOptions.map((level) => (
                 <button
                   key={level}
