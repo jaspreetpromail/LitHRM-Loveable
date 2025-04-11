@@ -8,6 +8,7 @@ import { create, search, update } from '@/http/generic-api';
 import { useDialogStore, useEmployeeStore, useLeaveTypeStore } from '@/stores';
 import { IEmployee } from '@/types/employee';
 import { ILeaveType, IRLeaveBalanceFrom } from '@/types/leave-management';
+import { dateUtil } from '@/utils/date';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -60,8 +61,9 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
   });
 
   const onSubmit: SubmitHandler<ValidSchemaFrom> = async (value) => {
-    let fromDate: string = new Date(value?.validFrom).toISOString()?.split('T')[0] || '';
-    let toDate: string = new Date(value?.validTo).toISOString()?.split('T')[0] || '';
+    let fromDate = dateUtil(value?.validFrom).format('yyyy-MM-dd');
+    let toDate = dateUtil(value?.validTo).format('yyyy-MM-dd');
+
     const payload = {
       validFrom: fromDate,
       validTo: toDate,
