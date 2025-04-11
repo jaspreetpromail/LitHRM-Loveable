@@ -29,7 +29,7 @@ const Pagination: React.FC<PaginationProps> = ({
   return (
     <div
       className={cn(
-        'bg-white bottom-2 fixed w-av grid items-center md:items-end grid-cols-1 md:grid-cols-2 gap-x-4 py-2 px-4',
+        'bg-white bottom-0 fixed w-av grid items-center md:items-end grid-cols-1 md:grid-cols-2 gap-x-4 py-2 px-4',
         totalPages === 0 ? 'hidden' : 'grid',
       )}
     >

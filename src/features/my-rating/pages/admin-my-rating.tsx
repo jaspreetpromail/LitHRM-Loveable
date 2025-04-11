@@ -97,13 +97,32 @@ const AdminMyRating = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Rating | Bteam" description="Rating page for Bteam" name="Bteam" type="webapp" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 justify-items-end gap-4 px-4 py-2 bg-[#E3E5E7]">
-        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
-        <div className="flex flex-col md:flex-row w-max justify-end sm:justify-start gap-4">
-          <MonthPicker resetFields={() => onSelectChange('')} onSelect={(data) => onSelectChange(data)} />
-          <YearPickerCustom resetTrigger={() => onYearChange(undefined)} callback={(data) => onYearChange(data)} />
+      <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+        {/* Search + Month/Year - span 2 columns */}
+        <div className="flex justify-between items-center gap-4 col-span-1 md:col-span-2 lg:col-span-2 xl:col-span-2 flex-col md:flex-row">
+          <DebouncedSearchInput
+            className="w-full md:max-w-96"
+            onSearch={onSearch}
+            value={filters?.search}
+            placeholder="Search..."
+          />
+          <div className="flex gap-4 w-full flex-col sm:flex-row">
+            <MonthPicker
+              className="lg:w-max w-full"
+              full
+              resetFields={() => onSelectChange('')}
+              onSelect={(data) => onSelectChange(data)}
+            />
+            <YearPickerCustom
+              className="lg:w-max w-full justify-between"
+              resetTrigger={() => onYearChange(undefined)}
+              callback={(data) => onYearChange(data)}
+            />
+          </div>
         </div>
-        <div className="flex flex-col md:flex-row justify-end w-max items-end">
+
+        {/* Button in last column aligned right */}
+        <div className="flex justify-end items-center col-span-1 md:col-span-2 lg:col-span-1 ">
           <Button variant="primary" className="w-max" onClick={addEmployeeRating}>
             + Rate Employee
           </Button>

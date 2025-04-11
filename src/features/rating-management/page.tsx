@@ -168,7 +168,7 @@ const RatingManagement = () => {
           />
         )}
 
-        <div className="flex justify-end w-full col-span-1 sm:col-span-1 md:col-span-2 lg:col-span-1 xl:col-span-1 items-end">
+        <div className="flex justify-end w-full col-span-1 sm:col-span-1 md:col-span-1 lg:col-span-1 xl:col-span-1 items-end">
           <Button variant="primary" className="w-max" onClick={() => addRatings()}>
             + Add Ratings
           </Button>
@@ -178,7 +178,7 @@ const RatingManagement = () => {
       <Fragment>
         <div
           className={cn(
-            'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+            'bg-white shadow-lg h-[calc(100dvh-350px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
             expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
           )}
         >

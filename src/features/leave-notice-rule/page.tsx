@@ -132,7 +132,7 @@ const LeaveNoticeRule = () => {
             )}
           >
             {action !== 'maxRule' && (
-              <table className="lg:w-full w-max">
+              <table className="md:w-full w-max">
                 <thead className="text-[#a9abac] text-xs">
                   <tr className="h-12 border-b">
                     <th align="left" className="pl-5 p-2 font-thin">
@@ -156,7 +156,7 @@ const LeaveNoticeRule = () => {
                     <th align="center" className="p-2 font-thin">
                       Approval Allowed
                     </th>
-                    <th align="right" className="p-2 pr-5 font-thin">
+                    <th align="right" className="p-2 pr-5 font-thin md:flex-col lg:flex-row">
                       Actions
                     </th>
                   </tr>
@@ -196,7 +196,7 @@ const LeaveNoticeRule = () => {
                         <Typography variant="table">{item?.allowManagerApproval ? 'yes' : 'no'}</Typography>
                       </td>
                       <td align="right" className="pr-4 p-2">
-                        <div className="flex justify-end w-full gap-2">
+                        <div className="flex justify-end w-full gap-2 md:flex-col lg:flex-row">
                           <Button
                             size={'sm'}
                             variant={'outline'}
@@ -252,7 +252,7 @@ const LeaveNoticeRule = () => {
                     <th align="center" className="p-1 font-thin">
                       Manager Approval
                     </th>
-                    <th align="right" className="p-1 pr-5 font-thin">
+                    <th align="right" className="p-1 pr-5 font-thin md:flex-col lg:flex-row">
                       Actions
                     </th>
                   </tr>
@@ -310,7 +310,7 @@ const LeaveNoticeRule = () => {
                           </Typography>
                         </td>
                         <td align="right" className="pr-4 p-2">
-                          <div className="flex w-full justify-end gap-2">
+                          <div className="flex w-full justify-end gap-2 md:flex-col lg:flex-row">
                             <Button
                               size="sm"
                               variant="outline"

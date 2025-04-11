@@ -237,7 +237,7 @@ const AdminLeaves = () => {
                       </div>
                     </td>
 
-                    <td className="p-2 w-28">
+                    <td className="p-2 w-3/12">
                       <span className="text-xs capitalize text-[#4a4949]">{leave?.leaveType?.name ?? 'N/A'}</span>
                     </td>
 

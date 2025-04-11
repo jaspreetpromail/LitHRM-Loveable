@@ -65,12 +65,12 @@ const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey, fetchAgain }
   useEffect(()=>{
     return ()=> form.reset()
   },[dialogs[dialogKey]])
-
+ 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="max-w-[500px]">
+      <DialogContent className="max-w-[350px] md:max-w-[500px] rounded-md">
         <DialogHeader>
-          <h2 className="text-base font-semibold text-[#36393c] mb-8">Add Designation</h2>
+          <h2 className="text-base font-semibold text-[#36393c] mb-4">Add Designation</h2>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>

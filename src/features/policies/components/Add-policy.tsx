@@ -84,13 +84,9 @@ const AddPolicy = () => {
     try {
       setLoading(true);
 
-      if (id) {
-        await update<IEditPolicy, IPolicies>('policies', id, payload);
-        console.log('Policy updated successfully');
-      } else {
-        await create<IPolicies, IPolicies>('policies', payload);
-        console.log('Policy created successfully');
-      }
+      await create<IPolicies, IPolicies>('policies', payload);
+      console.log('Policy created successfully');
+
       navigate(Paths.POLICIES);
     } catch (error) {
       console.error('Error saving policy:', error);

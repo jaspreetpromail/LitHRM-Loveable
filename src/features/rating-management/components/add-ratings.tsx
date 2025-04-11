@@ -165,7 +165,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)} modal>
-      <DialogContent className="max-w-[500px]" onInteractOutside={(event) => event.preventDefault()}>
+      <DialogContent className="max-w-[350px] md:max-w-[500px] rounded-md" onInteractOutside={(event) => event.preventDefault()}>
         <DialogHeader>
           <h2 className="text-base font-semibold text-[#36393c] mb-8">Add Rating</h2>
         </DialogHeader>

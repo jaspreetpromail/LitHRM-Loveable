@@ -12,10 +12,27 @@ const ProjectsPage = lazyLoad(
   },
 );
 
+const ProjectsDetails = lazyLoad(
+  () => import('@/features/projects/components/projects-details'),
+  (module) => module.default,
+  {
+    fallback: <ModuleLoader />,
+  },
+);
+
 export const projectsRoutes = [
   {
     path: Paths.PROJECTS,
     element: <ProjectsPage />,
+    layout: MainLayout,
+    guard: (user: UserModel, isAuthenticated: boolean) =>
+      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
+    redirectRoute: Paths.LOGIN,
+  },
+
+  {
+    path: Paths.PROJECTS_DETAILS,
+    element: <ProjectsDetails />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
       isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),

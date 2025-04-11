@@ -14,7 +14,8 @@ interface DeleteEventProps {
 }
 
 const DeleteEvent: React.FC<DeleteEventProps> = ({ dialogKey, fetchAgain }) => {
-  const { onDialogChange, data } = useDialogStore();
+  const { dialogs, onDialogChange, data } = useDialogStore();
+  
   const [loading, setLoading] = useState(false);
 
   const deleteEvent = async () => {
@@ -33,14 +34,17 @@ const DeleteEvent: React.FC<DeleteEventProps> = ({ dialogKey, fetchAgain }) => {
   };
 
   return (
-    <CustomDialog dialogKey={dialogKey} title="Delete Event">
+    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
+    <DialogContent className='md:max-w-[440px] max-w-[350px] rounded-md'>
+      <DialogHeader>
+        <DialogTitle>Delete Event</DialogTitle>
+      </DialogHeader>
       <div className="flex items-center gap-2">
-        <Typography variant="small">Are you sure you really wanna Delete Event?</Typography>
-        <LoadingButton isLoading={loading} onClick={() => deleteEvent()}>
-          Yes
-        </LoadingButton>
+        <DialogDescription>Are you sure you really wanna Delete Event ?</DialogDescription>
+        <Button onClick={deleteEvent}>Yes</Button>
       </div>
-    </CustomDialog>
+    </DialogContent>
+  </Dialog>
   );
 };
 

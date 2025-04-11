@@ -97,10 +97,11 @@ const Attendance = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Attendance | Bteam" description="Attendance page for Bteam" name="Bteam" type="webapp" />
-      <div className="grid grid-cols-1 md:grid-cols-2 justify-items-center gap-2 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
+      <div className="flex flex-col md:flex-row justify-between justify-items-center gap-2 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+        <DebouncedSearchInput className="w-full md:w-[70%] lg:w-[35%]" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
+        <div></div>
         <div className="flex justify-end w-full items-end">
-          <Button variant="primary" className="w-max ml-4" onClick={addAttendance}>
+          <Button variant="primary" className="w-max" onClick={addAttendance}>
             + Add Attendance
           </Button>
         </div>
@@ -110,7 +111,7 @@ const Attendance = () => {
         <Fragment>
           <div
             className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-232px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-170px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+              'bg-white shadow-lg h-[calc(100dvh-232px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-150px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
               expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
             )}
           >

@@ -1,20 +1,34 @@
-import { Fragment } from 'react/jsx-runtime';
-import Header, { HeaderPageTitle } from '../shared/header';
 import DebouncedSearchInput from '@/components/common/debounced-input';
+import SEO from '@/components/common/seo';
 import { Button } from '@/components/ui/button';
+import { Paths } from '@/constants';
 import { useDialogStore, useProjectsStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
-import AddProjects from './components/add-projects';
-import DeleteProjects from './components/delete-projects';
-import EditProjects from './components/edit-projects';
 import { Edit, Trash } from 'lucide-react';
-import SEO from '@/components/common/seo';
+import { useNavigate } from 'react-router-dom';
+import { Fragment } from 'react/jsx-runtime';
+import Header, { HeaderPageTitle } from '../shared/header';
+import Pagination from '../shared/pagination';
+import AddEditProjects from './components/add-edit-projects';
+import DeleteProjects from './components/delete-projects';
 
 const Projects = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
-
-  const { entities: items, filters, setFilters } = useProjectsStore();
+  const navigate = useNavigate();
+  const {
+    entities: items,
+    filters,
+    setFilters,
+    pageNo,
+    pageSize,
+    setEntities,
+    totalRecords,
+    setPageNumber,
+    setPageSize,
+    isNextDisabled,
+    isPrevDisabled,
+  } = useProjectsStore();
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -40,7 +54,7 @@ const Projects = () => {
       srNo: 1,
       projectCode: 'A001',
       startDate: '01-04-2025',
-      projectName: 'Project Alpha',
+      projectName: 'GardenStead',
       isActive: true,
     },
     {
@@ -48,7 +62,7 @@ const Projects = () => {
       srNo: 2,
       projectCode: 'A002',
       startDate: '02-04-2025',
-      projectName: 'Project Beta',
+      projectName: 'Rhea',
       isActive: false,
     },
     {
@@ -56,7 +70,7 @@ const Projects = () => {
       srNo: 3,
       projectCode: 'P003',
       startDate: '03-04-2025',
-      projectName: 'Project Gamma',
+      projectName: 'ShipdDistrict',
       isActive: true,
     },
   ];
@@ -68,11 +82,15 @@ const Projects = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Projects | Bteam" description="Projects page for Bteam" name="Bteam" type="webapp" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
-        <div></div>
-        <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max" onClick={addProjects}>
+      <div className="flex flex-col md:flex-row justify-between justify-items-center gap-2 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+        <DebouncedSearchInput
+          className="w-full md:w-[70%] lg:w-[35%]"
+          onSearch={onSearch}
+          value={filters?.search}
+          placeholder="Search..."
+        />
+        <div className="flex justify-end w-full items-end">
+          <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-project', true)}>
             + Add Project
           </Button>
         </div>
@@ -80,7 +98,7 @@ const Projects = () => {
 
       <div
         className={cn(
-          'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+          'bg-white shadow-lg h-[calc(100dvh-210px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-170px)] lg:h-[calc(100dvh-172px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
           expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
         )}
       >
@@ -123,11 +141,14 @@ const Projects = () => {
 
                 <td className="p-2 pr-3">
                   <div className="flex justify-end gap-2">
+                    <Button onClick={() => navigate(Paths.PROJECTS + '/' + project?.id)} size={'sm'}>
+                      View
+                    </Button>
                     <Button
                       size={'sm'}
                       variant={'outline'}
-                      onClick={editProjects}
                       className="border-orange-400"
+                      onClick={() => onDialogChange('add-edit-project', true, project)}
                     >
                       <Edit size={16} />
                     </Button>
@@ -135,7 +156,8 @@ const Projects = () => {
                       size={'sm'}
                       variant={'outline'}
                       className="border-red-500 text-red-500"
-                      onClick={deleteProjects}                    >
+                      onClick={deleteProjects}
+                    >
                       <Trash size={16} />
                     </Button>
                   </div>
@@ -145,9 +167,17 @@ const Projects = () => {
           </tbody>
         </table>
       </div>
-      <EditProjects fetchAgain={fetch} dialogKey="editProjects" />
+      <Pagination
+        pageNo={pageNo}
+        pageSize={pageSize}
+        totalRecords={totalRecords}
+        isNextDisabled={isNextDisabled}
+        isPrevDisabled={isPrevDisabled}
+        setPageNumber={setPageNumber}
+        setPageSize={setPageSize}
+      />
+      <AddEditProjects fetchAgain={fetch} dialogKey="add-edit-project" />
       <DeleteProjects fetchAgain={fetch} dialogKey="deleteProjects" />
-      <AddProjects fetchAgain={fetch} dialogKey="addProjects" />
     </Fragment>
   );
 };

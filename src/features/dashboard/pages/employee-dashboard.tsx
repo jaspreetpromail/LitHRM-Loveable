@@ -1,6 +1,14 @@
-import FilterSelect from '@/components/common/filter-select';
 import SEO from '@/components/common/seo';
+import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import DeleteLeave from '@/features/leaves/components/delete-leave';
+import LeaveAction from '@/features/leaves/components/leave-action';
 import { useActionStore } from '@/features/leaves/components/toggle-store';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { create, search } from '@/http/generic-api';
@@ -10,18 +18,9 @@ import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { Check, Info, X } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import CheckInOut from '../components/check-in-out';
 import NotificationsList from '../components/notifications-list';
-import { Typography } from '@/components/common/typography';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import DeleteLeave from '@/features/leaves/components/delete-leave';
-import LeaveAction from '@/features/leaves/components/leave-action';
-import toast from 'react-hot-toast';
 
 interface IRequestStatus {
   leaveId: string;
@@ -66,8 +65,10 @@ const EmployeeDashboard = () => {
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
 
   const fetch = async () => {
-    const response = await search<ILeave>('leaves', {
-      query: { status: 'approved', currentDate: true },
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const response = await search<ILeave>('leaves/dashboard/search', {
+      query: { statusType: today.toISOString() },
       serverPaging: false,
     });
     if (response) setEntities(response);
@@ -164,7 +165,7 @@ const EmployeeDashboard = () => {
           {leaves?.length > 0 && (
             <div className="bg-white mb-4 rounded-lg ">
               <Typography variant="body" className="font-semibold mb-2">
-                Upcoming Leaves
+                Today's Leaves
               </Typography>
               <div className="border overflow-auto no-scrollbar rounded-xl">
                 <table className="md:w-full w-max  ">
@@ -301,7 +302,7 @@ const EmployeeDashboard = () => {
                             </span>
                             <DropdownMenu>
                               <DropdownMenuTrigger className="focus:outline-none">
-                                <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
+                                <img src="/images/options.svg" className="w-5 h-5" alt="" />
                               </DropdownMenuTrigger>
                               <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
                                 <DropdownMenuItem

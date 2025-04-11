@@ -32,8 +32,8 @@ const DeleteWorkShift: React.FC<DeleteWorkShiftProps> = ({ dialogKey, fetchAgain
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent>
-        <DialogHeader>
+    <DialogContent className='md:max-w-[470px] max-w-[350px] rounded-md'>
+    <DialogHeader>
           <DialogTitle>Delete Work Shift</DialogTitle>
         </DialogHeader>
         <div className="flex items-center gap-2">

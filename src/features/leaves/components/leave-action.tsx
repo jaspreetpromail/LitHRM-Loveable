@@ -9,6 +9,7 @@ import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useActionStore } from './toggle-store';
+import { Button } from '@/components/ui/button';
 
 interface LeaveActionProps {
   dialogKey: string;
@@ -51,8 +52,8 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain }) => {
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent>
-        <DialogHeader>
+      <DialogContent className='md:max-w-[460px] max-w-[340px] rounded-md'>
+      <DialogHeader>
           <DialogTitle className="capitalize">{data?.path} Leave</DialogTitle>
         </DialogHeader>
         <Form {...form}>
@@ -61,7 +62,7 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain }) => {
             // className=" flex flex-col justify-between w-full h-3/4"
             // noValidate
           >
-            <div
+            <div className='flex gap-2'
               // className={cn(
               //   'flex items-center gap-2',
               //   data?.path === 'approve' || data?.path === 'edit'  ? 'flex-col' : 'flex-row',
@@ -96,12 +97,14 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain }) => {
                 />
               )} */}
 
-              <LoadingButton
+              {/* <LoadingButton
               //  disabled={data?.path === 'edit'} 
                className="items-center bg-orange-400 py-3 px-6 hover:bg-orange-400"
                >
                 Yes
-                </LoadingButton>
+                </LoadingButton> */}
+                <Button className='mb-3'>Yes</Button>
+
             </div>
           </form>
         </Form>

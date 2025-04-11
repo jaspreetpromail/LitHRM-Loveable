@@ -59,7 +59,7 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="max-w-[500px]">
+      <DialogContent className="max-w-[350px] md:max-w-[500px] rounded-md">
         <DialogHeader>
           <div className="flex gap-5">
             <DialogTitle>Add Value</DialogTitle>

@@ -19,8 +19,8 @@ const DeleteRating: React.FC<DeleteRatingProps> = ({ dialogKey,refetch }) => {
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent>
-        <DialogHeader>
+      <DialogContent className='md:max-w-[450px] max-w-[340px] rounded-md'>
+      <DialogHeader>
           <DialogTitle>Delete Rating</DialogTitle>
         </DialogHeader>
         <div className="flex items-center gap-2">

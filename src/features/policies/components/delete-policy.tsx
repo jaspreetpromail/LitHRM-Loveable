@@ -23,7 +23,7 @@ const DeletePolicy: React.FC<DeletePolicyProps> = ({ dialogKey, fetchAgain }) =>
   };
 
   return (
-    <CustomDialog dialogKey={dialogKey} className="max-w-[450px]" title="Delete Policy">
+    <CustomDialog dialogKey={dialogKey} className="md:max-w-[440px] max-w-[340px] rounded-md" title="Delete Policy">
       <div className="flex items-center gap-2">
         <DialogDescription>Are you sure you really wanna Delete Policy ?</DialogDescription>
         <Button onClick={deletePolicy}>Yes</Button>
