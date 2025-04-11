@@ -8,6 +8,7 @@ import { create, search, update } from '@/http/generic-api';
 import { useDialogStore, useEmployeeStore, useLeaveTypeStore } from '@/stores';
 import { IEmployee } from '@/types/employee';
 import { ILeaveType, IRLeaveBalanceFrom } from '@/types/leave-management';
+import { dateUtil } from '@/utils/date';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -60,8 +61,9 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
   });
 
   const onSubmit: SubmitHandler<ValidSchemaFrom> = async (value) => {
-    let fromDate: string = new Date(value?.validFrom).toISOString()?.split('T')[0] || '';
-    let toDate: string = new Date(value?.validTo).toISOString()?.split('T')[0] || '';
+    let fromDate = dateUtil(value?.validFrom).format('yyyy-MM-dd');
+    let toDate = dateUtil(value?.validTo).format('yyyy-MM-dd');
+
     const payload = {
       validFrom: fromDate,
       validTo: toDate,
@@ -89,7 +91,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
 
   const fetchEmployee = async () => {
     try {
-      const response = await search<IEmployee>('profiles', { serverPaging: false });
+      const response = await search<IEmployee>('profiles', { serverPaging: false, query: { status: 'active ' } });
       if (response) setEntities(response);
     } catch (error) {
       toast.error('Error getting Employees ');
@@ -146,8 +148,8 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-        {/* total */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
+            {/* total */}
             <div>
               <TextField
                 isMandatory={true}
@@ -197,13 +199,13 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
             />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-          {/* valid from  */}
+            {/* valid from  */}
             <div>
               <DateField
                 isMandatory={true}
                 formClass="w-full"
                 name="validFrom"
-                disabledDates={(date) => date < new Date()}
+                // disabledDates={(date) => date < new Date()}
                 control={form.control}
                 label="Valid From"
               />
