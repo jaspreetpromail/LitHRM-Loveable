@@ -141,8 +141,8 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
                   name="startTime"
                   type="time"
                   control={form.control}
-                  label="Start Time"
-                  placeholder="Start time"
+                  label="Check-In"
+                  placeholder="Check-In"
                 />
               </div>
               <div className="w-full">
@@ -152,8 +152,8 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
                   name="endTime"
                   type="time"
                   control={form.control}
-                  label="End Time"
-                  placeholder="End time"
+                  label="Check-Out"
+                  placeholder="Check-Out"
                 />
               </div>
             </div>
@@ -171,7 +171,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
               </div>
             </div>
             <div className="flex gap-4">
-              <div className="w-full">
+              {/* <div className="w-full">
                 <SelectField
                   isMandatory={true}
                   name="status"
@@ -180,7 +180,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
                   label="Status"
                   placeholder="Status"
                 />
-              </div>
+              </div> */}
               {/* <div className="w-full">
                 <SelectField
                   isMandatory={true}

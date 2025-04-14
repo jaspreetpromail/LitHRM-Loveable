@@ -4,8 +4,8 @@ import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { search } from '@/http/generic-api';
-import { useAttendanceStore, useDialogStore, useLoadingStore, useSidebarStore } from '@/stores';
-import { IAttendance } from '@/types/employee';
+import { useAttendanceStore, useDialogStore, useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
+import { IAttendance, IEmployee } from '@/types/employee';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { useEffect, useState, useTransition } from 'react';
@@ -15,8 +15,15 @@ import Pagination from '../shared/pagination';
 import AddAttendance from './components/add-attendance';
 import DeleteAttendance from './components/delete-attendance';
 import EditAttendance from './components/edit-attendance';
-import { Edit, Trash } from 'lucide-react';
+import { Edit, Import, Trash } from 'lucide-react';
 import SEO from '@/components/common/seo';
+import FilterSelect from '@/components/common/filter-select';
+import { DayPicker } from 'react-day-picker';
+import { date } from 'zod';
+import Datepicker from '@/components/common/date-picker';
+import toast from 'react-hot-toast';
+import UploadFile from './components/upload-file';
+import { convertTo12Hour } from '@/utils/helpers';
 
 const Attendance = () => {
   const {
@@ -30,13 +37,14 @@ const Attendance = () => {
     setPageNumber,
     setPageSize,
     isNextDisabled,
-    isPrevDisabled, 
+    isPrevDisabled,
     reset,
   } = useAttendanceStore();
 
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
   const [isLoading, setLoading] = useState<boolean>(false);
+  const { entities: employee, setEntities: setEmployee } = useEmployeeStore();
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -44,6 +52,10 @@ const Attendance = () => {
 
   const addAttendance = () => {
     onDialogChange('addAttendance', true);
+  };
+
+  const uploadFile = () => {
+    onDialogChange('upload-file', true);
   };
 
   const deleteAttendance = (id: string) => {
@@ -72,12 +84,44 @@ const Attendance = () => {
     }
   };
 
-  const onDepSelectChange = (value: string) => {
+  const empOptions = [
+    ...(employee?.map((item) => ({ value: item?.id, label: item?.fullName })) || []),
+    { value: 'all', label: 'All' },
+  ];
+
+  const fetchEmployees = async () => {
+    try {
+      setLoading(true);
+      const response = await search<IEmployee>('profiles', {
+        pageNo,
+        pageSize,
+        query: { status: 'active', ...filters },
+      });
+      if (response) {
+        setEmployee(response);
+      }
+    } catch (error) {
+      toast.error('Error getting Employees ');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onEmpSelectChange = (value: string) => {
     if (value === 'all') {
       setFilters({});
       return;
     }
-    setFilters({ ...filters, departmentName: value });
+    setFilters({ ...filters, employeeId: value });
+  };
+
+  const onDateChange = (value?: Date) => {
+    const date = dateUtil(value).format('yyyy-MM-dd');
+    if (value) {
+      setFilters({ ...filters, date: date });
+    } else {
+      setFilters({ ...filters, date: '' });
+    }
   };
 
   useEffect(() => {
@@ -85,10 +129,14 @@ const Attendance = () => {
   }, [pageNo, pageSize, filters]);
 
   useEffect(() => {
+    fetchEmployees();
+  }, []);
+
+  useEffect(() => {
     return () => {
       setFilters({});
     };
-  },[]);
+  }, []);
 
   return (
     <Fragment>
@@ -97,10 +145,27 @@ const Attendance = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Attendance | Bteam" description="Attendance page for Bteam" name="Bteam" type="webapp" />
-      <div className="flex flex-col md:flex-row justify-between justify-items-center gap-2 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput className="w-full md:w-[70%] lg:w-[35%]" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
-        <div></div>
-        <div className="flex justify-end w-full items-end">
+      <div
+        className={cn(
+          'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center md:justify-items-start gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]',
+          expanded ? 'lg:grid-cols-3' : 'lg:grid-cols-4',
+        )}
+      >
+        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
+        <FilterSelect
+          key={employee.length}
+          title="Employees"
+          className="w-full "
+          placeholder="Filter By Employees"
+          options={empOptions}
+          onChange={onEmpSelectChange}
+        />
+        <Datepicker callback={(data) => onDateChange(data)} />
+
+        <div className="flex flex-col items-center md:flex-row justify-end w-full md:items-end gap-2 ">
+          <Button variant="primary" className="w-max" onClick={uploadFile}>
+            Import
+          </Button>
           <Button variant="primary" className="w-max" onClick={addAttendance}>
             + Add Attendance
           </Button>
@@ -119,9 +184,10 @@ const Attendance = () => {
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
                   <th className="pl-6 font-thin">Details</th>
-                  <th className="p-2 font-thin">Start Time</th>
-                  <th className="p-2 font-thin">End Time</th>
                   <th className="p-2 font-thin">Date</th>
+                  <th className="p-2 font-thin">Check-In</th>
+                  <th className="p-2 font-thin">Check-out</th>
+                  <th className="p-2 font-thin">Total Hours</th>
                   <th className="md:pr-4 p-2 font-thin">Status</th>
                   <th className="pr-8 p-2 font-thin text-end">Actions</th>
                 </tr>
@@ -147,35 +213,22 @@ const Attendance = () => {
                     </td>
 
                     <td className="p-2">
-                      <span className="text-[#4a4949] text-xs">
-                        {item.startTime && !isNaN(new Date(item.startTime).getTime())
-                          ? new Date(item.startTime).toLocaleTimeString([], {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                              hour12: true,
-                            })
-                          : '--'}
-                      </span>
-                    </td>
-
-                    <td className="w-max p-2">
-                      <span className="text-[#4a4949] text-xs">
-                        {item.endTime && !isNaN(new Date(item.endTime).getTime())
-                          ? new Date(item.endTime).toLocaleTimeString([], {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                              hour12: true,
-                            })
-                          : '--'}
-                      </span>
-                    </td>
-
-                    <td className="p-2">
                       <div className="flex items-center gap-2">
                         <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                         <Typography variant="table">{dateUtil(item?.date).format('dd-MM-yyyy')}</Typography>
                       </div>
                     </td>
+
+                    <td className="p-2">
+                      <span className="text-[#4a4949] text-xs">{item.startTime ? convertTo12Hour(item.startTime) : '--'}</span>
+                    </td>
+
+                    <td className="w-max p-2">
+                      <span className="text-[#4a4949] text-xs">{item.endTime ? convertTo12Hour(item.endTime) : '--'}</span>
+                    </td>
+
+                    <td>  <span className="text-[#4a4949] text-xs">{item.totalHours 
+                    || '--'}</span></td>
 
                     <td className="p-2">
                       <Typography variant="table">{item.status}</Typography>
@@ -219,6 +272,7 @@ const Attendance = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
+      <UploadFile refetch={fetch} dialogKey="upload-file" />
       <AddAttendance fetchAgain={fetch} dialogKey="addAttendance" />
       <DeleteAttendance fetchAgain={fetch} dialogKey="deleteAttendance" />
       <EditAttendance fetchAgain={fetch} dialogKey="editAttendance" />

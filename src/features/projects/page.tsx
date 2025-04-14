@@ -99,10 +99,10 @@ const Projects = () => {
           <thead className="text-[#a9abac] text-xs">
             <tr className="h-12 border-b w-max">
               <th className="pl-5 font-thin">Sr.No</th>
-              <th className="font-thin">Project Code</th>
-              <th className="font-thin">Start Date</th>
-              <th className="font-thin">Project Name</th>
-              <th className="font-thin">Status</th>
+              <th className="p-2 font-thin">Project Code</th>
+              <th className="p-2 font-thin">Start Date</th>
+              <th className="p-2 font-thin">Project Name</th>
+              <th className="p-2 font-thin">Status</th>
               <th className="text-end pr-5 font-thin">Action</th>
             </tr>
           </thead>
@@ -112,24 +112,24 @@ const Projects = () => {
                 <td className="p-2 pl-5">
                   <Typography variant='table'>{project.srNo}</Typography>
                 </td>
-                <td className="py-2">
+                <td className="p-2">
                   <Typography variant='table'>{project?.projectCode}</Typography>
                 </td>
-                <td className="py-2">
+                <td className="p-2">
                   <Typography variant='table'>{project?.startDate}</Typography>
                 </td>
-                <td className="py-2">
+                <td className="p-2">
                   <Typography variant='table'>{project?.projectName}</Typography>
                 </td>
 
-                <td className="py-2">
-                  <span
-                    className={`px-2 py-1 text-xs rounded-md font-medium ${
+                <td className="p-2">
+                  <div
+                    className={`py-1 px-3 w-max  text-xs rounded-2xl font-medium ${
                       project.isActive ? 'bg-green-200 text-green-700' : 'bg-red-200 text-red-700'
                     }`}
                   >
                     {project.isActive ? 'Active' : 'Inactive'}
-                  </span>
+                  </div>
                 </td>
 
                 <td className="p-2 pr-3">

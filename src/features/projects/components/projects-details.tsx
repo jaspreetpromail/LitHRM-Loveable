@@ -104,9 +104,9 @@ const ProjectsDetails = () => {
       startDate: '01-04-2025',
       lastUpdated: '05-04-2025',
       projectIncharge: 'Alice Morgan',
-      projectMembers: ['John', 'Emma', 'Raj'],
+      projectMembers: ['jass, ', 'karan, ', 'rajat'],
       projectDescription: 'Urban gardening app for smart homes.',
-      documents: ['specs.pdf', 'wireframes.png'],
+      documents: ['specs.pdf, ', 'wireframes.png'],
       projectStatus: 'Active',
       priority: 'High',
       isActive: true,
@@ -132,7 +132,7 @@ const ProjectsDetails = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 p-3 bg-[#E3E5E7]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 p-3 bg-[#E3E5E7]">
         <div className="w-full h-10 flex bg-white gap-1 rounded-full relative p-1">
           <span
             className={cn(
@@ -340,7 +340,7 @@ const ProjectsDetails = () => {
                     Is Active
                     </Typography>
                   <div
-                    className={`px-2 py-2 w-16 flex justify-center text-xs rounded-2xl font-medium ${
+                    className={`px-3 py-1 w-max flex justify-center text-xs rounded-2xl font-medium ${
                       project.isActive ? 'bg-green-200 text-green-700' : 'bg-red-200 text-red-700'
                     }`}
                   >

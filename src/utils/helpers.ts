@@ -107,3 +107,13 @@ export const getImgFromFile = (file: File): Promise<string | ArrayBuffer | null>
     reader.readAsDataURL(file);
   });
 };
+
+export const convertTo12Hour = (time24:string) => {
+ 
+  const time = time24 ? time24 : ''
+  const [hourStr, minute, second] = time?.split(':');
+  let hour = parseInt(hourStr, 10);
+  const ampm = hour >= 12 ? 'PM' : 'AM';
+  hour = hour % 12 || 12; // convert 0 to 12 for 12 AM
+  return `${hour}:${minute}:${second} ${ampm}`;
+}

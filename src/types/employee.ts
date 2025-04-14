@@ -68,6 +68,7 @@ export interface IAttendance {
   endTime: string;
   status: string;
   imgUrl: string;
+  totalHours:string;
   employee: {
     id: string;
     fullName: string;
