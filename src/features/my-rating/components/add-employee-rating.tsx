@@ -125,13 +125,13 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
   };
 
   const fetchFactors = async () => {
-    const departmentId = selectedEmployee?.department?.id as string;
+    const designationId = selectedEmployee?.designation?.id as string;
 
     try {
       setFactorLoading(true);
       const response = await search<IDepartmentRatingFactor>('departmentRatingFactors', {
         serverPaging: false,
-        query: { departmentId: departmentId },
+        query: { designationId: designationId },
       });
       if (response) {
         setEntities(response);
