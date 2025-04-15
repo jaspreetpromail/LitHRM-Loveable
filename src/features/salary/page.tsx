@@ -5,7 +5,12 @@ import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { DESIGNATION } from '@/constants/select-options';
 import { useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
@@ -29,25 +34,27 @@ const Salary = () => {
     setFilters({ search: value });
   };
 
-  const userData = [
+  const salaryData = [
     {
       id: '1',
       employeeId: '6600311',
       fullName: 'Johnson Swiss',
       month: 'JANUARY',
-      phone: '+91-9876543210',
-      email: 'johnson.swiss1234@gmail.com',
-      date: '29 Jan 2021',
-      status: 'Draft',
+      fromdate: '01-jan-2025',
+      toDate: '31-jan-2025',
+      deductionAmount: '$200',
+      netAmount: '$1800',
+      status: 'Paid',
     },
     {
       id: '2',
       employeeId: '6600312',
       fullName: 'Lavern Simonis',
       month: 'JANUARY',
-      phone: '+91-9876543210',
-      email: 'johnson.swiss1234@gmail.com',
-      date: '29 Jan 2021',
+      fromdate: '01-jan-2025',
+      toDate: '31-jan-2025',
+      deductionAmount: '$100',
+      netAmount: '$1900',
       status: 'Unpaid',
     },
     {
@@ -55,10 +62,11 @@ const Salary = () => {
       employeeId: '6600313',
       fullName: 'Laury Waters',
       month: 'JANUARY',
-      phone: '+91-9876543210',
-      email: 'johnson.swiss1234@gmail.com',
-      date: '29 Jan 2021',
-      status: 'Paid',
+      fromdate: '01-jan-2025',
+      toDate: '31-01-2025',
+      deductionAmount: '$150',
+      netAmount: '$1850',
+      status: 'Draft',
     },
   ];
 
@@ -74,8 +82,7 @@ const Salary = () => {
         <FilterSelect className="w-full" placeholder="Filter" options={DESIGNATION} onChange={onSelectChange} />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           <Button variant="primary" className="w-max gap-2">
-            <img src='public/images/Frame.svg' className='h-4 w-4' />
-            Export Salary
+            Add Salary
           </Button>
         </div>
       </div>
@@ -93,15 +100,16 @@ const Salary = () => {
                 <tr className="h-12 border-b">
                   <th className="pl-6 font-thin">Employee</th>
                   <th className="pl-2 font-thin">Month</th>
-                  <th className="pl-2 font-thin">Contact Details</th>
-                  <th className="pl-2 font-thin">Last Paid</th>
+                  <th className="pl-2 font-thin">Duration</th>
+                  <th className="pl-2 font-thin">Deduction Amount</th>
+                  <th className="pl-2 font-thin">Net Amount</th>
                   <th className="pl-2 font-thin">Status</th>
-                  <th className="pl-2 font-thin"></th>
+                  <th className="pl-2 font-thin">Action</th>
                 </tr>
               </thead>
               <tbody>
-                {userData.map((user) => (
-                  <tr key={user.id} className="hover:bg-[#F2F2F2]">
+                {salaryData.map((salary) => (
+                  <tr key={salary.id} className="hover:bg-[#F2F2F2]">
                     <td className="p-2 px-4">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-theme-border">
@@ -111,38 +119,48 @@ const Salary = () => {
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col">
-                          <Typography variant='small' className='font-bold'>{user.employeeId}</Typography>
-                          <Typography variant='table'>{user?.fullName || 'N/A'}</Typography>
+                          <Typography variant="small" className="font-bold">
+                            {salary.employeeId}
+                          </Typography>
+                          <Typography variant="table">{salary?.fullName || 'N/A'}</Typography>
                         </div>
                       </div>
                     </td>
 
                     <td className="p-2">
-                      <Typography variant='table'>{user.month}</Typography>
+                      <Typography variant="table">{salary.month}</Typography>
                     </td>
 
-                    <td className="p-2">
-                      <div className="flex flex-col">
-                        <Typography variant='table'>{user?.phone || 'N/A'}</Typography>
-                        <Typography variant='table'>{user?.email || 'N/A'}</Typography>
+                    <td className="p-2 flex gap-2">
+                      <div className='flex justify-center items-center'>
+                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                      </div>
+                      <div className="grid grid-cols-1 space-y-1">
+                        <Typography variant="table">{salary.fromdate}</Typography>
+                        <Typography variant="table">{salary.toDate}</Typography>
                       </div>
                     </td>
 
-                    <td className="p-2 flex items-center gap-2 pt-5">
-                      <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                      <Typography variant='table'>{user.date}</Typography>
+                    <td className="p-2">
+                      <Typography variant="table">{salary.deductionAmount}</Typography>
                     </td>
+
+                    <td className="p-2">
+                      <Typography variant="table">{salary.netAmount}</Typography>
+                    </td>
+
                     <td>
                       <div className="p-2">
-                        <button 
-                        type="submit" 
-                        className={cn(
-                          'rounded-xl text-xs w-16 py-1 text-center',
-                          user.status === 'Draft' && 'bg-[#e3e4e4] text-[#52575D]', 
-                          user.status === 'Unpaid' && 'bg-[#fedee1] text-[#F35162]',
-                          user.status === 'Paid' && 'bg-[#f7e6d4] text-[#F3901D]'
-                        )}                        >
-                          {user.status}
+                        <button
+                          type="submit"
+                          className={cn(
+                            'rounded-xl text-xs w-16 py-1 text-center',
+                            salary.status === 'Draft' && 'bg-[#e3e4e4] text-[#52575D]',
+                            salary.status === 'Unpaid' && 'bg-[#fedee1] text-[#F35162]',
+                            salary.status === 'Paid' && 'bg-[#f7e6d4] text-[#F3901D]',
+                          )}
+                        >
+                          {salary.status}
                         </button>
                       </div>
                     </td>
@@ -152,12 +170,9 @@ const Salary = () => {
                         <DropdownMenuTrigger className="focus:outline-none">
                           <img src="/images/options.svg" className="w-4 h-5 pt-1" alt="" />
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent className="mr-4 bg-white shadow-lg rounded-md">
-                          <DropdownMenuItem >
-                            <Typography variant="small">Mark Paid</Typography>
-                          </DropdownMenuItem>
+                        <DropdownMenuContent className="mr-6 bg-white shadow-lg rounded-lg">
                           <DropdownMenuItem>
-                            <Typography variant="small">Clear Log</Typography>
+                            <Typography variant="small">Download Slip</Typography>
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>

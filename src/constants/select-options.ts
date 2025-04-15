@@ -126,11 +126,10 @@ const TIME_PERIOD = [
 ];
 
 const ATTENDANCE_STATUS = [
-  { label: 'Full Day', value: 'fullday' },
-  { label: 'HalfDay', value: 'halfday' },
-  { label: 'Short Leave', value: 'short' },
-  { label: 'WFH', value: 'wfh' },
-  { label: 'Absent', value: 'absent' },
+  { label: 'Missed Swipe', value: 'missedSwipe' },
+  { label: 'Checked Out', value: 'checkedOut' },
+  { label: 'Check in', value: 'checkIn' },
+
 ];
 
 const PRESENT_TYPES = [
@@ -197,6 +196,11 @@ const HOLIDAYS = [
   { label: 'Office Celebration', value: 'officeCelebration' },
 ];
 
+const PAYMENT_CYCLE = [
+  { label: 'Monthly', value: 'monthly' },
+  { label: 'Yearly', value: 'yearly' },
+]
+
 const LEAVE_COUNT_OPTIONS = [
   { label: 'Not Applicable', value: '-1' },
   { label: '0.5', value: '0.5' },
@@ -242,4 +246,5 @@ export {
   PRESENT_TYPES,
   ABSENT_TYPES,
   LEAVE_COUNT_OPTIONS,
+  PAYMENT_CYCLE,
 };

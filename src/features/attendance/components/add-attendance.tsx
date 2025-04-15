@@ -118,7 +118,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
   }, [dialogs[dialogKey]]);
 
   return (
-    <CustomDialog className="max-w-[500px]" dialogKey={dialogKey} title="Add Attendance">
+    <CustomDialog className="max-h-[470px] md:max-h-[100%] max-w-[500px] rounded-lg overflow-auto no-scrollbar" dialogKey={dialogKey} title="Add Attendance">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="space-y-2 mb-10">

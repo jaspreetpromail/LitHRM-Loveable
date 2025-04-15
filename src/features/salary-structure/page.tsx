@@ -4,18 +4,21 @@ import SEO from '@/components/common/seo';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
 import { Button } from '@/components/ui/button';
-import { useLoadingStore, useSalaryStructureStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useLoadingStore, useSalaryStructureStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Typography } from '@/components/common/typography';
 import Loader from '@/components/common/loaders/loader';
 import { Edit } from 'lucide-react';
 import { Trash } from 'lucide-react';
+import AddEditSalaryStructure from './components/add-edit-salary-structure';
+import DeleteSalaryStructure from './components/delete-salary-structure';
 
 const SalaryStructure = () => {
   const { filters, setFilters } = useSalaryStructureStore();
   const { requestLoading: isLoading } = useLoadingStore();
   const { expanded } = useSidebarStore();
+  const { onDialogChange } = useDialogStore();
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -57,9 +60,8 @@ const SalaryStructure = () => {
           placeholder="Search..."
         />
         <div className="flex justify-end w-full items-end">
-          <Button variant="primary" className="w-max gap-2">
-            <img src="public/images/Frame.svg" className="h-4 w-4" />
-            Export Salary
+          <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-salary-structure', true)}>
+            + Add
           </Button>
         </div>
       </div>
@@ -109,7 +111,7 @@ const SalaryStructure = () => {
                         <Button
                           size={'sm'}
                           variant={'outline'}
-                          // onClick={() => editFactor(item)}
+                          onClick={() => onDialogChange('add-edit-salary-structure', true, user)}
                           className="border-orange-400"
                         >
                           <Edit size={16} />
@@ -118,8 +120,8 @@ const SalaryStructure = () => {
                           size={'sm'}
                           variant={'outline'}
                           className="border-red-500 text-red-500"
-                          // onClick={() => deleteFactor(item.id)}
-                        >
+                          onClick={() => onDialogChange('delete-salary-structure', true, { id: user?.id })}
+                          >
                           <Trash size={16} />
                         </Button>
                       </div>
@@ -133,6 +135,8 @@ const SalaryStructure = () => {
       ) : (
         <Loader />
       )}
+      <AddEditSalaryStructure dialogKey="add-edit-salary-structure" />
+      <DeleteSalaryStructure dialogKey='delete-salary-structure'/>
     </Fragment>
   );
 };
