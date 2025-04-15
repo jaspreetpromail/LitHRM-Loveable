@@ -156,13 +156,13 @@ const Employees = () => {
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
                   <th className="pl-5 font-thin">Details</th>
-                  <th className="px-2 font-thin">Designation</th>
-                  <th className="px-2 font-thin">Contact Details</th>
-                  <th className="px-2 font-thin">Joined on</th>
-                  <th align="center" className="px-2 font-thin">
+                  <th className="p-2 font-thin">Designation</th>
+                  <th className="p-2 font-thin">Contact Details</th>
+                  <th className="p-2 font-thin">Joined on</th>
+                  <th align="center" className="p-2 font-thin">
                     Status
                   </th>
-                  <th className="p-2 pr-5 font-thin items-end"></th>
+                  <th className="p-2 pr-5 font-thin text-end"></th>
                 </tr>
               </thead>
               <tbody>
@@ -210,7 +210,7 @@ const Employees = () => {
                         {user?.user?.status}
                       </span>
                     </td>
-                    <td className="pr-5 p-2 items-end">
+                    <td className="pr-5 p-2 text-end">
                       <div className="flex gap-2">
                         <Button
                           size={'sm'}

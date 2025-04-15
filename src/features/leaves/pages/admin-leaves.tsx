@@ -22,7 +22,7 @@ import toast from 'react-hot-toast';
 import DeleteLeave from '../components/delete-leave';
 import EmployeeLeaveDetails from '../components/employee-leave-detail';
 import LeaveAction from '../components/leave-action';
-import LeaveBalance from '../components/leave-balance';
+import LeaveBalance from '../components/add-leave';
 import { useActionStore } from '../components/toggle-store';
 import SEO from '@/components/common/seo';
 
@@ -176,7 +176,7 @@ const AdminLeaves = () => {
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           <Button variant="primary" className="w-max" onClick={leaveBalance}>
-            Leave Balance
+            Add Leave
           </Button>
         </div>
       </div>

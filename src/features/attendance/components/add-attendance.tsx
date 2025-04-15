@@ -4,7 +4,6 @@ import DateField from '@/components/form/date-field';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import { ATTENDANCE_STATUS } from '@/constants/select-options';
 import { create, search } from '@/http/generic-api';
 import { useDialogStore, useEmployeeStore } from '@/stores';
 import { IAddAttendance, IAttendance, IEmployee } from '@/types/employee';
@@ -53,6 +52,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
       employeeId: '',
     },
   });
+  
   const onSubmit: SubmitHandler<AttendanceDetailsInput> = async (values) => {
     try {
       if (!values.date) throw new Error('Invalid date');
