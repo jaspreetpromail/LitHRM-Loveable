@@ -49,20 +49,20 @@ const PROJECT_STATUS = [
   { label: 'In Review', value: 'inReview' },
   { label: 'Completed', value: 'completed' },
   { label: 'Blocked', value: 'blocked' },
-]
+];
 
 const PRIORITY = [
   { label: 'Low', value: 'Low' },
   { label: 'Medium', value: 'Medium' },
   { label: 'High', value: 'High' },
   { label: 'Critical', value: 'Critical' },
-]
+];
 
 const CATEGORY = [
-    { label: 'Feature', value: 'feature' },
-    { label: 'Bug', value: 'bug' },
-    { label: 'Improvement', value: 'improvement' },
-  ];
+  { label: 'Feature', value: 'feature' },
+  { label: 'Bug', value: 'bug' },
+  { label: 'Improvement', value: 'improvement' },
+];
 
 const LEAVETYPEOPTIONS = [
   { label: 'Full day', value: 'fullDay' },
@@ -108,7 +108,7 @@ const DESIGNATION_OFFICIAL = [
   { label: 'Content Writing', value: 'Content Writing' },
 ];
 
-const BLOOD_GROUP = [ 
+const BLOOD_GROUP = [
   { label: 'A+', value: 'A+' },
   { label: 'A-', value: 'A-' },
   { label: 'B+', value: 'B+' },
@@ -121,10 +121,9 @@ const BLOOD_GROUP = [
 
 const TIME_PERIOD = [
   { label: 'Month', value: 'month' },
-  { label: 'Quarter', value: 'quater' },
+  { label: 'Quarter', value: 'quarter' },
   { label: 'Year', value: 'year' },
 ];
-
 
 const ATTENDANCE_STATUS = [
   { label: 'Full Day', value: 'fullday' },
@@ -192,11 +191,11 @@ const ADD_DEPARTMENT = [
   { label: 'Sales', value: 'Sales' },
 ];
 
-const HOLIDAYS =[
+const HOLIDAYS = [
   { label: 'Holiday', value: 'holiday' },
   { label: 'Early Leave', value: 'earlyLeave' },
   { label: 'Office Celebration', value: 'officeCelebration' },
-]
+];
 
 const LEAVE_COUNT_OPTIONS = [
   { label: 'Not Applicable', value: '-1' },
