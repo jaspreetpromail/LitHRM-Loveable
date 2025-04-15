@@ -1,3 +1,4 @@
+import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
 import SelectCustomField from '@/components/form/custom-select';
@@ -177,77 +178,96 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
   }, [dialogs[dialogKey]]);
 
   return (
-    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="max-w-lg max-h-[90%] ">
-        <DialogHeader>
-          <DialogTitle>
-            <Typography variant="body" className="font-semibold mb-6">
-              Apply for Leave
-            </Typography>
-          </DialogTitle>
-        </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between space-y-10" noValidate>
-            <div className=" space-y-2">
-              <div className="w-full">
-                <SelectCustomField
-                  name="leaveType"
-                  control={form.control}
-                  options={leaveOptions}
-                  label="Type of Leave"
-                  placeholder="Leave Type"
-                />
-              </div>
+    <CustomDialog
+    className="max-h-[520px]  max-w-[500px] overflow-y-scroll no-scrollbar space-y-2"
+    dialogKey={dialogKey}
+    title="Create Leave"
+  >
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
+        <div className="space-y-2 mb-10">
+            <div className="w-full">
+              <SelectCustomField
+                name="leaveType"
+                control={form.control}
+                options={leaveOptions}
+                label="Type of Leave"
+                placeholder="Leave Type"
+              />
+            </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
               <DateField
-                  isMandatory={true}
-                  disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
-                  formClass="w-full"
-                  name="fromDate"
-                  control={form.control}
-                  label="From"
-                />
-                <DateField
-                  isMandatory={true}
-                  disabled={typeOfLeave?.name == 'Short leave' ? true : false}
-                  disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
-                  formClass="w-full"
-                  name="toDate"
-                  control={form.control}
-                  label="To"
-                />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
+                isMandatory={true}
+                disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                formClass="w-full"
+                name="fromDate"
+                control={form.control}
+                label="From"
+              />
+              <DateField
+                isMandatory={true}
+                disabled={typeOfLeave?.name == 'Short leave' ? true : false}
+                disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                formClass="w-full"
+                name="toDate"
+                control={form.control}
+                label="To"
+              />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
               {daysCount > 0 &&
-                  fields.map((field, index) => (
-                    <div
-                      key={field.id}
-                      className={`border border-gray-200 rounded-lg p-4 mb-3 shadow-sm  ${
-                        form.watch(`dates.${index}.date`) === dateUtil(dateFrom).format('dd-MM-yyyy') ||
-                        form.watch(`dates.${index}.date`) === dateUtil(dateTo).format('dd-MM-yyyy')
-                          ? 'block'
-                          : 'hidden'
-                      } `}
-                    >
-                      {/* Date Label */}
-                      <p className="text-sm text-gray-600 font-medium mb-2">{form.watch(`dates.${index}.date`)}</p>
+                fields.map((field, index) => (
+                  <div
+                    key={field.id}
+                    className={`border border-gray-200 rounded-lg p-4 mb-3 shadow-sm  ${
+                      form.watch(`dates.${index}.date`) === dateUtil(dateFrom).format('dd-MM-yyyy') ||
+                      form.watch(`dates.${index}.date`) === dateUtil(dateTo).format('dd-MM-yyyy')
+                        ? 'block'
+                        : 'hidden'
+                    } `}
+                  >
+                    {/* Date Label */}
+                    <p className="text-sm text-gray-600 font-medium mb-2">{form.watch(`dates.${index}.date`)}</p>
 
-                      {/* Leave Type Selection */}
-                      <div
-                        className={`flex flex-col  items-start justify-center gap-4 ${typeOfLeave?.name == 'Short leave' ? 'hidden' : 'block'}`}
-                      >
-                        <FormLabel className="w-24">Leave Type:</FormLabel>
+                    {/* Leave Type Selection */}
+                    <div
+                      className={`flex flex-col  items-start justify-center gap-4 ${typeOfLeave?.name == 'Short leave' ? 'hidden' : 'block'}`}
+                    >
+                      <FormLabel className="w-24">Leave Type:</FormLabel>
+                      <Controller
+                        name={`dates.${index}.dayType` as const}
+                        control={control}
+                        render={({ field }) => (
+                          <GroupButton
+                            options={[
+                              { label: 'Full Day', value: 'full' },
+                              { label: 'Half Day', value: 'half' },
+                            ]}
+                            selectedValue={field.value || 'full'}
+                            onChange={field.onChange}
+                            variant="default"
+                            size="sm"
+                          />
+                        )}
+                      />
+                    </div>
+
+                    {/* Time Selection for Half Day */}
+                    {(form.watch(`dates.${index}.dayType`) === 'half' ||
+                      form.watch(`dates.${index}.dayType`) === 'short') && (
+                      <div className="mt-3 flex flex-col  items-start justify-center gap-4">
+                        <FormLabel className="w-24">Choose a Time:</FormLabel>
                         <Controller
-                          name={`dates.${index}.dayType` as const}
+                          name={`dates.${index}.timeOfDay` as const}
                           control={control}
                           render={({ field }) => (
                             <GroupButton
                               options={[
-                                { label: 'Full Day', value: 'full' },
-                                { label: 'Half Day', value: 'half' },
+                                { label: 'Morning', value: 'morning' },
+                                { label: 'Evening', value: 'evening' },
                               ]}
-                              selectedValue={field.value || 'full'}
+                              selectedValue={field.value || 'morning'}
                               onChange={field.onChange}
                               variant="default"
                               size="sm"
@@ -255,52 +275,28 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                           )}
                         />
                       </div>
-
-                      {/* Time Selection for Half Day */}
-                      {(form.watch(`dates.${index}.dayType`) === 'half' ||
-                        form.watch(`dates.${index}.dayType`) === 'short') && (
-                        <div className="mt-3 flex flex-col  items-start justify-center gap-4">
-                          <FormLabel className="w-24">Choose a Time:</FormLabel>
-                          <Controller
-                            name={`dates.${index}.timeOfDay` as const}
-                            control={control}
-                            render={({ field }) => (
-                              <GroupButton
-                                options={[
-                                  { label: 'Morning', value: 'morning' },
-                                  { label: 'Evening', value: 'evening' },
-                                ]}
-                                selectedValue={field.value || 'morning'}
-                                onChange={field.onChange}
-                                variant="default"
-                                size="sm"
-                              />
-                            )}
-                          />
-                        </div>
-                      )}
-                    </div>
-                  ))}
-              </div>
-
-              <div className="w-full">
-                <TextAreaField
-                  rows={5}
-                  formClass="w-full placeholder:text-md "
-                  name="description"
-                  control={form.control}
-                  label="Description"
-                  placeholder="Description"
-                />
-              </div>
+                    )}
+                  </div>
+                ))}
             </div>
-            <div className="flex justify-center">
-              <LoadingButton className="w-28">Apply</LoadingButton>
+
+            <div className="w-full">
+              <TextAreaField
+                rows={5}
+                formClass="w-full placeholder:text-md "
+                name="description"
+                control={form.control}
+                label="Description"
+                placeholder="Description"
+              />
             </div>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+          </div>
+          <div className="flex justify-center">
+            <LoadingButton className="w-28">Apply</LoadingButton>
+          </div>
+        </form>
+      </Form>
+    </CustomDialog>
   );
 };
 

@@ -1,16 +1,16 @@
-import { Fragment } from 'react/jsx-runtime';
-import Header, { HeaderPageTitle } from '../shared/header';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
-import { Button } from '@/components/ui/button';
-import { useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
-import { DESIGNATION } from '@/constants/select-options';
 import Loader from '@/components/common/loaders/loader';
-import cn from '@/utils/cn';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Typography } from '@/components/common/typography';
 import SEO from '@/components/common/seo';
+import { Typography } from '@/components/common/typography';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DESIGNATION } from '@/constants/select-options';
+import { useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
+import cn from '@/utils/cn';
+import { Fragment } from 'react/jsx-runtime';
+import Header, { HeaderPageTitle } from '../shared/header';
 
 const Salary = () => {
   const { filters, setFilters } = useEmployeeStore();
@@ -111,26 +111,26 @@ const Salary = () => {
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col">
-                          <span className="text-xs font-bold w-max">{user.employeeId}</span>
-                          <span className="text-xs text-[#4a4949] w-max">{user?.fullName || 'N/A'}</span>
+                          <Typography variant='small' className='font-bold'>{user.employeeId}</Typography>
+                          <Typography variant='table'>{user?.fullName || 'N/A'}</Typography>
                         </div>
                       </div>
                     </td>
 
                     <td className="p-2">
-                      <span className="text-[#4a4949] text-xs">{user.month}</span>
+                      <Typography variant='table'>{user.month}</Typography>
                     </td>
 
                     <td className="p-2">
                       <div className="flex flex-col">
-                        <span className="text-[#4a4949] text-xs w-max">{user?.phone || 'N/A'}</span>
-                        <span className="text-[#4a4949] text-xs w-max">{user?.email || 'N/A'}</span>
+                        <Typography variant='table'>{user?.phone || 'N/A'}</Typography>
+                        <Typography variant='table'>{user?.email || 'N/A'}</Typography>
                       </div>
                     </td>
 
                     <td className="p-2 flex items-center gap-2 pt-5">
                       <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                      <span className="text-[#4a4949] text-xs">{user.date}</span>
+                      <Typography variant='table'>{user.date}</Typography>
                     </td>
                     <td>
                       <div className="p-2">

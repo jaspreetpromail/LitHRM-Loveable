@@ -190,7 +190,7 @@ const LeaveBalance = () => {
                       <div className="flex gap-2">
                         <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                         <Typography variant="table" className="w-max">
-                          {dateUtil(item.validFrom).format('dd-MM-yyyy') || 'N/a'}
+                          {dateUtil(dateUtil(item.validFrom).utcDate(item.validFrom)).format('dd-MM-yyyy') || 'N/a'}
                         </Typography>
                       </div>
                     </td>

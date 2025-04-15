@@ -178,3 +178,9 @@ export function dateUtil(date: any) {
     },
   };
 }
+export const get12hoursFormat = (value: string, formatStr?: string) => {
+  const parsedTime = parse(value, 'HH:mm:ss', new Date());
+  // Format it to 12-hour format with AM/PM
+  const time12 = format(parsedTime, formatStr ? formatStr : 'hh:mm a');
+  return time12;
+};

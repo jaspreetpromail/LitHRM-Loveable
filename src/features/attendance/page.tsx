@@ -7,7 +7,7 @@ import { search } from '@/http/generic-api';
 import { useAttendanceStore, useDialogStore, useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
 import { IAttendance, IEmployee } from '@/types/employee';
 import cn from '@/utils/cn';
-import { dateUtil } from '@/utils/date';
+import { dateUtil, get12hoursFormat } from '@/utils/date';
 import { useEffect, useState, useTransition } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
@@ -109,7 +109,7 @@ const Attendance = () => {
 
   const onEmpSelectChange = (value: string) => {
     if (value === 'all') {
-      setFilters({});
+      setFilters({ ...filters, employeeId: '' });
       return;
     }
     setFilters({ ...filters, employeeId: value });
@@ -220,15 +220,23 @@ const Attendance = () => {
                     </td>
 
                     <td className="p-2">
-                      <span className="text-[#4a4949] text-xs">{item.startTime ? convertTo12Hour(item.startTime) : '--'}</span>
+                      <span className="text-[#4a4949] text-xs">
+                        {item.startTime ? get12hoursFormat(item.startTime) : '--'}
+                      </span>
                     </td>
 
                     <td className="w-max p-2">
-                      <span className="text-[#4a4949] text-xs">{item.endTime ? convertTo12Hour(item.endTime) : '--'}</span>
+                      <span className="text-[#4a4949] text-xs">
+                        {item.endTime ? get12hoursFormat(item.endTime) : '--'}
+                      </span>
                     </td>
 
-                    <td>  <span className="text-[#4a4949] text-xs">{item.totalHours 
-                    || '--'}</span></td>
+                    <td>
+                      {' '}
+                      <span className="text-[#4a4949] text-xs">
+                        {item.totalHours ? get12hoursFormat(item.totalHours, 'hh:mm') : '--'}
+                      </span>
+                    </td>
 
                     <td className="p-2">
                       <Typography variant="table">{item.status}</Typography>

@@ -60,11 +60,10 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
   });
 
   const onSubmit: SubmitHandler<ValidSchemaFrom> = async (value) => {
-    let fromDate: string = new Date(value?.validFrom).toISOString()?.split('T')[0] || '';
-    let toDate: string = new Date(value?.validTo).toISOString()?.split('T')[0] || '';
+   
     const payload = {
-      validFrom: fromDate,
-      validTo: toDate,
+      validFrom: value.validFrom,
+      validTo: value.validTo,
       leaveTypeId: value?.leaveTypeId,
       total: value?.total,
       remaining: value?.remaining,
@@ -89,7 +88,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
 
   const fetchEmployee = async () => {
     try {
-      const response = await search<IEmployee>('profiles', { serverPaging: false });
+      const response = await search<IEmployee>('profiles', { serverPaging: false,query:{ status:'active'} });
       if (response) setEntities(response);
     } catch (error) {
       toast.error('Error getting Employees ');
@@ -203,7 +202,6 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
                 isMandatory={true}
                 formClass="w-full"
                 name="validFrom"
-                disabledDates={(date) => date < new Date()}
                 control={form.control}
                 label="Valid From"
               />
@@ -213,7 +211,6 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
             <div>
               <DateField
                 isMandatory={true}
-                disabledDates={(date) => date < validDates}
                 formClass="w-full"
                 name="validTo"
                 control={form.control}
