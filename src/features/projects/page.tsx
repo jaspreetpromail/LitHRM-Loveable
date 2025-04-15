@@ -11,6 +11,7 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEditProjects from './components/add-edit-projects';
 import DeleteProjects from './components/delete-projects';
+import { Typography } from '@/components/common/typography';
 
 const Projects = () => {
   const { expanded } = useSidebarStore();
@@ -34,16 +35,8 @@ const Projects = () => {
     setFilters({ search: value });
   };
 
-  const addProjects = () => {
-    onDialogChange('addProjects', true);
-  };
-
   const deleteProjects = () => {
     onDialogChange('deleteProjects', true);
-  };
-
-  const editProjects = () => {
-    onDialogChange('editProjects', true);
   };
 
   const fetch = () => {};
@@ -90,7 +83,7 @@ const Projects = () => {
           placeholder="Search..."
         />
         <div className="flex justify-end w-full items-end">
-          <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-project', true)}>
+          <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-projects', true)}>
             + Add Project
           </Button>
         </div>
@@ -106,10 +99,10 @@ const Projects = () => {
           <thead className="text-[#a9abac] text-xs">
             <tr className="h-12 border-b w-max">
               <th className="pl-5 font-thin">Sr.No</th>
-              <th className="font-thin">Project Code</th>
-              <th className="font-thin">Start Date</th>
-              <th className="font-thin">Project Name</th>
-              <th className="font-thin">Status</th>
+              <th className="p-2 font-thin">Project Code</th>
+              <th className="p-2 font-thin">Start Date</th>
+              <th className="p-2 font-thin">Project Name</th>
+              <th className="p-2 font-thin">Status</th>
               <th className="text-end pr-5 font-thin">Action</th>
             </tr>
           </thead>
@@ -117,26 +110,26 @@ const Projects = () => {
             {projects.map((project) => (
               <tr key={project.id} className="hover:bg-[#F2F2F2] ">
                 <td className="p-2 pl-5">
-                  <span className="text-[#4a4949] w-max text-xs">{project.srNo}</span>
+                  <Typography variant='table'>{project.srNo}</Typography>
                 </td>
-                <td className="py-2">
-                  <span className="text-[#4a4949] w-max text-xs">{project?.projectCode}</span>
+                <td className="p-2">
+                  <Typography variant='table'>{project?.projectCode}</Typography>
                 </td>
-                <td className="py-2">
-                  <span className="text-[#4a4949] w-max text-xs">{project?.startDate}</span>
+                <td className="p-2">
+                  <Typography variant='table'>{project?.startDate}</Typography>
                 </td>
-                <td className="py-2">
-                  <span className="text-[#4a4949] w-max text-xs">{project?.projectName}</span>
+                <td className="p-2">
+                  <Typography variant='table'>{project?.projectName}</Typography>
                 </td>
 
-                <td className="py-2">
-                  <span
-                    className={`px-2 py-1 text-xs rounded-md font-medium ${
+                <td className="p-2">
+                  <div
+                    className={`py-1 px-3 w-max  text-xs rounded-2xl font-medium ${
                       project.isActive ? 'bg-green-200 text-green-700' : 'bg-red-200 text-red-700'
                     }`}
                   >
                     {project.isActive ? 'Active' : 'Inactive'}
-                  </span>
+                  </div>
                 </td>
 
                 <td className="p-2 pr-3">
@@ -148,7 +141,7 @@ const Projects = () => {
                       size={'sm'}
                       variant={'outline'}
                       className="border-orange-400"
-                      onClick={() => onDialogChange('add-edit-project', true, project)}
+                      onClick={() => onDialogChange('add-edit-projects', true, project)}
                     >
                       <Edit size={16} />
                     </Button>
@@ -176,7 +169,7 @@ const Projects = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <AddEditProjects fetchAgain={fetch} dialogKey="add-edit-project" />
+      <AddEditProjects fetchAgain={fetch} dialogKey="add-edit-projects" />
       <DeleteProjects fetchAgain={fetch} dialogKey="deleteProjects" />
     </Fragment>
   );

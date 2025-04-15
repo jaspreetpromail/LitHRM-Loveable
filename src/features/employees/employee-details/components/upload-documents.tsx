@@ -59,6 +59,7 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
   };
 
   const onSubmit: SubmitHandler<UploadDocumentsInput> = async (values) => {
+    
     const formData = new FormData();
 
     files.forEach((file) => {

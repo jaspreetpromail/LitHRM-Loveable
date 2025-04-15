@@ -14,12 +14,11 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
-import TextField from '@/components/form/text-field';
 
 const schema = z.object({
   employeeType: z.string().min(1, 'Employee Type is required'),
   dateOfJoining: z.union([z.string().min(1, 'Date Of Joining is required'), z.date()]),
-  employeeId: z.string(),
+  employeeId: z.string().min(1, 'Employee Code is required'),
   designationId: z.string().min(1, 'Designation is required'),
   departmentId: z.string().min(1, 'Department is required.'),
   reportingManager: z.string().optional(),
@@ -32,13 +31,17 @@ const OfficialInformation = () => {
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
   const { officialInfo, setFormData, completeStep } = useAddEmployeeFormStore();
 
+  const getEmployeeId = () => {
+    return 'BC0000';
+  };
+
   const form = useForm<OfficialInformationInput>({
     resolver: zodResolver(schema),
     defaultValues: {
       employeeType: officialInfo?.employeeType || '',
       dateOfJoining: officialInfo?.dateOfJoining || '',
-      employeeId: officialInfo?.employeeId || '',
-      designationId: officialInfo?.designationId || '',
+      employeeId: officialInfo?.employeeId || getEmployeeId(),
+      designationId: officialInfo?.designation || '',
       departmentId: officialInfo?.departmentId || '',
       reportingManager: officialInfo?.reportingManager || '',
     },
@@ -56,7 +59,7 @@ const OfficialInformation = () => {
 
   const { entities, setEntities } = useDepartmentsStore();
   const { entities: designations, setEntities: setDesignaiton, filters } = useDesignationOptionsStore();
-
+ 
   const fetchDepartment = async () => {
     try {
       const response = await search<IDepartment>('departments', {
@@ -87,8 +90,7 @@ const OfficialInformation = () => {
 
   const fetchEmployee = async () => {
     const response = await search<IEmployee>('profiles', {
-      serverPaging: false,
-      query: { status: 'active' },
+      serverPaging: false, query: { status: 'active' }
     });
     if (response) setEmployeeEntities(response);
   };
@@ -101,7 +103,7 @@ const OfficialInformation = () => {
   const depOptions = entities?.map((item) => ({
     value: item.id,
     label: item?.name,
-  }));
+  })); 
 
   const desOption = designations?.map((item) => ({
     value: item?.id,
@@ -119,67 +121,65 @@ const OfficialInformation = () => {
     }
   }, [departmentId]);
 
-  useEffect(() => {
-    if (id) {
-      completeStep(EmployeeFormSteps.OfficialInfo);
+  useEffect(()=>{
+    if(id){
+      completeStep(EmployeeFormSteps.OfficialInfo );
     }
-  });
+  },)
+
+  const calculateTeen = () => new Date().getFullYear();
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between w-full h-3/4" noValidate>
-        <Typography variant="h4">Employee Official Details</Typography>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-          <TextField
-            isMandatory={true}
-            name="employeeId"
-            control={form.control}
-            label="Employee Id"
-            placeholder="Employee Id"
-          />
-          <SelectField
-            isMandatory={true}
-            options={EMPLOYEE_TYPE}
-            name="employeeType"
-            control={form.control}
-            label="Employee Type"
-            placeholder="Employee Type"
-          />
+        <div className="space-y-2">
+          <Typography variant="h4">Employee Official Details</Typography>
+            <SelectField
+              isMandatory={true}
+              options={EMPLOYEE_TYPE}
+              name="employeeType"
+              control={form.control}
+              label="Employee Type"
+              placeholder="Employee Type"
+            />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+            <SelectField
+              isMandatory={true}
+              name="departmentId"
+              control={form.control}
+              options={depOptions}
+              label="Department"
+              placeholder="Department"
+            />
+            <SelectField
+              isMandatory={true}
+              name="designationId"
+              disabled={!form.watch('departmentId')}
+              control={form.control}
+              options={desOption}
+              label="Designation"
+              placeholder="designation"
+            />
+          </div>
 
-          <SelectField
-            isMandatory={true}
-            name="departmentId"
-            control={form.control}
-            options={depOptions}
-            label="Department"
-            placeholder="Department"
-          />
-          <SelectField
-            isMandatory={true}
-            name="designationId"
-            disabled={!form.watch('departmentId')}
-            control={form.control}
-            options={desOption}
-            label="Designation"
-            placeholder="designation"
-          />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+            <DateYearField
+              isMandatory={true}
+              maxYear={new Date().getFullYear()}
+              formClass="w-full"
+              name="dateOfJoining"
+              control={form.control}
+              label="Date of Joining"
+            />
 
-          <DateYearField
-            isMandatory={true}
-            maxYear={new Date().getFullYear()}
-            formClass="w-full"
-            name="dateOfJoining"
-            control={form.control}
-            label="Date of Joining"
-          />
-
-          <SelectField
-            name="reportingManager"
-            control={form.control}
-            options={empOptions}
-            label="Reporting Manager (optional)"
-            placeholder="Select Reporting Manager"
-          />
+            <SelectField
+              name="reportingManager"
+              control={form.control}
+              options={empOptions}
+              label="Reporting Manager (optional)"
+              placeholder="Select Reporting Manager"
+            />
+          </div>
         </div>
 
         <div className="flex items-center justify-center mt-8">

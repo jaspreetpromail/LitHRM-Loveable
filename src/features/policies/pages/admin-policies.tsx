@@ -85,7 +85,7 @@ const AdminPolicies: React.FC = () => {
               ? 'box-shadow h-[calc(100dvh-120px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-120px)] lg:h-[calc(100dvh-120px)]'
               : 'shadow-lg h-[calc(100dvh-180px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-180px)] lg:h-[calc(100dvh-180px)]',
           )}
-        >
+        > 
           <table className="md:w-full w-max text-left">
             <thead className="text-basic text-xs">
               <tr className="h-12 border-b">

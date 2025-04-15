@@ -68,6 +68,7 @@ export interface IAttendance {
   endTime: string;
   status: string;
   imgUrl: string;
+  totalHours:string;
   employee: {
     id: string;
     fullName: string;
@@ -169,7 +170,7 @@ export interface IOfficialInfo {
   employeeType?: string;
   dateOfJoining?: Date | string;
   employeeId?: string;
-  designationId?: string;
+  designation?: string;
   departmentId?: string;
   reportingManager?: string;
 }

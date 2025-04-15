@@ -34,7 +34,7 @@ const Datepicker: React.FC<DatepickerProps> = ({ initialState, callback }) => {
         <Button
           variant="outline"
           className={cn(
-            'h-10 flex gap-x-4 w-auto text-current bg-white px-4 text-left font-normal rounded-lg border-input-border',
+            'h-10 flex gap-x-4 w-auto text-current bg-white px-4 text-left font-normal rounded-lg border-white',
           )}
         >
           {date ? (
