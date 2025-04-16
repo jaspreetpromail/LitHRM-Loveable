@@ -127,6 +127,9 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
       saturday: data?.saturday || '',
       sunday: data?.sunday || '',
       isDefault: data?.isDefault || false,
+      startTime: data?.startTime || '',
+      endTime: data?.endTime || '',
+      departmentId: data?.department?.id || '',
     });
   };
 
@@ -139,7 +142,9 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
   useEffect(() => {
     return () => {
       form.reset();
-      fillForm([]);
+      if (!data) {
+        fillForm({});
+      }
     };
   }, [dialogs[dialogKey]]);
 
@@ -152,7 +157,7 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="grid gap-1">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
               <TimePickerField
                 disabled={data}
                 isMandatory={true}
@@ -170,7 +175,7 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
               />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-            <SelectField
+              <SelectField
                 isMandatory={true}
                 name="monday"
                 label="Monday"
@@ -189,7 +194,7 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
               />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-            <SelectField
+              <SelectField
                 isMandatory={true}
                 name="wednesday"
                 label="Wednesday"
@@ -208,7 +213,7 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
               />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-            <SelectField
+              <SelectField
                 isMandatory={true}
                 name="friday"
                 label="Friday"
@@ -226,7 +231,7 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
                 placeholder="Select Shift"
               />
             </div>
-            <div className='mb-3 md:mb-1'>
+            <div className="mb-3 md:mb-1">
               <SelectField
                 isMandatory={true}
                 name="sunday"
@@ -237,7 +242,7 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
               />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-            <CheckboxField name="isDefault" control={form.control} label="For All Departments" />
+              <CheckboxField name="isDefault" control={form.control} label="For All Departments" />
               {!form.watch('isDefault') && (
                 <SelectField
                   name="departmentId"

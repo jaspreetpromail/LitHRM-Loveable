@@ -29,19 +29,14 @@ const CommonSelectCustom: React.FC<CommonSelectProps> = ({
 
   return (
     <Select value={value} onValueChange={onChange} disabled={disabled}>
-      <div className={cn('flex items-center border border-input-border rounded-lg px-2 h-10', className)}>
+      <SelectTrigger className={cn('border border-input-border rounded-lg px-2 h-10', className)}>
         {clearable && value ? (
-          <button type="button" onClick={handleClear}>
-            <X className="size-4 mr-2" />
+          <button type="button" onClick={handleClear} className="mr-2">
+            <X className="size-4" />
           </button>
-        ) : (
-          //   <ListFilter className="size-4 mr-2" />
-          ''
-        )}
-        <SelectTrigger className="max-w-max border-none px-0 h-9">
-          <SelectValue placeholder={placeholder} />
-        </SelectTrigger>
-      </div>
+        ) : null}
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
       <SelectContent>
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value}>

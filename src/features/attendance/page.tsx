@@ -62,10 +62,6 @@ const Attendance = () => {
     onDialogChange('deleteAttendance', true, id);
   };
 
-  const editAttendance = (item: IAttendance) => {
-    onDialogChange('editAttendance', true, item);
-  };
-
   const fetch = async () => {
     try {
       setLoading(true);
@@ -232,7 +228,6 @@ const Attendance = () => {
                     </td>
 
                     <td>
-                      {' '}
                       <span className="text-[#4a4949] text-xs">
                         {item.totalHours ? get12hoursFormat(item.totalHours, 'hh:mm') : '--'}
                       </span>
@@ -247,7 +242,7 @@ const Attendance = () => {
                         <Button
                           size={'sm'}
                           variant={'outline'}
-                          onClick={() => editAttendance(item)}
+                          onClick={() => onDialogChange('editAttendance', true, item)}
                           className="border-orange-400"
                         >
                           <Edit size={16} />

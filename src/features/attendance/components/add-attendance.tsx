@@ -3,12 +3,15 @@ import LoadingButton from '@/components/common/loading-button';
 import DateField from '@/components/form/date-field';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
+import TimePickerField from '@/components/form/timei-picker';
 import { Form } from '@/components/ui/form';
+import { ATTENDANCE_STATUS } from '@/constants/select-options';
 import { create, search } from '@/http/generic-api';
 import { useDialogStore, useEmployeeStore } from '@/stores';
 import { IAddAttendance, IAttendance, IEmployee } from '@/types/employee';
 import { dateUtil } from '@/utils/date';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { parse } from 'date-fns';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
@@ -52,15 +55,15 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
       employeeId: '',
     },
   });
-  
+
   const onSubmit: SubmitHandler<AttendanceDetailsInput> = async (values) => {
     try {
+      console.log(values.startTime);
       if (!values.date) throw new Error('Invalid date');
 
       const formattedDate = dateUtil(values.date).format('yyyy-MM-dd');
-
-      const startDateTime = new Date(`${formattedDate}T${values.startTime}`).toISOString();
-      const endDateTime = new Date(`${formattedDate}T${values.endTime}`).toISOString();
+      const startDateTime = dateUtil(parse(values.startTime, 'hh:mm a', new Date())).format('HH:mm:ss');
+      const endDateTime = dateUtil(parse(values.endTime, 'hh:mm a', new Date())).format('HH:mm:ss');
 
       const payload = {
         startTime: startDateTime,
@@ -104,11 +107,6 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
     }
   };
 
-  //   const selectedStatus = form.watch('status');
-
-  //   const statusTypeOptions =
-  //     selectedStatus === 'present' ? PRESENT_TYPES : selectedStatus === 'absent' ? ABSENT_TYPES : [];
-
   useEffect(() => {
     fetchEmployee();
   }, []);
@@ -118,7 +116,11 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
   }, [dialogs[dialogKey]]);
 
   return (
-    <CustomDialog className="max-h-[470px] md:max-h-[100%] max-w-[500px] rounded-lg overflow-auto no-scrollbar" dialogKey={dialogKey} title="Add Attendance">
+    <CustomDialog
+      className="max-h-[470px] md:max-h-[100%] max-w-[500px] rounded-lg overflow-auto no-scrollbar"
+      dialogKey={dialogKey}
+      title="Add Attendance"
+    >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="space-y-2 mb-10">
@@ -134,28 +136,21 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="w-full">
-                <TextField
-                  isMandatory={true}
-                  formClass="w-full"
-                  name="startTime"
-                  type="time"
-                  control={form.control}
-                  label="Check-In"
-                  placeholder="Check-In"
-                />
-              </div>
-              <div className="w-full">
-                <TextField
-                  isMandatory={true}
-                  formClass="w-full"
-                  name="endTime"
-                  type="time"
-                  control={form.control}
-                  label="Check-Out"
-                  placeholder="Check-Out"
-                />
-              </div>
+              <TimePickerField
+                disabled={data}
+                isMandatory={true}
+                formClass="w-full"
+                name="startTime"
+                control={form.control}
+                label="Start Time"
+              />
+              <TimePickerField
+                isMandatory={true}
+                formClass="w-full"
+                name="endTime"
+                control={form.control}
+                label="End Time"
+              />
             </div>
 
             <div className="w-full mb-4">
@@ -171,7 +166,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
               </div>
             </div>
             <div className="flex gap-4">
-              {/* <div className="w-full">
+              <div className="w-full">
                 <SelectField
                   isMandatory={true}
                   name="status"
@@ -180,17 +175,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
                   label="Status"
                   placeholder="Status"
                 />
-              </div> */}
-              {/* <div className="w-full">
-                <SelectField
-                  isMandatory={true}
-                  name="statusType"
-                  control={form.control}
-                  options={statusTypeOptions}
-                  label="Status Type"
-                  placeholder="Status type"
-                />
-              </div> */}
+              </div>
             </div>
           </div>
           <div className=" flex justify-center ml-1 gap-3">
