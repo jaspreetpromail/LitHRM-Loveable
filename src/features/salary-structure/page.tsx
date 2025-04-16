@@ -45,6 +45,10 @@ const SalaryStructure = () => {
     },
   ];
 
+  const fetchAgain = () => {
+    fetchAgain();
+  };
+
   return (
     <Fragment>
       <Header>
@@ -121,7 +125,7 @@ const SalaryStructure = () => {
                           variant={'outline'}
                           className="border-red-500 text-red-500"
                           onClick={() => onDialogChange('delete-salary-structure', true, { id: user?.id })}
-                          >
+                        >
                           <Trash size={16} />
                         </Button>
                       </div>
@@ -136,7 +140,7 @@ const SalaryStructure = () => {
         <Loader />
       )}
       <AddEditSalaryStructure dialogKey="add-edit-salary-structure" />
-      <DeleteSalaryStructure dialogKey='delete-salary-structure'/>
+      <DeleteSalaryStructure fetchAgain={fetchAgain} dialogKey="delete-salary-structure" />
     </Fragment>
   );
 };

@@ -14,7 +14,7 @@ const DeleteSalaryStructure: React.FC<DeleteSalaryStructureProps> = ({ dialogKey
   const deleteSalaryStructure = async () => {
     // await remove('attendances', data);
     // onDialogChange(dialogKey, false);
-    // fetchAgain();
+    fetchAgain();
   };
 
   return (
