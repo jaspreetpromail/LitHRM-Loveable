@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Control, FieldPath, FieldValues, useForm } from 'react-hook-form';
 import cn from '@/utils/cn';
 import CommonSelect from '@/components/common/select-option';
@@ -25,6 +25,21 @@ const TimePickerField = <TFieldValues extends FieldValues, TFieldName extends Fi
   formClass,
   isMandatory,
 }: TimePickerFieldProps<TFieldValues, TFieldName>): JSX.Element => {
+  const timeOptions = [...Array(12).keys()].map((h) => ({
+    label: h < 9 ? `0${h + 1}` : String(h + 1),
+    value: h < 9 ? `0${h + 1}` : String(h + 1),
+  }));
+
+  const minuteOptions = [...Array(60).keys()].map((m) => {
+    const label = m < 10 ? `0${m}` : `${m}`;
+    return { label, value: label };
+  });
+
+  const periodOptions = [
+    { label: 'AM', value: 'AM' },
+    { label: 'PM', value: 'PM' },
+  ];
+
   return (
     <FormField
       disabled={disabled}
@@ -34,13 +49,27 @@ const TimePickerField = <TFieldValues extends FieldValues, TFieldName extends Fi
         const errorState = fieldState as any;
 
         // Parse existing value (e.g., "10:00 AM") into parts
-        const value  = field.value ? field.value : ''
-        const [hour, minute] = value.split(' ')[0].split(':');
-        const period = value.split(' ')[1];
 
-        const [selectedHour, setSelectedHour] = useState<string>(hour);
-        const [selectedMinute, setSelectedMinute] = useState<string>(minute);
-        const [selectedPeriod, setSelectedPeriod] = useState<'AM' | 'PM'>(period as 'AM' | 'PM');
+        const [selectedHour, setSelectedHour] = useState<string>('');
+        const [selectedMinute, setSelectedMinute] = useState<string>('');
+        const [selectedPeriod, setSelectedPeriod] = useState<'AM' | 'PM'>('AM');
+
+        // Sync internal state with field.value
+        useEffect(() => {
+          if (field.value) {
+            const value = field.value ? field.value : '';
+            const [hour, minute] = value.split(' ')[0].split(':');
+            const period = value.split(' ')[1];
+
+            const formattedTime = `${hour}:${minute} ${period}`;
+
+            field.onChange(formattedTime);
+
+            setSelectedHour(hour);
+            setSelectedMinute(minute);
+            setSelectedPeriod(period as 'AM' | 'PM');
+          }
+        }, [field.value]);
 
         const handleTimeChange = (hour?: string, minute?: string, period?: 'AM' | 'PM') => {
           const newHour = hour || selectedHour;
@@ -55,22 +84,6 @@ const TimePickerField = <TFieldValues extends FieldValues, TFieldName extends Fi
           setSelectedPeriod(newPeriod);
         };
 
-        const timeOptions = [...Array(12).keys()].map((h) => ({
-          label: h < 9 ? `0${h + 1}` : String(h + 1),
-          value: h < 9 ? `0${h + 1}` : String(h + 1),
-        }));
-
-        const minuteOptions = [
-          { label: '00', value: '00' },
-          { label: '15', value: '15' },
-          { label: '30', value: '30' },
-          { label: '45', value: '45' },
-        ];
-
-        const periodOptions = [
-          { label: 'AM', value: 'AM' },
-          { label: 'PM', value: 'PM' },
-        ];
         return (
           <FormItem className={formClass}>
             {label && (
