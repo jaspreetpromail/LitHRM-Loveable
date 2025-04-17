@@ -129,7 +129,15 @@ const ATTENDANCE_STATUS = [
   { label: 'Missed Swipe', value: 'missedSwipe' },
   { label: 'Checked Out', value: 'checkedOut' },
   { label: 'Check in', value: 'checkIn' },
+];
 
+const STATUS_ATTENDANCE = [
+  { value: 'checkedIn', label: 'Checked In' },
+  { value: 'checkedOut', label: 'Checked Out' },
+  { value: 'missedSwipe', label: 'Missed Swipe' },
+  { value: 'leave', label: 'Leave' },
+  { value: 'holiday', label: 'Holiday' },
+  { value: 'all', label: 'All' },
 ];
 
 const PRESENT_TYPES = [
@@ -199,7 +207,7 @@ const HOLIDAYS = [
 const PAYMENT_CYCLE = [
   { label: 'Monthly', value: 'monthly' },
   { label: 'Yearly', value: 'yearly' },
-]
+];
 
 const LEAVE_COUNT_OPTIONS = [
   { label: 'Not Applicable', value: '-1' },
@@ -254,4 +262,5 @@ export {
   ABSENT_TYPES,
   LEAVE_COUNT_OPTIONS,
   PAYMENT_CYCLE,
+  STATUS_ATTENDANCE,
 };

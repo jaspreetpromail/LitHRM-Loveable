@@ -24,6 +24,7 @@ import Datepicker from '@/components/common/date-picker';
 import toast from 'react-hot-toast';
 import UploadFile from './components/upload-file';
 import { convertTo12Hour } from '@/utils/helpers';
+import { ATTENDANCE_STATUS, STATUS_ATTENDANCE } from '@/constants/select-options';
 
 const Attendance = () => {
   const {
@@ -45,10 +46,6 @@ const Attendance = () => {
   const { onDialogChange } = useDialogStore();
   const [isLoading, setLoading] = useState<boolean>(false);
   const { entities: employee, setEntities: setEmployee } = useEmployeeStore();
-
-  const onSearch = (value: string) => {
-    setFilters({ search: value });
-  };
 
   const addAttendance = () => {
     onDialogChange('addAttendance', true);
@@ -111,6 +108,14 @@ const Attendance = () => {
     setFilters({ ...filters, employeeId: value });
   };
 
+  const filterStatus = (value: string) => {
+    if (value === 'all') {
+      setFilters({ ...filters, status: '' });
+      return;
+    }
+    setFilters({ ...filters, status: value });
+  };
+
   const onDateChange = (value?: Date) => {
     const date = dateUtil(value).format('yyyy-MM-dd');
     if (value) {
@@ -144,24 +149,28 @@ const Attendance = () => {
       <div
         className={cn(
           'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center md:justify-items-start gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]',
-          expanded ? 'lg:grid-cols-3' : 'lg:grid-cols-4',
         )}
       >
-        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <FilterSelect
-          key={employee.length}
-          title="Employees"
-          className="w-full "
+          className="w-full"
+          placeholder="Filter By Status"
+          options={STATUS_ATTENDANCE}
+          onChange={filterStatus}
+        />
+
+        <FilterSelect
+          className="w-full"
           placeholder="Filter By Employees"
           options={empOptions}
           onChange={onEmpSelectChange}
         />
-        <Datepicker callback={(data) => onDateChange(data)} />
-
-        <div className="flex flex-col items-center md:flex-row justify-end w-full md:items-end gap-2 ">
+        <div className={cn('flex items-center justify-between lg:justify-end xl:justify-start w-full gap-2 ')}>
+          <Datepicker callback={(data) => onDateChange(data)} />
           <Button variant="primary" className="w-max" onClick={uploadFile}>
             Import
           </Button>
+        </div>
+        <div className="flex items-center justify-end w-full gap-2 lg:col-span-3 xl:col-span-1">
           <Button variant="primary" className="w-max" onClick={addAttendance}>
             + Add Attendance
           </Button>
