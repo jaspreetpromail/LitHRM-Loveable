@@ -100,6 +100,7 @@ const App = () => {
         {renderRoutes(leaveNoticeRuleRoutes, user!, isAuthenticated)}
         {renderRoutes(workShiftRoutes, user!, isAuthenticated)}
         {renderRoutes(salaryStructureRoutes, user!, isAuthenticated)}
+        
 
 
         <Route path="*" element={<PageNotFound />} />

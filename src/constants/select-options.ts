@@ -190,6 +190,11 @@ const HIGHEST_EDUCATION = [
   { label: 'Other', value: 'other' },
 ];
 
+const COMPONENTS_TYPES = [
+  { label: 'Addition', value: 'addition' },
+  { label: 'Subtraction', value: 'substraction' },
+];
+
 const ADMINISTRATOR = [{ label: 'Department', value: 'department' }];
 
 const ADD_DEPARTMENT = [
@@ -233,6 +238,7 @@ const SALARY_STATUS = [
 ]
 
 export {
+  COMPONENTS_TYPES,
   SALARY_STATUS,
   CATEGORY,
   PRIORITY,

@@ -16,6 +16,10 @@ import DeleteSalaryStructure from './components/delete-salary-structure';
 import { search } from '@/http/generic-api';
 import { ISalaryStructure } from '@/types/leaves';
 import { useEffect, useState } from 'react';
+import Pagination from '../shared/pagination';
+import { useNavigate } from 'react-router-dom';
+import { Paths } from '@/constants';
+import SalaryStructureDetail from './components/salary-structure-detail';
 
 const SalaryStructure = () => {
   const {
@@ -35,6 +39,7 @@ const SalaryStructure = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
+  const navigate = useNavigate();
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -83,10 +88,9 @@ const SalaryStructure = () => {
     fetch();
   };
 
-   useEffect(() => {
-      fetch();
-    }, [pageNo, pageSize, filters]);
-
+  useEffect(() => {
+    fetch();
+  }, [pageNo, pageSize, filters]);
 
   return (
     <Fragment>
@@ -127,9 +131,13 @@ const SalaryStructure = () => {
               </thead>
               <tbody>
                 {items.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#F2F2F2]">
+                  <tr
+                    key={item.id}
+                    onClick={() => navigate(Paths.SALARY_STRUCTURE + '/' + item?.id)}
+                    className="hover:bg-[#F2F2F2]"
+                  >
                     <td className="p-2 pl-5">
-                    <Typography variant="table">{item.name}</Typography>
+                      <Typography variant="table">{item.name}</Typography>
                     </td>
 
                     <td className="p-2">
@@ -141,7 +149,10 @@ const SalaryStructure = () => {
                         <Button
                           size={'sm'}
                           variant={'outline'}
-                          onClick={() => onDialogChange('add-edit-salary-structure', true, item)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDialogChange('add-edit-salary-structure', true, item);
+                          }}
                           className="border-orange-400"
                         >
                           <Edit size={16} />
@@ -150,7 +161,10 @@ const SalaryStructure = () => {
                           size={'sm'}
                           variant={'outline'}
                           className="border-red-500 text-red-500"
-                          onClick={() => onDialogChange('delete-salary-structure', true, { id: item?.id })}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDialogChange('delete-salary-structure', true, { id: item?.id });
+                          }}
                         >
                           <Trash size={16} />
                         </Button>
@@ -165,6 +179,15 @@ const SalaryStructure = () => {
       ) : (
         <Loader />
       )}
+      <Pagination
+        pageNo={pageNo}
+        pageSize={pageSize}
+        totalRecords={totalRecords}
+        isNextDisabled={isNextDisabled}
+        isPrevDisabled={isPrevDisabled}
+        setPageNumber={setPageNumber}
+        setPageSize={setPageSize}
+      />
       <AddEditSalaryStructure refetch={fetch} dialogKey="add-edit-salary-structure" />
       <DeleteSalaryStructure fetchAgain={fetchAgain} dialogKey="delete-salary-structure" />
     </Fragment>
