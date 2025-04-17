@@ -92,6 +92,18 @@ export interface IDepartment {
   id: string;
   name: string;
 }
+export interface ISalaryStructure {
+  employee?: string;
+  name?: string;
+  paymentCycle?: string;
+  component?: ISalaryComponent[];
+}
+
+export interface ISalaryComponent {
+  type?: string;
+  amount?: number;
+  taxable?: boolean;
+}
 
 export interface ILeaveType {
   id: string;

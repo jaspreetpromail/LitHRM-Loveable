@@ -16,6 +16,7 @@ import { Fragment } from 'react/jsx-runtime';
 import { useEmployeeStore } from './components/employee-store';
 import ChangePassword from './components/reset-password';
 import EmployeeDetailsTabs from './employee-details-tabs';
+import SalaryStructure from './components/salary-structure';
 
 const EmployeeDetails = () => {
   const { id } = useParams();
@@ -103,9 +104,9 @@ const EmployeeDetails = () => {
             <div>
               <DropdownMenu>
                 <DropdownMenuTrigger className="focus:outline-none">
-                  <img src="/images/options.svg" className="w-10 h-10  mt-5" alt="" />
+                  <img src="/images/options.svg" className="w-6 h-6  mt-5" alt="" />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
+                <DropdownMenuContent className="mr-2 bg-white shadow-lg p-1 rounded-md">
                   <DropdownMenuItem onClick={() => navigate('/employees/edit-employee/' + employee.id)}>
                     <Typography variant="small">Edit Profile</Typography>
                   </DropdownMenuItem>
@@ -114,6 +115,9 @@ const EmployeeDetails = () => {
                   </DropdownMenuItem>
                   <DropdownMenuItem>
                     <Typography variant="small">Deactivate User</Typography>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => onDialogChange('salary-structure', true)}>
+                    <Typography variant="small">Salary Structure</Typography>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -176,10 +180,12 @@ const EmployeeDetails = () => {
               <Typography variant="small"> {employee?.pfAccount || 'N/A'}</Typography>
             </div>
           </div>
+          
           <Separator className="my-4" />
           <EmployeeDetailsTabs id={id || ''} />
         </div>
       )}
+      <SalaryStructure dialogKey='salary-structure'/>
       <ChangePassword dialogKey="changePassword" />
     </Fragment>
   );

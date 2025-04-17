@@ -21,6 +21,7 @@ export const Paths = {
   LEAVE_NOTICE_RULE:"/leaves/leave-notice-rule",
   MY_RATING: '/rating',
   SALARY: '/salary',
+  SALARY_DETAIL: '/salary/:id',
   NOTICE_BOARD: '/notice-board',
   POLICIES: '/policies',
   POLICIES_DETAILS: '/policies/:id',
@@ -42,7 +43,7 @@ export const Paths = {
   ADD_EMPLOYEE: '/employees/add-employee',
   EDIT_EMPLOYEE: '/employees/edit-employee/:id',
   EMPLOYEE_DETAILS: '/employees/employee-details/:id',
-  SALARY_STRUCTURE: '/salary-structure',
+  SALARY_STRUCTURE: '/administrator/salary-structure',
 
 //employe rotes 
 

@@ -218,7 +218,14 @@ const LEAVE_COUNT_OPTIONS = [
   { label: '12', value: '12' },
 ];
 
+const SALARY_STATUS = [
+  { label: 'Draft', value: 'draft' },
+  { label: 'Reviewed', value: 'reviewed' },
+  { label: 'Paid', value: 'paid' },
+]
+
 export {
+  SALARY_STATUS,
   CATEGORY,
   PRIORITY,
   PROJECT_STATUS,

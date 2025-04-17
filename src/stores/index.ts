@@ -41,7 +41,9 @@ const useLeaveBalanceStore = createEntityStore<any>('leave-balance');
 const useDocumentsStore = createEntityStore<IDocuments>('documents');
 const useLeaveRulesStore = createEntityStore<INoticeRule>('leave-rules');
 const useWorkShiftStore = createEntityStore<IWorkShift>('work-shift');
-const useSalaryStructureStore = createEntityStore<any>('employees');
+const useSalaryStructureStore = createEntityStore<any>('salary-structure');
+const useSalaryStore = createEntityStore<any>('salary');
+
 
 
 const resetStore = () => {
@@ -78,6 +80,8 @@ const resetStore = () => {
   useWorkShiftStore.getState().reset?.();
   useLeavePendigsStore.getState().reset?.();
   useSalaryStructureStore.getState().reset?.();
+  useSalaryStore.getState().reset?.();
+
 };
 
 export {
@@ -116,4 +120,5 @@ export {
   useWorkShiftStore,
   useLeavePendigsStore,
   useSalaryStructureStore,
+  useSalaryStore,
 };

@@ -12,15 +12,20 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { DESIGNATION } from '@/constants/select-options';
-import { useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
+import { useNavigate } from 'react-router-dom';
+import { Paths } from '@/constants';
+import AddEditSalary from './components/add-edit-salary';
 
 const Salary = () => {
   const { filters, setFilters } = useEmployeeStore();
   const { requestLoading: isLoading } = useLoadingStore();
   const { expanded } = useSidebarStore();
+  const navigate = useNavigate();
+  const { onDialogChange } = useDialogStore();
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -81,7 +86,7 @@ const Salary = () => {
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <FilterSelect className="w-full" placeholder="Filter" options={DESIGNATION} onChange={onSelectChange} />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max gap-2">
+          <Button variant="primary" className="w-max gap-2" onClick={()=> onDialogChange('add-edit-salary', true)}>
             Add Salary
           </Button>
         </div>
@@ -109,7 +114,11 @@ const Salary = () => {
               </thead>
               <tbody>
                 {salaryData.map((salary) => (
-                  <tr key={salary.id} className="hover:bg-[#F2F2F2]">
+                  <tr
+                    onClick={() => navigate(Paths.SALARY + '/' + salary?.id)}
+                    key={salary.id}
+                    className="hover:bg-[#F2F2F2]"
+                  >
                     <td className="p-2 px-4">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-theme-border">
@@ -132,7 +141,7 @@ const Salary = () => {
                     </td>
 
                     <td className="p-2 flex gap-2">
-                      <div className='flex justify-center items-center'>
+                      <div className="flex justify-center items-center">
                         <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                       </div>
                       <div className="grid grid-cols-1 space-y-1">
@@ -174,6 +183,9 @@ const Salary = () => {
                           <DropdownMenuItem>
                             <Typography variant="small">Download Slip</Typography>
                           </DropdownMenuItem>
+                          <DropdownMenuItem>
+                            <Typography variant="small">Delete</Typography>
+                          </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </td>
@@ -186,6 +198,7 @@ const Salary = () => {
       ) : (
         <Loader />
       )}
+      <AddEditSalary dialogKey='add-edit-salary'/>
     </Fragment>
   );
 };

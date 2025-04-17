@@ -1,0 +1,98 @@
+import CustomDialog from '@/components/common/dialog';
+import LoadingButton from '@/components/common/loading-button';
+import SelectField from '@/components/form/select-field';
+import { Form } from '@/components/ui/form';
+import { search } from '@/http/generic-api';
+import { useDialogStore, useSalaryStructureStore } from '@/stores';
+import { ISalaryStructure } from '@/types/leaves';
+import { zodResolver } from '@hookform/resolvers/zod';
+import React, { useEffect, useState } from 'react';
+import { SubmitHandler, useForm } from 'react-hook-form';
+import { z } from 'zod';
+
+interface SalaryStructureProps {
+  dialogKey: string;
+  refetch?: () => void;
+}
+
+const Schema = z.object({
+  salary: z.string().min(1, 'required'),
+});
+
+export type SalaryStructureDetailsInput = z.TypeOf<typeof Schema>;
+
+const SalaryStructure: React.FC<SalaryStructureProps> = ({ dialogKey, refetch }) => {
+  const [loading, setLoading] = useState(false);
+  const { entities, filters, setEntities } = useSalaryStructureStore();
+  const { onDialogChange } = useDialogStore();
+
+  const form = useForm<SalaryStructureDetailsInput>({
+    resolver: zodResolver(Schema),
+    defaultValues: {
+      salary: '',
+    },
+  });
+
+  const salaryStructureTypes = entities?.map((salaryStructureType) => ({
+    label: salaryStructureType.name,
+    value: salaryStructureType.id,
+  }));
+
+  const fetch = async () => {
+    try {
+      setLoading(true);
+      const response = await search<ISalaryStructure>('salaryStructureTypes', {
+        query: { ...filters },
+      });
+      if (response) {
+        setEntities(response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const submitHandler: SubmitHandler<SalaryStructureDetailsInput> = async (value) => {
+    console.log(value);
+    onDialogChange(dialogKey, false);
+  };
+
+  useEffect(() => {
+    fetch();
+  }, []);
+
+  return (
+    <CustomDialog
+      title="Assign Salary Structure"
+      className="max-w-[350px] rounded-lg md:max-w-[500px]"
+      dialogKey={dialogKey}
+    >
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(submitHandler)}>
+          <div className="space-y-2 mb-10 mt-4">
+            <SelectField
+              name="salary"
+              control={form.control}
+              options={salaryStructureTypes}
+              label="Salary"
+              placeholder="Select Salary"
+            />
+          </div>
+
+          <div className=" flex justify-center ml-1 gap-3">
+            <LoadingButton
+              isLoading={loading}
+              className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400"
+            >
+              Save
+            </LoadingButton>
+          </div>
+        </form>
+      </Form>
+    </CustomDialog>
+  );
+};
+
+export default SalaryStructure;

@@ -25,6 +25,7 @@ import LeaveAction from '../components/leave-action';
 import LeaveBalance from '../components/add-leave';
 import { useActionStore } from '../components/toggle-store';
 import SEO from '@/components/common/seo';
+import AddLeave from '../components/add-leave';
 
 interface ILeaveStatus {
   leaveId: string;
@@ -119,10 +120,6 @@ const AdminLeaves = () => {
     }
   };
 
-  const leaveBalance = () => {
-    onDialogChange('leaveBalance', true);
-  };
-
   const deleteLeave = (id: string) => {
     onDialogChange('deleteLeave', true, id);
   };
@@ -175,7 +172,7 @@ const AdminLeaves = () => {
         </div>
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max" onClick={leaveBalance}>
+          <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-leave', true)}>
             Add Leave
           </Button>
         </div>
@@ -378,7 +375,7 @@ const AdminLeaves = () => {
         <Loader />
       )}
       <EmployeeLeaveDetails dialogKey="detailLeaves" />
-      <LeaveBalance dialogKey="leaveBalance" />
+      <AddLeave refetch={fetch} dialogKey="add-leave" />
       <DeleteLeave fetchAgain={fetch} dialogKey="deleteLeave" />
       <LeaveAction fetchAgain={fetch} dialogKey="leaveAction" />
     </Fragment>

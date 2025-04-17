@@ -26,7 +26,6 @@ interface AddLeaveProps {
 }
 
 const daySchema = z.object({
-  
   date: z.string(),
   dayType: z.string(),
   timeOfDay: z.string(),
@@ -98,11 +97,12 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
   }, [form.watch('leaveType'), entities]);
 
   const onSubmit: SubmitHandler<AddLeaveInput> = async (values) => {
-   
+    setLoading(true);
     await create<ICreateLeave, ILeave>('leaves', values);
     onDialogChange(dialogKey, false);
     form.reset();
     if (refetch) refetch();
+    setLoading(false);
   };
 
   const leaveOptions = entities?.map((item) => ({
@@ -112,7 +112,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
 
   const fetchLeaveTypes = async () => {
     try {
-      
+      setLoading(true);
       const response = await search<ILeaveType>('leaveTypes', {
         serverPaging: false,
       });
@@ -121,6 +121,8 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
       }
     } catch (error) {
       console.error('Error', error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -238,13 +240,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-              <DateField
-                isMandatory={true}
-                formClass="w-full"
-                name="fromDate"
-                control={form.control}
-                label="From"
-              />
+              <DateField isMandatory={true} formClass="w-full" name="fromDate" control={form.control} label="From" />
               <DateField
                 isMandatory={true}
                 disabled={typeOfLeave?.name == 'Short leave' ? true : false}

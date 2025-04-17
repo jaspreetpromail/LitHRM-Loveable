@@ -2,6 +2,8 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
+import { useState } from 'react';
+import toast from 'react-hot-toast';
 
 interface DeleteSalaryStructureProps {
   dialogKey: string;
@@ -9,19 +11,30 @@ interface DeleteSalaryStructureProps {
 }
 
 const DeleteSalaryStructure: React.FC<DeleteSalaryStructureProps> = ({ dialogKey, fetchAgain }) => {
-  const { data, dialogs, onDialogChange } = useDialogStore();
-
-  const deleteSalaryStructure = async () => {
-    // await remove('attendances', data);
-    // onDialogChange(dialogKey, false);
-    fetchAgain();
+ const {  dialogs, onDialogChange, data} = useDialogStore();
+   const [loading, setLoading] = useState(false);
+ 
+ 
+   const deleteSalaryStructure = async () => {
+    try {
+      setLoading(true);
+      const response = await remove('salaryStructureTypes', data?.id);
+      if (response) {
+        onDialogChange(dialogKey, false);
+        if (fetchAgain) fetchAgain();
+      }
+    } catch (error) {
+      toast.error('Unable to delete salary Structure');
+    } finally {
+      setLoading(false);
+    }
   };
-
+ 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent className='md:max-w-[520px] max-w-[350px] rounded-md'>
       <DialogHeader>
-          <DialogTitle>Delete Attendance</DialogTitle>
+          <DialogTitle>Delete Salary Structure</DialogTitle>
         </DialogHeader>
         <div className="flex items-center gap-2">
           <DialogDescription>Are you sure you really wanna Delete Salary Structure ?</DialogDescription>

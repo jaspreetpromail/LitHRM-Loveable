@@ -12,10 +12,26 @@ const SalaryPage = lazyLoad(
   },
 );
 
+const SalaryDetail = lazyLoad(
+  () => import('@/features/salary/components/salary-detail'),
+  (module) => module.default,
+  {
+    fallback: <ModuleLoader />,
+  },
+);
+
 export const salaryRoutes = [
   {
     path: Paths.SALARY,
     element: <SalaryPage />,
+    layout: MainLayout,
+    guard: (user: UserModel, isAuthenticated: boolean) =>
+      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
+    redirectRoute: Paths.LOGIN,
+  },
+  {
+    path: Paths.SALARY_DETAIL,
+    element: <SalaryDetail />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
       isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),

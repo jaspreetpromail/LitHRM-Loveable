@@ -287,6 +287,10 @@ export interface IEditRules {
   maxTimes?: number;
 }
 
+export interface IEditSalaryStructure {
+  
+}
+
 export interface IAddCategories {
   name: string;
 }
