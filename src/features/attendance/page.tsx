@@ -24,7 +24,7 @@ import Datepicker from '@/components/common/date-picker';
 import toast from 'react-hot-toast';
 import UploadFile from './components/upload-file';
 import { convertTo12Hour } from '@/utils/helpers';
-import { ATTENDANCE_STATUS } from '@/constants/select-options';
+import { ATTENDANCE_STATUS, STATUS_ATTENDANCE } from '@/constants/select-options';
 
 const Attendance = () => {
   const {
@@ -109,11 +109,11 @@ const Attendance = () => {
   };
 
   const filterStatus = (value: string) => {
-    // if (value === 'all') {
-    //   setFilters({ ...filters, status: '' });
-    //   return;
-    // }
-    // setFilters({ ...filters, status: value });
+    if (value === 'all') {
+      setFilters({ ...filters, status: '' });
+      return;
+    }
+    setFilters({ ...filters, status: value });
   };
 
   const onDateChange = (value?: Date) => {
@@ -154,7 +154,7 @@ const Attendance = () => {
         <FilterSelect
           className="w-full"
           placeholder="Filter By Status"
-          options={[...ATTENDANCE_STATUS, { value: 'all', label: 'All' }]}
+          options={STATUS_ATTENDANCE}
           onChange={filterStatus}
         />
 
