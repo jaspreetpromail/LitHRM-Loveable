@@ -19,6 +19,7 @@ const DebouncedSearchInput: React.FC<DebouncedSearchInputProps> = ({
   placeholder = 'Search...',
   type = 'text',
   className,
+  disabled = false,
 }) => {
   const [input, setInput] = useState(value ?? '');
 
@@ -38,6 +39,7 @@ const DebouncedSearchInput: React.FC<DebouncedSearchInputProps> = ({
   return (
     <div className={cn('flex items-center bg-white rounded-xl', className)}>
       <Input
+        disabled={disabled}
         type={type}
         placeholder={placeholder}
         value={input}

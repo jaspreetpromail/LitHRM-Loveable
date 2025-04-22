@@ -24,6 +24,7 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import AddEditSalary from './components/add-edit-salary';
 import EntitiesNotFound from '../shared/entities-not-found';
 import { dateUtil } from '@/utils/date';
+import DeleteSalary from './components/delete';
 
 const Salary = () => {
   const navigate = useNavigate();
@@ -75,8 +76,20 @@ const Salary = () => {
       </Header>
       <SEO title="Salary | Bteam" description="Salary page for Bteam" name="Bteam" type="webapp" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
-        <FilterSelect className="w-full" placeholder="Filter" options={DESIGNATION} onChange={onSelectChange} />
+        <DebouncedSearchInput
+          disabled
+          className="w-full"
+          onSearch={onSearch}
+          value={filters?.search}
+          placeholder="Search..."
+        />
+        <FilterSelect
+          disabled
+          className="w-full"
+          placeholder="Filter"
+          options={DESIGNATION}
+          onChange={onSelectChange}
+        />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('add-edit-salary', true)}>
             Add Salary
@@ -96,12 +109,13 @@ const Salary = () => {
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
                   <th className="pl-6 font-thin">Employee</th>
-                  <th className="pl-2 font-thin">Month</th>
                   <th className="pl-2 font-thin">Duration</th>
                   <th className="pl-2 font-thin">Deduction Amount</th>
                   <th className="pl-2 font-thin">Net Amount</th>
                   <th className="pl-2 font-thin">Status</th>
-                  <th className="pl-2 font-thin">Action</th>
+                  <th align="center" className="pl-2 font-thin">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -129,17 +143,18 @@ const Salary = () => {
                         </div>
                       </td>
 
-                      <td className="p-2">
-                        <Typography variant="table">{dateUtil(salary?.fromDate).format('MMMM')}</Typography>
-                      </td>
-
-                      <td className="p-2 flex gap-2">
-                        <div className="flex justify-center items-center">
+                      <td className="p-2 flex flex-col gap-1">
+                        <div className="flex gap-2 justify-start items-center">
                           <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                          <div className="flex gap-1">
+                            <Typography variant="table" className="font-semibold">
+                              {dateUtil(salary?.fromDate).format('MMM yyyy')}
+                            </Typography>
+                          </div>
                         </div>
-                        <div className="grid grid-cols-1 space-y-1">
-                          <Typography variant="table">{dateUtil(salary?.fromDate).format('dd-MM-yyyy')}</Typography>
-                          <Typography variant="table">{dateUtil(salary?.toDate).format('dd-MM-yyyy')}</Typography>
+                        <div className="flex gap-1">
+                          <Typography variant="table">{dateUtil(salary?.fromDate).format('dd MMM -')}</Typography>
+                          <Typography variant="table">{dateUtil(salary?.toDate).format('dd MMM')}</Typography>
                         </div>
                       </td>
 
@@ -152,31 +167,34 @@ const Salary = () => {
                       </td>
 
                       <td>
-                        <div className="p-2">
-                          <button
-                            type="submit"
-                            className={cn(
-                              'rounded-xl text-xs w-16 py-1 text-center',
-                              salary.status === 'draft' && 'bg-[#e3e4e4] text-[#52575D]',
-                              salary.status === 'unpaid' && 'bg-[#fedee1] text-[#F35162]',
-                              salary.status === 'paid' && 'bg-[#f7e6d4] text-[#F3901D]',
-                            )}
-                          >
-                            {salary.status}
-                          </button>
-                        </div>
+                        <Button
+                          variant={'default'}
+                          size={'sm'}
+                          className={cn(
+                            ' capitalize',
+                            salary.status === 'draft' && 'bg-[#e3e4e4] text-[#52575D]',
+                            salary.status === 'reviewed' && 'bg-[#fedee1] text-[#F35162]',
+                            salary.status === 'paid' && 'bg-green-100 text-green-500',
+                          )}
+                        >
+                          {salary?.status}
+                        </Button>
                       </td>
 
                       <td className="p-2" align="center">
                         <DropdownMenu>
-                          <DropdownMenuTrigger className="focus:outline-none">
-                            <img src="/images/options.svg" className="w-4 h-5 pt-1" alt="" />
+                          <DropdownMenuTrigger className="focus:outline-none px-4">
+                            <img src="/images/options.svg" className="w-4 h-5" alt="action" />
                           </DropdownMenuTrigger>
-                          <DropdownMenuContent className="mr-6 bg-white shadow-lg rounded-lg">
-                            <DropdownMenuItem>
+                          <DropdownMenuContent align="end" className="mr-6 bg-white shadow-lg rounded-lg">
+                            <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
                               <Typography variant="small">Download Slip</Typography>
                             </DropdownMenuItem>
-                            <DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                onDialogChange('delete-salary', true, { id: salary?.id }), e.stopPropagation();
+                              }}
+                            >
                               <Typography variant="small">Delete</Typography>
                             </DropdownMenuItem>
                           </DropdownMenuContent>
@@ -199,6 +217,7 @@ const Salary = () => {
         <Loader />
       )}
       <AddEditSalary refetch={fetch} dialogKey="add-edit-salary" />
+      <DeleteSalary fetchAgain={fetch} dialogKey="delete-salary" />
     </Fragment>
   );
 };

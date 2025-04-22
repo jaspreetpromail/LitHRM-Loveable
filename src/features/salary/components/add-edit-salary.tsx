@@ -50,7 +50,7 @@ const Schema = z.object({
   toDate: z.union([z.string().min(1, 'To date is required'), z.date()]),
   monthDays: z.number().gte(0, 'Month days is required'),
   workDays: z.number().gte(0, 'Work Days is required'),
-  status: z.string().default('-1'),
+  status: z.string().min(1, 'Status is required'),
   deductionAmount: z.number().gte(0, 'Deduction Amount is required'),
   netAmount: z.number().gte(0, 'Net Amount is required'),
   month: z.string().min(1, 'month is required'),
@@ -115,7 +115,7 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
         });
       }
     } catch (error) {
-      toast.error('Error getting Employees ');
+      console.log(error);
     }
   };
 

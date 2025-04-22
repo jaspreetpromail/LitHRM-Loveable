@@ -143,6 +143,9 @@ const AddEmployee = () => {
           esiNumber: response?.esiAccount,
           pfNo: response?.pfAccount,
         },
+        salary: {
+          basicPay: response?.salaryInformation?.basicPay,
+        },
       });
     }
     if (response) {
