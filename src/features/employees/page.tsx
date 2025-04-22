@@ -123,7 +123,7 @@ const Employees = () => {
       <SEO title="Employees | Bteam" description="Employees page for Bteam" name="Bteam" type="webapp" />
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
-        <FilterSelect 
+        <FilterSelect
           title="Departments"
           className="w-full"
           placeholder="Filter By Department"
@@ -166,7 +166,7 @@ const Employees = () => {
                 </tr>
               </thead>
               <tbody>
-                {entities?.map((user) => ( 
+                {entities?.map((user) => (
                   <tr
                     onClick={() => navigate('/employees/employee-details/' + user.id)}
                     key={user.id}
