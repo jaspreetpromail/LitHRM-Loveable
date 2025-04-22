@@ -45,27 +45,6 @@ const SalaryStructure = () => {
     setFilters({ search: value });
   };
 
-  // const userData = [
-  //   {
-  //     id: '1',
-  //     employeeId: '6600311',
-  //     fullName: 'Johnson Swiss',
-  //     paymentCycle: 'Monthly',
-  //   },
-  //   {
-  //     id: '2',
-  //     employeeId: '6600312',
-  //     fullName: 'Lavern Simonis',
-  //     paymentCycle: 'Yearly',
-  //   },
-  //   {
-  //     id: '3',
-  //     employeeId: '6600313',
-  //     fullName: 'Laury Waters',
-  //     paymentCycle: 'Monthly',
-  //   },
-  // ];
-
   const fetch = async () => {
     try {
       setLoading(true);
