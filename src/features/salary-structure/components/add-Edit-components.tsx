@@ -17,27 +17,27 @@ import { z } from 'zod';
 
 interface AddEditComponentsProps {
   dialogKey: string;
-  refetch?: () => void;
+  refetch: () => void;
 }
 
 const Schema = z.object({
   componentName: z.string().min(1, 'Component name is required'),
   componentType: z.string().min(1, 'Component type is required'),
-  isMandatory: z.boolean(),
+  isMandatory: z.boolean().default(false),
 });
 
 export type ComponentsDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetch }) => {
   const [loading, setLoading] = useState(false);
-  const { data, dialogs, onDialogChange } = useDialogStore();
+  const { dialogs, onDialogChange, data } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
 
   const form = useForm<ComponentsDetailsInput>({
     resolver: zodResolver(Schema),
     defaultValues: {
       componentName: '',
-      componentType: 'addition',
+      componentType: '',
       isMandatory: false,
     },
   });
@@ -48,33 +48,33 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
       componentType: value.componentType,
       isMandatory: value.isMandatory,
     };
-
+    const structureId = data?.id;
     try {
       setLoading(true);
-      if (data?.id && data?.salaryStructureId) {
-        const updateEndpoint = `salaryStructureTypes/update/${data.salaryStructureId}/${data.id}`;
-        const response = await update<IComponent, IComponent>('salaryStructureTypes/update', data?.id, payload);
+      if (data?.item) {
+        const response = await update<IComponent, IComponent>(
+          'salaryStructureTypes/update',
+          structureId + '/' + data?.item._id,
+          payload,
+        );
         if (response) {
           onDialogChange(dialogKey, false);
           form.reset();
-          refetch?.();
-          toast.success('Salary Structure updated successfully');
+          refetch();
         }
       } else {
-        const structureId = data?.salaryStructureId || '67ff9d48069cfd5dc4a286a9';
         const response = await create<IComponent, IComponent>(
           `salaryStructureTypes/add/component/${structureId}`,
           payload,
         );
         if (response) {
           onDialogChange(dialogKey, false);
-          refetch?.();
+          refetch();
           form.reset();
-          toast.success('Component added successfully');
         }
       }
     } catch (error) {
-      toast.error('Unable to save Salary Structure');
+      console.log(error);
     } finally {
       setLoading(false);
     }
@@ -82,9 +82,9 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
 
   const fillForm = (data: any) => {
     form.reset({
-      componentName: data?.componentName || '',
-      componentType: data?.componentType || '',
-      isMandatory: data?.isMandatory || false,
+      componentName: data?.item?.componentName || '',
+      componentType: data?.item?.componentType || '',
+      isMandatory: data?.item?.isMandatory || false,
     });
   };
 
@@ -97,7 +97,7 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
   useEffect(() => {
     return () => {
       form.reset();
-      fillForm([]);
+      fillForm({});
     };
   }, [dialogs[dialogKey]]);
 
@@ -142,7 +142,7 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
             />
           </div>
 
-          <div className=" flex justify-center ml-1 gap-3">
+          <div className="flex justify-center ml-1 gap-3">
             <LoadingButton
               isLoading={loading}
               className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400"
