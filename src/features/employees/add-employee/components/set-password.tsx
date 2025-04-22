@@ -3,7 +3,7 @@ import { Typography } from '@/components/common/typography';
 import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
 import { create } from '@/http/generic-api';
-import { IAddEmployee, IEmployee, IOfficialInfo } from '@/types/employee';
+import { IAddEmployee, IEmployee, IOfficialInfo, ISalaryInformation } from '@/types/employee';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
@@ -36,7 +36,7 @@ export type SetPasswordInput = z.TypeOf<typeof schema>;
 const SetPassword = () => {
   const navigate = useNavigate();
   const [submitLoading, setSubmitLoading] = useState<boolean>(false);
-  const { personalInfo, officialInfo, taxInfo, password, setFormData, reset } = useAddEmployeeFormStore();
+  const { personalInfo, officialInfo, taxInfo, password, setFormData, salary, reset } = useAddEmployeeFormStore();
 
   const form = useForm<SetPasswordInput>({
     resolver: zodResolver(schema),
@@ -78,6 +78,7 @@ const SetPassword = () => {
         ...(Object.keys(removeEmptyKeysValues(officialInfo as IOfficialInfo)).length > 0 && {
           ...removeEmptyKeysValues(officialInfo as IOfficialInfo),
         }),
+        ...removeEmptyKeysValues(salary as ISalaryInformation),
       },
     };
 

@@ -190,6 +190,11 @@ const HIGHEST_EDUCATION = [
   { label: 'Other', value: 'other' },
 ];
 
+const COMPONENTS_TYPES = [
+  { label: 'Addition', value: 'addition' },
+  { label: 'Subtraction', value: 'substraction' },
+];
+
 const ADMINISTRATOR = [{ label: 'Department', value: 'department' }];
 
 const ADD_DEPARTMENT = [
@@ -226,7 +231,15 @@ const LEAVE_COUNT_OPTIONS = [
   { label: '12', value: '12' },
 ];
 
+const SALARY_STATUS = [
+  { label: 'Draft', value: 'draft' },
+  { label: 'Reviewed', value: 'reviewed' },
+  { label: 'Paid', value: 'paid' },
+];
+
 export {
+  COMPONENTS_TYPES,
+  SALARY_STATUS,
   CATEGORY,
   PRIORITY,
   PROJECT_STATUS,

@@ -12,10 +12,26 @@ const SalaryStructurePage = lazyLoad(
   },
 );
 
+const SalaryStructureDetail = lazyLoad(
+  () => import('@/features/salary-structure/components/salary-structure-detail'),
+  (module) => module.default,
+  {
+    fallback: <ModuleLoader />,
+  },
+);
+
 export const salaryStructureRoutes = [
   {
     path: Paths.SALARY_STRUCTURE,
     element: <SalaryStructurePage />,
+    layout: MainLayout,
+    guard: (user: UserModel, isAuthenticated: boolean) =>
+      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
+    redirectRoute: Paths.LOGIN,
+  },
+  {
+    path: Paths.SALARY_STRUCTURE_DETAIL,
+    element: <SalaryStructureDetail />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
       isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),

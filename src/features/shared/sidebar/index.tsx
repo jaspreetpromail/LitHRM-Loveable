@@ -80,13 +80,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     roles: ['SUPER_ADMIN'],
   },
-  {
-    path: Paths.SALARY_STRUCTURE,
-    title: 'Salary Structure',
-    extras: false,
-    options: [],
-    roles: ['SUPER_ADMIN'],
-  },
+ 
   {
     path: Paths.NOTICE_BOARD,
     title: 'Notice Board',
@@ -159,6 +153,12 @@ const SIDEBAR_ITEMS = [
         path: Paths.RATING_MANAGEMENT,
         title: 'Rating Management',
         extras: false,
+      },
+      {
+        path: Paths.SALARY_STRUCTURE,
+        title: 'Salary Structure',
+        extras: false,
+       
       },
     ],
   },

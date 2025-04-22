@@ -13,41 +13,84 @@ import { Edit } from 'lucide-react';
 import { Trash } from 'lucide-react';
 import AddEditSalaryStructure from './components/add-edit-salary-structure';
 import DeleteSalaryStructure from './components/delete-salary-structure';
+import { search } from '@/http/generic-api';
+import { ISalaryStructure } from '@/types/leaves';
+import { useEffect, useState } from 'react';
+import Pagination from '../shared/pagination';
+import { useNavigate } from 'react-router-dom';
+import { Paths } from '@/constants';
+import SalaryStructureDetail from './components/salary-structure-detail';
 
 const SalaryStructure = () => {
-  const { filters, setFilters } = useSalaryStructureStore();
+  const {
+    entities: items,
+    pageNo,
+    pageSize,
+    filters,
+    setFilters,
+    setEntities,
+    totalRecords,
+    setPageNumber,
+    setPageSize,
+    isNextDisabled,
+    isPrevDisabled,
+  } = useSalaryStructureStore();
   const { requestLoading: isLoading } = useLoadingStore();
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
+  const [loading, setLoading] = useState<boolean>(false);
+  const navigate = useNavigate();
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
   };
 
-  const userData = [
-    {
-      id: '1',
-      employeeId: '6600311',
-      fullName: 'Johnson Swiss',
-      paymentCycle: 'Monthly',
-    },
-    {
-      id: '2',
-      employeeId: '6600312',
-      fullName: 'Lavern Simonis',
-      paymentCycle: 'Yearly',
-    },
-    {
-      id: '3',
-      employeeId: '6600313',
-      fullName: 'Laury Waters',
-      paymentCycle: 'Monthly',
-    },
-  ];
+  // const userData = [
+  //   {
+  //     id: '1',
+  //     employeeId: '6600311',
+  //     fullName: 'Johnson Swiss',
+  //     paymentCycle: 'Monthly',
+  //   },
+  //   {
+  //     id: '2',
+  //     employeeId: '6600312',
+  //     fullName: 'Lavern Simonis',
+  //     paymentCycle: 'Yearly',
+  //   },
+  //   {
+  //     id: '3',
+  //     employeeId: '6600313',
+  //     fullName: 'Laury Waters',
+  //     paymentCycle: 'Monthly',
+  //   },
+  // ];
+
+  const fetch = async () => {
+    try {
+      setLoading(true);
+      const response = await search<ISalaryStructure>('salaryStructureTypes', {
+        pageNo,
+        pageSize,
+        query: { ...filters },
+      });
+      if (response) {
+        setEntities(response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const fetchAgain = () => {
-    fetchAgain();
+    fetch();
   };
+
+  useEffect(() => {
+    fetch();
+  }, [pageNo, pageSize, filters]);
 
   return (
     <Fragment>
@@ -81,33 +124,24 @@ const SalaryStructure = () => {
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
-                  <th className="pl-5 font-thin">Employee</th>
+                  <th className="pl-5 font-thin">Name</th>
                   <th className="pl-2 font-thin">Payment Cycle</th>
                   <th className="pr-6 font-thin text-end">Action</th>
                 </tr>
               </thead>
               <tbody>
-                {userData.map((user) => (
-                  <tr key={user.id} className="hover:bg-[#F2F2F2]">
+                {items.map((item) => (
+                  <tr
+                    key={item.id}
+                    onClick={() => navigate(Paths.SALARY_STRUCTURE + '/' + item?.id)}
+                    className="hover:bg-[#F2F2F2]"
+                  >
                     <td className="p-2 pl-5">
-                      <div className="flex gap-3 items-center">
-                        <Avatar className="border border-theme-border">
-                          {/* <AvatarImage className="object-cover object-top" src={user?.imgUrl} /> */}
-                          <AvatarFallback>
-                            <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="flex flex-col">
-                          <Typography variant="small" className="font-bold">
-                            {user.employeeId}
-                          </Typography>
-                          <Typography variant="table">{user?.fullName || 'N/A'}</Typography>
-                        </div>
-                      </div>
+                      <Typography variant="table">{item.name}</Typography>
                     </td>
 
                     <td className="p-2">
-                      <Typography variant="table">{user.paymentCycle}</Typography>
+                      <Typography variant="table">{item.paymentCycle}</Typography>
                     </td>
 
                     <td className="pr-5 p-2 items-end">
@@ -115,7 +149,10 @@ const SalaryStructure = () => {
                         <Button
                           size={'sm'}
                           variant={'outline'}
-                          onClick={() => onDialogChange('add-edit-salary-structure', true, user)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDialogChange('add-edit-salary-structure', true, item);
+                          }}
                           className="border-orange-400"
                         >
                           <Edit size={16} />
@@ -124,7 +161,10 @@ const SalaryStructure = () => {
                           size={'sm'}
                           variant={'outline'}
                           className="border-red-500 text-red-500"
-                          onClick={() => onDialogChange('delete-salary-structure', true, { id: user?.id })}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDialogChange('delete-salary-structure', true, { id: item?.id });
+                          }}
                         >
                           <Trash size={16} />
                         </Button>
@@ -139,7 +179,16 @@ const SalaryStructure = () => {
       ) : (
         <Loader />
       )}
-      <AddEditSalaryStructure dialogKey="add-edit-salary-structure" />
+      <Pagination
+        pageNo={pageNo}
+        pageSize={pageSize}
+        totalRecords={totalRecords}
+        isNextDisabled={isNextDisabled}
+        isPrevDisabled={isPrevDisabled}
+        setPageNumber={setPageNumber}
+        setPageSize={setPageSize}
+      />
+      <AddEditSalaryStructure refetch={fetch} dialogKey="add-edit-salary-structure" />
       <DeleteSalaryStructure fetchAgain={fetchAgain} dialogKey="delete-salary-structure" />
     </Fragment>
   );

@@ -68,7 +68,7 @@ export interface IAttendance {
   endTime: string;
   status: string;
   imgUrl: string;
-  totalHours:string;
+  totalHours: string;
   employee: {
     id: string;
     fullName: string;
@@ -170,7 +170,7 @@ export interface IOfficialInfo {
   employeeType?: string;
   dateOfJoining?: Date | string;
   employeeId?: string;
-  designation?: string;
+  designationId?: string;
   departmentId?: string;
   reportingManager?: string;
 }
@@ -285,6 +285,14 @@ export interface IEditRules {
   allowManagerApproval?: boolean;
   ruleType?: string;
   maxTimes?: number;
+}
+
+export interface IComponent {
+  id?: string;
+  salaryStructureId?: string;
+  componentName: string;
+  componentType: string;
+  isMandatory: boolean;
 }
 
 export interface IAddCategories {

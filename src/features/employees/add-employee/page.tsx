@@ -10,6 +10,7 @@ import TaxInformation from './components/tax-information';
 import { IEmployee } from '@/types/employee';
 import { get } from '@/http/generic-api';
 import { useParams, useSearchParams } from 'react-router-dom';
+import SalaryDetails from './components/salary-details';
 
 const AddEmployee = () => {
   const [, setSearchParams] = useSearchParams();
@@ -22,8 +23,8 @@ const AddEmployee = () => {
     { name: 'Personal Information', step: 'STEP 1', stepName: EmployeeFormSteps.PersonalInfo },
     { name: 'Official Information', step: 'STEP 2', stepName: EmployeeFormSteps.OfficialInfo },
     { name: 'Tax Information', step: 'STEP 3', stepName: EmployeeFormSteps.TaxInfo },
-    { name: 'Set Password', step: 'STEP 4', stepName: EmployeeFormSteps.SetPassword },
-    // { name: 'Salary Details', step: 'STEP 5', stepName: EmployeeFormSteps.SalaryDetails },
+    { name: 'Salary Details', step: 'STEP 4', stepName: EmployeeFormSteps.SalaryDetails },
+    { name: 'Set Password', step: 'STEP 5', stepName: EmployeeFormSteps.SetPassword },
     // { name: 'Leave Details', step: 'STEP 6', stepName: EmployeeFormSteps.LeaveDetails },
   ];
 
@@ -37,8 +38,8 @@ const AddEmployee = () => {
         return <TaxInformation />;
       case EmployeeFormSteps.SetPassword:
         return <SetPassword />;
-      // case EmployeeFormSteps.SalaryDetails:
-      //   return <SalaryDetails />;
+      case EmployeeFormSteps.SalaryDetails:
+        return <SalaryDetails />;
       // case EmployeeFormSteps.LeaveDetails:
       //   return <LeaveDetails />;
       default:
@@ -56,8 +57,8 @@ const AddEmployee = () => {
         return 'Tax Information';
       case EmployeeFormSteps.SetPassword:
         return 'Set Password';
-      // case EmployeeFormSteps.SalaryDetails:
-      //   return 'Salary Details';
+      case EmployeeFormSteps.SalaryDetails:
+        return 'Salary Details';
       // case EmployeeFormSteps.LeaveDetails:
       //   return 'Leave Details';
       default:
@@ -82,10 +83,10 @@ const AddEmployee = () => {
           nextStep = EmployeeFormSteps.TaxInfo;
           break;
         case EmployeeFormSteps.TaxInfo:
-          nextStep = EmployeeFormSteps.SetPassword;
-          break;
-        case EmployeeFormSteps.SetPassword:
           nextStep = EmployeeFormSteps.SalaryDetails;
+          break;
+        case EmployeeFormSteps.SalaryDetails:
+          nextStep = EmployeeFormSteps.SetPassword;
           break;
 
         case EmployeeFormSteps.SalaryDetails:
@@ -109,7 +110,6 @@ const AddEmployee = () => {
   const fetch = async () => {
     setLoading(true);
     const response = await get<IEmployee>('profiles', { id });
-    console.log(response);
     if (response) {
       completeStep(EmployeeFormSteps.PersonalInfo);
       delayedSwitchCase(EmployeeFormSteps.PersonalInfo);
@@ -132,7 +132,7 @@ const AddEmployee = () => {
         officialInfo: {
           dateOfJoining: response.dateOfJoining,
           departmentId: response?.department?.id,
-          designation: response?.designation?.id,
+          designationId: response?.designation?.id,
           employeeId: response.employeeId,
           employeeType: response.employeeType,
           reportingManager: response.reportingManager,

@@ -16,7 +16,7 @@ const ProjectsDetails = lazyLoad(
   () => import('@/features/projects/components/projects-details'),
   (module) => module.default,
   {
-    fallback: <ModuleLoader />,
+    fallback: <ModuleLoader />, 
   },
 );
 

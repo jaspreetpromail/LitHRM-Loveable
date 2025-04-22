@@ -2,15 +2,14 @@ import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Form } from '@/components/ui/form';
 import { PAYMENT_CYCLE } from '@/constants/select-options';
 import { create, update } from '@/http/generic-api';
-import { useDialogStore } from '@/stores';
-import { ILeaveType, ILeaveTypeForm } from '@/types/leave-management';
+import { useDialogStore, useSalaryStructureStore } from '@/stores';
+import { ISalaryStructure } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
-import { Controller, SubmitHandler, useForm } from 'react-hook-form';
+import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
 
@@ -20,73 +19,78 @@ interface AddEditSalaryStructureProps {
 }
 
 const Schema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  paymentCycle: z.array(z.string().min(1, 'Payment Cycle is required')),
+  paymentCycle: z.string().default('-1'),
+  name: z.string(),
 });
 
-export type LeaveTypes = z.TypeOf<typeof Schema>;
+export type SalaryStructureDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogKey, refetch }) => {
-  const [requestLoading, setRequestLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState(false);
   const { data, dialogs, onDialogChange } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
-  const [loading, setLoading] = useState(false);
+  const { entities, setEntities } = useSalaryStructureStore();
 
-  const form = useForm<LeaveTypes>({
+  const form = useForm<SalaryStructureDetailsInput>({
     resolver: zodResolver(Schema),
     defaultValues: {
+      paymentCycle: '',
       name: '',
-      paymentCycle: [],
     },
   });
 
-  const submitHandler: SubmitHandler<LeaveTypes> = async (value) => {
-    // const payload: ILeaveTypeForm = {
-    //   name: value?.name,
-    // };
-    // try {
-    //   setRequestLoading(true);
-    //   if (isEditTrue) {
-    //     await update<ILeaveTypeForm, ILeaveType>('leaveTypes', data?.id, payload);
-    //   } else {
-    //     await create<ILeaveTypeForm, ILeaveType>('leaveTypes', payload);
-    //   }
-    //   if (refetch) refetch();
-    //   onDialogChange(dialogKey, false);
-    // } catch (error) {
-    //   toast.error('Error while add leave');
-    // } finally {
-    //   setRequestLoading(false);
-    // }
+  const submitHandler: SubmitHandler<SalaryStructureDetailsInput> = async (value) => {
+    const payload: ISalaryStructure = {
+      paymentCycle: value?.paymentCycle || '',
+      name: value?.name || '',
+    };
+
+    try {
+      setLoading(true);
+      if (isEditTrue) {
+        const response = await update<ISalaryStructure, ISalaryStructure>('salaryStructureTypes', data?.id, payload);
+        if (response) {
+          onDialogChange(dialogKey, false);
+          form.reset();
+          if (refetch) {
+            refetch();
+          }
+          toast.success('Salary Structure updated successfully');
+        }
+      } else {
+        const response = await create<ISalaryStructure, ISalaryStructure>('salaryStructureTypes', payload);
+        if (response) {
+          onDialogChange(dialogKey, false);
+          if(refetch) {
+            refetch();
+          }
+          form.reset();
+        }
+      }
+    } catch (error) {
+      toast.error('Unable to save Salary Structure');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fillForm = (data: any) => {
+    form.reset({
+      name: data.name || '',
+      paymentCycle: data?.paymentCycle || '',
+    });
   };
 
   useEffect(() => {
-    if (isEditTrue) {
-      const {
-        isAllowedOnPastDate,
-        isAllowedOnNoLeaveDate,
-        isWFH,
-        isWithoutPay,
-        salaryDeductionMultiplier,
-        name,
-        multiplyingFactorForLeaveAllowance,
-      } = data;
-      form.reset({
-        name: name || '',
-        // isWFH: isWFH || false,
-        // isWithoutPay: isWithoutPay || false,
-        // isAllowedOnNoLeaveDate: isAllowedOnNoLeaveDate || false,
-        // isAllowedOnPastDate: isAllowedOnPastDate || false,
-        // leaveAllowence: multiplyingFactorForLeaveAllowance || 0,
-        // salaryDeduction: salaryDeductionMultiplier || 0,
-      });
+    if (data) {
+      fillForm(data);
     }
+  }, [data]);
 
+  useEffect(() => {
     return () => {
-      form.reset({
-        name: '',
-        // O
-      });
+      form.reset();
+      fillForm([]);
     };
   }, [dialogs[dialogKey]]);
 
@@ -101,13 +105,12 @@ const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogK
           {/* name */}
           <div className="space-y-2 mb-10 mt-4">
             <TextField
-              formClass="w-full"
-              type="text"
               name="name"
               isMandatory={true}
               control={form.control}
+              type="text"
               label="Name"
-              placeholder="eg.Casual Leave"
+              placeholder="Enter name"
             />
             <SelectField
               name="paymentCycle"

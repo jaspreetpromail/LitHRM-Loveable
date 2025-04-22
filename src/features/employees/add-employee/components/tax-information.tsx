@@ -25,9 +25,8 @@ const schema = z.object({
 export type TaxInformationInput = z.TypeOf<typeof schema>;
 
 const TaxInformation = () => {
-  const { id } = useParams();
   const [serachParams] = useSearchParams();
-  const { taxInfo, setFormData, completeStep, personalInfo, officialInfo, reset } = useAddEmployeeFormStore();
+  const { taxInfo, setFormData, completeStep } = useAddEmployeeFormStore();
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
@@ -42,41 +41,9 @@ const TaxInformation = () => {
   });
 
   const onSubmit: SubmitHandler<TaxInformationInput> = async (values) => {
-    setFormData({ taxInfo: values, currentStep: id ? EmployeeFormSteps.TaxInfo : EmployeeFormSteps.SetPassword });
+    setFormData({ taxInfo: values, currentStep: EmployeeFormSteps.SalaryDetails });
     completeStep(EmployeeFormSteps.TaxInfo);
-
-    const update = {
-      userId: serachParams.get('userId'),
-      ...personalInfo,
-      ...officialInfo,
-      ...values,
-      phone: String(personalInfo?.phone),
-      emergencyContactNumber: String(personalInfo?.emergencyContactNumber),
-    };
-
-    const filteredPayload = removeEmptyKeysValues(update as IUpdate);
-
-    try {
-      if (id) {
-        setLoading(true);
-        await create<IUpdate, IEmployee>('profiles/createAndUpdate', filteredPayload);
-        reset();
-        navigate(Paths.EMPLOYEES);
-      }
-    } catch (error) {
-      const errorMessage =
-        error instanceof AxiosError
-          ? error.response?.data?.message || 'Unable to update Employee'
-          : typeof error === 'string'
-            ? error
-            : 'Something went wrong';
-
-      toast.error(errorMessage);
-    } finally {
-      setLoading(false);
-    }
   };
-
 
   return (
     <Form {...form}>

@@ -93,6 +93,22 @@ export interface IDepartment {
   name: string;
 }
 
+export interface ISalaryStructure {
+  id?: string
+  employee?: string;
+  name?: string;
+  paymentCycle?: string;
+  components?: ISalaryComponent[];
+}
+
+export interface ISalaryComponent {
+  _id?: string;
+  componentName?: string;
+  componentType?: string;
+  isMandatory?: boolean;
+  order?: number;
+}
+
 export interface ILeaveType {
   id: string;
   name: string;

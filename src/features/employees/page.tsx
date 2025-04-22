@@ -166,7 +166,7 @@ const Employees = () => {
                 </tr>
               </thead>
               <tbody>
-                {entities?.map((user) => (
+                {entities?.map((user) => ( 
                   <tr
                     onClick={() => navigate('/employees/employee-details/' + user.id)}
                     key={user.id}
