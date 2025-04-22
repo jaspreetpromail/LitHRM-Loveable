@@ -82,6 +82,12 @@ export interface IAssignRating {
   ratingFactors?: RatingFactor[];
   ratingTo?: RatingTo;
 }
+export interface IRAssignRating {
+  averageRating?: number;
+  comment?: string;
+  ratingFactors?: IRatingFactor[];
+  ratingTo?: RatingTo;
+}
 
 interface RatingFactor {
   factor?: {
@@ -92,6 +98,16 @@ interface RatingFactor {
     updatedAt?: string;
   };
   ratingValues?: RatingValue[];
+}
+interface IRatingFactor {
+  factor?: {
+    id?: string;
+    name?: string;
+    description?: string;
+    createdAt?: string;
+    updatedAt?: string;
+  };
+  value?: RatingValue;
 }
 
 interface RatingValue {

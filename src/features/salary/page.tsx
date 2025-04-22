@@ -3,7 +3,7 @@ import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -11,21 +11,26 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Paths } from '@/constants';
 import { DESIGNATION } from '@/constants/select-options';
-import { useDialogStore, useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
+import { search } from '@/http/generic-api';
+import { useDialogStore, useLoadingStore, useSalaryStore, useSidebarStore } from '@/stores';
+import { ISalary } from '@/types/salary';
 import cn from '@/utils/cn';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
-import { useNavigate } from 'react-router-dom';
-import { Paths } from '@/constants';
 import AddEditSalary from './components/add-edit-salary';
+import EntitiesNotFound from '../shared/entities-not-found';
+import { dateUtil } from '@/utils/date';
 
 const Salary = () => {
-  const { filters, setFilters } = useEmployeeStore();
-  const { requestLoading: isLoading } = useLoadingStore();
-  const { expanded } = useSidebarStore();
   const navigate = useNavigate();
+  const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
+  const [loading, setLoading] = useState<boolean>(false);
+  const { filters, setFilters, setEntities, entities, pageNo, pageSize, reset } = useSalaryStore();
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -33,47 +38,34 @@ const Salary = () => {
 
   const onSelectChange = (value: string) => {
     if (value === 'All') {
-      setFilters({});
+      setFilters({ ...filters, search: '' });
       return;
     }
-    setFilters({ search: value });
+    setFilters({ ...filters, search: value });
   };
 
-  const salaryData = [
-    {
-      id: '1',
-      employeeId: '6600311',
-      fullName: 'Johnson Swiss',
-      month: 'JANUARY',
-      fromdate: '01-jan-2025',
-      toDate: '31-jan-2025',
-      deductionAmount: '$200',
-      netAmount: '$1800',
-      status: 'Paid',
-    },
-    {
-      id: '2',
-      employeeId: '6600312',
-      fullName: 'Lavern Simonis',
-      month: 'JANUARY',
-      fromdate: '01-jan-2025',
-      toDate: '31-jan-2025',
-      deductionAmount: '$100',
-      netAmount: '$1900',
-      status: 'Unpaid',
-    },
-    {
-      id: '3',
-      employeeId: '6600313',
-      fullName: 'Laury Waters',
-      month: 'JANUARY',
-      fromdate: '01-jan-2025',
-      toDate: '31-01-2025',
-      deductionAmount: '$150',
-      netAmount: '$1850',
-      status: 'Draft',
-    },
-  ];
+  const fetch = async () => {
+    try {
+      setLoading(true);
+      const response = await search<ISalary>('salaries', { pageNo, pageSize, query: { ...filters } });
+      if (response) setEntities(response);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetch();
+  }, [pageNo, pageSize, filters]);
+
+  useEffect(() => {
+    return () => {
+      reset();
+      setFilters({});
+    };
+  }, []);
 
   return (
     <Fragment>
@@ -86,13 +78,13 @@ const Salary = () => {
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <FilterSelect className="w-full" placeholder="Filter" options={DESIGNATION} onChange={onSelectChange} />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max gap-2" onClick={()=> onDialogChange('add-edit-salary', true)}>
+          <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('add-edit-salary', true)}>
             Add Salary
           </Button>
         </div>
       </div>
 
-      {!isLoading ? (
+      {!loading ? (
         <Fragment>
           <div
             className={cn(
@@ -113,84 +105,92 @@ const Salary = () => {
                 </tr>
               </thead>
               <tbody>
-                {salaryData.map((salary) => (
-                  <tr
-                    onClick={() => navigate(Paths.SALARY + '/' + salary?.id)}
-                    key={salary.id}
-                    className="hover:bg-[#F2F2F2]"
-                  >
-                    <td className="p-2 px-4">
-                      <div className="flex gap-3 items-center">
-                        <Avatar className="border border-theme-border">
-                          {/* <AvatarImage className="object-cover object-top" src={user?.imgUrl} /> */}
-                          <AvatarFallback>
-                            <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="flex flex-col">
-                          <Typography variant="small" className="font-bold">
-                            {salary.employeeId}
-                          </Typography>
-                          <Typography variant="table">{salary?.fullName || 'N/A'}</Typography>
+                {entities.length > 0 ? (
+                  entities?.map((salary: ISalary) => (
+                    <tr
+                      onClick={() => navigate(Paths.SALARY + '/' + salary?.id)}
+                      key={salary.id}
+                      className="hover:bg-[#F2F2F2]"
+                    >
+                      <td className="p-2 px-4">
+                        <div className="flex gap-3 items-center">
+                          <Avatar className="border border-theme-border">
+                            <AvatarImage className="object-cover object-top" src={salary?.employee?.imgUrl} />
+                            <AvatarFallback>
+                              <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex flex-col">
+                            <Typography variant="small" className="font-bold">
+                              {salary?.employee?.employeeId}
+                            </Typography>
+                            <Typography variant="table">{salary?.employee?.fullName || 'N/A'}</Typography>
+                          </div>
                         </div>
-                      </div>
-                    </td>
+                      </td>
 
-                    <td className="p-2">
-                      <Typography variant="table">{salary.month}</Typography>
-                    </td>
+                      <td className="p-2">
+                        <Typography variant="table">{dateUtil(salary?.fromDate).format('MMMM')}</Typography>
+                      </td>
 
-                    <td className="p-2 flex gap-2">
-                      <div className="flex justify-center items-center">
-                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                      </div>
-                      <div className="grid grid-cols-1 space-y-1">
-                        <Typography variant="table">{salary.fromdate}</Typography>
-                        <Typography variant="table">{salary.toDate}</Typography>
-                      </div>
-                    </td>
+                      <td className="p-2 flex gap-2">
+                        <div className="flex justify-center items-center">
+                          <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                        </div>
+                        <div className="grid grid-cols-1 space-y-1">
+                          <Typography variant="table">{dateUtil(salary?.fromDate).format('dd-MM-yyyy')}</Typography>
+                          <Typography variant="table">{dateUtil(salary?.toDate).format('dd-MM-yyyy')}</Typography>
+                        </div>
+                      </td>
 
-                    <td className="p-2">
-                      <Typography variant="table">{salary.deductionAmount}</Typography>
-                    </td>
+                      <td className="p-2">
+                        <Typography variant="table">{salary?.deductionAmount}</Typography>
+                      </td>
 
-                    <td className="p-2">
-                      <Typography variant="table">{salary.netAmount}</Typography>
-                    </td>
+                      <td className="p-2">
+                        <Typography variant="table">{salary?.netAmount}</Typography>
+                      </td>
 
-                    <td>
-                      <div className="p-2">
-                        <button
-                          type="submit"
-                          className={cn(
-                            'rounded-xl text-xs w-16 py-1 text-center',
-                            salary.status === 'Draft' && 'bg-[#e3e4e4] text-[#52575D]',
-                            salary.status === 'Unpaid' && 'bg-[#fedee1] text-[#F35162]',
-                            salary.status === 'Paid' && 'bg-[#f7e6d4] text-[#F3901D]',
-                          )}
-                        >
-                          {salary.status}
-                        </button>
-                      </div>
-                    </td>
+                      <td>
+                        <div className="p-2">
+                          <button
+                            type="submit"
+                            className={cn(
+                              'rounded-xl text-xs w-16 py-1 text-center',
+                              salary.status === 'draft' && 'bg-[#e3e4e4] text-[#52575D]',
+                              salary.status === 'unpaid' && 'bg-[#fedee1] text-[#F35162]',
+                              salary.status === 'paid' && 'bg-[#f7e6d4] text-[#F3901D]',
+                            )}
+                          >
+                            {salary.status}
+                          </button>
+                        </div>
+                      </td>
 
-                    <td className="p-2" align="center">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger className="focus:outline-none">
-                          <img src="/images/options.svg" className="w-4 h-5 pt-1" alt="" />
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent className="mr-6 bg-white shadow-lg rounded-lg">
-                          <DropdownMenuItem>
-                            <Typography variant="small">Download Slip</Typography>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem>
-                            <Typography variant="small">Delete</Typography>
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                      <td className="p-2" align="center">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger className="focus:outline-none">
+                            <img src="/images/options.svg" className="w-4 h-5 pt-1" alt="" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="mr-6 bg-white shadow-lg rounded-lg">
+                            <DropdownMenuItem>
+                              <Typography variant="small">Download Slip</Typography>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Typography variant="small">Delete</Typography>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={7}>
+                      <EntitiesNotFound name="Salary List" />
                     </td>
                   </tr>
-                ))}
+                )}
               </tbody>
             </table>
           </div>
@@ -198,7 +198,7 @@ const Salary = () => {
       ) : (
         <Loader />
       )}
-      <AddEditSalary dialogKey='add-edit-salary'/>
+      <AddEditSalary refetch={fetch} dialogKey="add-edit-salary" />
     </Fragment>
   );
 };

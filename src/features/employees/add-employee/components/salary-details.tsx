@@ -7,6 +7,14 @@ import { Form } from '@/components/ui/form';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { removeEmptyKeysValues } from '@/utils/helpers';
+import { create } from '@/http/generic-api';
+import { useState } from 'react';
+import { IEmployee, IUpdate } from '@/types/employee';
+import { Paths } from '@/constants';
+import { AxiosError } from 'axios';
+import toast from 'react-hot-toast';
 
 const schema = z.object({
   basicPay: z.union([z.string(), z.number()]),
@@ -21,7 +29,11 @@ const schema = z.object({
 export type SalaryDetailsInput = z.TypeOf<typeof schema>;
 
 const SalaryDetails = () => {
-  const { salary, setFormData, completeStep } = useAddEmployeeFormStore();
+  const { id } = useParams();
+  const { salary, setFormData, completeStep, personalInfo, officialInfo, taxInfo, reset } = useAddEmployeeFormStore();
+  const [serachParams] = useSearchParams();
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const form = useForm<SalaryDetailsInput>({
     resolver: zodResolver(schema),
@@ -37,8 +49,42 @@ const SalaryDetails = () => {
   });
 
   const onSubmit: SubmitHandler<SalaryDetailsInput> = async (values) => {
-    setFormData({ salary: values, currentStep: EmployeeFormSteps.LeaveDetails });
+    setFormData({ salary: values, currentStep: id ? EmployeeFormSteps.SalaryDetails : EmployeeFormSteps.SetPassword });
     completeStep(EmployeeFormSteps.SalaryDetails);
+
+    const update = {
+      userId: serachParams.get('userId'),
+      ...personalInfo,
+      ...officialInfo,
+      ...taxInfo,
+      phone: String(personalInfo?.phone),
+      emergencyContactNumber: String(personalInfo?.emergencyContactNumber),
+      salaryInformation: {
+        ...removeEmptyKeysValues(values),
+      },
+    };
+
+    const filteredPayload = removeEmptyKeysValues(update as IUpdate);
+
+    try {
+      if (id) {
+        setLoading(true);
+        await create<IUpdate, IEmployee>('profiles/createAndUpdate', filteredPayload);
+        reset();
+        navigate(Paths.EMPLOYEES);
+      }
+    } catch (error) {
+      const errorMessage =
+        error instanceof AxiosError
+          ? error.response?.data?.message || 'Unable to update Employee'
+          : typeof error === 'string'
+            ? error
+            : 'Something went wrong';
+
+      toast.error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

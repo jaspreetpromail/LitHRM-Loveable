@@ -104,7 +104,7 @@ const AdminMyRating = () => {
             className="w-full md:max-w-96"
             onSearch={onSearch}
             value={filters?.search}
-            placeholder="Search..." 
+            placeholder="Search..."
           />
           <div className="flex gap-4 w-full flex-col sm:flex-row">
             <MonthPicker

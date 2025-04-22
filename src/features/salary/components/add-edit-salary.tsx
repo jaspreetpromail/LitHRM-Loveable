@@ -1,15 +1,20 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
-import MonthPicker from '@/components/common/month-picker';
+
 import { Typography } from '@/components/common/typography';
+
 import DateField from '@/components/form/date-field';
+import MonthPickerField from '@/components/form/month-picker';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
+import YearField from '@/components/form/year-field';
 import { Form } from '@/components/ui/form';
 import { SALARY_STATUS } from '@/constants/select-options';
-import { search } from '@/http/generic-api';
+import { create, search } from '@/http/generic-api';
 import { useDialogStore, useEmployeeStore, useSalaryStore } from '@/stores';
 import { IEmployee } from '@/types/employee';
+import { ISalary } from '@/types/salary';
+import { removeKey } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -18,12 +23,29 @@ import { z } from 'zod';
 
 interface AddEditSalaryProps {
   dialogKey: string;
-  refetch?: () => void;
+  refetch: () => void;
+}
+interface IList {
+  from: string;
+  to: string;
+  monthDays: number;
+  workDays: number;
+  deductionAmount: number;
+  netAmount: number;
+}
+interface IAddSalary {
+  employee: string;
+  fromDate: string | Date;
+  toDate: string | Date;
+  status: string;
+  monthDays: number;
+  workDays: number;
+  deductionAmount: number;
+  netAmount: number;
 }
 
 const Schema = z.object({
-  employeeId: z.string().min(1, 'Employee is required'),
-  paymentCycle: z.array(z.string().min(1, 'Payment Cycle is required')),
+  employee: z.string().min(1, 'Employee is required'),
   fromDate: z.union([z.string().min(1, 'From date is required'), z.date()]),
   toDate: z.union([z.string().min(1, 'To date is required'), z.date()]),
   monthDays: z.number().gte(0, 'Month days is required'),
@@ -31,58 +53,32 @@ const Schema = z.object({
   status: z.string().default('-1'),
   deductionAmount: z.number().gte(0, 'Deduction Amount is required'),
   netAmount: z.number().gte(0, 'Net Amount is required'),
+  month: z.string().min(1, 'month is required'),
+  year: z.number().gte(0, 'year is required'),
 });
 
 export type LeaveTypes = z.TypeOf<typeof Schema>;
 
 const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => {
-  const { data, dialogs, onDialogChange } = useDialogStore();
+  const { dialogs, onDialogChange, data } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
   const [loading, setLoading] = useState(false);
-  const { filters, setFilters } = useSalaryStore();
+
   const { entities, setEntities } = useEmployeeStore();
 
   const form = useForm<LeaveTypes>({
     resolver: zodResolver(Schema),
     defaultValues: {
-      employeeId: '',
-      paymentCycle: [],
+      employee: '',
       fromDate: '',
+      month: '',
       toDate: '',
       monthDays: 0,
       workDays: 0,
       deductionAmount: 0,
       netAmount: 0,
+      year: 0,
     },
-  });
-
-  const submitHandler: SubmitHandler<LeaveTypes> = async (values) => {
-
-    console.log(values)
-    // const payload: ILeaveTypeForm = {
-    //   name: value?.name,
-    // };
-    // try {
-    //   setRequestLoading(true);
-    //   if (isEditTrue) {
-    //     await update<ILeaveTypeForm, ILeaveType>('leaveTypes', data?.id, payload);
-    //   } else {
-    //     await create<ILeaveTypeForm, ILeaveType>('leaveTypes', payload);
-    //   }
-    //   if (refetch) refetch();
-    //   onDialogChange(dialogKey, false);
-    // } catch (error) {
-    //   toast.error('Error while add leave');
-    // } finally {
-    //   setRequestLoading(false);
-    // }
-  };
-
-  const empOptions = entities.map((empl: IEmployee) => {
-    return {
-      label: empl.fullName,
-      value: empl.id,
-    };
   });
 
   const fetchEmployee = async () => {
@@ -94,45 +90,70 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
     }
   };
 
-  useEffect(() => {
-    fetchEmployee();
-  }, []);
+  const list = async () => {
+    try {
+      const response = await create<any, IList>(
+        'salariescreate/salary',
+        {
+          month: form.watch('month'),
+          year: form.watch('year'),
+        },
+        form.watch('employee'),
+      );
+      if (response) {
+        const fieldsToUpdate = {
+          fromDate: response?.from,
+          toDate: response?.to,
+          monthDays: response?.monthDays,
+          workDays: response?.workDays,
+          deductionAmount: response?.deductionAmount,
+          netAmount: response?.netAmount,
+        };
 
-  const onSelectChange = (value?: string) => {
-    if (value) {
-      setFilters({ ...filters, month: value });
-    } else {
-      setFilters({ ...filters, month: '' });
+        Object.entries(fieldsToUpdate).forEach(([key, value]) => {
+          form.setValue(key as keyof LeaveTypes, value);
+        });
+      }
+    } catch (error) {
+      toast.error('Error getting Employees ');
+    }
+  };
+
+  const empOptions = entities?.map((emp: IEmployee) => {
+    return {
+      label: emp?.fullName,
+      value: emp?.id,
+    };
+  });
+
+  const submitHandler: SubmitHandler<LeaveTypes> = async (values) => {
+    const payload = removeKey(values, ['month', 'year']);
+
+    try {
+      setLoading(true);
+      const response = await create<IAddSalary, ISalary>('salaries', payload);
+      if (response) {
+        refetch();
+        onDialogChange(dialogKey, false);
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (isEditTrue) {
-      const {
-        isAllowedOnPastDate,
-        isAllowedOnNoLeaveDate,
-        isWFH,
-        isWithoutPay,
-        salaryDeductionMultiplier,
-        name,
-        multiplyingFactorForLeaveAllowance,
-      } = data;
-      form.reset({
-        employeeId: name || '',
-        // isWFH: isWFH || false,
-        // isWithoutPay: isWithoutPay || false,
-        // isAllowedOnNoLeaveDate: isAllowedOnNoLeaveDate || false,
-        // isAllowedOnPastDate: isAllowedOnPastDate || false,
-        // leaveAllowence: multiplyingFactorForLeaveAllowance || 0,
-        // salaryDeduction: salaryDeductionMultiplier || 0,
-      });
-    }
+    fetchEmployee();
+  }, []);
 
+  useEffect(() => {
+    if (form.watch('employee') && form.watch('month') && form.watch('year')) list();
+  }, [form.watch('employee'), form.watch('month'), form.watch('year')]);
+
+  useEffect(() => {
     return () => {
-      form.reset({
-        employeeId: '',
-        // O
-      });
+      form.reset();
     };
   }, [dialogs[dialogKey]]);
 
@@ -149,25 +170,21 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
             <SelectField
               disabled={isEditTrue}
               isMandatory={true}
-              name="employeeId"
+              name="employee"
               control={form.control}
               options={empOptions}
               label="Select Employee"
               placeholder="eg.Jhone"
             />
-            <div>
-              <Typography variant="small">Month</Typography>
-              <MonthPicker
-                className="w-full border border-gray-300 rounded-lg"
-                full
-                resetFields={() => onSelectChange('')}
-                onSelect={(data) => onSelectChange(data)}
-              />
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
+              <MonthPickerField name="month" full label="Month" control={form.control} />
+              <YearField full name="year" label="Year" control={form.control} />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
               <DateField
-                disabled={!form.watch('employeeId')}
+                disabled
                 isMandatory={true}
                 formClass="w-full"
                 name="fromDate"
@@ -175,7 +192,7 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
                 label="From"
               />
               <DateField
-                disabled={!form.watch('employeeId')}
+                disabled
                 isMandatory={true}
                 formClass="w-full"
                 name="toDate"
@@ -186,7 +203,7 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
               <TextField
-                disabled={!form.watch('employeeId')}
+                disabled
                 isMandatory={true}
                 name="monthDays"
                 control={form.control}
@@ -196,7 +213,7 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
                 maxLength={2}
               />
               <TextField
-                disabled={!form.watch('employeeId')}
+                disabled
                 isMandatory={true}
                 name="workDays"
                 control={form.control}
@@ -209,7 +226,7 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
               <TextField
-                disabled={!form.watch('employeeId')}
+                disabled
                 isMandatory={true}
                 name="deductionAmount"
                 control={form.control}
@@ -219,7 +236,7 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
                 maxLength={10}
               />
               <TextField
-                disabled={!form.watch('employeeId')}
+                disabled
                 isMandatory={true}
                 name="netAmount"
                 control={form.control}
@@ -231,7 +248,6 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
             </div>
 
             <SelectField
-              disabled={!form.watch('employeeId')}
               name="status"
               control={form.control}
               options={SALARY_STATUS}

@@ -235,7 +235,7 @@ const SALARY_STATUS = [
   { label: 'Draft', value: 'draft' },
   { label: 'Reviewed', value: 'reviewed' },
   { label: 'Paid', value: 'paid' },
-]
+];
 
 export {
   COMPONENTS_TYPES,

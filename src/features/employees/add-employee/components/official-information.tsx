@@ -41,7 +41,7 @@ const OfficialInformation = () => {
       employeeType: officialInfo?.employeeType || '',
       dateOfJoining: officialInfo?.dateOfJoining || '',
       employeeId: officialInfo?.employeeId || getEmployeeId(),
-      designationId: officialInfo?.designation || '',
+      designationId: officialInfo?.designationId || '',
       departmentId: officialInfo?.departmentId || '',
       reportingManager: officialInfo?.reportingManager || '',
     },
@@ -59,7 +59,7 @@ const OfficialInformation = () => {
 
   const { entities, setEntities } = useDepartmentsStore();
   const { entities: designations, setEntities: setDesignaiton, filters } = useDesignationOptionsStore();
- 
+
   const fetchDepartment = async () => {
     try {
       const response = await search<IDepartment>('departments', {
@@ -90,7 +90,8 @@ const OfficialInformation = () => {
 
   const fetchEmployee = async () => {
     const response = await search<IEmployee>('profiles', {
-      serverPaging: false, query: { status: 'active' }
+      serverPaging: false,
+      query: { status: 'active' },
     });
     if (response) setEmployeeEntities(response);
   };
@@ -103,7 +104,7 @@ const OfficialInformation = () => {
   const depOptions = entities?.map((item) => ({
     value: item.id,
     label: item?.name,
-  })); 
+  }));
 
   const desOption = designations?.map((item) => ({
     value: item?.id,
@@ -121,11 +122,11 @@ const OfficialInformation = () => {
     }
   }, [departmentId]);
 
-  useEffect(()=>{
-    if(id){
-      completeStep(EmployeeFormSteps.OfficialInfo );
+  useEffect(() => {
+    if (id) {
+      completeStep(EmployeeFormSteps.OfficialInfo);
     }
-  },)
+  });
 
   const calculateTeen = () => new Date().getFullYear();
 
@@ -134,14 +135,14 @@ const OfficialInformation = () => {
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between w-full h-3/4" noValidate>
         <div className="space-y-2">
           <Typography variant="h4">Employee Official Details</Typography>
-            <SelectField
-              isMandatory={true}
-              options={EMPLOYEE_TYPE}
-              name="employeeType"
-              control={form.control}
-              label="Employee Type"
-              placeholder="Employee Type"
-            />
+          <SelectField
+            isMandatory={true}
+            options={EMPLOYEE_TYPE}
+            name="employeeType"
+            control={form.control}
+            label="Employee Type"
+            placeholder="Employee Type"
+          />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
             <SelectField
               isMandatory={true}
