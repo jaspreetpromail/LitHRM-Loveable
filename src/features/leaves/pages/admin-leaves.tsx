@@ -1,6 +1,7 @@
 import CustomSelect from '@/components/common/custom-select';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
+import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -19,13 +20,11 @@ import { DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
 import { Check, Info, X } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import AddLeave from '../components/add-leave';
 import DeleteLeave from '../components/delete-leave';
 import EmployeeLeaveDetails from '../components/employee-leave-detail';
 import LeaveAction from '../components/leave-action';
-import LeaveBalance from '../components/add-leave';
 import { useActionStore } from '../components/toggle-store';
-import SEO from '@/components/common/seo';
-import AddLeave from '../components/add-leave';
 
 interface ILeaveStatus {
   leaveId: string;

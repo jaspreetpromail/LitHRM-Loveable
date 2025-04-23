@@ -12,7 +12,6 @@ import { IComponent } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface AddEditComponentsProps {

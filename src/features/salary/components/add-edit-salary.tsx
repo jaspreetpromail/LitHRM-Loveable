@@ -1,8 +1,5 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
-
-import { Typography } from '@/components/common/typography';
-
 import DateField from '@/components/form/date-field';
 import MonthPickerField from '@/components/form/month-picker';
 import SelectField from '@/components/form/select-field';
@@ -11,7 +8,7 @@ import YearField from '@/components/form/year-field';
 import { Form } from '@/components/ui/form';
 import { SALARY_STATUS } from '@/constants/select-options';
 import { create, search } from '@/http/generic-api';
-import { useDialogStore, useEmployeeStore, useSalaryStore } from '@/stores';
+import { useDialogStore, useEmployeeStore } from '@/stores';
 import { IEmployee } from '@/types/employee';
 import { ISalary } from '@/types/salary';
 import { removeKey } from '@/utils/helpers';
