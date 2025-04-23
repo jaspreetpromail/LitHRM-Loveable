@@ -17,6 +17,8 @@ import { useEmployeeStore } from './components/employee-store';
 import ChangePassword from './components/reset-password';
 import EmployeeDetailsTabs from './employee-details-tabs';
 import SalaryStructure from './components/salary-structure';
+import AddEditAssetAllocation from './components/add-edit-assests';
+import Assets from './components/assests-list';
 
 const EmployeeDetails = () => {
   const { id } = useParams();
@@ -44,7 +46,7 @@ const EmployeeDetails = () => {
 
   useEffect(() => {
     fetch();
-  }, [id]); 
+  }, [id]);
 
   return (
     <Fragment>
@@ -110,14 +112,15 @@ const EmployeeDetails = () => {
                   <DropdownMenuItem onClick={() => navigate('/employees/edit-employee/' + employee.id)}>
                     <Typography variant="small">Edit Profile</Typography>
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => changePassword(employee?.user?.id)}>
-                    <div className="text-xs">Reset Password</div>
+                  <DropdownMenuItem onClick={() => onDialogChange('salary-structure', true)}>
+                    <Typography variant="small">Salary Structure</Typography>
                   </DropdownMenuItem>
+
                   <DropdownMenuItem>
                     <Typography variant="small">Deactivate User</Typography>
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => onDialogChange('salary-structure', true)}>
-                    <Typography variant="small">Salary Structure</Typography>
+                  <DropdownMenuItem onClick={() => changePassword(employee?.user?.id)}>
+                    <div className="text-xs">Reset Password</div>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -180,12 +183,14 @@ const EmployeeDetails = () => {
               <Typography variant="small"> {employee?.pfAccount || 'N/A'}</Typography>
             </div>
           </div>
-          
+
           <Separator className="my-4" />
           <EmployeeDetailsTabs id={id || ''} />
+          <Separator className="my-4" />
+          <Assets id={id || ''} />
         </div>
       )}
-      <SalaryStructure dialogKey='salary-structure'/>
+      <SalaryStructure refetch={fetch} dialogKey="salary-structure" />
       <ChangePassword dialogKey="changePassword" />
     </Fragment>
   );

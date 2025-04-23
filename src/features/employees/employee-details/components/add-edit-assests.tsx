@@ -1,0 +1,171 @@
+import CustomDialog from '@/components/common/dialog';
+import LoadingButton from '@/components/common/loading-button';
+import { Typography } from '@/components/common/typography';
+import TextAreaField from '@/components/form/form-text-area';
+import SelectField from '@/components/form/select-field';
+import TagsInput from '@/components/form/tags-input';
+import TextField from '@/components/form/text-field';
+
+import { Form } from '@/components/ui/form';
+import { DESCRIPTION_TYPE } from '@/constants/select-options';
+import { create, update } from '@/http/generic-api';
+import { useDialogStore } from '@/stores';
+import { removeKey } from '@/utils/helpers';
+import { zodResolver } from '@hookform/resolvers/zod';
+import JoditEditor from 'jodit-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { SubmitHandler, useForm } from 'react-hook-form';
+import { z } from 'zod';
+
+interface AddEditAssetsProps {
+  dialogKey: string;
+  refetch: () => void;
+}
+
+const Schema = z.object({
+  serialNumber: z.string().optional(),
+  title: z.string().min(1, 'title is required'),
+  descriptionType: z.string().min(1, 'Type is required'),
+});
+
+export type AssetsInput = z.TypeOf<typeof Schema>;
+
+const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => {
+  const editor = useRef(null);
+  const [content, setContent] = useState('');
+
+  const [loading, setLoading] = useState(false);
+  const { dialogs, onDialogChange, data } = useDialogStore();
+  const isEditTrue = Object.keys(data || {}).length > 0;
+
+  const config = useMemo(
+    () => ({
+      placeholder: 'add assets details.....',
+      readonly: false,
+      statusbar: false,
+      addNewLine: false,
+      toolbarAdaptive: false,
+      buttons: ['undo', 'redo', 'bold', 'ul', 'ol', 'paragraph', 'hr'],
+      controls: {
+        paragraph: {
+          list: {
+            p: 'Paragraph',
+            h1: 'Heading Large',
+            h2: 'Heading Medium',
+            h3: 'Heading Normal',
+            h4: 'Heading Small',
+            small: 'Small Text',
+          },
+          command: 'formatBlock',
+        },
+      },
+    }),
+    [],
+  );
+
+  const form = useForm<AssetsInput>({
+    resolver: zodResolver(Schema),
+    defaultValues: {
+      serialNumber: '',
+      title: '',
+      descriptionType: '',
+    },
+  });
+
+  const submitHandler: SubmitHandler<AssetsInput> = async (values) => {
+    const assetId = data?.id;
+
+    const filtered = form.watch('descriptionType') === 'access' ? removeKey(values, ['serialNumber']) : values;
+
+    const payload = {
+      ...filtered,
+      description: content,
+    };
+    console.log(payload);
+    try {
+      setLoading(true);
+
+      const response = await create<AssetsInput, AssetsInput>('assetDetails', payload);
+      if (response) {
+        onDialogChange(dialogKey, false);
+        form.reset();
+        refetch();
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      form.reset();
+    };
+  }, [dialogs[dialogKey]]);
+
+  return (
+    <CustomDialog
+      title={isEditTrue ? 'Edit Assets Allocation' : 'Add Assets Allocation'}
+      className="max-w-[800px] rounded-lg md:max-w-[800px]"
+      dialogKey={dialogKey}
+    >
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(submitHandler)}>
+          <div className="space-y-2 mb-4 mt-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <TextField
+                name="title"
+                control={form.control}
+                label="Title"
+                placeholder="e.g. Monitor - SN12345, CPU - SN54321"
+              />
+              <SelectField
+                label="Description Type"
+                options={DESCRIPTION_TYPE}
+                name="descriptionType"
+                control={form.control}
+                placeholder="select Type"
+              />
+            </div>
+            {form.watch('descriptionType') === 'assets' && (
+              <TextField
+                name="serialNumber"
+                control={form.control}
+                label="Serial Number"
+                placeholder="e.g. Monitor - SN12345, CPU - SN54321"
+              />
+            )}
+
+            <Typography variant="small" className="font-medium">
+              Description
+            </Typography>
+            <div className="bg-white box-shadow rounded-xl w-full jodit-assets">
+              <JoditEditor
+                ref={editor}
+                value={content}
+                config={config}
+                tabIndex={1}
+                // onBlur={(newContent) => setContent(newContent)} // preferred to use only this option to update the content for performance reasons
+                onChange={(newContent) => {
+                  setContent(newContent);
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-center ml-1 gap-3">
+            <LoadingButton
+              isLoading={loading}
+              className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400"
+            >
+              Save
+            </LoadingButton>
+          </div>
+        </form>
+      </Form>
+    </CustomDialog>
+  );
+};
+
+export default AddEditAssets;

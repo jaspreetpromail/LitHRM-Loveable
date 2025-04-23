@@ -292,6 +292,8 @@ export interface IComponent {
   salaryStructureId?: string;
   componentName: string;
   componentType: string;
+  value: number;
+  valueType: string;
   isMandatory: boolean;
 }
 

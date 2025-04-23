@@ -195,6 +195,11 @@ const COMPONENTS_TYPES = [
   { label: 'Subtraction', value: 'substraction' },
 ];
 
+const COMPONENT_VALUE_TYPES = [
+  { label: 'Percentage', value: 'percentage' },
+  { label: 'Fixed', value: 'fixed' },
+];
+
 const ADMINISTRATOR = [{ label: 'Department', value: 'department' }];
 
 const ADD_DEPARTMENT = [
@@ -212,6 +217,11 @@ const HOLIDAYS = [
 const PAYMENT_CYCLE = [
   { label: 'Monthly', value: 'monthly' },
   { label: 'Yearly', value: 'yearly' },
+];
+
+const DESCRIPTION_TYPE = [
+  { label: 'Assets', value: 'assets' },
+  { label: 'Access', value: 'access' },
 ];
 
 const LEAVE_COUNT_OPTIONS = [
@@ -268,5 +278,7 @@ export {
   ABSENT_TYPES,
   LEAVE_COUNT_OPTIONS,
   PAYMENT_CYCLE,
+  COMPONENT_VALUE_TYPES,
   STATUS_ATTENDANCE,
+  DESCRIPTION_TYPE,
 };

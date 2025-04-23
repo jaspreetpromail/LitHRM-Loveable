@@ -94,7 +94,7 @@ export interface IDepartment {
 }
 
 export interface ISalaryStructure {
-  id?: string
+  id?: string;
   employee?: string;
   name?: string;
   paymentCycle?: string;
@@ -106,6 +106,8 @@ export interface ISalaryComponent {
   componentName?: string;
   componentType?: string;
   isMandatory?: boolean;
+  value?: number | string;
+  valueType?: boolean;
   order?: number;
 }
 

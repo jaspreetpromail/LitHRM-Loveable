@@ -5,7 +5,7 @@ import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form } from '@/components/ui/form';
-import { COMPONENTS_TYPES } from '@/constants/select-options';
+import { COMPONENT_VALUE_TYPES, COMPONENTS_TYPES } from '@/constants/select-options';
 import { create, update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { IComponent } from '@/types/employee';
@@ -22,6 +22,8 @@ interface AddEditComponentsProps {
 const Schema = z.object({
   componentName: z.string().min(1, 'Component name is required'),
   componentType: z.string().min(1, 'Component type is required'),
+  value: z.number().gte(1, 'Value is required').default(0),
+  valueType: z.string().min(1, 'Type is required'),
   isMandatory: z.boolean().default(false),
 });
 
@@ -37,16 +39,13 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
     defaultValues: {
       componentName: '',
       componentType: '',
+      value: 0,
+      valueType: '',
       isMandatory: false,
     },
   });
 
   const submitHandler: SubmitHandler<ComponentsDetailsInput> = async (value) => {
-    const payload: IComponent = {
-      componentName: value.componentName,
-      componentType: value.componentType,
-      isMandatory: value.isMandatory,
-    };
     const structureId = data?.id;
     try {
       setLoading(true);
@@ -54,7 +53,7 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
         const response = await update<IComponent, IComponent>(
           'salaryStructureTypes/update',
           structureId + '/' + data?.item._id,
-          payload,
+          value,
         );
         if (response) {
           onDialogChange(dialogKey, false);
@@ -64,7 +63,7 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
       } else {
         const response = await create<IComponent, IComponent>(
           `salaryStructureTypes/add/component/${structureId}`,
-          payload,
+          value,
         );
         if (response) {
           onDialogChange(dialogKey, false);
@@ -83,6 +82,8 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
     form.reset({
       componentName: data?.item?.componentName || '',
       componentType: data?.item?.componentType || '',
+      value: data?.item?.value || 0,
+      valueType: data?.item?.valueType || '',
       isMandatory: data?.item?.isMandatory || false,
     });
   };
@@ -108,8 +109,7 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(submitHandler)}>
-          {/* name */}
-          <div className="space-y-2 mb-4 mt-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
             <TextField
               name="componentName"
               isMandatory={true}
@@ -125,6 +125,23 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
               options={COMPONENTS_TYPES}
               label="Component Type"
               placeholder="Select Component Type"
+            />
+
+            <TextField
+              name="value"
+              isMandatory={true}
+              control={form.control}
+              type="number"
+              label="Value"
+              placeholder="Enter Value"
+            />
+
+            <SelectField
+              name="valueType"
+              control={form.control}
+              options={COMPONENT_VALUE_TYPES}
+              label="Value Type"
+              placeholder="Select Value Type"
             />
           </div>
 

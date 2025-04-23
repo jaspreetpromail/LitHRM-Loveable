@@ -92,56 +92,60 @@ const TagsInput = <TFieldValues extends FieldValues, TFieldName extends FieldPat
     <FormField
       control={control}
       name={name}
-      render={({ field, fieldState }) => (
-        <FormItem>
-          {label && <FormLabel>{label}</FormLabel>}
-          <div
-            className={cn(
-              'flex min-h-10 w-full items-center justify-between rounded-lg border border-input-border bg-white px-3 py-2 text-xs',
-              disabled && 'opacity-50',
-            )}
-          >
-            <div className="w-full flex items-center gap-1 flex-wrap">
-              {/* Render selected tags as badges */}
-              {field.value.map((selectedValue: string) => (
-                <Badge key={selectedValue} variant="outline">
-                  {selectedValue}
-                  <button
-                    className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        handleUnselect(selectedValue, field);
-                      }
-                    }}
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    }}
-                    onClick={() => handleUnselect(selectedValue, field)}
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </Badge>
-              ))}
+      render={({ field, fieldState }) => {
+        const values = field?.value || [];
+        return (
+          <FormItem>
+            {label && <FormLabel>{label}</FormLabel>}
+            <div
+              className={cn(
+                'flex min-h-10 w-full items-center justify-between rounded-lg border border-input-border bg-white px-3 py-2 text-xs',
+                disabled && 'opacity-50',
+              )}
+            >
+              <div className="w-full flex items-center gap-1 flex-wrap">
+                {/* Render selected tags as badges */}
 
-              {/* Input for adding new tags */}
-              <FormControl>
-                <input
-                  ref={inputRef}
-                  value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)} // Update input state
-                  onKeyDown={(e) => handleKeyDown(e, field)} // Handle tag addition
-                  disabled={disabled}
-                  placeholder={placeholder}
-                  className={cn('w-full bg-transparent outline-none placeholder:text-muted-foreground flex-1')}
-                />
-              </FormControl>
+                {values?.map((selectedValue: string) => (
+                  <Badge key={selectedValue} variant="outline">
+                    {selectedValue}
+                    <button
+                      className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          handleUnselect(selectedValue, field);
+                        }
+                      }}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }}
+                      onClick={() => handleUnselect(selectedValue, field)}
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </Badge>
+                ))}
+
+                {/* Input for adding new tags */}
+                <FormControl>
+                  <input
+                    ref={inputRef}
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)} // Update input state
+                    onKeyDown={(e) => handleKeyDown(e, field)} // Handle tag addition
+                    disabled={disabled}
+                    placeholder={placeholder}
+                    className={cn('w-full bg-transparent outline-none placeholder:text-muted-foreground flex-1')}
+                  />
+                </FormControl>
+              </div>
             </div>
-          </div>
 
-          <FormMessage>{fieldState.error?.message}</FormMessage>
-        </FormItem>
-      )}
+            <FormMessage>{fieldState.error?.message}</FormMessage>
+          </FormItem>
+        );
+      }}
     />
   );
 };
