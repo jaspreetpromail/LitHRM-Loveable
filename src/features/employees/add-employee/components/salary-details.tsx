@@ -122,7 +122,7 @@ const SalaryDetails = () => {
   
   useEffect(() => {
     fetch();
-  });
+  },[]);
 
   return (
     <Form {...form}>
