@@ -1,6 +1,6 @@
 import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
 import { IAttendance, ICategories, IDocuments, IEmployee, IRatingFactor, IRatings } from '@/types/employee';
-import { IDepartment, IDesignation, IHoliday, ILeave, ILeaveType } from '@/types/leaves';
+import { IDepartment, IDesignation, IHoliday, ILeave, ILeaveType, ISalaryStructure } from '@/types/leaves';
 import { IRMyRating } from '@/types/my-rating';
 import { Policy } from '@/types/policies';
 import { IRole } from '@/types/roles';
@@ -13,6 +13,9 @@ import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
 import { INoticeRule } from '@/types/rules';
 import { IWorkShift } from '@/types/work-shift';
+import { IAssets } from '@/features/employees/employee-details/components/assests-list';
+import { ISalary } from '@/types/salary';
+import { ILeaveBalance } from '@/types/leave-management';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');
@@ -37,13 +40,15 @@ const useMyRatingStore = createEntityStore<IRMyRating>('myRating');
 const useTimelinesStore = createEntityStore<any>('timelines');
 const useFactorStore = createEntityStore<any>('factor');
 const useManageLeaveTypeStore = createEntityStore<any>('manageLeaveTypes');
-const useLeaveBalanceStore = createEntityStore<any>('leave-balance');
+const useLeaveBalanceStore = createEntityStore<ILeaveBalance>('leave-balance');
 const useDocumentsStore = createEntityStore<IDocuments>('documents');
 const useLeaveRulesStore = createEntityStore<INoticeRule>('leave-rules');
 const useWorkShiftStore = createEntityStore<IWorkShift>('work-shift');
-const useSalaryStructureStore = createEntityStore<any>('salary-structure');
-const useSalaryStore = createEntityStore<any>('salary');
-const useAssetsStore = createEntityStore<any>('assets');
+const useSalaryStructureStore = createEntityStore<ISalaryStructure>('salary-structure');
+const useSalaryStore = createEntityStore<ISalary>('salary');
+const useAssetsStore = createEntityStore<IAssets>('assets');
+const useIncentivesStore = createEntityStore<any>('incentives');
+
 
 const resetStore = () => {
   useAlertStore.getState().reset?.();
@@ -81,6 +86,8 @@ const resetStore = () => {
   useSalaryStructureStore.getState().reset?.();
   useSalaryStore.getState().reset?.();
   useAssetsStore.getState().reset?.();
+  useIncentivesStore.getState().reset?.();
+
 };
 
 export {
@@ -121,4 +128,5 @@ export {
   useSalaryStructureStore,
   useSalaryStore,
   useAssetsStore,
+  useIncentivesStore,
 };

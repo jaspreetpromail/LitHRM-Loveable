@@ -220,7 +220,7 @@ const Employees = () => {
                             e.stopPropagation();
                             deleteEmployee(user.id);
                           }}
-                        >
+                        > 
                           <Trash size={16} />
                         </Button>
                       </div>

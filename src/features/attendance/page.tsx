@@ -1,30 +1,26 @@
-import DebouncedSearchInput from '@/components/common/debounced-input';
+import Datepicker from '@/components/common/date-picker';
+import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
+import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { STATUS_ATTENDANCE } from '@/constants/select-options';
 import { search } from '@/http/generic-api';
-import { useAttendanceStore, useDialogStore, useEmployeeStore, useLoadingStore, useSidebarStore } from '@/stores';
+import { useAttendanceStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
 import { IAttendance, IEmployee } from '@/types/employee';
 import cn from '@/utils/cn';
 import { dateUtil, get12hoursFormat } from '@/utils/date';
-import { useEffect, useState, useTransition } from 'react';
+import { Edit, Trash } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddAttendance from './components/add-attendance';
 import DeleteAttendance from './components/delete-attendance';
 import EditAttendance from './components/edit-attendance';
-import { Edit, Import, Trash } from 'lucide-react';
-import SEO from '@/components/common/seo';
-import FilterSelect from '@/components/common/filter-select';
-import { DayPicker } from 'react-day-picker';
-import { date } from 'zod';
-import Datepicker from '@/components/common/date-picker';
-import toast from 'react-hot-toast';
 import UploadFile from './components/upload-file';
-import { convertTo12Hour } from '@/utils/helpers';
-import { ATTENDANCE_STATUS, STATUS_ATTENDANCE } from '@/constants/select-options';
 
 const Attendance = () => {
   const {
@@ -166,11 +162,11 @@ const Attendance = () => {
         />
         <div className={cn('flex items-center justify-between lg:justify-end xl:justify-start w-full gap-2 ')}>
           <Datepicker callback={(data) => onDateChange(data)} />
+        </div>
+        <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-3 xl:col-span-1">
           <Button variant="primary" className="w-max" onClick={uploadFile}>
             Import
           </Button>
-        </div>
-        <div className="flex items-center justify-end w-full gap-2 lg:col-span-3 xl:col-span-1">
           <Button variant="primary" className="w-max" onClick={addAttendance}>
             + Add Attendance
           </Button>
@@ -181,7 +177,7 @@ const Attendance = () => {
         <Fragment>
           <div
             className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-232px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-150px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+              'bg-white shadow-lg h-[calc(100dvh-390px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-240px)] lg:h-[calc(100dvh-240px)] xl:h-[calc(100dvh-180px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
               expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
             )}
           >

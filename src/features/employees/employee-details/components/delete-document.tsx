@@ -31,9 +31,9 @@ const DeleteDocument: React.FC<DeleteDocumentProps> = ({ dialogKey, refetch }) =
   };
 
   return (
-    <CustomDialog dialogKey={dialogKey} title="Delete Documents">
+    <CustomDialog dialogKey={dialogKey} title="Delete Documents" className="md:max-w-[430px] max-w-[350px] rounded-md">
       <div className="flex items-center gap-2">
-        <Typography variant="small">Are you sure you really wanna Delete Documents?</Typography>
+        <Typography variant="table">Are you sure you really wanna Delete Documents?</Typography>
         <LoadingButton isLoading={loading} onClick={() => deleteDoc()}>
           Yes
         </LoadingButton>

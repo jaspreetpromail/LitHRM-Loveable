@@ -3,12 +3,13 @@ import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import { search } from '@/http/generic-api';
-import { useAssetsStore, useDialogStore, useDocumentsStore } from '@/stores';
-import AddEditAssetAllocation from './add-edit-assests';
+import { useAssetsStore, useDialogStore } from '@/stores';
 import cn from '@/utils/cn';
-import { Edit, Loader, Trash } from 'lucide-react';
+import { Loader, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import AddEditAssetAllocation from './add-edit-assests';
+import DeleteAssets from './delete-assets';
 
 export interface IAssets {
   id: string;
@@ -81,8 +82,8 @@ const Assets = ({ id }: { id: string }) => {
                 entities.map((item) => (
                   <>
                     <TableRow key={item?.id}>
-                      <TableCell className="font-medium py-3">{item.title || 'N/a'}</TableCell>
-                      <TableCell className="font-medium py-3">
+                      <TableCell className="text-xs py-3">{item.title || 'N/a'}</TableCell>
+                      <TableCell className="text-xs py-3">
                         <div
                           className="container-policies"
                           dangerouslySetInnerHTML={{ __html: item?.description || '' }}
@@ -90,7 +91,12 @@ const Assets = ({ id }: { id: string }) => {
                       </TableCell>
 
                       <TableCell className="text-right py-3 flex justify-end gap-2 items-center">
-                        <Button size={'sm'} variant={'outline'} className="box-shadow rounded-md ">
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          className="border-red-500 text-red-500"
+                          onClick={() => onDialogChange('delete-assets', true, { id: item.id })}
+                        >
                           <Trash size={16} />
                         </Button>
                       </TableCell>
@@ -105,6 +111,7 @@ const Assets = ({ id }: { id: string }) => {
           </div>
         )}
       </div>
+      <DeleteAssets refetch={fetch} dialogKey='delete-assets'/>
       <AddEditAssetAllocation dialogKey="add-assets" refetch={fetch} />
     </Fragment>
   );

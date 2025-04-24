@@ -9,12 +9,15 @@ import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { removeEmptyKeysValues } from '@/utils/helpers';
-import { create } from '@/http/generic-api';
-import { useState } from 'react';
+import { create, search } from '@/http/generic-api';
+import { useEffect, useState } from 'react';
 import { IEmployee, IUpdate } from '@/types/employee';
 import { Paths } from '@/constants';
 import { AxiosError } from 'axios';
 import toast from 'react-hot-toast';
+import SelectField from '@/components/form/select-field';
+import { ISalaryStructure } from '@/types/leaves';
+import { useSalaryStructureStore } from '@/stores';
 
 const schema = z.object({
   basicPay: z.union([z.string(), z.number()]),
@@ -24,6 +27,7 @@ const schema = z.object({
   professionalTax: z.union([z.string(), z.number()]),
   epf: z.union([z.string(), z.number()]),
   esi: z.union([z.string(), z.number()]),
+  salary: z.string().min(1, 'required'),
 });
 
 export type SalaryDetailsInput = z.TypeOf<typeof schema>;
@@ -34,6 +38,7 @@ const SalaryDetails = () => {
   const [serachParams] = useSearchParams();
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { entities, filters, setEntities } = useSalaryStructureStore();
 
   const form = useForm<SalaryDetailsInput>({
     resolver: zodResolver(schema),
@@ -45,6 +50,7 @@ const SalaryDetails = () => {
       professionalTax: salary?.professionalTax || '',
       epf: salary?.epf || '',
       esi: salary?.esi || '',
+      salary: '',
     },
   });
 
@@ -87,6 +93,37 @@ const SalaryDetails = () => {
     }
   };
 
+  const salaryStructureTypes = entities
+  ?.map((salaryStructureType) => {
+    if (!salaryStructureType?.name || !salaryStructureType?.id) return null;
+    return {
+      label: salaryStructureType.name,
+      value: salaryStructureType.id,
+    };
+  })
+  .filter(Boolean) as { label: string; value: string }[];
+
+
+  const fetch = async () => {
+    try {
+      setLoading(true);
+      const response = await search<ISalaryStructure>('salaryStructureTypes', {
+        query: { ...filters },
+      });
+      if (response) {
+        setEntities(response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+  
+  useEffect(() => {
+    fetch();
+  });
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className=" flex flex-col justify-between w-full h-3/4" noValidate>
@@ -101,14 +138,22 @@ const SalaryDetails = () => {
               <h4 className="text-[#FFFFFF] text-xs">Gross Salary</h4>
             </div>
           </div>
+
+          <SelectField
+            name="salary"
+            control={form.control}
+            options={salaryStructureTypes}
+            label="Salary"
+            placeholder="Select Salary"
+          />
           <div className="grid grid-cols-2 gap-4 w-full">
             <TextField
               type="number"
               formClass="w-full"
               name="basicPay"
               control={form.control}
-              label="Basic Pay"
-              placeholder="Basic Pay"
+              label="Total Salary"
+              placeholder="Total Salary"
             />
             <TextField
               type="number"

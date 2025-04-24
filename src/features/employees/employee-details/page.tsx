@@ -13,12 +13,12 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
-import { useEmployeeStore } from './components/employee-store';
-import ChangePassword from './components/reset-password';
-import EmployeeDetailsTabs from './employee-details-tabs';
-import SalaryStructure from './components/salary-structure';
-import AddEditAssetAllocation from './components/add-edit-assests';
 import Assets from './components/assests-list';
+import { useEmployeeStore } from './components/employee-store';
+import Incentives from './components/incentives';
+import ChangePassword from './components/reset-password';
+import SalaryStructure from './components/salary-structure';
+import EmployeeDetailsTabs from './employee-details-tabs';
 
 const EmployeeDetails = () => {
   const { id } = useParams();
@@ -188,6 +188,8 @@ const EmployeeDetails = () => {
           <EmployeeDetailsTabs id={id || ''} />
           <Separator className="my-4" />
           <Assets id={id || ''} />
+          <Incentives id={id || ''}/>
+
         </div>
       )}
       <SalaryStructure refetch={fetch} dialogKey="salary-structure" />

@@ -35,11 +35,17 @@ const SalaryStructure: React.FC<SalaryStructureProps> = ({ dialogKey, refetch })
     },
   });
 
-  const salaryStructureTypes = entities?.map((salaryStructureType) => ({
-    label: salaryStructureType?.name,
-    value: salaryStructureType?.id,
-  }));
+  const salaryStructureTypes = entities
+  ?.map((salaryStructureType) => {
+    if (!salaryStructureType?.name || !salaryStructureType?.id) return null;
+    return {
+      label: salaryStructureType.name,
+      value: salaryStructureType.id,
+    };
+  })
+  .filter(Boolean) as { label: string; value: string }[];
 
+  
   const fetch = async () => {
     try {
       setLoading(true);

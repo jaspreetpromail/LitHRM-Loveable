@@ -78,22 +78,22 @@ const EmployeeDetailsTabs = ({ id }: { id: string }) => {
                   <>
                     {item.documents?.map((doc) => (
                       <TableRow key={item?.id}>
-                        <TableCell className="font-medium py-3">{doc.name || 'N/a'}</TableCell>
-                        <TableCell className="font-medium py-3">{doc.media?.length || 'N/a'}</TableCell>
+                        <TableCell className="text-xs py-3">{doc.name || 'N/a'}</TableCell>
+                        <TableCell className="text-xs py-3">{doc.media?.length || 'N/a'}</TableCell>
 
                         <TableCell className="text-right py-3 flex justify-end gap-2 items-center">
                           <Button
                             size={'sm'}
-                            className="box-shadow rounded-md"
+                            className="box-shadow"
                             onClick={() => onDialogChange('doc-details', true, { id: item.id })}
                           >
-                            View
+                            View 
                           </Button>
 
                           <Button
                             size={'sm'}
                             variant={'outline'}
-                            className="box-shadow rounded-md "
+                            className="box-shadow"
                             onClick={() => onDialogChange('doc-details', true, { id: item.id })}
                           >
                             <Edit size={16} />
@@ -101,7 +101,7 @@ const EmployeeDetailsTabs = ({ id }: { id: string }) => {
                           <Button
                             size={'sm'}
                             variant={'outline'}
-                            className="box-shadow rounded-md "
+                            className="border-red-500 text-red-500"
                             onClick={() => onDialogChange('doc-delete', true, { id: item.id })}
                           >
                             <Trash size={16} />
