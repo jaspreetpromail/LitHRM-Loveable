@@ -11,7 +11,7 @@ import {
 } from '@/types/employee';
 
 type FormData = {
-  personalInfo: IPersonalInfo | null ;
+  personalInfo: IPersonalInfo | null;
   officialInfo: IOfficialInfo | null;
   taxInfo: ITaxInformation | null;
   password: ISetPassword | null;

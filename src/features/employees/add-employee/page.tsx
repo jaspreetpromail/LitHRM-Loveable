@@ -144,7 +144,8 @@ const AddEmployee = () => {
           pfNo: response?.pfAccount,
         },
         salary: {
-          basicPay: response?.salaryInformation?.basicPay,
+          salary: response?.salaryInformation?.salary,
+          salaryStructure: response?.salaryInformation?.salaryStructure?.id,
         },
       });
     }

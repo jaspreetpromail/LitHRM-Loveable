@@ -3,6 +3,7 @@ import LoadingButton from '@/components/common/loading-button';
 import DateField from '@/components/form/date-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
+import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useState } from 'react';
@@ -16,7 +17,7 @@ interface AddEditIncentiveProps {
 
 const Schema = z.object({
   date: z.union([z.string().min(1, 'Date is required'), z.date()]),
-  amount: z.number().min(1, 'Amount is required'),
+  incentive: z.number().min(1, 'incentive is required'),
 });
 
 export type IncentiveInput = z.TypeOf<typeof Schema>;
@@ -30,23 +31,30 @@ const AddEditIncentive: React.FC<AddEditIncentiveProps> = ({ dialogKey, refetch 
     resolver: zodResolver(Schema),
     defaultValues: {
       date: '',
-      amount: 0,
+      incentive: 0,
     },
   });
 
   const submitHandler: SubmitHandler<IncentiveInput> = async (values) => {
-    setLoading(true);
     try {
-      console.log('Form submitted:', values);
-      refetch();
-      onDialogChange(dialogKey, false);
+      setLoading(true);
+      const payload = {
+        employee: data?.id,
+        ...values,
+      };
+      const response = await create<any, any>('incentives', payload);
+      if (response) {
+        onDialogChange(dialogKey, false);
+        form.reset();
+        refetch();
+      }
     } catch (error) {
-      console.error('Something went wrong:', error);
+      console.log(error);
     } finally {
       setLoading(false);
     }
   };
- 
+
   return (
     <CustomDialog
       title={isEditTrue ? 'Edit Incentive' : 'Add Incentive'}
@@ -62,7 +70,7 @@ const AddEditIncentive: React.FC<AddEditIncentiveProps> = ({ dialogKey, refetch 
                 isMandatory={true}
                 formClass="w-full"
                 type="number"
-                name="amount"
+                name="incentive"
                 control={form.control}
                 label="Amount"
                 placeholder="Amount"

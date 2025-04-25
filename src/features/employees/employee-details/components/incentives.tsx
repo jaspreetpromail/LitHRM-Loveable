@@ -4,11 +4,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import { useDialogStore, useIncentivesStore } from '@/stores';
 import cn from '@/utils/cn';
-import { Loader, Trash } from 'lucide-react';
+import {  Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import AddEditIncentive from './add-edit-incentive';
 import { Edit } from 'lucide-react';
 import DeleteIncentive from './delete-incentive';
+import { search } from '@/http/generic-api';
+import toast from 'react-hot-toast';
+import { dateUtil } from '@/utils/date';
+import Loader from '@/components/common/loaders/loader';
 
 export interface IAssets {
   id: string;
@@ -23,35 +27,25 @@ const Incentives = ({ id }: { id: string }) => {
   const [loading, setLoading] = useState<boolean>(false);
   const { entities, setEntities, pageNo, pageSize } = useIncentivesStore();
 
-  const incentivesItem = [
-    {
-      id: '1',
-      date: '15-01-2025',
-      amount: '1000 USD',
-    },
-    {
-      id: '2',
-      date: '10-03-2025',
-      amount: '2500 USD',
-    },
-    {
-      id: '3',
-      date: '01-04-2025',
-      amount: '500 USD',
-    },
-  ];
+  const fetch = async () => {
+    try {
+      setLoading(true);
+      const response = await search<any>('incentives', {
+        pageNo,
+        pageSize,
+        query: { employeeId: id },
+      });
+      if (response) setEntities(response);
+    } catch (error) {
+      toast.error('Unable get Incentive');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const fetch = () => {};
-
-//   useEffect(() => {
-//       if (data) {
-//         form.reset({
-//           date: data.date || '',
-//           amount: data.amount,
-//         });
-//       }
-//     }, [data]);
-  
+  useEffect(() => {
+    fetch();
+  }, []);
 
   return (
     <Fragment>
@@ -65,7 +59,7 @@ const Incentives = ({ id }: { id: string }) => {
             Incentives
           </Typography>
         </div>
-        <Button className="rounded-md" onClick={() => onDialogChange('add-edit-incentive', true)}>
+        <Button className="rounded-md" onClick={() => onDialogChange('add-edit-incentive', true, { id: id })}>
           Add Incentives
         </Button>
       </div>
@@ -76,22 +70,24 @@ const Incentives = ({ id }: { id: string }) => {
               <Loader />
             </TableCell>
           </TableRow>
-        ) : incentivesItem && incentivesItem.length > 0 ? (
+        ) : entities && entities.length > 0 ? (
           <Table className={cn('w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
             <TableHeader>
               <TableRow>
                 <TableHead>Date</TableHead>
-                <TableHead>Ammount</TableHead>
+                <TableHead>Incentive</TableHead>
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {incentivesItem.length > 0 &&
-                incentivesItem.map((item) => (
+              {entities.length > 0 &&
+                entities.map((item) => (
                   <>
                     <TableRow key={item?.id}>
-                      <TableCell className="text-xs py-3">{item.date || 'N/a'}</TableCell>
-                      <TableCell className="text-xs py-3">{item.amount || 'N/a'}</TableCell>
+                      <TableCell className="text-xs py-3">
+                        {item.date ? dateUtil(item.date).format('dd-MM-yyyy') : 'N/a'}
+                      </TableCell>
+                      <TableCell className="text-xs py-3">{item.incentive || 'N/a'}</TableCell>
 
                       <TableCell className="text-right py-3 flex justify-end gap-2 items-center">
                         <Button
@@ -106,7 +102,7 @@ const Incentives = ({ id }: { id: string }) => {
                           size={'sm'}
                           variant={'outline'}
                           className="border-red-500 text-red-500"
-                            onClick={() => onDialogChange('delete-incentive', true, { id: item.id })}
+                          onClick={() => onDialogChange('delete-incentive', true, { id: item.id })}
                         >
                           <Trash size={16} />
                         </Button>
@@ -122,7 +118,7 @@ const Incentives = ({ id }: { id: string }) => {
           </div>
         )}
       </div>
-      <DeleteIncentive refetch={fetch} dialogKey='delete-incentive'/>
+      <DeleteIncentive refetch={fetch} dialogKey="delete-incentive" />
       <AddEditIncentive refetch={fetch} dialogKey="add-edit-incentive" />
     </Fragment>
   );

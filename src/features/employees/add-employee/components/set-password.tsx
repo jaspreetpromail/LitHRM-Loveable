@@ -78,7 +78,9 @@ const SetPassword = () => {
         ...(Object.keys(removeEmptyKeysValues(officialInfo as IOfficialInfo)).length > 0 && {
           ...removeEmptyKeysValues(officialInfo as IOfficialInfo),
         }),
-        ...removeEmptyKeysValues(salary as ISalaryInformation),
+        salaryInformation: {
+          ...removeEmptyKeysValues(salary as ISalaryInformation),
+        },
       },
     };
 

@@ -20,14 +20,14 @@ import { ISalaryStructure } from '@/types/leaves';
 import { useSalaryStructureStore } from '@/stores';
 
 const schema = z.object({
-  basicPay: z.union([z.string(), z.number()]),
+  salary: z.union([z.string(), z.number()]),
   hra: z.union([z.string(), z.number()]),
   medicalAllowance: z.union([z.string(), z.number()]),
   otherAllowance: z.union([z.string(), z.number()]),
   professionalTax: z.union([z.string(), z.number()]),
   epf: z.union([z.string(), z.number()]),
   esi: z.union([z.string(), z.number()]),
-  salary: z.string().min(1, 'required'),
+  salaryStructure: z.string().min(1, 'required'),
 });
 
 export type SalaryDetailsInput = z.TypeOf<typeof schema>;
@@ -43,14 +43,14 @@ const SalaryDetails = () => {
   const form = useForm<SalaryDetailsInput>({
     resolver: zodResolver(schema),
     defaultValues: {
-      basicPay: salary?.basicPay || '',
+      salary: salary?.salary || '',
       hra: salary?.hra || '',
       medicalAllowance: salary?.medicalAllowance || '',
       otherAllowance: salary?.otherAllowance || '',
       professionalTax: salary?.professionalTax || '',
       epf: salary?.epf || '',
       esi: salary?.esi || '',
-      salary: '',
+      salaryStructure: salary?.salaryStructure || '',
     },
   });
 
@@ -94,15 +94,14 @@ const SalaryDetails = () => {
   };
 
   const salaryStructureTypes = entities
-  ?.map((salaryStructureType) => {
-    if (!salaryStructureType?.name || !salaryStructureType?.id) return null;
-    return {
-      label: salaryStructureType.name,
-      value: salaryStructureType.id,
-    };
-  })
-  .filter(Boolean) as { label: string; value: string }[];
-
+    ?.map((salaryStructureType) => {
+      if (!salaryStructureType?.name || !salaryStructureType?.id) return null;
+      return {
+        label: salaryStructureType.name,
+        value: salaryStructureType.id,
+      };
+    })
+    .filter(Boolean) as { label: string; value: string }[];
 
   const fetch = async () => {
     try {
@@ -119,10 +118,10 @@ const SalaryDetails = () => {
       setLoading(false);
     }
   };
-  
+
   useEffect(() => {
     fetch();
-  },[]);
+  }, []);
 
   return (
     <Form {...form}>
@@ -140,17 +139,17 @@ const SalaryDetails = () => {
           </div>
 
           <SelectField
-            name="salary"
+            name="salaryStructure"
             control={form.control}
             options={salaryStructureTypes}
-            label="Salary"
-            placeholder="Select Salary"
+            label="salary Structure"
+            placeholder="Select Salary Structure"
           />
           <div className="grid grid-cols-2 gap-4 w-full">
             <TextField
               type="number"
               formClass="w-full"
-              name="basicPay"
+              name="salary"
               control={form.control}
               label="Total Salary"
               placeholder="Total Salary"
