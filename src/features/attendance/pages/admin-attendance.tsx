@@ -1,0 +1,291 @@
+import Datepicker from '@/components/common/date-picker';
+import FilterSelect from '@/components/common/filter-select';
+import Loader from '@/components/common/loaders/loader';
+import SEO from '@/components/common/seo';
+import { Typography } from '@/components/common/typography';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { STATUS_ATTENDANCE } from '@/constants/select-options';
+import Header, { HeaderPageTitle } from '@/features/shared/header';
+import { search } from '@/http/generic-api';
+import { useAttendanceStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
+import { IAttendance, IEmployee } from '@/types/employee';
+import cn from '@/utils/cn';
+import { dateUtil, get12hoursFormat } from '@/utils/date';
+import { Edit, Trash } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import { Fragment } from 'react/jsx-runtime';
+import UploadFile from '../components/upload-file';
+import AddAttendance from '../components/add-attendance';
+import DeleteAttendance from '../components/delete-attendance';
+import EditAttendance from '../components/edit-attendance';
+import Pagination from '@/features/shared/pagination';
+
+
+const AdminAttendance = () => {
+  const {
+    entities: items,
+    pageNo,
+    pageSize,
+    filters,
+    setFilters,
+    setEntities,
+    totalRecords,
+    setPageNumber,
+    setPageSize,
+    isNextDisabled,
+    isPrevDisabled,
+    reset,
+  } = useAttendanceStore();
+
+  const { expanded } = useSidebarStore();
+  const { onDialogChange } = useDialogStore();
+  const [isLoading, setLoading] = useState<boolean>(false);
+  const { entities: employee, setEntities: setEmployee } = useEmployeeStore();
+
+  const addAttendance = () => {
+    onDialogChange('addAttendance', true);
+  };
+
+  const uploadFile = () => {
+    onDialogChange('upload-file', true);
+  };
+
+  const deleteAttendance = (id: string) => {
+    onDialogChange('deleteAttendance', true, id);
+  };
+
+  const fetch = async () => {
+    try {
+      setLoading(true);
+      const response = await search<IAttendance>('attendances', {
+        pageNo,
+        pageSize,
+        query: { ...filters },
+      });
+      if (response) {
+        setEntities(response);
+      }
+    } catch (error) {
+      console.error('Error fetching attendance:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const empOptions = [
+    ...(employee?.map((item) => ({ value: item?.id, label: item?.fullName })) || []),
+    { value: 'all', label: 'All' },
+  ];
+
+  const fetchEmployees = async () => {
+    try {
+      setLoading(true);
+      const response = await search<IEmployee>('profiles', {
+        pageNo,
+        pageSize,
+        query: { status: 'active', ...filters },
+      });
+      if (response) {
+        setEmployee(response);
+      }
+    } catch (error) {
+      toast.error('Error getting Employees ');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onEmpSelectChange = (value: string) => {
+    if (value === 'all') {
+      setFilters({ ...filters, employeeId: '' });
+      return;
+    }
+    setFilters({ ...filters, employeeId: value });
+  };
+
+  const filterStatus = (value: string) => {
+    if (value === 'all') {
+      setFilters({ ...filters, status: '' });
+      return;
+    }
+    setFilters({ ...filters, status: value });
+  };
+
+  const onDateChange = (value?: Date) => {
+    const date = dateUtil(value).format('yyyy-MM-dd');
+    if (value) {
+      setFilters({ ...filters, date: date });
+    } else {
+      setFilters({ ...filters, date: '' });
+    }
+  };
+
+  useEffect(() => {
+    fetch();
+  }, [pageNo, pageSize, filters]);
+
+  useEffect(() => {
+    fetchEmployees();
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      setFilters({});
+    };
+  }, []);
+
+  return (
+    <Fragment>
+      <Header>
+        <HeaderPageTitle>Attendance</HeaderPageTitle>
+        <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
+      </Header>
+      <SEO title="Attendance | Bteam" description="Attendance page for Bteam" name="Bteam" type="webapp" />
+      <div
+        className={cn(
+          'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center md:justify-items-start gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]',
+        )}
+      >
+        <FilterSelect
+          className="w-full"
+          placeholder="Filter By Status"
+          options={STATUS_ATTENDANCE}
+          onChange={filterStatus}
+        />
+
+        <FilterSelect
+          className="w-full"
+          placeholder="Filter By Employees"
+          options={empOptions}
+          onChange={onEmpSelectChange}
+        />
+        <div className={cn('flex items-center justify-between lg:justify-end xl:justify-start w-full gap-2 ')}>
+          <Datepicker callback={(data) => onDateChange(data)} />
+        </div>
+        <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-3 xl:col-span-1">
+          <Button variant="primary" className="w-max" onClick={uploadFile}>
+            Import
+          </Button>
+          <Button variant="primary" className="w-max" onClick={addAttendance}>
+            + Add Attendance
+          </Button>
+        </div>
+      </div>
+
+      {!isLoading ? (
+        <Fragment>
+          <div
+            className={cn(
+              'bg-white shadow-lg h-[calc(100dvh-390px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-240px)] lg:h-[calc(100dvh-240px)] xl:h-[calc(100dvh-180px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
+            )}
+          >
+            <table className="md:w-full w-max text-left">
+              <thead className="text-[#a9abac] text-xs">
+                <tr className="h-12 border-b">
+                  <th className="pl-6 font-thin">Details</th>
+                  <th className="p-2 font-thin">Date</th>
+                  <th className="p-2 font-thin">Check-In</th>
+                  <th className="p-2 font-thin">Check-out</th>
+                  <th className="p-2 font-thin">Total Hours</th>
+                  <th className="md:pr-4 p-2 font-thin">Status</th>
+                  <th className="pr-8 p-2 font-thin text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((item, index) => (
+                  <tr key={index} className="hover:bg-[#F2F2F2]">
+                    <td className="pl-6 p-2">
+                      <div className="flex gap-3 items-center">
+                        <Avatar className="border border-theme-border">
+                          <AvatarImage className="object-cover object-top" src={item?.imgUrl} />
+                          <AvatarFallback>
+                            <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex flex-col">
+                          <Typography variant="small" className=" font-bold">
+                            {item?.employee?.employeeId}
+                          </Typography>
+                          <Typography variant="table">{item?.employee?.fullName || 'N/A'}</Typography>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td className="p-2">
+                      <div className="flex items-center gap-2">
+                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                        <Typography variant="table">{dateUtil(item?.date).format('dd-MM-yyyy')}</Typography>
+                      </div>
+                    </td>
+
+                    <td className="p-2">
+                      <span className="text-[#4a4949] text-xs">
+                        {item.startTime ? get12hoursFormat(item.startTime) : '--'}
+                      </span>
+                    </td>
+
+                    <td className="w-max p-2">
+                      <span className="text-[#4a4949] text-xs">
+                        {item.endTime ? get12hoursFormat(item.endTime) : '--'}
+                      </span>
+                    </td>
+
+                    <td>
+                      <span className="text-[#4a4949] text-xs">
+                        {item.totalHours ? get12hoursFormat(item.totalHours, 'hh:mm') : '--'}
+                      </span>
+                    </td>
+
+                    <td className="p-2">
+                      <Typography variant="table">{item.status}</Typography>
+                    </td>
+
+                    <td className="pr-8 p-3 text-end">
+                      <div className="flex justify-end gap-4">
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          onClick={() => onDialogChange('editAttendance', true, item)}
+                          className="border-orange-400"
+                        >
+                          <Edit size={16} />
+                        </Button>
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          className="border-red-500 text-red-500"
+                          onClick={() => deleteAttendance(item.id)}
+                        >
+                          <Trash size={16} />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Fragment>
+      ) : (
+        <Loader />
+      )}
+      <Pagination
+        pageNo={pageNo}
+        pageSize={pageSize}
+        totalRecords={totalRecords}
+        isNextDisabled={isNextDisabled}
+        isPrevDisabled={isPrevDisabled}
+        setPageNumber={setPageNumber}
+        setPageSize={setPageSize}
+      />
+      <UploadFile refetch={fetch} dialogKey="upload-file" />
+      <AddAttendance fetchAgain={fetch} dialogKey="addAttendance" />
+      <DeleteAttendance fetchAgain={fetch} dialogKey="deleteAttendance" />
+      <EditAttendance fetchAgain={fetch} dialogKey="editAttendance" />
+    </Fragment>
+  );
+};
+export default AdminAttendance;
