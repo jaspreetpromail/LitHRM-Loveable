@@ -11,7 +11,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { create, search } from '@/http/generic-api';
 import { useEffect, useState } from 'react';
-import { IEmployee, IUpdate } from '@/types/employee';
+import { IEmployee, ISalaryComponent, IUpdate } from '@/types/employee';
 import { Paths } from '@/constants';
 import { AxiosError } from 'axios';
 import toast from 'react-hot-toast';
@@ -20,14 +20,17 @@ import { ISalaryStructure } from '@/types/leaves';
 import { useSalaryStructureStore } from '@/stores';
 
 const schema = z.object({
-  salary: z.union([z.string(), z.number()]),
-  hra: z.union([z.string(), z.number()]),
-  medicalAllowance: z.union([z.string(), z.number()]),
-  otherAllowance: z.union([z.string(), z.number()]),
-  professionalTax: z.union([z.string(), z.number()]),
-  epf: z.union([z.string(), z.number()]),
-  esi: z.union([z.string(), z.number()]),
+  grossSalary: z.union([z.string(), z.number()]),
   salaryStructure: z.string().min(1, 'required'),
+  components: z.array(
+    z.object({
+      componentName: z.string(),
+      componentType: z.string(),
+      valueType: z.string(),
+      value: z.string(),
+      amount: z.string(),
+    }),
+  ),
 });
 
 export type SalaryDetailsInput = z.TypeOf<typeof schema>;
@@ -39,23 +42,23 @@ const SalaryDetails = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { entities, filters, setEntities } = useSalaryStructureStore();
+  const [additionComponent, setComponent] = useState<ISalaryComponent[] | null>(null);
+  const [deductionComponent, setComponentDeductions] = useState<ISalaryComponent[] | null>(null);
 
   const form = useForm<SalaryDetailsInput>({
     resolver: zodResolver(schema),
     defaultValues: {
-      salary: salary?.salary || '',
-      hra: salary?.hra || '',
-      medicalAllowance: salary?.medicalAllowance || '',
-      otherAllowance: salary?.otherAllowance || '',
-      professionalTax: salary?.professionalTax || '',
-      epf: salary?.epf || '',
-      esi: salary?.esi || '',
+      grossSalary: salary?.grossSalary || '',
       salaryStructure: salary?.salaryStructure || '',
+      components: [],
     },
   });
 
   const onSubmit: SubmitHandler<SalaryDetailsInput> = async (values) => {
-    setFormData({ salary: values, currentStep: id ? EmployeeFormSteps.SalaryDetails : EmployeeFormSteps.SetPassword });
+    setFormData({
+      salary: { ...values, components: deductionComponent || [] },
+      currentStep: id ? EmployeeFormSteps.SalaryDetails : EmployeeFormSteps.SetPassword,
+    });
     completeStep(EmployeeFormSteps.SalaryDetails);
 
     const update = {
@@ -67,6 +70,7 @@ const SalaryDetails = () => {
       emergencyContactNumber: String(personalInfo?.emergencyContactNumber),
       salaryInformation: {
         ...removeEmptyKeysValues(values),
+        components: deductionComponent,
       },
     };
 
@@ -93,20 +97,11 @@ const SalaryDetails = () => {
     }
   };
 
-  const salaryStructureTypes = entities
-    ?.map((salaryStructureType) => {
-      if (!salaryStructureType?.name || !salaryStructureType?.id) return null;
-      return {
-        label: salaryStructureType.name,
-        value: salaryStructureType.id,
-      };
-    })
-    .filter(Boolean) as { label: string; value: string }[];
-
   const fetch = async () => {
     try {
       setLoading(true);
       const response = await search<ISalaryStructure>('salaryStructureTypes', {
+        serverPaging: false,
         query: { ...filters },
       });
       if (response) {
@@ -117,6 +112,54 @@ const SalaryDetails = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const salaryStructureTypes = entities
+    ?.map((salaryStructureType) => {
+      if (!salaryStructureType?.name || !salaryStructureType?.id) return null;
+      return {
+        label: salaryStructureType.name,
+        value: salaryStructureType.id,
+      };
+    })
+    .filter(Boolean) as { label: string; value: string }[];
+
+  const selectedStructure = entities.find((item) => item.id === form.watch('salaryStructure'));
+
+  const components = (salary: number) => {
+    const filteredComponents = selectedStructure?.components?.filter((item) => item.componentType === 'addition') || [];
+
+    const addition = filteredComponents.map((item) => ({ ...item, amount: (Number(item.value) / 100) * salary }));
+
+    setComponent(addition);
+  };
+
+  const deductions = (salary: number) => {
+    const filteredComponents =
+      selectedStructure?.components
+        ?.filter((item) => item.componentType === 'subtraction')
+        .map((item) => ({
+          componentName: item.componentName,
+          componentType: item.componentType,
+          value: item.value,
+          valueType: item.valueType,
+          isMandatory: item.isMandatory,
+          order: item.order,
+        })) || [];
+
+    // const addition = filteredComponents.map((item) => ({ ...item, amount: (Number(item.value) / 100) * salary }));
+    setComponentDeductions(filteredComponents);
+  };
+
+  const calculate = () => {
+    components(Number(form.watch('grossSalary')));
+    deductions(Number(form.watch('grossSalary')));
+  };
+
+  const netSalary = () => {
+    const grossSalary = Number(form.watch('grossSalary')) || 0;
+    const totalDeduction = (deductionComponent ?? []).reduce((sum, item) => sum + (Number(item.value) || 0), 0);
+    return grossSalary - totalDeduction;
   };
 
   useEffect(() => {
@@ -132,90 +175,64 @@ const SalaryDetails = () => {
               <Typography variant="h4">Add Salary Info</Typography>
               <Typography variant="small">Add your salary details below to add employee</Typography>
             </div>
-            <div className=" bg-[#058BF7] rounded-lg text-center pt-3 px-3">
-              <h3 className="text-[#FFFFFF] text-xs font-bold">INR 65000.00</h3>
-              <h4 className="text-[#FFFFFF] text-xs">Gross Salary</h4>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4 w-full">
+            <SelectField
+              name="salaryStructure"
+              control={form.control}
+              options={salaryStructureTypes}
+              label="salary Structure"
+              placeholder="Select Salary Structure"
+            />
+            <div className="flex items-end gap-2">
+              <TextField
+                type="number"
+                formClass="w-full"
+                name="grossSalary"
+                control={form.control}
+                label="Total Salary"
+                placeholder="Total Salary"
+              />
+              <Button
+                className="mb-0.5"
+                type="button"
+                variant={'outline'}
+                disabled={!form.watch('grossSalary')}
+                onClick={(e) => {
+                  e.stopPropagation(), e.preventDefault(), calculate();
+                }}
+              >
+                Calculate
+              </Button>
             </div>
           </div>
 
-          <SelectField
-            name="salaryStructure"
-            control={form.control}
-            options={salaryStructureTypes}
-            label="salary Structure"
-            placeholder="Select Salary Structure"
-          />
-          <div className="grid grid-cols-2 gap-4 w-full">
-            <TextField
-              type="number"
-              formClass="w-full"
-              name="salary"
-              control={form.control}
-              label="Total Salary"
-              placeholder="Total Salary"
-            />
-            <TextField
-              type="number"
-              formClass="w-full"
-              name="hra"
-              control={form.control}
-              label="HRA"
-              placeholder="HRA"
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-4 w-full">
-            <TextField
-              type="number"
-              formClass="w-full"
-              name="medicalAllowance"
-              control={form.control}
-              label="Medical Allowance"
-              placeholder="Medical Allowance"
-            />
-            <TextField
-              type="number"
-              formClass="w-full"
-              name="otherAllowance"
-              control={form.control}
-              label="Other Allowance"
-              placeholder="Other Allowance"
-            />
-          </div>
-          <Typography variant="h4">Deductions</Typography>
-          <div className="grid grid-cols-2 gap-4 w-full">
-            <TextField
-              type="number"
-              formClass="w-full"
-              name="professionalTax"
-              control={form.control}
-              label="Professional Tax"
-              placeholder="Professional Tax"
-            />
-            <TextField
-              type="number"
-              formClass="w-full"
-              name="epf"
-              control={form.control}
-              label="EPF"
-              placeholder="EPF"
-            />
-            <TextField
-              type="number"
-              formClass="w-full"
-              name="esi"
-              control={form.control}
-              label="ESI"
-              placeholder="ESI"
-            />
-          </div>
+          {additionComponent && <Typography variant="h4">Additions</Typography>}
+          {additionComponent?.map((item) => (
+            <div key={item._id} className="flex justify-between">
+              <Typography variant="body">{item.componentName} </Typography>
+              <Typography variant="body">{item.amount} rupee</Typography>
+            </div>
+          ))}
+          {deductionComponent && <Typography variant="h4">Deductions</Typography>}
+          {deductionComponent?.map((item) => (
+            <div key={item._id} className="flex justify-between">
+              <Typography variant="body">{item.componentName} </Typography>
+              <Typography variant="body">{item.value} rupee</Typography>
+            </div>
+          ))}
+          {deductionComponent && (
+            <div className="flex justify-between">
+              <Typography variant="body">Net Amount</Typography>
+              <Typography variant="body">{netSalary()}</Typography>
+            </div>
+          )}
         </div>
         <div className="flex items-center gap-4 justify-center">
           <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
             Continue
           </LoadingButton>
-          <Button type="submit" variant={'outline'} className="rounded-sm text-xs font-bold">
-            Skip
-          </Button>
         </div>
       </form>
     </Form>

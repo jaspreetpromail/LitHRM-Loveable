@@ -192,7 +192,7 @@ const HIGHEST_EDUCATION = [
 
 const COMPONENTS_TYPES = [
   { label: 'Addition', value: 'addition' },
-  { label: 'Subtraction', value: 'substraction' },
+  { label: 'Subtraction', value: 'subtraction' },
 ];
 
 const COMPONENT_VALUE_TYPES = [

@@ -190,7 +190,7 @@ export interface ISetPassword {
 }
 
 export interface ISSalaryInformation {
-  salary?: string | number;
+  grossSalary?: string | number;
   hra?: string | number;
   medicalAllowance?: string | number;
   otherAllowance?: string | number;
@@ -200,14 +200,9 @@ export interface ISSalaryInformation {
   salaryStructure?: ISalaryStructure;
 }
 export interface ISalaryInformation {
-  salary?: string | number;
-  hra?: string | number;
-  medicalAllowance?: string | number;
-  otherAllowance?: string | number;
-  professionalTax?: string | number;
-  epf?: string | number;
-  esi?: string | number;
+  grossSalary?: string | number;
   salaryStructure?: string;
+  components?: ISalaryComponent[];
 }
 
 export interface ISalaryStructure {
@@ -226,6 +221,7 @@ export interface ISalaryComponent {
   value?: number | string;
   valueType?: boolean;
   order?: number;
+  amount?: number;
 }
 
 export interface ILeaveDetails {
