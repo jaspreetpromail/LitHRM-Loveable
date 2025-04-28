@@ -26,7 +26,7 @@ interface AddEmployeeRatingProps {
 
 const schema = z.object({
   employeeId: z.string().min(1, 'Please select an employee'),
-  comment: z.string().min(1, 'Please add a comment'),
+  comment: z.string(),
   ratingValues: z.array(z.string().min(1, 'Please select a rating')).nonempty('Select rating values'),
   month_year: z.object({
     month: z.string().min(1, 'Please select a month & year'),
