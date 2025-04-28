@@ -69,7 +69,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
       departmentId: selectedEmployee?.department?.id,
       designationId: selectedEmployee?.designation?.id,
       ratingToId: values?.employeeId,
-      comment: values?.comment,
+      ...(values?.comment !== '' && { comment: values?.comment }),
       departmentRatingFactors: departmentFactors
         .map((departmentFactor, i) => {
           if (!departmentFactor?.id) return null;
