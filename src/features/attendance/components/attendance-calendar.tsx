@@ -1,8 +1,12 @@
 import { Typography } from '@/components/common/typography';
 import { Calendar } from '@/components/ui/calendar';
-import { format } from 'date-fns';
+import { get, search } from '@/http/generic-api';
+import { useAttendanceStore } from '@/stores';
+import { IAttendance, IEmployee } from '@/types/employee';
+import { dateUtil } from '@/utils/date';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
- 
 
 const LegendItem = ({ color, label }: { color: string; label: string }) => (
   <div className="flex items-center gap-1">
@@ -10,36 +14,58 @@ const LegendItem = ({ color, label }: { color: string; label: string }) => (
     <span>{label}</span>
   </div>
 );
-const attendanceData = [
-    { 'date': '2025-04-25', 'status': 'present' },
-    { 'date': '2025-04-26', 'status': 'onLeave' },
-    { 'date': '2025-04-27', 'status': 'missedClockIn' },
-    { 'date': '2025-04-28', 'status': 'missedClockOut' },
-    // Add more data as necessary...
-  ];
-  
-  // Function to check the attendance status for a given date
-  const getStatus = (date: Date) => {
-    const formattedDate = date.toISOString().split('T')[0]; // Format date as 'YYYY-MM-DD'
-    const attendance = attendanceData.find((entry) => entry.date === formattedDate);
-    
-    return attendance ? attendance.status : null; // Return status or null if no attendance data
-  };
-  
-  // Function to return a boolean based on the status
-  const isPresent = (date: Date) => getStatus(date) === 'present';
-  const isOnLeave = (date: Date) => getStatus(date) === 'onLeave';
-  const isMissedClockIn = (date: Date) => getStatus(date) === 'missedClockIn';
-  const isMissedClockOut = (date: Date) => getStatus(date) === 'missedClockOut';
-  
 
 const AttendanceCalendar = () => {
+  const { entities, pageNo, pageSize, filters, setEntities } = useAttendanceStore();
+  const [isLoading, setLoading] = useState<boolean>(false);
+  
+
+  const fetchEmployee = async () => {
+    try {
+      setLoading(true);
+      const response = await get<IEmployee>('profiles/me');
+      if (response) {
+        fetch(response.id);
+      }
+    } catch (error) {
+      toast.error('Error getting Employees ');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetch = async (id: string) => {
+    try {
+      setLoading(true);
+      const response = await search<IAttendance>('attendances', {
+      serverPaging:false,
+        query: { employeeId: id, ...filters },
+      });
+      if (response) {
+        setEntities(response);
+      }
+    } catch (error) {
+      console.error('Error fetching attendance:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const dates = entities?.map((atten) => ({
+    status: atten.status,
+    date: dateUtil(atten.date).format('dd-MM-yyyy'),
+  }));
+  
+  useEffect(() => {
+    fetchEmployee();
+  }, []);
+
   return (
     <Fragment>
-      <div className="my-4 ml-2 bg-white shadow-md rounded-xl flex flex-col items-center overflow-auto no-scrollbar">
-          <Typography variant="body" className="font-semibold pt-1">
-            Attendance Calendar
-          </Typography>
+      <div className="w-max md:w-full my-4 md:ml-2 bg-white shadow-md rounded-xl flex flex-col items-center overflow-auto no-scrollbar">
+        <Typography variant="body" className="font-semibold pt-1">
+          Attendance Calendar
+        </Typography>
         <Calendar
           classNames={{
             cell: 'w-16 h-10 flex items-center justify-center border',
@@ -50,25 +76,36 @@ const AttendanceCalendar = () => {
             day_today: 'text-primary',
           }}
           modifiers={{
-            present: isPresent,
-            onLeave: isOnLeave,
-            missedClockIn: isMissedClockIn,
-            missedClockOut: isMissedClockOut,
+            missedSwipe: (date: Date) => {
+                const dateSt = dateUtil(date).format('dd-MM-yyyy');
+                return dates.some((entry) =>  entry.status === 'missedSwipe' && entry.date === dateSt);
+            },
+            leave: (date: Date) => {
+                const dateSt = dateUtil(date).format('dd-MM-yyyy');
+                return dates.some((entry) => entry.status === 'leave' && entry.date === dateSt);
+            },
+            checkedOut: (date: Date) => {
+                const dateSt = dateUtil(date).format('dd-MM-yyyy');
+                return dates.some((entry) => entry.status === 'checkedOut' && entry.date === dateSt);
+            },
+            checkedIn: (date: Date) => {
+                const dateSt = dateUtil(date).format('dd-MM-yyyy');
+                return dates.some((entry) => entry.status === 'checkedIn' && entry.date === dateSt);
+            },
           }}
           modifiersClassNames={{
-            present: 'bg-green-200 p-2 rounded-full', // Green color for present
-            onLeave: 'bg-yellow-200 p-2 rounded-full', // Yellow color for onLeave
-            missedClockIn: 'bg-pink-200 p-2 rounded-full', // Red color for missedClockIn
-            missedClockOut: 'bg-orange-200 p-2 rounded-full', // Orange color for missedClockOut
+            checkedIn: 'bg-yellow-200 px-3 py-2 rounded-full',
+            leave: 'bg-red-200 px-3 py-2 rounded-full',
+            missedSwipe: 'bg-gray-200 px-3 py-2 rounded-full',
+            checkedOut: 'bg-green-200 px-3 py-2 rounded-full',
           }}
-    
         />
 
         <div className="flex justify-center items-center gap-4 mt-3 pb-3 text-xs">
-          <LegendItem color="bg-green-400" label="Present" />
-          <LegendItem color="bg-yellow-300" label="On Leave" />
-          <LegendItem color="bg-pink-300" label="Missed Clock-Ins" />
-          <LegendItem color="bg-orange-300" label="Missed Clock-outs" />
+          <LegendItem color="bg-yellow-400" label="CheckedIn" />
+          <LegendItem color="bg-red-300" label="On Leave" />
+          <LegendItem color="bg-gray-300" label="MissedSwipe" />
+          <LegendItem color="bg-green-300" label="CheckedOut" />
         </div>
       </div>
     </Fragment>

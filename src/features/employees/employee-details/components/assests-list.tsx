@@ -106,8 +106,8 @@ const Assets = ({ id }: { id: string }) => {
             </TableBody>
           </Table>
         ) : (
-          <div className="flex justify-center items-center h-96">
-            <EntitiesNotFound name="Documents" />
+          <div className="flex justify-center items-center h-16">
+            <EntitiesNotFound name="Assets" />
           </div>
         )}
       </div>

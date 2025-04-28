@@ -22,7 +22,7 @@ interface AddEditComponentsProps {
 const Schema = z.object({
   componentName: z.string().min(1, 'Component name is required'),
   componentType: z.string().min(1, 'Component type is required'),
-  value: z.number().gte(1, 'Value is required').default(0),
+  value: z.number().gte(0, 'Value is required'),
   valueType: z.string().min(1, 'Type is required'),
   isMandatory: z.boolean().default(false),
 });
@@ -32,7 +32,6 @@ export type ComponentsDetailsInput = z.TypeOf<typeof Schema>;
 const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetch }) => {
   const [loading, setLoading] = useState(false);
   const { dialogs, onDialogChange, data } = useDialogStore();
-  const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
 
   const form = useForm<ComponentsDetailsInput>({
     resolver: zodResolver(Schema),
@@ -101,9 +100,28 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
     };
   }, [dialogs[dialogKey]]);
 
+  const valueType = form.watch('valueType');
+
+  useEffect(() => {
+    const subscription = form.watch((value, { name }) => {
+      if (name === 'componentType') {
+        if (value.componentType === 'addition') {
+          form.setValue('valueType', 'percentage');
+        } else if (value.componentType === 'substraction') {
+          form.setValue('valueType', 'fixed');
+        } else {
+          form.setValue('valueType', '');
+        }
+  
+        form.setValue('value', 0);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [form]);
+  
   return (
     <CustomDialog
-      title={isEditTrue ? 'Edit Salary Structure' : 'Add Salary Structure'}
+      title={data?.item ? 'Edit Components' : 'Add Components'}
       className="max-w-[350px] rounded-lg md:max-w-[500px]"
       dialogKey={dialogKey}
     >
@@ -134,10 +152,14 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
               type="number"
               label="Value"
               placeholder="Enter Value"
+              maxLength={valueType === 'percentage' ? 2 : undefined}
+              max={valueType === 'percentage' ? 0 : undefined}
+              min={0}
             />
 
             <SelectField
               name="valueType"
+              disabled={!!form.getValues('valueType')}
               control={form.control}
               options={COMPONENT_VALUE_TYPES}
               label="Value Type"

@@ -134,7 +134,7 @@ const AdminAttendance = () => {
     return () => {
       setFilters({});
     };
-  }, []);
+  }, []); 
 
   return (
     <Fragment>

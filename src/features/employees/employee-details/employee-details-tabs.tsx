@@ -79,7 +79,7 @@ const EmployeeDetailsTabs = ({ id }: { id: string }) => {
                     {item.documents?.map((doc) => (
                       <TableRow key={item?.id}>
                         <TableCell className="text-xs py-3">{doc.name || 'N/a'}</TableCell>
-                        <TableCell className="text-xs py-3">{doc.media?.length || 'N/a'}</TableCell>
+                        <TableCell className="py-3">{doc.media?.length || 'N/a'}</TableCell>
 
                         <TableCell className="text-right py-3 flex justify-end gap-2 items-center">
                           <Button
@@ -114,7 +114,7 @@ const EmployeeDetailsTabs = ({ id }: { id: string }) => {
             </TableBody>
           </Table>
         ) : (
-          <div className="flex justify-center items-center h-96">
+          <div className="flex justify-center items-center h-16">
             <EntitiesNotFound name="Documents" />
           </div>
         )}

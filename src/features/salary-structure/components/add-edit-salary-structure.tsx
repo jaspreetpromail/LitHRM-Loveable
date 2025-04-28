@@ -45,7 +45,7 @@ const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogK
       name: value?.name || '',
     };
 
-    try {
+    try { 
       setLoading(true);
       if (isEditTrue) {
         const response = await update<ISalaryStructure, ISalaryStructure>('salaryStructureTypes', data?.id, payload);
