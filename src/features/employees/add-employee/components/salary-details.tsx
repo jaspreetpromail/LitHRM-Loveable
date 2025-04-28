@@ -147,8 +147,11 @@ const SalaryDetails = () => {
           order: item.order,
         })) || [];
 
-    // const addition = filteredComponents.map((item) => ({ ...item, amount: (Number(item.value) / 100) * salary }));
-    setComponentDeductions(filteredComponents);
+    const deduction = filteredComponents.map((item) => ({
+      ...item,
+      amount: item.valueType === 'percentage' ? (Number(item.value) / 100) * salary : Number(item.value),
+    }));
+    setComponentDeductions(deduction);
   };
 
   const calculate = () => {
@@ -158,10 +161,9 @@ const SalaryDetails = () => {
 
   const netSalary = () => {
     const grossSalary = Number(form.watch('grossSalary')) || 0;
-    const totalDeduction = (deductionComponent ?? []).reduce((sum, item) => sum + (Number(item.value) || 0), 0);
+    const totalDeduction = (deductionComponent ?? []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
     return grossSalary - totalDeduction;
   };
-
   useEffect(() => {
     fetch();
   }, []);
@@ -209,17 +211,17 @@ const SalaryDetails = () => {
           </div>
 
           {additionComponent && <Typography variant="h4">Additions</Typography>}
-          {additionComponent?.map((item) => (
-            <div key={item._id} className="flex justify-between">
+          {additionComponent?.map((item, i) => (
+            <div key={i + 'e'} className="flex justify-between">
               <Typography variant="body">{item.componentName} </Typography>
               <Typography variant="body">{item.amount} rupee</Typography>
             </div>
           ))}
           {deductionComponent && <Typography variant="h4">Deductions</Typography>}
-          {deductionComponent?.map((item) => (
-            <div key={item._id} className="flex justify-between">
+          {deductionComponent?.map((item, i) => (
+            <div key={i + 'e'} className="flex justify-between">
               <Typography variant="body">{item.componentName} </Typography>
-              <Typography variant="body">{item.value} rupee</Typography>
+              <Typography variant="body">{item.amount} rupee</Typography>
             </div>
           ))}
           {deductionComponent && (

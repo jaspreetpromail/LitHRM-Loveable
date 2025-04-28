@@ -74,19 +74,33 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>, fieldChange: (value: any) => void) => {
     let newValue = e.target.value;
 
-    if (maxLength && newValue.length > maxLength) {
-      newValue = newValue.slice(0, maxLength);
+    if (type === 'number') {
+      // Allow only numbers and decimal points
+      if (!/^\d*\.?\d*$/.test(newValue)) {
+        return;
+      }
+
+      if (maxLength) {
+        if (newValue.includes('.')) {
+          const [integerPart, decimalPart] = newValue.split('.');
+          if (decimalPart.length > maxLength) {
+            newValue = `${integerPart}.${decimalPart.slice(0, maxLength)}`;
+          }
+        } else {
+          if (newValue.length > maxLength) {
+            newValue = newValue.slice(0, maxLength);
+          }
+        }
+      }
     }
 
-    if (type === 'number' && !/^\d*\.?\d*$/.test(newValue)) {
-      return;
+    if (lettersOnly && type === 'text') {
+      if (!/^[A-Za-z\s]*$/.test(newValue)) {
+        return;
+      }
     }
 
-    if (lettersOnly && type === 'text' && !/^[A-Za-z\s]*$/.test(newValue)) {
-      return;
-    }
-
-    fieldChange(type === 'number' ? parseFloat(newValue) : newValue);
+    fieldChange(type === 'number' ? (newValue ? parseFloat(newValue) : '') : newValue);
   };
 
   return (

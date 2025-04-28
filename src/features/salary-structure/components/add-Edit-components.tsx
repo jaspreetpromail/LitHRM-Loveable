@@ -103,22 +103,11 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
   const valueType = form.watch('valueType');
 
   useEffect(() => {
-    const subscription = form.watch((value, { name }) => {
-      if (name === 'componentType') {
-        if (value.componentType === 'addition') {
-          form.setValue('valueType', 'percentage');
-        } else if (value.componentType === 'substraction') {
-          form.setValue('valueType', 'fixed');
-        } else {
-          form.setValue('valueType', '');
-        }
-  
-        form.setValue('value', 0);
-      }
-    });
-    return () => subscription.unsubscribe();
-  }, [form]);
-  
+    if (form.watch('componentType') === 'addition') {
+      form.setValue('valueType', 'percentage');
+    }
+  }, [form.watch('componentType')]);
+
   return (
     <CustomDialog
       title={data?.item ? 'Edit Components' : 'Add Components'}
@@ -147,19 +136,16 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
 
             <TextField
               name="value"
-              isMandatory={true}
               control={form.control}
               type="number"
               label="Value"
               placeholder="Enter Value"
-              maxLength={valueType === 'percentage' ? 2 : undefined}
-              max={valueType === 'percentage' ? 0 : undefined}
-              min={0}
+              maxLength={valueType === 'percentage' ? 2 : undefined} // Only then restriction applied
             />
 
             <SelectField
               name="valueType"
-              disabled={!!form.getValues('valueType')}
+              disabled={form.getValues('componentType') === 'addition'}
               control={form.control}
               options={COMPONENT_VALUE_TYPES}
               label="Value Type"

@@ -219,7 +219,7 @@ export interface ISalaryComponent {
   componentType?: string;
   isMandatory?: boolean;
   value?: number | string;
-  valueType?: boolean;
+  valueType?: string | undefined;
   order?: number;
   amount?: number;
 }
