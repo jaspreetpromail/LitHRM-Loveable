@@ -185,9 +185,8 @@ const EmployeeDetails = () => {
             </div>
           </div>
 
-          <EmployeeManagementTabs id="id" />
           <Separator className="my-4" />
-          <Separator className="my-4" />
+          <EmployeeManagementTabs id={id || ''} />
         </div>
       )}
       <SalaryStructure refetch={fetch} dialogKey="salary-structure" />
