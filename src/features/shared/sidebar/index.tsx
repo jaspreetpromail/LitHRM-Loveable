@@ -14,7 +14,7 @@ const SIDEBAR_ITEMS = [
     title: 'Dashboard',
     extras: false,
     options: [],
-    roles: ['SUPER_ADMIN'],
+    roles: ['SUPER_ADMIN', 'EMPLOYEE'],
   },
   {
     path: Paths.EMPLOYEES,
@@ -28,8 +28,9 @@ const SIDEBAR_ITEMS = [
     title: 'Attendance',
     extras: false,
     options: [],
-    roles: ['SUPER_ADMIN'],
+    roles: ['SUPER_ADMIN', 'EMPLOYEE'],
   },
+
   {
     path: Paths.TIMELINES,
     title: 'Timelines',
@@ -165,13 +166,6 @@ const SIDEBAR_ITEMS = [
 
   // employee routes
 
-  {
-    path: Paths.DASHBOARD,
-    title: 'Dashboard',
-    extras: false,
-    options: [],
-    roles: ['EMPLOYEE'],
-  },
   {
     path: Paths.LEAVES_LIST,
     title: 'Leaves',

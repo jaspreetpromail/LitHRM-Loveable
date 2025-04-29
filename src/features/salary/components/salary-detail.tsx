@@ -1,28 +1,29 @@
-import Loader from '@/components/common/loaders/loader';
+import CustomDialog from '@/components/common/dialog';
 import { Typography } from '@/components/common/typography';
-import Header, { HeaderPageTitle } from '@/features/shared/header';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { get } from '@/http/generic-api';
-import { useDialogStore, useSidebarStore } from '@/stores';
+import { useDialogStore } from '@/stores';
 import { ISalary } from '@/types/salary';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { Fragment } from 'react/jsx-runtime';
+import { useParams } from 'react-router-dom';
 
-const SalaryDetail = () => {
+interface salaryDetailsProps {
+  dialogKey: string;
+}
+
+const SalaryDetail: React.FC<salaryDetailsProps> = ({ dialogKey }) => {
+  const { dialogs, data } = useDialogStore();
   const { id } = useParams();
-
-  const { expanded } = useSidebarStore();
-
   const [loading, setLoading] = useState<boolean>(false);
-  const [data, setData] = useState<ISalary | null>(null);
+  const [salaryData, setSalaryData] = useState<ISalary | null>(null);
 
   const fetch = async () => {
     try {
       setLoading(true);
       const response = await get<ISalary>('salaries', { id });
-      if (response) setData(response);
+      if (response) setSalaryData(response);
     } catch (error) {
       console.log(error);
     } finally {
@@ -35,75 +36,88 @@ const SalaryDetail = () => {
   }, [id]);
 
   return (
-    <Fragment>
-      <Header>
-        <HeaderPageTitle>Salary Detail</HeaderPageTitle>
-      </Header>
-      {loading ? (
-        <div className="h-96 flex justify-center items-center">
-          <Loader />
+    <CustomDialog
+      className="max-w-[350px] md:max-w-[500px] overflow-auto no-scrollbar rounded-md"
+      dialogKey={dialogKey}
+      title="Salary Detail"
+    >
+      <div className="p-6 space-y-4">
+        <div className="flex gap-3 items-center">
+          <Avatar className="border border-theme-border">
+            <AvatarImage className="object-cover object-top" src={data?.employee?.imgUrl} />
+            <AvatarFallback>
+              <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex flex-col">
+            <Typography variant="body-small" className="font-semibold">
+              {data?.employee?.employeeId || 'N/A'}
+            </Typography>
+            <Typography variant="small">{data?.employee?.fullName || 'N/A'}</Typography>
+          </div>
         </div>
-      ) : (
-        <div
-          className={cn(
-            'bg-white mt-[2px] rounded-xl box-shadow h-[calc(100dvh-100px)] sm:h-[calc(100dvh-100px)] md:h-[calc(100dvh-100px)] lg:h-[calc(100dvh-100px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-            expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-          )}
-        >
-          <div>
-            <div className="flex gap-4 items-center pl-10 my-8">
-              <div className="flex flex-col">
-                <Typography variant="body" className="font-bold">
-                  {data?.employee?.employeeId}
-                </Typography>
-                <Typography variant="body">{data?.employee?.fullName || 'N/A'}</Typography>
-              </div>
-            </div>
-            <div className="pt-4 py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5 2xl:grid-cols-7 gap-y-8 gap-x-4 px-10">
-              <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                  Month
-                </Typography>
-                <Typography variant="small">
-                  {data?.fromDate ? dateUtil(data?.fromDate).format('MMMM') : 'N/a'}
-                </Typography>
-              </div>
-              <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                  From Date
-                </Typography>
-                <Typography variant="small">
-                  {data?.fromDate ? dateUtil(data?.fromDate).format('dd-MMM-yyyy') : 'N/a'}
-                </Typography>
-              </div>
-              <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                  To Date
-                </Typography>
-                <Typography variant="small">
-                  {data?.toDate ? dateUtil(data?.toDate).format('dd-MMM-yyyy') : 'N/a'}
-                </Typography>
-              </div>
-              <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                  Basic Pay
-                </Typography>
-                <Typography variant="small"> {data?.netAmount}</Typography>
-              </div>
 
-              <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                  Deduction Amount
-                </Typography>
-                <Typography variant="small"> {data?.deductionAmount || 'N/A'}</Typography>
-              </div>
-            
-            
+        <div className="bg-white space-y-2 max-h-[95%] overflow-y-auto no-scrollbar">
+          <div className="flex justify-between items-center">
+            <Typography variant="small">Month</Typography>
+            <Typography variant="small">{data?.fromDate ? dateUtil(data?.fromDate).format('MMMM') : 'N/a'}</Typography>
+          </div>
+
+          <div className="flex justify-between items-center">
+            <Typography variant="small">Month Days</Typography>
+            <Typography variant="small">{data?.monthDays || '0'}</Typography>
+          </div>
+
+          <div className="flex justify-between items-center">
+            <Typography variant="small">From Date</Typography>
+            <Typography variant="small">
+              {data?.fromDate ? dateUtil(data?.fromDate).format('dd-MMM-yyyy') : 'N/a'}
+            </Typography>
+          </div>
+
+          <div className="flex justify-between items-center">
+            <Typography variant="small">To Date</Typography>
+            <Typography variant="small">
+              {data?.toDate ? dateUtil(data?.toDate).format('dd-MMM-yyyy') : 'N/a'}
+            </Typography>
+          </div>
+
+          <div className="flex justify-between items-center">
+            <Typography variant="small">Basic Pay</Typography>
+            <Typography variant="small"> {data?.netAmount || '0'}</Typography>
+          </div>
+
+          <div className="flex justify-between items-center">
+            <Typography variant="small">Deduction Amount</Typography>
+            <Typography variant="small"> {data?.deductionAmount || '0'}</Typography>
+          </div>
+
+          <div className="flex justify-between items-center">
+            <Typography variant="small">Total Leaves</Typography>
+            <Typography variant="small"> {data?.totalLeaves || '0'}</Typography>
+          </div>
+
+          <div className="flex justify-between items-center">
+            <Typography variant="small">Working Days</Typography>
+            <Typography variant="small"> {data?.workDays || '0'}</Typography>
+          </div>
+
+          <div className="flex justify-between items-center">
+            <Typography variant="small">Status</Typography>
+            <div
+              className={cn(
+                ' capitalize w-max px-3 py-1 rounded-xl text-xs',
+                data?.status === 'draft' && 'bg-[#e3e4e4] text-[#52575D]',
+                data?.status === 'reviewed' && 'bg-[#fdcfd4] text-[#F35162]',
+                data?.status === 'paid' && 'bg-green-200 text-green-500',
+              )}
+            >
+              {data?.status}
             </div>
           </div>
         </div>
-      )}
-    </Fragment>
+      </div>
+    </CustomDialog>
   );
 };
 

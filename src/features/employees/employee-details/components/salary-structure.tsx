@@ -2,17 +2,18 @@ import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import SelectField from '@/components/form/select-field';
 import { Form } from '@/components/ui/form';
-import { search } from '@/http/generic-api';
+import { create, search } from '@/http/generic-api';
 import { useDialogStore, useSalaryStructureStore } from '@/stores';
 import { ISalaryStructure } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 
 interface SalaryStructureProps {
   dialogKey: string;
-  refetch?: () => void;
+  refetch: () => void;
 }
 
 const Schema = z.object({
@@ -25,6 +26,7 @@ const SalaryStructure: React.FC<SalaryStructureProps> = ({ dialogKey, refetch })
   const [loading, setLoading] = useState(false);
   const { entities, filters, setEntities } = useSalaryStructureStore();
   const { onDialogChange } = useDialogStore();
+  const { id } = useParams();
 
   const form = useForm<SalaryStructureDetailsInput>({
     resolver: zodResolver(Schema),
@@ -33,11 +35,17 @@ const SalaryStructure: React.FC<SalaryStructureProps> = ({ dialogKey, refetch })
     },
   });
 
-  const salaryStructureTypes = entities?.map((salaryStructureType) => ({
-    label: salaryStructureType.name,
-    value: salaryStructureType.id,
-  }));
+  const salaryStructureTypes = entities
+  ?.map((salaryStructureType) => {
+    if (!salaryStructureType?.name || !salaryStructureType?.id) return null;
+    return {
+      label: salaryStructureType.name,
+      value: salaryStructureType.id,
+    };
+  })
+  .filter(Boolean) as { label: string; value: string }[];
 
+  
   const fetch = async () => {
     try {
       setLoading(true);
@@ -56,7 +64,18 @@ const SalaryStructure: React.FC<SalaryStructureProps> = ({ dialogKey, refetch })
 
   const submitHandler: SubmitHandler<SalaryStructureDetailsInput> = async (value) => {
     console.log(value);
-    onDialogChange(dialogKey, false);
+    try {
+      setLoading(true);
+      const response = await create<any, any>(`salaryStructureTypes/assign/Structure/${value.salary}/${id}`, {});
+      if (response) {
+        onDialogChange(dialogKey, false);
+        refetch();
+      }
+    } catch (error) {
+      console.error('Error', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {

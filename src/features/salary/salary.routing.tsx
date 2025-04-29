@@ -13,7 +13,7 @@ const SalaryPage = lazyLoad(
 );
 
 const SalaryDetail = lazyLoad(
-  () => import('@/features/salary/components/salary-detail'),
+  () => import('@/features/salary/components/edit-salary'),
   (module) => module.default,
   {
     fallback: <ModuleLoader />,

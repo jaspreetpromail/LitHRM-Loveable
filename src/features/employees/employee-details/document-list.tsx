@@ -13,7 +13,7 @@ import DeleteDocument from './components/delete-document';
 import DocumentsDetails from './components/documents-detials';
 import UploadDocuments from './components/upload-documents';
 
-const EmployeeDetailsTabs = ({ id }: { id: string }) => {
+const DocumentList = ({ id }: { id: string }) => {
   const { onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { entities, setEntities, pageNo, pageSize } = useDocumentsStore();
@@ -42,7 +42,7 @@ const EmployeeDetailsTabs = ({ id }: { id: string }) => {
 
   return (
     <Fragment>
-      <div className="flex gap-4 px-5 justify-between items-center">
+      <div className="flex flex-col md:flex-row gap-4 px-5 justify-between items-center">
         <div className="flex items-center">
           <div className="flex items-center">
             <div className="bg-primary h-2 w-2 rounded-full" />
@@ -64,7 +64,7 @@ const EmployeeDetailsTabs = ({ id }: { id: string }) => {
             </TableCell>
           </TableRow>
         ) : entities && entities.length > 0 ? (
-          <Table className={cn('w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
+          <Table className={cn('w-max', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
@@ -72,28 +72,28 @@ const EmployeeDetailsTabs = ({ id }: { id: string }) => {
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody> 
               {entities.length > 0 &&
                 entities.map((item) => (
                   <>
                     {item.documents?.map((doc) => (
                       <TableRow key={item?.id}>
-                        <TableCell className="font-medium py-3">{doc.name || 'N/a'}</TableCell>
-                        <TableCell className="font-medium py-3">{doc.media?.length || 'N/a'}</TableCell>
+                        <TableCell className="text-xs py-3">{doc.name || 'N/a'}</TableCell>
+                        <TableCell className="py-3">{doc.media?.length || 'N/a'}</TableCell>
 
                         <TableCell className="text-right py-3 flex justify-end gap-2 items-center">
                           <Button
                             size={'sm'}
-                            className="box-shadow rounded-md"
+                            className="box-shadow"
                             onClick={() => onDialogChange('doc-details', true, { id: item.id })}
                           >
-                            View
+                            View 
                           </Button>
 
                           <Button
                             size={'sm'}
                             variant={'outline'}
-                            className="box-shadow rounded-md "
+                            className="box-shadow"
                             onClick={() => onDialogChange('doc-details', true, { id: item.id })}
                           >
                             <Edit size={16} />
@@ -101,7 +101,7 @@ const EmployeeDetailsTabs = ({ id }: { id: string }) => {
                           <Button
                             size={'sm'}
                             variant={'outline'}
-                            className="box-shadow rounded-md "
+                            className="border-red-500 text-red-500"
                             onClick={() => onDialogChange('doc-delete', true, { id: item.id })}
                           >
                             <Trash size={16} />
@@ -114,7 +114,7 @@ const EmployeeDetailsTabs = ({ id }: { id: string }) => {
             </TableBody>
           </Table>
         ) : (
-          <div className="flex justify-center items-center h-96">
+          <div className="flex justify-center items-center h-16">
             <EntitiesNotFound name="Documents" />
           </div>
         )}
@@ -127,4 +127,4 @@ const EmployeeDetailsTabs = ({ id }: { id: string }) => {
   );
 };
 
-export default EmployeeDetailsTabs;
+export default DocumentList;

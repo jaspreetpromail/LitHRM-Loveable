@@ -25,6 +25,8 @@ import AddEditSalary from './components/add-edit-salary';
 import EntitiesNotFound from '../shared/entities-not-found';
 import { dateUtil } from '@/utils/date';
 import DeleteSalary from './components/delete';
+import { Edit } from 'lucide-react';
+import SalaryDetail from './components/salary-detail';
 
 const Salary = () => {
   const navigate = useNavigate();
@@ -55,6 +57,10 @@ const Salary = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const salaryDetail = (item: ISalary) => {
+    onDialogChange('salary-detail', true, item);
   };
 
   useEffect(() => {
@@ -109,23 +115,17 @@ const Salary = () => {
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
                   <th className="pl-6 font-thin">Employee</th>
-                  <th className="pl-2 font-thin">Duration</th>
-                  <th className="pl-2 font-thin">Deduction Amount</th>
-                  <th className="pl-2 font-thin">Net Amount</th>
-                  <th className="pl-2 font-thin">Status</th>
-                  <th align="center" className="pl-2 font-thin">
-                    Actions
-                  </th>
+                  <th className="p-2 font-thin">Duration</th>
+                  <th className="p-2 font-thin">Deduction Amount</th>
+                  <th className="p-2 font-thin">Net Amount</th>
+                  <th className="p-2 font-thin">Status</th>
+                  <th className="pr-7 font-thin text-end">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {entities.length > 0 ? (
                   entities?.map((salary: ISalary) => (
-                    <tr
-                      onClick={() => navigate(Paths.SALARY + '/' + salary?.id)}
-                      key={salary.id}
-                      className="hover:bg-[#F2F2F2]"
-                    >
+                    <tr onClick={() => salaryDetail(salary)} key={salary.id} className="hover:bg-[#F2F2F2]">
                       <td className="p-2 px-4">
                         <div className="flex gap-3 items-center">
                           <Avatar className="border border-theme-border">
@@ -167,21 +167,31 @@ const Salary = () => {
                       </td>
 
                       <td>
-                        <Button
-                          variant={'default'}
-                          size={'sm'}
+                        <div
                           className={cn(
-                            ' capitalize',
+                            ' capitalize w-max px-3 py-1 rounded-xl text-xs',
                             salary.status === 'draft' && 'bg-[#e3e4e4] text-[#52575D]',
-                            salary.status === 'reviewed' && 'bg-[#fedee1] text-[#F35162]',
-                            salary.status === 'paid' && 'bg-green-100 text-green-500',
+                            salary.status === 'reviewed' && 'bg-[#fdcfd4] text-[#F35162]',
+                            salary.status === 'paid' && 'bg-green-200 text-green-500',
                           )}
                         >
                           {salary?.status}
-                        </Button>
+                        </div>
                       </td>
 
-                      <td className="p-2" align="center">
+                      <td className="p-2 text-end" align="center">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`${Paths.SALARY}/${salary?.id}`);
+                          }}
+                          className="border-orange-400"
+                        >
+                          <Edit size={16} />
+                        </Button>
+
                         <DropdownMenu>
                           <DropdownMenuTrigger className="focus:outline-none px-4">
                             <img src="/images/options.svg" className="w-4 h-5" alt="action" />
@@ -216,6 +226,7 @@ const Salary = () => {
       ) : (
         <Loader />
       )}
+      <SalaryDetail dialogKey="salary-detail" />
       <AddEditSalary refetch={fetch} dialogKey="add-edit-salary" />
       <DeleteSalary fetchAgain={fetch} dialogKey="delete-salary" />
     </Fragment>

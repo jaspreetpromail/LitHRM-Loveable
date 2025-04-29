@@ -16,7 +16,7 @@ export interface IEmployee {
   department?: IDepartment;
   dateOfJoining?: string;
   taxInformation?: ITaxInformation;
-  salaryInformation?: ISalaryInformation;
+  salaryInformation?: ISSalaryInformation;
   leaveDetails?: ILeaveDetails;
   user?: IUser;
   aadharNumber?: string;
@@ -29,6 +29,7 @@ export interface IEmployee {
   maritalStatus?: string;
   highestEducation?: string;
   permanentAddress?: string;
+  salaryStructure?: any;
 }
 export interface IUpdate {
   userId?: string;
@@ -54,6 +55,7 @@ export interface IUpdate {
   highestEducation?: string;
   permanentAddress?: string;
   email?: string;
+  salaryInformation?: ISalaryInformation;
 }
 
 export interface IDepartment {
@@ -187,14 +189,39 @@ export interface ISetPassword {
   confirmPassword?: string;
 }
 
-export interface ISalaryInformation {
-  basicPay?: string | number;
+export interface ISSalaryInformation {
+  grossSalary?: string | number;
   hra?: string | number;
   medicalAllowance?: string | number;
   otherAllowance?: string | number;
   professionalTax?: string | number;
   epf?: string | number;
   esi?: string | number;
+  salaryStructure?: ISalaryStructure;
+}
+export interface ISalaryInformation {
+  grossSalary?: string | number;
+  salaryStructure?: string;
+  components?: ISalaryComponent[];
+}
+
+export interface ISalaryStructure {
+  id?: string;
+  employee?: string;
+  name?: string;
+  paymentCycle?: string;
+  components?: ISalaryComponent[];
+}
+
+export interface ISalaryComponent {
+  _id?: string;
+  componentName?: string;
+  componentType?: string;
+  isMandatory?: boolean;
+  value?: number | string;
+  valueType?: string | undefined;
+  order?: number;
+  amount?: number;
 }
 
 export interface ILeaveDetails {
@@ -292,6 +319,8 @@ export interface IComponent {
   salaryStructureId?: string;
   componentName: string;
   componentType: string;
+  value: number;
+  valueType: string;
   isMandatory: boolean;
 }
 

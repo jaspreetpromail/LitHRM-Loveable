@@ -5,14 +5,13 @@ import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form } from '@/components/ui/form';
-import { COMPONENTS_TYPES } from '@/constants/select-options';
+import { COMPONENT_VALUE_TYPES, COMPONENTS_TYPES } from '@/constants/select-options';
 import { create, update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { IComponent } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface AddEditComponentsProps {
@@ -23,6 +22,8 @@ interface AddEditComponentsProps {
 const Schema = z.object({
   componentName: z.string().min(1, 'Component name is required'),
   componentType: z.string().min(1, 'Component type is required'),
+  value: z.number().min(0, 'Value is required'),
+  valueType: z.string().min(1, 'Type is required'),
   isMandatory: z.boolean().default(false),
 });
 
@@ -31,23 +32,19 @@ export type ComponentsDetailsInput = z.TypeOf<typeof Schema>;
 const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetch }) => {
   const [loading, setLoading] = useState(false);
   const { dialogs, onDialogChange, data } = useDialogStore();
-  const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
 
   const form = useForm<ComponentsDetailsInput>({
     resolver: zodResolver(Schema),
     defaultValues: {
       componentName: '',
       componentType: '',
+      value: 0,
+      valueType: '',
       isMandatory: false,
     },
   });
 
   const submitHandler: SubmitHandler<ComponentsDetailsInput> = async (value) => {
-    const payload: IComponent = {
-      componentName: value.componentName,
-      componentType: value.componentType,
-      isMandatory: value.isMandatory,
-    };
     const structureId = data?.id;
     try {
       setLoading(true);
@@ -55,7 +52,7 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
         const response = await update<IComponent, IComponent>(
           'salaryStructureTypes/update',
           structureId + '/' + data?.item._id,
-          payload,
+          value,
         );
         if (response) {
           onDialogChange(dialogKey, false);
@@ -65,7 +62,7 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
       } else {
         const response = await create<IComponent, IComponent>(
           `salaryStructureTypes/add/component/${structureId}`,
-          payload,
+          value,
         );
         if (response) {
           onDialogChange(dialogKey, false);
@@ -84,6 +81,8 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
     form.reset({
       componentName: data?.item?.componentName || '',
       componentType: data?.item?.componentType || '',
+      value: data?.item?.value || 0,
+      valueType: data?.item?.valueType || '',
       isMandatory: data?.item?.isMandatory || false,
     });
   };
@@ -101,16 +100,23 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
     };
   }, [dialogs[dialogKey]]);
 
+  const valueType = form.watch('valueType');
+
+  useEffect(() => {
+    if (form.watch('componentType') === 'addition') {
+      form.setValue('valueType', 'percentage');
+    }
+  }, [form.watch('componentType')]);
+
   return (
     <CustomDialog
-      title={isEditTrue ? 'Edit Salary Structure' : 'Add Salary Structure'}
+      title={data?.item ? 'Edit Components' : 'Add Components'}
       className="max-w-[350px] rounded-lg md:max-w-[500px]"
       dialogKey={dialogKey}
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(submitHandler)}>
-          {/* name */}
-          <div className="space-y-2 mb-4 mt-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
             <TextField
               name="componentName"
               isMandatory={true}
@@ -126,6 +132,24 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
               options={COMPONENTS_TYPES}
               label="Component Type"
               placeholder="Select Component Type"
+            />
+
+            <TextField
+              name="value"
+              control={form.control}
+              type="number"
+              label="Value"
+              placeholder="Enter Value"
+              maxLength={valueType === 'percentage' ? 2 : undefined} // Only then restriction applied
+            />
+
+            <SelectField
+              name="valueType"
+              disabled={form.getValues('componentType') === 'addition'}
+              control={form.control}
+              options={COMPONENT_VALUE_TYPES}
+              label="Value Type"
+              placeholder="Select Value Type"
             />
           </div>
 

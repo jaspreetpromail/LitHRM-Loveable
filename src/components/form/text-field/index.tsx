@@ -1,4 +1,4 @@
-import React, { InputHTMLAttributes } from 'react';
+import React, { InputHTMLAttributes, ReactElement } from 'react';
 import { FieldValues, FieldPath, Control } from 'react-hook-form';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -45,6 +45,7 @@ type TextFieldProps<TFieldValues extends FieldValues, TFieldName extends FieldPa
    */
   maxLength?: number;
   max?: number;
+  icon?: ReactElement;
 } & InputHTMLAttributes<HTMLInputElement>;
 
 /**
@@ -66,6 +67,7 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
   formClass,
   max,
   lettersOnly = false,
+  icon,
   ...rest
 }: TextFieldProps<TFieldValues, TFieldName>): JSX.Element => {
   /**
@@ -74,19 +76,33 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>, fieldChange: (value: any) => void) => {
     let newValue = e.target.value;
 
-    if (maxLength && newValue.length > maxLength) {
-      newValue = newValue.slice(0, maxLength);
+    if (type === 'number') {
+      // Allow only numbers and decimal points
+      if (!/^\d*\.?\d*$/.test(newValue)) {
+        return;
+      }
+
+      if (maxLength) {
+        if (newValue.includes('.')) {
+          const [integerPart, decimalPart] = newValue.split('.');
+          if (decimalPart.length > maxLength) {
+            newValue = `${integerPart}.${decimalPart.slice(0, maxLength)}`;
+          }
+        } else {
+          if (newValue.length > maxLength) {
+            newValue = newValue.slice(0, maxLength);
+          }
+        }
+      }
     }
 
-    if (type === 'number' && !/^\d*\.?\d*$/.test(newValue)) {
-      return;
+    if (lettersOnly && type === 'text') {
+      if (!/^[A-Za-z\s]*$/.test(newValue)) {
+        return;
+      }
     }
 
-    if (lettersOnly && type === 'text' && !/^[A-Za-z\s]*$/.test(newValue)) {
-      return;
-    }
-
-    fieldChange(type === 'number' ? parseFloat(newValue) : newValue);
+    fieldChange(type === 'number' ? (newValue ? parseFloat(newValue) : '') : newValue);
   };
 
   return (
@@ -97,7 +113,6 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
         <FormItem className={formClass}>
           {label && (
             <FormLabel>
-              {' '}
               {label} {isMandatory && <span className="text-red-500">*</span>}{' '}
             </FormLabel>
           )}
@@ -114,6 +129,7 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
                 <img src={iconPath} alt={`${label} icon`} className="size-6" />
               </div>
             )}
+            {icon ? <>{icon}</> : ''}
             <FormControl className="w-full">
               <Input
                 {...field}

@@ -13,10 +13,13 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
+import Assets from './components/assests-list';
 import { useEmployeeStore } from './components/employee-store';
+import Incentives from './components/incentives';
 import ChangePassword from './components/reset-password';
-import EmployeeDetailsTabs from './employee-details-tabs';
 import SalaryStructure from './components/salary-structure';
+import DocumentList from './document-list';
+import EmployeeManagementTabs from './components/employee-management-tabs';
 
 const EmployeeDetails = () => {
   const { id } = useParams();
@@ -44,7 +47,7 @@ const EmployeeDetails = () => {
 
   useEffect(() => {
     fetch();
-  }, [id]); 
+  }, [id]);
 
   return (
     <Fragment>
@@ -110,14 +113,15 @@ const EmployeeDetails = () => {
                   <DropdownMenuItem onClick={() => navigate('/employees/edit-employee/' + employee.id)}>
                     <Typography variant="small">Edit Profile</Typography>
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => changePassword(employee?.user?.id)}>
-                    <div className="text-xs">Reset Password</div>
+                  <DropdownMenuItem onClick={() => onDialogChange('salary-structure', true)}>
+                    <Typography variant="small">Salary Structure</Typography>
                   </DropdownMenuItem>
+
                   <DropdownMenuItem>
                     <Typography variant="small">Deactivate User</Typography>
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => onDialogChange('salary-structure', true)}>
-                    <Typography variant="small">Salary Structure</Typography>
+                  <DropdownMenuItem onClick={() => changePassword(employee?.user?.id)}>
+                    <div className="text-xs">Reset Password</div>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -180,12 +184,13 @@ const EmployeeDetails = () => {
               <Typography variant="small"> {employee?.pfAccount || 'N/A'}</Typography>
             </div>
           </div>
-          
+
+          <EmployeeManagementTabs id="id" />
           <Separator className="my-4" />
-          <EmployeeDetailsTabs id={id || ''} />
+          <Separator className="my-4" />
         </div>
       )}
-      <SalaryStructure dialogKey='salary-structure'/>
+      <SalaryStructure refetch={fetch} dialogKey="salary-structure" />
       <ChangePassword dialogKey="changePassword" />
     </Fragment>
   );

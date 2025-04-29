@@ -14,6 +14,7 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
+import TextField from '@/components/form/text-field';
 
 const schema = z.object({
   employeeType: z.string().min(1, 'Employee Type is required'),
@@ -31,16 +32,12 @@ const OfficialInformation = () => {
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
   const { officialInfo, setFormData, completeStep } = useAddEmployeeFormStore();
 
-  const getEmployeeId = () => {
-    return 'BC0000';
-  };
-
   const form = useForm<OfficialInformationInput>({
     resolver: zodResolver(schema),
     defaultValues: {
       employeeType: officialInfo?.employeeType || '',
       dateOfJoining: officialInfo?.dateOfJoining || '',
-      employeeId: officialInfo?.employeeId || getEmployeeId(),
+      employeeId: officialInfo?.employeeId || '',
       designationId: officialInfo?.designationId || '',
       departmentId: officialInfo?.departmentId || '',
       reportingManager: officialInfo?.reportingManager || '',
@@ -135,14 +132,17 @@ const OfficialInformation = () => {
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between w-full h-3/4" noValidate>
         <div className="space-y-2">
           <Typography variant="h4">Employee Official Details</Typography>
-          <SelectField
-            isMandatory={true}
-            options={EMPLOYEE_TYPE}
-            name="employeeType"
-            control={form.control}
-            label="Employee Type"
-            placeholder="Employee Type"
-          />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+            <TextField name="employeeId" control={form.control} label="Employee Id" placeholder="Employee Id" />
+            <SelectField
+              isMandatory={true}
+              options={EMPLOYEE_TYPE}
+              name="employeeType"
+              control={form.control}
+              label="Employee Type"
+              placeholder="Employee Type"
+            />
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
             <SelectField
               isMandatory={true}
@@ -150,7 +150,7 @@ const OfficialInformation = () => {
               control={form.control}
               options={depOptions}
               label="Department"
-              placeholder="Department"
+              placeholder="Department" 
             />
             <SelectField
               isMandatory={true}
