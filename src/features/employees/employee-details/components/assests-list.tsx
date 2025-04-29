@@ -30,6 +30,7 @@ const Assets = ({ id }: { id: string }) => {
       const response = await search<IAssets>('assetDetails', {
         pageNo,
         pageSize,
+        query: { employeeId: id },
       });
       if (response) setEntities(response);
     } catch (error) {
@@ -111,7 +112,7 @@ const Assets = ({ id }: { id: string }) => {
           </div>
         )}
       </div>
-      <DeleteAssets refetch={fetch} dialogKey='delete-assets'/>
+      <DeleteAssets refetch={fetch} dialogKey="delete-assets" />
       <AddEditAssetAllocation dialogKey="add-assets" refetch={fetch} />
     </Fragment>
   );

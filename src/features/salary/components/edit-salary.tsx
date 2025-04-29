@@ -12,13 +12,13 @@ import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
 import { SALARY_STATUS } from '@/constants/select-options';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
-import { get } from '@/http/generic-api';
+import { get, update } from '@/http/generic-api';
 import { useSidebarStore } from '@/stores';
 import { ISalary } from '@/types/salary';
 import cn from '@/utils/cn';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { SubmitHandler, useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import { z } from 'zod';
@@ -32,19 +32,19 @@ const Schema = z.object({
   status: z.string().min(1, 'Status is required'),
   deductionAmount: z.number().gte(0, 'Deduction Amount is required'),
   netAmount: z.number().gte(0, 'Net Amount is required'),
+  components: z.array(z.record(z.string(), z.any())),
 });
 
-export type LeaveTypes = z.TypeOf<typeof Schema>;
+export type SalaryTypes = z.TypeOf<typeof Schema>;
 
 const EditSalary = () => {
   const { id } = useParams();
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState<boolean>(false);
   const [data, setData] = useState<ISalary | null>(null);
-  const isEditTrue = Boolean(id);
   const navigate = useNavigate();
 
-  const form = useForm<LeaveTypes>({
+  const form = useForm<SalaryTypes>({
     resolver: zodResolver(Schema),
     defaultValues: {
       employee: '',
@@ -55,18 +55,21 @@ const EditSalary = () => {
       deductionAmount: 0,
       netAmount: 0,
       status: '',
+      components: [],
     },
   });
 
-  const submitHandler = async (values: LeaveTypes) => {
+  const submitHandler: SubmitHandler<SalaryTypes> = async (values) => {
+    const salaryId = id as string;
+
     try {
-      setLoading(true);
-      console.log('Form submitted:', values);
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const response = await update<SalaryTypes, ISalary>('salaries', salaryId, values);
+      if (response) {
+        navigate(Paths.SALARY);
+      }
     } catch (error) {
       console.error('Submission error:', error);
     } finally {
-      setLoading(false);
     }
   };
 
@@ -99,6 +102,7 @@ const EditSalary = () => {
         deductionAmount: data.deductionAmount,
         netAmount: data.netAmount,
         status: data.status,
+        components: data.components || [],
       });
     }
   }, [data]);
@@ -119,54 +123,6 @@ const EditSalary = () => {
             expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
           )}
         >
-          {/* <div>
-            <div className="flex gap-4 items-center pl-10 my-8">
-              <div className="flex flex-col">
-                <Typography variant="body" className="font-bold">
-                  {data?.employee?.employeeId}
-                </Typography>
-                <Typography variant="body">{data?.employee?.fullName || 'N/A'}</Typography>
-              </div>
-            </div>
-            <div className="pt-4 py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5 2xl:grid-cols-7 gap-y-8 gap-x-4 px-10">
-              <div>
-               
-                <MonthPickerField name="month" full label="Month" control={form.control} />
-              </div>
-              <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                  From Date
-                </Typography>
-                <Typography variant="small">
-                  {data?.fromDate ? dateUtil(data?.fromDate).format('dd-MMM-yyyy') : 'N/a'}
-                </Typography>
-              </div>
-              <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                  To Date
-                </Typography>
-                <Typography variant="small">
-                  {data?.toDate ? dateUtil(data?.toDate).format('dd-MMM-yyyy') : 'N/a'}
-                </Typography>
-              </div>
-              <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                  Basic Pay
-                </Typography>
-                <Typography variant="small"> {data?.netAmount}</Typography>
-              </div>
-
-              <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                  Deduction Amount
-                </Typography>
-                <Typography variant="small"> {data?.deductionAmount || 'N/A'}</Typography>
-              </div>
-            
-            
-            </div>
-          </div> */}
-
           <Form {...form}>
             <form onSubmit={form.handleSubmit(submitHandler)}>
               {/* name */}
@@ -186,59 +142,47 @@ const EditSalary = () => {
                 </div>
               </div>
 
-              <div className="pt-4 py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-x-4 gap-y-4 px-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-                  <DateField
-                    isMandatory={true}
-                    formClass="w-full"
-                    name="fromDate"
-                    control={form.control}
-                    label="From"
-                  />
-                  <DateField isMandatory={true} formClass="w-full" name="toDate" control={form.control} label="To" />
-                </div>
+              <div className="pt-4 py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-4 px-4">
+                <DateField isMandatory={true} formClass="w-full" name="fromDate" control={form.control} label="From" />
+                <DateField isMandatory={true} formClass="w-full" name="toDate" control={form.control} label="To" />
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-                  <TextField
-                    isMandatory={true}
-                    name="monthDays"
-                    control={form.control}
-                    type="number"
-                    label="Month Days"
-                    placeholder="Month Days"
-                    maxLength={2}
-                  />
-                  <TextField
-                    isMandatory={true}
-                    name="workDays"
-                    control={form.control}
-                    type="number"
-                    label="Work Days"
-                    placeholder="Work Days"
-                    maxLength={2}
-                  />
-                </div>
+                <TextField
+                  isMandatory={true}
+                  name="monthDays"
+                  control={form.control}
+                  type="number"
+                  label="Month Days"
+                  placeholder="Month Days"
+                  maxLength={2}
+                />
+                <TextField
+                  isMandatory={true}
+                  name="workDays"
+                  control={form.control}
+                  type="number"
+                  label="Work Days"
+                  placeholder="Work Days"
+                  maxLength={2}
+                />
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-                  <TextField
-                    isMandatory={true}
-                    name="deductionAmount"
-                    control={form.control}
-                    type="number"
-                    label="Deduction Amount"
-                    placeholder="Deduction Amount"
-                    maxLength={10}
-                  />
-                  <TextField
-                    isMandatory={true}
-                    name="netAmount"
-                    control={form.control}
-                    type="number"
-                    label="Net Amount"
-                    placeholder="Net Amount"
-                    maxLength={10}
-                  />
-                </div>
+                <TextField
+                  isMandatory={true}
+                  name="deductionAmount"
+                  control={form.control}
+                  type="number"
+                  label="Deduction Amount"
+                  placeholder="Deduction Amount"
+                  maxLength={10}
+                />
+                <TextField
+                  isMandatory={true}
+                  name="netAmount"
+                  control={form.control}
+                  type="number"
+                  label="Net Amount"
+                  placeholder="Net Amount"
+                  maxLength={10}
+                />
 
                 <SelectField
                   name="status"
@@ -247,16 +191,26 @@ const EditSalary = () => {
                   label="Status"
                   placeholder="Status"
                 />
+                {data?.components?.map((item, i) => (
+                  <TextField
+                    key={i}
+                    isMandatory={true}
+                    name={`components.${i}.amount`}
+                    control={form.control}
+                    type="number"
+                    label={item.componentName}
+                    placeholder={`item.componentName`}
+                  />
+                ))}
               </div>
 
               <div className="py-4 flex justify-center ml-1 gap-3">
-                <Button
-                  onClick={() => navigate(`${Paths.SALARY}`)}
-                  // isLoading={loading}
+                <LoadingButton
+                  isLoading={loading}
                   className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400"
                 >
                   Save
-                </Button>
+                </LoadingButton>
               </div>
             </form>
           </Form>
