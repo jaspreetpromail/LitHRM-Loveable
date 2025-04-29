@@ -22,7 +22,7 @@ interface AddEditComponentsProps {
 const Schema = z.object({
   componentName: z.string().min(1, 'Component name is required'),
   componentType: z.string().min(1, 'Component type is required'),
-  value: z.number().gte(0, 'Value is required'),
+  value: z.number().min(0, 'Value is required'),
   valueType: z.string().min(1, 'Type is required'),
   isMandatory: z.boolean().default(false),
 });

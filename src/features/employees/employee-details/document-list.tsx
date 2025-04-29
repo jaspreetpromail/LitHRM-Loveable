@@ -13,7 +13,7 @@ import DeleteDocument from './components/delete-document';
 import DocumentsDetails from './components/documents-detials';
 import UploadDocuments from './components/upload-documents';
 
-const EmployeeDetailsTabs = ({ id }: { id: string }) => {
+const DocumentList = ({ id }: { id: string }) => {
   const { onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { entities, setEntities, pageNo, pageSize } = useDocumentsStore();
@@ -42,7 +42,7 @@ const EmployeeDetailsTabs = ({ id }: { id: string }) => {
 
   return (
     <Fragment>
-      <div className="flex gap-4 px-5 justify-between items-center">
+      <div className="flex flex-col md:flex-row gap-4 px-5 justify-between items-center">
         <div className="flex items-center">
           <div className="flex items-center">
             <div className="bg-primary h-2 w-2 rounded-full" />
@@ -64,7 +64,7 @@ const EmployeeDetailsTabs = ({ id }: { id: string }) => {
             </TableCell>
           </TableRow>
         ) : entities && entities.length > 0 ? (
-          <Table className={cn('w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
+          <Table className={cn('w-max', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
@@ -72,7 +72,7 @@ const EmployeeDetailsTabs = ({ id }: { id: string }) => {
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody> 
               {entities.length > 0 &&
                 entities.map((item) => (
                   <>
@@ -127,4 +127,4 @@ const EmployeeDetailsTabs = ({ id }: { id: string }) => {
   );
 };
 
-export default EmployeeDetailsTabs;
+export default DocumentList;

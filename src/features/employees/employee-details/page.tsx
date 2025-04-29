@@ -18,7 +18,8 @@ import { useEmployeeStore } from './components/employee-store';
 import Incentives from './components/incentives';
 import ChangePassword from './components/reset-password';
 import SalaryStructure from './components/salary-structure';
-import EmployeeDetailsTabs from './employee-details-tabs';
+import DocumentList from './document-list';
+import EmployeeManagementTabs from './components/employee-management-tabs';
 
 const EmployeeDetails = () => {
   const { id } = useParams();
@@ -184,12 +185,9 @@ const EmployeeDetails = () => {
             </div>
           </div>
 
+          <EmployeeManagementTabs id="id" />
           <Separator className="my-4" />
-          <EmployeeDetailsTabs id={id || ''} />
           <Separator className="my-4" />
-          <Assets id={id || ''} />
-          <Incentives id={id || ''}/>
-
         </div>
       )}
       <SalaryStructure refetch={fetch} dialogKey="salary-structure" />

@@ -49,7 +49,7 @@ const Incentives = ({ id }: { id: string }) => {
 
   return (
     <Fragment>
-      <div className="flex gap-4 px-5 justify-between items-center mt-8 border p-6">
+       <div className="flex flex-col md:flex-row gap-4 px-5 justify-between items-center">
         <div className="flex items-center">
           <div className="flex items-center">
             <div className="bg-primary h-2 w-2 rounded-full" />
@@ -78,7 +78,7 @@ const Incentives = ({ id }: { id: string }) => {
                 <TableHead>Incentive</TableHead>
                 <TableHead></TableHead>
               </TableRow>
-            </TableHeader>
+            </TableHeader>  
             <TableBody>
               {entities.length > 0 &&
                 entities.map((item) => (

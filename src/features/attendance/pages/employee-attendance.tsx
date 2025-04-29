@@ -21,43 +21,60 @@ const EmployeeAttendance = () => {
       <Fragment>
         <div
           className={cn(
-            'bg-gray-100 rounded-lg shadow-lg h-[calc(100dvh-100px)] sm:h-[calc(100dvh-100px)] md:h-[calc(100dvh-100px)] lg:h-[calc(100dvh-100px)] xl:h-[calc(100dvh-110px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+            'flex flex-col justify-between bg-gray-100 rounded-lg shadow-lg h-[calc(100dvh-100px)] sm:h-[calc(100dvh-100px)] md:h-[calc(100dvh-100px)] lg:h-[calc(100dvh-100px)] xl:h-[calc(100dvh-110px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
             expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
           )}
         >
           <div className="flex flex-col lg:flex-row">
-            <div className="lg:w-[60%] px-4">
+            <div className="">
               <AttendanceCalendar />
             </div>
-            <div className="lg:w-[40%] pt-4 pl-2 pr-4">
+            <div className="">
               <WeeklyWorkChart />
             </div>
           </div>
 
-          <div className='flex flex-col md:flex-row items-center justify-center gap-4 space-x-4 mt-6 mx-6 mb-4'>
-            <div className="flex items-center justify-center rounded-xl shadow-lg p-4 gap-2 bg-white text-black">
-              <img src='/images/attendance-ic.svg'/>
-              <Typography variant="h3">5</Typography>
-              <Typography variant="small">Days Present this week</Typography>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 px-4 sm:px-6 py-6">
+            <div className="flex lg:h-[100px] xl:h-[150px] 2xl:h-[200px] items-center justify-center gap-4 bg-white rounded-xl shadow-md p-2 text-center transition-transform hover:scale-[1.02]">
+              <img src="/images/attendance-ic.svg" alt="" className="h-10 w-10" />
+              <Typography variant="h3" className="text-black">
+                5
+              </Typography>
+              <Typography variant="small" className="text-gray-600">
+                Days Present this week
+              </Typography>
             </div>
-            <div className="flex items-center justify-center rounded-xl shadow-lg p-4 gap-2 bg-white text-black">
-              <img src='/images/g-clock-ic.svg' />
-              <Typography variant="h3">40</Typography>
-              <Typography variant="small">Hours Worked this week</Typography>
-            </div>
-            <div className="flex items-center justify-center rounded-xl shadow-lg p-4 gap-2 bg-white text-black">
-              <img src='/images/r-clock-ic.svg' />
-              <Typography variant="h3">1</Typography>
-              <Typography variant="small">Missed Clock-ins this week</Typography>
-            </div>
-            <div className="flex items-center justify-center rounded-xl shadow-lg p-4 gap-2 bg-white text-black">
-            <img src='/images/r-clock-ic.svg' />
-              <Typography variant="h3">1</Typography>
-              <Typography variant="small">Missed Clock-outs this week</Typography>
-            </div>
-          
-          </div>
 
+            <div className="flex 2xl:gap-12 items-center justify-center gap-4 bg-white rounded-xl shadow-md p-2 text-center transition-transform hover:scale-[1.02]">
+              <img src="/images/g-clock-ic.svg" alt="" className="h-10 w-10" />
+              <Typography variant="h3" className="text-black">
+                40
+              </Typography>
+              <Typography variant="small" className="text-gray-600">
+                Hours Worked this week
+              </Typography>
+            </div>
+
+            <div className="flex 2xl:gap-12 items-center justify-center gap-4 bg-white rounded-xl shadow-md p-2 text-center transition-transform hover:scale-[1.02]">
+              <img src="/images/r-clock-1c.svg" alt="" className="h-10 w-10" />
+              <Typography variant="h3" className="text-black">
+                1
+              </Typography>
+              <Typography variant="small" className="text-gray-600">
+                Missed Clock-ins this week
+              </Typography>
+            </div>
+
+            <div className="flex 2xl:gap-12 items-center justify-center gap-4 bg-white rounded-xl shadow-md p-2 text-center transition-transform hover:scale-[1.02]">
+              <img src="/images/r-clock-1c.svg" alt="" className="h-10 w-10" />
+              <Typography variant="h3" className="text-black">
+                1
+              </Typography>
+              <Typography variant="small" className="text-gray-600">
+                Missed Clock-outs this week
+              </Typography>
+            </div>
+          </div>
         </div>
       </Fragment>
     </Fragment>

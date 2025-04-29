@@ -47,7 +47,7 @@ const Assets = ({ id }: { id: string }) => {
 
   return (
     <Fragment>
-      <div className="flex gap-4 px-5 justify-between items-center">
+      <div className="flex flex-col md:flex-row gap-4 px-5 justify-between items-center">
         <div className="flex items-center">
           <div className="flex items-center">
             <div className="bg-primary h-2 w-2 rounded-full" />
@@ -57,7 +57,7 @@ const Assets = ({ id }: { id: string }) => {
             Assets
           </Typography>
         </div>
-        <Button className="rounded-md" onClick={() => onDialogChange('add-assets', true)}>
+        <Button className="rounded-md mb-2" onClick={() => onDialogChange('add-assets', true)}>
           Add Assets
         </Button>
       </div>
@@ -103,7 +103,7 @@ const Assets = ({ id }: { id: string }) => {
                     </TableRow>
                   </>
                 ))}
-            </TableBody>
+            </TableBody> 
           </Table>
         ) : (
           <div className="flex justify-center items-center h-16">
