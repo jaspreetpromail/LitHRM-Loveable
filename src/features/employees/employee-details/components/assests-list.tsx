@@ -104,7 +104,7 @@ const Assets = ({ id }: { id: string }) => {
                     </TableRow>
                   </>
                 ))}
-            </TableBody> 
+            </TableBody>
           </Table>
         ) : (
           <div className="flex justify-center items-center h-16">

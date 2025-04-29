@@ -19,7 +19,7 @@ const EmployeeManagementTabs = ({ id }: { id: string }) => {
               Documents
             </TabsTrigger>
             <TabsTrigger value="incentives" className="px-4 py-2 rounded-md">
-            Incentives
+              Incentives
             </TabsTrigger>
           </TabsList>
 
@@ -27,7 +27,7 @@ const EmployeeManagementTabs = ({ id }: { id: string }) => {
             <Assets id={id} />
           </TabsContent>
 
-          <TabsContent value="documents">
+          <TabsContent className="w-full" value="documents">
             <DocumentList id={id} />
           </TabsContent>
 

@@ -64,7 +64,7 @@ const DocumentList = ({ id }: { id: string }) => {
             </TableCell>
           </TableRow>
         ) : entities && entities.length > 0 ? (
-          <Table className={cn('w-max', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
+          <Table className={cn('w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
@@ -72,7 +72,7 @@ const DocumentList = ({ id }: { id: string }) => {
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody> 
+            <TableBody>
               {entities.length > 0 &&
                 entities.map((item) => (
                   <>
@@ -87,7 +87,7 @@ const DocumentList = ({ id }: { id: string }) => {
                             className="box-shadow"
                             onClick={() => onDialogChange('doc-details', true, { id: item.id })}
                           >
-                            View 
+                            View
                           </Button>
 
                           <Button
