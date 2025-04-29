@@ -85,6 +85,14 @@ const EditSalary = () => {
     }
   };
 
+  const additions = data?.components
+    ?.map((item, index) => ({ ...item, index }))
+    .filter((item) => item.componentType === 'addition');
+
+  const deductions = data?.components
+    ?.map((item, index) => ({ ...item, index }))
+    .filter((item) => item.componentType === 'subtraction');
+
   useEffect(() => {
     if (id) {
       fetchSalary();
@@ -119,7 +127,7 @@ const EditSalary = () => {
       ) : (
         <div
           className={cn(
-            'bg-white mt-[2px] rounded-xl box-shadow h-[calc(100dvh-100px)] sm:h-[calc(100dvh-100px)] md:h-[calc(100dvh-100px)] lg:h-[calc(100dvh-100px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+            'bg-white px-4 mt-[2px] rounded-xl box-shadow h-[calc(100dvh-100px)] sm:h-[calc(100dvh-100px)] md:h-[calc(100dvh-100px)] lg:h-[calc(100dvh-100px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
             expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
           )}
         >
@@ -142,7 +150,7 @@ const EditSalary = () => {
                 </div>
               </div>
 
-              <div className="pt-4 py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-4 px-4">
+              <div className="py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 <DateField isMandatory={true} formClass="w-full" name="fromDate" control={form.control} label="From" />
                 <DateField isMandatory={true} formClass="w-full" name="toDate" control={form.control} label="To" />
 
@@ -183,7 +191,36 @@ const EditSalary = () => {
                   placeholder="Net Amount"
                   maxLength={10}
                 />
-
+              </div>
+              <Typography variant="h5">Additions</Typography>
+              <div className="py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                {additions?.map((item) => (
+                  <TextField
+                    key={item.index}
+                    isMandatory={true}
+                    name={`components.${item.index}.amount`} // ✅ correct index
+                    control={form.control}
+                    type="number"
+                    label={item.componentName}
+                    placeholder={`${item.componentName}`}
+                  />
+                ))}
+              </div>
+              <Typography variant="h5">Deduction</Typography>
+              <div className="py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                {deductions?.map((item) => (
+                  <TextField
+                    key={item.index}
+                    isMandatory={true}
+                    name={`components.${item.index}.amount`} // ✅ correct index
+                    control={form.control}
+                    type="number"
+                    label={item.componentName}
+                    placeholder={`${item.componentName}`}
+                  />
+                ))}
+              </div>
+              <div className="py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 <SelectField
                   name="status"
                   control={form.control}
@@ -191,19 +228,7 @@ const EditSalary = () => {
                   label="Status"
                   placeholder="Status"
                 />
-                {data?.components?.map((item, i) => (
-                  <TextField
-                    key={i}
-                    isMandatory={true}
-                    name={`components.${i}.amount`}
-                    control={form.control}
-                    type="number"
-                    label={item.componentName}
-                    placeholder={`item.componentName`}
-                  />
-                ))}
               </div>
-
               <div className="py-4 flex justify-center ml-1 gap-3">
                 <LoadingButton
                   isLoading={loading}
