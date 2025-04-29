@@ -1,4 +1,4 @@
-import React, { InputHTMLAttributes } from 'react';
+import React, { InputHTMLAttributes, ReactElement } from 'react';
 import { FieldValues, FieldPath, Control } from 'react-hook-form';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -45,6 +45,7 @@ type TextFieldProps<TFieldValues extends FieldValues, TFieldName extends FieldPa
    */
   maxLength?: number;
   max?: number;
+  icon?: ReactElement;
 } & InputHTMLAttributes<HTMLInputElement>;
 
 /**
@@ -66,6 +67,7 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
   formClass,
   max,
   lettersOnly = false,
+  icon,
   ...rest
 }: TextFieldProps<TFieldValues, TFieldName>): JSX.Element => {
   /**
@@ -111,7 +113,6 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
         <FormItem className={formClass}>
           {label && (
             <FormLabel>
-              {' '}
               {label} {isMandatory && <span className="text-red-500">*</span>}{' '}
             </FormLabel>
           )}
@@ -128,6 +129,7 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
                 <img src={iconPath} alt={`${label} icon`} className="size-6" />
               </div>
             )}
+            {icon ? <>{icon}</> : ''}
             <FormControl className="w-full">
               <Input
                 {...field}

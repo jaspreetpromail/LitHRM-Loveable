@@ -61,7 +61,7 @@ const AttendanceCalendar = () => {
   }, []);
 
   return (
-    <Fragment>  
+    <Fragment>
       <div className="w-full md:w-[620px] lg:w-max xl:w-max 2xl:w-max h-max lg:h-[410px] xl:h-max 2xl:h-max my-4 bg-white shadow-md rounded-xl p-4 md:p-6 flex flex-col items-center justify-center overflow-auto no-scrollbar ml-6 mr-2">
         <Typography variant="body" className="font-semibold mb-2">
           Attendance Calendar
@@ -72,12 +72,12 @@ const AttendanceCalendar = () => {
             <ResponsiveContainer width="100%" height="100%">
               <Calendar
                 classNames={{
-                  cell: 'w-14 md:w-[72px] lg:w-[60px] xl:w-[90px] 2xl:w-[190px] h-10 lg:h-[36px] xl:h-[45px] 2xl:h-[154px] flex items-center justify-center border',
+                  cell: 'w-14 md:w-[72px] lg:w-[60px] xl:w-[100px] h-10 lg:h-[36px] xl:h-[60px]   flex items-center justify-center border',
                   day: 'text-xs sm:text-sm font-medium',
                   day_selected: 'bg-blue-500 text-white',
                   day_outside: 'text-gray-400',
                   head_cell:
-                    'w-14 md:w-[72px] lg:w-[60px] xl:w-[90px] 2xl:w-[190px] h-10 lg:h-[36px] xl:h-[45px] 2xl:h-[154px] text-gray-500 border font-normal text-xs text-center flex justify-center items-center',
+                    'w-14 md:w-[72px] lg:w-[60px] xl:w-[100px] h-10 lg:h-[36px] xl:h-[60px] text-gray-500 border font-normal text-xs text-center flex justify-center items-center',
                   day_today: 'text-primary',
                 }}
                 modifiers={{
