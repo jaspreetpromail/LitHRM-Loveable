@@ -129,7 +129,10 @@ const SalaryDetails = () => {
   const components = (salary: number) => {
     const filteredComponents = selectedStructure?.components?.filter((item) => item.componentType === 'addition') || [];
 
-    const addition = filteredComponents.map((item) => ({ ...item, amount: (Number(item.value) / 100) * salary }));
+    const addition = filteredComponents.map((item) => ({
+      ...item,
+      amount: (Number(item.value) / 100) * salary,
+    }));
 
     setComponent(addition);
   };
@@ -162,8 +165,20 @@ const SalaryDetails = () => {
   const netSalary = () => {
     const grossSalary = Number(form.watch('grossSalary')) || 0;
     const totalDeduction = (deductionComponent ?? []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-    return grossSalary - totalDeduction;
+
+    if (grossSalary === 0) {
+      return totalDeduction === 0;
+    }
+    const salary = grossSalary - totalDeduction;
+    return salary.toFixed(2);
   };
+
+  useEffect(() => {
+    if (id && form.watch('grossSalary')) {
+      calculate();
+    }
+  }, [id, form.watch('grossSalary')]);
+
   useEffect(() => {
     fetch();
   }, []);
@@ -213,21 +228,25 @@ const SalaryDetails = () => {
           {additionComponent && <Typography variant="h4">Additions</Typography>}
           {additionComponent?.map((item, i) => (
             <div key={i + 'e'} className="flex justify-between">
-              <Typography variant="body">{item.componentName} </Typography>
-              <Typography variant="body">{item.amount} rupee</Typography>
+              <Typography variant="body">
+                {item.componentName} {item.valueType === 'percentage' ? `(${item.value}%)` : '(fixed)'}{' '}
+              </Typography>
+              <Typography variant="body">&#8377; {item.amount?.toFixed(2)} </Typography>
             </div>
           ))}
           {deductionComponent && <Typography variant="h4">Deductions</Typography>}
           {deductionComponent?.map((item, i) => (
             <div key={i + 'e'} className="flex justify-between">
-              <Typography variant="body">{item.componentName} </Typography>
-              <Typography variant="body">{item.amount} rupee</Typography>
+              <Typography variant="body">
+                {item.componentName} {item.valueType === 'percentage' ? `(${item.value}%)` : '(fixed)'}
+              </Typography>
+              <Typography variant="body">&#8377; {item.amount?.toFixed(2)} </Typography>
             </div>
           ))}
           {deductionComponent && (
             <div className="flex justify-between">
               <Typography variant="body">Net Amount</Typography>
-              <Typography variant="body">{netSalary()}</Typography>
+              <Typography variant="body">&#8377; {netSalary()}</Typography>
             </div>
           )}
         </div>

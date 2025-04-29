@@ -1,5 +1,12 @@
 export interface SalaryComponent {
   _id?: string;
+  componentName: string;
+  componentType: string;
+  isMandatory: boolean;
+  value: number | string;
+  valueType: string | undefined;
+  order: number;
+  amount: number;
 }
 
 export interface Department {
