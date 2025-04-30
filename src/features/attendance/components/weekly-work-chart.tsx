@@ -18,7 +18,7 @@ const data = baseData.map((item) => ({
 
 const WeeklyWorkChart = () => {
   return (
-    <div className="overflow-x-auto no-scrollbar w-full   my-4   bg-white rounded-xl p-4 shadow-md mr-4 md:mx-4">
+    <div className="overflow-x-auto no-scrollbar w-full md:w-max my-4 bg-white rounded-xl p-4 shadow-md mr-4 md:mx-4">
       <div className="flex justify-between gap-6 items-center mb-4">
         <Typography variant="body-small">Working Hours Log</Typography>
         <select className="bg-white border border-gray-300 px-2 py-1 rounded-md text-xs focus:outline-none">
@@ -26,7 +26,7 @@ const WeeklyWorkChart = () => {
           <option value="monthly">Monthly</option>
         </select>
       </div>
-      <div className="w-96 h-96 ">
+      <div className="sm:w-96 md:w-[550px] lg:w-72 lg:h-[305px] xl:h-[350px] xl:w-[400px] h-72">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data}>
             {/* <CartesianGrid vertical={false} strokeDasharray="3 3" /> */}
