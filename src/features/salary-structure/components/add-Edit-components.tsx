@@ -106,7 +106,7 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
     if (form.watch('componentType') === 'addition') {
       form.setValue('valueType', 'percentage');
     }
-  }, [form.watch('componentType')]);
+  }, [form.watch('componentType')]); 
 
   return (
     <CustomDialog

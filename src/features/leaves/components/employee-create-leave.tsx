@@ -1,10 +1,8 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
-import { Typography } from '@/components/common/typography';
 import SelectCustomField from '@/components/form/custom-select';
 import DateField from '@/components/form/date-field';
 import TextAreaField from '@/components/form/form-text-area';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Form, FormLabel } from '@/components/ui/form';
 import { GroupButton } from '@/components/ui/group-button';
 import { create, search } from '@/http/generic-api';
@@ -179,13 +177,13 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
 
   return (
     <CustomDialog
-    className="max-h-[520px]  max-w-[500px] overflow-y-scroll no-scrollbar space-y-2"
-    dialogKey={dialogKey}
-    title="Create Leave"
-  >
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-        <div className="space-y-2 mb-10">
+      className="md:max-w-[650px] max-w-[350px] rounded-md overflow-y-scroll no-scrollbar space-y-2"
+      dialogKey={dialogKey}
+      title="Create Leave"
+    >
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
+          <div className="space-y-2 mb-10">
             <div className="w-full">
               <SelectCustomField
                 name="leaveType"
@@ -243,6 +241,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                             options={[
                               { label: 'Full Day', value: 'full' },
                               { label: 'Half Day', value: 'half' },
+                              ...(typeOfLeave?.isWithoutPay ? [{ label: 'Short', value: 'short' }] : []),
                             ]}
                             selectedValue={field.value || 'full'}
                             onChange={field.onChange}
