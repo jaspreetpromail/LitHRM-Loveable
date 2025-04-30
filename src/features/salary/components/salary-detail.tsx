@@ -49,21 +49,32 @@ const SalaryDetail: React.FC<salaryDetailsProps> = ({ dialogKey }) => {
         </div>
       ) : (
         <div className="p-6 space-y-4">
-          <div className="flex gap-3 items-center">
-            <Avatar className="border border-theme-border">
-              <AvatarImage className="object-cover object-top" src={salaryData?.employee?.imgUrl} />
-              <AvatarFallback>
-                <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex flex-col">
-              <Typography variant="body-small" className="font-semibold">
-                {salaryData?.employee?.employeeId || 'N/A'}
-              </Typography>
-              <Typography variant="small">{salaryData?.employee?.fullName || 'N/A'}</Typography>
+          <div className="flex justify-between">
+            <div className="flex gap-3 items-center">
+              <Avatar className="border border-theme-border">
+                <AvatarImage className="object-cover object-top" src={salaryData?.employee?.imgUrl} />
+                <AvatarFallback>
+                  <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex flex-col">
+                <Typography variant="body-small" className="font-semibold">
+                  {salaryData?.employee?.employeeId || 'N/A'}
+                </Typography>
+                <Typography variant="small">{salaryData?.employee?.fullName || 'N/A'}</Typography>
+              </div>
+            </div>
+            <div
+              className={cn(
+                ' capitalize w-max h-10 px-3 py-1 rounded-xl text-xs flex justify-center items-center',
+                data?.status === 'draft' && 'bg-red-200 text-red-500',
+                data?.status === 'reviewed' && 'bg-yellow-200 text-yellow-500',
+                data?.status === 'paid' && 'bg-green-200 text-green-500',
+              )}
+            >
+              {salaryData?.status}
             </div>
           </div>
-
           <div className="bg-white space-y-2 max-h-[95%] overflow-y-auto no-scrollbar">
             <div className="flex justify-between items-center">
               <Typography variant="small">Month</Typography>
@@ -101,12 +112,8 @@ const SalaryDetail: React.FC<salaryDetailsProps> = ({ dialogKey }) => {
               <Typography variant="small"> {salaryData?.workDays || '0'}</Typography>
             </div>
             <div className="flex justify-between items-center">
-              <Typography variant="small">Leave Deduction Amount</Typography>
-              <Typography variant="small"> {salaryData?.deductionAmount || '0'}</Typography>
-            </div>
-            <div className="flex justify-between items-center">
-              <Typography variant="small">NetAmount</Typography>
-              <Typography variant="small"> {salaryData?.netAmount || '0'}</Typography>
+              <Typography variant="small">Gross Salary</Typography>
+              <Typography variant="small"> {salaryData?.grossSalary || '0'}</Typography>
             </div>
             <Typography variant="h5">Additions</Typography>
             {salaryData?.components
@@ -127,19 +134,18 @@ const SalaryDetail: React.FC<salaryDetailsProps> = ({ dialogKey }) => {
                   <Typography variant="small"> {item?.amount.toFixed(2) || '0'}</Typography>
                 </div>
               ))}
+            <div className="flex justify-between items-center">
+              <Typography variant="small">Leave Deduction Amount</Typography>
+              <Typography variant="small"> {salaryData?.deductionAmount || '0'}</Typography>
+            </div>
 
             <div className="flex justify-between items-center">
-              <Typography variant="small">Status</Typography>
-              <div
-                className={cn(
-                  ' capitalize w-max px-3 py-1 rounded-xl text-xs',
-                  data?.status === 'draft' && 'bg-[#e3e4e4] text-[#52575D]',
-                  data?.status === 'reviewed' && 'bg-[#fdcfd4] text-[#F35162]',
-                  data?.status === 'paid' && 'bg-green-200 text-green-500',
-                )}
-              >
-                {salaryData?.status}
-              </div>
+              <Typography variant="body-small" className="font-medium">
+                NetAmount
+              </Typography>
+              <Typography variant="body-small" className="font-medium">
+                {salaryData?.netAmount || '0'}
+              </Typography>
             </div>
           </div>
         </div>

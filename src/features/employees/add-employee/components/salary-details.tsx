@@ -1,5 +1,5 @@
 import LoadingButton from '@/components/common/loading-button';
-import { SubmitHandler, useForm } from 'react-hook-form';
+import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import TextField from '@/components/form/text-field';
@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { create, search } from '@/http/generic-api';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IEmployee, ISalaryComponent, IUpdate } from '@/types/employee';
 import { Paths } from '@/constants';
 import { AxiosError } from 'axios';
@@ -40,7 +40,7 @@ export type SalaryDetailsInput = z.TypeOf<typeof schema>;
 const SalaryDetails = () => {
   const { id } = useParams();
   const { salary, setFormData, completeStep, personalInfo, officialInfo, taxInfo, reset } = useAddEmployeeFormStore();
-  const [serachParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { entities, filters, setEntities } = useSalaryStructureStore();
@@ -56,6 +56,11 @@ const SalaryDetails = () => {
     },
   });
 
+  const grossSalary = useWatch({
+    control: form.control,
+    name: 'grossSalary',
+  });
+
   const onSubmit: SubmitHandler<SalaryDetailsInput> = async (values) => {
     setFormData({
       salary: {
@@ -67,7 +72,7 @@ const SalaryDetails = () => {
     completeStep(EmployeeFormSteps.SalaryDetails);
 
     const update = {
-      userId: serachParams.get('userId'),
+      userId: searchParams.get('userId'),
       ...personalInfo,
       ...officialInfo,
       ...taxInfo,
@@ -145,7 +150,7 @@ const SalaryDetails = () => {
 
     const addition = filteredComponents?.map((item) => ({
       ...item,
-      amount: Number((Number(item.value) / 100) * salary).toFixed(2),
+      amount: Math.round((Number(item.value) / 100) * salary * 100) / 100,
     }));
 
     setComponent(addition || null);
@@ -166,27 +171,44 @@ const SalaryDetails = () => {
     const deduction = filteredComponents?.map((item) => ({
       ...item,
       amount:
-        item.valueType === 'percentage' ? Number((Number(item.value) / 100) * salary).toFixed(2) : Number(item.value),
+        item.valueType === 'percentage'
+          ? Math.round((Number(item.value) / 100) * salary * 100) / 100
+          : Number(item.value),
     }));
     setComponentDeductions(deduction || null);
   };
 
   const calculate = () => {
-    components(Number(form.watch('grossSalary')));
-    deductions(Number(form.watch('grossSalary')));
-
-    form.setValue('components', [...(additionComponent ?? []), ...(deductionComponent ?? [])]);
+    let salary = Number(form.watch('grossSalary'));
+    salary === 0 ? (salary = 0) : salary;
+    components(salary);
+    deductions(salary);
   };
 
-  const netSalary = () => {
-    const grossSalary = Number(form.watch('grossSalary')) || 0;
-    const totalDeduction = (deductionComponent ?? []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-
-    if (grossSalary === 0) {
-      return totalDeduction === 0;
+  useEffect(() => {
+    if (additionComponent || deductionComponent) {
+      form.setValue('components', [...(additionComponent ?? []), ...(deductionComponent ?? [])]);
     }
-    const salary = grossSalary - totalDeduction;
-    return salary.toFixed(2);
+  }, [additionComponent, deductionComponent]);
+
+  const netSalary = () => {
+    const gross = Number(grossSalary) || 0;
+    const totalDeduction = (deductionComponent ?? []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    const net = gross - totalDeduction;
+    return Math.round(net * 100) / 100;
+  };
+
+  const netAmount = () => {
+    const grossSalaryValue = Number(grossSalary) || 0;
+    const components = form.watch('components') || [];
+
+    const totalDeduction = components
+      .filter((component) => component.componentType === 'subtraction')
+      .reduce((sum, component) => sum + (Number(component.amount) || 0), 0);
+
+    const net = grossSalaryValue - totalDeduction;
+
+    return Math.round(net * 100) / 100;
   };
 
   const additions = salary?.components
@@ -196,12 +218,18 @@ const SalaryDetails = () => {
   const deductionsUpdate = salary?.components
     ?.map((item, index) => ({ ...item, index }))
     .filter((item) => item.componentType === 'subtraction');
+  const hasMounted = useRef(false);
 
   useEffect(() => {
-    if (id && form.watch('grossSalary')) {
+    if (!hasMounted.current) {
+      hasMounted.current = true;
+      return; // Skip on first mount
+    }
+
+    if (id && Number(grossSalary) >= 0) {
       calculate();
     }
-  }, [id, form.watch('grossSalary')]);
+  }, [id, grossSalary]);
 
   useEffect(() => {
     fetch();
@@ -209,7 +237,7 @@ const SalaryDetails = () => {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className=" flex flex-col justify-between w-full h-3/4" noValidate>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between w-full h-3/4" noValidate>
         <div className="space-y-4 mb-10">
           <div className="flex justify-between">
             <div>
@@ -223,7 +251,7 @@ const SalaryDetails = () => {
               name="salaryStructure"
               control={form.control}
               options={salaryStructureTypes}
-              label="salary Structure"
+              label="Salary Structure"
               placeholder="Select Salary Structure"
             />
             <div className="flex items-end gap-2">
@@ -240,9 +268,10 @@ const SalaryDetails = () => {
                   className="mb-0.5"
                   type="button"
                   variant={'outline'}
-                  disabled={!form.watch('grossSalary')}
+                  disabled={!grossSalary}
                   onClick={(e) => {
-                    e.stopPropagation(), e.preventDefault(), calculate();
+                    e.preventDefault();
+                    calculate();
                   }}
                 >
                   Calculate
@@ -255,20 +284,20 @@ const SalaryDetails = () => {
             <>
               {additionComponent && <Typography variant="h4">Additions</Typography>}
               {additionComponent?.map((item, i) => (
-                <div key={i + 'e'} className="flex justify-between">
+                <div key={i + 'a'} className="flex justify-between">
                   <Typography variant="body">
-                    {item.componentName} {item.valueType === 'percentage' ? `(${item.value}%)` : '(fixed)'}{' '}
+                    {item.componentName} {item.valueType === 'percentage' ? `(${item.value}%)` : '(fixed)'}
                   </Typography>
-                  <Typography variant="body">&#8377; {Number(item.amount)?.toFixed(2)} </Typography>
+                  <Typography variant="body">&#8377; {Number(item.amount)?.toFixed(2)}</Typography>
                 </div>
               ))}
               {deductionComponent && <Typography variant="h4">Deductions</Typography>}
               {deductionComponent?.map((item, i) => (
-                <div key={i + 'e'} className="flex justify-between">
+                <div key={i + 'd'} className="flex justify-between">
                   <Typography variant="body">
                     {item.componentName} {item.valueType === 'percentage' ? `(${item.value}%)` : '(fixed)'}
                   </Typography>
-                  <Typography variant="body">&#8377; {Number(item.amount)?.toFixed(2)} </Typography>
+                  <Typography variant="body">&#8377; {Number(item.amount)?.toFixed(2)}</Typography>
                 </div>
               ))}
               {deductionComponent && (
@@ -280,7 +309,7 @@ const SalaryDetails = () => {
             </>
           ) : (
             <>
-              {additions && additions.length > 0 && <Typography variant="h4">Additions</Typography>}
+              {additions && additions?.length > 0 && <Typography variant="h4">Additions</Typography>}
               {additions?.map((item) => (
                 <div key={item.index + 'e'} className="flex justify-between">
                   <Typography variant="body">
@@ -296,7 +325,7 @@ const SalaryDetails = () => {
                   />
                 </div>
               ))}
-              <Typography variant="h4">deductions</Typography>
+              <Typography variant="h4">Deductions</Typography>
               {deductionsUpdate?.map((item) => (
                 <div key={item.index + 'e'} className="flex justify-between">
                   <Typography variant="body">
@@ -312,14 +341,17 @@ const SalaryDetails = () => {
                   />
                 </div>
               ))}
+              {deductionsUpdate && (
+                <div className="flex justify-between">
+                  <Typography variant="body">Net Amount</Typography>
+                  <Typography variant="body">&#8377; {netAmount()}</Typography>
+                </div>
+              )}
             </>
           )}
         </div>
         <div className="flex items-center gap-4 justify-center">
-          <LoadingButton
-            isLoading={loading}
-            className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400"
-          >
+          <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
             Continue
           </LoadingButton>
         </div>

@@ -172,16 +172,6 @@ const EditSalary = () => {
                   placeholder="Work Days"
                   maxLength={2}
                 />
-
-                <TextField
-                  isMandatory={true}
-                  name="netAmount"
-                  control={form.control}
-                  type="number"
-                  label="Net Amount"
-                  placeholder="Net Amount"
-                  maxLength={10}
-                />
               </div>
               <Typography variant="h5">Additions</Typography>
               <div className="py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -219,6 +209,16 @@ const EditSalary = () => {
                   type="number"
                   label="Leave Deduction Amount"
                   placeholder="Deduction Amount"
+                  maxLength={10}
+                />
+
+                <TextField
+                  isMandatory={true}
+                  name="netAmount"
+                  control={form.control}
+                  type="number"
+                  label="Net Amount"
+                  placeholder="Net Amount"
                   maxLength={10}
                 />
                 <SelectField

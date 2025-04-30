@@ -56,6 +56,7 @@ export interface ISalary {
   workDays?: number;
   deductionAmount?: number;
   netAmount?: number;
+  grossSalary?: number;
   status?: string;
   employee?: Employee;
   leaveDays?: number;
