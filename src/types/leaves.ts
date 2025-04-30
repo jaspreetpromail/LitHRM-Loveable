@@ -98,17 +98,18 @@ export interface ISalaryStructure {
   employee?: string;
   name?: string;
   paymentCycle?: string;
-  components?: ISalaryComponent[];
+  components: ISalaryComponent[];
 }
 
 export interface ISalaryComponent {
-  _id?: string;
-  componentName?: string;
-  componentType?: string;
-  isMandatory?: boolean;
-  value?: number | string;
-  valueType?: string;
-  order?: number;
+  amount: number | string;
+  _id: string;
+  componentName: string;
+  componentType: string;
+  isMandatory: boolean;
+  value: number | string;
+  valueType: string;
+  order: number;
 }
 
 export interface ILeaveType {

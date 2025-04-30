@@ -15,6 +15,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import JoditEditor from 'jodit-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 
 interface AddEditAssetsProps {
@@ -33,7 +34,7 @@ export type AssetsInput = z.TypeOf<typeof Schema>;
 const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => {
   const editor = useRef(null);
   const [content, setContent] = useState('');
-
+  const { id } = useParams();
   const [loading, setLoading] = useState(false);
   const { dialogs, onDialogChange, data } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0;
@@ -80,8 +81,8 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
     const payload = {
       ...filtered,
       description: content,
+      employee: id,
     };
-    console.log(payload);
     try {
       setLoading(true);
 

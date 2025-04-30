@@ -1,4 +1,5 @@
 import CustomDialog from '@/components/common/dialog';
+import Loader from '@/components/common/loaders/loader';
 import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { get } from '@/http/generic-api';
@@ -15,14 +16,15 @@ interface salaryDetailsProps {
 
 const SalaryDetail: React.FC<salaryDetailsProps> = ({ dialogKey }) => {
   const { dialogs, data } = useDialogStore();
-  const { id } = useParams();
+
   const [loading, setLoading] = useState<boolean>(false);
   const [salaryData, setSalaryData] = useState<ISalary | null>(null);
 
   const fetch = async () => {
+    const salariesId = data?.id as string;
     try {
       setLoading(true);
-      const response = await get<ISalary>('salaries', { id });
+      const response = await get<ISalary>('salaries', { id: salariesId });
       if (response) setSalaryData(response);
     } catch (error) {
       console.log(error);
@@ -33,7 +35,7 @@ const SalaryDetail: React.FC<salaryDetailsProps> = ({ dialogKey }) => {
 
   useEffect(() => {
     fetch();
-  }, [id]);
+  }, [dialogs[dialogKey], data]);
 
   return (
     <CustomDialog
@@ -41,82 +43,107 @@ const SalaryDetail: React.FC<salaryDetailsProps> = ({ dialogKey }) => {
       dialogKey={dialogKey}
       title="Salary Detail"
     >
-      <div className="p-6 space-y-4">
-        <div className="flex gap-3 items-center">
-          <Avatar className="border border-theme-border">
-            <AvatarImage className="object-cover object-top" src={data?.employee?.imgUrl} />
-            <AvatarFallback>
-              <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex flex-col">
-            <Typography variant="body-small" className="font-semibold">
-              {data?.employee?.employeeId || 'N/A'}
-            </Typography>
-            <Typography variant="small">{data?.employee?.fullName || 'N/A'}</Typography>
-          </div>
+      {loading ? (
+        <div className="flex justify-center items-center">
+          <Loader />
         </div>
-
-        <div className="bg-white space-y-2 max-h-[95%] overflow-y-auto no-scrollbar">
-          <div className="flex justify-between items-center">
-            <Typography variant="small">Month</Typography>
-            <Typography variant="small">{data?.fromDate ? dateUtil(data?.fromDate).format('MMMM') : 'N/a'}</Typography>
+      ) : (
+        <div className="p-6 space-y-4">
+          <div className="flex gap-3 items-center">
+            <Avatar className="border border-theme-border">
+              <AvatarImage className="object-cover object-top" src={salaryData?.employee?.imgUrl} />
+              <AvatarFallback>
+                <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col">
+              <Typography variant="body-small" className="font-semibold">
+                {salaryData?.employee?.employeeId || 'N/A'}
+              </Typography>
+              <Typography variant="small">{salaryData?.employee?.fullName || 'N/A'}</Typography>
+            </div>
           </div>
 
-          <div className="flex justify-between items-center">
-            <Typography variant="small">Month Days</Typography>
-            <Typography variant="small">{data?.monthDays || '0'}</Typography>
-          </div>
+          <div className="bg-white space-y-2 max-h-[95%] overflow-y-auto no-scrollbar">
+            <div className="flex justify-between items-center">
+              <Typography variant="small">Month</Typography>
+              <Typography variant="small">
+                {salaryData?.fromDate ? dateUtil(salaryData?.fromDate).format('MMMM') : 'N/a'}
+              </Typography>
+            </div>
 
-          <div className="flex justify-between items-center">
-            <Typography variant="small">From Date</Typography>
-            <Typography variant="small">
-              {data?.fromDate ? dateUtil(data?.fromDate).format('dd-MMM-yyyy') : 'N/a'}
-            </Typography>
-          </div>
+            <div className="flex justify-between items-center">
+              <Typography variant="small">Month Days</Typography>
+              <Typography variant="small">{salaryData?.monthDays || '0'}</Typography>
+            </div>
 
-          <div className="flex justify-between items-center">
-            <Typography variant="small">To Date</Typography>
-            <Typography variant="small">
-              {data?.toDate ? dateUtil(data?.toDate).format('dd-MMM-yyyy') : 'N/a'}
-            </Typography>
-          </div>
+            <div className="flex justify-between items-center">
+              <Typography variant="small">From Date</Typography>
+              <Typography variant="small">
+                {salaryData?.fromDate ? dateUtil(salaryData?.fromDate).format('dd-MMM-yyyy') : 'N/a'}
+              </Typography>
+            </div>
 
-          <div className="flex justify-between items-center">
-            <Typography variant="small">Basic Pay</Typography>
-            <Typography variant="small"> {data?.netAmount || '0'}</Typography>
-          </div>
+            <div className="flex justify-between items-center">
+              <Typography variant="small">To Date</Typography>
+              <Typography variant="small">
+                {salaryData?.toDate ? dateUtil(salaryData?.toDate).format('dd-MMM-yyyy') : 'N/a'}
+              </Typography>
+            </div>
 
-          <div className="flex justify-between items-center">
-            <Typography variant="small">Deduction Amount</Typography>
-            <Typography variant="small"> {data?.deductionAmount || '0'}</Typography>
-          </div>
+            <div className="flex justify-between items-center">
+              <Typography variant="small">Total Leaves</Typography>
+              <Typography variant="small"> {salaryData?.leaveDays || '0'}</Typography>
+            </div>
 
-          <div className="flex justify-between items-center">
-            <Typography variant="small">Total Leaves</Typography>
-            <Typography variant="small"> {data?.totalLeaves || '0'}</Typography>
-          </div>
+            <div className="flex justify-between items-center">
+              <Typography variant="small">Working Days</Typography>
+              <Typography variant="small"> {salaryData?.workDays || '0'}</Typography>
+            </div>
+            <div className="flex justify-between items-center">
+              <Typography variant="small">Leave Deduction Amount</Typography>
+              <Typography variant="small"> {salaryData?.deductionAmount || '0'}</Typography>
+            </div>
+            <div className="flex justify-between items-center">
+              <Typography variant="small">NetAmount</Typography>
+              <Typography variant="small"> {salaryData?.netAmount || '0'}</Typography>
+            </div>
+            <Typography variant="h5">Additions</Typography>
+            {salaryData?.components
+              ?.filter((item) => item?.componentType === 'addition')
+              ?.map((item, i) => (
+                <div key={`${item.componentName}-${i}`} className="flex justify-between items-center">
+                  <Typography variant="small">{item?.componentName}</Typography>
+                  <Typography variant="small"> {item?.amount.toFixed(2) || '0'}</Typography>
+                </div>
+              ))}
 
-          <div className="flex justify-between items-center">
-            <Typography variant="small">Working Days</Typography>
-            <Typography variant="small"> {data?.workDays || '0'}</Typography>
-          </div>
+            <Typography variant="h5">Deductions</Typography>
+            {salaryData?.components
+              ?.filter((item) => item?.componentType === 'subtraction')
+              ?.map((item, i) => (
+                <div key={`${item.componentName}-${i}`} className="flex justify-between items-center">
+                  <Typography variant="small">{item?.componentName}</Typography>
+                  <Typography variant="small"> {item?.amount.toFixed(2) || '0'}</Typography>
+                </div>
+              ))}
 
-          <div className="flex justify-between items-center">
-            <Typography variant="small">Status</Typography>
-            <div
-              className={cn(
-                ' capitalize w-max px-3 py-1 rounded-xl text-xs',
-                data?.status === 'draft' && 'bg-[#e3e4e4] text-[#52575D]',
-                data?.status === 'reviewed' && 'bg-[#fdcfd4] text-[#F35162]',
-                data?.status === 'paid' && 'bg-green-200 text-green-500',
-              )}
-            >
-              {data?.status}
+            <div className="flex justify-between items-center">
+              <Typography variant="small">Status</Typography>
+              <div
+                className={cn(
+                  ' capitalize w-max px-3 py-1 rounded-xl text-xs',
+                  data?.status === 'draft' && 'bg-[#e3e4e4] text-[#52575D]',
+                  data?.status === 'reviewed' && 'bg-[#fdcfd4] text-[#F35162]',
+                  data?.status === 'paid' && 'bg-green-200 text-green-500',
+                )}
+              >
+                {salaryData?.status}
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
     </CustomDialog>
   );
 };

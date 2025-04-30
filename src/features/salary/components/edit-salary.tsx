@@ -175,15 +175,6 @@ const EditSalary = () => {
 
                 <TextField
                   isMandatory={true}
-                  name="deductionAmount"
-                  control={form.control}
-                  type="number"
-                  label="Deduction Amount"
-                  placeholder="Deduction Amount"
-                  maxLength={10}
-                />
-                <TextField
-                  isMandatory={true}
                   name="netAmount"
                   control={form.control}
                   type="number"
@@ -221,6 +212,15 @@ const EditSalary = () => {
                 ))}
               </div>
               <div className="py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <TextField
+                  isMandatory={true}
+                  name="deductionAmount"
+                  control={form.control}
+                  type="number"
+                  label="Leave Deduction Amount"
+                  placeholder="Deduction Amount"
+                  maxLength={10}
+                />
                 <SelectField
                   name="status"
                   control={form.control}

@@ -113,7 +113,6 @@ const AddEmployee = () => {
     if (response) {
       completeStep(EmployeeFormSteps.PersonalInfo);
       delayedSwitchCase(EmployeeFormSteps.PersonalInfo);
-      console.log(response.emergencyContactName);
       setFormData({
         personalInfo: {
           imgUrl: response?.imgUrl || '',
@@ -146,6 +145,7 @@ const AddEmployee = () => {
         salary: {
           grossSalary: response?.salaryInformation?.grossSalary,
           salaryStructure: response?.salaryInformation?.salaryStructure?.id,
+          components: response?.salaryInformation?.components,
         },
       });
     }

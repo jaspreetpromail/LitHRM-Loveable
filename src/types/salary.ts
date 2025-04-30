@@ -51,11 +51,12 @@ export interface ISalary {
   id?: string;
   fromDate?: string;
   toDate?: string;
-  components?: SalaryComponent[];
+  components: SalaryComponent[];
   monthDays?: number;
   workDays?: number;
   deductionAmount?: number;
   netAmount?: number;
   status?: string;
   employee?: Employee;
+  leaveDays?: number;
 }
