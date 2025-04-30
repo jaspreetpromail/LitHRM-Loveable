@@ -197,7 +197,7 @@ export interface ISSalaryInformation {
 export interface ISalaryInformation {
   grossSalary?: string | number;
   salaryStructure?: string;
-  components: ISalaryComponent[];
+  components?: ISalaryComponent[];
 }
 
 export interface ISalaryStructure {

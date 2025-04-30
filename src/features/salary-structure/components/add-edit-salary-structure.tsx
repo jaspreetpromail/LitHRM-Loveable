@@ -23,6 +23,11 @@ const Schema = z.object({
   name: z.string(),
 });
 
+interface IStructure {
+  paymentCycle: string;
+  name: string;
+}
+
 export type SalaryStructureDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogKey, refetch }) => {
@@ -40,15 +45,15 @@ const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogK
   });
 
   const submitHandler: SubmitHandler<SalaryStructureDetailsInput> = async (value) => {
-    const payload: ISalaryStructure = {
+    const payload: IStructure = {
       paymentCycle: value?.paymentCycle || '',
       name: value?.name || '',
     };
 
-    try { 
+    try {
       setLoading(true);
       if (isEditTrue) {
-        const response = await update<ISalaryStructure, ISalaryStructure>('salaryStructureTypes', data?.id, payload);
+        const response = await update<IStructure, ISalaryStructure>('salaryStructureTypes', data?.id, payload);
         if (response) {
           onDialogChange(dialogKey, false);
           form.reset();
@@ -58,10 +63,10 @@ const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogK
           toast.success('Salary Structure updated successfully');
         }
       } else {
-        const response = await create<ISalaryStructure, ISalaryStructure>('salaryStructureTypes', payload);
+        const response = await create<IStructure, ISalaryStructure>('salaryStructureTypes', payload);
         if (response) {
           onDialogChange(dialogKey, false);
-          if(refetch) {
+          if (refetch) {
             refetch();
           }
           form.reset();
