@@ -184,8 +184,8 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
             <div className="w-full mb-4">
               <div className="w-full">
                 <DateField
+                  showOutSide={false}
                   isMandatory={true}
-                  disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                   formClass="w-full"
                   name="date"
                   control={form.control}

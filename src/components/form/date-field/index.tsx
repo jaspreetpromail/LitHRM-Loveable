@@ -24,6 +24,7 @@ interface DateFieldProps<TFieldValues extends FieldValues, TFieldName extends Fi
   disabled?: boolean;
   toYear?: number;
   isMandatory?: boolean;
+  showOutSide?: boolean;
   disabledDates?: (date: Date) => boolean;
 }
 
@@ -45,6 +46,7 @@ const DateField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
   toYear,
   isMandatory,
   disabledDates,
+  showOutSide = true,
 }: DateFieldProps<TFieldValues, TFieldName>): JSX.Element => {
   const [open, setOpen] = React.useState(false);
 
@@ -101,6 +103,7 @@ const DateField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
                 <Calendar
+                  showOutsideDays={showOutSide}
                   toYear={toYear}
                   mode="single"
                   selected={field.value}
