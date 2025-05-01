@@ -45,7 +45,7 @@ export const Paths = {
   EMPLOYEE_DETAILS: '/employees/employee-details/:id',
   SALARY_STRUCTURE: '/administrator/salary-structure',
   SALARY_STRUCTURE_DETAIL: '/administrator/salary-structure/:id',
-
+  CUSTOMIZATION: '/administrator/Customization',
 
 //employe rotes 
 

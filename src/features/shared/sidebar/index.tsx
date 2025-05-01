@@ -161,6 +161,12 @@ const SIDEBAR_ITEMS = [
         extras: false,
        
       },
+      {
+        path: Paths.CUSTOMIZATION,
+        title: 'Customization',
+        extras: false,
+       
+      },
     ],
   },
 

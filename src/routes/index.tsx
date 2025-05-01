@@ -24,13 +24,13 @@ import { designationRoutes } from '@/features/designation/designation.routing';
 import { projectsRoutes } from '@/features/projects/projects.routing';
 import { ratingManagementRoutes } from '@/features/rating-management/rating-management.routing';
 import { attendanceRoutes } from '@/features/attendance/attendance.routing';
-
 import { Paths } from '@/constants';
 import { leaveTypesRoutes } from '@/features/leave-types/leave-types.routing';
 import { leaveBalenceRoutes } from '@/features/leave-balance/leave-balance.routing';
 import { leaveNoticeRuleRoutes } from '@/features/leave-notice-rule/leave-notice-rule.routing';
 import { workShiftRoutes } from '@/features/work-shift/work-shift.routing';
 import { salaryStructureRoutes } from '@/features/salary-structure/salary-structure.routing';
+import { customizationRoutes } from '@/features/Customization/Customization.routing';
 
 const PageNotFound = lazyLoad(
   () => import('@/features/errors/not-found.page'),
@@ -100,7 +100,7 @@ const App = () => {
         {renderRoutes(leaveNoticeRuleRoutes, user!, isAuthenticated)}
         {renderRoutes(workShiftRoutes, user!, isAuthenticated)}
         {renderRoutes(salaryStructureRoutes, user!, isAuthenticated)}
-        
+        {renderRoutes(customizationRoutes, user!, isAuthenticated)}
 
 
         <Route path="*" element={<PageNotFound />} />

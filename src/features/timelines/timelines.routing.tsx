@@ -14,7 +14,7 @@ const TimelinesPage = lazyLoad(
 
 export const timelineRoutes = [
   {
-    path: Paths.TIMELINES,
+    path: Paths.TIMELINES, 
     element: <TimelinesPage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
