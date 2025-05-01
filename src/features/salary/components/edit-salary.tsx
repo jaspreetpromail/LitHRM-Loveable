@@ -17,6 +17,7 @@ import { useSidebarStore } from '@/stores';
 import { ISalary } from '@/types/salary';
 import cn from '@/utils/cn';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { current } from 'immer';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -32,6 +33,8 @@ const Schema = z.object({
   status: z.string().min(1, 'Status is required'),
   deductionAmount: z.number().gte(0, 'Deduction Amount is required'),
   netAmount: z.number().gte(0, 'Net Amount is required'),
+  leaveDays: z.number(),
+  grossSalary: z.number(),
   components: z.array(z.record(z.string(), z.any())),
 });
 
@@ -56,14 +59,20 @@ const EditSalary = () => {
       netAmount: 0,
       status: '',
       components: [],
+      leaveDays: 0,
+      grossSalary: 0,
     },
   });
 
   const submitHandler: SubmitHandler<SalaryTypes> = async (values) => {
     const salaryId = id as string;
 
+    const payload = {
+      ...values,
+    };
+
     try {
-      const response = await update<SalaryTypes, ISalary>('salaries', salaryId, values);
+      const response = await update<SalaryTypes, ISalary>('salaries', salaryId, payload);
       if (response) {
         navigate(Paths.SALARY);
       }
@@ -99,6 +108,25 @@ const EditSalary = () => {
     }
   }, [id]);
 
+  const getFractionDigits = (value: number, tofixed: number = 2) => {
+    return value ? parseFloat(value.toFixed(tofixed)) : 0;
+  };
+
+  useEffect(() => {
+    let leaveDeduction = form.watch('deductionAmount');
+    let grossSalary = data?.grossSalary;
+
+    const totalDeduction = (deductions ?? []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+
+    let deduction = leaveDeduction + totalDeduction;
+
+    let net = Number(grossSalary) - deduction;
+
+    console.log(getFractionDigits(net, 2));
+
+    form.setValue('netAmount', getFractionDigits(net, 2));
+  }, [form.watch('deductionAmount')]);
+
   useEffect(() => {
     if (data) {
       form.reset({
@@ -111,6 +139,8 @@ const EditSalary = () => {
         netAmount: data.netAmount,
         status: data.status,
         components: data.components || [],
+        leaveDays: data.leaveDays,
+        grossSalary: data.grossSalary,
       });
     }
   }, [data]);
@@ -172,6 +202,23 @@ const EditSalary = () => {
                   placeholder="Work Days"
                   maxLength={2}
                 />
+                <TextField
+                  isMandatory={true}
+                  name="leaveDays"
+                  control={form.control}
+                  type="number"
+                  label="Leave Days"
+                  placeholder="Leave Days"
+                />
+                <TextField
+                  isMandatory={true}
+                  name="grossSalary"
+                  control={form.control}
+                  type="number"
+                  label="Gross Salary"
+                  placeholder="Gross Salary"
+                  disabled
+                />
               </div>
               <Typography variant="h5">Additions</Typography>
               <div className="py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -184,6 +231,7 @@ const EditSalary = () => {
                     type="number"
                     label={item.componentName}
                     placeholder={`${item.componentName}`}
+                    disabled
                   />
                 ))}
               </div>
@@ -196,6 +244,7 @@ const EditSalary = () => {
                     name={`components.${item.index}.amount`} // ✅ correct index
                     control={form.control}
                     type="number"
+                    disabled
                     label={item.componentName}
                     placeholder={`${item.componentName}`}
                   />
@@ -209,7 +258,6 @@ const EditSalary = () => {
                   type="number"
                   label="Leave Deduction Amount"
                   placeholder="Deduction Amount"
-                  maxLength={10}
                 />
 
                 <TextField
@@ -219,7 +267,7 @@ const EditSalary = () => {
                   type="number"
                   label="Net Amount"
                   placeholder="Net Amount"
-                  maxLength={10}
+                  disabled
                 />
                 <SelectField
                   name="status"
