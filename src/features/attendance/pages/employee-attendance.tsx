@@ -29,13 +29,13 @@ const EmployeeAttendance = () => {
             <div className="">
               <AttendanceCalendar />
             </div>
-            <div className="">
+            <div className="mr-8">
               <WeeklyWorkChart />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 px-4 sm:px-6 py-6">
-            <div className="flex lg:h-[100px] xl:h-[150px] 2xl:h-[200px] items-center justify-center gap-4 bg-white rounded-xl shadow-md p-2 text-center transition-transform hover:scale-[1.02]">
+            <div className="flex lg:h-[100px] xl:h-[150px] 2xl:h-[110px] items-center justify-center gap-2 p-2 bg-white rounded-xl shadow-md text-center transition-transform hover:scale-[1.02]">
               <img src="/images/attendance-ic.svg" alt="" className="h-10 w-10" />
               <Typography variant="h3" className="text-black">
                 5
@@ -45,7 +45,7 @@ const EmployeeAttendance = () => {
               </Typography>
             </div>
 
-            <div className="flex 2xl:gap-12 items-center justify-center gap-4 bg-white rounded-xl shadow-md p-2 text-center transition-transform hover:scale-[1.02]">
+            <div className="flex items-center justify-center gap-2 bg-white rounded-xl shadow-md p-2 text-center transition-transform hover:scale-[1.02]">
               <img src="/images/g-clock-ic.svg" alt="" className="h-10 w-10" />
               <Typography variant="h3" className="text-black">
                 40
@@ -55,7 +55,7 @@ const EmployeeAttendance = () => {
               </Typography>
             </div>
 
-            <div className="flex 2xl:gap-12 items-center justify-center gap-4 bg-white rounded-xl shadow-md p-2 text-center transition-transform hover:scale-[1.02]">
+            <div className="flex items-center justify-center gap-2 bg-white rounded-xl shadow-md p-2 text-center transition-transform hover:scale-[1.02]">
               <img src="/images/r-clock-1c.svg" alt="" className="h-10 w-10" />
               <Typography variant="h3" className="text-black">
                 1
@@ -65,7 +65,7 @@ const EmployeeAttendance = () => {
               </Typography>
             </div>
 
-            <div className="flex 2xl:gap-12 items-center justify-center gap-4 bg-white rounded-xl shadow-md p-2 text-center transition-transform hover:scale-[1.02]">
+            <div className="flex items-center justify-center gap-2 bg-white rounded-xl shadow-md p-2 text-center transition-transform hover:scale-[1.02]">
               <img src="/images/r-clock-1c.svg" alt="" className="h-10 w-10" />
               <Typography variant="h3" className="text-black">
                 1

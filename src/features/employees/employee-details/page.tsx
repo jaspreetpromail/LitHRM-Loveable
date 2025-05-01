@@ -13,13 +13,10 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
-import Assets from './components/assests-list';
+import EmployeeManagementTabs from './components/employee-management-tabs';
 import { useEmployeeStore } from './components/employee-store';
-import Incentives from './components/incentives';
 import ChangePassword from './components/reset-password';
 import SalaryStructure from './components/salary-structure';
-import DocumentList from './document-list';
-import EmployeeManagementTabs from './components/employee-management-tabs';
 
 const EmployeeDetails = () => {
   const { id } = useParams();
@@ -112,9 +109,6 @@ const EmployeeDetails = () => {
                 <DropdownMenuContent className="mr-2 bg-white shadow-lg p-1 rounded-md">
                   <DropdownMenuItem onClick={() => navigate('/employees/edit-employee/' + employee.id)}>
                     <Typography variant="small">Edit Profile</Typography>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => onDialogChange('salary-structure', true)}>
-                    <Typography variant="small">Salary Structure</Typography>
                   </DropdownMenuItem>
 
                   <DropdownMenuItem>
