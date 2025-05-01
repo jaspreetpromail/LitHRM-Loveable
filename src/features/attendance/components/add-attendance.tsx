@@ -9,7 +9,7 @@ import { ATTENDANCE_STATUS } from '@/constants/select-options';
 import { create, search } from '@/http/generic-api';
 import { useDialogStore, useEmployeeStore } from '@/stores';
 import { IAddAttendance, IAttendance, IEmployee } from '@/types/employee';
-import { dateUtil } from '@/utils/date';
+import { dateUtil, getTotalHours } from '@/utils/date';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { parse } from 'date-fns';
 import { useEffect, useState } from 'react';
@@ -34,7 +34,7 @@ const Schema = z.object({
     .refine((val) => typeof val === 'string' || val instanceof Date, {
       message: 'Date must be a valid string or date',
     }),
-  status: z.string().min(1, 'Status is required'),
+  status: z.string().default('checkedOut'),
 });
 
 export type AttendanceDetailsInput = z.TypeOf<typeof Schema>;
@@ -51,7 +51,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
       startTime: '',
       endTime: '',
       date: '',
-      status: '',
+      status: 'checkedOut',
       employeeId: '',
     },
   });
@@ -65,12 +65,15 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
       const startDateTime = dateUtil(parse(values.startTime, 'hh:mm a', new Date())).format('HH:mm:ss');
       const endDateTime = dateUtil(parse(values.endTime, 'hh:mm a', new Date())).format('HH:mm:ss');
 
+      const totalHours = getTotalHours(startDateTime, endDateTime);
+
       const payload = {
         startTime: startDateTime,
         endTime: endDateTime,
         employeeId: values.employeeId,
-        status: values.status,
+        status: 'checkedOut',
         date: formattedDate,
+        totalHours: totalHours,
       };
 
       setLoading(true);
@@ -153,30 +156,14 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
               />
             </div>
 
-            <div className="w-full mb-4">
-              <div className="w-full">
-                <DateField
-                  isMandatory={true}
-                  disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
-                  formClass="w-full"
-                  name="date"
-                  control={form.control}
-                  label="Date"
-                />
-              </div>
-            </div>
-            <div className="flex gap-4">
-              <div className="w-full">
-                <SelectField
-                  isMandatory={true}
-                  name="status"
-                  control={form.control}
-                  options={ATTENDANCE_STATUS}
-                  label="Status"
-                  placeholder="Status"
-                />
-              </div>
-            </div>
+            <DateField
+              showOutSide={false}
+              isMandatory={true}
+              formClass="w-full"
+              name="date"
+              control={form.control}
+              label="Date"
+            />
           </div>
           <div className=" flex justify-center ml-1 gap-3">
             <LoadingButton

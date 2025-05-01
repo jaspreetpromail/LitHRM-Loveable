@@ -135,8 +135,7 @@ const STATUS_ATTENDANCE = [
   { value: 'checkedIn', label: 'Checked In' },
   { value: 'checkedOut', label: 'Checked Out' },
   { value: 'missedSwipe', label: 'Missed Swipe' },
-  { value: 'leave', label: 'Leave' },
-  { value: 'holiday', label: 'Holiday' },
+
   { value: 'all', label: 'All' },
 ];
 

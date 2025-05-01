@@ -107,8 +107,8 @@ const EmployeeMyRating = () => {
                   <th className="pl-6 font-thin">Employee</th>
                   <th className="px-2 font-thin">Designation</th>
                   <th className="px-2 font-thin">Current Rating</th>
-                  <th className="px-2 font-thin">Comments</th>
-                  <th className="px-2 text-end font-thin pr-5">Action</th>
+                  <th className="px-2 pr-5 text-end font-thin">Comments</th>
+                  {/* <th className="px-2 text-end font-thin pr-5">Action</th> */}
                 </tr>
               </thead>
               <tbody>
@@ -151,7 +151,7 @@ const EmployeeMyRating = () => {
                       <Typography variant='table'>{item.month}, {item.year}</Typography>
                     </td>
 
-                    <td className="text-[#131313] p-2">
+                    <td className="p-3 pr-20 text-end">
                       <Typography variant="table">
                         {item?.comment
                           ? item.comment.length > 12
@@ -161,7 +161,7 @@ const EmployeeMyRating = () => {
                       </Typography>
                     </td>
 
-                    <td className="pr-10 p-3 flex justify-end items-end">
+                    {/* <td className="pr-10 p-3 flex justify-end items-end">
                       <img
                         onClick={(e) => {
                           e.stopPropagation();
@@ -171,7 +171,7 @@ const EmployeeMyRating = () => {
                         src="/images/trash.svg"
                         alt=""
                       />
-                    </td>
+                    </td> */}
                   </tr>
                 ))}
 

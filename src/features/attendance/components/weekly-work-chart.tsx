@@ -22,16 +22,18 @@ const WeeklyWorkChart = () => {
       {/* Header */}
       <div className="flex justify-between items-center gap-4 mb-4">
           <Typography variant="body-small">Working Hours Log</Typography>
-          <div className="flex sm:justify-end">
+
+
+          {/* <div className="flex sm:justify-end">
             <select className="bg-white border border-gray-300 px-2 py-1 rounded-md text-xs focus:outline-none">
               <option value="weekly">Weekly</option>
               <option value="monthly">Monthly</option>
             </select>
-          </div>
+          </div> */}
       </div>
 
       {/* Chart */}
-      <div className="h-64 md:h-[268px] xl:h-[320px]">
+      <div className="h-64 md:h-[268px] lg:h-[284px] xl:h-[345px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data}>
             <XAxis dataKey="name" tick={{ fontSize: 12 }} />
