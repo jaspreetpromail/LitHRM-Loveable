@@ -46,6 +46,7 @@ const SalaryDetails = () => {
   const { entities, filters, setEntities } = useSalaryStructureStore();
   const [additionComponent, setComponent] = useState<ISalaryComponent[] | null>(null);
   const [deductionComponent, setComponentDeductions] = useState<ISalaryComponent[] | null>(null);
+  const [avaialivilty, setAvaialivilty] = useState<boolean>(false);
 
   const form = useForm<SalaryDetailsInput>({
     resolver: zodResolver(schema),
@@ -109,7 +110,6 @@ const SalaryDetails = () => {
 
   const fetch = async () => {
     try {
-      setLoading(true);
       const response = await search<ISalaryStructure>('salaryStructureTypes', {
         serverPaging: false,
         query: { ...filters },
@@ -119,8 +119,6 @@ const SalaryDetails = () => {
       }
     } catch (error) {
       console.error('Error', error);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -223,6 +221,9 @@ const SalaryDetails = () => {
   useEffect(() => {
     if (!hasMounted.current) {
       hasMounted.current = true;
+      if (!salary?.grossSalary) {
+        setAvaialivilty(true);
+      }
       return; // Skip on first mount
     }
 
@@ -263,6 +264,7 @@ const SalaryDetails = () => {
                 label="Total Salary"
                 placeholder="Total Salary"
               />
+
               {!id && (
                 <Button
                   className="mb-0.5"
@@ -280,7 +282,7 @@ const SalaryDetails = () => {
             </div>
           </div>
 
-          {!id ? (
+          {avaialivilty ? (
             <>
               {additionComponent && <Typography variant="h4">Additions</Typography>}
               {additionComponent?.map((item, i) => (
@@ -351,9 +353,18 @@ const SalaryDetails = () => {
           )}
         </div>
         <div className="flex items-center gap-4 justify-center">
-          <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
-            Continue
-          </LoadingButton>
+          {id ? (
+            <LoadingButton
+              isLoading={loading}
+              className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400"
+            >
+              Continue
+            </LoadingButton>
+          ) : (
+            <Button className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
+              Continue
+            </Button>
+          )}
         </div>
       </form>
     </Form>

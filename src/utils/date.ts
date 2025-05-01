@@ -19,6 +19,7 @@ import {
   isFuture,
   isPast,
   differenceInDays,
+  differenceInSeconds,
 } from 'date-fns';
 import { util } from './helpers';
 
@@ -49,7 +50,7 @@ export function dateUtil(date: any) {
       // Fixed IST offset: UTC +5:30 = 330 minutes
       const date = addMinutes(value, 330);
 
-      return date
+      return date;
     },
 
     format: (formatStr: string, value?: any) => {
@@ -178,9 +179,27 @@ export function dateUtil(date: any) {
     },
   };
 }
+
 export const get12hoursFormat = (value: string, formatStr?: string) => {
   const parsedTime = parse(value, 'HH:mm:ss', new Date());
   // Format it to 12-hour format with AM/PM
   const time12 = format(parsedTime, formatStr ? formatStr : 'hh:mm a');
   return time12;
+};
+
+export const getTotalHours = (start: string, end: string): string => {
+  // Parse times from 12-hour format with AM/PM
+  const startTime = parse(start, 'HH:mm:ss', new Date());
+  const endTime = parse(end, 'HH:mm:ss', new Date());
+
+  const diffInSeconds = differenceInSeconds(endTime, startTime);
+  // Convert total seconds to hh:mm:ss
+  const hours = Math.floor(diffInSeconds / 3600);
+  const minutes = Math.floor((diffInSeconds % 3600) / 60);
+  const seconds = diffInSeconds % 60;
+
+  // Format to hh:mm:ss
+  const formattedDuration = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+  return formattedDuration;
 };

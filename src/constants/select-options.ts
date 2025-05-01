@@ -129,6 +129,8 @@ const ATTENDANCE_STATUS = [
   { label: 'Missed Swipe', value: 'missedSwipe' },
   { label: 'Checked Out', value: 'checkedOut' },
   { label: 'Check in', value: 'checkIn' },
+  { value: 'leave', label: 'Leave' },
+  { value: 'holiday', label: 'Holiday' },
 ];
 
 const STATUS_ATTENDANCE = [

@@ -256,6 +256,7 @@ export interface IAddAttendance {
   date: string;
   status: string;
   employeeId: string;
+  totalHours: string;
 }
 
 export interface IAddRules {
@@ -372,6 +373,7 @@ export interface IEditAttendance {
   endTime: string;
   date: string | Date;
   status: string;
+  totalHours: string;
 }
 
 export interface IEditCategories {

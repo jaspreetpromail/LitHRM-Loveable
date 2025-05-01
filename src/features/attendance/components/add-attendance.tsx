@@ -9,7 +9,7 @@ import { ATTENDANCE_STATUS } from '@/constants/select-options';
 import { create, search } from '@/http/generic-api';
 import { useDialogStore, useEmployeeStore } from '@/stores';
 import { IAddAttendance, IAttendance, IEmployee } from '@/types/employee';
-import { dateUtil } from '@/utils/date';
+import { dateUtil, getTotalHours } from '@/utils/date';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { parse } from 'date-fns';
 import { useEffect, useState } from 'react';
@@ -65,12 +65,15 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
       const startDateTime = dateUtil(parse(values.startTime, 'hh:mm a', new Date())).format('HH:mm:ss');
       const endDateTime = dateUtil(parse(values.endTime, 'hh:mm a', new Date())).format('HH:mm:ss');
 
+      const totalHours = getTotalHours(startDateTime, endDateTime);
+
       const payload = {
         startTime: startDateTime,
         endTime: endDateTime,
         employeeId: values.employeeId,
         status: values.status,
         date: formattedDate,
+        totalHours: totalHours,
       };
 
       setLoading(true);

@@ -8,7 +8,7 @@ import { ATTENDANCE_STATUS } from '@/constants/select-options';
 import { search, update } from '@/http/generic-api';
 import { useDialogStore, useEmployeeStore } from '@/stores';
 import { IAttendance, IEditAttendance, IEmployee } from '@/types/employee';
-import { dateUtil, get12hoursFormat } from '@/utils/date';
+import { dateUtil, get12hoursFormat, getTotalHours } from '@/utils/date';
 import { removeKey } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { parse } from 'date-fns';
@@ -64,11 +64,14 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
 
     const filterdData = removeKey(values, ['employeeId']);
 
+    const totalHours = getTotalHours(startDateTime, endDateTime);
+
     const payload = {
       ...filterdData,
       startTime: startDateTime,
       endTime: endDateTime,
       date: formattedDate,
+      totalHours: totalHours,
     };
 
     const id = data.id;

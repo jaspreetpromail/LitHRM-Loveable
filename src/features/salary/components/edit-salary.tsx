@@ -19,7 +19,7 @@ import cn from '@/utils/cn';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { current } from 'immer';
 import { useEffect, useState } from 'react';
-import { SubmitHandler, useForm } from 'react-hook-form';
+import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import { z } from 'zod';
@@ -112,20 +112,37 @@ const EditSalary = () => {
     return value ? parseFloat(value.toFixed(tofixed)) : 0;
   };
 
+  const leaveDays = useWatch({ control: form.control, name: 'leaveDays' });
+  const monthDays = useWatch({ control: form.control, name: 'monthDays' });
+  const deductionAmount = useWatch({ control: form.control, name: 'deductionAmount' });
+
   useEffect(() => {
-    let leaveDeduction = form.watch('deductionAmount');
+    let grossSalary = data?.grossSalary;
+
+    const oneDaySalary = Number(grossSalary) / monthDays;
+    const leaveDaysDeduction = leaveDays * oneDaySalary;
+
+    let leaveDeduction = leaveDaysDeduction >= 0 ? leaveDaysDeduction : deductionAmount;
+
+    const totalDeduction = (deductions ?? []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+
+    const deduction = leaveDeduction + totalDeduction;
+    const net = Number(grossSalary) - deduction;
+
+    form.setValue('netAmount', getFractionDigits(net, 2));
+    form.setValue('deductionAmount', getFractionDigits(leaveDeduction, 2));
+  }, [leaveDays]);
+
+  useEffect(() => {
     let grossSalary = data?.grossSalary;
 
     const totalDeduction = (deductions ?? []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
 
-    let deduction = leaveDeduction + totalDeduction;
-
-    let net = Number(grossSalary) - deduction;
-
-    console.log(getFractionDigits(net, 2));
+    const deduction = deductionAmount + totalDeduction;
+    const net = Number(grossSalary) - deduction;
 
     form.setValue('netAmount', getFractionDigits(net, 2));
-  }, [form.watch('deductionAmount')]);
+  }, [deductionAmount]);
 
   useEffect(() => {
     if (data) {
