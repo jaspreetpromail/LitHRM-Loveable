@@ -7,9 +7,18 @@ import { buttonVariants } from '@/components/ui/button';
 
 export type CalendarProps = React.ComponentProps<typeof DayPicker>;
 
-function Calendar({ className, classNames, showOutsideDays = true, ...props }: CalendarProps) {
+function Calendar({
+  className,
+  classNames,
+  showOutsideDays = true,
+  onNextClick,
+  onPrevClick,
+  ...props
+}: CalendarProps) {
   return (
     <DayPicker
+      onNextClick={onNextClick}
+      onPrevClick={onPrevClick}
       showOutsideDays={showOutsideDays}
       className={cn('p-3', className)}
       classNames={{

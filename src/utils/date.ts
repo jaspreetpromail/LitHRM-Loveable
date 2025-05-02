@@ -67,7 +67,6 @@ export function dateUtil(date: any) {
     inWeek: (value?: any) => {
       const start = startOfWeek(value || date, { weekStartsOn: 1 });
       const end = endOfWeek(start);
-
       return eachDayOfInterval({ start, end });
     },
 
