@@ -142,7 +142,7 @@ const AttendanceCalendar = () => {
                         cellStyle = 'bg-red-200 px-2 py-1 rounded-full';
                         break;
                       case 'missedSwipe':
-                        content = { status: 'Missed Swipe', startTime: attendance?.startTime };
+                        content = { status: 'Missed Swipe', startTime: attendance?.startTime ? get12hoursFormat(attendance.startTime, 'hh:mm a') : 'N/A' };
                         cellStyle = 'bg-gray-200 px-2 py-1 rounded-full';
                         break;
                       default:
