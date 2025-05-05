@@ -5,11 +5,13 @@ import EntitiesNotFound from '@/features/shared/entities-not-found';
 import { search } from '@/http/generic-api';
 import { useAssetsStore, useDialogStore } from '@/stores';
 import cn from '@/utils/cn';
-import { Loader, Trash } from 'lucide-react';
+import { Edit, Loader, Pencil, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import AddEditAssetAllocation from './add-edit-assests';
 import DeleteAssets from './delete-assets';
+import { IRAssets } from '@/types/assets-access';
+import { dateUtil } from '@/utils/date';
 
 export interface IAssets {
   id: string;
@@ -27,7 +29,7 @@ const Assets = ({ id }: { id: string }) => {
   const fetch = async () => {
     try {
       setLoading(true);
-      const response = await search<IAssets>('assetDetails', {
+      const response = await search<IRAssets>('assetDetails', {
         pageNo,
         pageSize,
         query: { employeeId: id },
@@ -75,6 +77,7 @@ const Assets = ({ id }: { id: string }) => {
               <TableRow>
                 <TableHead>Title</TableHead>
                 <TableHead>Description</TableHead>
+                <TableHead>Assigned At</TableHead>
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
@@ -83,15 +86,31 @@ const Assets = ({ id }: { id: string }) => {
                 entities.map((item) => (
                   <>
                     <TableRow key={item?.id}>
-                      <TableCell className="text-xs py-3">{item.title || 'N/a'}</TableCell>
+                      <TableCell className="text-xs py-3 flex flex-col gap-0">
+                        {item.serialNumber && (
+                          <Typography variant="small" className="font-semibold">
+                            {item.serialNumber || 'N/a'}
+                          </Typography>
+                        )}
+                        <Typography variant="small"> {item.title || 'N/a'}</Typography>
+                      </TableCell>
                       <TableCell className="text-xs py-3">
                         <div
                           className="container-policies"
                           dangerouslySetInnerHTML={{ __html: item?.description || '' }}
                         />
                       </TableCell>
-
+                      <TableCell className="text-xs py-3">
+                        {item.createdAt ? dateUtil(item.createdAt).format('dd-MM-yyyy') : 'N/a'}
+                      </TableCell>
                       <TableCell className="text-right py-3 flex justify-end gap-2 items-center">
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          onClick={() => onDialogChange('add-assets', true, item)}
+                        >
+                          <Edit size={16} />
+                        </Button>
                         <Button
                           size={'sm'}
                           variant={'outline'}

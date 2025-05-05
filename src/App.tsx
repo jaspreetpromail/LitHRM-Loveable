@@ -5,6 +5,12 @@ import Routing from './routes';
 import { fallbackRender } from './features/errors/error-boundary.page';
 
 function App() {
+  // let root = document.getElementById('root')?.style;
+
+  // if (root) {
+  //   root.setProperty('--primary', '#000000');
+  // }
+
   return (
     <ReactErrorBoundry fallbackRender={fallbackRender}>
       <HelmetProvider>
