@@ -102,7 +102,7 @@ const WeeklyWorkChart = () => {
         </div>
 
       <div className="mt-4 flex justify-center items-center space-x-2 text-sm">
-        <div className="w-3 h-3 bg-orange-400 rounded-full" />
+        <div className="w-3 h-3 bg-primary rounded-full" />
         <Typography variant="body-small">Working Hours</Typography>
       </div>
     </div>

@@ -249,7 +249,7 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
           <div className="flex justify-center ml-1 gap-3 mt-2">
             <LoadingButton
               isLoading={loading}
-              className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-500"
+              className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
             >
               Save
             </LoadingButton>

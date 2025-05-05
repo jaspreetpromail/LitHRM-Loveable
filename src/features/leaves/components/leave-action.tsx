@@ -99,7 +99,7 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain }) => {
 
               {/* <LoadingButton
               //  disabled={data?.path === 'edit'} 
-               className="items-center bg-orange-400 py-3 px-6 hover:bg-orange-400"
+               className="items-center bg-primary py-3 px-6 hover:bg-primary"
                >
                 Yes
                 </LoadingButton> */}

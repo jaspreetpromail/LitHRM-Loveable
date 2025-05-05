@@ -44,7 +44,7 @@ const NotificationsList: React.FC<NotificationsListProps> = ({ dialogKey }) => {
         <DialogHeader>
           <div className='flex justify-between gap-20 mt-7'>
             <h2 className="text-sm font-semibold text-[#52575D]">Notifications</h2>
-            <h3 className="text-sm font-semibold text-orange-500">Mark All As read</h3>
+            <h3 className="text-sm font-semibold text-primary">Mark All As read</h3>
           </div>
         </DialogHeader>
         <div>
