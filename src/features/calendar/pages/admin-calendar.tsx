@@ -110,7 +110,7 @@ const AdminCalendar = () => {
                       <Button
                         size={'sm'}
                         variant={'outline'}
-                        className="border-orange-400"
+                        className="border-primary"
                         onClick={() => onDialogChange('add-edit-event', true, item)}
                       >
                         <Edit size={16} />

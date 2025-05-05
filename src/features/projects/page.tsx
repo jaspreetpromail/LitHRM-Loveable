@@ -140,7 +140,7 @@ const Projects = () => {
                     <Button
                       size={'sm'}
                       variant={'outline'}
-                      className="border-orange-400"
+                      className="border-primary"
                       onClick={() => onDialogChange('add-edit-projects', true, project)}
                     >
                       <Edit size={16} />

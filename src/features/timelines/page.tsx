@@ -132,7 +132,7 @@ const Timelines = () => {
                         <Button
                           size={'sm'}
                           variant={'outline'}
-                          className="border-orange-400"
+                          className="border-primary"
                         >
                           <Edit size={16} />
                         </Button>

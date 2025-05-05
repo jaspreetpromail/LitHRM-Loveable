@@ -122,7 +122,7 @@ const Values = () => {
                         size={'sm'}
                         variant={'outline'}
                         onClick={() => editValue(item)}
-                        className="border-orange-400"
+                        className="border-primary"
                       >
                         <Edit size={16} />
                       </Button>

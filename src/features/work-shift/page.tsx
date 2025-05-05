@@ -147,7 +147,7 @@ const WorkShift = () => {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="border-orange-400"
+                        className="border-primary"
                         onClick={() => onDialogChange('add-edit-work-shift', true, item)}
                       >
                         <Edit size={16} />

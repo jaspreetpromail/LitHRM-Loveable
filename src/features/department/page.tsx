@@ -131,7 +131,7 @@ const Department = () => {
                             size={'sm'}
                             variant={'outline'}
                             onClick={() => editDepartment(item)}
-                            className="border-orange-400"
+                            className="primary"
                           >
                             <Edit size={16} />
                           </Button>

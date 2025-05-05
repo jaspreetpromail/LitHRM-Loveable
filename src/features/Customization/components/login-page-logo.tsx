@@ -25,7 +25,7 @@ const LoginPageLogo = () => {
           img.onload = () => {
             URL.revokeObjectURL(objectURL);
             if (img.width !== 228 || img.height !== 78) {
-              toast.error(`Image "${file.name}" must be exactly 129x44 pixels.`);
+              toast.error(`Image "${file.name}" must be exactly 228x78 pixels.`);
               resolve(false);
             } else {
               resolve(true);
