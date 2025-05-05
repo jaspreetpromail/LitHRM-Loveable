@@ -48,9 +48,12 @@ const useSalaryStructureStore = createEntityStore<ISalaryStructure>('salary-stru
 const useSalaryStore = createEntityStore<ISalary>('salary');
 const useAssetsStore = createEntityStore<IAssets>('assets');
 const useIncentivesStore = createEntityStore<any>('incentives');
+const useWorkChartStore = createEntityStore<any>('workStore');
+
 
 
 const resetStore = () => {
+  useWorkChartStore.getState().reset?.();
   useAlertStore.getState().reset?.();
   useAuthStore.getState().reset?.();
   useDialogStore.getState().reset?.();
@@ -92,6 +95,7 @@ const resetStore = () => {
 
 export {
   resetStore,
+  useWorkChartStore,
   useAlertStore,
   useAuthStore,
   useCategoriesStore,

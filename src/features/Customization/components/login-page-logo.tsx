@@ -39,8 +39,8 @@ const LoginPageLogo = () => {
 
   return (
     <Fragment>
-        <div className="space-y-4 w-full lg:w-[40%] pt-4 px-4 flex flex-col items-center justify-center">
-          <Typography variant="body" className="flex flex-col font-bold justify-center items-center">
+        <div className="space-y-4 w-full lg:w-full pt-4 px-4 flex flex-col items-center justify-center">
+          <Typography variant="small" className="flex flex-col font-bold justify-center items-center">
             Login Page Logo
           </Typography>
           <div
@@ -118,9 +118,9 @@ const LoginPageLogo = () => {
             )}
           </div>
 
-          <div className="flex items-center justify-center">
+          {/* <div className="flex items-center justify-center">
             <LoadingButton isLoading={loading}>Submit</LoadingButton>
-          </div>
+          </div> */}
         </div>
     </Fragment>
   );
