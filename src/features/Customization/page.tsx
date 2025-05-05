@@ -29,9 +29,13 @@ const Customization = () => {
           expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
         )}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:flex-row items-center justify-between">
-          <SidebarLogo />
-          <LoginPageLogo />
+        <div className="grid grid-cols-1 md:grid-cols-2">
+          <div className="flex justify-center items-center">
+            <SidebarLogo />
+          </div>
+          <div className='flex justify-center items-center'>
+            <LoginPageLogo />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-4">
