@@ -5,8 +5,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
 import { STATUS } from '@/constants/select-options';
-import { search } from '@/http/generic-api';
-import { useDepartmentsStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
+import { create, search } from '@/http/generic-api';
+import { useAuthStore, useDepartmentsStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
 import { IEmployee } from '@/types/employee';
 import { IDepartment } from '@/types/leaves';
 import cn from '@/utils/cn';
@@ -21,6 +21,12 @@ import DeleteEmployee from './components/delete-employee';
 import { Typography } from '@/components/common/typography';
 import { Trash } from 'lucide-react';
 import SEO from '@/components/common/seo';
+import { useRouteNavigator } from '@/hooks';
+import { AuthModel } from '@/types/auth';
+
+interface IAccess {
+  userId?: string;
+}
 
 const Employees = () => {
   const navigate = useNavigate();
@@ -42,7 +48,9 @@ const Employees = () => {
   const { onDialogChange } = useDialogStore();
   const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
   const [loadingEmployees, setLoadingEmployees] = useState<boolean>(false);
+
   const { expanded } = useSidebarStore();
+  const { goToRoute } = useRouteNavigator();
 
   const fetch = async () => {
     try {
@@ -99,6 +107,27 @@ const Employees = () => {
       }
     } catch (error) {
       toast.error('Error getting departments');
+    }
+  };
+
+  const { access_login } = useAuthStore();
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+
+  const handleAccessEmployee = async (id: string) => {
+    const payload = {
+      userId: id,
+    };
+    try {
+      setLoadingId(id);
+      const response = await create<IAccess, AuthModel>('auths/access/employee', payload);
+      if (response) {
+        access_login(response);
+        goToRoute('dashboard');
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoadingId(null);
     }
   };
 
@@ -162,6 +191,9 @@ const Employees = () => {
                   <th align="center" className="p-2 font-thin">
                     Status
                   </th>
+                  <th align="center" className="p-2 font-thin">
+                    Access
+                  </th>
                   <th className="p-2 pr-5 font-thin text-end"></th>
                 </tr>
               </thead>
@@ -210,6 +242,20 @@ const Employees = () => {
                         {user?.user?.status}
                       </span>
                     </td>
+                    <td align="center" className="p-2">
+                      <Button
+                        onClick={(e) => {
+                          handleAccessEmployee(user?.user?.id || ''), e.stopPropagation();
+                        }}
+                        variant={'default'}
+                        className="text-xs w-auto text-green-500 bg-green-100 rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center hover:bg-green-200"
+                      >
+                        Access
+                        {loadingId === user?.user?.id && (
+                          <span className="ml-2 w-4 h-4 border-2 border-t-transparent rounded-full animate-spin border-green-900" />
+                        )}
+                      </Button>
+                    </td>
                     <td className="pr-5 p-2 text-end">
                       <div className="flex gap-2">
                         <Button
@@ -220,7 +266,7 @@ const Employees = () => {
                             e.stopPropagation();
                             deleteEmployee(user.id);
                           }}
-                        > 
+                        >
                           <Trash size={16} />
                         </Button>
                       </div>
