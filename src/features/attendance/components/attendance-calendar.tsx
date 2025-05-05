@@ -1,7 +1,7 @@
 import { Typography } from '@/components/common/typography';
 import { Calendar } from '@/components/ui/calendar';
 import { get, search } from '@/http/generic-api';
-import { useAttendanceStore, useDialogStore } from '@/stores';
+import { useAttendanceStore, useDialogStore, useHolidaysStore, useLeaveStore } from '@/stores';
 import { IAttendance, IEmployee } from '@/types/employee';
 import { dateUtil, get12hoursFormat } from '@/utils/date';
 import { useEffect, useState } from 'react';
@@ -10,6 +10,7 @@ import { Fragment } from 'react/jsx-runtime';
 import { ResponsiveContainer } from 'recharts';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import AttendanceDetails from './attendance-details';
+import { IHoliday, ILeave } from '@/types/leaves';
 
 const LegendItem = ({ color, label }: { color: string; label: string }) => (
   <div className="flex items-center gap-1">
@@ -19,7 +20,10 @@ const LegendItem = ({ color, label }: { color: string; label: string }) => (
 );
 
 const AttendanceCalendar = () => {
-  const { entities, pageNo, pageSize, filters, setEntities } = useAttendanceStore();
+  const { entities, filters, setEntities } = useAttendanceStore();
+  const { entities: leaves, setEntities: setLeaves } = useLeaveStore();
+  const { entities: holidays, setEntities: setHolidays } = useHolidaysStore();
+
   const [isLoading, setLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
 
@@ -29,6 +33,8 @@ const AttendanceCalendar = () => {
       const response = await get<IEmployee>('profiles/me');
       if (response) {
         fetch(response.id);
+        fetchLeaves();
+        fetchHolidays();
       }
     } catch (error) {
       toast.error('Error getting Employees');
@@ -54,14 +60,58 @@ const AttendanceCalendar = () => {
     }
   };
 
+  const fetchLeaves = async () => {
+    try {
+      const response = await search<ILeave>('leaves', {
+        serverPaging: false,
+        query: { status: 'approved' },
+      });
+      if (response) setLeaves(response);
+    } catch (error) {
+      toast.error('Error getting Leaves');
+    }
+  };
+
+  const fetchHolidays = async () => {
+    try {
+      const response = await search<IHoliday>('holidays', {
+        serverPaging: false,
+        query: { ...filters },
+      });
+      if (response) {
+        setHolidays(response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    }
+  };
+
   const attendanceDetails = (item: IAttendance) => {
     onDialogChange('attendance-details', true, item);
+  };
+
+  const nextClick = (m: any) => {
+    console.log(m);
+    console.log('d');
   };
 
   const dates = entities?.map((atten) => ({
     ...atten,
     status: atten.status,
     date: dateUtil(atten.date).format('dd-MM-yyyy'),
+  }));
+
+  const leaveDates = leaves?.map((leave) => ({
+    fromDate: dateUtil(leave.fromDate).format('dd-MM-yyyy'),
+    toDate: dateUtil(leave.toDate).format('dd-MM-yyyy'),
+    status: leave.status,
+    type: leave.leaveType,
+  }));
+
+  const holidaysDates = holidays?.map((holiday) => ({
+    ...holiday,
+    date: dateUtil(holiday.date).format('dd-MM-yyyy'),
+    status: 'holiday',
   }));
 
   useEffect(() => {
@@ -85,15 +135,18 @@ const AttendanceCalendar = () => {
           <div className="w-max">
             <ResponsiveContainer width="100%" height="100%">
               <Calendar
-              className='p-0'
+                disabled={(date) => date < new Date('1900-01-01')}
+                showOutsideDays={false}
+                onNextClick={(e) => nextClick(e)}
+                onPrevClick={(e) => nextClick(e)}
+                className="p-0"
                 classNames={{
-                  cell: 'w-14 md:w-[72px] lg:w-12 xl:w-24 h-10 lg:h-10 xl:h-12 flex items-center justify-center border',
+                  cell: 'w-14 md:w-[72px] lg:w-12 xl:w-24 h-10 lg:h-10 xl:h-12 flex items-center justify-center',
                   day: 'text-xs sm:text-sm font-medium',
                   day_selected: 'bg-blue-500 text-white',
                   day_outside: 'text-gray-400',
                   head_cell:
-                    'w-14 md:w-[72px] lg:w-12 xl:w-24 h-10 lg:h-10 xl:h-14 text-gray-500 border font-normal text-xs text-center flex justify-center items-center',
-                  day_today: 'text-primary',
+                    'w-14 md:w-[72px] lg:w-12 xl:w-24 h-10 lg:h-10 xl:h-14 text-gray-500 font-normal text-xs text-center flex justify-center items-center',
                 }}
                 modifiers={{
                   missedSwipe: (date: Date) => {
@@ -102,7 +155,7 @@ const AttendanceCalendar = () => {
                   },
                   leave: (date: Date) => {
                     const dateSt = dateUtil(date).format('dd-MM-yyyy');
-                    return dates.some((entry) => entry.status === 'leave' && entry.date === dateSt);
+                    return leaveDates.some((entry) => entry.fromDate === dateSt || entry.toDate === dateSt);
                   },
                   checkedOut: (date: Date) => {
                     const dateSt = dateUtil(date).format('dd-MM-yyyy');
@@ -112,38 +165,70 @@ const AttendanceCalendar = () => {
                     const dateSt = dateUtil(date).format('dd-MM-yyyy');
                     return dates.some((entry) => entry.status === 'checkedIn' && entry.date === dateSt);
                   },
+                  holiday: (date: Date) => {
+                    const dateSt = dateUtil(date).format('dd-MM-yyyy');
+                    return holidaysDates.some((entry) => entry.date === dateSt);
+                  },
                 }}
                 modifiersClassNames={{
                   checkedIn: 'bg-yellow-200 px-2 py-1 rounded-full',
                   leave: 'bg-red-200 px-2 py-1 rounded-full',
                   missedSwipe: 'bg-gray-200 px-2 py-1 rounded-full',
                   checkedOut: 'bg-green-200 px-2 py-1 rounded-full',
+                  holiday: 'bg-blue-200 px-2 py-1 rounded-full',
                 }}
                 components={{
                   Day: ({ date }) => {
                     const dateStr = dateUtil(date).format('dd-MM-yyyy');
                     const attendance = dates.find((entry) => entry.date === dateStr);
-                    const status = attendance?.status || 'No Status';
+                    const leave = leaveDates.find((entry) => entry.fromDate === dateStr || entry.toDate === dateStr);
+                    const holiday = holidaysDates.find((entry) => entry.date === dateStr);
+                    const weekDay = dateUtil(date).format('EEEE');
+
+                    const status = attendance?.status || leave?.status || holiday?.status || weekDay || 'No Status';
+
                     let tooltipContent = '';
                     let content = {};
                     let cellStyle = '';
-
+                    console.log(status);
                     switch (status) {
+                      case 'Sunday':
+                        tooltipContent = 'Weekend';
+                        cellStyle = 'bg-white px-2 py-1 rounded-xl box-shadow text-gray-500 w-10 h-9';
+                        break;
+                      case 'Saturday':
+                        tooltipContent = 'Weekend';
+                        cellStyle = 'bg-white px-2 py-1 rounded-xl box-shadow text-gray-500 w-10 h-9';
+                        break;
                       case 'checkedIn':
                         tooltipContent = 'Employee checked in';
-                        cellStyle = 'bg-yellow-200 px-2 py-1 rounded-full';
+                        cellStyle = 'bg-yellow-100 px-2 py-1 rounded-xl box-shadow text-yellow-500 w-10 h-9';
                         break;
                       case 'checkedOut':
-                        content ={ status: 'Checked out',  startTime: attendance?.startTime ? get12hoursFormat(attendance.startTime, 'hh:mm a') : 'N/A' , EndTime: attendance?.endTime ? get12hoursFormat(attendance.endTime, 'hh:mm a') : 'N/A'};
-                        cellStyle = 'bg-green-200 px-2 py-1 rounded-full';
+                        content = {
+                          status: 'Checked out',
+                          startTime: attendance?.startTime ? get12hoursFormat(attendance.startTime, 'hh:mm a') : 'N/A',
+                          EndTime: attendance?.endTime ? get12hoursFormat(attendance.endTime, 'hh:mm a') : 'N/A',
+                        };
+                        cellStyle = 'bg-green-100 px-2 py-1 rounded-xl box-shadow text-green-500 w-10 h-9';
                         break;
-                      case 'leave':
+                      case 'approved':
                         tooltipContent = 'Employee on leave';
-                        cellStyle = 'bg-red-200 px-2 py-1 rounded-full';
+                        cellStyle = 'bg-red-100 px-2 py-1 rounded-xl box-shadow text-red-500 w-10 h-9';
                         break;
                       case 'missedSwipe':
-                        content = { status: 'Missed Swipe', startTime: attendance?.startTime };
-                        cellStyle = 'bg-gray-200 px-2 py-1 rounded-full';
+                        content = {
+                          status: 'Missed Swipe',
+                          startTime: attendance?.startTime ? get12hoursFormat(attendance.startTime, 'hh:mm a') : 'N/A',
+                        };
+                        cellStyle = 'bg-gray-100 px-2 py-1 rounded-xl box-shadow text-gray-500 w-10 h-9';
+                        break;
+                      case 'holiday':
+                        content = {
+                          event: holiday?.reason,
+                          eventType: holiday?.type,
+                        };
+                        cellStyle = 'bg-blue-100 px-2 py-1 rounded-xl box-shadow text-blue-500 w-10 h-9';
                         break;
                       default:
                         tooltipContent = 'No attendance data';
@@ -161,7 +246,8 @@ const AttendanceCalendar = () => {
                               onClick={() => {
                                 if (attendance) {
                                   attendanceDetails(attendance);
-                                  console.log(attendance);
+                                } else if (leave) {
+                                  console.log(leave);
                                 }
                               }}
                             >
@@ -178,7 +264,6 @@ const AttendanceCalendar = () => {
                                 {key} : {value as any}
                               </Typography>
                             ))}
-
                           </TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
@@ -196,6 +281,7 @@ const AttendanceCalendar = () => {
           <LegendItem color="bg-red-300" label="On Leave" />
           <LegendItem color="bg-gray-300" label="MissedSwipe" />
           <LegendItem color="bg-green-300" label="CheckedOut" />
+          <LegendItem color="bg-blue-300" label="Holidays" />
         </div>
       </div>
       <AttendanceDetails dialogKey="attendance-details" />

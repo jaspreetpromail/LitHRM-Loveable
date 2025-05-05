@@ -22,7 +22,6 @@ import DeleteAttendance from '../components/delete-attendance';
 import EditAttendance from '../components/edit-attendance';
 import Pagination from '@/features/shared/pagination';
 
-
 const AdminAttendance = () => {
   const {
     entities: items,
@@ -134,7 +133,7 @@ const AdminAttendance = () => {
     return () => {
       setFilters({});
     };
-  }, []); 
+  }, []);
 
   return (
     <Fragment>
@@ -234,9 +233,7 @@ const AdminAttendance = () => {
                     </td>
 
                     <td>
-                      <span className="text-[#4a4949] text-xs">
-                        {item.totalHours ? get12hoursFormat(item.totalHours, 'hh:mm') : '--'}
-                      </span>
+                      <span className="text-[#4a4949] text-xs">{item.totalHours || '--'}</span>
                     </td>
 
                     <td className="p-2">
