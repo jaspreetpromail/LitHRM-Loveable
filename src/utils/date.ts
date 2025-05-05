@@ -187,18 +187,24 @@ export const get12hoursFormat = (value: string, formatStr?: string) => {
 };
 
 export const getTotalHours = (start: string, end: string): string => {
-  // Parse times from 12-hour format with AM/PM
-  const startTime = parse(start, 'HH:mm:ss', new Date());
-  const endTime = parse(end, 'HH:mm:ss', new Date());
+  const today = new Date();
+  const startTime = parse(start, 'HH:mm:ss', today);
+  let endTime = parse(end, 'HH:mm:ss', today);
+
+  // Handle case when end time is on the next day
+  if (endTime < startTime) {
+    endTime = addDays(endTime, 1);
+  }
 
   const diffInSeconds = differenceInSeconds(endTime, startTime);
-  // Convert total seconds to hh:mm:ss
+
   const hours = Math.floor(diffInSeconds / 3600);
   const minutes = Math.floor((diffInSeconds % 3600) / 60);
   const seconds = diffInSeconds % 60;
 
-  // Format to hh:mm:ss
-  const formattedDuration = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+  const totalHours = `${hours.toString().padStart(2, '0')}:${minutes
+    .toString()
+    .padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
 
-  return formattedDuration;
+  return totalHours;
 };
