@@ -1,8 +1,9 @@
+import LoadingButton from '@/components/common/loading-button';
 import SEO from '@/components/common/seo';
+import { Typography } from '@/components/common/typography';
 import { useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
-import { useEffect, useRef, useState } from 'react';
-import toast from 'react-hot-toast';
+import { useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
 import LoginPageLogo from './components/login-page-logo';
@@ -10,34 +11,10 @@ import SidebarLogo from './components/sidebar-logo';
 
 const Customization = () => {
   const { expanded } = useSidebarStore();
-  const [files, setFiles] = useState<File[]>([]);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
-
-  const setMediaFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files) return;
-    const selected = Array.from(e.target.files);
-    const combined = [...files, ...selected];
-
-    if (combined.length > 5) {
-      toast.error('You can select a maximum of 5 files.');
-      return;
-    }
-
-    setFiles(combined);
-    e.target.value = '';
-  };
-
-  const removeMedia = (index: number) => {
-    const filesData = files.filter((_, i) => i !== index);
-    setFiles(filesData);
-  };
-
-  useEffect(() => {
-    return () => {
-      files.forEach((file) => URL.revokeObjectURL(file as any));
-    };
-  }, [files]);
+  const [primaryColor, setPrimaryColor] = useState('#000000');
+  const [sidebarColor, setSidebarColor] = useState('#000000');
+  const [tabsColor, setTabsColor] = useState('#000000');
 
   return (
     <Fragment>
@@ -48,14 +25,86 @@ const Customization = () => {
 
       <div
         className={cn(
-          'bg-white mt-[2px] rounded-xl box-shadow h-[calc(100dvh-100px)] sm:h-[calc(100dvh-100px)] md:h-[calc(100dvh-100px)] lg:h-[calc(100dvh-100px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+          'space-y-6 bg-white mt-[2px] rounded-xl box-shadow h-[calc(100dvh-100px)] sm:h-[calc(100dvh-100px)] md:h-[calc(100dvh-100px)] lg:h-[calc(100dvh-100px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
           expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
         )}
       >
-        <div className='flex flex-col lg:flex-row'>
-          <SidebarLogo />
-          <LoginPageLogo />
-          
+        <div className="grid grid-cols-1 md:grid-cols-2">
+          <div className="flex justify-center items-center">
+            <SidebarLogo />
+          </div>
+          <div className='flex justify-center items-center'>
+            <LoginPageLogo />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-4">
+          <div className="relative w-full lg:w-full">
+            <Typography variant="small" className="flex flex-col font-bold justify-center items-center mb-3">
+              Change Primary Color
+            </Typography>
+
+            <div className="relative w-full">
+              <input
+                type="color"
+                className="bg-white h-12 w-full rounded-2xl"
+                value={primaryColor}
+                onChange={(e) => setPrimaryColor(e.target.value)}
+              />
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <Typography variant="small" className="text-white drop-shadow-sm">
+                  {primaryColor}
+                </Typography>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative w-full lg:w-full">
+            <Typography variant="small" className="flex flex-col font-bold justify-center items-center mb-3">
+              Change Sidebar Color
+            </Typography>
+            <div className="relative w-full">
+              <input
+                type="color"
+                className="bg-white h-12 w-full rounded-2xl"
+                onChange={(e) => setSidebarColor(e.target.value)}
+                value={sidebarColor}
+              />
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <Typography variant="small" className="text-white drop-shadow-sm">
+                  {sidebarColor}
+                </Typography>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-4">
+          <div className="relative w-full lg:w-full">
+            <Typography variant="small" className="flex flex-col font-bold justify-center items-center mb-3">
+              Change Tabs Color
+            </Typography>
+            <div className="relative w-full">
+              <input
+                type="color"
+                className="bg-white h-12 w-[100%] rounded-2xl"
+                onChange={(e) => setTabsColor(e.target.value)}
+                placeholder="change color"
+                value={tabsColor}
+              />
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <Typography variant="small" className="text-white drop-shadow-sm">
+                  {tabsColor}
+                </Typography>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex justify-center pt-[17%] h-full">
+          <LoadingButton isLoading={loading} className="w-[15%] py-2 px-14 font-bold">
+            Submit
+          </LoadingButton>
         </div>
       </div>
     </Fragment>

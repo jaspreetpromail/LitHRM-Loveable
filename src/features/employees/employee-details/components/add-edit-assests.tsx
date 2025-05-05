@@ -1,15 +1,14 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
-import TextAreaField from '@/components/form/form-text-area';
 import SelectField from '@/components/form/select-field';
-import TagsInput from '@/components/form/tags-input';
 import TextField from '@/components/form/text-field';
 
 import { Form } from '@/components/ui/form';
 import { DESCRIPTION_TYPE } from '@/constants/select-options';
 import { create, update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
+import { IRAssets } from '@/types/assets-access';
 import { removeKey } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
 import JoditEditor from 'jodit-react';
@@ -32,16 +31,18 @@ const Schema = z.object({
 export type AssetsInput = z.TypeOf<typeof Schema>;
 
 const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => {
+  const { id } = useParams();
   const editor = useRef(null);
   const [content, setContent] = useState('');
-  const { id } = useParams();
   const [loading, setLoading] = useState(false);
   const { dialogs, onDialogChange, data } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0;
 
+  const placeholder = isEditTrue ? '' : 'add Assets/access Details';
+
   const config = useMemo(
     () => ({
-      placeholder: 'add assets details.....',
+      placeholder: placeholder,
       readonly: false,
       statusbar: false,
       addNewLine: false,
@@ -85,12 +86,20 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
     };
     try {
       setLoading(true);
-
-      const response = await create<AssetsInput, AssetsInput>('assetDetails', payload);
-      if (response) {
-        onDialogChange(dialogKey, false);
-        form.reset();
-        refetch();
+      if (data) {
+        const response = await update<AssetsInput, IRAssets>('assetDetails', assetId, payload);
+        if (response) {
+          onDialogChange(dialogKey, false);
+          form.reset();
+          refetch();
+        }
+      } else {
+        const response = await create<AssetsInput, IRAssets>('assetDetails', payload);
+        if (response) {
+          onDialogChange(dialogKey, false);
+          form.reset();
+          refetch();
+        }
       }
     } catch (error) {
       console.log(error);
@@ -99,9 +108,26 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
     }
   };
 
+  const fillForm = (data?: any) => {
+    form.reset({
+      serialNumber: data.serialNumber ? data.serialNumber : '',
+      title: data.title || '',
+      descriptionType: data.descriptionType || '',
+    });
+  };
+
+  useEffect(() => {
+    if (data) {
+      fillForm(data);
+      setContent(data.description || '');
+    }
+  }, [data]);
+
   useEffect(() => {
     return () => {
       form.reset();
+      setContent('');
+      fillForm({});
     };
   }, [dialogs[dialogKey]]);
 

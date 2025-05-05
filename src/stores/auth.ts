@@ -7,8 +7,12 @@ import { resetStore } from './';
 type State = {
   session?: SessionModel;
   user?: UserModel;
+  admin_session?: SessionModel;
+  admin_user?: UserModel;
   isAuthenticated: boolean;
   login: (model: AuthModel) => void;
+  access_login: (model: AuthModel) => void;
+  access_exit: () => void;
   logout: () => void;
   update: (user: UserModel) => void;
   reset: () => void;
@@ -28,6 +32,20 @@ export const useAuthStore = create(
             state.user = model;
             state.isAuthenticated = true;
           }),
+        access_login: (model) =>
+          set((state) => {
+            state.admin_session = state.session;
+            state.admin_user = state.user;
+            state.session = model.session;
+            state.user = model;
+            state.isAuthenticated = true;
+          }),
+        access_exit: () => set((state) => {
+          state.session = state.admin_session;
+          state.user = state.admin_user;
+          state.admin_session = undefined;
+          state.admin_user = undefined;
+        }),
         logout: () =>
           set((state) => {
             state.user = undefined;
@@ -45,6 +63,8 @@ export const useAuthStore = create(
             state.session = undefined;
             state.user = undefined;
             state.isAuthenticated = false;
+            state.admin_user = undefined;
+            state.admin_session = undefined;
           }),
       })),
       {

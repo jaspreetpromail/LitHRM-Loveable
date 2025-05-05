@@ -16,6 +16,7 @@ import { IWorkShift } from '@/types/work-shift';
 import { IAssets } from '@/features/employees/employee-details/components/assests-list';
 import { ISalary } from '@/types/salary';
 import { ILeaveBalance } from '@/types/leave-management';
+import { IRAssets } from '@/types/assets-access';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');
@@ -46,11 +47,12 @@ const useLeaveRulesStore = createEntityStore<INoticeRule>('leave-rules');
 const useWorkShiftStore = createEntityStore<IWorkShift>('work-shift');
 const useSalaryStructureStore = createEntityStore<ISalaryStructure>('salary-structure');
 const useSalaryStore = createEntityStore<ISalary>('salary');
-const useAssetsStore = createEntityStore<IAssets>('assets');
+const useAssetsStore = createEntityStore<IRAssets>('assets');
 const useIncentivesStore = createEntityStore<any>('incentives');
-
+const useWorkChartStore = createEntityStore<any>('workStore');
 
 const resetStore = () => {
+  useWorkChartStore.getState().reset?.();
   useAlertStore.getState().reset?.();
   useAuthStore.getState().reset?.();
   useDialogStore.getState().reset?.();
@@ -87,11 +89,51 @@ const resetStore = () => {
   useSalaryStore.getState().reset?.();
   useAssetsStore.getState().reset?.();
   useIncentivesStore.getState().reset?.();
+};
 
+const resetStoreWithoutAuth = () => {
+  useWorkChartStore.getState().reset?.();
+  useAlertStore.getState().reset?.();
+  useDialogStore.getState().reset?.();
+  useLoadingStore.getState().reset?.();
+  useSidebarStore.getState().reset?.();
+  useCategoryTabsStore.getState().reset?.();
+  useEmployeeStore.getState().reset?.();
+  useAttendanceStore.getState().reset?.();
+  useRolesStore.getState().reset?.();
+  useLeaveStore.getState().reset?.();
+  useHolidaysStore.getState().reset?.();
+  useDepartmentsStore.getState().reset?.();
+  useRatingStore.getState().reset?.();
+  useValuesStore.getState().reset?.();
+  useDesignationStore.getState().reset?.();
+  usePoliciesStore.getState().reset?.();
+  useProjectsStore.getState().reset?.();
+  useCategoriesStore.getState().reset?.();
+  useRatingManagementStore.getState().reset?.();
+  useRatingFactorsStore.getState().reset?.();
+  useDesignationOptionsStore.getState().reset?.();
+  usePoliciesCategoryStore.getState().reset?.();
+  useDepartmentRatingFactorStore.getState().reset?.();
+  useMyRatingStore.getState().reset?.();
+  useTimelinesStore.getState().reset?.();
+  useFactorStore.getState().reset?.();
+  useManageLeaveTypeStore.getState().reset?.();
+  useLeaveBalanceStore.getState().reset?.();
+  useDocumentsStore.getState().reset?.();
+  useLeaveRulesStore.getState().reset?.();
+  useWorkShiftStore.getState().reset?.();
+  useLeavePendigsStore.getState().reset?.();
+  useSalaryStructureStore.getState().reset?.();
+  useSalaryStore.getState().reset?.();
+  useAssetsStore.getState().reset?.();
+  useIncentivesStore.getState().reset?.();
 };
 
 export {
   resetStore,
+  resetStoreWithoutAuth,
+  useWorkChartStore,
   useAlertStore,
   useAuthStore,
   useCategoriesStore,

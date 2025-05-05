@@ -190,7 +190,6 @@ const AttendanceCalendar = () => {
                     let tooltipContent = '';
                     let content = {};
                     let cellStyle = '';
-                    console.log(status);
                     switch (status) {
                       case 'Sunday':
                         tooltipContent = 'Weekend';

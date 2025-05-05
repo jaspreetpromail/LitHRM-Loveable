@@ -1,91 +1,108 @@
 import { ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Typography } from '@/components/common/typography';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Typography } from '@/components/common/typography';
-import { useDialogStore } from '@/stores/dialog';
-import { useAuthStore } from '@/stores/auth';
 import { Paths } from '@/constants';
-import Logout from './logout';
+import { useAuthStore } from '@/stores/auth';
+import { useDialogStore } from '@/stores/dialog';
 import EmployeeChangePassword from './components/employee-change-password';
+import Logout from './logout';
+import { useRouteNavigator } from '@/hooks';
+import { resetStoreWithoutAuth } from '@/stores';
 
 interface CommonProps {
   children: ReactNode;
 }
 
 const Header: React.FC<CommonProps> = ({ children }) => {
-  const navigate = useNavigate();
-  const user = useAuthStore((store) => store.user);
+  const { goToRoute } = useRouteNavigator();
   const { onDialogChange } = useDialogStore();
 
+  const { user, admin_session, access_exit } = useAuthStore();
+
   const handleProfileClick = () => {
-    navigate(Paths.DASHBOARD);
+    goToRoute(Paths.DASHBOARD);
   };
 
   const handleLogoutClick = () => {
     onDialogChange('logout', true);
   };
 
+  const handleExit = () => {
+    resetStoreWithoutAuth();
+    access_exit();
+    goToRoute('/employees');
+  };
+
   return (
-    <header className="w-full z-50 bg-white sticky top-0 py-2">
-      <div className="flex justify-between items-center gap-3">
-        <div className="flex gap-1 items-center justify-between w-full">{children}</div>
-        <div className="flex items-center gap-2">
-          <div className="hidden sm:flex flex-col justify-end">
-            <Typography variant="small">{user?.fullName}</Typography>
-            <Typography variant="small">{user?.email}</Typography>
-          </div>
-          {/* <Separator /> */}
-          <DropdownMenu>
-            <DropdownMenuTrigger className="focus:outline-none">
-              <Avatar className="border border-theme-border">
-                <AvatarImage src={user?.imgUrl} />
-                <AvatarFallback>
-                  <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                </AvatarFallback>
-              </Avatar>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="mr-4">
-              <DropdownMenuLabel>
-                <div className="flex gap-2">
-                  <Avatar className="border border-theme-border">
-                    <AvatarImage src={user?.imgUrl} />
-                    <AvatarFallback>
-                      <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex flex-col justify-center">
-                    <Typography variant="small">{user?.fullName}</Typography>
-                    <Typography variant="small">{user?.email}</Typography>
+    <>
+      <header className="w-full z-50 bg-white sticky top-0 py-2">
+        <div className="flex justify-between items-center gap-3">
+          <div className="flex gap-1 items-center justify-between w-full">{children}</div>
+          <div className="flex items-center gap-2">
+            <div className="hidden sm:flex flex-col justify-end">
+              <Typography variant="small">{user?.fullName}</Typography>
+              <Typography variant="small">{user?.email}</Typography>
+            </div>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger className="focus:outline-none">
+                <Avatar className="border border-theme-border">
+                  <AvatarImage src={user?.imgUrl} />
+                  <AvatarFallback>
+                    <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
+                  </AvatarFallback>
+                </Avatar>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="mr-4">
+                <DropdownMenuLabel>
+                  <div className="flex gap-2">
+                    <Avatar className="border border-theme-border">
+                      <AvatarImage src={user?.imgUrl} />
+                      <AvatarFallback>
+                        <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex flex-col justify-center">
+                      <Typography variant="small">{user?.fullName}</Typography>
+                      <Typography variant="small">{user?.email}</Typography>
+                    </div>
                   </div>
-                </div>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleProfileClick}>
-                <Typography variant="small">Profile</Typography>
-              </DropdownMenuItem>
-              {user?.role?.code === 'EMPLOYEE' && (
-                <DropdownMenuItem onClick={() => onDialogChange('emp-change-password', true, { id: user?.id })}>
-                  <Typography variant="small">Change Password</Typography>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleProfileClick}>
+                  <Typography variant="small">Profile</Typography>
                 </DropdownMenuItem>
-              )}
-              <DropdownMenuItem onClick={handleLogoutClick}>
-                <Typography variant="small">Logout</Typography>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                {user?.role?.code === 'EMPLOYEE' && (
+                  <DropdownMenuItem onClick={() => onDialogChange('emp-change-password', true, { id: user?.id })}>
+                    <Typography variant="small">Change Password</Typography>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem onClick={handleLogoutClick}>
+                  <Typography variant="small">Logout</Typography>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {admin_session && (
+              <Button variant={'outline'} size={'sm'} onClick={() => handleExit()}>
+                Exit
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
-      <Logout dialogKey="logout" />
-      <EmployeeChangePassword dialogKey="emp-change-password" />
-    </header>
+        <Logout dialogKey="logout" />
+        <EmployeeChangePassword dialogKey="emp-change-password" />
+      </header>
+    </>
   );
 };
 

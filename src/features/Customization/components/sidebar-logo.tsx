@@ -1,6 +1,4 @@
-import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
-import { useSidebarStore } from '@/stores';
 import { X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -14,15 +12,43 @@ const SidebarLogo = () => {
   const setMediaFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
     const selected = Array.from(e.target.files);
-    const combined = [...files, ...selected];
+    const validFiles: File[] = [];
 
-    if (combined.length > 5) {
-      toast.error('You can select a maximum of 5 files.');
-      return;
-    }
+    const checkDimensions = (file: File): Promise<boolean> => {
+      return new Promise((resolve) => {
+        if (file.type.includes('image')) {
+          const img = new Image();
+          const objectURL = URL.createObjectURL(file);
+          img.onload = () => {
+            URL.revokeObjectURL(objectURL);
+            if (img.width !== 129 || img.height !== 44) {
+              toast.error(`Image "${file.name}" must be exactly 129x44 pixels.`);
+              resolve(false);
+            } else {
+              resolve(true);
+            }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(objectURL);
+            resolve(false);
+          };
+          img.src = objectURL;
+        } else {
+          resolve(true);
+        }
+      });
+    };
 
-    setFiles(combined);
-    e.target.value = '';
+    Promise.all(selected.map(checkDimensions)).then((results) => {
+      selected.forEach((file, index) => {
+        if (results[index]) {
+          validFiles.push(file);
+        }
+      });
+
+      setFiles(validFiles);
+      e.target.value = '';
+    });
   };
 
   const removeMedia = (index: number) => {
@@ -38,90 +64,76 @@ const SidebarLogo = () => {
 
   return (
     <Fragment>
-        <div className="space-y-4 w-full lg:w-[40%] pt-4 px-4 flex flex-col items-center justify-center">
-          <Typography variant="body" className="flex flex-col font-bold justify-center items-center">
-            Sidebar Logo
-          </Typography>
-          <div
-            className="w-full h-28 flex justify-center border-2 border-dashed rounded-lg relative"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <input
-              type="file"
-              hidden={true}
-              maxLength={5}
-              ref={fileInputRef}
-              onClick={(e) => (e.currentTarget.value = '')}
-              onChange={setMediaFile}
-              multiple
-              accept=".png, .jpeg, .jpg, .heic, .heif, .pdf, .webp"
-            />
+      <div className="space-y-4 w-max pt-4 px-4 flex flex-col items-center justify-center text-center">
+        <Typography variant="small" className="flex flex-col font-bold justify-center items-center">
+          Sidebar Logo
+        </Typography>
+        <div
+          className="w-[129px] h-[44px] flex justify-center border-2 border-dashed rounded-lg relative cursor-pointer"
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <input
+            type="file"
+            hidden={true}
+            ref={fileInputRef}
+            onClick={(e) => (e.currentTarget.value = '')}
+            onChange={setMediaFile}
+            accept=".png, .jpeg, .jpg, .heic, .heif, .pdf, .webp"
+          />
+          <div className="flex justify-center items-center">
+            {files.map((file, i) => {
+              const objectURL = URL.createObjectURL(file);
+              return (
+                <div key={i} className="relative w-[129px] h-[44px] bg-gray-100 rounded-lg border group">
+                  {file.type.includes('image') && (
+                    <img src={objectURL} alt="" className="w-[129px] h-[44px] object-contain" />
+                  )}
+                  {file.type.includes('pdf') && (
+                    <iframe src={objectURL} height="44px" width="129px" className="rounded-lg"></iframe>
+                  )}
 
-            <div className="grid grid-cols-4 gap-3 md:flex md:justify-center md:items-center">
-              {files.map((file, i) => {
-                const objectURL = URL.createObjectURL(file);
-                return (
-                  <div key={i} className="relative w-28 h-28 bg-gray-100 rounded-lg border ">
-                    {file.type.includes('image') && (
-                      <img src={URL.createObjectURL(file)} alt="" className="w-full h-full object-contain" />
-                    )}
-                    {file.type.includes('pdf') && (
-                      <iframe src={objectURL} height="112px" width="100%" className="rounded-lg"></iframe>
-                    )}
-                    {/* <div
-                      onClick={() => removeMedia(i)}
-                      className="bg-gray-300 rounded-full w-5 h-5 flex justify-center items-center -right-1 -top-2 absolute"
-                    >
-                      <X size={16} />
-                    </div> */}
-                  </div>
-                );
-              })}
-            </div>
-
-              <>
-                {files.map((file, i) => (
-                  <div key={i} className="flex justify pt-1">
+                  <div className="absolute right-[-30px] top-0 flex flex-col gap-1">
                     <div
                       onClick={(e) => {
                         e.stopPropagation();
                         removeMedia(i);
                       }}
-                      className="w-8 h-8 flex items-center rounded-full bg-gray-300 justify-center absolute right-12"
+                      className="w-5 h-5 flex items-center rounded-full bg-gray-300 justify-center"
                     >
                       <X size={16} />
                     </div>
+
+                    <div
+                      onClick={(e) => {
+                        fileInputRef.current?.click();
+                        e.stopPropagation();
+                        e.preventDefault();
+                      }}
+                      className="h-5 w-5 flex items-center rounded-full bg-gray-300 justify-center"
+                    >
+                      <img src="/images/upload-ic.svg" className="h-8 w-8" />
+                    </div>
                   </div>
-                ))}
-              </>
-
-              {files.map((file, i) => (
-                <div
-                  key={i}
-                  onClick={(e) => {
-                    fileInputRef.current?.click(), e.stopPropagation(), e.preventDefault();
-                  }}
-                  className="h-8 w-8 flex items-center rounded-full bg-gray-300 justify-center absolute right-2 top-1"
-                >
-                  <img src="/images/upload-ic.svg" className="h-8 w-8" />
                 </div>
-              ))}
-
-            {files.length === 0 && (
-              <Typography
-                variant="body-small"
-                className="absolute inset-0 flex items-center justify-center text-gray-400 pointer-events-none"
-              >
-                Select Image
-              </Typography>
-            )}
+              );
+            })}
           </div>
 
-          <div className="flex items-center justify-center">
-            <LoadingButton isLoading={loading}>Submit</LoadingButton>
-          </div>
+          {files.length === 0 && (
+            <Typography
+              variant="body-small"
+              className="absolute inset-0 flex items-center justify-center text-gray-400 pointer-events-none"
+            >
+              Select Image
+            </Typography>
+          )}
         </div>
+        <Typography variant="small" className="text-gray-400">
+          Upload file with dimensions 129x44px, in JPG or PNG formats.
+        </Typography>
+      </div>
     </Fragment>
   );
 };
+
 export default SidebarLogo;
