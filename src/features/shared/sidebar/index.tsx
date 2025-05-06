@@ -7,6 +7,7 @@ import { Fragment, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import './../shared.scss';
 import { useAuthStore } from '@/stores';
+import { useSidebarLogoStore } from '@/stores/sidebar-logo';
 
 const SIDEBAR_ITEMS = [
   {
@@ -81,7 +82,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     roles: ['SUPER_ADMIN'],
   },
- 
+
   {
     path: Paths.NOTICE_BOARD,
     title: 'Notice Board',
@@ -159,13 +160,11 @@ const SIDEBAR_ITEMS = [
         path: Paths.SALARY_STRUCTURE,
         title: 'Salary Structure',
         extras: false,
-       
       },
       {
         path: Paths.CUSTOMIZATION,
         title: 'Customization',
         extras: false,
-       
       },
     ],
   },
@@ -211,14 +210,11 @@ const SIDEBAR_ITEMS = [
 
 const Sidebar = (): JSX.Element => {
   const { expanded, toggleExpanded, isSmallExpanded, expandedMenus, setExpandedMenus } = useSidebarStore();
-
   const { user } = useAuthStore();
-
   const role_type = user!.role?.code;
-
   const tabs = SIDEBAR_ITEMS.filter((tab) => tab.roles.includes(role_type));
-
   const isAboveMediumScreens = useMediaQuery('(max-width:768px)');
+  const { logoUrl } = useSidebarLogoStore();
 
   useEffect(() => {
     if (isAboveMediumScreens) {
@@ -245,7 +241,11 @@ const Sidebar = (): JSX.Element => {
           'h-16 flex duration-500 transition-opacity justify-center px-5 pb-5 m-0',
         )}
       >
-        <img src="/images/logo/logo.svg" />
+        <img
+          src={logoUrl || '/images/logo/logo.svg'}
+          alt="Sidebar Logo"
+          className="w-[129px] h-[44px] object-contain"
+        />
       </div>
       <div className="flex gap-3 pt-4 flex-col overflow-scroll h-[calc(100dvh-104px)] no-scrollbar ">
         {tabs.length > 0 &&
