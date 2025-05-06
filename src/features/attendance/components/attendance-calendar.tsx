@@ -11,6 +11,7 @@ import { ResponsiveContainer } from 'recharts';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import AttendanceDetails from './attendance-details';
 import { IHoliday, ILeave } from '@/types/leaves';
+import { useAttendanceCalendarStore } from './attendance-store';
 
 const LegendItem = ({ color, label }: { color: string; label: string }) => (
   <div className="flex items-center gap-1">
@@ -23,7 +24,7 @@ const AttendanceCalendar = () => {
   const { entities, filters, setEntities } = useAttendanceStore();
   const { entities: leaves, setEntities: setLeaves } = useLeaveStore();
   const { entities: holidays, setEntities: setHolidays } = useHolidaysStore();
-
+  const { setCurrentMonthDate } = useAttendanceCalendarStore();
   const [isLoading, setLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
 
@@ -90,11 +91,6 @@ const AttendanceCalendar = () => {
     onDialogChange('attendance-details', true, item);
   };
 
-  const nextClick = (m: any) => {
-    console.log(m);
-    console.log('d');
-  };
-
   const dates = entities?.map((atten) => ({
     ...atten,
     status: atten.status,
@@ -124,6 +120,16 @@ const AttendanceCalendar = () => {
     return today === dateStr;
   };
 
+  const handleMonthChange = (newMonth: Date) => {
+    setCurrentMonthDate(newMonth);
+  };
+
+  useEffect(() => {
+    const now = new Date();
+    const firstDate = new Date(now.getFullYear(), now.getMonth(), 1);
+    setCurrentMonthDate(firstDate);
+  }, []);
+
   return (
     <Fragment>
       <div className="w-full md:w-max lg:h-max xl:h-max 2xl:h-max my-4 bg-white shadow-md rounded-xl p-4 md:p-6 flex flex-col items-center justify-center ml-6 mr-2">
@@ -137,8 +143,7 @@ const AttendanceCalendar = () => {
               <Calendar
                 disabled={(date) => date < new Date('1900-01-01')}
                 showOutsideDays={false}
-                onNextClick={(e) => nextClick(e)}
-                onPrevClick={(e) => nextClick(e)}
+                onMonthChange={handleMonthChange}
                 className="p-0"
                 classNames={{
                   cell: 'w-14 md:w-[72px] lg:w-12 xl:w-24 h-10 lg:h-10 xl:h-12 flex items-center justify-center',
