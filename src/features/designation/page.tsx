@@ -173,7 +173,7 @@ const Designation = () => {
                             size={'sm'}
                             variant={'outline'}
                             onClick={() => editDesignation(item)}
-                            className="border-orange-400"
+                            className="border-primary"
                           >
                             <Edit size={16} />
                           </Button>

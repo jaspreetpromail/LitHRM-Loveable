@@ -1,4 +1,5 @@
 import { Typography } from '@/components/common/typography';
+import { useSidebarLogoStore } from '@/stores/sidebar-logo';
 import { X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -7,7 +8,7 @@ import { Fragment } from 'react/jsx-runtime';
 const SidebarLogo = () => {
   const [files, setFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [loading, setLoading] = useState<boolean>(false);
+  const { logoUrl, setLogoUrl } = useSidebarLogoStore();
 
   const setMediaFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
@@ -22,7 +23,7 @@ const SidebarLogo = () => {
           img.onload = () => {
             URL.revokeObjectURL(objectURL);
             if (img.width !== 129 || img.height !== 44) {
-              toast.error(`Image "${file.name}" must be exactly 129x44 pixels.`);
+              toast.error(`Image "${file.name}" must be 129x44 pixels.`);
               resolve(false);
             } else {
               resolve(true);
@@ -43,9 +44,12 @@ const SidebarLogo = () => {
       selected.forEach((file, index) => {
         if (results[index]) {
           validFiles.push(file);
+          if (validFiles.length === 1) {
+            setLogoUrl(URL.createObjectURL(file));
+            toast.success('Logo updated!');
+          }
         }
       });
-
       setFiles(validFiles);
       e.target.value = '';
     });
@@ -54,23 +58,27 @@ const SidebarLogo = () => {
   const removeMedia = (index: number) => {
     const filesData = files.filter((_, i) => i !== index);
     setFiles(filesData);
+    if (filesData.length === 0) setLogoUrl(null);
   };
+
+  const triggerFileInput = () => fileInputRef.current?.click();
 
   useEffect(() => {
     return () => {
       files.forEach((file) => URL.revokeObjectURL(file as any));
+      if (logoUrl) URL.revokeObjectURL(logoUrl);
     };
-  }, [files]);
+  }, [files, logoUrl]);
 
   return (
     <Fragment>
       <div className="space-y-4 w-max pt-4 px-4 flex flex-col items-center justify-center text-center">
-        <Typography variant="small" className="flex flex-col font-bold justify-center items-center">
+        <Typography variant="body-small" className="flex flex-col justify-center items-center">
           Sidebar Logo
         </Typography>
         <div
           className="w-[129px] h-[44px] flex justify-center border-2 border-dashed rounded-lg relative cursor-pointer"
-          onClick={() => fileInputRef.current?.click()}
+          onClick={triggerFileInput}
         >
           <input
             type="file"
@@ -78,7 +86,7 @@ const SidebarLogo = () => {
             ref={fileInputRef}
             onClick={(e) => (e.currentTarget.value = '')}
             onChange={setMediaFile}
-            accept=".png, .jpeg, .jpg, .heic, .heif, .pdf, .webp"
+            accept=".png, .jpeg, .jpg, .heic, .heif, .webp"
           />
           <div className="flex justify-center items-center">
             {files.map((file, i) => {
@@ -88,10 +96,6 @@ const SidebarLogo = () => {
                   {file.type.includes('image') && (
                     <img src={objectURL} alt="" className="w-[129px] h-[44px] object-contain" />
                   )}
-                  {file.type.includes('pdf') && (
-                    <iframe src={objectURL} height="44px" width="129px" className="rounded-lg"></iframe>
-                  )}
-
                   <div className="absolute right-[-30px] top-0 flex flex-col gap-1">
                     <div
                       onClick={(e) => {
@@ -102,23 +106,20 @@ const SidebarLogo = () => {
                     >
                       <X size={16} />
                     </div>
-
                     <div
                       onClick={(e) => {
-                        fileInputRef.current?.click();
                         e.stopPropagation();
-                        e.preventDefault();
+                        triggerFileInput();
                       }}
                       className="h-5 w-5 flex items-center rounded-full bg-gray-300 justify-center"
                     >
-                      <img src="/images/upload-ic.svg" className="h-8 w-8" />
+                      <img src="/images/upload-ic.svg" className="h-6 w-6" />
                     </div>
                   </div>
                 </div>
               );
             })}
           </div>
-
           {files.length === 0 && (
             <Typography
               variant="body-small"

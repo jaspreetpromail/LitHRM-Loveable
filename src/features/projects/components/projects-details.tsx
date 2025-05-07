@@ -246,7 +246,7 @@ const ProjectsDetails = () => {
                   </td>
                   <td align="right" className="pr-4 p-2">
                     <div className="flex justify-end w-full gap-2 md:flex-col lg:flex-row">
-                      <Button size={'sm'} variant={'outline'} className="border-orange-400">
+                      <Button size={'sm'} variant={'outline'} className="border-primary">
                         <Edit size={16} onClick={() => onDialogChange('add-edit-task', true, task)} />
                       </Button>
                       <Button size={'sm'} variant={'outline'} className="border-red-500 text-red-500">

@@ -125,7 +125,7 @@ const SalaryStructureDetail = () => {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="border-orange-400"
+                            className="border-primary"
                             onClick={() =>
                               onDialogChange('add-edit-components', true, {
                                 item: component,

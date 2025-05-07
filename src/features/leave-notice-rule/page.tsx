@@ -200,7 +200,7 @@ const LeaveNoticeRule = () => {
                           <Button
                             size={'sm'}
                             variant={'outline'}
-                            className="border-orange-400"
+                            className="border-primary"
                             onClick={() => onDialogChange('add-edit-notice-rule', true, item)}
                           >
                             <Edit size={16} />
@@ -314,7 +314,7 @@ const LeaveNoticeRule = () => {
                             <Button
                               size="sm"
                               variant="outline"
-                              className="border-orange-400"
+                              className="border-primary"
                               onClick={() => onDialogChange('add-edit-max-rule', true, item)}
                             >
                               <Edit size={16} />

@@ -150,7 +150,7 @@ const EditPolicy = () => {
 
                 <LoadingButton
                   isLoading={policyLoading}
-                  className="bg-orange-400 py-2 px-8 text-white font-bold rounded hover:bg-orange-400"
+                  className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
                 >
                   Save
                 </LoadingButton>

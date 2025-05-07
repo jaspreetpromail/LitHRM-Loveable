@@ -6,9 +6,55 @@ import cn from '@/utils/cn';
 import { Fragment } from 'react/jsx-runtime';
 import AttendanceCalendar from '../components/attendance-calendar';
 import WeeklyWorkChart from '../components/weekly-work-chart';
+import { useEffect, useState } from 'react';
+import { useAttendanceCalendarStore } from '../components/attendance-store';
+import { get, search } from '@/http/generic-api';
+import { IEmployee } from '@/types/employee';
+import toast from 'react-hot-toast';
+import { IWeeklyData } from '@/types/attandance';
 
 const EmployeeAttendance = () => {
+  const [loading, setLoading] = useState<boolean>(false);
   const { expanded } = useSidebarStore();
+  const [employeeAttendance, setEmployeeAttendance] = useState<IWeeklyData | null>(null);
+  const [employeeId, setEmployeeId] = useState<string | null>(null);
+  const { currentMonthDate } = useAttendanceCalendarStore();
+
+  const fetchEmployee = async () => {
+    try {
+      setLoading(true);
+      const response = await get<IEmployee>('profiles/me');
+      if (response && response.id) {
+        if (currentMonthDate) fetch(response.id);
+        setEmployeeId(response.id);
+      }
+    } catch (error) {
+      toast.error('Error getting Employees');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetch = async (id: string) => {
+    try {
+      setLoading(true);
+      const response = await search<IWeeklyData>('attendances/employee', { query: { date: currentMonthDate } }, id);
+      if (response) setEmployeeAttendance(response as IWeeklyData);
+    } catch (error) {
+      console.log(error);
+      toast.error('Unable to get employee Attendance');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchEmployee();
+  }, []);
+
+  useEffect(() => {
+    if (employeeId && currentMonthDate) fetch(employeeId);
+  }, [currentMonthDate, employeeId]);
 
   return (
     <Fragment>
@@ -25,55 +71,72 @@ const EmployeeAttendance = () => {
             expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
           )}
         >
-          <div className="flex flex-col lg:flex-row">
+          <div className="flex flex-col lg:flex-row mr-8">
             <div className="">
               <AttendanceCalendar />
             </div>
-            <div className="mr-8">
+            <div className="mr-8 lg:mr-0 ml-6 md:ml-1 ">
               <WeeklyWorkChart />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 px-4 sm:px-6 py-6">
-            <div className="flex lg:h-[100px] xl:h-[150px] 2xl:h-[110px] items-center justify-center gap-2 p-2 bg-white rounded-xl shadow-md text-center transition-transform hover:scale-[1.02]">
-              <img src="/images/attendance-ic.svg" alt="" className="h-10 w-10" />
-              <Typography variant="h3" className="text-black">
-                5
-              </Typography>
-              <Typography variant="small" className="text-gray-600">
-                Days Present this week
-              </Typography>
-            </div>
+            {loading ? (
+              <LoadingSkeleton />
+            ) : (
+              <div className="flex lg:h-[100px] xl:h-[150px] 2xl:h-[110px] items-center justify-center gap-2 p-2 bg-white rounded-xl shadow-md text-center transition-transform hover:scale-[1.02]">
+                <img src="/images/attendance-ic.svg" alt="" className="h-10 w-10" />
+                <Typography variant="body" className="font-medium">
+                  {employeeAttendance?.summary?.weeklyWorkingDays}
+                </Typography>
+                <Typography variant="small" className="text-gray-600">
+                  Days Present this week
+                </Typography>
+              </div>
+            )}
 
-            <div className="flex items-center justify-center gap-2 bg-white rounded-xl shadow-md p-2 text-center transition-transform hover:scale-[1.02]">
-              <img src="/images/g-clock-ic.svg" alt="" className="h-10 w-10" />
-              <Typography variant="h3" className="text-black">
-                40
-              </Typography>
-              <Typography variant="small" className="text-gray-600">
-                Hours Worked this week
-              </Typography>
-            </div>
+            {loading ? (
+              <LoadingSkeleton />
+            ) : (
+              <div className="flex items-center justify-center gap-2 bg-white rounded-xl shadow-md p-2 text-center transition-transform hover:scale-[1.02]">
+                <img src="/images/g-clock-ic.svg" alt="" className="h-10 w-10" />
+                <Typography variant="body" className="font-medium">
+                  {employeeAttendance?.summary?.weeklyWorkingHours}
+                </Typography>
+                <Typography variant="small" className="text-gray-600">
+                  Hours Worked this week
+                </Typography>
+              </div>
+            )}
 
-            <div className="flex items-center justify-center gap-2 bg-white rounded-xl shadow-md p-2 text-center transition-transform hover:scale-[1.02]">
-              <img src="/images/r-clock-1c.svg" alt="" className="h-10 w-10" />
-              <Typography variant="h3" className="text-black">
-                1
-              </Typography>
-              <Typography variant="small" className="text-gray-600">
-                Missed Clock-ins this week
-              </Typography>
-            </div>
+            {loading ? (
+              <LoadingSkeleton />
+            ) : (
+              <div className="flex items-center justify-center gap-2 bg-white rounded-xl shadow-md p-2 text-center transition-transform hover:scale-[1.02]">
+                <img src="/images/r-clock-1c.svg" alt="" className="h-10 w-10" />
+                <Typography variant="body" className="font-medium">
+                  {employeeAttendance?.summary?.missedCheckIn}
+                </Typography>
+                <Typography variant="small" className="text-gray-600">
+                  Missed Check-in this week
+                </Typography>
+              </div>
+            )}
 
-            <div className="flex items-center justify-center gap-2 bg-white rounded-xl shadow-md p-2 text-center transition-transform hover:scale-[1.02]">
-              <img src="/images/r-clock-1c.svg" alt="" className="h-10 w-10" />
-              <Typography variant="h3" className="text-black">
-                1
-              </Typography>
-              <Typography variant="small" className="text-gray-600">
-                Missed Clock-outs this week
-              </Typography>
-            </div>
+            {loading ? (
+              <LoadingSkeleton />
+            ) : (
+              <div className="flex items-center justify-center gap-2 bg-white rounded-xl shadow-md p-2 text-center transition-transform hover:scale-[1.02]">
+                <img src="/images/r-clock-1c.svg" alt="" className="h-10 w-10" />
+                <Typography variant="body" className="font-medium">
+                  {employeeAttendance?.summary?.missedCheckOut}
+                </Typography>
+                <Typography variant="small" className="text-gray-600">
+                  Missed Check-out this week
+                </Typography>
+              </div>
+            )}
+
           </div>
         </div>
       </Fragment>
@@ -81,3 +144,9 @@ const EmployeeAttendance = () => {
   );
 };
 export default EmployeeAttendance;
+
+export function LoadingSkeleton({ className }: React.HTMLAttributes<HTMLDivElement>) {
+  return <div className={cn('animate-pulse rounded-md bg-gray-500/10 w-full h-10 xl:h-24', className)} />;
+}
+
+

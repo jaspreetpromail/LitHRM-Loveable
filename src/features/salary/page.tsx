@@ -187,7 +187,7 @@ const Salary = () => {
                             e.stopPropagation();
                             navigate(`${Paths.SALARY}/${salary?.id}`);
                           }}
-                          className="border-orange-400"
+                          className="border-primary"
                         >
                           <Edit size={16} />
                         </Button>

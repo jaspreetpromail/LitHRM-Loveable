@@ -119,7 +119,7 @@ const RatingFactors = () => {
                         size={'sm'}
                         variant={'outline'}
                         onClick={() => editFactor(item)}
-                        className="border-orange-400"
+                        className="border-primary"
                       >
                         <Edit size={16} />
                       </Button>

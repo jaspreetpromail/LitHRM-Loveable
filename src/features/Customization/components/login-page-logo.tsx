@@ -25,7 +25,7 @@ const LoginPageLogo = () => {
           img.onload = () => {
             URL.revokeObjectURL(objectURL);
             if (img.width !== 228 || img.height !== 78) {
-              toast.error(`Image "${file.name}" must be exactly 129x44 pixels.`);
+              toast.error(`Image "${file.name}" must be exactly 228x78px pixels.`);
               resolve(false);
             } else {
               resolve(true);
@@ -68,12 +68,12 @@ const LoginPageLogo = () => {
 
   return (
     <Fragment>
-      <div className="space-y-4 w-max pt-4 px-4 flex flex-col items-center justify-center">
-        <Typography variant="small" className="flex flex-col font-bold justify-center items-center">
+      <div className="space-y-4 w-max px-4 flex flex-col items-center justify-center">
+        <Typography variant="body-small" className="flex flex-col justify-center items-center">
           Login Page Logo
         </Typography>
         <div
-          className="w-[228px] h-[78px] flex justify-center border-2 border-dashed rounded-lg relative"
+          className="w-[228px] h-[78px] flex items-center justify-center border-2 border-dashed rounded-lg relative"
           onClick={() => fileInputRef.current?.click()}
         >
           <input

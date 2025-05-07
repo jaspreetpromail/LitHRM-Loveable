@@ -356,12 +356,12 @@ const SalaryDetails = () => {
           {id ? (
             <LoadingButton
               isLoading={loading}
-              className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400"
+              className="bg-primary py-3 px-20 text-white font-bold rounded hover:bg-primary"
             >
               Continue
             </LoadingButton>
           ) : (
-            <Button className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
+            <Button className="bg-primary py-3 px-20 text-white font-bold rounded hover:bg-primary">
               Continue
             </Button>
           )}

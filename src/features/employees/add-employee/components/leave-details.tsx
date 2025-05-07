@@ -139,7 +139,7 @@ const LeaveDetails = () => {
           </div>
         </div>
         <div className="flex items-center gap-4 justify-center">
-          <LoadingButton className="bg-orange-400 py-3 px-20 text-white font-bold rounded hover:bg-orange-400">
+          <LoadingButton className="bg-primary py-3 px-20 text-white font-bold rounded hover:bg-primary">
             Add Employee
           </LoadingButton>
         </div>

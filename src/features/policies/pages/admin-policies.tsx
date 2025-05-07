@@ -130,7 +130,7 @@ const AdminPolicies: React.FC = () => {
                               size={'sm'}
                               variant={'outline'}
                               onClick={() => navigate('/policies/edit/' + item.id)}
-                              className="border-orange-400"
+                              className="border-primary"
                             >
                               <Edit size={16} />
                             </Button>
