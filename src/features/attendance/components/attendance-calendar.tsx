@@ -133,12 +133,12 @@ const AttendanceCalendar = () => {
                 showOutsideDays={true}
                 className="p-0"
                 classNames={{
-                  cell: 'w-14 md:w-[72px] lg:w-12 xl:w-24 h-10 lg:h-10 xl:h-12 flex items-center justify-center',
+                  cell: 'w-14 md:w-[72px] lg:w-10 xl:w-20 h-10 lg:h-9 xl:h-12 flex items-center justify-center',
                   day: 'text-xs sm:text-sm font-medium',
                   day_selected: 'bg-blue-500 text-white',
                   day_outside: 'text-gray-400',
                   head_cell:
-                    'w-14 md:w-[72px] lg:w-12 xl:w-24 h-10 lg:h-10 xl:h-14 text-gray-500 font-normal text-xs text-center flex justify-center items-center',
+                    'w-14 md:w-[72px] lg:w-10 xl:w-20 h-10 lg:h-9 xl:h-14 text-gray-500 font-normal text-xs text-center flex justify-center items-center',
                 }}
                 modifiers={{
                   missedSwipe: (date: Date) => {
@@ -267,7 +267,7 @@ const AttendanceCalendar = () => {
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap justify-center items-center gap-3 mt-4 text-xs">
+        <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-5 justify-center items-center gap-3 mt-4 text-xs text-gray-600">
           <LegendItem color="bg-yellow-400" label="CheckedIn" />
           <LegendItem color="bg-red-300" label="On Leave" />
           <LegendItem color="bg-gray-300" label="MissedSwipe" />

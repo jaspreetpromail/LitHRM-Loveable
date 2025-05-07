@@ -73,7 +73,7 @@ const SidebarLogo = () => {
   return (
     <Fragment>
       <div className="space-y-4 w-max pt-4 px-4 flex flex-col items-center justify-center text-center">
-        <Typography variant="small" className="flex flex-col font-bold justify-center items-center">
+        <Typography variant="body-small" className="flex flex-col justify-center items-center">
           Sidebar Logo
         </Typography>
         <div

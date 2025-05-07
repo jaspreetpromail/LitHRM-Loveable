@@ -1,6 +1,6 @@
 import { useAuthStore } from '@/stores';
 import EmployeeDashboard from './pages/employee-dashboard';
-import AdminDashboard from './pages/admin-dashbaord';
+import AdminDashboard from './pages/admin-dashboard';
 
 const DashboardPage = () => {
   const user = useAuthStore((store) => store.user);

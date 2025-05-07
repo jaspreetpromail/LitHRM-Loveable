@@ -184,7 +184,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
               <div className="w-full">
                 {loading ? (
                   <LoadingSkeleton />
-                ) : (
+                ) : ( 
                   <SelectField
                     isMandatory={true}
                     name="designationId"
