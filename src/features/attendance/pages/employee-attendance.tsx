@@ -6,9 +6,55 @@ import cn from '@/utils/cn';
 import { Fragment } from 'react/jsx-runtime';
 import AttendanceCalendar from '../components/attendance-calendar';
 import WeeklyWorkChart from '../components/weekly-work-chart';
+import { useEffect, useState } from 'react';
+import { useAttendanceCalendarStore } from '../components/attendance-store';
+import { get, search } from '@/http/generic-api';
+import { IEmployee } from '@/types/employee';
+import toast from 'react-hot-toast';
+import { IWeeklyData } from '@/types/attandance';
 
 const EmployeeAttendance = () => {
+  const [isLoading, setLoading] = useState<boolean>(false);
   const { expanded } = useSidebarStore();
+  const [employeeAttendance, setEmployeeAttendance] = useState<IWeeklyData | null>(null);
+  const [employeeId, setEmployeeId] = useState<string | null>(null);
+  const { currentMonthDate } = useAttendanceCalendarStore();
+
+  const fetchEmployee = async () => {
+    try {
+      setLoading(true);
+      const response = await get<IEmployee>('profiles/me');
+      if (response && response.id) {
+        if (currentMonthDate) fetch(response.id);
+        setEmployeeId(response.id);
+      }
+    } catch (error) {
+      toast.error('Error getting Employees');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetch = async (id: string) => {
+    try {
+      setLoading(true);
+      const response = await search<IWeeklyData>('attendances/employee', { query: { date: currentMonthDate } }, id);
+      if (response) setEmployeeAttendance(response as IWeeklyData);
+    } catch (error) {
+      console.log(error);
+      toast.error('Unable to get employee Attendance');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchEmployee();
+  }, []);
+
+  useEffect(() => {
+    if (employeeId && currentMonthDate) fetch(employeeId);
+  }, [currentMonthDate, employeeId]);
 
   return (
     <Fragment>
@@ -38,7 +84,7 @@ const EmployeeAttendance = () => {
             <div className="flex lg:h-[100px] xl:h-[150px] 2xl:h-[110px] items-center justify-center gap-2 p-2 bg-white rounded-xl shadow-md text-center transition-transform hover:scale-[1.02]">
               <img src="/images/attendance-ic.svg" alt="" className="h-10 w-10" />
               <Typography variant="h3" className="text-black">
-                5
+                {employeeAttendance?.summary?.weeklyWorkingDays}
               </Typography>
               <Typography variant="small" className="text-gray-600">
                 Days Present this week
@@ -48,7 +94,7 @@ const EmployeeAttendance = () => {
             <div className="flex items-center justify-center gap-2 bg-white rounded-xl shadow-md p-2 text-center transition-transform hover:scale-[1.02]">
               <img src="/images/g-clock-ic.svg" alt="" className="h-10 w-10" />
               <Typography variant="h3" className="text-black">
-                40
+                {employeeAttendance?.summary?.weeklyWorkingHours}
               </Typography>
               <Typography variant="small" className="text-gray-600">
                 Hours Worked this week
@@ -58,7 +104,7 @@ const EmployeeAttendance = () => {
             <div className="flex items-center justify-center gap-2 bg-white rounded-xl shadow-md p-2 text-center transition-transform hover:scale-[1.02]">
               <img src="/images/r-clock-1c.svg" alt="" className="h-10 w-10" />
               <Typography variant="h3" className="text-black">
-                1
+                {employeeAttendance?.summary?.missedCheckIn}
               </Typography>
               <Typography variant="small" className="text-gray-600">
                 Missed Clock-ins this week
@@ -68,7 +114,7 @@ const EmployeeAttendance = () => {
             <div className="flex items-center justify-center gap-2 bg-white rounded-xl shadow-md p-2 text-center transition-transform hover:scale-[1.02]">
               <img src="/images/r-clock-1c.svg" alt="" className="h-10 w-10" />
               <Typography variant="h3" className="text-black">
-                1
+                {employeeAttendance?.summary?.missedCheckOut}
               </Typography>
               <Typography variant="small" className="text-gray-600">
                 Missed Clock-outs this week

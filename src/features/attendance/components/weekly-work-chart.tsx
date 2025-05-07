@@ -8,13 +8,14 @@ import toast from 'react-hot-toast';
 import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { useAttendanceCalendarStore } from './attendance-store';
 import { dateUtil } from '@/utils/date';
+import { IWeeklyData } from '@/types/attandance';
 
 const WeeklyWorkChart = () => {
   const [isLoading, setLoading] = useState<boolean>(false);
-  const { currentMonthDate } = useAttendanceCalendarStore();
   const [employeeAttendance, setEmployeeAttendance] = useState<any | null>(null);
   const [employeeId, setEmployeeId] = useState<string | null>(null);
-  const [endDate, setDate] = useState<Date | undefined>(currentMonthDate);
+  const { setCurrentMonthDate } = useAttendanceCalendarStore();
+  const [endDate, setDate] = useState<Date | undefined>(new Date());
 
   const fetchEmployee = async () => {
     try {
@@ -34,7 +35,7 @@ const WeeklyWorkChart = () => {
   const fetch = async (id: string) => {
     try {
       setLoading(true);
-      const response = await search<any>('attendances/employee', { query: { date: endDate } }, id);
+      const response = await search<IWeeklyData>('attendances/employee', { query: { date: endDate } }, id);
       if (response) setEmployeeAttendance(response);
     } catch (error) {
       console.log(error);
@@ -78,12 +79,12 @@ const WeeklyWorkChart = () => {
   }, []);
 
   useEffect(() => {
-    setDate(currentMonthDate);
-  }, [currentMonthDate]);
-
-  useEffect(() => {
     if (employeeId && endDate) fetch(employeeId);
   }, [endDate, employeeId]);
+
+  useEffect(() => {
+    if (endDate) setCurrentMonthDate(endDate);
+  }, [endDate]);
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1 w-full md:w-[590px] md:ml-6 lg:ml-2 lg:w-full bg-white rounded-xl p-4 shadow-md my-4">

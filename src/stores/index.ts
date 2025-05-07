@@ -17,6 +17,7 @@ import { IAssets } from '@/features/employees/employee-details/components/assest
 import { ISalary } from '@/types/salary';
 import { ILeaveBalance } from '@/types/leave-management';
 import { IRAssets } from '@/types/assets-access';
+import { IWeeklyData } from '@/types/attandance';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');
@@ -49,10 +50,10 @@ const useSalaryStructureStore = createEntityStore<ISalaryStructure>('salary-stru
 const useSalaryStore = createEntityStore<ISalary>('salary');
 const useAssetsStore = createEntityStore<IRAssets>('assets');
 const useIncentivesStore = createEntityStore<any>('incentives');
-const useWorkChartStore = createEntityStore<any>('workStore');
+const useWeeklyAttendanceChartStore = createEntityStore<IWeeklyData>('weekly-attendance-chart');
 
 const resetStore = () => {
-  useWorkChartStore.getState().reset?.();
+  useWeeklyAttendanceChartStore.getState().reset?.();
   useAlertStore.getState().reset?.();
   useAuthStore.getState().reset?.();
   useDialogStore.getState().reset?.();
@@ -92,7 +93,7 @@ const resetStore = () => {
 };
 
 const resetStoreWithoutAuth = () => {
-  useWorkChartStore.getState().reset?.();
+  useWeeklyAttendanceChartStore.getState().reset?.();
   useAlertStore.getState().reset?.();
   useDialogStore.getState().reset?.();
   useLoadingStore.getState().reset?.();
@@ -133,7 +134,7 @@ const resetStoreWithoutAuth = () => {
 export {
   resetStore,
   resetStoreWithoutAuth,
-  useWorkChartStore,
+  useWeeklyAttendanceChartStore,
   useAlertStore,
   useAuthStore,
   useCategoriesStore,
