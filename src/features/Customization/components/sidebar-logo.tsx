@@ -1,14 +1,17 @@
 import { Typography } from '@/components/common/typography';
 import { useSidebarLogoStore } from '@/stores/sidebar-logo';
 import { X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, Fragment } from 'react';
 import toast from 'react-hot-toast';
-import { Fragment } from 'react/jsx-runtime';
 
-const SidebarLogo = () => {
+interface SidebarLogoProps {
+  onFilesChange: (files: File[]) => void;
+}
+
+const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
   const [files, setFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const { logoUrl, setLogoUrl } = useSidebarLogoStore();
+  const { logoUrl } = useSidebarLogoStore();
 
   const setMediaFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
@@ -44,13 +47,10 @@ const SidebarLogo = () => {
       selected.forEach((file, index) => {
         if (results[index]) {
           validFiles.push(file);
-          if (validFiles.length === 1) {
-            setLogoUrl(URL.createObjectURL(file));
-            toast.success('Logo updated!');
-          }
         }
       });
       setFiles(validFiles);
+      onFilesChange(validFiles);
       e.target.value = '';
     });
   };
@@ -58,7 +58,7 @@ const SidebarLogo = () => {
   const removeMedia = (index: number) => {
     const filesData = files.filter((_, i) => i !== index);
     setFiles(filesData);
-    if (filesData.length === 0) setLogoUrl(null);
+    onFilesChange(filesData);
   };
 
   const triggerFileInput = () => fileInputRef.current?.click();
