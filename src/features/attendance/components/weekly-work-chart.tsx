@@ -120,11 +120,23 @@ const WeeklyWorkChart = () => {
             <XAxis dataKey="name" tick={{ fontSize: 11 }} padding={{ left: 10 }} />
             <YAxis domain={[0, 10]} tick={{ fontSize: 12 }} />
             <Tooltip
-              cursor={{ fill: 'rgba(0, 0, 0, 0.04)' }}
-              contentStyle={{ fontSize: '12px', borderRadius: '8px' }}
+              cursor={{ fill: 'rgba(0, 0, 0, 0)' }}
+              contentStyle={{
+                backgroundColor: '#ffffff',
+                borderRadius: '8px',
+                padding: '4px 10px',
+                boxShadow: '0px 4px 12px rgba(0, 0, 0, 0)',
+                border: '1px solid #e5e7eb',
+              }}
+              itemStyle={{
+                color: '#616a6b',
+                fontWeight: 200,
+                fontSize: 12,
+              }}
               formatter={(value: number) => [`${value.toFixed(1)} hours`, '']}
               labelFormatter={() => ''}
             />
+
             <Bar dataKey="hours" radius={[8, 8, 0, 0]} fill="#FF9149" isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
