@@ -20,10 +20,16 @@ const LegendItem = ({ color, label }: { color: string; label: string }) => (
 );
 
 const AttendanceCalendar = () => {
-  const { entities, filters, setEntities } = useAttendanceStore();
-  const { entities: leaves, setEntities: setLeaves } = useLeaveStore();
+  const { entities, filters, setEntities, setFilters } = useAttendanceStore();
+  const {
+    entities: leaves,
+    setEntities: setLeaves,
+    filters: leaveFilters,
+    setFilters: setLeaveFilters,
+  } = useLeaveStore();
   const { entities: holidays, setEntities: setHolidays } = useHolidaysStore();
   const [isLoading, setLoading] = useState<boolean>(false);
+  const [employeeId, setEmployeeId] = useState<string>('');
   const { onDialogChange } = useDialogStore();
 
   const fetchEmployee = async () => {
@@ -31,6 +37,7 @@ const AttendanceCalendar = () => {
       setLoading(true);
       const response = await get<IEmployee>('profiles/me');
       if (response) {
+        setEmployeeId(response.id);
         fetch(response.id);
         fetchLeaves();
         fetchHolidays();
@@ -47,7 +54,7 @@ const AttendanceCalendar = () => {
       setLoading(true);
       const response = await search<IAttendance>('attendances', {
         serverPaging: false,
-        query: { employeeId: id, ...filters },
+        query: { employeeId: id, month: new Date(), ...filters },
       });
       if (response) {
         setEntities(response);
@@ -63,7 +70,7 @@ const AttendanceCalendar = () => {
     try {
       const response = await search<ILeave>('leaves', {
         serverPaging: false,
-        query: { status: 'approved' },
+        query: { status: 'approved', date: new Date(), ...leaveFilters },
       });
       if (response) setLeaves(response);
     } catch (error) {
@@ -75,7 +82,6 @@ const AttendanceCalendar = () => {
     try {
       const response = await search<IHoliday>('holidays', {
         serverPaging: false,
-        query: { ...filters },
       });
       if (response) {
         setHolidays(response);
@@ -108,9 +114,22 @@ const AttendanceCalendar = () => {
     status: 'holiday',
   }));
 
+  const handleMonthChange = (d: Date) => {
+    setFilters({ ...filters, month: d });
+    setLeaveFilters({ ...leaveFilters, date: d });
+  };
+
   useEffect(() => {
     fetchEmployee();
   }, []);
+
+  useEffect(() => {
+    if (employeeId) fetch(employeeId);
+  }, [filters]);
+
+  useEffect(() => {
+    fetchLeaves();
+  }, [leaveFilters]);
 
   const isToday = (date: Date): boolean => {
     const today = dateUtil(new Date()).format('dd-MM-yyyy');
@@ -132,6 +151,7 @@ const AttendanceCalendar = () => {
                 disabled={(date) => date < new Date('1900-01-01')}
                 showOutsideDays={true}
                 className="p-0"
+                onMonthChange={(d) => handleMonthChange(d)}
                 classNames={{
                   cell: 'w-14 md:w-[72px] lg:w-10 xl:w-20 h-10 lg:h-9 xl:h-12 flex items-center justify-center',
                   day: 'text-xs sm:text-sm font-medium',
@@ -173,11 +193,14 @@ const AttendanceCalendar = () => {
                   Day: ({ date }) => {
                     const dateStr = dateUtil(date).format('dd-MM-yyyy');
                     const attendance = dates.find((entry) => entry.date === dateStr);
-                    const leave = leaveDates.find((entry) => entry.fromDate === dateStr || entry.toDate === dateStr);
+
+                    const leave = leaveDates.find((entry) => dateStr >= entry.fromDate && dateStr <= entry.toDate);
+
                     const holiday = holidaysDates.find((entry) => entry.date === dateStr);
                     const weekDay = dateUtil(date).format('EEEE');
-
-                    const status = attendance?.status || leave?.status || holiday?.status || weekDay || 'No Status';
+                    const loading = isLoading ? 'loading' : '';
+                    const status =
+                      loading || leave?.status || holiday?.status || attendance?.status || weekDay || 'No Status';
 
                     let tooltipContent = '';
                     let content = {};
@@ -186,6 +209,11 @@ const AttendanceCalendar = () => {
                       case 'Sunday':
                         tooltipContent = 'Weekend';
                         cellStyle = 'bg-white px-2 py-1 rounded-xl box-shadow text-gray-500 w-10 h-9';
+                        break;
+                      case 'loading':
+                        tooltipContent = 'Weekend';
+                        cellStyle =
+                          'animate-pulse bg-gray-500/10 px-2 py-1 rounded-xl box-shadow text-gray-500 w-10 h-9';
                         break;
                       case 'Saturday':
                         tooltipContent = 'Weekend';
@@ -204,7 +232,12 @@ const AttendanceCalendar = () => {
                         cellStyle = 'bg-green-100 px-2 py-1 rounded-xl box-shadow text-green-500 w-10 h-9';
                         break;
                       case 'approved':
-                        tooltipContent = 'Employee on leave';
+                        content = {
+                          leaveType: leave?.type?.name,
+                          status: leave?.status,
+                          fromDate: leave?.fromDate,
+                          toDate: leave?.toDate,
+                        };
                         cellStyle = 'bg-red-100 px-2 py-1 rounded-xl box-shadow text-red-500 w-10 h-9';
                         break;
                       case 'missedSwipe':
@@ -222,7 +255,7 @@ const AttendanceCalendar = () => {
                         cellStyle = 'bg-blue-100 px-2 py-1 rounded-xl box-shadow text-blue-500 w-10 h-9';
                         break;
                       default:
-                        tooltipContent = 'No attendance data';
+                        tooltipContent = 'No Details Available';
                         cellStyle = '';
                     }
 
