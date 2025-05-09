@@ -136,7 +136,6 @@ const EmployeeAttendance = () => {
                 </Typography>
               </div>
             )}
-
           </div>
         </div>
       </Fragment>
@@ -148,5 +147,3 @@ export default EmployeeAttendance;
 export function LoadingSkeleton({ className }: React.HTMLAttributes<HTMLDivElement>) {
   return <div className={cn('animate-pulse rounded-md bg-gray-500/10 w-full h-10 xl:h-24', className)} />;
 }
-
-
