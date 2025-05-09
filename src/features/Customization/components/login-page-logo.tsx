@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 
 interface LoginPageLogoProps {
   onFilesChange: (files: File[]) => void;
-}
+} 
 
 const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
   const { expanded } = useSidebarStore();
@@ -69,7 +69,7 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
 
   return (
     <Fragment>
-      <div className="space-y-4 w-max px-4 flex flex-col items-center justify-center">
+      <div className="space-y-2 w-max md:px-10 flex flex-col items-center justify-center py-2 mb:mb-6">
         <Typography variant="body-small" className="flex flex-col justify-center items-center">
           Login Page Logo
         </Typography>

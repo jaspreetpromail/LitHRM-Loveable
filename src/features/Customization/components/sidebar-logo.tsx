@@ -72,7 +72,7 @@ const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
 
   return (
     <Fragment>
-      <div className="space-y-4 w-max pt-4 px-4 flex flex-col items-center justify-center text-center">
+      <div className="space-y-4 w-full pt-4 py-2 px-10 flex flex-col items-center justify-center text-center">
         <Typography variant="body-small" className="flex flex-col justify-center items-center">
           Sidebar Logo
         </Typography>

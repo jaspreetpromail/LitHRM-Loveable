@@ -1,3 +1,5 @@
+const { Sidebar } = require('lucide-react');
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./pages/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', './app/**/*.{ts,tsx}', './src/**/*.{ts,tsx}'],
@@ -27,6 +29,7 @@ module.exports = {
         login: '12px 0px 0px #F2F2F2',
       },
       colors: {
+        sidebar:'#393A46',
         'theme-border': '#F3901D',
         basic: '#B3B8BD',
         'theme-basic': '#222431',
