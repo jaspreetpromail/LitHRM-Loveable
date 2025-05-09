@@ -9,7 +9,6 @@ interface LoginPageLogoProps {
 } 
 
 const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
-  const { expanded } = useSidebarStore();
   const [files, setFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 

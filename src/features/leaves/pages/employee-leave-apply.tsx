@@ -152,8 +152,7 @@ const EmployeeLeaveApply = () => {
                   <th className="pl-6 font-thin">Appliled Date</th>
                   <th className="pl-2 font-thin">Duration</th>
                   <th className="pl-2 font-thin">Type</th>
-
-                  <th className="pl-2 font-thin ">Description</th>
+                  <th className="pl-7 font-thin">Description</th>
 
                   {action !== 'pending' && (
                     <th align="center" className="p-2 font-thin">
@@ -185,7 +184,7 @@ const EmployeeLeaveApply = () => {
                       </div>
                     </td>
 
-                    <td className="p-2 w-3/12">
+                    <td className="p-2">
                       <Typography variant="table">{leave?.leaveType?.name || 'N/A'}</Typography>
                     </td>
 

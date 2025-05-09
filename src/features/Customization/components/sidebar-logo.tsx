@@ -77,7 +77,7 @@ const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
           Sidebar Logo
         </Typography>
         <div
-          className="w-[129px] h-[44px] flex justify-center border-2 border-dashed rounded-lg relative cursor-pointer"
+          className="w-[128px] h-[44px] flex justify-center border-2 border-dashed rounded-lg relative cursor-pointer"
           onClick={triggerFileInput}
         >
           <input

@@ -11,12 +11,14 @@ import toast from 'react-hot-toast';
 import Header, { HeaderPageTitle } from '../shared/header';
 import LoginPageLogo from './components/login-page-logo';
 import SidebarLogo from './components/sidebar-logo';
+import Favicon from './components/favicon';
 
 const Customization = () => {
   const { expanded } = useSidebarStore();
   const { setLogoUrl } = useSidebarLogoStore();
   const [sidebarFiles, setSidebarFiles] = useState<File[]>([]);
   const [loginPageFiles, setLoginPageFiles] = useState<File[]>([]);
+  const [faviconFiles, setFaviconFiles] = useState<File[]>([]);
   const [primaryColor, setPrimaryColor] = useState('#f28e1c');
   const [sidebarColor, setSidebarColor] = useState('#222431');
   const [tabsColor, setTabsColor] = useState('#393a46');
@@ -73,10 +75,13 @@ const Customization = () => {
 
       if (loginPageFiles.length > 0) {
         toast.success('Login page logo uploaded!');
+      } 
+      if (faviconFiles.length>0) {
+        // toast.success('Login page log uploaded!')
       }
 
       document.documentElement.style.setProperty('--primary-color', primaryColor);
-      updateGlobalStyles(primaryColor,sidebarColor, tabsColor);
+      updateGlobalStyles(primaryColor, sidebarColor, tabsColor);
 
       console.log({
         primaryColor,
@@ -105,6 +110,7 @@ const Customization = () => {
         break;
     }
   };
+  
 
   return (
     <Fragment>
@@ -119,9 +125,12 @@ const Customization = () => {
           expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
         )}
       >
-        <div className="grid grid-cols-1 lg:grid-cols-2 space-y-4 lg:mb-16 md:gap-0 lg:gap-10 md:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 space-y-4 lg:mb-16 lg:gap-10 md:px-8">
           <div className="flex box-shadow mt-4 w-full xl:h-[200px] rounded-lg justify-center items-center">
             <SidebarLogo onFilesChange={setSidebarFiles} />
+          </div>
+          <div className="flex box-shadow mt-4 w-full xl:h-[200px] rounded-lg justify-center items-center">
+            <Favicon onFilesChange={setFaviconFiles} />
           </div>
           <div className="flex box-shadow w-full xl:h-[200px] rounded-lg justify-center items-center">
             <LoginPageLogo onFilesChange={setLoginPageFiles} />
@@ -131,7 +140,7 @@ const Customization = () => {
         <FormProvider {...methods}>
           <Form {...methods}>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 md:ml-8">
-              <div className="grid grid-cols-1 w-max px-12 py-6 items-center justify-center gap-10 box-shadow rounded-lg overflow-auto no-scrollbar">
+              <div className="grid grid-cols-1 w-max px-8 py-6 items-center justify-center gap-10 box-shadow rounded-lg overflow-auto no-scrollbar">
                 {/* Primary Color */}
                 <div className="flex flex-col md:flex-row gap-4 w-full items-center justify-center">
                   <Typography variant="body-small" className="flex flex-col">
@@ -144,6 +153,7 @@ const Customization = () => {
                       placeholder="#FF5C23"
                       value={primaryColor}
                       onChange={(e) => handleColorChange('primary', e)}
+                      
                     />
                     <div className="h-4 w-4 rounded-full border-2" style={{ backgroundColor: primaryColor }} />
                   </div>
@@ -185,7 +195,7 @@ const Customization = () => {
               </div>
 
               <div className="flex h-full items-end justify-center">
-                <LoadingButton isLoading={loading} className="py-2 px-14 mt-10 font-bold">
+                <LoadingButton isLoading={loading} className="py-2 px-14 mt-20 font-bold">
                   Submit
                 </LoadingButton>
               </div>
