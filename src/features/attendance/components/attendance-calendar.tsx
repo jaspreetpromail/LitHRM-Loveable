@@ -115,7 +115,7 @@ const AttendanceCalendar = () => {
   }));
 
   const handleMonthChange = (d: Date) => {
-    setFilters({ ...filters, month: d });
+    setFilters({ ...filters, month: dateUtil(d).format('yyyy-MM') });
     setLeaveFilters({ ...leaveFilters, date: d });
   };
 
