@@ -101,12 +101,19 @@ const AttendanceCalendar = () => {
     date: dateUtil(atten.date).format('dd-MM-yyyy'),
   }));
 
-  const leaveDates = leaves?.map((leave) => ({
-    fromDate: dateUtil(leave.fromDate).format('dd-MM-yyyy'),
-    toDate: dateUtil(leave.toDate).format('dd-MM-yyyy'),
-    status: leave.status,
-    type: leave.leaveType,
-  }));
+  const leaveDates = leaves?.map((leave) => {
+    const isWFH = leave.leaveType?.isWFH;
+    const matchedDayType = leave.dates?.find((item) => item.dayType)?.dayType;
+
+    return {
+      fromDate: dateUtil(leave.fromDate).format('dd-MM-yyyy'),
+      toDate: dateUtil(leave.toDate).format('dd-MM-yyyy'),
+      status: isWFH ? 'wfh' : matchedDayType || '',
+      type: leave.leaveType,
+      dates: leave.dates,
+    };
+  });
+  console.log(leaveDates);
 
   const holidaysDates = holidays?.map((holiday) => ({
     ...holiday,
@@ -160,7 +167,6 @@ const AttendanceCalendar = () => {
                   head_cell:
                     'w-14 md:w-[72px] lg:w-10 xl:w-20 h-10 lg:h-9 xl:h-14 text-gray-500 font-normal text-xs text-center flex justify-center items-center',
                 }}
-                
                 components={{
                   Day: ({ date }) => {
                     const dateStr = dateUtil(date).format('dd-MM-yyyy');
@@ -171,6 +177,7 @@ const AttendanceCalendar = () => {
                     const holiday = holidaysDates.find((entry) => entry.date === dateStr);
                     const weekDay = dateUtil(date).format('EEEE');
                     const loading = isLoading ? 'loading' : '';
+
                     const status =
                       loading || leave?.status || holiday?.status || attendance?.status || weekDay || 'No Status';
 
@@ -203,7 +210,7 @@ const AttendanceCalendar = () => {
                         };
                         cellStyle = 'bg-green-100 px-2 py-1 rounded-xl box-shadow text-green-500 w-10 h-9';
                         break;
-                      case 'approved':
+                      case 'full':
                         content = {
                           leaveType: leave?.type?.name,
                           status: leave?.status,
@@ -211,6 +218,33 @@ const AttendanceCalendar = () => {
                           toDate: leave?.toDate,
                         };
                         cellStyle = 'bg-red-100 px-2 py-1 rounded-xl box-shadow text-red-500 w-10 h-9';
+                        break;
+                      case 'wfh':
+                        content = {
+                          leaveType: leave?.type.isWFH ? 'Work from home' : leave?.type?.name,
+                          status: leave?.status,
+                          fromDate: leave?.fromDate,
+                          toDate: leave?.toDate,
+                        };
+                        cellStyle = 'bg-yellow-100 px-2 py-1 rounded-xl box-shadow text-yellow-500 w-10 h-9';
+                        break;
+                      case 'short':
+                        content = {
+                          leaveType: leave?.type.isWFH ? 'Work from home' : leave?.type?.name,
+                          status: leave?.status,
+                          fromDate: leave?.fromDate,
+                          toDate: leave?.toDate,
+                        };
+                        cellStyle = 'bg-pink-100 px-2 py-1 rounded-xl box-shadow text-yellow-500 w-10 h-9';
+                        break;
+                      case 'half':
+                        content = {
+                          leaveType: leave?.type.isWFH ? 'Work from home' : leave?.type?.name,
+                          status: leave?.status,
+                          fromDate: leave?.fromDate,
+                          toDate: leave?.toDate,
+                        };
+                        cellStyle = 'bg-purple-100 px-2 py-1 rounded-xl box-shadow text-purple-500 w-10 h-9';
                         break;
                       case 'missedSwipe':
                         content = {
@@ -240,7 +274,10 @@ const AttendanceCalendar = () => {
                                 isToday(date) ? 'text-primary' : ''
                               }`}
                               onClick={() => {
-                                if (attendance) {
+                                if (
+                                  (attendance?.status === 'checkedOut' || attendance?.status === 'missedSwipe') &&
+                                  leave?.status !== 'leave'
+                                ) {
                                   attendanceDetails(attendance);
                                 } else if (leave) {
                                   console.log(leave);
@@ -273,7 +310,7 @@ const AttendanceCalendar = () => {
 
         {/* Legend */}
         <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-5 justify-center items-center gap-3 mt-4 text-xs text-gray-600">
-          <LegendItem color="bg-yellow-400" label="CheckedIn" />
+          <LegendItem color="bg-yellow-400" label="Work from Home" />
           <LegendItem color="bg-red-300" label="On Leave" />
           <LegendItem color="bg-gray-300" label="MissedSwipe" />
           <LegendItem color="bg-green-300" label="CheckedOut" />
