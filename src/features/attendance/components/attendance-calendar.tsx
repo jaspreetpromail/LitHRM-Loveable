@@ -67,10 +67,16 @@ const AttendanceCalendar = () => {
   };
 
   const fetchLeaves = async () => {
+    const year = parseFloat(dateUtil(new Date()).format('yyyy'));
+    const month = parseFloat(dateUtil(new Date()).format('M'));
+
+    const startOfMonth = new Date(year, month - 1, 1, 0, 0, 0, 0); // Month - 1 because dateUtil gives 1-based month
+    const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999); // Correctly gets the last day of the previous month (i.e., desired month)
+
     try {
       const response = await search<ILeave>('leaves', {
         serverPaging: false,
-        query: { status: 'approved', date: dateUtil(new Date()).format('yyyy-MM'), ...leaveFilters },
+        query: { status: 'approved', from: startOfMonth, to: endOfMonth, ...leaveFilters },
       });
       if (response) setLeaves(response);
     } catch (error) {
@@ -123,7 +129,14 @@ const AttendanceCalendar = () => {
 
   const handleMonthChange = (d: Date) => {
     setFilters({ ...filters, month: dateUtil(d).format('yyyy-MM') });
-    setLeaveFilters({ ...leaveFilters, date: dateUtil(d).format('yyyy-MM') });
+
+    const year = parseFloat(dateUtil(d).format('yyyy'));
+    const month = parseFloat(dateUtil(d).format('M'));
+
+    const startOfMonth = new Date(year, month - 1, 1, 0, 0, 0, 0); // Month - 1 because dateUtil gives 1-based month
+    const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999); // Correctly gets the last day of the previous month (i.e., desired month)
+
+    setLeaveFilters({ ...leaveFilters, from: startOfMonth, to: endOfMonth });
   };
 
   useEffect(() => {
