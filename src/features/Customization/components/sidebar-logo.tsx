@@ -1,14 +1,17 @@
 import { Typography } from '@/components/common/typography';
 import { useSidebarLogoStore } from '@/stores/sidebar-logo';
 import { X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, Fragment } from 'react';
 import toast from 'react-hot-toast';
-import { Fragment } from 'react/jsx-runtime';
 
-const SidebarLogo = () => {
+interface SidebarLogoProps {
+  onFilesChange: (files: File[]) => void;
+}
+
+const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
   const [files, setFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const { logoUrl, setLogoUrl } = useSidebarLogoStore();
+  const { logoUrl } = useSidebarLogoStore();
 
   const setMediaFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
@@ -44,13 +47,10 @@ const SidebarLogo = () => {
       selected.forEach((file, index) => {
         if (results[index]) {
           validFiles.push(file);
-          if (validFiles.length === 1) {
-            setLogoUrl(URL.createObjectURL(file));
-            toast.success('Logo updated!');
-          }
         }
       });
       setFiles(validFiles);
+      onFilesChange(validFiles);
       e.target.value = '';
     });
   };
@@ -58,7 +58,7 @@ const SidebarLogo = () => {
   const removeMedia = (index: number) => {
     const filesData = files.filter((_, i) => i !== index);
     setFiles(filesData);
-    if (filesData.length === 0) setLogoUrl(null);
+    onFilesChange(filesData);
   };
 
   const triggerFileInput = () => fileInputRef.current?.click();
@@ -72,12 +72,12 @@ const SidebarLogo = () => {
 
   return (
     <Fragment>
-      <div className="space-y-4 w-max pt-4 px-4 flex flex-col items-center justify-center text-center">
+      <div className="space-y-4 w-full pt-4 py-2 px-10 flex flex-col items-center justify-center text-center">
         <Typography variant="body-small" className="flex flex-col justify-center items-center">
           Sidebar Logo
         </Typography>
         <div
-          className="w-[129px] h-[44px] flex justify-center border-2 border-dashed rounded-lg relative cursor-pointer"
+          className="w-[128px] h-[44px] flex justify-center border-2 border-dashed rounded-lg relative cursor-pointer"
           onClick={triggerFileInput}
         >
           <input

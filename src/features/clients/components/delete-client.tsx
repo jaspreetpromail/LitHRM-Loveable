@@ -1,0 +1,34 @@
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { remove } from '@/http/generic-api';
+import { useDialogStore } from '@/stores/dialog';
+
+interface DeleteClientProps {
+  dialogKey: string;
+  fetch?: () => void;
+}
+
+const DeleteClient: React.FC<DeleteClientProps> = ({ dialogKey, fetch }) => {
+  const { data, dialogs, onDialogChange } = useDialogStore();
+
+  const DeleteClient = async () => {
+    
+    if (fetch) fetch();
+  };
+
+  return (
+    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
+      <DialogContent className='md:max-w-[450px] max-w-[350px] rounded-md'>
+      <DialogHeader>
+          <DialogTitle>Delete Client</DialogTitle>
+        </DialogHeader>
+        <div className="flex items-center gap-2">
+          <DialogDescription>Are you sure you really wanna Delete Client ?</DialogDescription>
+          <Button onClick={DeleteClient}>Yes</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default DeleteClient;

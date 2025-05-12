@@ -33,3 +33,14 @@ span.active {
     color: #1f1f1f !important;
   }
 }
+
+.bg-sidebar-color {
+  background-color: #222431;
+}
+
+.bg-sidebar-tab-color {
+  background-color: #393a46;
+  &:hover, &.active {
+    background-color: white;
+  }
+}

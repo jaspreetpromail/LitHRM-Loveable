@@ -31,6 +31,7 @@ import { leaveNoticeRuleRoutes } from '@/features/leave-notice-rule/leave-notice
 import { workShiftRoutes } from '@/features/work-shift/work-shift.routing';
 import { salaryStructureRoutes } from '@/features/salary-structure/salary-structure.routing';
 import { customizationRoutes } from '@/features/Customization/Customization.routing';
+import { clientsRoutes } from '@/features/clients/clients.routing';
 
 const PageNotFound = lazyLoad(
   () => import('@/features/errors/not-found.page'),
@@ -101,6 +102,7 @@ const App = () => {
         {renderRoutes(workShiftRoutes, user!, isAuthenticated)}
         {renderRoutes(salaryStructureRoutes, user!, isAuthenticated)}
         {renderRoutes(customizationRoutes, user!, isAuthenticated)}
+        {renderRoutes(clientsRoutes, user!, isAuthenticated)}
 
 
         <Route path="*" element={<PageNotFound />} />

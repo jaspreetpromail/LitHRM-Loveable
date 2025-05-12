@@ -246,7 +246,14 @@ const SALARY_STATUS = [
   { label: 'Paid', value: 'paid' },
 ];
 
+const CLIENT_STATUS = [
+  { label: 'Active', value: 'active' },
+  { label: 'Inactive', value: 'Inactive' },
+  { label: 'Pending', value: 'Pending' },
+]
+
 export {
+  CLIENT_STATUS,
   COMPONENTS_TYPES,
   SALARY_STATUS,
   CATEGORY,

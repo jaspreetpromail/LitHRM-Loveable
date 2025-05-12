@@ -1,51 +1,117 @@
-import { Fragment, useEffect, useState } from 'react';
-import { FieldValues, FormProvider, useForm } from 'react-hook-form';
 import LoadingButton from '@/components/common/loading-button';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Form } from '@/components/ui/form';
 import { useSidebarStore } from '@/stores';
+import { useSidebarLogoStore } from '@/stores/sidebar-logo';
 import cn from '@/utils/cn';
+import { Fragment, useRef, useState } from 'react';
+import { FormProvider, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import Header, { HeaderPageTitle } from '../shared/header';
 import LoginPageLogo from './components/login-page-logo';
 import SidebarLogo from './components/sidebar-logo';
+import Favicon, { FaviconHandle } from './components/favicon';
 
 const Customization = () => {
   const { expanded } = useSidebarStore();
+  const { setLogoUrl } = useSidebarLogoStore();
+  const [sidebarFiles, setSidebarFiles] = useState<File[]>([]);
+  const [loginPageFiles, setLoginPageFiles] = useState<File[]>([]);
+  const [primaryColor, setPrimaryColor] = useState('#f28e1c');
+  const [sidebarColor, setSidebarColor] = useState('#222431');
+  const [tabsColor, setTabsColor] = useState('#393a46');
+  const [loading, setLoading] = useState(false);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const faviconRef = useRef<FaviconHandle>(null);
 
-  const methods = useForm<FieldValues>({
+  const methods = useForm({
     defaultValues: {
       color: '',
     },
   });
 
-  const { control, handleSubmit, watch } = methods;
+  const { handleSubmit } = methods;
 
-  const [loading, setLoading] = useState(false);
-  const [primaryColor, setPrimaryColor] = useState('');
-  const [sidebarColor, setSidebarColor] = useState('#000000');
-  const [tabsColor, setTabsColor] = useState('#000000');
+  const updateGlobalStyles = (newPrimaryColor: string, newSidebarColor: string, newTabsColor: string) => {
+    const styleSheet = document.createElement('style');
+    styleSheet.innerText = `
+      :root {
+        --primary-color: ${newPrimaryColor};
+        --sidebar-color: ${newSidebarColor};
+        --tabs-color: ${newTabsColor};
+      }
+      .bg-primary {
+        background-color: var(--primary-color);
+      }
+      .hover-primary:hover {
+        background-color: var(--primary-color);
+      }
+      .text-primary {
+        color: var(--primary-color);
+      }
+      .border-primary {
+        border-color: var(--primary-color);
+      }
+      .bg-sidebar-color {
+        background-color: var(--sidebar-color);
+      }
+      .bg-sidebar-tab-color {
+        background-color: var(--tabs-color)};
+    `;
 
-  const selectedColor = watch('color');
+    document.head.appendChild(styleSheet);
+    return styleSheet;
+  };
 
-  useEffect(() => {
-    if (selectedColor) {
-      setPrimaryColor(selectedColor);
-    }
-  }, [selectedColor]);
-
-  useEffect(() => {
-    document.documentElement.style.setProperty('--primary-color', primaryColor || '#000000');
-    document.documentElement.style.setProperty('--bg-theme-basic', sidebarColor || '#000000');
-    document.documentElement.style.setProperty('--tabs-color', tabsColor || '#000000');
-  }, [primaryColor, sidebarColor, tabsColor]);
-
-  const onSubmit = (data: FieldValues) => {
+  const onSubmit = () => {
     setLoading(true);
     setTimeout(() => {
-      console.log({ primaryColor, sidebarColor, tabsColor });
+      if (sidebarFiles.length > 0) {
+        setLogoUrl(URL.createObjectURL(sidebarFiles[0]));
+        toast.success('Sidebar logo uploaded!');
+      } else {
+        setLogoUrl(null);
+      }
+
+      if (loginPageFiles.length > 0) {
+        toast.success('Login page logo uploaded!');
+      }
+      if (selectedFiles.length > 0) {
+        faviconRef.current?.commitFavicon();
+      } else {
+        toast.error('No favicon selected.');
+      }
+      
+      document.documentElement.style.setProperty('--primary-color', primaryColor);
+      updateGlobalStyles(primaryColor, sidebarColor, tabsColor);
+
+      console.log({
+        primaryColor,
+        sidebarColor,
+        tabsColor,
+        sidebarFiles,
+        loginPageFiles,
+      });
       setLoading(false);
     }, 1000);
+  };
+
+  const handleColorChange = (colorType: 'primary' | 'sidebar' | 'tabs', event: React.ChangeEvent<HTMLInputElement>) => {
+    const newColor = event.target.value;
+    switch (colorType) {
+      case 'primary':
+        setPrimaryColor(newColor);
+        break;
+      case 'sidebar':
+        setSidebarColor(newColor);
+        break;
+      case 'tabs':
+        setTabsColor(newColor);
+        break;
+      default:
+        break;
+    }
   };
 
   return (
@@ -61,48 +127,49 @@ const Customization = () => {
           expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
         )}
       >
-        <div className="grid grid-cols-1 md:ml-10 lg:grid-cols-2 space-y-4 lg:mb-16">
-          <div className="flex box-shadow mt-4 w-max xl:h-[200px] xl:w-[550px] rounded-lg justify-center items-center">
-            <SidebarLogo />
+        <div className="grid grid-cols-1 lg:grid-cols-3 space-y-4 lg:mb-16 lg:gap-10 md:px-8">
+          <div className="flex box-shadow mt-4 w-full xl:h-[200px] rounded-lg justify-center items-center">
+            <SidebarLogo onFilesChange={setSidebarFiles} />
           </div>
-          <div className="flex box-shadow w-max xl:h-[200px] xl:w-[550px] rounded-lg justify-center items-center">
-            <LoginPageLogo />
+          <div className="flex box-shadow mt-4 w-full xl:h-[200px] rounded-lg justify-center items-center">
+            <Favicon onFilesChange={setSelectedFiles} ref={faviconRef} />
+          </div>
+          <div className="flex box-shadow w-full xl:h-[200px] rounded-lg justify-center items-center">
+            <LoginPageLogo onFilesChange={setLoginPageFiles} />
           </div>
         </div>
 
         <FormProvider {...methods}>
           <Form {...methods}>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 md:ml-10">
-              <div className="flex flex-col items-center justify-center gap-10 box-shadow w-max h-[300px] xl:h-[250px] xl:w-[400px] rounded-lg overflow-auto no-scrollbar">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 md:ml-8">
+              <div className="grid grid-cols-1 w-max px-8 py-6 items-center justify-center gap-10 box-shadow rounded-lg overflow-auto no-scrollbar">
                 {/* Primary Color */}
-                <div className="flex ml-16 gap-10 w-full max-w-md">
+                <div className="flex flex-col md:flex-row gap-4 w-full items-center justify-center">
                   <Typography variant="body-small" className="flex flex-col">
                     Change Primary Color
                   </Typography>
-
                   <div className="flex items-center justify-center gap-2">
-                  <input
+                    <input
                       type="text"
-                      value={primaryColor}
-                      onChange={(e) => setPrimaryColor(e.target.value)}
                       className="border rounded px-2 py-1 w-24 text-center text-xs"
                       placeholder="#FF5C23"
+                      value={primaryColor}
+                      onChange={(e) => handleColorChange('primary', e)}
                     />
                     <div className="h-4 w-4 rounded-full border-2" style={{ backgroundColor: primaryColor }} />
                   </div>
                 </div>
 
                 {/* Sidebar Color */}
-                <div className="flex ml-16 gap-10 w-full max-w-md">
-                <Typography variant="body-small" className="flex flex-col">
+                <div className="flex flex-col md:flex-row gap-4 w-full items-center justify-center">
+                  <Typography variant="body-small" className="flex flex-col">
                     Change Sidebar Color
                   </Typography>
-
                   <div className="flex items-center justify-center gap-2">
                     <input
                       type="text"
                       value={sidebarColor}
-                      onChange={(e) => setSidebarColor(e.target.value)}
+                      onChange={(e) => handleColorChange('sidebar', e)}
                       className="border rounded px-2 py-1 w-24 text-center text-xs"
                       placeholder="#FF5C23"
                     />
@@ -111,16 +178,15 @@ const Customization = () => {
                 </div>
 
                 {/* Tabs Color */}
-                <div className="flex ml-16 gap-10 w-full max-w-md">
+                <div className="flex flex-col md:flex-row gap-4 md:gap-9 w-full items-center justify-center">
                   <Typography variant="body-small" className="flex flex-col">
                     Change Tabs Color
                   </Typography>
-
                   <div className="flex items-center justify-center gap-2">
-                  <input
+                    <input
                       type="text"
                       value={tabsColor}
-                      onChange={(e) => setTabsColor(e.target.value)}
+                      onChange={(e) => handleColorChange('tabs', e)}
                       className="border rounded px-2 py-1 w-24 text-center text-xs"
                       placeholder="#FF5C23"
                     />
@@ -130,7 +196,7 @@ const Customization = () => {
               </div>
 
               <div className="flex h-full items-end justify-center">
-                <LoadingButton isLoading={loading} className="py-2 px-14 mt-10 font-bold">
+                <LoadingButton isLoading={loading} className="py-2 px-14 mt-20 font-bold">
                   Submit
                 </LoadingButton>
               </div>

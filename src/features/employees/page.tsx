@@ -162,7 +162,7 @@ const Employees = () => {
         <FilterSelect
           title="Status"
           className="w-full"
-          placeholder="Filter By Rating"
+          placeholder="Filter By Status"
           options={STATUS}
           onChange={onSelectChange}
         />

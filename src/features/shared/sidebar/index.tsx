@@ -126,6 +126,14 @@ const SIDEBAR_ITEMS = [
     roles: ['SUPER_ADMIN'],
   },
   {
+    path: Paths.CLIENTS,
+    title: 'Clients',
+    extras: false,
+    options: [],
+    roles: ['SUPER_ADMIN'],
+  },
+
+  {
     path: Paths.ADMINISTRATOR,
     title: 'Administrator',
     extras: true,
@@ -225,7 +233,7 @@ const Sidebar = (): JSX.Element => {
   return (
     <aside
       className={cn(
-        'bg-theme-basic h-full p-4 relative duration-500 text-primary-foreground select-none',
+        'bg-sidebar-color h-full p-4 relative duration-500 text-primary-foreground select-none',
         expanded ? 'w-64 min-w-64' : 'min-w-20 w-20',
       )}
     >
@@ -255,10 +263,10 @@ const Sidebar = (): JSX.Element => {
                 <span
                   onClick={() => setExpandedMenus(index)}
                   className={cn(
-                    'group flex items-center justify-between gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md',
+                    'group bg-sidebar-tab-color flex items-center justify-between gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md',
                     {
-                      'bg-white active': expandedMenus[index],
-                      'border-transparent bg-[#393A46] hover:bg-white': !expandedMenus[index],
+                      'active': expandedMenus[index],
+                      'border-transparent': !expandedMenus[index],
                     },
                   )}
                 >
@@ -310,9 +318,9 @@ const Sidebar = (): JSX.Element => {
                 <NavLink
                   to={menu.path}
                   className={({ isActive }) =>
-                    cn('group flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md', {
-                      'bg-white active': isActive,
-                      'border-transparent bg-[#393A46] hover:bg-white': !isActive,
+                    cn('group bg-sidebar-tab-color flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md', {
+                      'active': isActive,
+                      'border-transparent': !isActive,
                     })
                   }
                 >
@@ -353,10 +361,10 @@ const Sidebar = (): JSX.Element => {
                     to={option.path}
                     className={({ isActive }) =>
                       cn(
-                        'group flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md',
+                        'group bg-sidebar-tab-color flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md',
                         {
-                          'bg-white active': isActive,
-                          'border-transparent bg-[#393A46] hover:bg-white': !isActive,
+                          'active': isActive,
+                          'border-transparent': !isActive,
                         },
                         expanded && 'transition-all duration-200 ml-4',
                       )

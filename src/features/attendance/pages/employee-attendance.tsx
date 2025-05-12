@@ -65,7 +65,7 @@ const EmployeeAttendance = () => {
       <SEO title="Attendance | Bteam" description="Attendance page for Bteam" name="Bteam" type="webapp" />
 
       <Fragment>
-        <div
+        <div 
           className={cn(
             'flex flex-col justify-between bg-gray-100 rounded-lg shadow-lg h-[calc(100dvh-100px)] sm:h-[calc(100dvh-100px)] md:h-[calc(100dvh-100px)] lg:h-[calc(100dvh-100px)] xl:h-[calc(100dvh-110px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
             expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
@@ -84,7 +84,7 @@ const EmployeeAttendance = () => {
             {loading ? (
               <LoadingSkeleton />
             ) : (
-              <div className="flex lg:h-[100px] xl:h-[150px] 2xl:h-[110px] items-center justify-center gap-2 p-2 bg-white rounded-xl shadow-md text-center transition-transform hover:scale-[1.02]">
+              <div className="flex lg:h-[80px] xl:h-[80px] 2xl:h-[80px] items-center justify-center gap-2 p-2 bg-white rounded-xl shadow-md text-center transition-transform hover:scale-[1.02]">
                 <img src="/images/attendance-ic.svg" alt="" className="h-10 w-10" />
                 <Typography variant="body" className="font-medium">
                   {employeeAttendance?.summary?.weeklyWorkingDays}
@@ -136,7 +136,6 @@ const EmployeeAttendance = () => {
                 </Typography>
               </div>
             )}
-
           </div>
         </div>
       </Fragment>
@@ -148,5 +147,3 @@ export default EmployeeAttendance;
 export function LoadingSkeleton({ className }: React.HTMLAttributes<HTMLDivElement>) {
   return <div className={cn('animate-pulse rounded-md bg-gray-500/10 w-full h-10 xl:h-24', className)} />;
 }
-
-
