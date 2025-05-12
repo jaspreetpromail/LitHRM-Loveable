@@ -2,7 +2,6 @@ import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { get, search } from '@/http/generic-api';
 import { IEmployee } from '@/types/employee';
-
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
@@ -114,7 +113,7 @@ const WeeklyWorkChart = () => {
         </Typography>
       )}
 
-      <div className="h-64 md:h-[268px] lg:h-[270px] xl:h-[330px]">
+      <div className="h-64 md:h-[268px] lg:h-[275px] xl:h-[370px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} barCategoryGap="15%">
             <XAxis dataKey="name" tick={{ fontSize: 11 }} padding={{ left: 10 }} />

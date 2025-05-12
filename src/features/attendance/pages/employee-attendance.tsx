@@ -84,7 +84,7 @@ const EmployeeAttendance = () => {
             {loading ? (
               <LoadingSkeleton />
             ) : (
-              <div className="flex lg:h-[100px] xl:h-[150px] 2xl:h-[110px] items-center justify-center gap-2 p-2 bg-white rounded-xl shadow-md text-center transition-transform hover:scale-[1.02]">
+              <div className="flex lg:h-[80px] xl:h-[80px] 2xl:h-[80px] items-center justify-center gap-2 p-2 bg-white rounded-xl shadow-md text-center transition-transform hover:scale-[1.02]">
                 <img src="/images/attendance-ic.svg" alt="" className="h-10 w-10" />
                 <Typography variant="body" className="font-medium">
                   {employeeAttendance?.summary?.weeklyWorkingDays}

@@ -1,13 +1,17 @@
 import { Typography } from '@/components/common/typography';
 import { X } from 'lucide-react';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 
-interface faviconProps {
+interface FaviconProps {
   onFilesChange: (files: File[]) => void;
-} 
+}
 
-const Favicon = ({ onFilesChange }: faviconProps) => {
+export interface FaviconHandle {
+  commitFavicon: () => void;
+}
+
+const Favicon = forwardRef<FaviconHandle, FaviconProps>(({ onFilesChange }, ref) => {
   const [files, setFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -16,98 +20,84 @@ const Favicon = ({ onFilesChange }: faviconProps) => {
     const selected = Array.from(e.target.files);
     const validFiles: File[] = [];
 
-    const checkDimensions = (file: File): Promise<boolean> => {
-      return new Promise((resolve) => {
-        if (file.type.includes('image')) {
-          const img = new Image();
-          const objectURL = URL.createObjectURL(file);
-          img.onload = () => {
-            URL.revokeObjectURL(objectURL);
-            if (img.width !== 68 || img.height !== 68) {
-              toast.error(`Icon "${file.name}" must be exactly 68x68px pixels.`);
-              resolve(false);
-            } else {
-              resolve(true);
-            }
-          };
-          img.onerror = () => {
-            URL.revokeObjectURL(objectURL);
-            resolve(false);
-          };
-          img.src = objectURL;
-        } else {
-          resolve(true);
-        }
-      });
-    };
+    const checkDimensions = (file: File): Promise<boolean> => new Promise((resolve) => {
+      if (!file.type.startsWith('image')) {
+        toast.error(`"${file.name}" is not an image.`);
+        return resolve(false);
+      }
+      const img = new Image();
+      const objectURL = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(objectURL);
+        resolve(img.width === 68 && img.height === 68);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objectURL);
+        toast.error(`Could not load "${file.name}".`);
+        resolve(false);
+      };
+      img.src = objectURL;
+    });
 
     Promise.all(selected.map(checkDimensions)).then((results) => {
-      selected.forEach((file, index) => {
-        if (results[index]) {
-          validFiles.push(file);
-        }
+      selected.forEach((file, i) => {
+        if (results[i]) validFiles.push(file);
+        else toast.error(`"${file.name}" must be 68x68px.`);
       });
-      setFiles(validFiles);
-      onFilesChange(validFiles);
+      if (validFiles.length) {
+        setFiles(validFiles);
+        onFilesChange(validFiles);
+      }
       e.target.value = '';
     });
   };
 
-  const removeMedia = (index: number) => {
-    const filesData = files.filter((_, i) => i !== index);
-    setFiles(filesData);
-    onFilesChange(filesData);
+  const commitFavicon = () => {
+    if (!files.length) return toast.error('No favicon selected.');
+    const faviconUrl = URL.createObjectURL(files[0]);
+    document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
+    const link = Object.assign(document.createElement('link'), {
+      rel: 'icon',
+      href: faviconUrl,
+      type: files[0].type,
+    });
+    document.head.appendChild(link);
+    toast.success('Favicon updated!');
   };
 
-  useEffect(() => {
-    return () => {
-      files.forEach((file) => URL.revokeObjectURL(file as any));
-    };
-  }, [files]);
+  useImperativeHandle(ref, () => ({ commitFavicon }));
+
+  const removeMedia = (index: number) => {
+    const updatedFiles = files.filter((_, i) => i !== index);
+    setFiles(updatedFiles);
+    onFilesChange(updatedFiles);
+  };
+
+  useEffect(() => () => files.forEach((file) => URL.revokeObjectURL(file as any)), [files]);
 
   return (
     <Fragment>
       <div className="space-y-4 w-max md:px-10 flex flex-col items-center justify-center py-2 mb:mb-6">
-        <Typography variant="body-small" className="flex flex-col justify-center items-center">
-        Change Favicon
-        </Typography>
+        <Typography variant="body-small">Change Favicon</Typography>
         <div
           className="w-[68px] h-[68px] flex items-center justify-center border-2 border-dashed rounded-lg relative"
           onClick={() => fileInputRef.current?.click()}
         >
           <input
             type="file"
-            hidden={true}
-            maxLength={5}
+            hidden
             ref={fileInputRef}
             onClick={(e) => (e.currentTarget.value = '')}
             onChange={setMediaFile}
-            multiple
-            accept=".png, .jpeg, .jpg, .heic, .heif, .pdf, .webp"
+            multiple={false}
+            accept=".png,.jpeg"
           />
           <div className="flex justify-center items-center">
             {files.map((file, i) => {
               const objectURL = URL.createObjectURL(file);
               return (
-                <div
-                  key={i}
-                  className="relative w-[68px] h-[68px] bg-gray-100 rounded-lg border group"
-                >
-                  {file.type.includes('image') && (
-                    <img
-                      src={objectURL}
-                      alt=""
-                      className="w-[68px] h-[68px] object-contain"
-                    />
-                  )}
-                  {file.type.includes('pdf') && (
-                    <iframe
-                      src={objectURL}
-                      height="16px"
-                      width="16px"
-                      className="rounded-lg"
-                    ></iframe>
-                  )}
+                <div key={i} className="relative w-[68px] h-[68px] bg-gray-100 rounded-lg border">
+                  <img src={objectURL} alt="favicon" className="w-[68px] h-[68px] object-contain" />
                   <div className="absolute right-[-36px] top-1 flex flex-col gap-2">
                     <div
                       onClick={(e) => {
@@ -133,7 +123,7 @@ const Favicon = ({ onFilesChange }: faviconProps) => {
               );
             })}
           </div>
-          {files.length === 0 && (
+          {!files.length && (
             <Typography
               variant="small"
               className="absolute inset-0 pl-3 flex items-center justify-center text-gray-400 pointer-events-none"
@@ -143,11 +133,13 @@ const Favicon = ({ onFilesChange }: faviconProps) => {
           )}
         </div>
         <Typography variant="small" className="text-gray-400">
-          Upload file with dimensions 68x68px, in JPG or PNG formats.
+          Upload 68x68px JPG or PNG
         </Typography>
       </div>
     </Fragment>
   );
-};
+});
+
+Favicon.displayName = 'Favicon';
 
 export default Favicon;

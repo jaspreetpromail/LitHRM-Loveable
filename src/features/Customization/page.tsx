@@ -5,24 +5,25 @@ import { Form } from '@/components/ui/form';
 import { useSidebarStore } from '@/stores';
 import { useSidebarLogoStore } from '@/stores/sidebar-logo';
 import cn from '@/utils/cn';
-import { Fragment, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import Header, { HeaderPageTitle } from '../shared/header';
 import LoginPageLogo from './components/login-page-logo';
 import SidebarLogo from './components/sidebar-logo';
-import Favicon from './components/favicon';
+import Favicon, { FaviconHandle } from './components/favicon';
 
 const Customization = () => {
   const { expanded } = useSidebarStore();
   const { setLogoUrl } = useSidebarLogoStore();
   const [sidebarFiles, setSidebarFiles] = useState<File[]>([]);
   const [loginPageFiles, setLoginPageFiles] = useState<File[]>([]);
-  const [faviconFiles, setFaviconFiles] = useState<File[]>([]);
   const [primaryColor, setPrimaryColor] = useState('#f28e1c');
   const [sidebarColor, setSidebarColor] = useState('#222431');
   const [tabsColor, setTabsColor] = useState('#393a46');
   const [loading, setLoading] = useState(false);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const faviconRef = useRef<FaviconHandle>(null);
 
   const methods = useForm({
     defaultValues: {
@@ -75,11 +76,13 @@ const Customization = () => {
 
       if (loginPageFiles.length > 0) {
         toast.success('Login page logo uploaded!');
-      } 
-      if (faviconFiles.length>0) {
-        // toast.success('Login page log uploaded!')
       }
-
+      if (selectedFiles.length > 0) {
+        faviconRef.current?.commitFavicon();
+      } else {
+        toast.error('No favicon selected.');
+      }
+      
       document.documentElement.style.setProperty('--primary-color', primaryColor);
       updateGlobalStyles(primaryColor, sidebarColor, tabsColor);
 
@@ -110,7 +113,6 @@ const Customization = () => {
         break;
     }
   };
-  
 
   return (
     <Fragment>
@@ -130,7 +132,7 @@ const Customization = () => {
             <SidebarLogo onFilesChange={setSidebarFiles} />
           </div>
           <div className="flex box-shadow mt-4 w-full xl:h-[200px] rounded-lg justify-center items-center">
-            <Favicon onFilesChange={setFaviconFiles} />
+            <Favicon onFilesChange={setSelectedFiles} ref={faviconRef} />
           </div>
           <div className="flex box-shadow w-full xl:h-[200px] rounded-lg justify-center items-center">
             <LoginPageLogo onFilesChange={setLoginPageFiles} />
@@ -153,7 +155,6 @@ const Customization = () => {
                       placeholder="#FF5C23"
                       value={primaryColor}
                       onChange={(e) => handleColorChange('primary', e)}
-                      
                     />
                     <div className="h-4 w-4 rounded-full border-2" style={{ backgroundColor: primaryColor }} />
                   </div>
