@@ -1,9 +1,15 @@
+import { IRAssets } from '@/types/assets-access';
+import { IWeeklyData } from '@/types/attandance';
 import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
 import { IAttendance, ICategories, IDocuments, IEmployee, IRatingFactor, IRatings } from '@/types/employee';
+import { ILeaveBalance } from '@/types/leave-management';
 import { IDepartment, IDesignation, IHoliday, ILeave, ILeaveType, ISalaryStructure } from '@/types/leaves';
 import { IRMyRating } from '@/types/my-rating';
 import { Policy } from '@/types/policies';
 import { IRole } from '@/types/roles';
+import { INoticeRule } from '@/types/rules';
+import { ISalary } from '@/types/salary';
+import { IWorkShift } from '@/types/work-shift';
 import { useAlertStore } from './alert';
 import { useAuthStore } from './auth';
 import { createEntityStore } from './base/factories';
@@ -11,13 +17,6 @@ import { useCategoryTabsStore } from './categories-tabs-store';
 import { useDialogStore } from './dialog';
 import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
-import { INoticeRule } from '@/types/rules';
-import { IWorkShift } from '@/types/work-shift';
-import { IAssets } from '@/features/employees/employee-details/components/assests-list';
-import { ISalary } from '@/types/salary';
-import { ILeaveBalance } from '@/types/leave-management';
-import { IRAssets } from '@/types/assets-access';
-import { IWeeklyData } from '@/types/attandance';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');
@@ -51,6 +50,7 @@ const useSalaryStore = createEntityStore<ISalary>('salary');
 const useAssetsStore = createEntityStore<IRAssets>('assets');
 const useIncentivesStore = createEntityStore<any>('incentives');
 const useWeeklyAttendanceChartStore = createEntityStore<IWeeklyData>('weekly-attendance-chart');
+const useClientsStore = createEntityStore<any>('clients');
 
 const resetStore = () => {
   useWeeklyAttendanceChartStore.getState().reset?.();
@@ -90,6 +90,7 @@ const resetStore = () => {
   useSalaryStore.getState().reset?.();
   useAssetsStore.getState().reset?.();
   useIncentivesStore.getState().reset?.();
+  useClientsStore.getState().reset?.();
 };
 
 const resetStoreWithoutAuth = () => {
@@ -134,21 +135,30 @@ const resetStoreWithoutAuth = () => {
 export {
   resetStore,
   resetStoreWithoutAuth,
-  useWeeklyAttendanceChartStore,
   useAlertStore,
+  useAssetsStore,
+  useAttendanceStore,
   useAuthStore,
   useCategoriesStore,
   useCategoryTabsStore,
+  useClientsStore,
   useDepartmentRatingFactorStore,
   useDepartmentsStore,
   useDesignationOptionsStore,
   useDesignationStore,
   useDialogStore,
+  useDocumentsStore,
   useEmployeeStore,
   useFactorStore,
   useHolidaysStore,
+  useIncentivesStore,
+  useLeaveBalanceStore,
+  useLeavePendigsStore,
+  useLeaveRulesStore,
   useLeaveStore,
+  useLeaveTypeStore,
   useLoadingStore,
+  useManageLeaveTypeStore,
   useMyRatingStore,
   usePoliciesCategoryStore,
   usePoliciesStore,
@@ -157,19 +167,11 @@ export {
   useRatingManagementStore,
   useRatingStore,
   useRolesStore,
+  useSalaryStore,
+  useSalaryStructureStore,
   useSidebarStore,
   useTimelinesStore,
   useValuesStore,
-  useLeaveTypeStore,
-  useLeaveBalanceStore,
-  useAttendanceStore,
-  useManageLeaveTypeStore,
-  useDocumentsStore,
-  useLeaveRulesStore,
+  useWeeklyAttendanceChartStore,
   useWorkShiftStore,
-  useLeavePendigsStore,
-  useSalaryStructureStore,
-  useSalaryStore,
-  useAssetsStore,
-  useIncentivesStore,
 };

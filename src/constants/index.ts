@@ -30,6 +30,7 @@ export const Paths = {
   CALENDAR: '/calendar',
   OUR_RULES: '/our-rules',
   WORK_SHIFT:"/work-shift",
+  CLIENTS: "/clients",
   ADMINISTRATOR: '/administrator',
   DEPARTMENT: '/administrator/department',
   RATING_FACTORS: '/administrator/rating-factors',

@@ -138,7 +138,7 @@ const AdminAttendance = () => {
   return (
     <Fragment>
       <Header>
-        <HeaderPageTitle>Attendance</HeaderPageTitle>
+        <HeaderPageTitle>Attendance</HeaderPageTitle> 
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Attendance | Bteam" description="Attendance page for Bteam" name="Bteam" type="webapp" />

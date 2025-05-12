@@ -126,6 +126,14 @@ const SIDEBAR_ITEMS = [
     roles: ['SUPER_ADMIN'],
   },
   {
+    path: Paths.CLIENTS,
+    title: 'Clients',
+    extras: false,
+    options: [],
+    roles: ['SUPER_ADMIN'],
+  },
+
+  {
     path: Paths.ADMINISTRATOR,
     title: 'Administrator',
     extras: true,

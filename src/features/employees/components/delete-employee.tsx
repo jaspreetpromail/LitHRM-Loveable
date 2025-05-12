@@ -21,7 +21,7 @@ const DeleteEmployee: React.FC<DeleteEmployeeProps> = ({ dialogKey, fetch }) => 
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent className='md:max-w-[470px] max-w-[350px] rounded-md'>
       <DialogHeader>
-          <DialogTitle>DeleteEmployee</DialogTitle>
+          <DialogTitle>Delete Employee</DialogTitle>
         </DialogHeader>
         <div className="flex items-center gap-2">
           <DialogDescription>Are you sure you really wanna Delete Employee ?</DialogDescription>
