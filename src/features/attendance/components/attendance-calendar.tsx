@@ -54,7 +54,7 @@ const AttendanceCalendar = () => {
       setLoading(true);
       const response = await search<IAttendance>('attendances', {
         serverPaging: false,
-        query: { employeeId: id, month: new Date(), ...filters },
+        query: { employeeId: id, month: dateUtil(new Date()).format('yyyy-MM'), ...filters },
       });
       if (response) {
         setEntities(response);
@@ -70,7 +70,7 @@ const AttendanceCalendar = () => {
     try {
       const response = await search<ILeave>('leaves', {
         serverPaging: false,
-        query: { status: 'approved', date: new Date(), ...leaveFilters },
+        query: { status: 'approved', date: dateUtil(new Date()).format('yyyy-MM'), ...leaveFilters },
       });
       if (response) setLeaves(response);
     } catch (error) {
@@ -116,7 +116,7 @@ const AttendanceCalendar = () => {
 
   const handleMonthChange = (d: Date) => {
     setFilters({ ...filters, month: dateUtil(d).format('yyyy-MM') });
-    setLeaveFilters({ ...leaveFilters, date: d });
+    setLeaveFilters({ ...leaveFilters, date: dateUtil(d).format('yyyy-MM') });
   };
 
   useEffect(() => {
@@ -160,35 +160,35 @@ const AttendanceCalendar = () => {
                   head_cell:
                     'w-14 md:w-[72px] lg:w-10 xl:w-20 h-10 lg:h-9 xl:h-14 text-gray-500 font-normal text-xs text-center flex justify-center items-center',
                 }}
-                modifiers={{
-                  missedSwipe: (date: Date) => {
-                    const dateSt = dateUtil(date).format('dd-MM-yyyy');
-                    return dates.some((entry) => entry.status === 'missedSwipe' && entry.date === dateSt);
-                  },
-                  leave: (date: Date) => {
-                    const dateSt = dateUtil(date).format('dd-MM-yyyy');
-                    return leaveDates.some((entry) => entry.fromDate === dateSt || entry.toDate === dateSt);
-                  },
-                  checkedOut: (date: Date) => {
-                    const dateSt = dateUtil(date).format('dd-MM-yyyy');
-                    return dates.some((entry) => entry.status === 'checkedOut' && entry.date === dateSt);
-                  },
-                  checkedIn: (date: Date) => {
-                    const dateSt = dateUtil(date).format('dd-MM-yyyy');
-                    return dates.some((entry) => entry.status === 'checkedIn' && entry.date === dateSt);
-                  },
-                  holiday: (date: Date) => {
-                    const dateSt = dateUtil(date).format('dd-MM-yyyy');
-                    return holidaysDates.some((entry) => entry.date === dateSt);
-                  },
-                }}
-                modifiersClassNames={{
-                  checkedIn: 'bg-yellow-200 px-2 py-1 rounded-full',
-                  leave: 'bg-red-200 px-2 py-1 rounded-full',
-                  missedSwipe: 'bg-gray-200 px-2 py-1 rounded-full',
-                  checkedOut: 'bg-green-200 px-2 py-1 rounded-full',
-                  holiday: 'bg-blue-200 px-2 py-1 rounded-full',
-                }}
+                // modifiers={{
+                //   missedSwipe: (date: Date) => {
+                //     const dateSt = dateUtil(date).format('dd-MM-yyyy');
+                //     return dates.some((entry) => entry.status === 'missedSwipe' && entry.date === dateSt);
+                //   },
+                //   leave: (date: Date) => {
+                //     const dateSt = dateUtil(date).format('dd-MM-yyyy');
+                //     return leaveDates.some((entry) => entry.fromDate === dateSt || entry.toDate === dateSt);
+                //   },
+                //   checkedOut: (date: Date) => {
+                //     const dateSt = dateUtil(date).format('dd-MM-yyyy');
+                //     return dates.some((entry) => entry.status === 'checkedOut' && entry.date === dateSt);
+                //   },
+                //   checkedIn: (date: Date) => {
+                //     const dateSt = dateUtil(date).format('dd-MM-yyyy');
+                //     return dates.some((entry) => entry.status === 'checkedIn' && entry.date === dateSt);
+                //   },
+                //   holiday: (date: Date) => {
+                //     const dateSt = dateUtil(date).format('dd-MM-yyyy');
+                //     return holidaysDates.some((entry) => entry.date === dateSt);
+                //   },
+                // }}
+                // modifiersClassNames={{
+                //   checkedIn: 'bg-yellow-200 px-2 py-1 rounded-full',
+                //   leave: 'bg-red-200 px-2 py-1 rounded-full',
+                //   missedSwipe: 'bg-gray-200 px-2 py-1 rounded-full',
+                //   checkedOut: 'bg-green-200 px-2 py-1 rounded-full',
+                //   holiday: 'bg-blue-200 px-2 py-1 rounded-full',
+                // }}
                 components={{
                   Day: ({ date }) => {
                     const dateStr = dateUtil(date).format('dd-MM-yyyy');
