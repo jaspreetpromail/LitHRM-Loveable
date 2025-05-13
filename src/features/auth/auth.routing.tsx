@@ -32,8 +32,9 @@ export const authRoutes = [
     layout: AuthLayout,
     guard: (user: UserModel, isAuthenticated: boolean) => !isAuthenticated && !user,
     redirectRoute: {
-      SUPER_ADMIN:Paths.DASHBOARD,
-      EMPLOYEE: Paths.DASHBOARD
+      SUPER_ADMIN: Paths.CLIENTS,
+      ORGANIZATION: Paths.DASHBOARD,
+      EMPLOYEE: Paths.DASHBOARD,
     },
   },
   {

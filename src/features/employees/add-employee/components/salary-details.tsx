@@ -17,7 +17,7 @@ import { AxiosError } from 'axios';
 import toast from 'react-hot-toast';
 import SelectField from '@/components/form/select-field';
 import { ISalaryStructure } from '@/types/leaves';
-import { useSalaryStructureStore } from '@/stores';
+import { useAuthStore, useSalaryStructureStore } from '@/stores';
 
 const schema = z.object({
   grossSalary: z.union([z.string(), z.number()]),
@@ -47,6 +47,7 @@ const SalaryDetails = () => {
   const [additionComponent, setComponent] = useState<ISalaryComponent[] | null>(null);
   const [deductionComponent, setComponentDeductions] = useState<ISalaryComponent[] | null>(null);
   const [avaialivilty, setAvaialivilty] = useState<boolean>(false);
+  const user = useAuthStore((store) => store.user);
 
   const form = useForm<SalaryDetailsInput>({
     resolver: zodResolver(schema),
@@ -83,6 +84,7 @@ const SalaryDetails = () => {
         ...removeEmptyKeysValues(values),
         components: values.components,
       },
+      organizationId: user?.id,
     };
 
     const filteredPayload = removeEmptyKeysValues(update as IUpdate);
@@ -361,9 +363,7 @@ const SalaryDetails = () => {
               Continue
             </LoadingButton>
           ) : (
-            <Button className="bg-primary py-3 px-20 text-white font-bold rounded hover:bg-primary">
-              Continue
-            </Button>
+            <Button className="bg-primary py-3 px-20 text-white font-bold rounded hover:bg-primary">Continue</Button>
           )}
         </div>
       </form>

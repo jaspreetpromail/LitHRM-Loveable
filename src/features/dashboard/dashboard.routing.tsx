@@ -18,7 +18,7 @@ export const dashboardRoutes = [
     element: <DashboardPage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['SUPER_ADMIN', 'EMPLOYEE'].includes(user?.role?.code ?? ''),
+      isAuthenticated && ['ORGANIZATION', 'EMPLOYEE'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
   // {
@@ -26,7 +26,7 @@ export const dashboardRoutes = [
   //   element: <DashboardPage />,
   //   layout: MainLayout,
   //   guard: (user: UserModel, isAuthenticated: boolean) =>
-  //     isAuthenticated && ['SUPER_ADMIN', 'SUB_ADMIN', 'CUSTOMER'].includes(user?.role?.code ?? ''),
+  //     isAuthenticated && ['ORGANIZATION', 'SUB_ADMIN', 'CUSTOMER'].includes(user?.role?.code ?? ''),
   //   redirectRoute: Paths.LOGIN,
   //   children: [
   //     {

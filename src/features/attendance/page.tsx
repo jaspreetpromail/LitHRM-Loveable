@@ -7,7 +7,7 @@ const AttendancePage = () => {
 
   const renderPages = () => {
     switch (user?.role?.code) {
-      case 'SUPER_ADMIN':
+      case 'ORGANIZATION':
         return <AdminAttendance />;
       case 'EMPLOYEE':
         return <EmployeeAttendance />;

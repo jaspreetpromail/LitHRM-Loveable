@@ -42,7 +42,7 @@ export const policiesRoutes = [
     element: <PoliciesPage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['SUPER_ADMIN', 'EMPLOYEE'].includes(user?.role?.code ?? ''),
+      isAuthenticated && ['ORGANIZATION', 'EMPLOYEE'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
 
@@ -51,7 +51,7 @@ export const policiesRoutes = [
     element: <PoliciesDetails />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['SUPER_ADMIN',"EMPLOYEE"].includes(user?.role?.code ?? ''),
+      isAuthenticated && ['ORGANIZATION',"EMPLOYEE"].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
   {
@@ -59,7 +59,7 @@ export const policiesRoutes = [
     element: <EditPolicy />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
+      isAuthenticated && ['ORGANIZATION'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
   {
@@ -67,7 +67,7 @@ export const policiesRoutes = [
     element: <AddPolicy/>,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
+      isAuthenticated && ['ORGANIZATION'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
 ];

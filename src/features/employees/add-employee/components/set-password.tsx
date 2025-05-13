@@ -13,6 +13,7 @@ import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import AuthTextField from '../../../auth/components/auth-text-field';
 import { useAddEmployeeFormStore } from '../add-employee-form.store';
+import { useAuthStore } from '@/stores';
 
 const schema = z
   .object({
@@ -35,6 +36,7 @@ export type SetPasswordInput = z.TypeOf<typeof schema>;
 
 const SetPassword = () => {
   const navigate = useNavigate();
+  const user = useAuthStore((store) => store.user);
   const [submitLoading, setSubmitLoading] = useState<boolean>(false);
   const { personalInfo, officialInfo, taxInfo, password, setFormData, salary, reset } = useAddEmployeeFormStore();
 
@@ -81,6 +83,7 @@ const SetPassword = () => {
         salaryInformation: {
           ...removeEmptyKeysValues(salary as ISalaryInformation),
         },
+        organizationId: user?.id,
       },
     };
 

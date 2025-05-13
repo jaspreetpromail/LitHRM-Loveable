@@ -4,6 +4,7 @@ import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { CLIENT_STATUS } from '@/constants/select-options';
+import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
@@ -17,11 +18,11 @@ interface AddEditClientProps {
 }
 
 const Schema = z.object({
-  name: z.string().min(1, 'Client name is required'),
+  fullName: z.string().min(1, 'Client name is required'),
   companyName: z.string().min(1, 'Company name is required'),
   email: z.string().email('Invalid email address'),
-  noOfEmployees: z.number().gte(0, 'Employees is required'),
-  status: z.string().min(1, 'Status is required'),
+  employees: z.number().gte(0, 'Employees is required'),
+  password: z.string(),
 });
 
 export type ClientDetailsInput = z.infer<typeof Schema>;
@@ -34,23 +35,33 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
   const form = useForm<ClientDetailsInput>({
     resolver: zodResolver(Schema),
     defaultValues: {
-      name: '',
+      fullName: '',
       companyName: '',
       email: '',
-      noOfEmployees: 0,
-      status: 'Active',
+      employees: 0,
+      password: '',
     },
   });
 
   const onSubmit: SubmitHandler<ClientDetailsInput> = async (values) => {
-    setLoading(true);
-
-    setTimeout(() => {
-      toast.success('Client saved (static)');
-      fetchAgain();
-      onDialogChange(dialogKey, false);
+    const payload = {
+      authMethod: 'email',
+      ...values,
+    };
+    try {
+      setLoading(true);
+      const response = await create<any, any>('organizations', payload);
+      console.log(response);
+      if (response) {
+        form.reset();
+        fetchAgain();
+        onDialogChange(dialogKey, false);
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
   };
 
   useEffect(() => {
@@ -66,7 +77,7 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between gap-2" noValidate>
           <TextField
-            name="name"
+            name="fullName"
             label="Client Name"
             placeholder="Enter client name"
             isMandatory
@@ -93,7 +104,7 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
           />
 
           <TextField
-            name="noOfEmployees"
+            name="employees"
             label="No. of Employees"
             placeholder="Number of employees"
             isMandatory
@@ -101,16 +112,14 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
             type="number"
             maxLength={4}
           />
-
-          <SelectField
-            name="status"
-            label="Status"
-            placeholder="Select status"
+          <TextField
+            name="password"
+            label="Password"
+            placeholder="Enter password"
             isMandatory
             control={form.control}
-            options={CLIENT_STATUS}
+            type="text"
           />
-
           <div className="flex justify-center mt-4">
             <LoadingButton
               isLoading={loading}

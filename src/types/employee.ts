@@ -29,6 +29,7 @@ export interface IEmployee {
   maritalStatus?: string;
   highestEducation?: string;
   permanentAddress?: string;
+  organizationId?: string;
   salaryStructure?: any;
 }
 export interface IUpdate {
@@ -56,6 +57,7 @@ export interface IUpdate {
   permanentAddress?: string;
   email?: string;
   salaryInformation?: ISalaryInformation;
+  organizationId?: string;
 }
 
 export interface IDepartment {
@@ -427,6 +429,7 @@ export interface IProfile {
   taxInformation?: ITaxInformation;
   salaryInformation?: ISalaryInformation;
   leaveDetails?: ILeaveDetails;
+  organizationId?: string;
 }
 
 export interface Role {

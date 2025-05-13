@@ -26,7 +26,7 @@ export const salaryStructureRoutes = [
     element: <SalaryStructurePage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
+      isAuthenticated && ['ORGANIZATION'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
   {
@@ -34,7 +34,7 @@ export const salaryStructureRoutes = [
     element: <SalaryStructureDetail />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
+      isAuthenticated && ['ORGANIZATION'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
 ];

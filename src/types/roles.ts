@@ -1,7 +1,7 @@
 export interface IRole {
   id: string;
   name: string;
-  code: 'EMPLOYEE' | 'SuperSUPER_ADMIN';
+  code: 'EMPLOYEE' | 'ORGANIZATION' | 'SUPER_ADMIN';
   weight: number;
   description: string;
 }

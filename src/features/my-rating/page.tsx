@@ -8,7 +8,7 @@ const MyRatingPage = () => {
 
   const renderPages = () => {
     switch (user?.role?.code) {
-      case 'SUPER_ADMIN':
+      case 'ORGANIZATION':
         return <AdminMyRating />;
       case 'EMPLOYEE':
         return <EmployeeMyRating />;

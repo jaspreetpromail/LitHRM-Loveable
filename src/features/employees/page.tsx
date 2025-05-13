@@ -30,7 +30,7 @@ interface IAccess {
 
 const Employees = () => {
   const navigate = useNavigate();
-
+  const user = useAuthStore((store) => store.user);
   const {
     entities,
     pageNo,
@@ -58,7 +58,7 @@ const Employees = () => {
       const response = await search<IEmployee>('profiles', {
         pageNo,
         pageSize,
-        query: { status: 'active', ...filters },
+        query: { status: 'active', organizationId: user?.id, ...filters },
       });
       if (response) setEntities(response);
     } catch (error) {

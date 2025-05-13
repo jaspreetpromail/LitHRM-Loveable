@@ -15,21 +15,21 @@ const SIDEBAR_ITEMS = [
     title: 'Dashboard',
     extras: false,
     options: [],
-    roles: ['SUPER_ADMIN', 'EMPLOYEE'],
+    roles: ['ORGANIZATION', 'EMPLOYEE'],
   },
   {
     path: Paths.EMPLOYEES,
     title: 'Employees',
     extras: false,
     options: [],
-    roles: ['SUPER_ADMIN'],
+    roles: ['ORGANIZATION'],
   },
   {
     path: Paths.ATTENDANCE,
     title: 'Attendance',
     extras: false,
     options: [],
-    roles: ['SUPER_ADMIN', 'EMPLOYEE'],
+    roles: ['ORGANIZATION', 'EMPLOYEE'],
   },
 
   {
@@ -37,7 +37,7 @@ const SIDEBAR_ITEMS = [
     title: 'Timelines',
     extras: false,
     options: [],
-    roles: ['SUPER_ADMIN'],
+    roles: ['ORGANIZATION'],
   },
   {
     path: Paths.LEAVES,
@@ -66,21 +66,21 @@ const SIDEBAR_ITEMS = [
         extras: false,
       },
     ],
-    roles: ['SUPER_ADMIN'],
+    roles: ['ORGANIZATION'],
   },
   {
     path: Paths.MY_RATING,
     title: 'Rating',
     extras: false,
     options: [],
-    roles: ['SUPER_ADMIN'],
+    roles: ['ORGANIZATION'],
   },
   {
     path: Paths.SALARY,
     title: 'Salary',
     extras: false,
     options: [],
-    roles: ['SUPER_ADMIN'],
+    roles: ['ORGANIZATION'],
   },
 
   {
@@ -88,28 +88,28 @@ const SIDEBAR_ITEMS = [
     title: 'Notice Board',
     extras: false,
     options: [],
-    roles: ['SUPER_ADMIN'],
+    roles: ['ORGANIZATION'],
   },
   {
     path: Paths.POLICIES,
     title: 'Policies',
     extras: false,
     options: [],
-    roles: ['SUPER_ADMIN'],
+    roles: ['ORGANIZATION'],
   },
   {
     path: Paths.PROJECTS,
     title: 'Projects',
     extras: false,
     options: [],
-    roles: ['SUPER_ADMIN'],
+    roles: ['ORGANIZATION'],
   },
   {
     path: Paths.CALENDAR,
     title: 'Calendar',
     extras: false,
     options: [],
-    roles: ['SUPER_ADMIN'],
+    roles: ['ORGANIZATION'],
   },
   // {
   //   path: Paths.OUR_RULES,
@@ -123,21 +123,14 @@ const SIDEBAR_ITEMS = [
     title: 'Work Shift',
     extras: false,
     options: [],
-    roles: ['SUPER_ADMIN'],
-  },
-  {
-    path: Paths.CLIENTS,
-    title: 'Clients',
-    extras: false,
-    options: [],
-    roles: ['SUPER_ADMIN'],
+    roles: ['ORGANIZATION'],
   },
 
   {
     path: Paths.ADMINISTRATOR,
     title: 'Administrator',
     extras: true,
-    roles: ['SUPER_ADMIN'],
+    roles: ['ORGANIZATION'],
     options: [
       {
         path: Paths.DEPARTMENT,
@@ -214,6 +207,13 @@ const SIDEBAR_ITEMS = [
     options: [],
     roles: ['EMPLOYEE'],
   },
+  {
+    path: Paths.CLIENTS,
+    title: 'Clients',
+    extras: false,
+    options: [],
+    roles: ['SUPER_ADMIN'],
+  },
 ];
 
 const Sidebar = (): JSX.Element => {
@@ -265,7 +265,7 @@ const Sidebar = (): JSX.Element => {
                   className={cn(
                     'group bg-sidebar-tab-color flex items-center justify-between gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md',
                     {
-                      'active': expandedMenus[index],
+                      active: expandedMenus[index],
                       'border-transparent': !expandedMenus[index],
                     },
                   )}
@@ -318,10 +318,13 @@ const Sidebar = (): JSX.Element => {
                 <NavLink
                   to={menu.path}
                   className={({ isActive }) =>
-                    cn('group bg-sidebar-tab-color flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md', {
-                      'active': isActive,
-                      'border-transparent': !isActive,
-                    })
+                    cn(
+                      'group bg-sidebar-tab-color flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md',
+                      {
+                        active: isActive,
+                        'border-transparent': !isActive,
+                      },
+                    )
                   }
                 >
                   <img
@@ -363,7 +366,7 @@ const Sidebar = (): JSX.Element => {
                       cn(
                         'group bg-sidebar-tab-color flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md',
                         {
-                          'active': isActive,
+                          active: isActive,
                           'border-transparent': !isActive,
                         },
                         expanded && 'transition-all duration-200 ml-4',

@@ -8,7 +8,7 @@ const LeavePage = () => {
 
   const renderPages = () => {
     switch (user?.role?.code) {
-      case 'SUPER_ADMIN':
+      case 'ORGANIZATION':
         return <AdminLeaves />;
       case 'EMPLOYEE':
         return <EmployeeLeaveApply />;
