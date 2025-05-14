@@ -1,6 +1,7 @@
 export interface IRMyRating {
   id?: string;
   month?: string;
+  organizationId?: string;
   year?: string;
   comment?: string;
   averageRating?: number;

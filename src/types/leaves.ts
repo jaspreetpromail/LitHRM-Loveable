@@ -120,6 +120,7 @@ export interface ILeaveType {
 export interface IMyRating {
   year?: string | number;
   month?: string;
+  organizationId?: string;
   departmentId?: string;
   designationId?: string;
   ratingToId?: string;

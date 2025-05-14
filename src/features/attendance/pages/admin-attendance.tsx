@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { STATUS_ATTENDANCE } from '@/constants/select-options';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { search } from '@/http/generic-api';
-import { useAttendanceStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
+import { useAttendanceStore, useAuthStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
 import { IAttendance, IEmployee } from '@/types/employee';
 import cn from '@/utils/cn';
 import { dateUtil, get12hoursFormat } from '@/utils/date';
@@ -37,7 +37,7 @@ const AdminAttendance = () => {
     isPrevDisabled,
     reset,
   } = useAttendanceStore();
-
+  const user = useAuthStore((store) => store.user);
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
   const [isLoading, setLoading] = useState<boolean>(false);
@@ -61,7 +61,7 @@ const AdminAttendance = () => {
       const response = await search<IAttendance>('attendances', {
         pageNo,
         pageSize,
-        query: { ...filters },
+        query: { organizationId: user?.id, ...filters },
       });
       if (response) {
         setEntities(response);
@@ -82,9 +82,8 @@ const AdminAttendance = () => {
     try {
       setLoading(true);
       const response = await search<IEmployee>('profiles', {
-        pageNo,
-        pageSize,
-        query: { status: 'active', ...filters },
+        serverPaging: false,
+        query: { status: 'active', organizationId: user?.id },
       });
       if (response) {
         setEmployee(response);
@@ -138,7 +137,7 @@ const AdminAttendance = () => {
   return (
     <Fragment>
       <Header>
-        <HeaderPageTitle>Attendance</HeaderPageTitle> 
+        <HeaderPageTitle>Attendance</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Attendance | Bteam" description="Attendance page for Bteam" name="Bteam" type="webapp" />

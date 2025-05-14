@@ -5,7 +5,7 @@ import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { create, search, update } from '@/http/generic-api';
-import { useDialogStore, useEmployeeStore, useLeaveTypeStore } from '@/stores';
+import { useAuthStore, useDialogStore, useEmployeeStore, useLeaveTypeStore } from '@/stores';
 import { IEmployee } from '@/types/employee';
 import { ILeaveType, IRLeaveBalanceFrom } from '@/types/leave-management';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -25,6 +25,7 @@ const Schema = z.object({
   total: z.number().min(1, 'Total Leave is required'),
   remaining: z.number().min(0, 'Remaining Leave is required'),
   employeeId: z.string().min(1, 'Employee is required'),
+  organizationId: z.string().optional(),
 });
 export type ValidSchemaFrom = z.TypeOf<typeof Schema>;
 
@@ -38,8 +39,10 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
       total: 0,
       remaining: 0,
       employeeId: '',
+      organizationId: '',
     },
   });
+  const user = useAuthStore((store) => store.user);
   const { data, dialogs, onDialogChange } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
 
@@ -60,7 +63,6 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
   });
 
   const onSubmit: SubmitHandler<ValidSchemaFrom> = async (value) => {
-   
     const payload = {
       validFrom: value.validFrom,
       validTo: value.validTo,
@@ -68,6 +70,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
       total: value?.total,
       remaining: value?.remaining,
       employeeId: value.employeeId,
+      organizationId: user?.id as string,
     };
 
     try {
@@ -80,7 +83,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
       if (refetch) refetch();
       onDialogChange(dialogKey, false, {});
     } catch (error) {
-      toast.error('Error while add leave balence');
+      toast.error('Error while add leave balance');
     } finally {
       setRequestLoading(false);
     }
@@ -88,7 +91,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
 
   const fetchEmployee = async () => {
     try {
-      const response = await search<IEmployee>('profiles', { serverPaging: false,query:{ status:'active'} });
+      const response = await search<IEmployee>('profiles', { serverPaging: false, query: { status: 'active' } });
       if (response) setEntities(response);
     } catch (error) {
       toast.error('Error getting Employees ');
@@ -145,8 +148,8 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-        {/* total */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
+            {/* total */}
             <div>
               <TextField
                 isMandatory={true}
@@ -196,7 +199,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
             />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-          {/* valid from  */}
+            {/* valid from  */}
             <div>
               <DateField
                 isMandatory={true}
@@ -209,13 +212,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
 
             {/* valid to  */}
             <div>
-              <DateField
-                isMandatory={true}
-                formClass="w-full"
-                name="validTo"
-                control={form.control}
-                label="Valid To"
-              />
+              <DateField isMandatory={true} formClass="w-full" name="validTo" control={form.control} label="Valid To" />
             </div>
           </div>
 

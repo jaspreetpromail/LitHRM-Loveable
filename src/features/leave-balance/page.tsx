@@ -48,7 +48,7 @@ const LeaveBalance = () => {
   const leaveBalanceAdd = () => {
     onDialogChange('addEditBalance', true);
   };
-  
+
   const leaveBalanceEdit = (leaveBalanceItem: ILeaveBalance) => {
     onDialogChange('addEditBalance', true, leaveBalanceItem);
   };

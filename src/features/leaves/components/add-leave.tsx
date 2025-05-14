@@ -64,7 +64,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
   const [employeesLoading, setEmployeesLoading] = useState<boolean>(false);
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
   const [loading, setLoading] = useState(false);
-  const store = useAuthStore();
+  const user = useAuthStore((store) => store.user);
   const [daysCount, setDaysCount] = useState<number>(0);
   const { entities, setEntities } = useLeaveTypeStore();
 
@@ -98,7 +98,8 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
 
   const onSubmit: SubmitHandler<AddLeaveInput> = async (values) => {
     setLoading(true);
-    await create<ICreateLeave, ILeave>('leaves', values);
+    const payload = { ...values, organizationId: user?.id };
+    await create<ICreateLeave, ILeave>('leaves', payload);
     onDialogChange(dialogKey, false);
     form.reset();
     if (refetch) refetch();
@@ -189,7 +190,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
       setEmployeesLoading(true);
       const response = await search<IEmployee>('profiles', {
         serverPaging: false,
-        query: { status: 'active' },
+        query: { status: 'active', organizationId: user?.id },
       });
       if (response) {
         setEmployeeEntities(response);

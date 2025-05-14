@@ -73,6 +73,7 @@ export interface IAttendance {
   status: string;
   imgUrl: string;
   totalHours: string;
+  organizationId: string;
   employee: {
     id: string;
     fullName: string;
@@ -119,6 +120,7 @@ export interface ILeave {
   subject: string;
   leaveType: string;
   duration: string;
+  organizationId: string;
 }
 
 export interface IRatingFactor {
@@ -259,6 +261,7 @@ export interface IAddAttendance {
   status: string;
   employeeId: string;
   totalHours: string;
+  organizationId: string;
 }
 
 export interface IAddRules {
@@ -354,6 +357,7 @@ export interface ICreateLeave {
   subject?: string;
   leaveType?: string;
   duration?: string;
+  organizationId?: string;
 }
 
 export interface IAddFactor {
