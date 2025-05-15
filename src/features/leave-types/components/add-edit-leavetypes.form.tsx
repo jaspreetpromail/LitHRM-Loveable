@@ -20,6 +20,7 @@ interface AddLeaveTypesProps {
 const Schema = z.object({
   name: z.string().min(1, 'Name is required'),
   isWFH: z.boolean(),
+  isShort: z.boolean(),
   isWithoutPay: z.boolean(),
   isAllowedOnNoLeaveDate: z.boolean(),
   isAllowedOnPastDate: z.boolean(),
@@ -39,6 +40,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
     defaultValues: {
       name: '',
       isWFH: false,
+      isShort: false,
       isWithoutPay: false,
       isAllowedOnNoLeaveDate: false,
       isAllowedOnPastDate: false,
@@ -51,6 +53,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
     const payload: ILeaveTypeForm = {
       name: value?.name,
       isWFH: value?.isWFH,
+      isShort: value?.isShort,
       isWithoutPay: value?.isWithoutPay,
       isAllowedOnNoLeaveDate: value?.isAllowedOnNoLeaveDate,
       isAllowedOnPastDate: value?.isAllowedOnPastDate,
@@ -214,6 +217,18 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
                 control={form.control}
                 render={({ field }) => (
                   <Checkbox checked={field?.value} onCheckedChange={field?.onChange} id="isAllowedOnPastDate" />
+                )}
+              />
+            </div>
+            <div className="flex items-center gap-2 space-y-1">
+              <label htmlFor="isShort" className="text-xs text-gray-950">
+                Is Short Leave
+              </label>
+              <Controller
+                name="isShort"
+                control={form.control}
+                render={({ field }) => (
+                  <Checkbox checked={field?.value} onCheckedChange={field?.onChange} id="isShort" />
                 )}
               />
             </div>

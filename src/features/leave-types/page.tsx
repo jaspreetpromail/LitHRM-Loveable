@@ -102,6 +102,7 @@ const LeaveTypes = () => {
                   <th className="px-2 font-thin text-center">Leave Allowance</th>
                   <th className="px-2 font-thin text-center">Without Pay</th>
                   <th className="px-2 text-center font-thin">Work Frome Home</th>
+                  <th className="px-2 text-center font-thin">Short Leave</th>
                   <th className="px-2 text-center font-thin">No Leave Date</th>
                   <th className="px-2 text-center font-thin">Allowed On Past Date</th>
                   <th align="right" className="pr-5 font-thin">
@@ -126,6 +127,9 @@ const LeaveTypes = () => {
                     </td>
                     <td className="p-2 text-center">
                       <Typography variant="table">{item?.isWFH ? 'YES' : 'NO'}</Typography>
+                    </td>
+                    <td className="p-2 text-center">
+                      <Typography variant="table">{item?.isShort ? 'YES' : 'NO'}</Typography>
                     </td>
                     <td className="p-2 text-center">
                       <Typography variant="table">{item?.isAllowedOnNoLeaveDate ? 'YES' : 'NO'}</Typography>

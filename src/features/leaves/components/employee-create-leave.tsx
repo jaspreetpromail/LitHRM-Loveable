@@ -5,6 +5,7 @@ import DateField from '@/components/form/date-field';
 import TextAreaField from '@/components/form/form-text-area';
 import { Form, FormLabel } from '@/components/ui/form';
 import { GroupButton } from '@/components/ui/group-button';
+import { LEAVE_OPTIONS, LEAVE_OPTIONS_SHORT, LEAVE_OPTIONS_WFH } from '@/constants/select-options';
 import { create, search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useLeaveTypeStore } from '@/stores';
 import { ICreateLeave, ILeave } from '@/types/employee';
@@ -239,11 +240,13 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                         control={control}
                         render={({ field }) => (
                           <GroupButton
-                            options={[
-                              { label: 'Full Day', value: 'full' },
-                              { label: 'Half Day', value: 'half' },
-                              ...(typeOfLeave?.isWithoutPay ? [{ label: 'Short', value: 'short' }] : []),
-                            ]}
+                            options={
+                              typeOfLeave.isShort
+                                ? LEAVE_OPTIONS_SHORT
+                                : typeOfLeave.isWFH
+                                  ? LEAVE_OPTIONS_WFH
+                                  : LEAVE_OPTIONS
+                            }
                             selectedValue={field.value || 'full'}
                             onChange={field.onChange}
                             variant="default"

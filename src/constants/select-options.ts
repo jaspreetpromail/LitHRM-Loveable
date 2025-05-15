@@ -16,6 +16,17 @@ const DEPARTMENT = [
   { label: 'Content Writing', value: 'content writing' },
 ];
 
+const LEAVE_OPTIONS = [
+  { label: 'Full Day', value: 'full' },
+  { label: 'Half Day', value: 'half' },
+];
+const LEAVE_OPTIONS_WFH = [{ label: 'Full Day', value: 'full' }];
+const LEAVE_OPTIONS_SHORT = [
+  { label: 'Full Day', value: 'full' },
+  { label: 'Half Day', value: 'half' },
+  { label: 'Short', value: 'short' },
+];
+
 const EMPLOYEE_TYPE = [
   { value: 'intern', label: 'Intern' },
   { value: 'fullTime', label: 'Full Time' },
@@ -250,7 +261,7 @@ const CLIENT_STATUS = [
   { label: 'Active', value: 'active' },
   { label: 'Inactive', value: 'Inactive' },
   { label: 'Pending', value: 'Pending' },
-]
+];
 
 export {
   CLIENT_STATUS,
@@ -287,4 +298,7 @@ export {
   COMPONENT_VALUE_TYPES,
   STATUS_ATTENDANCE,
   DESCRIPTION_TYPE,
+  LEAVE_OPTIONS,
+  LEAVE_OPTIONS_WFH,
+  LEAVE_OPTIONS_SHORT,
 };
