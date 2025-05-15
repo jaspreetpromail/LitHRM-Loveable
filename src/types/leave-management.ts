@@ -5,6 +5,7 @@ export interface ILeaveType {
   name: string;
   type?: string;
   isWFH: boolean;
+  isShort: boolean;
   isWithoutPay: boolean;
   isAllowedOnNoLeaveDate: boolean;
   isAllowedOnPastDate: boolean;
@@ -19,6 +20,7 @@ export interface ILeaveTypeForm {
   name: string;
   type?: string;
   isWFH: boolean;
+  isShort: boolean;
   isWithoutPay: boolean;
   isAllowedOnNoLeaveDate: boolean;
   isAllowedOnPastDate: boolean;
