@@ -22,6 +22,7 @@ import DeleteRatings from './components/delete-ratings';
 import EditRatings from './components/edit-ratings';
 import { Edit, Trash } from 'lucide-react';
 import SEO from '@/components/common/seo';
+import Loader from '@/components/common/loaders/loader';
 
 const RatingManagement = () => {
   const { onDialogChange } = useDialogStore();
@@ -105,6 +106,7 @@ const RatingManagement = () => {
 
   const fetch = async () => {
     try {
+      setLoading(true);
       const response = await search<IRatings>('departmentRatingFactors', {
         pageNo,
         pageSize,
@@ -113,11 +115,16 @@ const RatingManagement = () => {
       if (response) {
         setEntities(response);
       }
-    } catch (error) {}
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const fetchDepartment = async () => {
     try {
+      setLoading(true);
       const response = await search<IDepartment>('departments', {
         serverPaging: false,
         query: { ...filters },
@@ -127,8 +134,11 @@ const RatingManagement = () => {
       }
     } catch (error) {
       console.error('Error', error);
+    } finally {
+      setLoading(false);
     }
   };
+
   useEffect(() => {
     fetchDepartment();
   }, []);
@@ -138,7 +148,9 @@ const RatingManagement = () => {
   }, [pageNo, pageSize, filters]);
 
   useEffect(() => {
-    return () => setFilters({});
+    return () => {
+      setFilters({});
+    };
   }, []);
 
   return (
@@ -193,51 +205,63 @@ const RatingManagement = () => {
               </tr>
             </thead>
             <tbody className="w-max">
-              {items.map((item) => (
-                <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                  {
-                    <>
-                      <td className="pl-10 p-3">
-                        <Typography variant='table' className="w-1/2">{item?.ratingFactor?.factor?.name || 'N/A'}</Typography>
-                      </td>
-                      <td className="px-3 py-2 w-32">
-                        {item?.ratingFactor?.ratingValues?.map((item: any) => (
-                          <span key={item?.id} className="text-table text-xs flex gap-1">
-                            {item?.ratingName || 'N/A'}
-                          </span>
-                        ))}
-                      </td>
-                    </>
-                  }
-                  <td className="px-3">
-                    <Typography variant="table">{item?.designation?.department?.name || 'N/A'}</Typography>
-                  </td>
-                  <td className="pl-3 p-3">
-                    <Typography variant="table">{item?.designation?.name || 'N/A'}</Typography>
-                  </td>
-
-                  <td className="pr-8 p-2">
-                    <div className="flex gap-2 justify-end">
-                      <Button
-                        size={'sm'}
-                        variant={'outline'}
-                        onClick={() => editRatings(item)}
-                        className="border-primary"
-                      >
-                        <Edit size={16} />
-                      </Button>
-                      <Button
-                        size={'sm'}
-                        variant={'outline'}
-                        className="border-red-500 text-red-500"
-                        onClick={() => deleteRatings(item.id)}
-                      >
-                        <Trash size={16} />
-                      </Button>
+              {loading ? (
+                <tr>
+                  <td colSpan={5}>
+                    <div className="h-96 flex justify-center items-center">
+                      <Loader />
                     </div>
                   </td>
                 </tr>
-              ))}
+              ) : (
+                items.map((item) => (
+                  <tr key={item.id} className="hover:bg-[#F2F2F2]">
+                    {
+                      <>
+                        <td className="pl-10 p-3">
+                          <Typography variant="table" className="w-1/2">
+                            {item?.ratingFactor?.factor?.name || 'N/A'}
+                          </Typography>
+                        </td>
+                        <td className="px-3 py-2 w-32">
+                          {item?.ratingFactor?.ratingValues?.map((item: any) => (
+                            <span key={item?.id} className="text-table text-xs flex gap-1">
+                              {item?.ratingName || 'N/A'}
+                            </span>
+                          ))}
+                        </td>
+                      </>
+                    }
+                    <td className="px-3">
+                      <Typography variant="table">{item?.designation?.department?.name || 'N/A'}</Typography>
+                    </td>
+                    <td className="pl-3 p-3">
+                      <Typography variant="table">{item?.designation?.name || 'N/A'}</Typography>
+                    </td>
+
+                    <td className="pr-8 p-2">
+                      <div className="flex gap-2 justify-end">
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          onClick={() => editRatings(item)}
+                          className="border-primary"
+                        >
+                          <Edit size={16} />
+                        </Button>
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          className="border-red-500 text-red-500"
+                          onClick={() => deleteRatings(item.id)}
+                        >
+                          <Trash size={16} />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
 
               {items?.length === 0 && (
                 <tr>

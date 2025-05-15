@@ -12,6 +12,7 @@ export interface ILeaveType {
   salaryDeductionMultiplier: number;
   createdAt: string;
   updatedAt: string;
+  organization: string;
 }
 
 export interface ILeaveTypeForm {
@@ -23,6 +24,7 @@ export interface ILeaveTypeForm {
   isAllowedOnPastDate: boolean;
   multiplyingFactorForLeaveAllowance: number;
   salaryDeductionMultiplier: number;
+  organization: string;
 }
 
 // sdsd
@@ -49,4 +51,5 @@ export interface IRLeaveBalanceFrom {
   leaveType: {
     id: string;
   };
+  organization: string;
 }

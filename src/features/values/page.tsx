@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import Pagination from '../shared/pagination';
 import { useDialogStore, useSidebarStore, useValuesStore } from '@/stores';
 import { search } from '@/http/generic-api';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import cn from '@/utils/cn';
 import AddValue from './components/add-value';
 import EditValue from './components/edit-value';
@@ -14,10 +14,12 @@ import { IValue } from '@/types/leaves';
 import EntitiesNotFound from '../shared/entities-not-found';
 import { Edit, Trash } from 'lucide-react';
 import SEO from '@/components/common/seo';
+import Loader from '@/components/common/loaders/loader';
 
 const Values = () => {
   const { onDialogChange } = useDialogStore();
   const { expanded } = useSidebarStore();
+  const [loading, setLoading] = useState<boolean>(false);
 
   const {
     entities: items,
@@ -43,6 +45,7 @@ const Values = () => {
 
   const fetch = async () => {
     try {
+      setLoading(true);
       const response = await search<IValue>('ratingValues', {
         pageNo,
         pageSize,
@@ -53,6 +56,8 @@ const Values = () => {
       }
     } catch (error) {
       console.error('Error', error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -108,36 +113,46 @@ const Values = () => {
               </tr>
             </thead>
             <tbody className="w-max">
-              {items.map((item, index) => (
-                <tr key={item.id} className="hover:bg-[#F2F2F2] w-max">
-                  <td className="pl-10">
-                    <span className="text-[#4a4949] text-xs">{item.ratingName}</span>
-                  </td>
-                  <td>
-                    <span className="p-3 text-center text-[#4a4949] text-xs">{item.ratingValue}</span>
-                  </td>
-                  <td className="pr-8 p-2">
-                    <div className="flex gap-2 justify-end">
-                      <Button
-                        size={'sm'}
-                        variant={'outline'}
-                        onClick={() => editValue(item)}
-                        className="border-primary"
-                      >
-                        <Edit size={16} />
-                      </Button>
-                      <Button
-                        size={'sm'}
-                        variant={'outline'}
-                        className="border-red-500 text-red-500"
-                        onClick={() => deleteValue(item?.id)}
-                      >
-                        <Trash size={16} />
-                      </Button>
+              {loading ? (
+                <tr>
+                  <td colSpan={3}>
+                    <div className="h-96 flex justify-center items-center">
+                      <Loader />
                     </div>
                   </td>
                 </tr>
-              ))}
+              ) : (
+                items.map((item, index) => (
+                  <tr key={item.id} className="hover:bg-[#F2F2F2] w-max">
+                    <td className="pl-10">
+                      <span className="text-[#4a4949] text-xs">{item.ratingName}</span>
+                    </td>
+                    <td>
+                      <span className="p-3 text-center text-[#4a4949] text-xs">{item.ratingValue}</span>
+                    </td>
+                    <td className="pr-8 p-2">
+                      <div className="flex gap-2 justify-end">
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          onClick={() => editValue(item)}
+                          className="border-primary"
+                        >
+                          <Edit size={16} />
+                        </Button>
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          className="border-red-500 text-red-500"
+                          onClick={() => deleteValue(item?.id)}
+                        >
+                          <Trash size={16} />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
 
               {items.length === 0 && (
                 <tr>

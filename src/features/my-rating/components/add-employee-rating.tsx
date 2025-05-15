@@ -12,7 +12,7 @@ import { z } from 'zod';
 import { Typography } from '@/components/common/typography';
 import MonthYearField from '@/components/form/month-year-field';
 import { create, search } from '@/http/generic-api';
-import { useDepartmentRatingFactorStore, useDialogStore, useEmployeeStore } from '@/stores';
+import { useAuthStore, useDepartmentRatingFactorStore, useDialogStore, useEmployeeStore } from '@/stores';
 import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
 import { IEmployee } from '@/types/employee';
 import { IMyRating } from '@/types/leaves';
@@ -37,6 +37,7 @@ const schema = z.object({
 export type AddEmployeeRatingInput = z.infer<typeof schema>;
 
 const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetch }) => {
+  const user = useAuthStore((store) => store.user);
   const { dialogs, onDialogChange } = useDialogStore();
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
   const { entities: departmentFactors, setEntities, reset } = useDepartmentRatingFactorStore();
@@ -64,6 +65,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
 
   const onSubmit = async (values: AddEmployeeRatingInput) => {
     const payload: IMyRating = {
+      organization: user?.id as string,
       year: String(values.month_year.year),
       month: values.month_year.month,
       departmentId: selectedEmployee?.department?.id,

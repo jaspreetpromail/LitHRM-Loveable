@@ -12,7 +12,7 @@ import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
 import { search } from '@/http/generic-api';
-import { useDialogStore, useLeaveStore, useSidebarStore } from '@/stores';
+import { useAuthStore, useDialogStore, useLeaveStore, useSidebarStore } from '@/stores';
 import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
@@ -31,11 +31,11 @@ interface ILeaveStatus {
 }
 
 const AdminLeaves = () => {
+  const user = useAuthStore((store) => store.user);
   const { expanded } = useSidebarStore();
   const { action, setAction } = useActionStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
-
   const {
     entities,
     pageNo,
@@ -69,7 +69,7 @@ const AdminLeaves = () => {
       const response = await search<ILeave>('leaves', {
         pageNo,
         pageSize,
-        query: { status: 'pending', ...filters },
+        query: { status: 'pending', organization: user?.id, ...filters },
       });
       if (response) setEntities(response);
     } catch (error) {

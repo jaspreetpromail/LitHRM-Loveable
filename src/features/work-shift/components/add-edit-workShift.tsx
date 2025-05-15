@@ -2,18 +2,15 @@ import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import CheckboxField from '@/components/form/checkbox-field';
 import SelectField from '@/components/form/select-field';
-import TextField from '@/components/form/text-field';
 import TimePickerField from '@/components/form/timei-picker';
 import { Form } from '@/components/ui/form';
 import { create, search, update } from '@/http/generic-api';
-import { useDepartmentsStore, useDialogStore } from '@/stores';
+import { useAuthStore, useDepartmentsStore, useDialogStore } from '@/stores';
 import { IAddWorkShift, IEditWorkShift } from '@/types/employee';
 import { IDepartment } from '@/types/leaves';
 import { IWorkShift } from '@/types/work-shift';
-import { dateUtil } from '@/utils/date';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { fromPairs } from 'lodash';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
@@ -41,6 +38,7 @@ const Schema = z.object({
 export type WorkShiftDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAgain }) => {
+  const user = useAuthStore((s) => s.user);
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState(false);
   const { entities, setEntities } = useDepartmentsStore();
@@ -86,7 +84,12 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
   const departmentOptions = entities?.map((dep) => ({ label: dep?.name, value: dep?.id }));
 
   const onSubmit: SubmitHandler<WorkShiftDetailsInput> = async (values) => {
-    const payload = removeEmptyKeysValues(values);
+    const workValues = removeEmptyKeysValues(values);
+
+    const payload = {
+      ...workValues,
+      organization: user?.id as string,
+    };
 
     try {
       setLoading(true);

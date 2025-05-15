@@ -8,7 +8,6 @@ import { ISalary } from '@/types/salary';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
 
 interface salaryDetailsProps {
   dialogKey: string;

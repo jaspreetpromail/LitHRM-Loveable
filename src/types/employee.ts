@@ -29,6 +29,7 @@ export interface IEmployee {
   maritalStatus?: string;
   highestEducation?: string;
   permanentAddress?: string;
+  organization?: string;
   salaryStructure?: any;
 }
 export interface IUpdate {
@@ -56,11 +57,13 @@ export interface IUpdate {
   permanentAddress?: string;
   email?: string;
   salaryInformation?: ISalaryInformation;
+  organization?: string;
 }
 
 export interface IDepartment {
   name?: string;
   id?: string;
+  organization: string;
 }
 
 export interface IAttendance {
@@ -71,6 +74,7 @@ export interface IAttendance {
   status: string;
   imgUrl: string;
   totalHours: string;
+  organization: string;
   employee: {
     id: string;
     fullName: string;
@@ -94,6 +98,7 @@ export interface IRatings {
   designationId: string;
   ratingFactorId: string;
   ratingValueId: string;
+  organization: string;
 }
 
 export interface IEmployeeRating {
@@ -109,6 +114,7 @@ export interface IDesignation {
   name: string;
   description: string;
   departmentId: string;
+  organization: string;
 }
 export interface ILeave {
   fromDate: string;
@@ -117,18 +123,21 @@ export interface ILeave {
   subject: string;
   leaveType: string;
   duration: string;
+  organization: string;
 }
 
 export interface IRatingFactor {
   id: string;
   name: string;
   description: string;
+  organization?: string;
 }
 
 export interface IValue {
   id?: string;
   ratingName?: string;
   ratingValue?: number;
+  organization?: string;
 }
 
 export interface IUser {
@@ -236,18 +245,21 @@ export interface IAddEmployee {
 
 export interface IAddDepartment {
   name: string;
+  organization: string;
 }
 
 export interface IAddHoliday {
   date: string | Date;
   type: string;
   reason: string;
+  organization: string;
 }
 
 export interface IEditHoliday {
   date: string | Date;
   type: string;
   reason: string;
+  organization: string;
 }
 
 export interface IAddAttendance {
@@ -257,6 +269,7 @@ export interface IAddAttendance {
   status: string;
   employeeId: string;
   totalHours: string;
+  organization: string;
 }
 
 export interface IAddRules {
@@ -268,6 +281,7 @@ export interface IAddRules {
   failureMessage?: string;
   allowManagerApproval?: boolean;
   ruleType?: string;
+  organization?: string;
 }
 
 export interface IAddWorkShift {
@@ -282,6 +296,7 @@ export interface IAddWorkShift {
   startTime?: string;
   endTime?: string;
   isDefault?: boolean;
+  organization?: string;
 }
 
 export interface IEditWorkShift {
@@ -296,6 +311,7 @@ export interface IEditWorkShift {
   startTime?: string;
   endTime?: string;
   isDefault?: boolean;
+  organization?: string;
 }
 
 export interface IEditRules {
@@ -308,6 +324,7 @@ export interface IEditRules {
   allowManagerApproval?: boolean;
   ruleType?: string;
   maxTimes?: number;
+  organization?: string;
 }
 
 export interface IComponent {
@@ -329,6 +346,7 @@ export interface IAddRatings {
   designationId?: string;
   ratingValueIds?: string[];
   ratingFactorIds?: string[];
+  organization?: string;
 }
 
 export interface IAddEmployeeRating {
@@ -343,6 +361,7 @@ export interface IAddEmployeeRating {
 export interface IAddDesignation {
   name?: string;
   description?: string;
+  organization?: string;
 }
 
 export interface ICreateLeave {
@@ -352,15 +371,18 @@ export interface ICreateLeave {
   subject?: string;
   leaveType?: string;
   duration?: string;
+  organization?: string;
 }
 
 export interface IAddFactor {
   name: string;
+  organization?: string;
 }
 
 export interface IAddValue {
   ratingName?: string;
   ratingValue?: number;
+  organization?: string;
 }
 
 export interface IEditDepartment {
@@ -427,6 +449,7 @@ export interface IProfile {
   taxInformation?: ITaxInformation;
   salaryInformation?: ISalaryInformation;
   leaveDetails?: ILeaveDetails;
+  organization?: string;
 }
 
 export interface Role {

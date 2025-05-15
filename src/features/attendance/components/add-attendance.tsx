@@ -7,7 +7,7 @@ import TimePickerField from '@/components/form/timei-picker';
 import { Form } from '@/components/ui/form';
 import { ATTENDANCE_STATUS } from '@/constants/select-options';
 import { create, search } from '@/http/generic-api';
-import { useDialogStore, useEmployeeStore } from '@/stores';
+import { useAuthStore, useDialogStore, useEmployeeStore } from '@/stores';
 import { IAddAttendance, IAttendance, IEmployee } from '@/types/employee';
 import { dateUtil, getTotalHours } from '@/utils/date';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -40,6 +40,7 @@ const Schema = z.object({
 export type AttendanceDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) => {
+  const user = useAuthStore((store) => store.user);
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState(false);
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
@@ -74,6 +75,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
         status: 'checkedOut',
         date: formattedDate,
         totalHours: totalHours,
+        organization: user?.id as string,
       };
 
       setLoading(true);

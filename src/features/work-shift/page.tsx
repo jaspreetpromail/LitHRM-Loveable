@@ -13,11 +13,13 @@ import Pagination from '../shared/pagination';
 import AddEditWorkShift from './components/add-edit-workShift';
 import DeleteWorkShift from './components/delete-work-shift';
 import { Typography } from '@/components/common/typography';
+import Loader from '@/components/common/loaders/loader';
+import EntitiesNotFound from '../shared/entities-not-found';
 
 const WorkShift = () => {
   const { onDialogChange } = useDialogStore();
   const { expanded } = useSidebarStore();
-  const [loadingDepartments, setLoadingDepartments] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
 
   const {
     entities,
@@ -39,7 +41,7 @@ const WorkShift = () => {
 
   const fetch = async () => {
     try {
-      setLoadingDepartments(true);
+      setLoading(true);
       const response = await search<IWorkShift>('workWeekAndShifts', {
         pageNo,
         pageSize,
@@ -51,7 +53,7 @@ const WorkShift = () => {
     } catch (error) {
       console.error('Error', error);
     } finally {
-      setLoadingDepartments(false);
+      setLoading(false);
     }
   };
 
@@ -103,67 +105,84 @@ const WorkShift = () => {
               </tr>
             </thead>
             <tbody>
-              {entities?.map((item: IWorkShift) => (
-                <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                  <td className='pl-5 p-2'>
-                    <Typography variant="table"> {item.isDefault ? 'All' : item.department?.name}</Typography>
+              {loading ? (
+                <tr>
+                  <td colSpan={11}>
+                    <div className="h-96 flex justify-center items-center">
+                      <Loader />
+                    </div>
                   </td>
-                  <td className='p-2'>
-                    <Typography variant="table">{item.startTime}</Typography>
-                  </td>
-                  <td className='p-2'>
-                    <Typography variant="table">{item.endTime}</Typography>
-                  </td>
-                  {/* <td className="grid grid-cols-3 w-full gap-1">
+                </tr>
+              ) : (
+                entities?.map((item: IWorkShift) => (
+                  <tr key={item.id} className="hover:bg-[#F2F2F2]">
+                    <td className="pl-5 p-2">
+                      <Typography variant="table"> {item.isDefault ? 'All' : item.department?.name}</Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">{item.startTime}</Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">{item.endTime}</Typography>
+                    </td>
+                    {/* <td className="grid grid-cols-3 w-full gap-1">
                     {['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => (
                       <div key={day} className="text-[#4a4949] text-xs">
                         {day.charAt(0).toUpperCase() + day.slice(1)}: {item[day as keyof IWorkShiftDays]}
                       </div>
                     ))}
                   </td> */}
-                  <td className='p-2'>
-                  <Typography variant="table">{item.monday}</Typography>
-                  </td>
-                  <td className='p-2'>
-                    <Typography variant="table">{item.tuesday}</Typography>
-                  </td>
-                  <td className='p-2'>
-                    <Typography variant="table">{item.wednesday}</Typography>
-                  </td>
-                  <td className='p-2'>
-                    <Typography variant="table">{item.thursday}</Typography>
-                  </td>
-                  <td className='p-2'>
-                    <Typography variant="table">{item.friday}</Typography>
-                  </td>
-                  <td className='p-2'>
-                    <Typography variant="table">{item.saturday}</Typography>
-                  </td>
-                  <td className='p-2'>
-                    <Typography variant="table">{item.sunday}</Typography>
-                  </td>
-                  <td className="pr-5 p-2 text-end">
-                    <div className="flex justify-end gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="border-primary"
-                        onClick={() => onDialogChange('add-edit-work-shift', true, item)}
-                      >
-                        <Edit size={16} />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="border-red-500 text-red-500"
-                        onClick={() => onDialogChange('delete-work-shift', true, { id: item?.id })}
-                      >
-                        <Trash size={16} />
-                      </Button>
-                    </div>
+                    <td className="p-2">
+                      <Typography variant="table">{item.monday}</Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">{item.tuesday}</Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">{item.wednesday}</Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">{item.thursday}</Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">{item.friday}</Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">{item.saturday}</Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">{item.sunday}</Typography>
+                    </td>
+                    <td className="pr-5 p-2 text-end">
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="border-primary"
+                          onClick={() => onDialogChange('add-edit-work-shift', true, item)}
+                        >
+                          <Edit size={16} />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="border-red-500 text-red-500"
+                          onClick={() => onDialogChange('delete-work-shift', true, { id: item?.id })}
+                        >
+                          <Trash size={16} />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+              {entities.length === 0 && (
+                <tr>
+                  <td align="center" colSpan={11}>
+                    <EntitiesNotFound name="Work Shift" />
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>

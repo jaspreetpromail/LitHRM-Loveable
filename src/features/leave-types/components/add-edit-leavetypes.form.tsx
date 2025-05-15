@@ -4,7 +4,7 @@ import TextField from '@/components/form/text-field';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form } from '@/components/ui/form';
 import { create, update } from '@/http/generic-api';
-import { useDialogStore } from '@/stores';
+import { useAuthStore, useDialogStore } from '@/stores';
 import { ILeaveType, ILeaveTypeForm } from '@/types/leave-management';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
@@ -30,6 +30,7 @@ const Schema = z.object({
 export type LeaveTypes = z.TypeOf<typeof Schema>;
 
 const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) => {
+  const user = useAuthStore((store) => store.user);
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const { data, dialogs, onDialogChange } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
@@ -55,18 +56,24 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
       isAllowedOnPastDate: value?.isAllowedOnPastDate,
       multiplyingFactorForLeaveAllowance: value?.leaveAllowence,
       salaryDeductionMultiplier: value?.salaryDeduction,
+      organization: user?.id as string,
     };
 
     try {
       setRequestLoading(true);
       if (isEditTrue) {
-        await update<ILeaveTypeForm, ILeaveType>('leaveTypes', data?.id, payload);
+        const res = await update<ILeaveTypeForm, ILeaveType>('leaveTypes', data?.id, payload);
+        if (res) {
+          if (refetch) refetch();
+          onDialogChange(dialogKey, false);
+        }
       } else {
-        await create<ILeaveTypeForm, ILeaveType>('leaveTypes', payload);
+        const r = await create<ILeaveTypeForm, ILeaveType>('leaveTypes', payload);
+        if (r) {
+          if (refetch) refetch();
+          onDialogChange(dialogKey, false);
+        }
       }
-
-      if (refetch) refetch();
-      onDialogChange(dialogKey, false);
     } catch (error) {
       toast.error('Error while add leave');
     } finally {

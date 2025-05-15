@@ -4,7 +4,7 @@ import { search } from '@/http/generic-api';
 import { useDialogStore, useFactorStore, useSidebarStore } from '@/stores';
 import { IRatingFactor } from '@/types/leaves';
 import cn from '@/utils/cn';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
@@ -14,11 +14,12 @@ import DeleteFactor from './components/delete-factor';
 import EditFactor from './components/edit-factor';
 import { Edit, Trash } from 'lucide-react';
 import SEO from '@/components/common/seo';
+import Loader from '@/components/common/loaders/loader';
 
 const RatingFactors = () => {
   const { onDialogChange } = useDialogStore();
   const { expanded } = useSidebarStore();
-
+  const [loading, setLoading] = useState<boolean>(false);
   const {
     entities: items,
     pageNo,
@@ -43,6 +44,7 @@ const RatingFactors = () => {
 
   const fetch = async () => {
     try {
+      setLoading(true);
       const response = await search<IRatingFactor>('ratingFactors', {
         pageNo,
         pageSize,
@@ -53,6 +55,8 @@ const RatingFactors = () => {
       }
     } catch (error) {
       console.error('Error', error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -108,33 +112,43 @@ const RatingFactors = () => {
               </tr>
             </thead>
             <tbody className="w-max">
-              {items?.map((item) => (
-                <tr key={item.id} className="hover:bg-[#F2F2F2] ">
-                  <td className="pl-10">
-                    <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
-                  </td>
-                  <td className="pr-8 p-2">
-                    <div className="flex gap-2 justify-end">
-                      <Button
-                        size={'sm'}
-                        variant={'outline'}
-                        onClick={() => editFactor(item)}
-                        className="border-primary"
-                      >
-                        <Edit size={16} />
-                      </Button>
-                      <Button
-                        size={'sm'}
-                        variant={'outline'}
-                        className="border-red-500 text-red-500"
-                        onClick={() => deleteFactor(item.id)}
-                      >
-                        <Trash size={16} />
-                      </Button>
+              {loading ? (
+                <tr>
+                  <td colSpan={2}>
+                    <div className="h-96 flex justify-center items-center">
+                      <Loader />
                     </div>
                   </td>
                 </tr>
-              ))}
+              ) : (
+                items?.map((item) => (
+                  <tr key={item.id} className="hover:bg-[#F2F2F2] ">
+                    <td className="pl-10">
+                      <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
+                    </td>
+                    <td className="pr-8 p-2">
+                      <div className="flex gap-2 justify-end">
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          onClick={() => editFactor(item)}
+                          className="border-primary"
+                        >
+                          <Edit size={16} />
+                        </Button>
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          className="border-red-500 text-red-500"
+                          onClick={() => deleteFactor(item.id)}
+                        >
+                          <Trash size={16} />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
 
               {items.length === 0 && (
                 <tr>

@@ -5,7 +5,7 @@ import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
 import { ILeave } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useActionStore } from './toggle-store';
@@ -20,14 +20,14 @@ interface ILeaveStatus {
 }
 
 const schema = z.object({
-  deductions: z.union([z.string() , z.number()]),
+  deductions: z.union([z.string(), z.number()]),
 });
 
 export type LeaveActionInput = z.TypeOf<typeof schema>;
 
 const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
-  const { action, setAction } = useActionStore();
+  const [loading, setLoading] = useState<boolean>(false);
 
   const form = useForm({
     resolver: zodResolver(schema),
@@ -38,11 +38,16 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain }) => {
 
   const onSubmit: SubmitHandler<LeaveActionInput> = async () => {
     try {
-      await create<ILeaveStatus, ILeave>('leaves', { leaveId: data?.leaveId }, data?.path);
-      onDialogChange(dialogKey, false);
-      fetchAgain();
+      setLoading(true);
+      const res = await create<ILeaveStatus, ILeave>('leaves', { leaveId: data?.leaveId }, data?.path);
+      if (res) {
+        onDialogChange(dialogKey, false);
+        fetchAgain();
+      }
     } catch (error) {
       console.error('error', error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -52,8 +57,8 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain }) => {
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className='md:max-w-[460px] max-w-[340px] rounded-md'>
-      <DialogHeader>
+      <DialogContent className="md:max-w-[460px] max-w-[340px] rounded-md">
+        <DialogHeader>
           <DialogTitle className="capitalize">{data?.path} Leave</DialogTitle>
         </DialogHeader>
         <Form {...form}>
@@ -62,7 +67,8 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain }) => {
             // className=" flex flex-col justify-between w-full h-3/4"
             // noValidate
           >
-            <div className='flex gap-2'
+            <div
+              className="flex gap-2"
               // className={cn(
               //   'flex items-center gap-2',
               //   data?.path === 'approve' || data?.path === 'edit'  ? 'flex-col' : 'flex-row',
@@ -97,14 +103,9 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain }) => {
                 />
               )} */}
 
-              {/* <LoadingButton
-              //  disabled={data?.path === 'edit'} 
-               className="items-center bg-primary py-3 px-6 hover:bg-primary"
-               >
+              <LoadingButton isLoading={loading} className="items-center bg-primary py-3 px-6 hover:bg-primary">
                 Yes
-                </LoadingButton> */}
-                <Button className='mb-3'>Yes</Button>
-
+              </LoadingButton>
             </div>
           </form>
         </Form>

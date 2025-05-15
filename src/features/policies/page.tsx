@@ -6,7 +6,7 @@ const PoliciesPage = () => {
 
   const renderPages = () => {
     switch (user?.role?.code) {
-      case 'SUPER_ADMIN':
+      case 'ORGANIZATION':
         return <AdminPolicies />;
       case 'EMPLOYEE':
         return <AdminPolicies />;

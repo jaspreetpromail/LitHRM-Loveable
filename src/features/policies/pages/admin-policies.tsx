@@ -70,9 +70,9 @@ const AdminPolicies: React.FC = () => {
       <SEO title="Policies | Bteam" description="Policies page for Bteam" name="Bteam" type="webapp" />
       {role !== 'EMPLOYEE' && (
         <div className="flex justify-end gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-            <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_POLICY)}>
-              + Add Policy
-            </Button>
+          <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_POLICY)}>
+            + Add Policy
+          </Button>
         </div>
       )}
 
@@ -85,7 +85,7 @@ const AdminPolicies: React.FC = () => {
               ? 'box-shadow h-[calc(100dvh-120px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-120px)] lg:h-[calc(100dvh-120px)]'
               : 'shadow-lg h-[calc(100dvh-180px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-180px)] lg:h-[calc(100dvh-180px)]',
           )}
-        > 
+        >
           <table className="md:w-full w-max text-left">
             <thead className="text-basic text-xs">
               <tr className="h-12 border-b">
@@ -98,7 +98,7 @@ const AdminPolicies: React.FC = () => {
             <tbody className="w-max">
               {loading ? (
                 <tr>
-                  <td colSpan={4}>
+                  <td colSpan={5}>
                     <div className="h-96 flex justify-center items-center">
                       <Loader />
                     </div>
@@ -152,7 +152,7 @@ const AdminPolicies: React.FC = () => {
 
               {entities.length === 0 && (
                 <tr>
-                  <td align="center" colSpan={4}>
+                  <td align="center" colSpan={5}>
                     <EntitiesNotFound name="Policies" />
                   </td>
                 </tr>

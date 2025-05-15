@@ -7,7 +7,7 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { LEAVE_COUNT_OPTIONS } from '@/constants/select-options';
 import { create, search, update } from '@/http/generic-api';
-import { useDialogStore, useManageLeaveTypeStore } from '@/stores';
+import { useAuthStore, useDialogStore, useManageLeaveTypeStore } from '@/stores';
 import { IAddRules, IEditRules } from '@/types/employee';
 import { ILeaveType } from '@/types/leave-management';
 import { INoticeRule } from '@/types/rules';
@@ -35,6 +35,7 @@ const Schema = z.object({
 export type NoticeRuleDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchAgain }) => {
+  const user = useAuthStore((s) => s.user);
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState(false);
   const title = data ? 'Edit Notice Rule' : 'Add Notice Rule';
@@ -74,6 +75,7 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
         ruleType: 'noticeRule',
         minLeaveCount: Number(values.minLeaveCount),
         maxLeaveCount: Number(values.maxLeaveCount),
+        organization: user?.id as string,
       };
 
       setLoading(true);
@@ -132,8 +134,12 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
   }, [dialogs[dialogKey]]);
 
   return (
-    <CustomDialog title={title} className="max-h-[520px] md:max-h-[100%] max-w-[500px] overflow-auto no-scrollbar" dialogKey={dialogKey}>
-      <Form {...form} >
+    <CustomDialog
+      title={title}
+      className="max-h-[520px] md:max-h-[100%] max-w-[500px] overflow-auto no-scrollbar"
+      dialogKey={dialogKey}
+    >
+      <Form {...form}>
         <form onSubmit={form.handleSubmit(submit)} className="flex flex-col justify-between" noValidate>
           <div className="space-y-4">
             <div className=" w-full mt-4 space-y-1">

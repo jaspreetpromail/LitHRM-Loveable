@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { create, get, search } from '@/http/generic-api';
 import {
+  useAuthStore,
   useDepartmentsStore,
   useDesignationOptionsStore,
   useDialogStore,
@@ -35,6 +36,7 @@ const Schema = z.object({
 export type RatingsDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
+  const user = useAuthStore((s) => s.user);
   const [loading, setLoading] = useState<boolean>(false);
   const { dialogs, onDialogChange } = useDialogStore();
   const { setRequestLoading } = useLoadingStore();
@@ -131,11 +133,14 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
       designationId: values.designationId,
       ratingFactorIds: [...values.ratingFactorId],
       ratingValueIds: [...values.ratingValues],
+      organization: user?.id as string,
     };
-    await create<IAddRatings, IRatings>('departmentRatingFactors', payload);
-    onDialogChange(dialogKey, false);
-    form.reset();
-    fetchAgain();
+    const r = await create<IAddRatings, IRatings>('departmentRatingFactors', payload);
+    if (r) {
+      onDialogChange(dialogKey, false);
+      form.reset();
+      fetchAgain();
+    }
   };
 
   const departmentId = form.watch('departmentId');
@@ -146,7 +151,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
 
   useEffect(() => {
     if (departmentId) {
-      fetchDesignation()
+      fetchDesignation();
       fetchValues();
     }
   }, [departmentId]);
@@ -160,12 +165,15 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   }, [designationId]);
 
   useEffect(() => {
-    return () => form.reset()
-  }, [dialogs[dialogKey]])
+    return () => form.reset();
+  }, [dialogs[dialogKey]]);
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)} modal>
-      <DialogContent className="max-w-[350px] md:max-w-[500px] rounded-md" onInteractOutside={(event) => event.preventDefault()}>
+      <DialogContent
+        className="max-w-[350px] md:max-w-[500px] rounded-md"
+        onInteractOutside={(event) => event.preventDefault()}
+      >
         <DialogHeader>
           <h2 className="text-base font-semibold text-[#36393c] mb-8">Add Rating</h2>
         </DialogHeader>
@@ -184,7 +192,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
               <div className="w-full">
                 {loading ? (
                   <LoadingSkeleton />
-                ) : ( 
+                ) : (
                   <SelectField
                     isMandatory={true}
                     name="designationId"

@@ -18,7 +18,7 @@ export const leaveBalenceRoutes = [
     element: <LeaveBalancePage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
+      isAuthenticated && ['ORGANIZATION'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
 ];

@@ -8,7 +8,7 @@ const NoticeBoardPage = () => {
 
   const renderPages = () => {
     switch (user?.role?.code) {
-      case 'SUPER_ADMIN':
+      case 'ORGANIZATION':
         return <AdminNoticeBoard />;
       case 'EMPLOYEE':
         return <EmployeeNoticeBoard />;

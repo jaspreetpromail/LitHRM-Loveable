@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useClientsStore, useDialogStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
@@ -14,11 +14,12 @@ import FilterSelect from '@/components/common/filter-select';
 import { CLIENT_STATUS } from '@/constants/select-options';
 import AddEditClient from './components/add-edit-client';
 import DeleteClient from './components/delete-client';
+import { search } from '@/http/generic-api';
 
 const Clients = () => {
   const [isLoading, setLoading] = useState<boolean>(false);
   const { expanded } = useSidebarStore();
-  const { entities: item, filters, setFilters } = useClientsStore();
+  const { entities, filters, setFilters, setEntities, pageNo, pageSize } = useClientsStore();
   const { onDialogChange } = useDialogStore();
 
   const onSearch = (value: string) => {
@@ -33,40 +34,24 @@ const Clients = () => {
     }
   };
 
-  const fetchAgain = () => {
-    fetchAgain();
+  const fetch = async () => {
+    try {
+      setLoading(true);
+      const response = await search<any>('organizations', {
+        pageNo,
+        pageSize,
+      });
+      if (response) setEntities(response);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const clientData = [
-    {
-      name: 'John Doe',
-      companyName: 'Acme Corp',
-      email: 'john.doe@acme.com',
-      noOfEmployees: 120,
-      status: 'active',
-    },
-    {
-      name: 'Jane Smith',
-      companyName: 'Globex Inc.',
-      email: 'jane.smith@globex.com',
-      noOfEmployees: 75,
-      status: 'inactive',
-    },
-    {
-      name: 'Michael Johnson',
-      companyName: 'Soylent Systems',
-      email: 'michael.j@soylent.com',
-      noOfEmployees: 300,
-      status: 'pending',
-    },
-    {
-      name: 'Emily Davis',
-      companyName: 'Initech',
-      email: 'emily.d@initech.com',
-      noOfEmployees: 45,
-      status: 'active',
-    },
-  ];
+  useEffect(() => {
+    fetch();
+  }, [pageNo, pageSize]);
 
   return (
     <Fragment>
@@ -111,26 +96,26 @@ const Clients = () => {
                   <th className="pl-6 font-thin">Name</th>
                   <th className="p-2 font-thin">Company Name</th>
                   <th className="p-2 font-thin">Email</th>
-                  <th className="p-2 font-thin">No of Employees</th>
+                  <th className="p-2 font-thin">Employees</th>
                   <th className="p-2 font-thin">Status</th>
                   <th className="pr-7 font-thin text-end">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {clientData.length > 0 ? (
-                  clientData.map((client, index) => (
+                {entities.length > 0 ? (
+                  entities.map((client, index) => (
                     <tr key={index} className="hover:bg-[#F2F2F2]">
                       <td className="p-2 pl-6">
-                        <Typography variant="table">{client.name}</Typography>
+                        <Typography variant="table">{client?.fullName || 'na'}</Typography>
                       </td>
                       <td className="p-2">
-                        <Typography variant="table">{client.companyName}</Typography>
+                        <Typography variant="table">{client.companyName || 'na'}</Typography>
                       </td>
                       <td className="p-2">
-                        <Typography variant="table">{client.email}</Typography>
+                        <Typography variant="table">{client.email || 'na'}</Typography>
                       </td>
                       <td className="p-2">
-                        <Typography variant="table">{client.noOfEmployees}</Typography>
+                        <Typography variant="table">{client.employees || '0'}</Typography>
                       </td>
                       <td className="p-2">
                         <div
@@ -141,7 +126,7 @@ const Clients = () => {
                             client.status === 'pending' && 'bg-[#f1f2f2] text-[#52575D]',
                           )}
                         >
-                          {client.status}
+                          {client.status || 'na'}
                         </div>
                       </td>
                       <td className="flex items-end p-2 pr-6 justify-end gap-3">
@@ -149,7 +134,7 @@ const Clients = () => {
                           size="sm"
                           variant="outline"
                           className="border-primary"
-                          onClick={() => onDialogChange('add-edit-client', true, item)}
+                          onClick={() => onDialogChange('add-edit-client', true)}
                         >
                           <Edit size={16} />
                         </Button>
@@ -157,7 +142,7 @@ const Clients = () => {
                           size={'sm'}
                           variant={'outline'}
                           className="border-red-500 text-red-500"
-                          onClick={() => onDialogChange('delete-client', true, { id: item })}
+                          onClick={() => onDialogChange('delete-client', true)}
                         >
                           <Trash size={16} />
                         </Button>
@@ -178,8 +163,8 @@ const Clients = () => {
       ) : (
         <Loader />
       )}
-      <AddEditClient fetchAgain={fetchAgain} dialogKey="add-edit-client" />
-      <DeleteClient fetch={fetchAgain} dialogKey='delete-client' />
+      <AddEditClient fetchAgain={fetch} dialogKey="add-edit-client" />
+      <DeleteClient fetch={fetch} dialogKey="delete-client" />
     </Fragment>
   );
 };

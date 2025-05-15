@@ -7,7 +7,7 @@ const CalendarPage = () => {
 
   const renderPages = () => {
     switch (user?.role?.code) {
-      case 'SUPER_ADMIN':
+      case 'ORGANIZATION':
         return <AdminCalendar />;
       case 'EMPLOYEE':
         return <EmployeeCalendar />;

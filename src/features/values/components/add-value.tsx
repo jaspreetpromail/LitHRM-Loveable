@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Form } from '@/components/ui/form';
 import { Switch } from '@/components/ui/switch';
 import { create } from '@/http/generic-api';
-import { useDialogStore } from '@/stores';
+import { useAuthStore, useDialogStore } from '@/stores';
 import { IAddValue, IValue } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
@@ -18,6 +18,7 @@ interface AddValueProps {
 
 const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange } = useDialogStore();
+  const user = useAuthStore((s) => s.user);
   const [isEnabled, setIsEnabled] = useState(true);
 
   const getSchema = (enabled: boolean) =>
@@ -45,17 +46,20 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
     const payload = {
       ratingName: isEnabled ? values.ratingName : undefined,
       ratingValue: values.ratingValue,
+      organization: user?.id as string,
     };
 
-    await create<IAddValue, IValue>('ratingValues', payload);
-    onDialogChange(dialogKey, false);
-    fetchAgain();
-    form.reset();
+    const res = await create<IAddValue, IValue>('ratingValues', payload);
+    if (res) {
+      onDialogChange(dialogKey, false);
+      fetchAgain();
+      form.reset();
+    }
   };
 
-  useEffect(()=>{
-    return ()=> form.reset()
-  },[dialogs[dialogKey]])
+  useEffect(() => {
+    return () => form.reset();
+  }, [dialogs[dialogKey]]);
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>

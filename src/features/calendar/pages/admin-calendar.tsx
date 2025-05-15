@@ -7,15 +7,18 @@ import { useDialogStore, useHolidaysStore, useSidebarStore } from '@/stores';
 import { IHoliday } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 import AddEditEvent from '../components/add-edit-event';
 import { Edit, Trash } from 'lucide-react';
 import DeleteEvent from '../components/delete-event';
 import Pagination from '@/features/shared/pagination';
+import EntitiesNotFound from '@/features/shared/entities-not-found';
+import Loader from '@/components/common/loaders/loader';
 
 const AdminCalendar = () => {
   const { expanded } = useSidebarStore();
+  const [loading, setLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
 
   const {
@@ -33,6 +36,7 @@ const AdminCalendar = () => {
 
   const fetch = async () => {
     try {
+      setLoading(true);
       const response = await search<IHoliday>('holidays', {
         pageNo,
         pageSize,
@@ -43,6 +47,8 @@ const AdminCalendar = () => {
       }
     } catch (error) {
       console.error('Error', error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -81,52 +87,70 @@ const AdminCalendar = () => {
               </tr>
             </thead>
             <tbody className="">
-              {items.map((item) => (
-                <tr key={item.id} className=" hover:bg-[#F2F2F2]">
-                  <td className="p-2 pl-6 text-[#4a4949] text-xs">{dateUtil(item?.date).format('MMM-dd-yyyy')}</td>
-
-                  <td className="p-2">
-                    <span className="text-[#4a4949] text-xs w-max">{dateUtil(item.date).format('EEEE')}</span>
-                  </td>
-
-                  <td className="p-2 w-3/12">
-                    <span className="text-[#4a4949] text-xs">{item.reason}</span>
-                  </td>
-
-                  <td>
-                    <div
-                      className={cn('p-2 text-xs w-max px-4 py-2 rounded-3xl', {
-                        'text-[#F35162] bg-[#fedde0]': item.type === 'holiday',
-                        'text-[#007BFF] bg-[#d3e7fa]': item.type === 'earlyLeave',
-                        'text-[#6C757D] bg-[#E9ECEF]': item.type === 'officeCelebration',
-                      })}
-                    >
-                      {item.type}
-                    </div>
-                  </td>
-
-                  <td className="p-3 pr-5 text-end">
-                    <div className="flex justify-end gap-2">
-                      <Button
-                        size={'sm'}
-                        variant={'outline'}
-                        className="border-primary"
-                        onClick={() => onDialogChange('add-edit-event', true, item)}
-                      >
-                        <Edit size={16} />
-                      </Button>
-                      <Button
-                        size={'sm'}
-                        variant={'outline'}
-                        className="border-red-500 text-red-500"
-                        onClick={() => onDialogChange('delete-event', true, { id: item?.id })}
-                      >
-                        <Trash size={16} />
-                      </Button>
+              {loading ? (
+                <tr>
+                  <td colSpan={5}>
+                    <div className="h-96 flex justify-center items-center">
+                      <Loader />
                     </div>
                   </td>
                 </tr>
-              ))}
+              ) : (
+                items.map((item) => (
+                  <tr key={item.id} className=" hover:bg-[#F2F2F2]">
+                    <td className="p-2 pl-6 text-[#4a4949] text-xs">{dateUtil(item?.date).format('MMM-dd-yyyy')}</td>
+
+                    <td className="p-2">
+                      <span className="text-[#4a4949] text-xs w-max">{dateUtil(item.date).format('EEEE')}</span>
+                    </td>
+
+                    <td className="p-2 w-3/12">
+                      <span className="text-[#4a4949] text-xs">{item.reason}</span>
+                    </td>
+
+                    <td>
+                      <div
+                        className={cn('p-2 text-xs w-max px-4 py-2 rounded-3xl', {
+                          'text-[#F35162] bg-[#fedde0]': item.type === 'holiday',
+                          'text-[#007BFF] bg-[#d3e7fa]': item.type === 'earlyLeave',
+                          'text-[#6C757D] bg-[#E9ECEF]': item.type === 'officeCelebration',
+                        })}
+                      >
+                        {item.type}
+                      </div>
+                    </td>
+
+                    <td className="p-3 pr-5 text-end">
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          className="border-primary"
+                          onClick={() => onDialogChange('add-edit-event', true, item)}
+                        >
+                          <Edit size={16} />
+                        </Button>
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          className="border-red-500 text-red-500"
+                          onClick={() => onDialogChange('delete-event', true, { id: item?.id })}
+                        >
+                          <Trash size={16} />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+
+              {items.length === 0 && (
+                <tr>
+                  <td align="center" colSpan={5}>
+                    <EntitiesNotFound name="Holidays" />
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

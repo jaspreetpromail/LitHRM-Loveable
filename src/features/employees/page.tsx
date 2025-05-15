@@ -30,7 +30,7 @@ interface IAccess {
 
 const Employees = () => {
   const navigate = useNavigate();
-
+  const user = useAuthStore((store) => store.user);
   const {
     entities,
     pageNo,

@@ -5,7 +5,7 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { PAYMENT_CYCLE } from '@/constants/select-options';
 import { create, update } from '@/http/generic-api';
-import { useDialogStore, useSalaryStructureStore } from '@/stores';
+import { useAuthStore, useDialogStore, useSalaryStructureStore } from '@/stores';
 import { ISalaryStructure } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
@@ -26,11 +26,13 @@ const Schema = z.object({
 interface IStructure {
   paymentCycle: string;
   name: string;
+  organization: string;
 }
 
 export type SalaryStructureDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogKey, refetch }) => {
+  const user = useAuthStore((s) => s.user);
   const [loading, setLoading] = useState(false);
   const { data, dialogs, onDialogChange } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
@@ -48,6 +50,7 @@ const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogK
     const payload: IStructure = {
       paymentCycle: value?.paymentCycle || '',
       name: value?.name || '',
+      organization: user?.id as string,
     };
 
     try {

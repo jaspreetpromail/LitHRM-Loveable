@@ -12,7 +12,7 @@ import LeaveAction from '@/features/leaves/components/leave-action';
 import { useActionStore } from '@/features/leaves/components/toggle-store';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { create, search } from '@/http/generic-api';
-import { useDialogStore, useLeavePendigsStore, useLeaveStore } from '@/stores';
+import { useAuthStore, useDialogStore, useLeavePendigsStore, useLeaveStore } from '@/stores';
 import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
@@ -57,7 +57,7 @@ const AdminDashboard = () => {
       date: '05 Oct, 2020',
     },
   ];
-
+  const user = useAuthStore((store) => store.user);
   const { entities: leaves, setEntities } = useLeaveStore();
   const { entities, setEntities: setPendingEntities } = useLeavePendigsStore();
   const { action, setAction } = useActionStore();
@@ -151,9 +151,9 @@ const AdminDashboard = () => {
             <div>
               <div className="flex gap-2 pb-4">
                 <img className="w-4 h-4" src="/images/sidebar-inactive/whiteCalendar.svg" />
-                <h3 className="text-xs">07 Oct, 2020 10:30 AM</h3>
+                <h3 className="text-xs">{dateUtil(new Date()).format('dd LLLL yyyy, hh:mm a')}</h3>
               </div>
-              <h4 className="pb-2 text-xs">Hello, Johnson Marshall</h4>
+              <h4 className="pb-2 text-xs">Hello, {user?.fullName || 'Not Available'}</h4>
               <p className="text-sm font-bold">Manage all task related activities</p>
             </div>
             <div>

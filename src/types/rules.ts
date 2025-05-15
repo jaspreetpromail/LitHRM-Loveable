@@ -32,4 +32,5 @@ export interface INoticeRule {
   createdAt?: string; // New key
   updatedAt?: string; // New key
   timePeriod?: string;
+  organization?: string;
 }
