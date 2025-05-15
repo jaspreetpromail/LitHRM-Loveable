@@ -1,9 +1,9 @@
-name: Deploy React.js to Production Server
+name: Deploy React.js to staging Server
 
 on:
   push:
     branches:
-      - production
+      - staging
 
 jobs:
   build:
