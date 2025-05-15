@@ -3,7 +3,7 @@ import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { create } from '@/http/generic-api';
-import { useDialogStore } from '@/stores';
+import { useAuthStore, useDialogStore } from '@/stores';
 import { IAddDepartment, IDepartment } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
@@ -23,6 +23,7 @@ const Schema = z.object({
 export type DepartmentDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey, fetchAgain }) => {
+  const user = useAuthStore((store) => store.user);
   const { dialogs, onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState(false);
 
@@ -35,14 +36,17 @@ const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey, fetchAgain }) 
 
   const onSubmit: SubmitHandler<DepartmentDetailsInput> = async (values) => {
     const payload = {
-      name: values.name,
+      ...values,
+      organization: user?.id as string,
     };
 
     try {
       setLoading(true);
-      await create<IAddDepartment, IDepartment>('departments', payload);
-      onDialogChange('addDepartment', false);
-      fetchAgain();
+      const response = await create<IAddDepartment, IDepartment>('departments', payload);
+      if (response) {
+        onDialogChange(dialogKey, false);
+        fetchAgain();
+      }
     } catch (error) {
       toast.error('Unable to add department');
     } finally {
@@ -50,12 +54,12 @@ const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey, fetchAgain }) 
     }
   };
 
-   useEffect(()=>{
-      return ()=> form.reset()
-    },[dialogs[dialogKey]])
- 
+  useEffect(() => {
+    return () => form.reset();
+  }, [dialogs[dialogKey]]);
+
   return (
-    <CustomDialog className='md:max-w-[500px] max-w-[360px] rounded-md' dialogKey={dialogKey} title="Add Department">
+    <CustomDialog className="md:max-w-[500px] max-w-[360px] rounded-md" dialogKey={dialogKey} title="Add Department">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="space-y-4">

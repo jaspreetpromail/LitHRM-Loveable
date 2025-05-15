@@ -87,6 +87,7 @@ export interface IHoliday {
   date: string;
   type: string;
   reason: string;
+  organization: string;
 }
 export interface IDepartment {
   id: string;
@@ -99,6 +100,7 @@ export interface ISalaryStructure {
   name?: string;
   paymentCycle?: string;
   components: ISalaryComponent[];
+  organization?: string;
 }
 
 export interface ISalaryComponent {
@@ -134,6 +136,7 @@ export interface IMyRating {
 export interface IPolicies {
   name: string;
   html: string;
+  organization: string;
 }
 
 export interface ICategories {

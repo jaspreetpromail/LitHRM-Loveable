@@ -21,7 +21,7 @@ import { useAuthStore, useSalaryStructureStore } from '@/stores';
 
 const schema = z.object({
   grossSalary: z.union([z.string(), z.number()]),
-  salaryStructure: z.string().min(1, 'required'),
+  salaryStructure: z.string(),
   components: z.array(
     z.object({
       isMandatory: z.boolean(),
@@ -249,7 +249,7 @@ const SalaryDetails = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 w-full">
+          <div className="grid grid-cols-2 gap-4 w-full items-baseline">
             <SelectField
               name="salaryStructure"
               control={form.control}

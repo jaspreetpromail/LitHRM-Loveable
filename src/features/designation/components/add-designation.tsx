@@ -4,11 +4,11 @@ import TextField from '@/components/form/text-field';
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { create, search } from '@/http/generic-api';
-import { useDepartmentsStore, useDialogStore } from '@/stores';
+import { useAuthStore, useDepartmentsStore, useDialogStore } from '@/stores';
 import { IAddDesignation, IDesignation } from '@/types/employee';
 import { IDepartment } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -25,7 +25,9 @@ const Schema = z.object({
 export type DesignationDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey, fetchAgain }) => {
+  const user = useAuthStore((store) => store.user);
   const { dialogs, onDialogChange } = useDialogStore();
+  const [loading, setLoading] = useState<boolean>(false);
   const { entities: department, pageNo, pageSize, filters, setEntities: setDepartment } = useDepartmentsStore();
 
   const departmentOptions = department.map((item) => ({ value: item?.id, label: item?.name }));
@@ -39,10 +41,21 @@ const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey, fetchAgain }
   });
 
   const onSubmit: SubmitHandler<DesignationDetailsInput> = async (values) => {
-    await create<IAddDesignation, IDesignation>('designations', values);
-    onDialogChange(dialogKey, false);
-    form.reset();
-    fetchAgain();
+    const payload = { ...values, organization: user?.id as string };
+    try {
+      setLoading(true);
+      const response = await create<IAddDesignation, IDesignation>('designations', payload);
+
+      if (response) {
+        onDialogChange(dialogKey, false);
+        form.reset();
+        fetchAgain();
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const fetchDepartment = async () => {
@@ -62,10 +75,10 @@ const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey, fetchAgain }
     fetchDepartment();
   }, [pageNo, pageSize, filters]);
 
-  useEffect(()=>{
-    return ()=> form.reset()
-  },[dialogs[dialogKey]])
- 
+  useEffect(() => {
+    return () => form.reset();
+  }, [dialogs[dialogKey]]);
+
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent className="max-w-[350px] md:max-w-[500px] rounded-md">
@@ -80,7 +93,7 @@ const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey, fetchAgain }
                   name="departmentId"
                   control={form.control}
                   options={departmentOptions}
-                  placeholder="Department"   
+                  placeholder="Department"
                 />
               </div>
               <div className=" w-full">
@@ -88,7 +101,10 @@ const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey, fetchAgain }
               </div>
             </div>
             <div className=" flex justify-center ml-1 gap-3 mt-4">
-              <LoadingButton className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary">
+              <LoadingButton
+                isLoading={loading}
+                className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
+              >
                 Save
               </LoadingButton>
             </div>

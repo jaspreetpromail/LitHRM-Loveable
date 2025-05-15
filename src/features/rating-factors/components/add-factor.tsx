@@ -3,7 +3,7 @@ import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { create } from '@/http/generic-api';
-import { useDialogStore } from '@/stores';
+import { useAuthStore, useDialogStore } from '@/stores';
 import { IAddFactor, IRatingFactor } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
@@ -16,14 +16,15 @@ interface AddFactorProps {
 }
 
 const Schema = z.object({
-  name: z.string().min(1, "Name is required"),
-  description: z.string()
+  name: z.string().min(1, 'Name is required'),
+  description: z.string(),
 });
 
 export type FactorDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgian }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
+  const user = useAuthStore((s) => s.user);
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -36,36 +37,39 @@ const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgian }) => {
   const onSubmit: SubmitHandler<FactorDetailsInput> = async (values) => {
     const payload = {
       ...values,
-      description: values.description || "No description provided",
+      description: values.description || 'No description provided',
+      organization: user?.id as string,
     };
-  
-    await create<IAddFactor, IRatingFactor>('ratingFactors', payload);
-    onDialogChange(dialogKey, false);
-    fetchAgian();
-    form.reset()
+
+    const res = await create<IAddFactor, IRatingFactor>('ratingFactors', payload);
+    if (res) {
+      onDialogChange(dialogKey, false);
+      fetchAgian();
+      form.reset();
+    }
   };
-  
-  useEffect(()=>{
-    return ()=> form.reset()
-  },[dialogs[dialogKey]])
+
+  useEffect(() => {
+    return () => form.reset();
+  }, [dialogs[dialogKey]]);
 
   return (
     <CustomDialog dialogKey={dialogKey} className="max-w-[350px] md:max-w-[500px] rounded-md" title="Add Factor">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-            <div className="space-y-4 mt-4">
-              <div className=" w-full">
-                <TextField name="name" control={form.control} type="text" placeholder="Factor" />
-              </div>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
+          <div className="space-y-4 mt-4">
+            <div className=" w-full">
+              <TextField name="name" control={form.control} type="text" placeholder="Factor" />
             </div>
-            <div className=" flex justify-center ml-1 gap-3 mt-4">
-              <LoadingButton className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary">
-                Save
-              </LoadingButton>
-            </div>
-          </form>
-        </Form>
-      </CustomDialog>
+          </div>
+          <div className=" flex justify-center ml-1 gap-3 mt-4">
+            <LoadingButton className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary">
+              Save
+            </LoadingButton>
+          </div>
+        </form>
+      </Form>
+    </CustomDialog>
   );
 };
 

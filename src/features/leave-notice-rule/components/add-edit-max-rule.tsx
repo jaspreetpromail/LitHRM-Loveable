@@ -7,7 +7,7 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { TIME_PERIOD } from '@/constants/select-options';
 import { create, search, update } from '@/http/generic-api';
-import { useDialogStore, useManageLeaveTypeStore } from '@/stores';
+import { useAuthStore, useDialogStore, useManageLeaveTypeStore } from '@/stores';
 import { IAddRules, IEditRules } from '@/types/employee';
 import { ILeaveType } from '@/types/leave-management';
 import { INoticeRule } from '@/types/rules';
@@ -16,12 +16,12 @@ import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
- 
+
 import { LEAVE_COUNT_OPTIONS } from '@/constants/select-options';
 
 interface AddEditMaxRuleProps {
   dialogKey: string;
-  fetchAgain: () => void; 
+  fetchAgain: () => void;
 }
 
 // Zod Schema
@@ -44,6 +44,7 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState(false);
   const { entities, setEntities } = useManageLeaveTypeStore();
+  const user = useAuthStore((s) => s.user);
   const title = data ? 'Edit Max Rule' : 'Add Max Rule';
 
   const form = useForm({
@@ -82,6 +83,7 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
       maxTimes: Number(values.maxTimes),
       minLeaveCount: Number(values.minLeaveCount),
       maxLeaveCount: Number(values.maxLeaveCount),
+      organization: user?.id as string,
     };
 
     try {
@@ -149,7 +151,11 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
   }, [dialogs[dialogKey]]);
 
   return (
-    <CustomDialog title={title} className="max-h-[520px] md:max-h-[100%] max-w-[500px] overflow-auto no-scrollbar" dialogKey={dialogKey}>
+    <CustomDialog
+      title={title}
+      className="max-h-[520px] md:max-h-[100%] max-w-[500px] overflow-auto no-scrollbar"
+      dialogKey={dialogKey}
+    >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="w-full mt-1 space-y-1">

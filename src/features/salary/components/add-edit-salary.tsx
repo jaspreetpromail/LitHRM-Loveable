@@ -9,7 +9,7 @@ import YearField from '@/components/form/year-field';
 import { Form } from '@/components/ui/form';
 import { SALARY_STATUS } from '@/constants/select-options';
 import { create, search } from '@/http/generic-api';
-import { useDialogStore, useEmployeeStore } from '@/stores';
+import { useAuthStore, useDialogStore, useEmployeeStore } from '@/stores';
 import { IEmployee } from '@/types/employee';
 import { ISalary } from '@/types/salary';
 import { removeKey } from '@/utils/helpers';
@@ -35,6 +35,7 @@ interface IAddSalary {
   profileIds: string[];
   month: string;
   year: number;
+  organization?: string;
 }
 
 const Schema = z.object({
@@ -46,6 +47,7 @@ const Schema = z.object({
 export type LeaveTypes = z.TypeOf<typeof Schema>;
 
 const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => {
+  const user = useAuthStore((s) => s.user);
   const { dialogs, onDialogChange, data } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
   const [loading, setLoading] = useState(false);
@@ -78,9 +80,14 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
   });
 
   const submitHandler: SubmitHandler<LeaveTypes> = async (values) => {
+    const payload = {
+      ...values,
+      organization: user?.id as string,
+    };
+
     try {
       setLoading(true);
-      const response = await create<IAddSalary, any>('salaries/generate/multiple', values);
+      const response = await create<IAddSalary, any>('salaries/generate/multiple', payload);
       if (response) {
         refetch();
         onDialogChange(dialogKey, false);

@@ -4,6 +4,7 @@ import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { create, update } from '@/http/generic-api';
+import { useAuthStore } from '@/stores';
 import { IEditPolicy } from '@/types/employee';
 import { IPolicies } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -22,7 +23,7 @@ export type PolicyDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddPolicy = () => {
   const editor = useRef(null);
-  const { id } = useParams();
+  const user = useAuthStore((s) => s.user);
   const [loading, setLoading] = useState(false);
   const [content, setContent] = useState('');
   const navigate = useNavigate();
@@ -79,6 +80,7 @@ const AddPolicy = () => {
     const payload = {
       ...values,
       html: content,
+      organization: user?.id as string,
     };
 
     try {

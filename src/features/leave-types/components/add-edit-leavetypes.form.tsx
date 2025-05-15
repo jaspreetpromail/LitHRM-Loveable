@@ -62,13 +62,18 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
     try {
       setRequestLoading(true);
       if (isEditTrue) {
-        await update<ILeaveTypeForm, ILeaveType>('leaveTypes', data?.id, payload);
+        const res = await update<ILeaveTypeForm, ILeaveType>('leaveTypes', data?.id, payload);
+        if (res) {
+          if (refetch) refetch();
+          onDialogChange(dialogKey, false);
+        }
       } else {
-        await create<ILeaveTypeForm, ILeaveType>('leaveTypes', payload);
+        const r = await create<ILeaveTypeForm, ILeaveType>('leaveTypes', payload);
+        if (r) {
+          if (refetch) refetch();
+          onDialogChange(dialogKey, false);
+        }
       }
-
-      if (refetch) refetch();
-      onDialogChange(dialogKey, false);
     } catch (error) {
       toast.error('Error while add leave');
     } finally {

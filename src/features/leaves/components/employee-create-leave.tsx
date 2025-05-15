@@ -92,6 +92,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     const payload = {
       ...values,
       profileId: store?.user?.id,
+      organization: store.user?.id,
     };
     await create<ICreateLeave, ILeave>('leaves', payload);
     onDialogChange(dialogKey, false);

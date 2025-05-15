@@ -7,7 +7,7 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { HOLIDAYS } from '@/constants/select-options';
 import { create, update } from '@/http/generic-api';
-import { useDialogStore, useHolidaysStore } from '@/stores';
+import { useAuthStore, useDialogStore, useHolidaysStore } from '@/stores';
 import { IAddHoliday, IEditHoliday } from '@/types/employee';
 import { IHoliday } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -30,6 +30,7 @@ const Schema = z.object({
 export type EventDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddEditEvent: React.FC<AddEditEventProps> = ({ dialogKey, fetchAgain }) => {
+  const user = useAuthStore((store) => store.user);
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState(false);
   const { entities, setEntities } = useHolidaysStore();
@@ -48,8 +49,12 @@ const AddEditEvent: React.FC<AddEditEventProps> = ({ dialogKey, fetchAgain }) =>
   const onSubmit: SubmitHandler<EventDetailsInput> = async (values) => {
     try {
       setLoading(true);
+      const payload = {
+        ...values,
+        organization: user?.id as string,
+      };
       if (data) {
-        const response = await update<IEditHoliday, IHoliday>('holidays', data.id, values);
+        const response = await update<IEditHoliday, IHoliday>('holidays', data.id, payload);
         if (response) {
           onDialogChange(dialogKey, false);
           fetchAgain();
@@ -57,7 +62,7 @@ const AddEditEvent: React.FC<AddEditEventProps> = ({ dialogKey, fetchAgain }) =>
           form.reset();
         }
       } else {
-        const response = await create<IAddHoliday, IHoliday>('holidays', values);
+        const response = await create<IAddHoliday, IHoliday>('holidays', payload);
         if (response) {
           onDialogChange(dialogKey, false);
           fetchAgain();

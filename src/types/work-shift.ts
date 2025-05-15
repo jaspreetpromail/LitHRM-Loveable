@@ -5,7 +5,7 @@ export interface IWorkShift {
   department?: IDepartment;
   monday?: string;
   tuesday?: string;
-  wednesday?: string; 
+  wednesday?: string;
   thursday?: string;
   friday?: string;
   saturday?: string;
@@ -15,6 +15,7 @@ export interface IWorkShift {
   isDefault?: boolean;
   startTime?: string;
   endTime?: string;
+  organization?: string;
 }
 
 export interface IWorkShiftDays {
