@@ -20,6 +20,7 @@ import Pagination from '../shared/pagination';
 import { useNavigate } from 'react-router-dom';
 import { Paths } from '@/constants';
 import SalaryStructureDetail from './components/salary-structure-detail';
+import EntitiesNotFound from '../shared/entities-not-found';
 
 const SalaryStructure = () => {
   const {
@@ -34,8 +35,9 @@ const SalaryStructure = () => {
     setPageSize,
     isNextDisabled,
     isPrevDisabled,
+    reset,
   } = useSalaryStructureStore();
-  const { requestLoading: isLoading } = useLoadingStore();
+
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
@@ -71,6 +73,13 @@ const SalaryStructure = () => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
+  useEffect(() => {
+    return () => {
+      setFilters({});
+      reset();
+    };
+  }, []);
+
   return (
     <Fragment>
       <Header>
@@ -92,72 +101,84 @@ const SalaryStructure = () => {
         </div>
       </div>
 
-      {!isLoading ? (
-        <Fragment>
-          <div
-            className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-210px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-170px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-            )}
-          >
-            <table className="md:w-full w-max text-left">
-              <thead className="text-[#a9abac] text-xs">
-                <tr className="h-12 border-b">
-                  <th className="pl-5 font-thin">Name</th>
-                  <th className="pl-2 font-thin">Payment Cycle</th>
-                  <th className="pr-6 font-thin text-end">Action</th>
+      <div
+        className={cn(
+          'bg-white shadow-lg h-[calc(100dvh-210px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-170px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+          expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
+        )}
+      >
+        <table className="md:w-full w-max text-left">
+          <thead className="text-[#a9abac] text-xs">
+            <tr className="h-12 border-b">
+              <th className="pl-5 font-thin">Name</th>
+              <th className="pl-2 font-thin">Payment Cycle</th>
+              <th className="pr-6 font-thin text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr>
+                <td colSpan={3}>
+                  <div className="h-96 flex justify-center items-center">
+                    <Loader />
+                  </div>
+                </td>
+              </tr>
+            ) : (
+              items.map((item) => (
+                <tr
+                  key={item.id}
+                  onClick={() => navigate(Paths.SALARY_STRUCTURE + '/' + item?.id)}
+                  className="hover:bg-[#F2F2F2]"
+                >
+                  <td className="p-2 pl-5">
+                    <Typography variant="table">{item.name}</Typography>
+                  </td>
+
+                  <td className="p-2">
+                    <Typography variant="table">{item.paymentCycle}</Typography>
+                  </td>
+
+                  <td className="pr-5 p-2 items-end">
+                    <div className="flex gap-2 justify-end">
+                      <Button
+                        size={'sm'}
+                        variant={'outline'}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDialogChange('add-edit-salary-structure', true, item);
+                        }}
+                        className="border-primary"
+                      >
+                        <Edit size={16} />
+                      </Button>
+                      <Button
+                        size={'sm'}
+                        variant={'outline'}
+                        className="border-red-500 text-red-500"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDialogChange('delete-salary-structure', true, { id: item?.id });
+                        }}
+                      >
+                        <Trash size={16} />
+                      </Button>
+                    </div>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {items.map((item) => (
-                  <tr
-                    key={item.id}
-                    onClick={() => navigate(Paths.SALARY_STRUCTURE + '/' + item?.id)}
-                    className="hover:bg-[#F2F2F2]"
-                  >
-                    <td className="p-2 pl-5">
-                      <Typography variant="table">{item.name}</Typography>
-                    </td>
+              ))
+            )}
+            {items?.length === 0 && (
+              <tr>
+                <td align="center" colSpan={3}>
+                  <EntitiesNotFound name="Salary Structure" />
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
 
-                    <td className="p-2">
-                      <Typography variant="table">{item.paymentCycle}</Typography>
-                    </td>
-
-                    <td className="pr-5 p-2 items-end">
-                      <div className="flex gap-2 justify-end">
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onDialogChange('add-edit-salary-structure', true, item);
-                          }}
-                          className="border-primary"
-                        >
-                          <Edit size={16} />
-                        </Button>
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-red-500 text-red-500"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onDialogChange('delete-salary-structure', true, { id: item?.id });
-                          }}
-                        >
-                          <Trash size={16} />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Fragment>
-      ) : (
-        <Loader />
-      )}
       <Pagination
         pageNo={pageNo}
         pageSize={pageSize}

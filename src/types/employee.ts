@@ -29,7 +29,7 @@ export interface IEmployee {
   maritalStatus?: string;
   highestEducation?: string;
   permanentAddress?: string;
-  organizationId?: string;
+  organization?: string;
   salaryStructure?: any;
 }
 export interface IUpdate {
@@ -57,7 +57,7 @@ export interface IUpdate {
   permanentAddress?: string;
   email?: string;
   salaryInformation?: ISalaryInformation;
-  organizationId?: string;
+  organization?: string;
 }
 
 export interface IDepartment {
@@ -73,7 +73,7 @@ export interface IAttendance {
   status: string;
   imgUrl: string;
   totalHours: string;
-  organizationId: string;
+  organization: string;
   employee: {
     id: string;
     fullName: string;
@@ -120,7 +120,7 @@ export interface ILeave {
   subject: string;
   leaveType: string;
   duration: string;
-  organizationId: string;
+  organization: string;
 }
 
 export interface IRatingFactor {
@@ -261,7 +261,7 @@ export interface IAddAttendance {
   status: string;
   employeeId: string;
   totalHours: string;
-  organizationId: string;
+  organization: string;
 }
 
 export interface IAddRules {
@@ -357,7 +357,7 @@ export interface ICreateLeave {
   subject?: string;
   leaveType?: string;
   duration?: string;
-  organizationId?: string;
+  organization?: string;
 }
 
 export interface IAddFactor {
@@ -433,7 +433,7 @@ export interface IProfile {
   taxInformation?: ITaxInformation;
   salaryInformation?: ISalaryInformation;
   leaveDetails?: ILeaveDetails;
-  organizationId?: string;
+  organization?: string;
 }
 
 export interface Role {

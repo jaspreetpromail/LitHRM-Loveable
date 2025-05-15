@@ -56,7 +56,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
       isAllowedOnPastDate: value?.isAllowedOnPastDate,
       multiplyingFactorForLeaveAllowance: value?.leaveAllowence,
       salaryDeductionMultiplier: value?.salaryDeduction,
-      organizationId: user?.id as string,
+      organization: user?.id as string,
     };
 
     try {

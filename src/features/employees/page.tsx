@@ -58,7 +58,7 @@ const Employees = () => {
       const response = await search<IEmployee>('profiles', {
         pageNo,
         pageSize,
-        query: { status: 'active', organizationId: user?.id, ...filters },
+        query: { status: 'active', ...filters },
       });
       if (response) setEntities(response);
     } catch (error) {

@@ -25,7 +25,7 @@ const Schema = z.object({
   total: z.number().min(1, 'Total Leave is required'),
   remaining: z.number().min(0, 'Remaining Leave is required'),
   employeeId: z.string().min(1, 'Employee is required'),
-  organizationId: z.string().optional(),
+  organization: z.string().optional(),
 });
 export type ValidSchemaFrom = z.TypeOf<typeof Schema>;
 
@@ -39,7 +39,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
       total: 0,
       remaining: 0,
       employeeId: '',
-      organizationId: '',
+      organization: '',
     },
   });
   const user = useAuthStore((store) => store.user);
@@ -70,7 +70,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
       total: value?.total,
       remaining: value?.remaining,
       employeeId: value.employeeId,
-      organizationId: user?.id as string,
+      organization: user?.id as string,
     };
 
     try {

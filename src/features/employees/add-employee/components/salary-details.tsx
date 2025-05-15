@@ -84,7 +84,7 @@ const SalaryDetails = () => {
         ...removeEmptyKeysValues(values),
         components: values.components,
       },
-      organizationId: user?.id,
+      organization: user?.id,
     };
 
     const filteredPayload = removeEmptyKeysValues(update as IUpdate);

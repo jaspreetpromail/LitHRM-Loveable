@@ -150,7 +150,7 @@ const OfficialInformation = () => {
               control={form.control}
               options={depOptions}
               label="Department"
-              placeholder="Department" 
+              placeholder="Department"
             />
             <SelectField
               isMandatory={true}

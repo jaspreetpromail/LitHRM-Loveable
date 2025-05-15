@@ -83,7 +83,7 @@ const SetPassword = () => {
         salaryInformation: {
           ...removeEmptyKeysValues(salary as ISalaryInformation),
         },
-        organizationId: user?.id,
+        organization: user?.id,
       },
     };
 

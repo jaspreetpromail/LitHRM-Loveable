@@ -61,7 +61,7 @@ const AdminAttendance = () => {
       const response = await search<IAttendance>('attendances', {
         pageNo,
         pageSize,
-        query: { organizationId: user?.id, ...filters },
+        query: { ...filters },
       });
       if (response) {
         setEntities(response);
@@ -83,7 +83,7 @@ const AdminAttendance = () => {
       setLoading(true);
       const response = await search<IEmployee>('profiles', {
         serverPaging: false,
-        query: { status: 'active', organizationId: user?.id },
+        query: { status: 'active' },
       });
       if (response) {
         setEmployee(response);

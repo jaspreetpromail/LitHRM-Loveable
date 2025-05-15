@@ -65,7 +65,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
 
   const onSubmit = async (values: AddEmployeeRatingInput) => {
     const payload: IMyRating = {
-      organizationId: user?.id as string,
+      organization: user?.id as string,
       year: String(values.month_year.year),
       month: values.month_year.month,
       departmentId: selectedEmployee?.department?.id,

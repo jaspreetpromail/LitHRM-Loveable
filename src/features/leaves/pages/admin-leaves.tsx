@@ -69,7 +69,7 @@ const AdminLeaves = () => {
       const response = await search<ILeave>('leaves', {
         pageNo,
         pageSize,
-        query: { status: 'pending', organizationId: user?.id, ...filters },
+        query: { status: 'pending', organization: user?.id, ...filters },
       });
       if (response) setEntities(response);
     } catch (error) {

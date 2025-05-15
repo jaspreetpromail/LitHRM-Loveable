@@ -98,7 +98,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
 
   const onSubmit: SubmitHandler<AddLeaveInput> = async (values) => {
     setLoading(true);
-    const payload = { ...values, organizationId: user?.id };
+    const payload = { ...values, organization: user?.id };
     await create<ICreateLeave, ILeave>('leaves', payload);
     onDialogChange(dialogKey, false);
     form.reset();
@@ -190,7 +190,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
       setEmployeesLoading(true);
       const response = await search<IEmployee>('profiles', {
         serverPaging: false,
-        query: { status: 'active', organizationId: user?.id },
+        query: { status: 'active' },
       });
       if (response) {
         setEmployeeEntities(response);

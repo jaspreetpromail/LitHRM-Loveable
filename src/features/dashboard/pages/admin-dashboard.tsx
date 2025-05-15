@@ -66,7 +66,7 @@ const AdminDashboard = () => {
 
   const fetch = async () => {
     const response = await search<ILeave>('leaves/dashboard/search', {
-      query: { status: 'approved', organizationId: user?.id, currentDate: new Date().toISOString() },
+      query: { status: 'approved', currentDate: new Date().toISOString() },
       serverPaging: false,
     });
     if (response) setEntities(response);
@@ -76,7 +76,7 @@ const AdminDashboard = () => {
     try {
       setLoadingLeaves(true);
       const response = await search<ILeave>('leaves/dashboard/search', {
-        query: { status: 'pending', organizationId: user?.id },
+        query: { status: 'pending' },
         serverPaging: false,
       });
       if (response) setPendingEntities(response);

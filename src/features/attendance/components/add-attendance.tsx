@@ -75,7 +75,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
         status: 'checkedOut',
         date: formattedDate,
         totalHours: totalHours,
-        organizationId: user?.id as string,
+        organization: user?.id as string,
       };
 
       setLoading(true);
@@ -100,7 +100,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
       setEmployeesLoading(true);
       const response = await search<IEmployee>('profiles', {
         serverPaging: false,
-        query: { status: 'active', organizationId: user?.id },
+        query: { status: 'active' },
       });
       if (response) {
         setEmployeeEntities(response);
