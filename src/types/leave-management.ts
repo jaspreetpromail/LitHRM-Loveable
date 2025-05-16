@@ -27,6 +27,7 @@ export interface ILeaveTypeForm {
   multiplyingFactorForLeaveAllowance: number;
   salaryDeductionMultiplier: number;
   organization: string;
+  options: string[];
 }
 
 // sdsd

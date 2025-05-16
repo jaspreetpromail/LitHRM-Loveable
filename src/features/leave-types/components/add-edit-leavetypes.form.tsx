@@ -1,14 +1,17 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
+import { Typography } from '@/components/common/typography';
+import CheckboxField from '@/components/form/checkbox-field';
+import CustomOptionsCheckboxField from '@/components/form/custom-checkbox-field';
 import TextField from '@/components/form/text-field';
-import { Checkbox } from '@/components/ui/checkbox';
+
 import { Form } from '@/components/ui/form';
 import { create, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore } from '@/stores';
 import { ILeaveType, ILeaveTypeForm } from '@/types/leave-management';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
-import { Controller, SubmitHandler, useForm } from 'react-hook-form';
+import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
 
@@ -19,13 +22,14 @@ interface AddLeaveTypesProps {
 
 const Schema = z.object({
   name: z.string().min(1, 'Name is required'),
-  isWFH: z.boolean(),
-  isShort: z.boolean(),
-  isWithoutPay: z.boolean(),
-  isAllowedOnNoLeaveDate: z.boolean(),
-  isAllowedOnPastDate: z.boolean(),
-  leaveAllowence: z.number(),
-  salaryDeduction: z.number(),
+  isWFH: z.boolean().default(false),
+  isShort: z.boolean().default(false),
+  isWithoutPay: z.boolean().default(false),
+  isAllowedOnNoLeaveDate: z.boolean().default(false),
+  isAllowedOnPastDate: z.boolean().default(false),
+  leaveAllowance: z.number().min(0, 'Leave allowance must be 0 or greater'),
+  salaryDeduction: z.number().min(0, 'Salary deduction must be 0 or greater'),
+  options: z.array(z.string()).optional(),
 });
 
 export type LeaveTypes = z.TypeOf<typeof Schema>;
@@ -44,8 +48,9 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
       isWithoutPay: false,
       isAllowedOnNoLeaveDate: false,
       isAllowedOnPastDate: false,
-      leaveAllowence: 0,
+      leaveAllowance: 0,
       salaryDeduction: 0,
+      options: [],
     },
   });
 
@@ -57,9 +62,10 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
       isWithoutPay: value?.isWithoutPay,
       isAllowedOnNoLeaveDate: value?.isAllowedOnNoLeaveDate,
       isAllowedOnPastDate: value?.isAllowedOnPastDate,
-      multiplyingFactorForLeaveAllowance: value?.leaveAllowence,
+      multiplyingFactorForLeaveAllowance: value?.leaveAllowance,
       salaryDeductionMultiplier: value?.salaryDeduction,
       organization: user?.id as string,
+      options: value.options as [],
     };
 
     try {
@@ -84,6 +90,8 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
     }
   };
 
+  console.log(form.formState.errors);
+
   useEffect(() => {
     if (isEditTrue) {
       const {
@@ -94,6 +102,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
         salaryDeductionMultiplier,
         name,
         multiplyingFactorForLeaveAllowance,
+        options,
       } = data;
       form.reset({
         name: name || '',
@@ -101,8 +110,9 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
         isWithoutPay: isWithoutPay || false,
         isAllowedOnNoLeaveDate: isAllowedOnNoLeaveDate || false,
         isAllowedOnPastDate: isAllowedOnPastDate || false,
-        leaveAllowence: multiplyingFactorForLeaveAllowance || 0,
+        leaveAllowance: multiplyingFactorForLeaveAllowance || 0,
         salaryDeduction: salaryDeductionMultiplier || 0,
+        options: options || [],
       });
     }
 
@@ -113,7 +123,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
         isWithoutPay: false,
         isAllowedOnNoLeaveDate: false,
         isAllowedOnPastDate: false,
-        leaveAllowence: 0,
+        leaveAllowance: 0,
         salaryDeduction: 0,
       });
     };
@@ -141,97 +151,45 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
 
           {/* multiplyingFactorForLeaveAllowance */}
 
-          <div>
-            <TextField
-              isMandatory={true}
-              formClass="w-full"
-              type="number"
-              name="leaveAllowence"
-              control={form.control}
-              label="Leave Allowence"
-              placeholder="eg.12"
-            />
-          </div>
+          <TextField
+            isMandatory={true}
+            formClass="w-full"
+            type="number"
+            name="leaveAllowance"
+            control={form.control}
+            label="Leave Allowance"
+            placeholder="eg.12"
+          />
 
           {/* salaryDeductionMultiplier */}
-          <div>
-            <TextField
-              isMandatory={true}
-              formClass="w-full"
-              type="number"
-              name="salaryDeduction"
-              control={form.control}
-              label="Salry Decution Multiplier"
-              placeholder="eg.12"
-            />
-          </div>
+
+          <TextField
+            isMandatory={true}
+            formClass="w-full"
+            type="number"
+            name="salaryDeduction"
+            control={form.control}
+            label="Salary Deduction Multiplier"
+            placeholder="eg.12"
+          />
 
           <div className="grid md:grid-cols-2 grid-cols-1 gap-4  my-3">
-            {/* WFH */}
-            <div className="flex items-center gap-2 space-y-1">
-              <label htmlFor="isWFH" className="text-xs text-gray-950">
-                Is Work From Home
-              </label>
-              <Controller
-                name="isWFH"
-                control={form.control}
-                render={({ field }) => <Checkbox checked={field?.value} onCheckedChange={field?.onChange} id="isWFH" />}
-              />
-            </div>
+            <CheckboxField name="isWFH" label="Is Work From Home" control={form.control} />
+            <CheckboxField name="isWithoutPay" label="Is Without Pay" control={form.control} />
 
-            {/* isWithoutPay */}
-            <div className="flex items-center gap-2 space-y-1">
-              <label htmlFor="isWithoutPay" className="text-xs text-gray-950">
-                Is Without Pay
-              </label>
-              <Controller
-                name="isWithoutPay"
-                control={form.control}
-                render={({ field }) => (
-                  <Checkbox checked={field?.value} onCheckedChange={field?.onChange} id="isWithoutPay" />
-                )}
-              />
-            </div>
+            <CheckboxField name="isAllowedOnNoLeaveDate" label="Is Allowed On No Leave Date" control={form.control} />
+            <CheckboxField name="isAllowedOnPastDate" label="Is Allowed On Past Date" control={form.control} />
+          </div>
 
-            {/* isAllowedOnNoLeaveDate */}
-            <div className="flex items-center gap-2 space-y-1">
-              <label htmlFor="noleave" className="text-xs text-gray-950">
-                Is Allowed On No Leave Date
-              </label>
-              <Controller
-                name="isAllowedOnNoLeaveDate"
-                control={form.control}
-                render={({ field }) => (
-                  <Checkbox checked={field?.value} onCheckedChange={field?.onChange} id="isAllowedOnNoLeaveDate" />
-                )}
-              />
-            </div>
+          <Typography variant="small" className="font-medium">
+            Options
+          </Typography>
 
-            {/* isAllowedOnPastDate */}
-            <div className="flex items-center gap-2 space-y-1">
-              <label htmlFor="pastleave" className="text-xs text-gray-950">
-                Is Allowed On Past Date
-              </label>
-              <Controller
-                name="isAllowedOnPastDate"
-                control={form.control}
-                render={({ field }) => (
-                  <Checkbox checked={field?.value} onCheckedChange={field?.onChange} id="isAllowedOnPastDate" />
-                )}
-              />
-            </div>
-            <div className="flex items-center gap-2 space-y-1">
-              <label htmlFor="isShort" className="text-xs text-gray-950">
-                Is Short Leave
-              </label>
-              <Controller
-                name="isShort"
-                control={form.control}
-                render={({ field }) => (
-                  <Checkbox checked={field?.value} onCheckedChange={field?.onChange} id="isShort" />
-                )}
-              />
-            </div>
+          <div className="flex gap-5 items-center mt-2 mb-4">
+            <CustomOptionsCheckboxField value="full" name="options" control={form.control} label="Full Day" />
+            <CustomOptionsCheckboxField value="half" name="options" control={form.control} label="Half Day" />
+
+            <CustomOptionsCheckboxField value="short" name="options" control={form.control} label="Short (2hrs)" />
           </div>
 
           <div className="flex items-center justify-center">

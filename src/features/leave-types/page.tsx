@@ -13,6 +13,7 @@ import Pagination from '../shared/pagination';
 import AddEditLeaveTypesForm from './components/add-edit-leavetypes.form';
 import DeleteLeaveType from './components/delete-leave-type';
 import SEO from '@/components/common/seo';
+import { Badge } from '@/components/ui/badge';
 
 const LeaveTypes = () => {
   const { expanded } = useSidebarStore();
@@ -98,11 +99,11 @@ const LeaveTypes = () => {
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
                   <th className="pl-5 font-thin">Name</th>
+                  <th className="px-2 text-start font-thin">Options</th>
                   <th className="px-2 font-thin text-center">Salry Deduction</th>
                   <th className="px-2 font-thin text-center">Leave Allowance</th>
                   <th className="px-2 font-thin text-center">Without Pay</th>
                   <th className="px-2 text-center font-thin">Work Frome Home</th>
-                  <th className="px-2 text-center font-thin">Short Leave</th>
                   <th className="px-2 text-center font-thin">No Leave Date</th>
                   <th className="px-2 text-center font-thin">Allowed On Past Date</th>
                   <th align="right" className="pr-5 font-thin">
@@ -116,6 +117,10 @@ const LeaveTypes = () => {
                     <td className="pl-5 p-2">
                       <Typography variant="table">{item?.name || 'N/a'}</Typography>
                     </td>
+                    <td className="  p-2 flex gap-2 justify-start items-center flex-wrap">
+                      {item?.options?.map((item: string, i: number) => <Badge key={i}>{item}</Badge>)}
+                    </td>
+
                     <td className="p-2 text-center">
                       <Typography variant="table">{item?.salaryDeductionMultiplier}</Typography>
                     </td>
@@ -128,9 +133,7 @@ const LeaveTypes = () => {
                     <td className="p-2 text-center">
                       <Typography variant="table">{item?.isWFH ? 'YES' : 'NO'}</Typography>
                     </td>
-                    <td className="p-2 text-center">
-                      <Typography variant="table">{item?.isShort ? 'YES' : 'NO'}</Typography>
-                    </td>
+
                     <td className="p-2 text-center">
                       <Typography variant="table">{item?.isAllowedOnNoLeaveDate ? 'YES' : 'NO'}</Typography>
                     </td>

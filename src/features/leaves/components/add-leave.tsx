@@ -148,6 +148,16 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
     };
   };
 
+  const orderedOptions = ['full', 'half', 'short'];
+  const rawOptions = typeOfLeave?.options || [];
+
+  const LeaveOptions = orderedOptions
+    .filter((opt) => rawOptions.includes(opt))
+    .map((opt) => ({
+      label: opt,
+      value: opt,
+    }));
+
   useEffect(() => {
     if (form.watch('fromDate') !== form.watch('toDate')) {
       form.setValue('toDate', '');
@@ -276,10 +286,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
                         control={control}
                         render={({ field }) => (
                           <GroupButton
-                            options={[
-                              { label: 'Full Day', value: 'full' },
-                              { label: 'Half Day', value: 'half' },
-                            ]}
+                            options={LeaveOptions}
                             selectedValue={field.value || 'full'}
                             onChange={field.onChange}
                             variant="default"
