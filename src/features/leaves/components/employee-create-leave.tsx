@@ -166,6 +166,16 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     append(newDays);
   }, [dateFrom, dateTo, append, remove, typeOfLeave]);
 
+  const orderedOptions = ['full', 'half', 'short'];
+  const rawOptions = typeOfLeave?.options || [];
+
+  const LeaveOptions = orderedOptions
+    .filter((opt) => rawOptions.includes(opt))
+    .map((opt) => ({
+      label: opt,
+      value: opt,
+    }));
+
   useEffect(() => {
     if (typeOfLeave?.name === 'Short leave' && dateFrom) {
       form.setValue('toDate', dateFrom);
@@ -240,13 +250,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                         control={control}
                         render={({ field }) => (
                           <GroupButton
-                            options={
-                              typeOfLeave.isShort
-                                ? LEAVE_OPTIONS_SHORT
-                                : typeOfLeave.isWFH
-                                  ? LEAVE_OPTIONS_WFH
-                                  : LEAVE_OPTIONS
-                            }
+                            options={LeaveOptions || []}
                             selectedValue={field.value || 'full'}
                             onChange={field.onChange}
                             variant="default"
