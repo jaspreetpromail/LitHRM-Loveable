@@ -37,7 +37,7 @@ const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey, fetchAgain }) 
   const onSubmit: SubmitHandler<DepartmentDetailsInput> = async (values) => {
     const payload = {
       ...values,
-      organization: user?.id as string,
+      organization: user?.organization?.id as string,
     };
 
     try {

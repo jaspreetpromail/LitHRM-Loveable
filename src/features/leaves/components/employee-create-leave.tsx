@@ -5,7 +5,6 @@ import DateField from '@/components/form/date-field';
 import TextAreaField from '@/components/form/form-text-area';
 import { Form, FormLabel } from '@/components/ui/form';
 import { GroupButton } from '@/components/ui/group-button';
-import { LEAVE_OPTIONS, LEAVE_OPTIONS_SHORT, LEAVE_OPTIONS_WFH } from '@/constants/select-options';
 import { create, search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useLeaveTypeStore } from '@/stores';
 import { ICreateLeave, ILeave } from '@/types/employee';
@@ -93,7 +92,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     const payload = {
       ...values,
       profileId: store?.user?.id,
-      organization: store.user?.id,
+      organization: store.user?.organization?.id,
     };
     await create<ICreateLeave, ILeave>('leaves', payload);
     onDialogChange(dialogKey, false);

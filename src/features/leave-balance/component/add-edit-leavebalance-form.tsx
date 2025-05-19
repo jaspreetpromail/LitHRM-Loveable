@@ -70,7 +70,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
       total: value?.total,
       remaining: value?.remaining,
       employeeId: value.employeeId,
-      organization: user?.id as string,
+      organization: user?.organization?.id as string,
     };
 
     try {
