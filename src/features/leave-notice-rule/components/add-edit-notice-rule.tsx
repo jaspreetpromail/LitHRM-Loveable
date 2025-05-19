@@ -75,7 +75,7 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
         ruleType: 'noticeRule',
         minLeaveCount: Number(values.minLeaveCount),
         maxLeaveCount: Number(values.maxLeaveCount),
-        organization: user?.id as string,
+        organization: user?.organization?.id as string,
       };
 
       setLoading(true);

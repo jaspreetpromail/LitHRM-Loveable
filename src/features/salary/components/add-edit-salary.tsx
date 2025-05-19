@@ -82,7 +82,7 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
   const submitHandler: SubmitHandler<LeaveTypes> = async (values) => {
     const payload = {
       ...values,
-      organization: user?.id as string,
+      organization: user?.organization?.id as string,
     };
 
     try {

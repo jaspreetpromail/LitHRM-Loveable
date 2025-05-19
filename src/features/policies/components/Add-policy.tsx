@@ -80,7 +80,7 @@ const AddPolicy = () => {
     const payload = {
       ...values,
       html: content,
-      organization: user?.id as string,
+      organization: user?.organization?.id as string,
     };
 
     try {

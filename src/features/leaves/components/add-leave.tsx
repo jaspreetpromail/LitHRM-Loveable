@@ -98,7 +98,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
 
   const onSubmit: SubmitHandler<AddLeaveInput> = async (values) => {
     setLoading(true);
-    const payload = { ...values, organization: user?.id };
+    const payload = { ...values, organization: user?.organization?.id };
     await create<ICreateLeave, ILeave>('leaves', payload);
     onDialogChange(dialogKey, false);
     form.reset();

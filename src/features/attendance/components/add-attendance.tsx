@@ -75,7 +75,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
         status: 'checkedOut',
         date: formattedDate,
         totalHours: totalHours,
-        organization: user?.id as string,
+        organization: user?.organization?.id as string,
       };
 
       setLoading(true);

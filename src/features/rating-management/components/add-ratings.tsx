@@ -133,7 +133,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
       designationId: values.designationId,
       ratingFactorIds: [...values.ratingFactorId],
       ratingValueIds: [...values.ratingValues],
-      organization: user?.id as string,
+      organization: user?.organization?.id as string,
     };
     const r = await create<IAddRatings, IRatings>('departmentRatingFactors', payload);
     if (r) {

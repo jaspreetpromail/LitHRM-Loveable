@@ -46,7 +46,7 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
     const payload = {
       ratingName: isEnabled ? values.ratingName : undefined,
       ratingValue: values.ratingValue,
-      organization: user?.id as string,
+      organization: user?.organization?.id as string,
     };
 
     const res = await create<IAddValue, IValue>('ratingValues', payload);

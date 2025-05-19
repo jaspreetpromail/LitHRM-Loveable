@@ -50,7 +50,7 @@ const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogK
     const payload: IStructure = {
       paymentCycle: value?.paymentCycle || '',
       name: value?.name || '',
-      organization: user?.id as string,
+      organization: user?.organization?.id as string,
     };
 
     try {
