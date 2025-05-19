@@ -214,6 +214,13 @@ const SIDEBAR_ITEMS = [
     options: [],
     roles: ['SUPER_ADMIN'],
   },
+  {
+    path: Paths.PERMISSION,
+    title: 'Permission',
+    extras: false,
+    options: [],
+    roles: ['SUPER_ADMIN'],
+  },
 ];
 
 const Sidebar = (): JSX.Element => {
