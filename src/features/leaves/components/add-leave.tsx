@@ -76,6 +76,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
       leaveType: '',
       description: '',
       dates: [],
+      profileId: '',
     },
   });
   const { control } = form;
