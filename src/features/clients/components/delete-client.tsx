@@ -1,7 +1,9 @@
+import LoadingButton from '@/components/common/loading-button';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
+import { useState } from 'react';
 
 interface DeleteClientProps {
   dialogKey: string;
@@ -9,22 +11,36 @@ interface DeleteClientProps {
 }
 
 const DeleteClient: React.FC<DeleteClientProps> = ({ dialogKey, fetch }) => {
-  const { data, dialogs, onDialogChange } = useDialogStore();
+  const { dialogs, onDialogChange, data } = useDialogStore();
+  const [loading, setLoading] = useState<boolean>(false);
 
   const DeleteClient = async () => {
-    
-    if (fetch) fetch();
+    try {
+      setLoading(true);
+
+      const response = await remove('organizations', data.id);
+      if (response) {
+        onDialogChange(dialogKey, false);
+        if (fetch) fetch();
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className='md:max-w-[450px] max-w-[350px] rounded-md'>
-      <DialogHeader>
+      <DialogContent className="md:max-w-[450px] max-w-[350px] rounded-md">
+        <DialogHeader>
           <DialogTitle>Delete Client</DialogTitle>
         </DialogHeader>
         <div className="flex items-center gap-2">
           <DialogDescription>Are you sure you really wanna Delete Client ?</DialogDescription>
-          <Button onClick={DeleteClient}>Yes</Button>
+          <LoadingButton isLoading={loading} onClick={DeleteClient}>
+            Yes
+          </LoadingButton>
         </div>
       </DialogContent>
     </Dialog>
