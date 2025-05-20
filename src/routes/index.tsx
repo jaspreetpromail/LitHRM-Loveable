@@ -32,6 +32,7 @@ import { workShiftRoutes } from '@/features/work-shift/work-shift.routing';
 import { salaryStructureRoutes } from '@/features/salary-structure/salary-structure.routing';
 import { customizationRoutes } from '@/features/Customization/Customization.routing';
 import { clientsRoutes } from '@/features/clients/clients.routing';
+import { permissionRoutes } from '@/features/permission/permission.routing';
 
 const PageNotFound = lazyLoad(
   () => import('@/features/errors/not-found.page'),
@@ -103,7 +104,7 @@ const App = () => {
         {renderRoutes(salaryStructureRoutes, user!, isAuthenticated)}
         {renderRoutes(customizationRoutes, user!, isAuthenticated)}
         {renderRoutes(clientsRoutes, user!, isAuthenticated)}
-
+        {renderRoutes(permissionRoutes, user!, isAuthenticated)}
 
         <Route path="*" element={<PageNotFound />} />
       </Routes>

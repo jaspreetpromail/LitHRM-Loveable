@@ -8,6 +8,15 @@ export interface SessionModel {
   refreshToken: string;
 }
 
+export interface Organization {
+  companyName?: string;
+  createdAt?: string;
+  email?: string;
+  employees?: number;
+  fullName?: string;
+  id?: string;
+}
+
 export interface AuthModel {
   id: string;
   firstName: string;
@@ -26,6 +35,7 @@ export interface AuthModel {
   updatedAt: Date;
   session: SessionModel;
   deviceType: string;
+  organization: Organization;
 }
 
 export interface UserModel extends Omit<AuthModel, 'session'> {}

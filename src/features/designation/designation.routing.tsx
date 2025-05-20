@@ -22,3 +22,4 @@ export const designationRoutes = [
     redirectRoute: Paths.LOGIN,
   },
 ];
+ 

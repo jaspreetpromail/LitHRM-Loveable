@@ -38,7 +38,7 @@ const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgian }) => {
     const payload = {
       ...values,
       description: values.description || 'No description provided',
-      organization: user?.id as string,
+      organization: user?.organization?.id as string,
     };
 
     const res = await create<IAddFactor, IRatingFactor>('ratingFactors', payload);

@@ -51,7 +51,7 @@ const AddEditEvent: React.FC<AddEditEventProps> = ({ dialogKey, fetchAgain }) =>
       setLoading(true);
       const payload = {
         ...values,
-        organization: user?.id as string,
+        organization: user?.organization?.id as string,
       };
       if (data) {
         const response = await update<IEditHoliday, IHoliday>('holidays', data.id, payload);

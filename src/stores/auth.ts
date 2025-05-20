@@ -40,12 +40,13 @@ export const useAuthStore = create(
             state.user = model;
             state.isAuthenticated = true;
           }),
-        access_exit: () => set((state) => {
-          state.session = state.admin_session;
-          state.user = state.admin_user;
-          state.admin_session = undefined;
-          state.admin_user = undefined;
-        }),
+        access_exit: () =>
+          set((state) => {
+            state.session = state.admin_session;
+            state.user = state.admin_user;
+            state.admin_session = undefined;
+            state.admin_user = undefined;
+          }),
         logout: () =>
           set((state) => {
             state.user = undefined;

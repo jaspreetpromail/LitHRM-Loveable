@@ -88,7 +88,7 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
 
     const payload = {
       ...workValues,
-      organization: user?.id as string,
+      organization: user?.organization?.id as string,
     };
 
     try {

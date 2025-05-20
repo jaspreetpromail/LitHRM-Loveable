@@ -32,7 +32,7 @@ const Clients = () => {
     } else {
       setFilters({ ...filters, status: value });
     }
-  };
+  }; 
 
   const fetch = async () => {
     try {

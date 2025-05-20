@@ -83,7 +83,7 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
       maxTimes: Number(values.maxTimes),
       minLeaveCount: Number(values.minLeaveCount),
       maxLeaveCount: Number(values.maxLeaveCount),
-      organization: user?.id as string,
+      organization: user?.organization?.id as string,
     };
 
     try {

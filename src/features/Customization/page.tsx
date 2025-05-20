@@ -138,7 +138,7 @@ const Customization = () => {
             <LoginPageLogo onFilesChange={setLoginPageFiles} />
           </div>
         </div>
-
+ 
         <FormProvider {...methods}>
           <Form {...methods}>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 md:ml-8">

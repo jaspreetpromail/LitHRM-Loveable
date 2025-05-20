@@ -41,7 +41,7 @@ const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey, fetchAgain }
   });
 
   const onSubmit: SubmitHandler<DesignationDetailsInput> = async (values) => {
-    const payload = { ...values, organization: user?.id as string };
+    const payload = { ...values, organization: user?.organization?.id as string };
     try {
       setLoading(true);
       const response = await create<IAddDesignation, IDesignation>('designations', payload);
