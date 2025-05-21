@@ -1,6 +1,7 @@
 interface RoleModel {
   name: string;
   code: string;
+  id: string;
 }
 
 export interface SessionModel {
