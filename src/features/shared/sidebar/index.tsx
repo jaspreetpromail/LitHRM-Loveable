@@ -256,7 +256,7 @@ const Sidebar = (): JSX.Element => {
         serverPaging: false,
         query: { role: user?.role.id },
       });
-      if (response) setPermissions(response);
+      if (response) setPermissions(response.items[0]);
     } catch (error) {
       console.log(error);
     }

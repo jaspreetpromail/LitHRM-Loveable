@@ -98,9 +98,7 @@ const RatingFactors = () => {
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
                 <th className="pl-10 font-thin">Role</th>
-                <th align="center" className="font-thin   pr-10">
-                  Permissions
-                </th>
+                <th className="font-thin">Description</th>
                 <th className="font-thin text-end pr-10"></th>
               </tr>
             </thead>
@@ -117,26 +115,12 @@ const RatingFactors = () => {
                 items?.map((item) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2] ">
                     <td className="pl-10">
-                      <span className="text-[#4a4949] w-max text-xs capitalize">{item?.role.name}</span>
+                      <span className="text-[#4a4949] w-max text-xs capitalize">{item?.role?.name}</span>
                     </td>
-                    {item.permissions.map((per: any) => (
-                      <Fragment key={per.name}>
-                        <td align="center" className="pl-10 ">
-                          <div className="flex gap-3 flex-wrap">
-                            <Typography variant="small" className="text-gray-700 capitalize">
-                              {per.name}
-                            </Typography>
-                            <div className="flex flex-col gap-2">
-                              {Object.entries(per.actions || {}).map(([key, value]) => (
-                                <Typography key={key} variant="small" className="text-gray-700 capitalize">
-                                  {key} : {value ? 'yes' : 'no'}
-                                </Typography>
-                              ))}
-                            </div>
-                          </div>
-                        </td>
-                      </Fragment>
-                    ))}
+
+                    <td className=" ">
+                      <span className="text-[#4a4949] w-max text-xs capitalize">{item?.role?.description}</span>
+                    </td>
 
                     <td className="pr-8 p-2">
                       <div className="flex gap-2 justify-end">
