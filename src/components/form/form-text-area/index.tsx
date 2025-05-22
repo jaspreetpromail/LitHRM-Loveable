@@ -51,11 +51,11 @@ const TextAreaField = <TFieldValues extends FieldValues, TFieldName extends Fiel
   control,
   label,
   placeholder,
- 
+
   disabled,
   iconPath,
   formClass,
-  rows
+  rows,
 }: TextFieldProps<TFieldValues, TFieldName>): JSX.Element => {
   return (
     <FormField
@@ -64,14 +64,15 @@ const TextAreaField = <TFieldValues extends FieldValues, TFieldName extends Fiel
       render={({ field }) => (
         <FormItem className={formClass}>
           {label && <FormLabel>{label}</FormLabel>}
-          <div
-            className={cn(
-              'flex items-center rounded-lg focus:outline-none no-scrollbar',
-              disabled && 'opacity-70',
-            )}
-          >
+          <div className={cn('flex items-center rounded-lg focus:outline-none no-scrollbar', disabled && 'opacity-70')}>
             <FormControl className="w-full">
-              <Textarea className='placeholder:text-xs' rows={rows} {...field} placeholder={placeholder} disabled={disabled} />
+              <Textarea
+                className="placeholder:text-xs text-xs"
+                rows={rows}
+                {...field}
+                placeholder={placeholder}
+                disabled={disabled}
+              />
             </FormControl>
           </div>
           <FormMessage />

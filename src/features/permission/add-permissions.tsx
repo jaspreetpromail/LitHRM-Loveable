@@ -18,6 +18,7 @@ import { Separator } from '@/components/ui/separator';
 import { Checkbox } from '@/components/ui/checkbox';
 import TextField from '@/components/form/text-field';
 import { Skeleton } from '@/components/ui/skeleton';
+import TextAreaField from '@/components/form/form-text-area';
 
 interface PermissionAction {
   view: boolean;
@@ -217,18 +218,26 @@ const Permission = () => {
   return (
     <Fragment>
       <Header>
-        <HeaderPageTitle>Permission</HeaderPageTitle>
+        <HeaderPageTitle>{id ? 'Edit' : 'Add'} Permission</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
-      <SEO title="Permission | Bteam" description="Permission page for Bteam" name="Bteam" type="webapp" />
+      <SEO
+        title={`${id ? 'Edit' : 'Add'} Permission | Bteam`}
+        description="Permission page for Bteam"
+        name="Bteam"
+        type="webapp"
+      />
 
       {permissionsLoading ? (
         <RoleFormSkeleton />
       ) : (
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 gap-10">
-            <div className="flex items-end justify-between  flex-col md:flex-row gap-3">
-              <div className="flex items-start w-full gap-3">
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className=" lg:space-y-0 space-y-6 flex lg:flex-row flex-col gap-10 lg:gap-5"
+          >
+            <div className="flex items-end justify-between lg:justify-start  flex-col   gap-3">
+              <div className="flex items-start w-full flex-row lg:flex-col gap-3">
                 <TextField
                   label="Role Name"
                   isMandatory={true}
@@ -236,25 +245,24 @@ const Permission = () => {
                   control={form.control}
                   placeholder="Role Name"
                 />
-                <TextField
+                <TextAreaField
                   label="Role Description"
-                  isMandatory={true}
                   name="description"
                   control={form.control}
                   placeholder="Description"
                 />
               </div>
 
-              <LoadingButton isLoading={loading} className="px-10">
+              <LoadingButton isLoading={loading} className="px-10 lg:mx-auto ">
                 Save
               </LoadingButton>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 py-5 items-start">
+            <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 py-5 items-start w-full">
               {MODULES.map((module) => (
                 <div key={module} className="flex flex-col gap-3 box-shadow rounded-md px-5 py-4">
                   <div className="flex justify-between">
-                    <Typography variant="body-small" className="font-normal uppercase">
+                    <Typography variant="body-small" className="font-medium uppercase">
                       {module}
                     </Typography>
                     <div className="flex gap-1 items-center">
@@ -287,10 +295,10 @@ const Permission = () => {
 export default Permission;
 export function RoleFormSkeleton() {
   return (
-    <div className="space-y-6">
+    <div className=" lg:space-y-0 space-y-6 flex lg:flex-row flex-col gap-10 lg:gap-5">
       {/* Role Name and Description */}
-      <div className="flex items-end justify-between  flex-col md:flex-row gap-3">
-        <div className="flex items-start w-full gap-3">
+      <div className="flex items-end justify-between lg:justify-start  flex-col   gap-3">
+        <div className="flex items-start w-full flex-row lg:flex-col gap-3">
           <div className="space-y-2 w-64">
             <Skeleton className="h-4 w-24" />
             <Skeleton className="h-10 w-full" />
@@ -301,11 +309,11 @@ export function RoleFormSkeleton() {
           </div>
         </div>
 
-        <Skeleton className="h-10 w-24" />
+        <Skeleton className="h-10 w-24 lg:mx-auto" />
       </div>
 
       {/* Modules Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 py-5">
+      <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 py-5 w-full">
         {Array.from({ length: 12 }).map((_, index) => (
           <div key={index} className="flex flex-col gap-3 box-shadow rounded-md px-5 py-4">
             <div className="flex justify-between items-center">
