@@ -9,7 +9,7 @@ import { z } from 'zod';
 import Header, { HeaderPageTitle } from '../shared/header';
 import { Typography } from '@/components/common/typography';
 import SelectField from '@/components/form/select-field';
-import { create, search, update } from '@/http/generic-api';
+import { create, get, search, update } from '@/http/generic-api';
 import { useRolesStore } from '@/stores';
 import { IRole } from '@/types/roles';
 import { useParams } from 'react-router-dom';
@@ -159,11 +159,10 @@ const Permission = () => {
   const fetchPermissions = async () => {
     try {
       setPermissionsLoading(true);
-      const response = await search<PermissionResponse>('userPermissions', {
-        serverPaging: false,
-        query: { role: form.watch('role') },
+      const response = await get<PermissionResponse>('userPermissions', {
+        id: id,
       });
-      if (response) setPermissions(response.items[0]);
+      if (response) setPermissions(response);
     } catch (error) {
       console.log(error);
     } finally {
@@ -176,12 +175,9 @@ const Permission = () => {
   }, []);
 
   useEffect(() => {
-    const subscription = form.watch((value, { name }) => {
-      if (name === 'role' && value.role) {
-        fetchPermissions(); // fetchPermissions must update `permissions`
-      }
-    });
-    return () => subscription.unsubscribe();
+    if (id) {
+      fetchPermissions();
+    }
   }, []);
 
   useEffect(() => {

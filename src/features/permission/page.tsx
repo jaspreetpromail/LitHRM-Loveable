@@ -143,7 +143,7 @@ const RatingFactors = () => {
                         <Button
                           size={'sm'}
                           variant={'outline'}
-                          onClick={() => goToRoute('/permissions/' + item.id)}
+                          onClick={() => goToRoute('/permission/' + item.id)}
                           className="border-primary"
                         >
                           <Edit size={16} />
