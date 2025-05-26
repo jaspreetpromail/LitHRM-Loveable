@@ -9,6 +9,7 @@ import './../shared.scss';
 import { useAuthStore } from '@/stores';
 import { useSidebarLogoStore } from '@/stores/sidebar-logo';
 import { search } from '@/http/generic-api';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const SIDEBAR_ITEMS = [
   {
@@ -246,12 +247,14 @@ const SIDEBAR_ITEMS = [
 
 const Sidebar = (): JSX.Element => {
   const { expanded, toggleExpanded, isSmallExpanded, expandedMenus, setExpandedMenus } = useSidebarStore();
+  const [loading, setLoading] = useState<boolean>(false);
   const { user } = useAuthStore();
   const [permissions, setPermissions] = useState<any>(null);
   const role_type = user!.role?.code;
 
   const fetch = async () => {
     try {
+      setLoading(true);
       const response = await search<any>('userPermissions', {
         serverPaging: false,
         query: { role: user?.role.id },
@@ -259,6 +262,8 @@ const Sidebar = (): JSX.Element => {
       if (response) setPermissions(response.items[0]);
     } catch (error) {
       console.log(error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -309,7 +314,10 @@ const Sidebar = (): JSX.Element => {
         />
       </div>
       <div className="flex gap-3 pt-4 flex-col overflow-scroll h-[calc(100dvh-104px)] no-scrollbar ">
-        {tabs.length > 0 &&
+        {loading ? (
+          <SidebarNavItemSkeleton />
+        ) : (
+          tabs.length > 0 &&
           tabs.map((menu, index) => (
             <Fragment key={index}>
               {menu.extras ? (
@@ -455,10 +463,25 @@ const Sidebar = (): JSX.Element => {
                   </NavLink>
                 ))}
             </Fragment>
-          ))}
+          ))
+        )}
       </div>
     </aside>
   );
 };
 
 export default Sidebar;
+export function SidebarNavItemSkeleton() {
+  return (
+    <>
+      {Array.from({ length: 15 }).map((_, index) => (
+        <Skeleton
+          key={index}
+          className="flex items-center gap-3.5 py-3 px-4  rounded-md bg-sidebar-tab-color border-l-2 border-transparent"
+        >
+          <div className="w-24 h-5  rounded" />
+        </Skeleton>
+      ))}
+    </>
+  );
+}

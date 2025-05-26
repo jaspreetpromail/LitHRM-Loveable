@@ -12,7 +12,7 @@ import { ILeaveType } from '@/types/leaves';
 import { dateUtil } from '@/utils/date';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useMemo, useState } from 'react';
-import { Controller, SubmitHandler, useFieldArray, useForm } from 'react-hook-form';
+import { Controller, SubmitHandler, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 interface CreateLeaveProps {
@@ -56,6 +56,7 @@ export type CreateLeaveInput = z.TypeOf<typeof Schema>;
 const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch }) => {
   const { dialogs, onDialogChange } = useDialogStore();
   const [daysCount, setDaysCount] = useState<number>(0);
+  const [leaveDayType, setLeaveDayType] = useState<string>('');
   const { entities, setEntities } = useLeaveTypeStore();
   const [isLoading, setLoading] = useState(false);
 
@@ -72,22 +73,22 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     },
   });
   const { control } = form;
+
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'dates' as 'dates',
   });
 
-  const dateFrom = form.watch('fromDate') || '';
-  const dateTo = form.watch('toDate') || '';
-  const typeOfLeave: any = useMemo(() => {
-    const leaveType = form.watch('leaveType');
+  const leaveType = useWatch({ control: form.control, name: 'leaveType' });
+  const fromDate = useWatch({ control: form.control, name: 'fromDate' });
+  const toDate = useWatch({ control: form.control, name: 'toDate' });
+  const selectedDates = useWatch({ control: form.control, name: 'dates' });
 
-    if (!leaveType) {
-      return null;
-    }
+  const typeOfLeave = useMemo(() => {
+    if (!leaveType) return null;
 
-    return entities.find((item) => item?.id === leaveType) || '';
-  }, [form.watch('leaveType'), entities]);
+    return entities.find((item) => item?.id === leaveType) || null;
+  }, [leaveType, entities]);
 
   const onSubmit: SubmitHandler<CreateLeaveInput> = async (values) => {
     const payload = {
@@ -95,12 +96,19 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
       profileId: store?.user?.id,
       organization: store.user?.organization?.id,
     };
-    setLoading(true);
-    await create<ICreateLeave, ILeave>('leaves', payload);
-    setLoading(false);
-    onDialogChange(dialogKey, false);
-    form.reset();
-    if (refetch) refetch();
+    try {
+      setLoading(true);
+      const response = await create<ICreateLeave, ILeave>('leaves', payload);
+      if (response) {
+        onDialogChange(dialogKey, false);
+        form.reset();
+        if (refetch) refetch();
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const leaveOptions = entities?.map((item) => ({
@@ -142,32 +150,6 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     };
   };
 
-  useEffect(() => {
-    if (form.watch('fromDate') !== form.watch('toDate')) {
-      form.setValue('toDate', '');
-    }
-  }, [form.watch('fromDate')]);
-
-  useEffect(() => {
-    if (!typeOfLeave || !dateFrom) {
-      setDaysCount(0);
-      remove();
-      return;
-    }
-    const isShortLeave = typeOfLeave?.name === 'Short leave';
-    const endDate = isShortLeave || !dateTo ? dateFrom : dateTo;
-    const diffDays = getDatesAndCount(dateFrom, endDate);
-    setDaysCount(diffDays.daysCount);
-    remove();
-    const dayType = isShortLeave ? 'short' : 'full';
-    const newDays = diffDays.dates.map((date) => ({
-      date,
-      dayType,
-      timeOfDay: 'morning',
-    }));
-    append(newDays);
-  }, [dateFrom, dateTo, append, remove, typeOfLeave]);
-
   const orderedOptions = ['full', 'half', 'short'];
   const rawOptions = typeOfLeave?.options || [];
 
@@ -179,10 +161,37 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     }));
 
   useEffect(() => {
-    if (typeOfLeave?.name === 'Short leave' && dateFrom) {
-      form.setValue('toDate', dateFrom);
+    if (fromDate !== toDate) {
+      form.setValue('toDate', '');
     }
-  }, [typeOfLeave, dateFrom]);
+  }, [fromDate]);
+
+  useEffect(() => {
+    if (!typeOfLeave || !fromDate) {
+      setDaysCount(0);
+      remove();
+      return;
+    }
+
+    const endDate = !toDate ? fromDate : toDate;
+    const diffDays = getDatesAndCount(fromDate, endDate);
+
+    setDaysCount(diffDays.daysCount);
+
+    remove();
+
+    const newDays = diffDays.dates.map((date, i) => {
+      return {
+        date,
+        dayType: selectedDates[i]?.date === date ? selectedDates[i]?.dayType : 'full',
+        timeOfDay: 'morning',
+      };
+    });
+
+    console.log(newDays);
+
+    append(newDays);
+  }, [fromDate, toDate, append, remove, typeOfLeave]);
 
   useEffect(() => {
     fetchLeaveTypes();
@@ -233,8 +242,8 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                   <div
                     key={field.id}
                     className={`border border-gray-200 rounded-lg p-4 mb-3 shadow-sm  ${
-                      form.watch(`dates.${index}.date`) === dateUtil(dateFrom).format('dd-MM-yyyy') ||
-                      form.watch(`dates.${index}.date`) === dateUtil(dateTo).format('dd-MM-yyyy')
+                      form.watch(`dates.${index}.date`) === dateUtil(fromDate).format('dd-MM-yyyy') ||
+                      form.watch(`dates.${index}.date`) === dateUtil(toDate).format('dd-MM-yyyy')
                         ? 'block'
                         : 'hidden'
                     } `}
@@ -254,7 +263,10 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                           <GroupButton
                             options={LeaveOptions || []}
                             selectedValue={field.value || 'full'}
-                            onChange={field.onChange}
+                            onChange={(value) => {
+                              field.onChange(value);
+                              setLeaveDayType(value);
+                            }}
                             variant="default"
                             size="sm"
                           />
