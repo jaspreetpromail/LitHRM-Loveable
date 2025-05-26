@@ -38,19 +38,19 @@ interface PermissionResponse {
 }
 
 const MODULES = [
-  'dashboard',
-  'employees',
-  'attendance',
-  'timeLines',
-  'rating',
-  'salary',
-  'noticeBoard',
+  'Dashboard',
+  'Employees',
+  'Attendance',
+  'TimeLines',
+  'Rating',
+  'Salary',
+  'NoticeBoard',
   'policies',
   'projects',
-  'workShift',
-  'administrator',
-  'leaves',
-  'calendar',
+  'WorkShift',
+  'Administrator',
+  'Leaves',
+  'Calendar',
 ] as const;
 
 const ACTIONS = ['view', 'create', 'edit', 'delete'] as const;
@@ -230,62 +230,71 @@ const Permission = () => {
         <RoleFormSkeleton />
       ) : (
         <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            className=" lg:space-y-0 space-y-6 flex lg:flex-row flex-col gap-10 lg:gap-5"
-          >
-            <div className="flex items-end justify-between lg:justify-start  flex-col   gap-3">
-              <div className="flex items-start w-full flex-col  sm:flex-row lg:flex-col gap-3">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="lg:space-y-0 flex items flex-col gap-5 lg:gap-5">
+            <div className="flex items-end justify-between lg:justify-start flex-col gap-3 mt-6">
+              <div className="flex flex-col md:flex-row md:gap-6 items-start w-full gap-3">
                 <TextField
-                  className="w-full"
-                  label="Role Name"
+                  // label="Role Name"
                   isMandatory={true}
                   name="role"
                   control={form.control}
                   placeholder="Role Name"
+                  className="h-12"
                 />
                 <TextAreaField
-                  formClass="w-full"
-                  label="Role Description"
+                  // label="Role Description"
                   name="description"
                   control={form.control}
                   placeholder="Description"
+                  formClass="w-[90%] md:w-max"
                 />
               </div>
-
-              <LoadingButton isLoading={loading} className="px-10 lg:mx-auto ">
-                Save
-              </LoadingButton>
             </div>
 
-            <div className="grid grid-cols-1 h-fit sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 py-5 items-start w-full">
-              {MODULES.map((module) => (
-                <div key={module} className="flex flex-col gap-3 box-shadow rounded-md px-5 py-4">
-                  <div className="flex justify-between">
-                    <Typography variant="body-small" className="font-medium uppercase">
-                      {module}
-                    </Typography>
-                    <div className="flex gap-1 items-center">
+            <table className="md:w-full w-max text-left">
+              <thead className="text-[#a9abac] text-xs">
+                <tr className="h-12 border-b">
+                  <th className="pl-6 font-thin">Module</th>
+                  <th className="pl-2 font-thin">Select All</th>
+                  {ACTIONS.map((action) => (
+                    <th key={action} className="pl-2 font-thin capitalize">
+                      {action}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {MODULES.map((module) => (
+                  <tr key={module} className="hover:bg-[#F2F2F2]">
+                    <td className="p-2">
+                      <Typography variant="table">{module}</Typography>
+                    </td>
+
+                    {/* Select All Checkbox */}
+                    <td className="p-3">
                       <Checkbox checked={isModuleAllChecked(module)} onCheckedChange={() => handleSelectAll(module)} />
-                      <Typography variant="small">Select All</Typography>
-                    </div>
-                  </div>
-                  <Separator />
-                  <div className="grid grid-cols-2 flex-col gap-2">
+                    </td>
+
+                    {/* Individual Action Checkboxes */}
                     {ACTIONS.map((action) => (
-                      <CheckboxField
-                        key={`${module}.${action}`}
-                        className="pl-2"
-                        name={`${module}.${action}`}
-                        label={action.charAt(0).toUpperCase() + action.slice(1)}
-                        control={form.control}
-                      />
+                      <td key={`${module}.${action}`} className="p-3">
+                        <CheckboxField
+                          name={`${module}.${action}`}
+                          label="" // label not needed because action is shown in header
+                          control={form.control}
+                        />
+                      </td>
                     ))}
-                  </div>
-                </div>
-              ))}
-            </div>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </form>
+          <div className="flex justify-center items-center w-[100%]">
+            <LoadingButton isLoading={loading} className="px-16 lg:mx-auto my-2">
+              Save
+            </LoadingButton>
+          </div>
         </Form>
       )}
     </Fragment>
