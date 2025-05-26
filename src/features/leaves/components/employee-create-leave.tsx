@@ -91,25 +91,24 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
   }, [leaveType, entities]);
 
   const onSubmit: SubmitHandler<CreateLeaveInput> = async (values) => {
-  const payload = {
-    ...values,
-    profileId: store?.user?.id,
-    organization: store.user?.organization?.id,
+    const payload = {
+      ...values,
+      profileId: store?.user?.id,
+      organization: store.user?.organization?.id,
+    };
+
+    setLoading(true);
+    try {
+      await create<ICreateLeave, ILeave>('leaves', payload);
+      onDialogChange(dialogKey, false);
+      form.reset();
+      if (refetch) refetch();
+    } catch (error) {
+      console.error('Failed to create leave:', error);
+    } finally {
+      setLoading(false);
+    }
   };
-
-  setLoading(true);
-  try {
-    await create<ICreateLeave, ILeave>('leaves', payload);
-    onDialogChange(dialogKey, false);
-    form.reset();
-    if (refetch) refetch();
-  } catch (error) {
-    console.error('Failed to create leave:', error);
-  } finally {
-    setLoading(false);
-  }
-};
-
 
   const leaveOptions = entities?.map((item) => ({
     value: item.id,

@@ -77,7 +77,7 @@ const Permission = () => {
   const { entities, setEntities } = useRolesStore();
   const { goToRoute } = useRouteNavigator();
   const [loading, setLoading] = useState<boolean>(false);
-  const [permissions, setPermissions] = useState<PermissionResponse | null>(null);
+  const [permissions, setPermissions] = useState<any>(null);
   const [skipAutoViewEnforce, setSkipAutoViewEnforce] = useState<boolean>(false);
   const { id } = useParams();
 
@@ -141,14 +141,14 @@ const Permission = () => {
       setLoading(false);
     }
   };
-  
+
   type ModuleKey = (typeof MODULES)[number];
 
   const fetchPermissions = async () => {
     try {
       setPermissionsLoading(true);
-      const response = await get<PermissionResponse>('userPermissions', {
-        id: id,
+      const response = await search<any>('permissions', {
+        serverPaging: false,
       });
       if (response) setPermissions(response);
     } catch (error) {
@@ -195,9 +195,7 @@ const Permission = () => {
   }, []);
 
   useEffect(() => {
-    if (id) {
-      fetchPermissions();
-    }
+    fetchPermissions();
   }, []);
 
   useEffect(() => {
@@ -237,8 +235,9 @@ const Permission = () => {
             className=" lg:space-y-0 space-y-6 flex lg:flex-row flex-col gap-10 lg:gap-5"
           >
             <div className="flex items-end justify-between lg:justify-start  flex-col   gap-3">
-              <div className="flex items-start w-full flex-row lg:flex-col gap-3">
+              <div className="flex items-start w-full flex-col  sm:flex-row lg:flex-col gap-3">
                 <TextField
+                  className="w-full"
                   label="Role Name"
                   isMandatory={true}
                   name="role"
@@ -246,6 +245,7 @@ const Permission = () => {
                   placeholder="Role Name"
                 />
                 <TextAreaField
+                  formClass="w-full"
                   label="Role Description"
                   name="description"
                   control={form.control}
@@ -258,7 +258,7 @@ const Permission = () => {
               </LoadingButton>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 py-5 items-start w-full">
+            <div className="grid grid-cols-1 h-fit sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 py-5 items-start w-full">
               {MODULES.map((module) => (
                 <div key={module} className="flex flex-col gap-3 box-shadow rounded-md px-5 py-4">
                   <div className="flex justify-between">
