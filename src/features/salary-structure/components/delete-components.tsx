@@ -13,12 +13,11 @@ interface DeleteComponentsProps {
 
 const DeleteComponents: React.FC<DeleteComponentsProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
 
   const DeleteComponents = async () => {
     try {
       setLoading(true);
-
       const response = await remove('salaryStructureTypes/delete', data?.salaryStructureId + '/' + data?.id);
       if (response) {
         onDialogChange(dialogKey, false);
@@ -39,7 +38,7 @@ const DeleteComponents: React.FC<DeleteComponentsProps> = ({ dialogKey, fetchAga
         </DialogHeader>
         <div className="flex items-center gap-2">
           <DialogDescription>Are you sure you really wanna Delete Components ?</DialogDescription>
-          <LoadingButton isLoading={loading} onClick={() => DeleteComponents()}>
+          <LoadingButton isLoading={isLoading} onClick={() => DeleteComponents()}>
             Yes
           </LoadingButton>
         </div>

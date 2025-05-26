@@ -1,3 +1,4 @@
+import LoadingButton from '@/components/common/loading-button';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { remove } from '@/http/generic-api';
@@ -30,7 +31,7 @@ const DeleteAttendance: React.FC<DeleteAttendanceProps> = ({ dialogKey, fetchAga
         </DialogHeader>
         <div className="flex items-center gap-2">
           <DialogDescription>Are you sure you really wanna Delete Attendance ?</DialogDescription>
-          <Button onClick={deleteAttendance}>Yes</Button>
+          <LoadingButton onClick={deleteAttendance}isLoading={isLoading}>Yes</LoadingButton>
         </div>
       </DialogContent>
     </Dialog>

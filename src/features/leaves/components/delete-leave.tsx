@@ -1,7 +1,9 @@
+import LoadingButton from '@/components/common/loading-button';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
+import { useState } from 'react';
 
 interface DeleteLeaveProps {
   dialogKey: string;
@@ -10,9 +12,12 @@ interface DeleteLeaveProps {
 
 const DeleteLeave: React.FC<DeleteLeaveProps> = ({ dialogKey, fetchAgain }) => {
   const { data, dialogs, onDialogChange } = useDialogStore();
+  const [isLoading, setLoading] = useState(false)
 
   const deleteLeave = async () => {
+    setLoading(true)
     await remove('leaves', data);
+    setLoading(false)
     onDialogChange(dialogKey, false);
     fetchAgain();
   };
@@ -25,7 +30,7 @@ const DeleteLeave: React.FC<DeleteLeaveProps> = ({ dialogKey, fetchAgain }) => {
         </DialogHeader>
         <div className="flex items-center gap-2">
           <DialogDescription>Are you sure you really wanna Delete Leave ?</DialogDescription>
-          <Button onClick={deleteLeave}>Yes</Button>
+          <LoadingButton onClick={deleteLeave} isLoading={isLoading}>Yes</LoadingButton>
         </div>
       </DialogContent>
     </Dialog>

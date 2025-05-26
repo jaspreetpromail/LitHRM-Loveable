@@ -33,7 +33,7 @@ export type SalaryStructureDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogKey, refetch }) => {
   const user = useAuthStore((s) => s.user);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const { data, dialogs, onDialogChange } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
   const { entities, setEntities } = useSalaryStructureStore();
@@ -57,6 +57,7 @@ const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogK
       setLoading(true);
       if (isEditTrue) {
         const response = await update<IStructure, ISalaryStructure>('salaryStructureTypes', data?.id, payload);
+        setLoading(false)
         if (response) {
           onDialogChange(dialogKey, false);
           form.reset();
@@ -66,7 +67,9 @@ const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogK
           toast.success('Salary Structure updated successfully');
         }
       } else {
+        setLoading(true)
         const response = await create<IStructure, ISalaryStructure>('salaryStructureTypes', payload);
+        setLoading(false)
         if (response) {
           onDialogChange(dialogKey, false);
           if (refetch) {
@@ -131,7 +134,7 @@ const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogK
 
           <div className=" flex justify-center ml-1 gap-3">
             <LoadingButton
-              isLoading={loading}
+              isLoading={isLoading}
               className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
             >
               Save

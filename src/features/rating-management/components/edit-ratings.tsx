@@ -62,21 +62,27 @@ const EditRatings: React.FC<EditRatingsProps> = ({ dialogKey, fetchAgain }) => {
   };
 
   const onSubmit: SubmitHandler<RatingsDetailsInput> = async (values) => {
-    const payload = {
-      ratingFactor: {
-        ratingFactorId: data?.ratingFactor?.factor?.id,
-        ratingValueIds: values.ratingValues,
-      },
-    };
+  const payload = {
+    ratingFactor: {
+      ratingFactorId: data?.ratingFactor?.factor?.id,
+      ratingValueIds: values.ratingValues,
+    },
+  };
 
-    const id = data?.id;
-    setLoading(true)
+  const id = data?.id;
+
+  try {
+    setLoading(true);
     await update<IEditRating, IRatings>('departmentRatingFactors', id, payload);
-    setLoading(false)
     onDialogChange(dialogKey, false);
     if (fetchAgain) fetchAgain();
     form.reset();
-  };
+  } catch (error) {
+    console.error('Failed to update rating factor:', error);
+  } finally {
+    setLoading(false);
+  }
+};
 
   useEffect(() => {
     fetchValues();

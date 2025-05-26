@@ -141,6 +141,7 @@ const Permission = () => {
       setLoading(false);
     }
   };
+  
   type ModuleKey = (typeof MODULES)[number];
 
   const fetchPermissions = async () => {

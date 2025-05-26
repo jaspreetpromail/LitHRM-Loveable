@@ -49,13 +49,19 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
       ratingValue: values.ratingValue,
       organization: user?.organization?.id as string,
     };
-    setLoading(true);
-    const res = await create<IAddValue, IValue>('ratingValues', payload);
-    setLoading(false)
-    if (res) {
-      onDialogChange(dialogKey, false);
-      fetchAgain();
-      form.reset();
+
+    try {
+      setLoading(true);
+      const res = await create<IAddValue, IValue>('ratingValues', payload);
+      if (res) {
+        onDialogChange(dialogKey, false);
+        fetchAgain();
+        form.reset();
+      }
+    } catch (error) {
+      console.error('Failed to create rating value:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -82,7 +88,10 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
               </div>
             </div>
             <div className="flex justify-center ml-1 gap-3 mt-4">
-              <LoadingButton className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary" isLoading={isLoading}>
+              <LoadingButton
+                className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
+                isLoading={isLoading}
+              >
                 Save
               </LoadingButton>
             </div>

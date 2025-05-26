@@ -34,20 +34,27 @@ const EditValue: React.FC<EditValueProps> = ({ dialogKey,fetchAgain }) => {
     },
   });
 
-  const onSubmit: SubmitHandler<ValueDetailsInput> = async (values) => {
-    const payload = {
-      ...values,
-      ratingValue:parseInt(values?.ratingValue as string)
-    }
+ const onSubmit: SubmitHandler<ValueDetailsInput> = async (values) => {
+  const payload = {
+    ...values,
+    ratingValue: parseInt(values?.ratingValue as string),
+  };
 
-    const id = data?.id;
-    setLoading(true)
+  const id = data?.id;
+  setLoading(true);
+
+  try {
     await update<IEditValue, IValue>('ratingValues', id, payload);
-    setLoading(false)
     onDialogChange(dialogKey, false);
     fetchAgain();
-    form.reset()
-  };
+    form.reset();
+  } catch (error) {
+    console.error('Failed to update rating value:', error);
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   useEffect(() => {
     if (data) {

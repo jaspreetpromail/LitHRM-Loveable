@@ -8,7 +8,7 @@ import { useDepartmentsStore, useDialogStore } from '@/stores';
 import { IDesignation, IEditDesignation } from '@/types/employee';
 import { IDepartment } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -27,6 +27,7 @@ export type DesignationDetailsInput = z.TypeOf<typeof Schema>;
 const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
   const { entities: department, pageNo, pageSize, filters, setEntities: setDepartment } = useDepartmentsStore();
+  const [isLoading, setLoading] = useState(false);
 
   const departmentOptions = department?.length
     ? department.map((item) => ({ value: item?.id, label: item?.name }))
@@ -41,21 +42,32 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
   });
 
   const onSubmit: SubmitHandler<DesignationDetailsInput> = async (values) => {
-    const id = data?.id;
-    const payload = {
-      name: values.name,
-      department: values.department,
-    };
+  const id = data?.id;
+  const payload = {
+    name: values.name,
+    department: values.department,
+  };
+
+  try {
+    setLoading(true);
     await update<IEditDesignation, IDesignation>('designations', id, payload);
     onDialogChange(dialogKey, false);
     fetchAgain();
-  };
+  } catch (error) {
+    console.error('Failed to update designation:', error);
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   const fetchDepartment = async () => {
     try {
+      setLoading(true);
       const response = await search<IDepartment>('departments', {
         query: { ...filters },
       });
+      setLoading(false);
       if (response) {
         setDepartment(response);
       }
@@ -79,7 +91,7 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent className="max-w-[350px] md:max-w-[500px] rounded-md">
-      <DialogHeader>
+        <DialogHeader>
           <DialogTitle className="text-base font-semibold text-[#36393c] mb-4">Edit Designation</DialogTitle>
         </DialogHeader>
         <Form {...form}>
@@ -98,7 +110,7 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
               </div>
             </div>
             <div className=" flex justify-center ml-1 gap-3 mt-4">
-              <LoadingButton className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary">
+              <LoadingButton isLoading={isLoading} className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary">
                 Save
               </LoadingButton>
             </div>

@@ -30,7 +30,7 @@ const Schema = z.object({
 export type ComponentsDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetch }) => {
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const { dialogs, onDialogChange, data } = useDialogStore();
 
   const form = useForm<ComponentsDetailsInput>({
@@ -54,16 +54,19 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
           structureId + '/' + data?.item._id,
           value,
         );
+        setLoading(false)
         if (response) {
           onDialogChange(dialogKey, false);
           form.reset();
           refetch();
         }
       } else {
+        setLoading(true)
         const response = await create<IComponent, IComponent>(
           `salaryStructureTypes/add/component/${structureId}`,
           value,
         );
+        setLoading(false)
         if (response) {
           onDialogChange(dialogKey, false);
           refetch();
@@ -168,7 +171,7 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
 
           <div className="flex justify-center ml-1 gap-3">
             <LoadingButton
-              isLoading={loading}
+              isLoading={isLoading}
               className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
             >
               Save

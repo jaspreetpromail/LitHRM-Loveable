@@ -97,15 +97,21 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
     return entities.find((item) => item?.id === leaveType) || '';
   }, [form.watch('leaveType'), entities]);
 
-  const onSubmit: SubmitHandler<AddLeaveInput> = async (values) => {
-    setLoading(true);
+ const onSubmit: SubmitHandler<AddLeaveInput> = async (values) => {
+  setLoading(true);
+  try {
     const payload = { ...values, organization: user?.organization?.id };
     await create<ICreateLeave, ILeave>('leaves', payload);
     onDialogChange(dialogKey, false);
     form.reset();
     if (refetch) refetch();
+  } catch (error) {
+    toast.error('Failed to submit leave request');
+    console.error('Submit Error:', error);
+  } finally {
     setLoading(false);
-  };
+  }
+};
 
   const leaveOptions = entities?.map((item) => ({
     value: item.id,

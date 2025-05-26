@@ -82,7 +82,6 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   const fetchFactors = async () => {
     try {
       setLoading(true);
-      setRequestLoading(false);
       const response = await search<IRatingFactor>('departmentRatingFactors/get/factors', {
         serverPaging: false,
         query: { designationId: form.watch('designationId'), ...filters },
@@ -99,7 +98,6 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   const fetchValues = async () => {
     try {
       setLoading(true)
-      setRequestLoading(false);
       const response = await search<IValue>('ratingValues', {
         query: { ...filters },
       });
@@ -115,7 +113,6 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   const fetchDesignation = async () => {
     try {
       setLoading(true);
-      setRequestLoading(false);
       const response = await get<any>('designations', {
         serverPageInput: {
           serverPaging: false,
@@ -132,23 +129,29 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
     }
   };
 
-  const onSubmit: SubmitHandler<RatingsDetailsInput> = async (values) => {
-    const payload = {
-      departmentId: values.departmentId,
-      designationId: values.designationId,
-      ratingFactorIds: [...values.ratingFactorId],
-      ratingValueIds: [...values.ratingValues],
-      organization: user?.organization?.id as string,
-    };
-    setLoading(true)
+ const onSubmit: SubmitHandler<RatingsDetailsInput> = async (values) => {
+  const payload = {
+    departmentId: values.departmentId,
+    designationId: values.designationId,
+    ratingFactorIds: [...values.ratingFactorId],
+    ratingValueIds: [...values.ratingValues],
+    organization: user?.organization?.id as string,
+  };
+
+  try {
+    setLoading(true);
     const r = await create<IAddRatings, IRatings>('departmentRatingFactors', payload);
-    setLoading(false)
     if (r) {
       onDialogChange(dialogKey, false);
       form.reset();
       fetchAgain();
     }
-  };
+  } catch (error) {
+    console.error('Failed to submit rating details:', error);
+  } finally {
+    setLoading(false);
+  }
+};
 
   const departmentId = form.watch('departmentId');
 
