@@ -270,17 +270,15 @@ const Permission = () => {
                       <Typography variant="table">{module}</Typography>
                     </td>
 
-                    {/* Select All Checkbox */}
                     <td className="p-3">
                       <Checkbox checked={isModuleAllChecked(module)} onCheckedChange={() => handleSelectAll(module)} />
                     </td>
 
-                    {/* Individual Action Checkboxes */}
                     {ACTIONS.map((action) => (
                       <td key={`${module}.${action}`} className="p-3">
                         <CheckboxField
                           name={`${module}.${action}`}
-                          label="" // label not needed because action is shown in header
+                          // label="" 
                           control={form.control}
                         />
                       </td>
@@ -305,7 +303,6 @@ export default Permission;
 export function RoleFormSkeleton() {
   return (
     <div className=" lg:space-y-0 space-y-6 flex lg:flex-row flex-col gap-10 lg:gap-5">
-      {/* Role Name and Description */}
       <div className="flex items-end justify-between lg:justify-start  flex-col   gap-3">
         <div className="flex items-start w-full flex-row lg:flex-col gap-3">
           <div className="space-y-2 w-64">
@@ -321,7 +318,6 @@ export function RoleFormSkeleton() {
         <Skeleton className="h-10 w-24 lg:mx-auto" />
       </div>
 
-      {/* Modules Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 py-5 w-full">
         {Array.from({ length: 12 }).map((_, index) => (
           <div key={index} className="flex flex-col gap-3 box-shadow rounded-md px-5 py-4">
