@@ -118,6 +118,7 @@ export interface ISalaryComponent {
 export interface ILeaveType {
   id: string;
   name: string;
+  options: string[];
 }
 
 export interface IMyRating {
