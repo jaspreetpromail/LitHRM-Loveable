@@ -1,24 +1,21 @@
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useAuthStore, useDialogStore, useEmployeeStore, useLeaveTypeStore } from '@/stores';
-import EditLeaveBalance from './edit-leave-balance';
-import LoadingButton from '@/components/common/loading-button';
 import CustomDialog from '@/components/common/dialog';
-import { Form, FormLabel } from '@/components/ui/form';
-import SelectField from '@/components/form/select-field';
-import { useEffect, useMemo, useState } from 'react';
-import { create, search } from '@/http/generic-api';
-import { ICreateLeave, IEmployee, ILeave } from '@/types/employee';
-import toast from 'react-hot-toast';
-import { Controller, SubmitHandler, useFieldArray, useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import TextAreaField from '@/components/form/form-text-area';
-import { GroupButton } from '@/components/ui/group-button';
+import LoadingButton from '@/components/common/loading-button';
 import SelectCustomField from '@/components/form/custom-select';
-import { dateUtil } from '@/utils/date';
-import { ILeaveType } from '@/types/leaves';
 import DateField from '@/components/form/date-field';
+import TextAreaField from '@/components/form/form-text-area';
+import SelectField from '@/components/form/select-field';
+import { Form, FormLabel } from '@/components/ui/form';
+import { GroupButton } from '@/components/ui/group-button';
+import { create, search } from '@/http/generic-api';
+import { useAuthStore, useDialogStore, useEmployeeStore, useLeaveTypeStore } from '@/stores';
+import { ICreateLeave, IEmployee, ILeave } from '@/types/employee';
+import { ILeaveType } from '@/types/leaves';
+import { dateUtil } from '@/utils/date';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect, useMemo, useState } from 'react';
+import { Controller, SubmitHandler, useFieldArray, useForm, useWatch } from 'react-hook-form';
+import toast from 'react-hot-toast';
+import { z } from 'zod';
 
 interface AddLeaveProps {
   dialogKey: string;
@@ -85,17 +82,16 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
     name: 'dates' as 'dates',
   });
 
-  const dateFrom = form.watch('fromDate') || '';
-  const dateTo = form.watch('toDate') || '';
-  const typeOfLeave: any = useMemo(() => {
-    const leaveType = form.watch('leaveType');
+  const leaveType = useWatch({ control: form.control, name: 'leaveType' });
+  const fromDate = useWatch({ control: form.control, name: 'fromDate' });
+  const toDate = useWatch({ control: form.control, name: 'toDate' });
+  const selectedDates = useWatch({ control: form.control, name: 'dates' });
 
-    if (!leaveType) {
-      return null;
-    }
+  const typeOfLeave = useMemo(() => {
+    if (!leaveType) return null;
 
-    return entities.find((item) => item?.id === leaveType) || '';
-  }, [form.watch('leaveType'), entities]);
+    return entities.find((item) => item?.id === leaveType) || null;
+  }, [leaveType, entities]);
 
  const onSubmit: SubmitHandler<AddLeaveInput> = async (values) => {
   setLoading(true);
@@ -120,7 +116,6 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
 
   const fetchLeaveTypes = async () => {
     try {
-      setLoading(true);
       const response = await search<ILeaveType>('leaveTypes', {
         serverPaging: false,
       });
@@ -129,8 +124,6 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
       }
     } catch (error) {
       console.error('Error', error);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -166,36 +159,35 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
     }));
 
   useEffect(() => {
-    if (form.watch('fromDate') !== form.watch('toDate')) {
+    if (fromDate !== toDate) {
       form.setValue('toDate', '');
     }
-  }, [form.watch('fromDate')]);
+  }, [fromDate]);
 
   useEffect(() => {
-    if (!typeOfLeave || !dateFrom) {
+    if (!typeOfLeave || !fromDate) {
       setDaysCount(0);
       remove();
       return;
     }
-    const isShortLeave = typeOfLeave?.name === 'Short leave';
-    const endDate = isShortLeave || !dateTo ? dateFrom : dateTo;
-    const diffDays = getDatesAndCount(dateFrom, endDate);
-    setDaysCount(diffDays.daysCount);
-    remove();
-    const dayType = isShortLeave ? 'short' : 'full';
-    const newDays = diffDays.dates.map((date) => ({
-      date,
-      dayType,
-      timeOfDay: 'morning',
-    }));
-    append(newDays);
-  }, [dateFrom, dateTo, append, remove, typeOfLeave, form]);
 
-  useEffect(() => {
-    if (typeOfLeave?.name === 'Short leave' && dateFrom) {
-      form.setValue('toDate', dateFrom);
-    }
-  }, [typeOfLeave, dateFrom]);
+    const endDate = !toDate ? fromDate : toDate;
+    const diffDays = getDatesAndCount(fromDate, endDate);
+
+    setDaysCount(diffDays.daysCount);
+
+    remove();
+
+    const newDays = diffDays.dates.map((date, i) => {
+      return {
+        date,
+        dayType: selectedDates[i]?.date === date ? selectedDates[i]?.dayType : 'full',
+        timeOfDay: 'morning',
+      };
+    });
+
+    append(newDays);
+  }, [fromDate, toDate, append, remove, typeOfLeave]);
 
   const empOptions = employeeEntities.map((user) => ({
     value: user.id,
@@ -274,8 +266,8 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
                   <div
                     key={field.id}
                     className={`border border-gray-200 rounded-lg p-4 mb-3 shadow-sm  ${
-                      form.watch(`dates.${index}.date`) === dateUtil(dateFrom).format('dd-MM-yyyy') ||
-                      form.watch(`dates.${index}.date`) === dateUtil(dateTo).format('dd-MM-yyyy')
+                      form.watch(`dates.${index}.date`) === dateUtil(fromDate).format('dd-MM-yyyy') ||
+                      form.watch(`dates.${index}.date`) === dateUtil(toDate).format('dd-MM-yyyy')
                         ? 'block'
                         : 'hidden'
                     } `}
@@ -343,6 +335,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
           </div>
           <div className=" flex justify-center ml-1 gap-3">
             <LoadingButton
+              disabled={loading}
               isLoading={loading}
               className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
             >

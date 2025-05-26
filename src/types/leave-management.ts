@@ -14,6 +14,7 @@ export interface ILeaveType {
   createdAt: string;
   updatedAt: string;
   organization: string;
+  options: string[];
 }
 
 export interface ILeaveTypeForm {

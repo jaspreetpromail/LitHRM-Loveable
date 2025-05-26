@@ -28,6 +28,7 @@ export interface ILeaveType {
   salaryDeductionMultiplier: number;
   createdAt: string; // or Date if you parse it into a Date object
   updatedAt: string; // or Date if you parse it into a Date object
+  options: string[];
 }
 
 export interface CreatedBy {
@@ -117,6 +118,7 @@ export interface ISalaryComponent {
 export interface ILeaveType {
   id: string;
   name: string;
+  options: string[];
 }
 
 export interface IMyRating {
