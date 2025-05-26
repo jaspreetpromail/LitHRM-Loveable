@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
+import { useState } from 'react';
 
 interface DeleteAttendanceProps {
   dialogKey: string;
@@ -10,17 +11,21 @@ interface DeleteAttendanceProps {
 
 const DeleteAttendance: React.FC<DeleteAttendanceProps> = ({ dialogKey, fetchAgain }) => {
   const { data, dialogs, onDialogChange } = useDialogStore();
+    const [isLoading, setLoading] = useState(false);
+  
 
   const deleteAttendance = async () => {
+    setLoading(true)
     await remove('attendances', data);
+    setLoading(false)
     onDialogChange(dialogKey, false);
     fetchAgain();
   };
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className='md:max-w-[495px] max-w-[350px] rounded-md'>
-      <DialogHeader>
+      <DialogContent className="md:max-w-[495px] max-w-[350px] rounded-md">
+        <DialogHeader>
           <DialogTitle>Delete Attendance</DialogTitle>
         </DialogHeader>
         <div className="flex items-center gap-2">

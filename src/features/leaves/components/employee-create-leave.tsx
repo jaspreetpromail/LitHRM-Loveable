@@ -57,6 +57,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
   const { dialogs, onDialogChange } = useDialogStore();
   const [daysCount, setDaysCount] = useState<number>(0);
   const { entities, setEntities } = useLeaveTypeStore();
+  const [isLoading, setLoading] = useState(false);
 
   const store = useAuthStore();
 
@@ -94,7 +95,9 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
       profileId: store?.user?.id,
       organization: store.user?.organization?.id,
     };
+    setLoading(true);
     await create<ICreateLeave, ILeave>('leaves', payload);
+    setLoading(false);
     onDialogChange(dialogKey, false);
     form.reset();
     if (refetch) refetch();
@@ -298,7 +301,9 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
             </div>
           </div>
           <div className="flex justify-center">
-            <LoadingButton className="w-28">Apply</LoadingButton>
+            <LoadingButton className="w-28" isLoading={isLoading}>
+              Apply
+            </LoadingButton>
           </div>
         </form>
       </Form>

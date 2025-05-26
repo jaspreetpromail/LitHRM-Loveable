@@ -1,7 +1,7 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import { Button } from '@/components/ui/button';
 import { search } from '@/http/generic-api';
-import { useDialogStore, useFactorStore, usePermissionsStore, useSidebarStore } from '@/stores';
+import { useDialogStore, usePermissionsStore, useSidebarStore } from '@/stores';
 import { IRatingFactor } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { useEffect, useState } from 'react';
@@ -9,13 +9,11 @@ import { Fragment } from 'react/jsx-runtime';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
-
-import { Edit, Trash } from 'lucide-react';
-import SEO from '@/components/common/seo';
 import Loader from '@/components/common/loaders/loader';
-import { Typography } from '@/components/common/typography';
-import { useRouteNavigator } from '@/hooks';
+import SEO from '@/components/common/seo';
 import { Paths } from '@/constants';
+import { useRouteNavigator } from '@/hooks';
+import { Edit } from 'lucide-react';
 
 const RatingFactors = () => {
   const { onDialogChange } = useDialogStore();

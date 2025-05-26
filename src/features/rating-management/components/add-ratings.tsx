@@ -37,13 +37,14 @@ export type RatingsDetailsInput = z.TypeOf<typeof Schema>;
 
 const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   const user = useAuthStore((s) => s.user);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading] = useState<boolean>(false);
   const { dialogs, onDialogChange } = useDialogStore();
   const { setRequestLoading } = useLoadingStore();
   const { entities: factors, filters, setEntities } = useRatingFactorsStore();
   const { entities: values, setEntities: setValues } = useValuesStore();
   const { entities: designation, setEntities: setDesignation } = useDesignationOptionsStore();
   const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
+  const [isLoading, setLoading] = useState(false);
 
   const factorsOptions = factors.map((item) => ({ value: item?.id, label: item?.name }));
   const valuesOptions = values.map((item) => ({ value: item?.id, label: item?.ratingName }));
@@ -80,11 +81,13 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
 
   const fetchFactors = async () => {
     try {
+      setLoading(true);
       setRequestLoading(false);
       const response = await search<IRatingFactor>('departmentRatingFactors/get/factors', {
         serverPaging: false,
         query: { designationId: form.watch('designationId'), ...filters },
       });
+      setLoading(false);
       if (response) {
         setEntities(response);
       }
@@ -95,10 +98,12 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
 
   const fetchValues = async () => {
     try {
+      setLoading(true)
       setRequestLoading(false);
       const response = await search<IValue>('ratingValues', {
         query: { ...filters },
       });
+      setLoading(false)
       if (response) {
         setValues(response);
       }
@@ -135,7 +140,9 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
       ratingValueIds: [...values.ratingValues],
       organization: user?.organization?.id as string,
     };
+    setLoading(true)
     const r = await create<IAddRatings, IRatings>('departmentRatingFactors', payload);
+    setLoading(false)
     if (r) {
       onDialogChange(dialogKey, false);
       form.reset();
@@ -223,7 +230,10 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
               </div>
             </div>
             <div className=" flex justify-center ml-1 gap-3 mt-4">
-              <LoadingButton className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary">
+              <LoadingButton
+                className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
+                isLoading={isLoading}
+              >
                 Save
               </LoadingButton>
             </div>

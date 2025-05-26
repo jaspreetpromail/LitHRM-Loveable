@@ -1,24 +1,23 @@
 import LoadingButton from '@/components/common/loading-button';
 import SEO from '@/components/common/seo';
-import CheckboxField from '@/components/form/checkbox-field';
-import { Form } from '@/components/ui/form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Fragment, useEffect, useState } from 'react';
-import { SubmitHandler, useForm } from 'react-hook-form';
-import { z } from 'zod';
-import Header, { HeaderPageTitle } from '../shared/header';
 import { Typography } from '@/components/common/typography';
-import SelectField from '@/components/form/select-field';
+import CheckboxField from '@/components/form/checkbox-field';
+import TextAreaField from '@/components/form/form-text-area';
+import TextField from '@/components/form/text-field';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Form } from '@/components/ui/form';
+import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useRouteNavigator } from '@/hooks';
 import { create, get, search, update } from '@/http/generic-api';
 import { useRolesStore } from '@/stores';
 import { IRole } from '@/types/roles';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Fragment, useEffect, useState } from 'react';
+import { SubmitHandler, useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
-import { useRouteNavigator } from '@/hooks';
-import { Separator } from '@/components/ui/separator';
-import { Checkbox } from '@/components/ui/checkbox';
-import TextField from '@/components/form/text-field';
-import { Skeleton } from '@/components/ui/skeleton';
-import TextAreaField from '@/components/form/form-text-area';
+import { z } from 'zod';
+import Header, { HeaderPageTitle } from '../shared/header';
 
 interface PermissionAction {
   view: boolean;
