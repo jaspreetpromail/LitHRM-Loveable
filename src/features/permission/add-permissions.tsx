@@ -18,6 +18,7 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 import Header, { HeaderPageTitle } from '../shared/header';
+import { Interface } from 'readline/promises';
 
 interface PermissionAction {
   view: boolean;
@@ -25,7 +26,18 @@ interface PermissionAction {
   edit: boolean;
   delete: boolean;
 }
-
+interface Permission {
+  id: string;
+  name: string;
+  route: string;
+  createdAt: string;
+  updatedAt: string;
+  module: string;
+  key: string;
+  label: string;
+  type: string;
+  default: boolean;
+}
 interface PermissionModule {
   name: string;
   actions: PermissionAction;
@@ -38,19 +50,19 @@ interface PermissionResponse {
 }
 
 const MODULES = [
-  'Dashboard',
-  'Employees',
-  'Attendance',
-  'TimeLines',
-  'Rating',
-  'Salary',
-  'NoticeBoard',
+  'dashboard',
+  'employees',
+  'attendance',
+  'timeLines',
+  'rating',
+  'salary',
+  'noticeBoard',
   'policies',
   'projects',
-  'WorkShift',
-  'Administrator',
-  'Leaves',
-  'Calendar',
+  'workShift',
+  'administrator',
+  'leaves',
+  'calendar',
 ] as const;
 
 const ACTIONS = ['view', 'create', 'edit', 'delete'] as const;
@@ -125,23 +137,22 @@ const Permission = () => {
 
     console.log(payload);
 
-    try {
-      const perId = id as string;
-      setLoading(true);
-      if (id) {
-        const response = await update<any, PermissionResponse>('userPermissions', perId, payload);
-        if (response) goToRoute('/permission');
-      } else {
-        const response = await create('userPermissions', payload);
-        if (response) goToRoute('/permission');
-      }
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
+    // try {
+    //   const perId = id as string;
+    //   setLoading(true);
+    //   if (id) {
+    //     const response = await update<any, PermissionResponse>('userPermissions', perId, payload);
+    //     if (response) goToRoute('/permission');
+    //   } else {
+    //     const response = await create('userPermissions', payload);
+    //     if (response) goToRoute('/permission');
+    //   }
+    // } catch (error) {
+    //   console.error(error);
+    // } finally {
+    //   setLoading(false);
+    // }
   };
-
   type ModuleKey = (typeof MODULES)[number];
 
   const fetchPermissions = async () => {
@@ -150,7 +161,8 @@ const Permission = () => {
       const response = await search<any>('permissions', {
         serverPaging: false,
       });
-      if (response) setPermissions(response);
+      if (response) setPermissions(response.items);
+      console.log(response.items);
     } catch (error) {
       console.log(error);
     } finally {
@@ -189,6 +201,24 @@ const Permission = () => {
 
     return () => subscription.unsubscribe();
   }, [form, skipAutoViewEnforce]);
+
+  const groupByModule = (data: Permission[]) => {
+    const grouped: Record<string, Permission[]> = {};
+
+    data.forEach((item) => {
+      if (!grouped[item.module]) {
+        grouped[item.module] = [];
+      }
+      grouped[item.module].push(item);
+    });
+
+    return Object.keys(grouped).map((moduleName) => ({
+      module: moduleName,
+      permissions: grouped[moduleName],
+    }));
+  };
+
+  const results = groupByModule(permissions || []);
 
   useEffect(() => {
     fetch();
@@ -230,69 +260,61 @@ const Permission = () => {
         <RoleFormSkeleton />
       ) : (
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="lg:space-y-0 flex items flex-col gap-5 lg:gap-5">
-            <div className="flex items-end justify-between lg:justify-start flex-col gap-3 mt-6">
-              <div className="flex flex-col md:flex-row md:gap-6 items-start w-full gap-3">
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className=" lg:space-y-0 space-y-6 flex lg:flex-row flex-col gap-10 lg:gap-5"
+          >
+            <div className="flex items-end justify-between lg:justify-start  flex-col   gap-3">
+              <div className="flex items-start w-full flex-row lg:flex-col gap-3">
                 <TextField
-                  // label="Role Name"
+                  label="Role Name"
                   isMandatory={true}
                   name="role"
                   control={form.control}
                   placeholder="Role Name"
-                  className="h-12"
                 />
                 <TextAreaField
-                  // label="Role Description"
+                  label="Role Description"
                   name="description"
                   control={form.control}
                   placeholder="Description"
-                  formClass="w-[90%] md:w-max"
                 />
               </div>
+
+              <LoadingButton isLoading={loading} className="px-10 lg:mx-auto ">
+                Save
+              </LoadingButton>
             </div>
 
-            <table className="md:w-full w-max text-left">
-              <thead className="text-[#a9abac] text-xs">
-                <tr className="h-12 border-b">
-                  <th className="pl-6 font-thin">Module</th>
-                  <th className="pl-2 font-thin">Select All</th>
-                  {ACTIONS.map((action) => (
-                    <th key={action} className="pl-2 font-thin capitalize">
-                      {action}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {MODULES.map((module) => (
-                  <tr key={module} className="hover:bg-[#F2F2F2]">
-                    <td className="p-2">
-                      <Typography variant="table">{module}</Typography>
-                    </td>
-
-                    <td className="p-3">
-                      <Checkbox checked={isModuleAllChecked(module)} onCheckedChange={() => handleSelectAll(module)} />
-                    </td>
-
-                    {ACTIONS.map((action) => (
-                      <td key={`${module}.${action}`} className="p-3">
-                        <CheckboxField
-                          name={`${module}.${action}`}
-                          // label="" 
-                          control={form.control}
-                        />
-                      </td>
+            <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3 gap-4 py-5 items-start w-full">
+              {results?.map((item: any) => (
+                <div key={item.module} className="flex flex-col gap-3 box-shadow rounded-md px-5 py-4">
+                  <div className="flex justify-between">
+                    <Typography variant="body-small" className="font-medium uppercase">
+                      {item.module}
+                    </Typography>
+                    <div className="flex gap-1 items-center">
+                      <Checkbox />
+                      {/* <Checkbox checked={isModuleAllChecked(module)} onCheckedChange={() => handleSelectAll(module)} /> */}
+                      <Typography variant="small">Select All</Typography>
+                    </div>
+                  </div>
+                  <Separator />
+                  <div className="grid grid-cols-2 flex-col gap-2">
+                    {item?.permissions?.map((action: Permission) => (
+                      <CheckboxField
+                        key={`${item.module}.${action}`}
+                        className="pl-2"
+                        name={`${item.module}.${action}`}
+                        label={action.label}
+                        control={form.control}
+                      />
                     ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                  </div>
+                </div>
+              ))}
+            </div>
           </form>
-          <div className="flex justify-center items-center w-[100%]">
-            <LoadingButton isLoading={loading} className="px-16 lg:mx-auto my-2">
-              Save
-            </LoadingButton>
-          </div>
         </Form>
       )}
     </Fragment>
@@ -303,6 +325,7 @@ export default Permission;
 export function RoleFormSkeleton() {
   return (
     <div className=" lg:space-y-0 space-y-6 flex lg:flex-row flex-col gap-10 lg:gap-5">
+      {/* Role Name and Description */}
       <div className="flex items-end justify-between lg:justify-start  flex-col   gap-3">
         <div className="flex items-start w-full flex-row lg:flex-col gap-3">
           <div className="space-y-2 w-64">
@@ -318,6 +341,7 @@ export function RoleFormSkeleton() {
         <Skeleton className="h-10 w-24 lg:mx-auto" />
       </div>
 
+      {/* Modules Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 py-5 w-full">
         {Array.from({ length: 12 }).map((_, index) => (
           <div key={index} className="flex flex-col gap-3 box-shadow rounded-md px-5 py-4">

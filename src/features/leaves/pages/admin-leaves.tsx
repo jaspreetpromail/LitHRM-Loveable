@@ -189,11 +189,11 @@ const AdminLeaves = () => {
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
                   <th className="pl-6 font-thin">Employee details</th>
-                  <th className="pl-6 font-thin">Applied Date</th>
                   <th className="p-2 font-thin">Duration</th>
                   <th className="p-2 font-thin">Type</th>
                   <th className="p-2 pl-7 font-thin">Description</th>
 
+                  <th className="pl-6 font-thin">Applied Date</th>
                   {action !== 'pending' && (
                     <th align="center" className="p-2 font-thin">
                       <CustomSelect
@@ -225,31 +225,32 @@ const AdminLeaves = () => {
                         </div>
                       </div>
                     </td>
-                    <td>
-                      <Typography variant="table">{dateUtil(leave?.createdAt).format('dd MMM yyyy (cccc)')}</Typography>
-                    </td>
+
                     <td className="p-2">
                       <div className="flex items-center gap-2">
                         <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-
-                        <Typography variant="table" className="capitalize">
-                          {leave?.fromDate && leave?.toDate
-                            ? dateUtil(leave?.fromDate).format('dd MMM') === dateUtil(leave?.toDate).format('dd MMM')
-                              ? `${dateUtil(leave?.fromDate).format('cccc dd MMM')} (${
-                                  leave.dates?.find(
-                                    (date) => date.date === dateUtil(leave.fromDate).format('dd-MM-yyyy'),
-                                  )?.dayType || ''
-                                })`
-                              : `${dateUtil(leave?.fromDate).format('cccc dd MMM')} (${
-                                  leave.dates?.find(
-                                    (date) => date.date === dateUtil(leave.fromDate).format('dd-MM-yyyy'),
-                                  )?.dayType || ''
-                                }) - ${dateUtil(leave?.toDate).format('cccc dd MMM')} (${
-                                  leave.dates?.find((date) => date.date === dateUtil(leave.toDate).format('dd-MM-yyyy'))
-                                    ?.dayType || ''
-                                })`
-                            : 'N/a'}
-                        </Typography>
+                        <div className="flex flex-col justify-start items-start">
+                          <Typography variant="table" className="capitalize">
+                            {leave?.fromDate && leave?.toDate
+                              ? dateUtil(leave?.fromDate).format('dd MMM') === dateUtil(leave?.toDate).format('dd MMM')
+                                ? `${dateUtil(leave?.fromDate).format('dd MMM')} (${
+                                    leave.dates?.find(
+                                      (date) => date.date === dateUtil(leave.fromDate).format('dd-MM-yyyy'),
+                                    )?.dayType || ''
+                                  })`
+                                : `${dateUtil(leave?.fromDate).format('dd MMM')} (${
+                                    leave.dates?.find(
+                                      (date) => date.date === dateUtil(leave.fromDate).format('dd-MM-yyyy'),
+                                    )?.dayType || ''
+                                  }) - ${dateUtil(leave?.toDate).format('dd MMM')} (${
+                                    leave.dates?.find(
+                                      (date) => date.date === dateUtil(leave.toDate).format('dd-MM-yyyy'),
+                                    )?.dayType || ''
+                                  })`
+                              : 'N/a'}
+                          </Typography>
+                          <Typography variant="table">{dateUtil(leave?.fromDate).format('dd MMM') === dateUtil(leave?.toDate).format('dd MMM') ? dateUtil(leave?.fromDate).format('cccc') : `${dateUtil(leave?.fromDate).format('cccc')}, ${dateUtil(leave?.toDate).format('cccc')} `}</Typography>
+                        </div>
                       </div>
                     </td>
 
@@ -275,7 +276,9 @@ const AdminLeaves = () => {
                         </Tooltip>
                       </TooltipProvider>
                     </td>
-
+                    <td>
+                      <Typography variant="table">{dateUtil(leave?.createdAt).format('dd MMM yyyy (cccc)')}</Typography>
+                    </td>
                     {action !== 'pending' && (
                       <td className="p-2" align="center">
                         <span
