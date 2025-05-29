@@ -14,6 +14,7 @@ import SEO from '@/components/common/seo';
 import { Paths } from '@/constants';
 import { useRouteNavigator } from '@/hooks';
 import { Edit } from 'lucide-react';
+import { Role } from '@/types/employee';
 
 const RatingFactors = () => {
   const { onDialogChange } = useDialogStore();
@@ -45,7 +46,7 @@ const RatingFactors = () => {
   const fetch = async () => {
     try {
       setLoading(true);
-      const response = await search<IRatingFactor>('userPermissions', {
+      const response = await search<Role>('roles', {
         pageNo,
         pageSize,
         query: { ...filters },
@@ -114,11 +115,11 @@ const RatingFactors = () => {
                 items?.map((item) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2] ">
                     <td className="pl-10">
-                      <span className="text-[#4a4949] w-max text-xs capitalize">{item?.role?.name}</span>
+                      <span className="text-[#4a4949] w-max text-xs capitalize">{item?.name}</span>
                     </td>
 
                     <td className=" ">
-                      <span className="text-[#4a4949] w-max text-xs capitalize">{item?.role?.description}</span>
+                      <span className="text-[#4a4949] w-max text-xs capitalize">{item?.description}</span>
                     </td>
 
                     <td className="pr-8 p-2">

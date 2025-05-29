@@ -1,7 +1,7 @@
+import CustomCheckbox from '@/components/common/checkbox';
 import LoadingButton from '@/components/common/loading-button';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
-import CheckboxField from '@/components/form/checkbox-field';
 import TextAreaField from '@/components/form/form-text-area';
 import TextField from '@/components/form/text-field';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -9,7 +9,7 @@ import { Form } from '@/components/ui/form';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRouteNavigator } from '@/hooks';
-import { create, get, search, update } from '@/http/generic-api';
+import { create, getById, search, update } from '@/http/generic-api';
 import { useRolesStore } from '@/stores';
 import { IRole } from '@/types/roles';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -18,14 +18,7 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 import Header, { HeaderPageTitle } from '../shared/header';
-import { Interface } from 'readline/promises';
 
-interface PermissionAction {
-  view: boolean;
-  create: boolean;
-  edit: boolean;
-  delete: boolean;
-}
 interface Permission {
   id: string;
   name: string;
@@ -38,49 +31,10 @@ interface Permission {
   type: string;
   default: boolean;
 }
-interface PermissionModule {
-  name: string;
-  actions: PermissionAction;
-}
-
-interface PermissionResponse {
-  role: IRole;
-  description: string;
-  permissions: PermissionModule[];
-}
-
-const MODULES = [
-  'dashboard',
-  'employees',
-  'attendance',
-  'timeLines',
-  'rating',
-  'salary',
-  'noticeBoard',
-  'policies',
-  'projects',
-  'workShift',
-  'administrator',
-  'leaves',
-  'calendar',
-] as const;
-
-const ACTIONS = ['view', 'create', 'edit', 'delete'] as const;
 
 const Schema = z.object({
   role: z.string(),
   description: z.string(),
-  ...Object.fromEntries(
-    MODULES.map((module) => [
-      module,
-      z.object({
-        view: z.boolean().default(false),
-        create: z.boolean().default(false),
-        edit: z.boolean().default(false),
-        delete: z.boolean().default(false),
-      }),
-    ]),
-  ),
 });
 
 export type RatingsDetailsInput = z.TypeOf<typeof Schema>;
@@ -90,70 +44,73 @@ const Permission = () => {
   const { goToRoute } = useRouteNavigator();
   const [loading, setLoading] = useState<boolean>(false);
   const [permissions, setPermissions] = useState<any>(null);
-  const [skipAutoViewEnforce, setSkipAutoViewEnforce] = useState<boolean>(false);
+
+  const [selectedPermissions, setSelectedPermissions] = useState<Set<string>>(new Set());
+
   const { id } = useParams();
 
   const [permissionsLoading, setPermissionsLoading] = useState<boolean>(false);
 
-  const defaultValues = {
-    role: '',
-    description: '',
-    ...Object.fromEntries(
-      MODULES.map((module) => [{ module: { ...Object.fromEntries(ACTIONS.map((action) => [action, false])) } }]),
-    ),
-  };
-
   const form = useForm({
     resolver: zodResolver(Schema),
-    defaultValues,
+    defaultValues: {
+      role: '',
+      description: '',
+    },
   });
 
   const fetch = async () => {
     try {
-      const response = await search<IRole>('roles', {
-        serverPaging: false,
-        query: {},
-      });
-      if (response) setEntities(response);
+      const rolId = id as string;
+      const response = await getById<IRole>('roles', rolId);
+      if (response) {
+        setSelectedPermissions((prev) => {
+          const allChecked = response.permissions.every((perm) => selectedPermissions.has(perm));
+          const updated = new Set(prev);
+          response.permissions.forEach((perm) => {
+            if (allChecked) {
+              updated.delete(perm);
+            } else {
+              updated.add(perm);
+            }
+          });
+          return updated;
+        });
+
+        form.setValue('role', response.name);
+        form.setValue('description', response.description);
+      }
     } catch (error) {
       console.log(error);
     }
   };
 
   const onSubmit: SubmitHandler<RatingsDetailsInput> = async (values) => {
-    const { role, description, ...rest } = values;
-
-    const permissions = Object.entries(rest).map(([name, actions]) => ({
-      name,
-      actions,
-    }));
-
     const payload = {
-      role,
-      code: role.toUpperCase(),
-      description,
-      permissions,
+      name: values.role,
+      code: values.role.toUpperCase(),
+      description: values.description,
+      permissions: Array.from(selectedPermissions),
     };
 
     console.log(payload);
 
-    // try {
-    //   const perId = id as string;
-    //   setLoading(true);
-    //   if (id) {
-    //     const response = await update<any, PermissionResponse>('userPermissions', perId, payload);
-    //     if (response) goToRoute('/permission');
-    //   } else {
-    //     const response = await create('userPermissions', payload);
-    //     if (response) goToRoute('/permission');
-    //   }
-    // } catch (error) {
-    //   console.error(error);
-    // } finally {
-    //   setLoading(false);
-    // }
+    try {
+      const perId = id as string;
+      setLoading(true);
+      if (id) {
+        const response = await update<any, any>('roles', perId, payload);
+        if (response) goToRoute('/permission');
+      } else {
+        const response = await create('roles', payload);
+        if (response) goToRoute('/permission');
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
-  type ModuleKey = (typeof MODULES)[number];
 
   const fetchPermissions = async () => {
     try {
@@ -162,7 +119,6 @@ const Permission = () => {
         serverPaging: false,
       });
       if (response) setPermissions(response.items);
-      console.log(response.items);
     } catch (error) {
       console.log(error);
     } finally {
@@ -170,37 +126,42 @@ const Permission = () => {
     }
   };
 
-  const handleSelectAll = (module: ModuleKey) => {
-    const current = form.getValues(module);
-    const allChecked = ACTIONS.every((action) => current?.[action]);
-
-    setSkipAutoViewEnforce((pre) => !pre);
-
-    ACTIONS.forEach((action) => {
-      form.setValue(`${module}.${action}`, !allChecked);
+  const handleSelectAll = (permissions: Permission[]) => {
+    const allChecked = permissions.every((perm) => selectedPermissions.has(perm.id));
+    setSelectedPermissions((prev) => {
+      const updated = new Set(prev);
+      permissions.forEach((perm) => {
+        if (allChecked) {
+          updated.delete(perm.id);
+        } else {
+          updated.add(perm.id);
+        }
+      });
+      return updated;
     });
   };
 
-  const isModuleAllChecked = (module: ModuleKey) => ACTIONS.every((action) => form.getValues(`${module}.${action}`));
+  const isModuleAllChecked = (permissions: Permission[]) =>
+    permissions.every((action) => selectedPermissions.has(action.id));
 
-  useEffect(() => {
-    const subscription = form.watch((values) => {
-      if (skipAutoViewEnforce) return;
+  // useEffect(() => {
+  //   const subscription = form.watch((values) => {
+  //     if (skipAutoViewEnforce) return;
 
-      MODULES.forEach((module: ModuleKey) => {
-        const moduleValues = values[module];
-        const shouldViewBeTrue = moduleValues?.create || moduleValues?.edit || moduleValues?.delete;
+  //     MODULES.forEach((module: ModuleKey) => {
+  //       const moduleValues = values[module];
+  //       const shouldViewBeTrue = moduleValues?.create || moduleValues?.edit || moduleValues?.delete;
 
-        const allChecked = ACTIONS.every((action) => moduleValues?.[action]);
+  //       const allChecked = ACTIONS.every((action) => moduleValues?.[action]);
 
-        if (shouldViewBeTrue && !moduleValues?.view && !allChecked) {
-          form.setValue(`${module}.view` as keyof RatingsDetailsInput, true);
-        }
-      });
-    });
+  //       if (shouldViewBeTrue && !moduleValues?.view && !allChecked) {
+  //         form.setValue(`${module}.view` as keyof RatingsDetailsInput, true);
+  //       }
+  //     });
+  //   });
 
-    return () => subscription.unsubscribe();
-  }, [form, skipAutoViewEnforce]);
+  //   return () => subscription.unsubscribe();
+  // }, [form, skipAutoViewEnforce]);
 
   const groupByModule = (data: Permission[]) => {
     const grouped: Record<string, Permission[]> = {};
@@ -212,17 +173,15 @@ const Permission = () => {
       grouped[item.module].push(item);
     });
 
-    return Object.keys(grouped).map((moduleName) => ({
+    const modules = Object.keys(grouped).map((moduleName) => ({
       module: moduleName,
       permissions: grouped[moduleName],
     }));
+
+    return modules;
   };
 
   const results = groupByModule(permissions || []);
-
-  useEffect(() => {
-    fetch();
-  }, []);
 
   useEffect(() => {
     fetchPermissions();
@@ -230,18 +189,9 @@ const Permission = () => {
 
   useEffect(() => {
     if (!permissionsLoading && id) {
-      const permissionValues = permissions?.permissions.reduce((acc: any, item: any) => {
-        acc[item.name] = { ...item.actions };
-        return acc;
-      }, {});
-
-      form.reset({
-        role: permissions?.role?.name,
-        description: permissions?.role.description,
-        ...permissionValues,
-      });
+      fetch();
     }
-  }, [permissions, permissionsLoading]);
+  }, []);
 
   return (
     <Fragment>
@@ -294,20 +244,29 @@ const Permission = () => {
                       {item.module}
                     </Typography>
                     <div className="flex gap-1 items-center">
-                      <Checkbox />
-                      {/* <Checkbox checked={isModuleAllChecked(module)} onCheckedChange={() => handleSelectAll(module)} /> */}
+                      <Checkbox
+                        checked={isModuleAllChecked(item.permissions)}
+                        onCheckedChange={() => handleSelectAll(item.permissions)}
+                      />
                       <Typography variant="small">Select All</Typography>
                     </div>
                   </div>
                   <Separator />
                   <div className="grid grid-cols-2 flex-col gap-2">
                     {item?.permissions?.map((action: Permission) => (
-                      <CheckboxField
-                        key={`${item.module}.${action}`}
-                        className="pl-2"
-                        name={`${item.module}.${action}`}
+                      <CustomCheckbox
+                        key={action.id}
+                        checked={selectedPermissions.has(action.id)}
+                        onCheckedChange={(checked) => {
+                          setSelectedPermissions((prev) => {
+                            const updated = new Set(prev);
+                            if (checked) updated.add(action.id);
+                            else updated.delete(action.id);
+                            return updated;
+                          });
+                        }}
                         label={action.label}
-                        control={form.control}
+                        className="pl-2"
                       />
                     ))}
                   </div>

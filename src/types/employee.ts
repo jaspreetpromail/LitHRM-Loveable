@@ -458,6 +458,7 @@ export interface Role {
   code: string;
   weight: number;
   description: string;
+  permissions?: [];
 }
 
 export interface User {

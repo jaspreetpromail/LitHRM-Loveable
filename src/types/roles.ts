@@ -4,4 +4,5 @@ export interface IRole {
   code: string;
   weight: number;
   description: string;
+  permissions: [];
 }
