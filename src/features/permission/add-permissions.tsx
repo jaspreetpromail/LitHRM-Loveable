@@ -115,7 +115,7 @@ const Permission = () => {
   const fetchPermissions = async () => {
     try {
       setPermissionsLoading(true);
-      const response = await search<any>('permissions', {
+      const response = await search('permissions', {
         serverPaging: false,
       });
       if (response) setPermissions(response.items);

@@ -8,7 +8,7 @@ import { NavLink } from 'react-router-dom';
 import './../shared.scss';
 import { useAuthStore } from '@/stores';
 import { useSidebarLogoStore } from '@/stores/sidebar-logo';
-import { search } from '@/http/generic-api';
+import { get, search } from '@/http/generic-api';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const SIDEBAR_ITEMS = [
@@ -33,7 +33,7 @@ const SIDEBAR_ITEMS = [
     title: 'Attendance',
     extras: false,
     options: [],
-    name: 'attendance',
+    name: 'attendances',
     roles: ['ORGANIZATION', 'EMPLOYEE'],
   },
 
@@ -250,16 +250,18 @@ const Sidebar = (): JSX.Element => {
   const [loading, setLoading] = useState<boolean>(false);
   const { user } = useAuthStore();
   const [permissions, setPermissions] = useState<any>(null);
+  const [role, setRole] = useState<any>(null);
+
   const role_type = user!.role?.code;
 
   const fetch = async () => {
     try {
       setLoading(true);
-      const response = await search<any>('userPermissions', {
+      const response = await search('permissions', {
         serverPaging: false,
-        query: { role: user?.role.id },
+        query: { type: 'ui' },
       });
-      if (response) setPermissions(response.items[0]);
+      if (response) setPermissions(response.items);
     } catch (error) {
       console.log(error);
     } finally {
@@ -267,12 +269,30 @@ const Sidebar = (): JSX.Element => {
     }
   };
 
+  const fetchRole = async () => {
+    try {
+      setLoading(true);
+      const response = await get('roles', { id: user?.role.id });
+      if (response) setRole(response);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const hasPermission = (tab: string): boolean => {
+    if (!permissions || !role?.permissions) return false;
+
+    const filteredPermissions = permissions.filter((item: any) => role.permissions.includes(item.id));
+    console.log(filteredPermissions);
+    const v = filteredPermissions.some((item: any) => item.module === tab);
+    console.log(v);
+    return v;
+  };
+
   const tabs = SIDEBAR_ITEMS.filter(
-    (tab) =>
-      tab.roles.includes(role_type) &&
-      (role_type !== 'SUPER_ADMIN'
-        ? permissions?.permissions?.some((per: any) => per.name === tab.name && per.actions.view === true)
-        : true),
+    (tab) => tab.roles.includes(role_type) && (role_type !== 'SUPER_ADMIN' ? hasPermission(tab.name) : true),
   );
 
   const isAboveMediumScreens = useMediaQuery('(max-width:768px)');
@@ -285,7 +305,10 @@ const Sidebar = (): JSX.Element => {
   }, [isAboveMediumScreens]);
 
   useEffect(() => {
-    if (role_type !== 'SUPER_ADMIN') fetch();
+    if (role_type !== 'SUPER_ADMIN') {
+      fetchRole();
+      fetch();
+    }
   }, []);
 
   return (
