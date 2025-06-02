@@ -292,7 +292,7 @@ const Sidebar = (): JSX.Element => {
   };
 
   const tabs = SIDEBAR_ITEMS.filter(
-    (tab) => tab.roles.includes(role_type) && (role_type !== 'SUPER_ADMIN' ? hasPermission(tab.name) : true),
+    (tab) => tab.roles.includes(role_type),
   );
 
   const isAboveMediumScreens = useMediaQuery('(max-width:768px)');

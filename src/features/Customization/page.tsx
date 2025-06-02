@@ -11,7 +11,7 @@ import toast from 'react-hot-toast';
 import Header, { HeaderPageTitle } from '../shared/header';
 import LoginPageLogo from './components/login-page-logo';
 import SidebarLogo from './components/sidebar-logo';
-import Favicon, { FaviconHandle } from './components/favicon';
+import Favicon from './components/favicon';
 
 const Customization = () => {
   const { expanded } = useSidebarStore();
@@ -23,7 +23,7 @@ const Customization = () => {
   const [tabsColor, setTabsColor] = useState('#393a46');
   const [loading, setLoading] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const faviconRef = useRef<FaviconHandle>(null);
+  const faviconRef = useRef<any>(null);
 
   const methods = useForm({
     defaultValues: {
@@ -34,7 +34,14 @@ const Customization = () => {
   const { handleSubmit } = methods;
 
   const updateGlobalStyles = (newPrimaryColor: string, newSidebarColor: string, newTabsColor: string) => {
-    const styleSheet = document.createElement('style');
+    let styleSheet = document.getElementById('dynamic-colors-style') as HTMLStyleElement | null;
+
+    if (!styleSheet) {
+      styleSheet = document.createElement('style');
+      styleSheet.id = 'dynamic-colors-style';
+      document.head.appendChild(styleSheet);
+    }
+
     styleSheet.innerText = `
       :root {
         --primary-color: ${newPrimaryColor};
@@ -57,11 +64,33 @@ const Customization = () => {
         background-color: var(--sidebar-color);
       }
       .bg-sidebar-tab-color {
-        background-color: var(--tabs-color)};
+        background-color: var(--tabs-color);
+      }
     `;
+  };
 
-    document.head.appendChild(styleSheet);
-    return styleSheet;
+  const handleColorChange = (colorType: 'primary' | 'sidebar' | 'tabs', event: React.ChangeEvent<HTMLInputElement>) => {
+    const newColor = event.target.value;
+
+    switch (colorType) {
+      case 'primary':
+        setPrimaryColor(newColor);
+        updateGlobalStyles(newColor, sidebarColor, tabsColor);
+        document.documentElement.style.setProperty('--primary-color', newColor);
+        break;
+      case 'sidebar':
+        setSidebarColor(newColor);
+        updateGlobalStyles(primaryColor, newColor, tabsColor);
+        document.documentElement.style.setProperty('--sidebar-color', newColor);
+        break;
+      case 'tabs':
+        setTabsColor(newColor);
+        updateGlobalStyles(primaryColor, sidebarColor, newColor);
+        document.documentElement.style.setProperty('--tabs-color', newColor);
+        break;
+      default:
+        break;
+    }
   };
 
   const onSubmit = () => {
@@ -82,9 +111,6 @@ const Customization = () => {
       } else {
         toast.error('No favicon selected.');
       }
-      
-      document.documentElement.style.setProperty('--primary-color', primaryColor);
-      updateGlobalStyles(primaryColor, sidebarColor, tabsColor);
 
       console.log({
         primaryColor,
@@ -95,23 +121,6 @@ const Customization = () => {
       });
       setLoading(false);
     }, 1000);
-  };
-
-  const handleColorChange = (colorType: 'primary' | 'sidebar' | 'tabs', event: React.ChangeEvent<HTMLInputElement>) => {
-    const newColor = event.target.value;
-    switch (colorType) {
-      case 'primary':
-        setPrimaryColor(newColor);
-        break;
-      case 'sidebar':
-        setSidebarColor(newColor);
-        break;
-      case 'tabs':
-        setTabsColor(newColor);
-        break;
-      default:
-        break;
-    }
   };
 
   return (
@@ -132,13 +141,13 @@ const Customization = () => {
             <SidebarLogo onFilesChange={setSidebarFiles} />
           </div>
           <div className="flex box-shadow mt-4 w-full xl:h-[200px] rounded-lg justify-center items-center">
-            <Favicon onFilesChange={setSelectedFiles} ref={faviconRef} />
+            <Favicon onFilesChange={setSelectedFiles} />
           </div>
           <div className="flex box-shadow w-full xl:h-[200px] rounded-lg justify-center items-center">
             <LoginPageLogo onFilesChange={setLoginPageFiles} />
           </div>
         </div>
- 
+
         <FormProvider {...methods}>
           <Form {...methods}>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 md:ml-8">
