@@ -93,8 +93,6 @@ const Permission = () => {
       permissions: Array.from(selectedPermissions),
     };
 
-    console.log(payload);
-
     try {
       const perId = id as string;
       setLoading(true);
@@ -117,6 +115,7 @@ const Permission = () => {
       setPermissionsLoading(true);
       const response = await search('permissions', {
         serverPaging: false,
+        query: { type: 'both' },
       });
       if (response) setPermissions(response.items);
     } catch (error) {
@@ -144,25 +143,6 @@ const Permission = () => {
   const isModuleAllChecked = (permissions: Permission[]) =>
     permissions.every((action) => selectedPermissions.has(action.id));
 
-  // useEffect(() => {
-  //   const subscription = form.watch((values) => {
-  //     if (skipAutoViewEnforce) return;
-
-  //     MODULES.forEach((module: ModuleKey) => {
-  //       const moduleValues = values[module];
-  //       const shouldViewBeTrue = moduleValues?.create || moduleValues?.edit || moduleValues?.delete;
-
-  //       const allChecked = ACTIONS.every((action) => moduleValues?.[action]);
-
-  //       if (shouldViewBeTrue && !moduleValues?.view && !allChecked) {
-  //         form.setValue(`${module}.view` as keyof RatingsDetailsInput, true);
-  //       }
-  //     });
-  //   });
-
-  //   return () => subscription.unsubscribe();
-  // }, [form, skipAutoViewEnforce]);
-
   const groupByModule = (data: Permission[]) => {
     const grouped: Record<string, Permission[]> = {};
 
@@ -177,7 +157,7 @@ const Permission = () => {
       module: moduleName,
       permissions: grouped[moduleName],
     }));
-
+    console.log(modules.map((m) => m.module));
     return modules;
   };
 

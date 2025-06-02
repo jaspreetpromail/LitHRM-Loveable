@@ -12,6 +12,7 @@ import { get, search } from '@/http/generic-api';
 import { IEmployee } from '@/types/employee';
 import toast from 'react-hot-toast';
 import { IWeeklyData } from '@/types/attandance';
+import { usePermissionService } from '@/services/permisions';
 
 const EmployeeAttendance = () => {
   const [loading, setLoading] = useState<boolean>(false);
@@ -19,6 +20,7 @@ const EmployeeAttendance = () => {
   const [employeeAttendance, setEmployeeAttendance] = useState<IWeeklyData | null>(null);
   const [employeeId, setEmployeeId] = useState<string | null>(null);
   const { currentMonthDate } = useAttendanceCalendarStore();
+  const { loading: permisonLoading, hasPermission } = usePermissionService('attendances');
 
   const fetchEmployee = async () => {
     try {
@@ -49,11 +51,11 @@ const EmployeeAttendance = () => {
   };
 
   useEffect(() => {
-    fetchEmployee();
+    if (hasPermission('employeeAttendance') && !permisonLoading) fetchEmployee();
   }, []);
 
   useEffect(() => {
-    if (employeeId && currentMonthDate) fetch(employeeId);
+    if (employeeId && currentMonthDate && hasPermission('employeeAttendance')) fetch(employeeId);
   }, [currentMonthDate, employeeId]);
 
   return (
