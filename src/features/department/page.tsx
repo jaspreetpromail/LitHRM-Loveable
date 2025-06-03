@@ -15,11 +15,13 @@ import Loader from '@/components/common/loaders/loader';
 import EntitiesNotFound from '../shared/entities-not-found';
 import { Edit, Trash } from 'lucide-react';
 import SEO from '@/components/common/seo';
+import { usePermissionService } from '@/services/permisions';
 
 const Department = () => {
   const { onDialogChange } = useDialogStore();
   const { expanded } = useSidebarStore();
   const [loadingDepartments, setLoadingDepartments] = useState<boolean>(false);
+  const { loading, hasPermission } = usePermissionService('departments');
 
   const {
     entities: items,
@@ -83,17 +85,24 @@ const Department = () => {
 
   return (
     <Fragment>
-      <Header> 
+      <Header>
         <HeaderPageTitle>Department</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Department | Bteam" description="Department page for Bteam" name="Bteam" type="webapp" />
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput className="w-full md:w-[120%] lg:w-[80%]" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
+        <DebouncedSearchInput
+          className="w-full md:w-[120%] lg:w-[80%]"
+          onSearch={onSearch}
+          value={filters?.search}
+          placeholder="Search..."
+        />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max" onClick={addDepartment}>
-            + Add Department
-          </Button>
+          {hasPermission('create') && (
+            <Button variant="primary" className="w-max" onClick={addDepartment}>
+              + Add Department
+            </Button>
+          )}
         </div>
       </div>
 
@@ -127,22 +136,26 @@ const Department = () => {
                       </td>
                       <td className="pr-8 p-2 text-end">
                         <div className="flex justify-end gap-2">
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            onClick={() => editDepartment(item)}
-                            className="primary"
-                          >
-                            <Edit size={16} />
-                          </Button>
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            className="border-red-500 text-red-500"
-                            onClick={() => deleteDepartment(item.id)}
-                          >
-                            <Trash size={16} />
-                          </Button>
+                          {hasPermission('update') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              onClick={() => editDepartment(item)}
+                              className="primary"
+                            >
+                              <Edit size={16} />
+                            </Button>
+                          )}
+                          {hasPermission('delete') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              className="border-red-500 text-red-500"
+                              onClick={() => deleteDepartment(item.id)}
+                            >
+                              <Trash size={16} />
+                            </Button>
+                          )}
                         </div>
                       </td>
                     </tr>

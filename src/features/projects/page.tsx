@@ -12,11 +12,14 @@ import Pagination from '../shared/pagination';
 import AddEditProjects from './components/add-edit-projects';
 import DeleteProjects from './components/delete-projects';
 import { Typography } from '@/components/common/typography';
+import { usePermissionService } from '@/services/permisions';
 
 const Projects = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
   const navigate = useNavigate();
+  const { hasPermission } = usePermissionService('projects');
+
   const {
     entities: items,
     filters,
@@ -83,9 +86,11 @@ const Projects = () => {
           placeholder="Search..."
         />
         <div className="flex justify-end w-full items-end">
-          <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-projects', true)}>
-            + Add Project
-          </Button>
+          {hasPermission('create') && (
+            <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-projects', true)}>
+              + Add Project
+            </Button>
+          )}
         </div>
       </div>
 
@@ -110,16 +115,16 @@ const Projects = () => {
             {projects.map((project) => (
               <tr key={project.id} className="hover:bg-[#F2F2F2] ">
                 <td className="p-2 pl-5">
-                  <Typography variant='table'>{project.srNo}</Typography>
+                  <Typography variant="table">{project.srNo}</Typography>
                 </td>
                 <td className="p-2">
-                  <Typography variant='table'>{project?.projectCode}</Typography>
+                  <Typography variant="table">{project?.projectCode}</Typography>
                 </td>
                 <td className="p-2">
-                  <Typography variant='table'>{project?.startDate}</Typography>
+                  <Typography variant="table">{project?.startDate}</Typography>
                 </td>
                 <td className="p-2">
-                  <Typography variant='table'>{project?.projectName}</Typography>
+                  <Typography variant="table">{project?.projectName}</Typography>
                 </td>
 
                 <td className="p-2">
@@ -134,25 +139,31 @@ const Projects = () => {
 
                 <td className="p-2 pr-3">
                   <div className="flex justify-end gap-2">
-                    <Button onClick={() => navigate(Paths.PROJECTS + '/' + project?.id)} size={'sm'}>
-                      View
-                    </Button>
-                    <Button
-                      size={'sm'}
-                      variant={'outline'}
-                      className="border-primary"
-                      onClick={() => onDialogChange('add-edit-projects', true, project)}
-                    >
-                      <Edit size={16} />
-                    </Button>
-                    <Button
-                      size={'sm'}
-                      variant={'outline'}
-                      className="border-red-500 text-red-500"
-                      onClick={deleteProjects}
-                    >
-                      <Trash size={16} />
-                    </Button>
+                    {hasPermission('get') && (
+                      <Button onClick={() => navigate(Paths.PROJECTS + '/' + project?.id)} size={'sm'}>
+                        View
+                      </Button>
+                    )}
+                    {hasPermission('update') && (
+                      <Button
+                        size={'sm'}
+                        variant={'outline'}
+                        className="border-primary"
+                        onClick={() => onDialogChange('add-edit-projects', true, project)}
+                      >
+                        <Edit size={16} />
+                      </Button>
+                    )}
+                    {hasPermission('delete') && (
+                      <Button
+                        size={'sm'}
+                        variant={'outline'}
+                        className="border-red-500 text-red-500"
+                        onClick={deleteProjects}
+                      >
+                        <Trash size={16} />
+                      </Button>
+                    )}
                   </div>
                 </td>
               </tr>

@@ -1,20 +1,20 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
+import Loader from '@/components/common/loaders/loader';
+import SEO from '@/components/common/seo';
 import { Button } from '@/components/ui/button';
+import { Paths } from '@/constants';
+import { useRouteNavigator } from '@/hooks';
 import { search } from '@/http/generic-api';
 import { useDialogStore, usePermissionsStore, useSidebarStore } from '@/stores';
-import { IRatingFactor } from '@/types/leaves';
+import { Role } from '@/types/employee';
 import cn from '@/utils/cn';
+import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
-import Loader from '@/components/common/loaders/loader';
-import SEO from '@/components/common/seo';
-import { Paths } from '@/constants';
-import { useRouteNavigator } from '@/hooks';
-import { Edit } from 'lucide-react';
-import { Role } from '@/types/employee';
+import DeletePermission from './components/delete-permission';
 
 const RatingFactors = () => {
   const { onDialogChange } = useDialogStore();
@@ -99,7 +99,7 @@ const RatingFactors = () => {
               <tr className="h-12 border-b">
                 <th className="pl-10 font-thin">Role</th>
                 <th className="font-thin">Description</th>
-                <th className="font-thin text-end pr-10"></th>
+                <th className="font-thin text-end pr-10">Actions</th>
               </tr>
             </thead>
             <tbody className="w-max">
@@ -132,6 +132,14 @@ const RatingFactors = () => {
                         >
                           <Edit size={16} />
                         </Button>
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          className="border-red-500 text-red-500"
+                          onClick={() => onDialogChange('delete-work-shift', true, { id: item?.id })}
+                        >
+                          <Trash size={16} />
+                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -158,6 +166,7 @@ const RatingFactors = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
+      <DeletePermission dialogKey='delete-work-shift' />
     </Fragment>
   );
 };

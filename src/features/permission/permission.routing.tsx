@@ -13,7 +13,7 @@ const PermissinPage = lazyLoad(
 );
 
 const AddPage = lazyLoad(
-  () => import('@/features/permission/add-permissions'),
+  () => import('@/features/permission/components/add-edit-permissions'),
   (module) => module.default,
   {
     fallback: <ModuleLoader />,

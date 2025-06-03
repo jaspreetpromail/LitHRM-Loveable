@@ -14,11 +14,14 @@ import AddEditLeaveTypesForm from './components/add-edit-leavetypes.form';
 import DeleteLeaveType from './components/delete-leave-type';
 import SEO from '@/components/common/seo';
 import { Badge } from '@/components/ui/badge';
+import { usePermissionService } from '@/services/permisions';
 
 const LeaveTypes = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
+  const { loading, hasPermission } = usePermissionService('leaveTypes');
+
   const {
     entities: items,
     pageNo,
@@ -81,9 +84,11 @@ const LeaveTypes = () => {
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
 
         <div className="flex  justify-end w-full col-span-1 sm:col-span-1 lg:col-span-3 items-end">
-          <Button variant="primary" className="w-max" onClick={() => addLeaveType()}>
-            + Add Leave Type
-          </Button>
+          {hasPermission('create') && (
+            <Button variant="primary" className="w-max" onClick={() => addLeaveType()}>
+              + Add Leave Type
+            </Button>
+          )}
         </div>
       </div>
 
@@ -143,28 +148,32 @@ const LeaveTypes = () => {
 
                     <td className="p-2">
                       <div className="flex gap-2 justify-end pr-3">
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            leaveTypesEdit(item);
-                          }}
-                          className="border-primary"
-                        >
-                          <Edit size={16} />
-                        </Button>
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-red-500 text-red-500"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            deleteLeaveType(item?.id);
-                          }}
-                        >
-                          <Trash size={16} />
-                        </Button>
+                        {hasPermission('update') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              leaveTypesEdit(item);
+                            }}
+                            className="border-primary"
+                          >
+                            <Edit size={16} />
+                          </Button>
+                        )}
+                        {hasPermission('delete') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="border-red-500 text-red-500"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteLeaveType(item?.id);
+                            }}
+                          >
+                            <Trash size={16} />
+                          </Button>
+                        )}
                       </div>
                     </td>
                   </tr>

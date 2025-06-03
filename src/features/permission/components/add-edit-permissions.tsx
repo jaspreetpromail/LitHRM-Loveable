@@ -17,7 +17,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import { z } from 'zod';
-import Header, { HeaderPageTitle } from '../shared/header';
+import Header, { HeaderPageTitle } from '../../shared/header';
 
 interface Permission {
   id: string;
@@ -44,12 +44,10 @@ const Permission = () => {
   const { goToRoute } = useRouteNavigator();
   const [loading, setLoading] = useState<boolean>(false);
   const [permissions, setPermissions] = useState<any>(null);
-
   const [selectedPermissions, setSelectedPermissions] = useState<Set<string>>(new Set());
-
   const { id } = useParams();
-
   const [permissionsLoading, setPermissionsLoading] = useState<boolean>(false);
+  
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -190,12 +188,9 @@ const Permission = () => {
         <RoleFormSkeleton />
       ) : (
         <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            className=" lg:space-y-0 space-y-6 flex lg:flex-row flex-col gap-10 lg:gap-5"
-          >
-            <div className="flex items-end justify-between lg:justify-start  flex-col   gap-3">
-              <div className="flex items-start w-full flex-row lg:flex-col gap-3">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col">
+            <div className="flex flex-col items-start space-y-2 box-shadow rounded-md py-4 px-5 md:w-max">
+              <div className="flex flex-col md:flex-row items-start w-[100%] md:w-max gap-4">
                 <TextField
                   label="Role Name"
                   isMandatory={true}
@@ -203,17 +198,19 @@ const Permission = () => {
                   control={form.control}
                   placeholder="Role Name"
                 />
-                <TextAreaField
-                  label="Role Description"
-                  name="description"
-                  control={form.control}
-                  placeholder="Description"
-                />
+                <div className='flex items-center justify-center w-full md:w-max'>
+                <LoadingButton isLoading={loading} className="px-16 md:mt-8 lg:mx-auto">
+                  Save
+                </LoadingButton>
+                </div>
               </div>
-
-              <LoadingButton isLoading={loading} className="px-10 lg:mx-auto ">
-                Save
-              </LoadingButton>
+              <TextAreaField
+                label="Role Description"
+                name="description"
+                control={form.control}
+                placeholder="Description"
+                formClass="w-full"
+              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3 gap-4 py-5 items-start w-full">

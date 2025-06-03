@@ -11,7 +11,8 @@ import DeleteLeave from '@/features/leaves/components/delete-leave';
 import LeaveAction from '@/features/leaves/components/leave-action';
 import { useActionStore } from '@/features/leaves/components/toggle-store';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
-import { create, search } from '@/http/generic-api';
+import { search } from '@/http/generic-api';
+import { usePermissionService } from '@/services/permisions';
 import { useAuthStore, useDialogStore, useLeavePendigsStore, useLeaveStore } from '@/stores';
 import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
@@ -21,7 +22,6 @@ import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import CheckInOut from '../components/check-in-out';
 import NotificationsList from '../components/notifications-list';
-import { usePermissionService } from '@/services/permisions';
 
 interface IRequestStatus {
   leaveId: string;
@@ -64,8 +64,8 @@ const AdminDashboard = () => {
   const { action, setAction } = useActionStore();
   const { onDialogChange } = useDialogStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
-
   const { loading: permisonLoading, hasPermission } = usePermissionService('leaves');
+  
 
   const fetch = async () => {
     const response = await search<ILeave>('leaves/dashboard/search', {

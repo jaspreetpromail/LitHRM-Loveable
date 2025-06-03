@@ -17,12 +17,15 @@ import { useActionStore } from './components/toggle-store';
 import EntitiesNotFound from '../shared/entities-not-found';
 import DeleteRule from './components/delete-rule';
 import SEO from '@/components/common/seo';
+import { usePermissionService } from '@/services/permisions';
 
 const LeaveNoticeRule = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
   const { action, setAction } = useActionStore();
+  const { loading, hasPermission } = usePermissionService('leaveRules');
+
   const {
     entities,
     pageNo,
@@ -110,16 +113,17 @@ const LeaveNoticeRule = () => {
           </label>
         </div>
 
-        <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          {action !== 'maxRule' ? (
-            <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-notice-rule', true)}>
-              + Add Notice Rule
-            </Button>
-          ) : (
-            <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-max-rule', true)}>
-              + Add Max rule
-            </Button>
-          )}
+        <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center">
+          {hasPermission('create') &&
+            (action !== 'maxRule' ? (
+              <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-notice-rule', true)}>
+                + Add Notice Rule
+              </Button>
+            ) : (
+              <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-max-rule', true)}>
+                + Add Max Rule
+              </Button>
+            ))}
         </div>
       </div>
 
@@ -197,22 +201,26 @@ const LeaveNoticeRule = () => {
                       </td>
                       <td align="right" className="pr-4 p-2">
                         <div className="flex justify-end w-full gap-2 md:flex-col lg:flex-row">
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            className="border-primary"
-                            onClick={() => onDialogChange('add-edit-notice-rule', true, item)}
-                          >
-                            <Edit size={16} />
-                          </Button>
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            className="border-red-500 text-red-500"
-                            onClick={() => onDialogChange('delete-rule', true, { id: item?.id })}
-                          >
-                            <Trash size={16} />
-                          </Button>
+                          {hasPermission('update') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              className="border-primary"
+                              onClick={() => onDialogChange('add-edit-notice-rule', true, item)}
+                            >
+                              <Edit size={16} />
+                            </Button>
+                          )}
+                          {hasPermission('delete') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              className="border-red-500 text-red-500"
+                              onClick={() => onDialogChange('delete-rule', true, { id: item?.id })}
+                            >
+                              <Trash size={16} />
+                            </Button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -311,22 +319,26 @@ const LeaveNoticeRule = () => {
                         </td>
                         <td align="right" className="pr-4 p-2">
                           <div className="flex w-full justify-end gap-2 md:flex-col lg:flex-row">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="border-primary"
-                              onClick={() => onDialogChange('add-edit-max-rule', true, item)}
-                            >
-                              <Edit size={16} />
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="border-red-500 text-red-500"
-                              onClick={() => onDialogChange('delete-rule', true, { id: item?.id })}
-                            >
-                              <Trash size={16} />
-                            </Button>
+                            {hasPermission('update') && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="border-primary"
+                                onClick={() => onDialogChange('add-edit-max-rule', true, item)}
+                              >
+                                <Edit size={16} />
+                              </Button>
+                            )}
+                            {hasPermission('delete') && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="border-red-500 text-red-500"
+                                onClick={() => onDialogChange('delete-rule', true, { id: item?.id })}
+                              >
+                                <Trash size={16} />
+                              </Button>
+                            )}
                           </div>
                         </td>
                       </tr>

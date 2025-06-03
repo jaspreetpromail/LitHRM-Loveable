@@ -14,18 +14,19 @@ import {
 import { Paths } from '@/constants';
 import { DESIGNATION } from '@/constants/select-options';
 import { search } from '@/http/generic-api';
-import { useDialogStore, useLoadingStore, useSalaryStore, useSidebarStore } from '@/stores';
+import { usePermissionService } from '@/services/permisions';
+import { useDialogStore, useSalaryStore, useSidebarStore } from '@/stores';
 import { ISalary } from '@/types/salary';
 import cn from '@/utils/cn';
+import { dateUtil } from '@/utils/date';
+import { Edit } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
+import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import AddEditSalary from './components/add-edit-salary';
-import EntitiesNotFound from '../shared/entities-not-found';
-import { dateUtil } from '@/utils/date';
 import DeleteSalary from './components/delete';
-import { Edit } from 'lucide-react';
 import SalaryDetail from './components/salary-detail';
 
 const Salary = () => {
@@ -34,6 +35,7 @@ const Salary = () => {
   const { onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { filters, setFilters, setEntities, entities, pageNo, pageSize, reset } = useSalaryStore();
+  const { hasPermission } = usePermissionService('salaries');
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -97,9 +99,11 @@ const Salary = () => {
           onChange={onSelectChange}
         />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('add-edit-salary', true)}>
-            Add Salary
-          </Button>
+          {hasPermission('create') && (
+            <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('add-edit-salary', true)}>
+              Add Salary
+            </Button>
+          )}
         </div>
       </div>
 
@@ -180,17 +184,19 @@ const Salary = () => {
                       </td>
 
                       <td className="p-2 text-end" align="center">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            navigate(`${Paths.SALARY}/${salary?.id}`);
-                          }}
-                          className="border-primary"
-                        >
-                          <Edit size={16} />
-                        </Button>
+                        {hasPermission('update') && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`${Paths.SALARY}/${salary?.id}`);
+                            }}
+                            className="border-primary"
+                          >
+                            <Edit size={16} />
+                          </Button>
+                        )}
 
                         <DropdownMenu>
                           <DropdownMenuTrigger className="focus:outline-none px-4">
@@ -200,13 +206,15 @@ const Salary = () => {
                             <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
                               <Typography variant="small">Download Slip</Typography>
                             </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={(e) => {
-                                onDialogChange('delete-salary', true, { id: salary?.id }), e.stopPropagation();
-                              }}
-                            >
-                              <Typography variant="small">Delete</Typography>
-                            </DropdownMenuItem>
+                            {hasPermission('delete') && (
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  onDialogChange('delete-salary', true, { id: salary?.id }), e.stopPropagation();
+                                }}
+                              >
+                                <Typography variant="small">Delete</Typography>
+                              </DropdownMenuItem>
+                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </td>

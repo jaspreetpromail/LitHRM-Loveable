@@ -21,6 +21,7 @@ import { Fragment } from 'react/jsx-runtime';
 import EmployeeCreateLeave from '../components/employee-create-leave';
 import EmployeeDeleteLeave from '../components/employee-cancel-leave';
 import EmployeeLeaveDetails from '../components/employee-leave-detail';
+import { usePermissionService } from '@/services/permisions';
 
 const EmployeeLeaveApply = () => {
   const { expanded } = useSidebarStore();
@@ -28,6 +29,7 @@ const EmployeeLeaveApply = () => {
   const { onDialogChange } = useDialogStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
   const store = useAuthStore();
+  const { loading, hasPermission } = usePermissionService('leaves');
 
   const {
     entities,
@@ -133,9 +135,11 @@ const EmployeeLeaveApply = () => {
         </div>
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max" onClick={createLeave}>
-            Create leave
-          </Button>
+          {hasPermission('create') && (
+            <Button variant="primary" className="w-max" onClick={createLeave}>
+              Create leave
+            </Button>
+          )}
         </div>
       </div>
       {!loadingLeaves ? (
@@ -247,10 +251,13 @@ const EmployeeLeaveApply = () => {
 
                     <td className="pr-6 p-3 items-end">
                       <div className="flex justify-end items-end gap-2">
-                        <Button onClick={() => openLeave(leave)} className="rounded-lg px-4">
-                          View
-                        </Button>
-                        {action === 'pending' && (
+                        {hasPermission('detail') && (
+                          <Button onClick={() => openLeave(leave)} className="rounded-lg px-4">
+                            View
+                          </Button>
+                        )}
+
+                        {action === 'pending' && hasPermission('delete') && (
                           <Button onClick={() => deleteLeave(leave.id)} className="rounded-lg px-4">
                             Cancel
                           </Button>

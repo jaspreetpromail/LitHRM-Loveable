@@ -23,6 +23,7 @@ import EditRatings from './components/edit-ratings';
 import { Edit, Trash } from 'lucide-react';
 import SEO from '@/components/common/seo';
 import Loader from '@/components/common/loaders/loader';
+import { usePermissionService } from '@/services/permisions';
 
 const RatingManagement = () => {
   const { onDialogChange } = useDialogStore();
@@ -43,8 +44,8 @@ const RatingManagement = () => {
 
   const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
   const { entities: designation, setEntities: setDesignation } = useDesignationOptionsStore();
-
   const [loading, setLoading] = useState<boolean>(false);
+  const { hasPermission } = usePermissionService('departmentRatingFactors');
 
   const departmentOptions = [
     ...(department?.map((item) => ({ value: item.name, label: item?.name })) || []),
@@ -181,9 +182,11 @@ const RatingManagement = () => {
         )}
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-1 md:col-span-1 lg:col-span-1 xl:col-span-1 items-end">
-          <Button variant="primary" className="w-max" onClick={() => addRatings()}>
-            + Add Ratings
-          </Button>
+          {hasPermission('create') && (
+            <Button variant="primary" className="w-max" onClick={() => addRatings()}>
+              + Add Ratings
+            </Button>
+          )}
         </div>
       </div>
 
@@ -241,22 +244,26 @@ const RatingManagement = () => {
 
                     <td className="pr-8 p-2">
                       <div className="flex gap-2 justify-end">
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          onClick={() => editRatings(item)}
-                          className="border-primary"
-                        >
-                          <Edit size={16} />
-                        </Button>
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-red-500 text-red-500"
-                          onClick={() => deleteRatings(item.id)}
-                        >
-                          <Trash size={16} />
-                        </Button>
+                        {hasPermission('update') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            onClick={() => editRatings(item)}
+                            className="border-primary"
+                          >
+                            <Edit size={16} />
+                          </Button>
+                        )}
+                        {hasPermission('delete') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="border-red-500 text-red-500"
+                            onClick={() => deleteRatings(item.id)}
+                          >
+                            <Trash size={16} />
+                          </Button>
+                        )}
                       </div>
                     </td>
                   </tr>

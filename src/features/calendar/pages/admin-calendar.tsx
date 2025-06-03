@@ -15,11 +15,13 @@ import DeleteEvent from '../components/delete-event';
 import Pagination from '@/features/shared/pagination';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Loader from '@/components/common/loaders/loader';
+import { usePermissionService } from '@/services/permisions';
 
 const AdminCalendar = () => {
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
+  const { hasPermission } = usePermissionService('holidays');
 
   const {
     entities: items,
@@ -64,9 +66,11 @@ const AdminCalendar = () => {
       </Header>
       <SEO title="Calendar | Bteam" description="Calendar page for Bteam" name="Bteam" type="webapp" />
       <div className="flex justify-end gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-event', true)}>
-          + Add Event
-        </Button>
+        {hasPermission('create') && (
+          <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-event', true)}>
+            + Add Event
+          </Button>
+        )}
       </div>
 
       <Fragment>
@@ -122,22 +126,26 @@ const AdminCalendar = () => {
 
                     <td className="p-3 pr-5 text-end">
                       <div className="flex justify-end gap-2">
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-primary"
-                          onClick={() => onDialogChange('add-edit-event', true, item)}
-                        >
-                          <Edit size={16} />
-                        </Button>
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-red-500 text-red-500"
-                          onClick={() => onDialogChange('delete-event', true, { id: item?.id })}
-                        >
-                          <Trash size={16} />
-                        </Button>
+                        {hasPermission('update') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="border-primary"
+                            onClick={() => onDialogChange('add-edit-event', true, item)}
+                          >
+                            <Edit size={16} />
+                          </Button>
+                        )}
+                        {hasPermission('delete') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="border-red-500 text-red-500"
+                            onClick={() => onDialogChange('delete-event', true, { id: item?.id })}
+                          >
+                            <Trash size={16} />
+                          </Button>
+                        )}
                       </div>
                     </td>
                   </tr>
