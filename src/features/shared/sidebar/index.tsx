@@ -16,6 +16,7 @@ const SIDEBAR_ITEMS = [
     path: Paths.DASHBOARD,
     title: 'Dashboard',
     extras: false,
+    default: true,
     options: [],
     name: 'dashboard',
     roles: ['ORGANIZATION', 'EMPLOYEE'],
@@ -25,7 +26,8 @@ const SIDEBAR_ITEMS = [
     title: 'Employees',
     extras: false,
     options: [],
-    name: 'employees',
+    default: false,
+    name: 'profiles',
     roles: ['ORGANIZATION'],
   },
   {
@@ -33,6 +35,7 @@ const SIDEBAR_ITEMS = [
     title: 'Attendance',
     extras: false,
     options: [],
+    default: false,
     name: 'attendances',
     roles: ['ORGANIZATION', 'EMPLOYEE'],
   },
@@ -41,6 +44,7 @@ const SIDEBAR_ITEMS = [
     path: Paths.TIMELINES,
     title: 'Timelines',
     extras: false,
+    default: true,
     options: [],
     name: 'timeLines',
     roles: ['ORGANIZATION'],
@@ -49,15 +53,20 @@ const SIDEBAR_ITEMS = [
     path: Paths.LEAVES,
     title: 'Leaves',
     extras: true,
+    name: 'leaves',
     options: [
       {
         path: Paths.LEAVES_LIST,
         title: 'Leaves List',
         extras: false,
+        defalut: false,
+        name: 'leaves',
       },
       {
         path: Paths.LEAVE_TYPES,
         title: 'Leave Types',
+        name: 'leaveTypes',
+        default: false,
         extras: false,
       },
 
@@ -65,14 +74,18 @@ const SIDEBAR_ITEMS = [
         path: Paths.LEAVE_BALANCE,
         title: 'Leave Balance',
         extras: false,
+        name: 'leaveBalances',
+        defalut: false,
       },
       {
         path: Paths.LEAVE_NOTICE_RULE,
         title: 'Leave Rules',
+        name: 'leaveRules',
+        defalut: false,
         extras: false,
       },
     ],
-    name: 'leaves',
+    default: false,
     roles: ['ORGANIZATION'],
   },
   {
@@ -80,7 +93,7 @@ const SIDEBAR_ITEMS = [
     title: 'Rating',
     extras: false,
     options: [],
-    name: 'rating',
+    name: 'assignedRatings',
     roles: ['ORGANIZATION'],
   },
   {
@@ -88,7 +101,8 @@ const SIDEBAR_ITEMS = [
     title: 'Salary',
     extras: false,
     options: [],
-    name: 'salary',
+    name: 'salaries',
+    default: false,
     roles: ['ORGANIZATION'],
   },
 
@@ -98,6 +112,7 @@ const SIDEBAR_ITEMS = [
     extras: false,
     options: [],
     name: 'noticeBoard',
+    default: true,
     roles: ['ORGANIZATION'],
   },
   {
@@ -106,6 +121,7 @@ const SIDEBAR_ITEMS = [
     extras: false,
     options: [],
     name: 'policies',
+    default: false,
     roles: ['ORGANIZATION'],
   },
   {
@@ -114,6 +130,7 @@ const SIDEBAR_ITEMS = [
     extras: false,
     options: [],
     name: 'projects',
+    default: false,
     roles: ['ORGANIZATION'],
   },
   {
@@ -121,7 +138,8 @@ const SIDEBAR_ITEMS = [
     title: 'Calendar',
     extras: false,
     options: [],
-    name: 'calendar',
+    name: 'holidays',
+    default: false,
     roles: ['ORGANIZATION'],
   },
   // {
@@ -138,6 +156,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'workShift',
     roles: ['ORGANIZATION'],
+    default: false,
   },
 
   {
@@ -145,42 +164,57 @@ const SIDEBAR_ITEMS = [
     title: 'Administrator',
     extras: true,
     name: 'administrator',
+    default: false,
     roles: ['ORGANIZATION'],
     options: [
       {
         path: Paths.DEPARTMENT,
         title: 'Department',
         extras: false,
+        default: false,
+        name: 'departments',
       },
       {
         path: Paths.DESIGNATION,
         title: 'Designation',
         extras: false,
+        default: false,
+        name: 'designations',
       },
       {
         path: Paths.RATING_FACTORS,
         title: 'Rating Factors',
         extras: false,
+        default: false,
+        name: 'ratingFactors',
       },
       {
         path: Paths.VALUES,
         title: 'Values',
         extras: false,
+        default: false,
+        name: 'ratingValues',
       },
       {
         path: Paths.RATING_MANAGEMENT,
         title: 'Rating Management',
         extras: false,
+        default: false,
+        name: 'departmentRatingFactors',
       },
       {
         path: Paths.SALARY_STRUCTURE,
         title: 'Salary Structure',
+        default: false,
+        name: 'salaryStructureTypes',
         extras: false,
       },
       {
         path: Paths.CUSTOMIZATION,
         title: 'Customization',
+        default: false,
         extras: false,
+        name: 'customizations',
       },
     ],
   },
@@ -193,6 +227,7 @@ const SIDEBAR_ITEMS = [
     extras: false,
     options: [],
     name: 'leaves',
+    default: false,
     roles: ['EMPLOYEE'],
   },
   {
@@ -201,6 +236,7 @@ const SIDEBAR_ITEMS = [
     extras: false,
     options: [],
     name: 'rating',
+    default: false,
     roles: ['EMPLOYEE'],
   },
   {
@@ -209,6 +245,7 @@ const SIDEBAR_ITEMS = [
     extras: false,
     options: [],
     name: 'noticeBoard',
+    default: false,
     roles: ['EMPLOYEE'],
   },
   {
@@ -217,6 +254,7 @@ const SIDEBAR_ITEMS = [
     extras: false,
     options: [],
     name: 'policies',
+    default: false,
     roles: ['EMPLOYEE'],
   },
   {
@@ -224,6 +262,7 @@ const SIDEBAR_ITEMS = [
     title: 'Calendar',
     extras: false,
     options: [],
+    default: false,
     name: 'calendar',
     roles: ['EMPLOYEE'],
   },
@@ -233,6 +272,7 @@ const SIDEBAR_ITEMS = [
     extras: false,
     options: [],
     name: 'clients',
+    default: false,
     roles: ['SUPER_ADMIN'],
   },
   {
@@ -240,6 +280,7 @@ const SIDEBAR_ITEMS = [
     title: 'Permission',
     extras: false,
     options: [],
+    default: false,
     name: 'permission',
     roles: ['SUPER_ADMIN'],
   },
@@ -285,15 +326,27 @@ const Sidebar = (): JSX.Element => {
     if (!permissions || !role?.permissions) return false;
 
     const filteredPermissions = permissions.filter((item: any) => role.permissions.includes(item.id));
-    console.log(filteredPermissions);
     const v = filteredPermissions.some((item: any) => item.module === tab);
-    console.log(v);
     return v;
   };
 
-  const tabs = SIDEBAR_ITEMS.filter(
-    (tab) => tab.roles.includes(role_type),
-  );
+  const tabs = SIDEBAR_ITEMS.filter((tab) => {
+    const isVisibleToRole = tab.roles.includes(role_type);
+    if (!isVisibleToRole) return false;
+
+    if (role_type === 'SUPER_ADMIN') return true;
+
+    if (tab.default) return true;
+
+    if (tab.extras) {
+      // Filter options with permission
+      tab.options = tab.options.filter((option) => hasPermission(option.name));
+
+      return tab.options;
+    }
+
+    return hasPermission(tab.name);
+  });
 
   const isAboveMediumScreens = useMediaQuery('(max-width:768px)');
   const { logoUrl } = useSidebarLogoStore();

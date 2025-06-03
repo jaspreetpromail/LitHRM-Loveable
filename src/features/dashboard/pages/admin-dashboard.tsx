@@ -21,6 +21,7 @@ import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import CheckInOut from '../components/check-in-out';
 import NotificationsList from '../components/notifications-list';
+import { usePermissionService } from '@/services/permisions';
 
 interface IRequestStatus {
   leaveId: string;
@@ -64,6 +65,8 @@ const AdminDashboard = () => {
   const { onDialogChange } = useDialogStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
 
+  const { loading: permisonLoading, hasPermission } = usePermissionService('leaves');
+
   const fetch = async () => {
     const response = await search<ILeave>('leaves/dashboard/search', {
       query: { status: 'approved', currentDate: new Date().toISOString() },
@@ -87,28 +90,19 @@ const AdminDashboard = () => {
     }
   };
 
-  const approveRejectrequest = async (path: string, leaveId: string) => {
-    await create<IRequestStatus, ILeave>('leaves', { leaveId }, path);
-    fetch();
-  };
-
   const fetchAgain = () => {
-    fetch();
-    fetchPending();
+    if (hasPermission('dashboardSearch') && !permisonLoading) {
+      fetch();
+      fetchPending();
+    }
   };
 
   useEffect(() => {
-    fetch();
-    fetchPending();
+    if (hasPermission('dashboardSearch') && !permisonLoading) {
+      fetchPending();
+      fetch();
+    }
   }, []);
-
-  const options = [
-    { label: 'UI/UX Department', value: 'UI/UX Department' },
-    { label: 'Web Development', value: 'web dev' },
-    { label: 'Backend', value: 'Backend' },
-    { label: 'Android', value: 'Android' },
-    { label: 'IOS', value: 'IOS' },
-  ];
 
   const checkInOut = () => {
     onDialogChange('checkInOut', true);
@@ -304,40 +298,48 @@ const AdminDashboard = () => {
                                 <img src="/images/options.svg" className="w-5 h-5" alt="" />
                               </DropdownMenuTrigger>
                               <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                                <DropdownMenuItem
-                                  onClick={(e) => {
-                                    onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id }),
-                                      e.stopPropagation();
-                                  }}
-                                >
-                                  <Typography variant="small">Reject</Typography>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onClick={(e) => {
-                                    onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id }),
-                                      e.stopPropagation();
-                                  }}
-                                >
-                                  <Typography variant="small">Approve</Typography>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onClick={(e) => {
-                                    onDialogChange('leaveAction', true, {
-                                      path: 'cancel',
-                                      leaveId: leave?.id,
-                                    }),
-                                      e.stopPropagation();
-                                  }}
-                                >
-                                  <Typography variant="small">Cancel</Typography>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onClick={(e) => {
-                                    deleteLeave(leave?.id), e.stopPropagation();
-                                  }}
-                                >
-                                  <Typography variant="small">Delete</Typography>
-                                </DropdownMenuItem>
+                                {hasPermission('rejectLeave') && (
+                                  <DropdownMenuItem
+                                    onClick={(e) => {
+                                      onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id }),
+                                        e.stopPropagation();
+                                    }}
+                                  >
+                                    <Typography variant="small">Reject</Typography>
+                                  </DropdownMenuItem>
+                                )}
+                                {hasPermission('approveLeave') && (
+                                  <DropdownMenuItem
+                                    onClick={(e) => {
+                                      onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id }),
+                                        e.stopPropagation();
+                                    }}
+                                  >
+                                    <Typography variant="small">Approve</Typography>
+                                  </DropdownMenuItem>
+                                )}
+                                {hasPermission('cancelLeave') && (
+                                  <DropdownMenuItem
+                                    onClick={(e) => {
+                                      onDialogChange('leaveAction', true, {
+                                        path: 'cancel',
+                                        leaveId: leave?.id,
+                                      }),
+                                        e.stopPropagation();
+                                    }}
+                                  >
+                                    <Typography variant="small">Cancel</Typography>
+                                  </DropdownMenuItem>
+                                )}
+                                {hasPermission('delete') && (
+                                  <DropdownMenuItem
+                                    onClick={(e) => {
+                                      deleteLeave(leave?.id), e.stopPropagation();
+                                    }}
+                                  >
+                                    <Typography variant="small">Delete</Typography>
+                                  </DropdownMenuItem>
+                                )}
                               </DropdownMenuContent>
                             </DropdownMenu>
                           </div>
