@@ -16,11 +16,14 @@ import Loader from '@/components/common/loaders/loader';
 import EntitiesNotFound from '../shared/entities-not-found';
 import { Edit, Trash } from 'lucide-react';
 import SEO from '@/components/common/seo';
+import { usePermissionService } from '@/services/permisions';
 
 const Designation = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
   const [loadingDesignations, setLoadingDesignations] = useState<boolean>(false);
+   const { loading, hasPermission } = usePermissionService('designations');
+
   const {
     entities: items,
     pageNo,
@@ -129,9 +132,11 @@ const Designation = () => {
           onChange={onDepSelectChange}
         />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max" onClick={addDesignation}>
-            + Add Designation
-          </Button>
+          {hasPermission('create') && (
+            <Button variant="primary" className="w-max" onClick={addDesignation}>
+              + Add Designation
+            </Button>
+          )}
         </div>
       </div>
 
@@ -169,22 +174,26 @@ const Designation = () => {
                       </td>
                       <td className="pr-8 p-2">
                         <div className="flex justify-end gap-2">
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            onClick={() => editDesignation(item)}
-                            className="border-primary"
-                          >
-                            <Edit size={16} />
-                          </Button>
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            className="border-red-500 text-red-500"
-                            onClick={() => deleteDesignation(item.id)}
-                          >
-                            <Trash size={16} />
-                          </Button>
+                          {hasPermission('update') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              onClick={() => editDesignation(item)}
+                              className="border-primary"
+                            >
+                              <Edit size={16} />
+                            </Button>
+                          )}
+                          {hasPermission('delete') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              className="border-red-500 text-red-500"
+                              onClick={() => deleteDesignation(item.id)}
+                            >
+                              <Trash size={16} />
+                            </Button>
+                          )}
                         </div>
                       </td>
                     </tr>

@@ -18,11 +18,14 @@ import AddEmployeeRating from '../components/add-employee-rating';
 import DeleteRating from '../components/delete-rating';
 import EmployeeRating from '../components/rating-detail';
 import SEO from '@/components/common/seo';
+import { usePermissionService } from '@/services/permisions';
 
 const AdminMyRating = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
+  const { loading, hasPermission } = usePermissionService('assignedRatings');
+
   const {
     entities: items,
     pageNo,
@@ -123,9 +126,11 @@ const AdminMyRating = () => {
 
         {/* Button in last column aligned right */}
         <div className="flex justify-end items-center col-span-1 md:col-span-2 lg:col-span-1 ">
-          <Button variant="primary" className="w-max" onClick={addEmployeeRating}>
-            + Rate Employee
-          </Button>
+          {hasPermission('create') && (
+            <Button variant="primary" className="w-max" onClick={addEmployeeRating}>
+              + Rate Employee
+            </Button>
+          )}
         </div>
       </div>
 
@@ -200,17 +205,19 @@ const AdminMyRating = () => {
                     </td>
 
                     <td className="pr-8 p-2 flex justify-end items-end">
-                      <Button
-                        size={'sm'}
-                        variant={'outline'}
-                        className="border-red-500 text-red-500"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          deleteRating(item?.id);
-                        }}
-                      >
-                        <Trash size={16} />
-                      </Button>
+                      {hasPermission('delete') && (
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          className="border-red-500 text-red-500"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deleteRating(item?.id);
+                          }}
+                        >
+                          <Trash size={16} />
+                        </Button>
+                      )}
                     </td>
                   </tr>
                 ))}

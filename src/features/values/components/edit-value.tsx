@@ -6,7 +6,7 @@ import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { IEditValue, IValue } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -24,6 +24,7 @@ export type ValueDetailsInput = z.TypeOf<typeof Schema>;
 
 const EditValue: React.FC<EditValueProps> = ({ dialogKey,fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
+    const [isLoading, setLoading] = useState(false);
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -33,18 +34,27 @@ const EditValue: React.FC<EditValueProps> = ({ dialogKey,fetchAgain }) => {
     },
   });
 
-  const onSubmit: SubmitHandler<ValueDetailsInput> = async (values) => {
-    const payload = {
-      ...values,
-      ratingValue:parseInt(values?.ratingValue as string)
-    }
+ const onSubmit: SubmitHandler<ValueDetailsInput> = async (values) => {
+  const payload = {
+    ...values,
+    ratingValue: parseInt(values?.ratingValue as string),
+  };
 
-    const id = data?.id;
+  const id = data?.id;
+  setLoading(true);
+
+  try {
     await update<IEditValue, IValue>('ratingValues', id, payload);
     onDialogChange(dialogKey, false);
     fetchAgain();
-    form.reset()
-  };
+    form.reset();
+  } catch (error) {
+    console.error('Failed to update rating value:', error);
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   useEffect(() => {
     if (data) {
@@ -70,7 +80,7 @@ const EditValue: React.FC<EditValueProps> = ({ dialogKey,fetchAgain }) => {
               </div>
             </div>
             <div className=" flex justify-center ml-1 gap-3 mt-4">
-              <LoadingButton className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary">
+              <LoadingButton className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"isLoading={isLoading}>
                 Save
               </LoadingButton>
             </div>

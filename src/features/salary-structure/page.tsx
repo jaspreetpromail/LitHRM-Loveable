@@ -1,26 +1,23 @@
-import { Fragment } from 'react/jsx-runtime';
-import Header, { HeaderPageTitle } from '../shared/header';
-import SEO from '@/components/common/seo';
 import DebouncedSearchInput from '@/components/common/debounced-input';
-import FilterSelect from '@/components/common/filter-select';
-import { Button } from '@/components/ui/button';
-import { useDialogStore, useLoadingStore, useSalaryStructureStore, useSidebarStore } from '@/stores';
-import cn from '@/utils/cn';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Typography } from '@/components/common/typography';
 import Loader from '@/components/common/loaders/loader';
-import { Edit } from 'lucide-react';
-import { Trash } from 'lucide-react';
+import SEO from '@/components/common/seo';
+import { Typography } from '@/components/common/typography';
+import { Button } from '@/components/ui/button';
+import { Paths } from '@/constants';
+import { search } from '@/http/generic-api';
+import { useDialogStore, useSalaryStructureStore, useSidebarStore } from '@/stores';
+import { ISalaryStructure } from '@/types/leaves';
+import cn from '@/utils/cn';
+import { Edit, Trash } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Fragment } from 'react/jsx-runtime';
+import EntitiesNotFound from '../shared/entities-not-found';
+import Header, { HeaderPageTitle } from '../shared/header';
+import Pagination from '../shared/pagination';
 import AddEditSalaryStructure from './components/add-edit-salary-structure';
 import DeleteSalaryStructure from './components/delete-salary-structure';
-import { search } from '@/http/generic-api';
-import { ISalaryStructure } from '@/types/leaves';
-import { useEffect, useState } from 'react';
-import Pagination from '../shared/pagination';
-import { useNavigate } from 'react-router-dom';
-import { Paths } from '@/constants';
-import SalaryStructureDetail from './components/salary-structure-detail';
-import EntitiesNotFound from '../shared/entities-not-found';
+import { usePermissionService } from '@/services/permisions';
 
 const SalaryStructure = () => {
   const {
@@ -42,6 +39,7 @@ const SalaryStructure = () => {
   const { onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const navigate = useNavigate();
+  const { hasPermission } = usePermissionService('salaryStructureTypes');
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -95,9 +93,15 @@ const SalaryStructure = () => {
           placeholder="Search..."
         />
         <div className="flex justify-end w-full items-end">
-          <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-salary-structure', true)}>
-            + Add
-          </Button>
+          {hasPermission('create') && (
+            <Button
+              variant="primary"
+              className="w-max"
+              onClick={() => onDialogChange('add-edit-salary-structure', true)}
+            >
+              + Add
+            </Button>
+          )}
         </div>
       </div>
 
@@ -141,28 +145,32 @@ const SalaryStructure = () => {
 
                   <td className="pr-5 p-2 items-end">
                     <div className="flex gap-2 justify-end">
-                      <Button
-                        size={'sm'}
-                        variant={'outline'}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onDialogChange('add-edit-salary-structure', true, item);
-                        }}
-                        className="border-primary"
-                      >
-                        <Edit size={16} />
-                      </Button>
-                      <Button
-                        size={'sm'}
-                        variant={'outline'}
-                        className="border-red-500 text-red-500"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onDialogChange('delete-salary-structure', true, { id: item?.id });
-                        }}
-                      >
-                        <Trash size={16} />
-                      </Button>
+                      {hasPermission('update') && (
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDialogChange('add-edit-salary-structure', true, item);
+                          }}
+                          className="border-primary"
+                        >
+                          <Edit size={16} />
+                        </Button>
+                      )}
+                      {hasPermission('delete') && (
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          className="border-red-500 text-red-500"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDialogChange('delete-salary-structure', true, { id: item?.id });
+                          }}
+                        >
+                          <Trash size={16} />
+                        </Button>
+                      )}
                     </div>
                   </td>
                 </tr>

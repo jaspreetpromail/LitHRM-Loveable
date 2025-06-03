@@ -25,6 +25,7 @@ import DeleteLeave from '../components/delete-leave';
 import EmployeeLeaveDetails from '../components/employee-leave-detail';
 import LeaveAction from '../components/leave-action';
 import { useActionStore } from '../components/toggle-store';
+import { usePermissionService } from '@/services/permisions';
 
 interface ILeaveStatus {
   leaveId: string;
@@ -36,6 +37,8 @@ const AdminLeaves = () => {
   const { action, setAction } = useActionStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
+  const { loading, hasPermission } = usePermissionService('leaves');
+
   const {
     entities,
     pageNo,
@@ -171,9 +174,11 @@ const AdminLeaves = () => {
         </div>
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-leave', true)}>
-            Add Leave
-          </Button>
+          {hasPermission('create') && (
+            <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-leave', true)}>
+              Add Leave
+            </Button>
+          )}
         </div>
       </div>
 
@@ -193,6 +198,7 @@ const AdminLeaves = () => {
                   <th className="p-2 font-thin">Type</th>
                   <th className="p-2 pl-7 font-thin">Description</th>
 
+                  <th className="pl-6 font-thin">Applied Date</th>
                   {action !== 'pending' && (
                     <th align="center" className="p-2 font-thin">
                       <CustomSelect
@@ -224,12 +230,36 @@ const AdminLeaves = () => {
                         </div>
                       </div>
                     </td>
+
                     <td className="p-2">
                       <div className="flex items-center gap-2">
                         <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                        <Typography variant="table">
-                          {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
-                        </Typography>
+                        <div className="flex flex-col justify-start items-start">
+                          <Typography variant="table" className="capitalize">
+                            {leave?.fromDate && leave?.toDate
+                              ? dateUtil(leave?.fromDate).format('dd MMM') === dateUtil(leave?.toDate).format('dd MMM')
+                                ? `${dateUtil(leave?.fromDate).format('dd MMM')} (${
+                                    leave.dates?.find(
+                                      (date) => date.date === dateUtil(leave.fromDate).format('dd-MM-yyyy'),
+                                    )?.dayType || ''
+                                  })`
+                                : `${dateUtil(leave?.fromDate).format('dd MMM')} (${
+                                    leave.dates?.find(
+                                      (date) => date.date === dateUtil(leave.fromDate).format('dd-MM-yyyy'),
+                                    )?.dayType || ''
+                                  }) - ${dateUtil(leave?.toDate).format('dd MMM')} (${
+                                    leave.dates?.find(
+                                      (date) => date.date === dateUtil(leave.toDate).format('dd-MM-yyyy'),
+                                    )?.dayType || ''
+                                  })`
+                              : 'N/a'}
+                          </Typography>
+                          <Typography variant="table">
+                            {dateUtil(leave?.fromDate).format('dd MMM') === dateUtil(leave?.toDate).format('dd MMM')
+                              ? dateUtil(leave?.fromDate).format('cccc')
+                              : `${dateUtil(leave?.fromDate).format('cccc')}, ${dateUtil(leave?.toDate).format('cccc')} `}
+                          </Typography>
+                        </div>
                       </div>
                     </td>
 
@@ -255,7 +285,9 @@ const AdminLeaves = () => {
                         </Tooltip>
                       </TooltipProvider>
                     </td>
-
+                    <td>
+                      <Typography variant="table">{dateUtil(leave?.createdAt).format('dd MMM yyyy (cccc)')}</Typography>
+                    </td>
                     {action !== 'pending' && (
                       <td className="p-2" align="center">
                         <span
@@ -287,37 +319,45 @@ const AdminLeaves = () => {
                             <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                            <DropdownMenuItem
-                              onClick={(e) => {
-                                onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id }),
-                                  e.stopPropagation();
-                              }}
-                            >
-                              <Typography variant="small">Reject</Typography>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={(e) => {
-                                onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id }),
-                                  e.stopPropagation();
-                              }}
-                            >
-                              <Typography variant="small">Approve</Typography>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={(e) => {
-                                onDialogChange('leaveAction', true, { path: 'cancel', leaveId: leave?.id }),
-                                  e.stopPropagation();
-                              }}
-                            >
-                              <Typography variant="small">Cancel</Typography>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={(e) => {
-                                deleteLeave(leave?.id), e.stopPropagation();
-                              }}
-                            >
-                              <Typography variant="small">Delete</Typography>
-                            </DropdownMenuItem>
+                            {hasPermission('rejectLeave') && (
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id }),
+                                    e.stopPropagation();
+                                }}
+                              >
+                                <Typography variant="small">Reject</Typography>
+                              </DropdownMenuItem>
+                            )}
+                            {hasPermission('approveLeave') && (
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id }),
+                                    e.stopPropagation();
+                                }}
+                              >
+                                <Typography variant="small">Approve</Typography>
+                              </DropdownMenuItem>
+                            )}
+                            {hasPermission('cancelLeave') && (
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  onDialogChange('leaveAction', true, { path: 'cancel', leaveId: leave?.id }),
+                                    e.stopPropagation();
+                                }}
+                              >
+                                <Typography variant="small">Cancel</Typography>
+                              </DropdownMenuItem>
+                            )}
+                            {hasPermission('delete') && (
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  deleteLeave(leave?.id), e.stopPropagation();
+                                }}
+                              >
+                                <Typography variant="small">Delete</Typography>
+                              </DropdownMenuItem>
+                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </td>

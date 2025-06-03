@@ -3,6 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useDialogStore } from '@/stores/dialog';
 import { remove } from '@/http/generic-api';
+import LoadingButton from '@/components/common/loading-button';
+import { useState } from 'react';
 
 interface DeleteRatingsProps {
   dialogKey: string;
@@ -11,9 +13,12 @@ interface DeleteRatingsProps {
 
 const DeleteRatings: React.FC<DeleteRatingsProps> = ({ dialogKey, fetchAgain }) => {
   const { data, dialogs, onDialogChange } = useDialogStore();
+    const [isLoading, setLoading] = useState(false);
 
   const deleteRatings = async () => {
+    setLoading(true)
     await remove('departmentRatingFactors', data);
+    setLoading(false)
     onDialogChange(dialogKey, false);
     fetchAgain();
   };
@@ -26,7 +31,7 @@ const DeleteRatings: React.FC<DeleteRatingsProps> = ({ dialogKey, fetchAgain }) 
         </DialogHeader>    
         <div className="flex items-center gap-2">
           <DialogDescription>Are you sure you really wanna Delete Ratings ?</DialogDescription>
-          <Button onClick={deleteRatings}>Yes</Button>
+          <LoadingButton isLoading={isLoading} onClick={deleteRatings}>Yes</LoadingButton>
         </div>
       </DialogContent>
     </Dialog>

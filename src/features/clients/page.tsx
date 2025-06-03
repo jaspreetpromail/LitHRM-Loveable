@@ -32,7 +32,7 @@ const Clients = () => {
     } else {
       setFilters({ ...filters, status: value });
     }
-  }; 
+  };
 
   const fetch = async () => {
     try {
@@ -121,7 +121,7 @@ const Clients = () => {
                         <div
                           className={cn(
                             'capitalize w-max px-3 py-1 rounded-xl text-xs',
-                            client.status === 'inactive' && 'bg-red-100 text-[#F35162]',
+                            client.status === 'deleted' && 'bg-red-100 text-[#F35162]',
                             client.status === 'active' && 'bg-green-100 text-green-500',
                             client.status === 'pending' && 'bg-[#f1f2f2] text-[#52575D]',
                           )}
@@ -130,19 +130,19 @@ const Clients = () => {
                         </div>
                       </td>
                       <td className="flex items-end p-2 pr-6 justify-end gap-3">
-                        <Button
+                        {/* <Button
                           size="sm"
                           variant="outline"
                           className="border-primary"
                           onClick={() => onDialogChange('add-edit-client', true)}
                         >
                           <Edit size={16} />
-                        </Button>
+                        </Button> */}
                         <Button
                           size={'sm'}
                           variant={'outline'}
                           className="border-red-500 text-red-500"
-                          onClick={() => onDialogChange('delete-client', true)}
+                          onClick={() => onDialogChange('delete-client', true, { id: client?.id })}
                         >
                           <Trash size={16} />
                         </Button>

@@ -40,6 +40,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
     resetStoreWithoutAuth();
     access_exit();
     goToRoute('/employees');
+    window.location.reload();
   };
 
   return (

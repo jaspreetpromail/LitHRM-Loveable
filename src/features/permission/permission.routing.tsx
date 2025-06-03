@@ -12,10 +12,34 @@ const PermissinPage = lazyLoad(
   },
 );
 
+const AddPage = lazyLoad(
+  () => import('@/features/permission/components/add-edit-permissions'),
+  (module) => module.default,
+  {
+    fallback: <ModuleLoader />,
+  },
+);
+
 export const permissionRoutes = [
   {
     path: Paths.PERMISSION,
     element: <PermissinPage />,
+    layout: MainLayout,
+    guard: (user: UserModel, isAuthenticated: boolean) =>
+      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
+    redirectRoute: Paths.LOGIN,
+  },
+  {
+    path: Paths.PERMISSION_ADD,
+    element: <AddPage />,
+    layout: MainLayout,
+    guard: (user: UserModel, isAuthenticated: boolean) =>
+      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
+    redirectRoute: Paths.LOGIN,
+  },
+  {
+    path: Paths.PERMISSION_EDIT,
+    element: <AddPage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
       isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),

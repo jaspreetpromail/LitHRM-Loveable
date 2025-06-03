@@ -1,7 +1,9 @@
+import LoadingButton from '@/components/common/loading-button';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
+import { useState } from 'react';
 
 interface DeleteEmployeeProps {
   dialogKey: string;
@@ -10,9 +12,12 @@ interface DeleteEmployeeProps {
 
 const DeleteEmployee: React.FC<DeleteEmployeeProps> = ({ dialogKey, fetch }) => {
   const { data, dialogs, onDialogChange } = useDialogStore();
+  const [isLoading, setLoading] = useState(false)
 
   const DeleteEmployee = async () => {
+    setLoading(true)
     await remove('profiles', data);
+    setLoading(false)
     onDialogChange(dialogKey, false);
     if (fetch) fetch();
   };
@@ -25,7 +30,7 @@ const DeleteEmployee: React.FC<DeleteEmployeeProps> = ({ dialogKey, fetch }) => 
         </DialogHeader>
         <div className="flex items-center gap-2">
           <DialogDescription>Are you sure you really wanna Delete Employee ?</DialogDescription>
-          <Button onClick={DeleteEmployee}>Yes</Button>
+          <LoadingButton isLoading={isLoading} onClick={DeleteEmployee}>Yes</LoadingButton>
         </div>
       </DialogContent>
     </Dialog>

@@ -45,14 +45,12 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
   const user = useAuthStore((store) => store.user);
   const { data, dialogs, onDialogChange } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
-
-  const [requestLoading, setRequestLoading] = useState<boolean>(false);
-
+  // const [requestLoading, setRequestLoading] = useState<boolean>(false);
+    const [isLoading, setLoading] = useState(false);
   const { entities, setEntities } = useEmployeeStore();
-
   const { entities: leaveType, setEntities: setLeaveType } = useLeaveTypeStore();
-
   const validDates = form.watch('validFrom') || new Date();
+
 
   const leaveTypeOpt = [...(leaveType.map((item) => ({ label: item.name, value: item?.id })) || [])];
   const empOptions = entities.map((empl: IEmployee) => {
@@ -74,7 +72,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
     };
 
     try {
-      setRequestLoading(true);
+      setLoading(true);
       if (isEditTrue) {
         await update<ValidSchemaFrom, IRLeaveBalanceFrom>('leaveBalances', data?.id, payload);
       } else {
@@ -85,13 +83,15 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
     } catch (error) {
       toast.error('Error while add leave balance');
     } finally {
-      setRequestLoading(false);
+      setLoading(false);
     }
   };
 
   const fetchEmployee = async () => {
     try {
+      setLoading(true);
       const response = await search<IEmployee>('profiles', { serverPaging: false, query: { status: 'active' } });
+      setLoading(false);
       if (response) setEntities(response);
     } catch (error) {
       toast.error('Error getting Employees ');
@@ -100,9 +100,11 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
 
   const fetchLeaveType = async () => {
     try {
+      setLoading(true);
       const response = await search<ILeaveType>('leaveTypes', {
         serverPaging: false,
       });
+      setLoading(false);
       if (response) {
         setLeaveType(response);
       }
@@ -219,7 +221,8 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
           {/* submit button */}
           <div className="flex items-center justify-center mt-8">
             <LoadingButton
-              disabled={requestLoading}
+              // disabled={requestLoading}
+              isLoading={isLoading}
               className="bg-primary py-3 px-20 text-white font-bold rounded hover:bg-primary"
             >
               {isEditTrue ? 'Update' : 'Submit'}

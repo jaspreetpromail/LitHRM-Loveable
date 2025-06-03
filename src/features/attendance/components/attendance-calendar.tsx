@@ -11,6 +11,7 @@ import { ResponsiveContainer } from 'recharts';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import AttendanceDetails from './attendance-details';
 import { IHoliday, ILeave } from '@/types/leaves';
+import { usePermissionService } from '@/services/permisions';
 
 const LegendItem = ({ color, label }: { color: string; label: string }) => (
   <div className="flex items-center gap-1">
@@ -31,6 +32,8 @@ const AttendanceCalendar = () => {
   const [isLoading, setLoading] = useState<boolean>(false);
   const [employeeId, setEmployeeId] = useState<string>('');
   const { onDialogChange } = useDialogStore();
+  const { loading: permisonLoading, hasPermission } = usePermissionService('attendances');
+  const { loading: leavsLoading, hasPermission: leaveHasPermision } = usePermissionService('leaves');
 
   const fetchEmployee = async () => {
     try {
@@ -119,7 +122,6 @@ const AttendanceCalendar = () => {
       dates: leave.dates,
     };
   });
-  console.log(leaveDates);
 
   const holidaysDates = holidays?.map((holiday) => ({
     ...holiday,
@@ -140,7 +142,7 @@ const AttendanceCalendar = () => {
   };
 
   useEffect(() => {
-    fetchEmployee();
+    if (hasPermission('search') && !permisonLoading) fetchEmployee();
   }, []);
 
   useEffect(() => {
@@ -148,7 +150,7 @@ const AttendanceCalendar = () => {
   }, [filters]);
 
   useEffect(() => {
-    fetchLeaves();
+    if (leaveHasPermision('search') && !leavsLoading) fetchLeaves();
   }, [leaveFilters]);
 
   const isToday = (date: Date): boolean => {

@@ -7,7 +7,7 @@ import { useDialogStore } from '@/stores';
 import { IDepartment, IEditDepartment } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { DialogTitle } from '@radix-ui/react-dialog';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -24,6 +24,7 @@ export type DepartmentDetailsInput = z.TypeOf<typeof Schema>;
 
 const EditDepartment: React.FC<EditDepartmentProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
+  const [isLoading, setLoading] = useState(false);
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -39,9 +40,16 @@ const EditDepartment: React.FC<EditDepartmentProps> = ({ dialogKey, fetchAgain }
 
     const id = data.id;
 
-    await update<IEditDepartment, IDepartment>('departments', id, payload);
-    onDialogChange('editDepartment', false);
-    fetchAgain();
+    try {
+      setLoading(true);
+      await update<IEditDepartment, IDepartment>('departments', id, payload);
+      onDialogChange('editDepartment', false);
+      fetchAgain();
+    } catch (error) {
+      console.error('Failed to update department:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -64,7 +72,10 @@ const EditDepartment: React.FC<EditDepartmentProps> = ({ dialogKey, fetchAgain }
               </div>
             </div>
             <div className=" flex justify-center ml-1 gap-3 mt-4">
-              <LoadingButton className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary">
+              <LoadingButton
+                isLoading={isLoading}
+                className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
+              >
                 Save
               </LoadingButton>
             </div>

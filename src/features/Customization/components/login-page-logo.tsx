@@ -1,21 +1,20 @@
 import { Typography } from '@/components/common/typography';
-import { useSidebarStore } from '@/stores';
 import { X } from 'lucide-react';
 import { useEffect, useRef, useState, Fragment } from 'react';
 import toast from 'react-hot-toast';
 
 interface LoginPageLogoProps {
   onFilesChange: (files: File[]) => void;
-} 
+}
 
 const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
-  const [files, setFiles] = useState<File[]>([]);
+  const [previewFiles, setPreviewFiles] = useState<{ file: File; url: string }[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const setMediaFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
     const selected = Array.from(e.target.files);
-    const validFiles: File[] = [];
+    const validFiles: { file: File; url: string }[] = [];
 
     const checkDimensions = (file: File): Promise<boolean> => {
       return new Promise((resolve) => {
@@ -23,9 +22,9 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
           const img = new Image();
           const objectURL = URL.createObjectURL(file);
           img.onload = () => {
-            URL.revokeObjectURL(objectURL);
             if (img.width !== 228 || img.height !== 78) {
               toast.error(`Image "${file.name}" must be exactly 228x78px pixels.`);
+              URL.revokeObjectURL(objectURL);
               resolve(false);
             } else {
               resolve(true);
@@ -43,28 +42,32 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
     };
 
     Promise.all(selected.map(checkDimensions)).then((results) => {
-      selected.forEach((file, index) => {
-        if (results[index]) {
-          validFiles.push(file);
+      results.forEach((isValid, index) => {
+        if (isValid) {
+          const file = selected[index];
+          const url = URL.createObjectURL(file);
+          validFiles.push({ file, url });
         }
       });
-      setFiles(validFiles);
-      onFilesChange(validFiles);
+      setPreviewFiles(validFiles);
+      onFilesChange(validFiles.map(({ file }) => file));
       e.target.value = '';
     });
   };
 
   const removeMedia = (index: number) => {
-    const filesData = files.filter((_, i) => i !== index);
-    setFiles(filesData);
-    onFilesChange(filesData);
+    const updated = previewFiles.filter((_, i) => i !== index);
+    const removed = previewFiles[index];
+    URL.revokeObjectURL(removed.url);
+    setPreviewFiles(updated);
+    onFilesChange(updated.map(({ file }) => file));
   };
 
   useEffect(() => {
     return () => {
-      files.forEach((file) => URL.revokeObjectURL(file as any));
+      previewFiles.forEach(({ url }) => URL.revokeObjectURL(url));
     };
-  }, [files]);
+  }, [previewFiles]);
 
   return (
     <Fragment>
@@ -78,8 +81,7 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
         >
           <input
             type="file"
-            hidden={true}
-            maxLength={5}
+            hidden
             ref={fileInputRef}
             onClick={(e) => (e.currentTarget.value = '')}
             onChange={setMediaFile}
@@ -87,54 +89,51 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
             accept=".png, .jpeg, .jpg, .heic, .heif, .pdf, .webp"
           />
           <div className="flex justify-center items-center">
-            {files.map((file, i) => {
-              const objectURL = URL.createObjectURL(file);
-              return (
-                <div
-                  key={i}
-                  className="relative w-[228px] h-[78px] bg-gray-100 rounded-lg border group"
-                >
-                  {file.type.includes('image') && (
-                    <img
-                      src={objectURL}
-                      alt=""
-                      className="w-[228px] h-[78px] object-contain"
-                    />
-                  )}
-                  {file.type.includes('pdf') && (
-                    <iframe
-                      src={objectURL}
-                      height="78px"
-                      width="228px"
-                      className="rounded-lg"
-                    ></iframe>
-                  )}
-                  <div className="absolute right-[-40px] top-1 flex flex-col gap-1">
-                    <div
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        removeMedia(i);
-                      }}
-                      className="w-8 h-8 flex items-center rounded-full bg-gray-300 justify-center"
-                    >
-                      <X size={16} />
-                    </div>
-                    <div
-                      onClick={(e) => {
-                        fileInputRef.current?.click();
-                        e.stopPropagation();
-                        e.preventDefault();
-                      }}
-                      className="h-8 w-8 flex items-center rounded-full bg-gray-300 justify-center"
-                    >
-                      <img src="/images/upload-ic.svg" className="h-8 w-8" />
-                    </div>
+            {previewFiles.map(({ file, url }, i) => (
+              <div
+                key={i}
+                className="relative w-[228px] h-[78px] bg-gray-100 rounded-lg border group"
+              >
+                {file.type.includes('image') && (
+                  <img
+                    src={url}
+                    alt=""
+                    className="w-[228px] h-[78px] object-contain"
+                  />
+                )}
+                {file.type.includes('pdf') && (
+                  <iframe
+                    src={url}
+                    height="78px"
+                    width="228px"
+                    className="rounded-lg"
+                  />
+                )}
+                <div className="absolute right-[-40px] top-1 flex flex-col gap-1">
+                  <div
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeMedia(i);
+                    }}
+                    className="w-8 h-8 flex items-center rounded-full bg-gray-300 justify-center"
+                  >
+                    <X size={16} />
+                  </div>
+                  <div
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      fileInputRef.current?.click();
+                    }}
+                    className="h-8 w-8 flex items-center rounded-full bg-gray-300 justify-center"
+                  >
+                    <img src="/images/upload-ic.svg" className="h-8 w-8" />
                   </div>
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
-          {files.length === 0 && (
+          {previewFiles.length === 0 && (
             <Typography
               variant="body-small"
               className="absolute inset-0 flex items-center justify-center text-gray-400 pointer-events-none"

@@ -21,6 +21,7 @@ import AddAttendance from '../components/add-attendance';
 import DeleteAttendance from '../components/delete-attendance';
 import EditAttendance from '../components/edit-attendance';
 import Pagination from '@/features/shared/pagination';
+import { usePermissionService } from '@/services/permisions';
 
 const AdminAttendance = () => {
   const {
@@ -42,6 +43,8 @@ const AdminAttendance = () => {
   const { onDialogChange } = useDialogStore();
   const [isLoading, setLoading] = useState<boolean>(false);
   const { entities: employee, setEntities: setEmployee } = useEmployeeStore();
+  
+  const { loading, hasPermission } = usePermissionService('attendances');
 
   const addAttendance = () => {
     onDialogChange('addAttendance', true);
@@ -121,11 +124,15 @@ const AdminAttendance = () => {
   };
 
   useEffect(() => {
-    fetch();
-  }, [pageNo, pageSize, filters]);
+    if (hasPermission('search') && !loading) {
+      fetch();
+    }
+  }, [pageNo, pageSize, filters, loading]);
 
   useEffect(() => {
-    fetchEmployees();
+    if (hasPermission('search') && !loading) {
+      fetchEmployees();
+    }
   }, []);
 
   useEffect(() => {
@@ -163,12 +170,16 @@ const AdminAttendance = () => {
           <Datepicker callback={(data) => onDateChange(data)} />
         </div>
         <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-3 xl:col-span-1">
-          <Button variant="primary" className="w-max" onClick={uploadFile}>
-            Import
-          </Button>
-          <Button variant="primary" className="w-max" onClick={addAttendance}>
-            + Add Attendance
-          </Button>
+          {hasPermission('importAttendance') && (
+            <Button variant="primary" className="w-max" onClick={uploadFile}>
+              Import
+            </Button>
+          )}
+          {hasPermission('create') && (
+            <Button variant="primary" className="w-max" onClick={addAttendance}>
+              + Add Attendance
+            </Button>
+          )}
         </div>
       </div>
 
@@ -210,7 +221,7 @@ const AdminAttendance = () => {
                           <Typography variant="table">{item?.employee?.fullName || 'N/A'}</Typography>
                         </div>
                       </div>
-                    </td>
+                    </td> 
 
                     <td className="p-2">
                       <div className="flex items-center gap-2">
@@ -241,22 +252,26 @@ const AdminAttendance = () => {
 
                     <td className="pr-8 p-3 text-end">
                       <div className="flex justify-end gap-4">
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          onClick={() => onDialogChange('editAttendance', true, item)}
-                          className="border-primary"
-                        >
-                          <Edit size={16} />
-                        </Button>
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-red-500 text-red-500"
-                          onClick={() => deleteAttendance(item.id)}
-                        >
-                          <Trash size={16} />
-                        </Button>
+                        {hasPermission('update') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            onClick={() => onDialogChange('editAttendance', true, item)}
+                            className="border-primary"
+                          >
+                            <Edit size={16} />
+                          </Button>
+                        )}
+                        {hasPermission('delete') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="border-red-500 text-red-500"
+                            onClick={() => deleteAttendance(item.id)}
+                          >
+                            <Trash size={16} />
+                          </Button>
+                        )}
                       </div>
                     </td>
                   </tr>

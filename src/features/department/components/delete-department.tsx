@@ -3,6 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useDialogStore } from '@/stores/dialog';
 import { remove } from '@/http/generic-api';
+import { useState } from 'react';
+import LoadingButton from '@/components/common/loading-button';
 
 interface DeleteDepartmentProps {
   dialogKey: string;
@@ -11,9 +13,13 @@ interface DeleteDepartmentProps {
 
 const DeleteDepartment: React.FC<DeleteDepartmentProps> = ({ dialogKey, fetchAgain }) => {
   const { data, dialogs, onDialogChange } = useDialogStore();
+    const [isLoading, setLoading] = useState(false);
+
 
   const deleteDepartment = async () => {
+    setLoading(true)
     await remove('departments', data);
+    setLoading(false)
     onDialogChange(dialogKey, false);
     fetchAgain();
   };
@@ -26,7 +32,7 @@ const DeleteDepartment: React.FC<DeleteDepartmentProps> = ({ dialogKey, fetchAga
         </DialogHeader>
         <div className="flex items-center gap-2">
           <DialogDescription>Are you sure you really wanna Delete Department ?</DialogDescription>
-          <Button onClick={deleteDepartment}>Yes</Button>
+          <LoadingButton isLoading={isLoading} onClick={deleteDepartment}>Yes</LoadingButton>
         </div>
       </DialogContent>
     </Dialog>

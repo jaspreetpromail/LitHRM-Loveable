@@ -21,6 +21,7 @@ import { Fragment } from 'react/jsx-runtime';
 import EmployeeCreateLeave from '../components/employee-create-leave';
 import EmployeeDeleteLeave from '../components/employee-cancel-leave';
 import EmployeeLeaveDetails from '../components/employee-leave-detail';
+import { usePermissionService } from '@/services/permisions';
 
 const EmployeeLeaveApply = () => {
   const { expanded } = useSidebarStore();
@@ -28,6 +29,7 @@ const EmployeeLeaveApply = () => {
   const { onDialogChange } = useDialogStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
   const store = useAuthStore();
+  const { loading, hasPermission } = usePermissionService('leaves');
 
   const {
     entities,
@@ -133,9 +135,11 @@ const EmployeeLeaveApply = () => {
         </div>
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max" onClick={createLeave}>
-            Create leave
-          </Button>
+          {hasPermission('create') && (
+            <Button variant="primary" className="w-max" onClick={createLeave}>
+              Create leave
+            </Button>
+          )}
         </div>
       </div>
       {!loadingLeaves ? (
@@ -149,7 +153,7 @@ const EmployeeLeaveApply = () => {
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
-                  <th className="pl-6 font-thin">Appliled Date</th>
+                  <th className="pl-6 font-thin">Applied Date</th>
                   <th className="pl-2 font-thin">Duration</th>
                   <th className="pl-2 font-thin">Type</th>
                   <th className="pl-7 font-thin">Description</th>
@@ -172,14 +176,30 @@ const EmployeeLeaveApply = () => {
                 {entities?.map((leave) => (
                   <tr key={leave.id} className="hover:bg-[#F2F2F2]">
                     <td className="p-2 pl-6">
-                      <Typography variant="table">{dateUtil(leave?.createdAt).format('dd MMM yyyy')}</Typography>
+                      <Typography variant="table">{dateUtil(leave?.createdAt).format('dd MMM yyyy (cccc)')}</Typography>
                     </td>
 
                     <td className="p-2">
                       <div className="flex items-center gap-2">
                         <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                        <Typography variant="table">
-                          {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
+
+                        <Typography variant="table" className="capitalize">
+                          {leave?.fromDate && leave?.toDate
+                            ? dateUtil(leave?.fromDate).format('dd MMM') === dateUtil(leave?.toDate).format('dd MMM')
+                              ? `${dateUtil(leave?.fromDate).format('dd MMM')} (${
+                                  leave.dates?.find(
+                                    (date) => date.date === dateUtil(leave.fromDate).format('dd-MM-yyyy'),
+                                  )?.dayType || ''
+                                })`
+                              : `${dateUtil(leave?.fromDate).format('dd MMM')} (${
+                                  leave.dates?.find(
+                                    (date) => date.date === dateUtil(leave.fromDate).format('dd-MM-yyyy'),
+                                  )?.dayType || ''
+                                }) - ${dateUtil(leave?.toDate).format('dd MMM')} (${
+                                  leave.dates?.find((date) => date.date === dateUtil(leave.toDate).format('dd-MM-yyyy'))
+                                    ?.dayType || ''
+                                })`
+                            : 'N/a'}
                         </Typography>
                       </div>
                     </td>
@@ -231,10 +251,13 @@ const EmployeeLeaveApply = () => {
 
                     <td className="pr-6 p-3 items-end">
                       <div className="flex justify-end items-end gap-2">
-                        <Button onClick={() => openLeave(leave)} className="rounded-lg px-4">
-                          View
-                        </Button>
-                        {action === 'pending' && (
+                        {hasPermission('detail') && (
+                          <Button onClick={() => openLeave(leave)} className="rounded-lg px-4">
+                            View
+                          </Button>
+                        )}
+
+                        {action === 'pending' && hasPermission('delete') && (
                           <Button onClick={() => deleteLeave(leave.id)} className="rounded-lg px-4">
                             Cancel
                           </Button>

@@ -30,7 +30,7 @@ const UploadFile: React.FC<UploadFileProps> = ({ dialogKey, refetch }) => {
   const form = useForm<UploadFileInput>({
     resolver: zodResolver(UploadFileSchema),
     defaultValues: {
-      name:''
+      name: '',
     },
   });
 
@@ -39,11 +39,11 @@ const UploadFile: React.FC<UploadFileProps> = ({ dialogKey, refetch }) => {
     if (selectedFile) {
       setFiles(selectedFile);
     }
-    console.log('object')
+    console.log('object');
   };
 
   const onSubmit: SubmitHandler<UploadFileInput> = async (values) => {
-console.log('dd')
+    console.log('dd');
     if (!files) {
       console.log('Please select a file to upload');
       return;
@@ -51,7 +51,7 @@ console.log('dd')
 
     const formData = new FormData();
 
-    formData.append('attendanceFile',files)
+    formData.append('attendanceFile', files);
 
     try {
       setLoading(true);
@@ -67,17 +67,13 @@ console.log('dd')
     } finally {
       setLoading(false);
     }
-
-
   };
 
- 
-
-    useEffect(() => {
-      return () => {
-        form.reset(), setFiles(null);
-      };
-    }, [dialogs[dialogKey]]);
+  useEffect(() => {
+    return () => {
+      form.reset(), setFiles(null);
+    };
+  }, [dialogs[dialogKey]]);
 
   return (
     <CustomDialog title="Upload File" className="max-w-[500px]" dialogKey={dialogKey}>
@@ -92,7 +88,7 @@ console.log('dd')
               Select File
             </Typography>
           </div>
-            <Typography variant='small'>{files?.name}</Typography>
+          <Typography variant="small">{files?.name}</Typography>
           <div className="flex items-center justify-center">
             <LoadingButton isLoading={loading}>Submit</LoadingButton>
           </div>

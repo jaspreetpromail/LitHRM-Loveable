@@ -11,7 +11,7 @@ interface SidebarLogoProps {
 const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
   const [files, setFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const { logoUrl } = useSidebarLogoStore();
+  const { logoUrl, setLogoUrl } = useSidebarLogoStore();
 
   const setMediaFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
@@ -49,8 +49,15 @@ const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
           validFiles.push(file);
         }
       });
+
       setFiles(validFiles);
       onFilesChange(validFiles);
+
+      if (validFiles[0]) {
+        const objectURL = URL.createObjectURL(validFiles[0]);
+        setLogoUrl(objectURL);
+      }
+
       e.target.value = '';
     });
   };
@@ -59,6 +66,10 @@ const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
     const filesData = files.filter((_, i) => i !== index);
     setFiles(filesData);
     onFilesChange(filesData);
+
+    if (filesData.length === 0) {
+      setLogoUrl(null);
+    }
   };
 
   const triggerFileInput = () => fileInputRef.current?.click();

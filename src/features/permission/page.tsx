@@ -1,76 +1,173 @@
+import DebouncedSearchInput from '@/components/common/debounced-input';
+import Loader from '@/components/common/loaders/loader';
 import SEO from '@/components/common/seo';
-import { Typography } from '@/components/common/typography';
-import CheckboxField from '@/components/form/checkbox-field';
 import { Button } from '@/components/ui/button';
-import { Fragment } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
+import { Paths } from '@/constants';
+import { useRouteNavigator } from '@/hooks';
+import { search } from '@/http/generic-api';
+import { useDialogStore, usePermissionsStore, useSidebarStore } from '@/stores';
+import { Role } from '@/types/employee';
+import cn from '@/utils/cn';
+import { Edit, Trash } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Fragment } from 'react/jsx-runtime';
+import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
-import LoadingButton from '@/components/common/loading-button';
+import Pagination from '../shared/pagination';
+import DeletePermission from './components/delete-permission';
 
-const modules = ['Employees' , 'Attendance', 'Leaves', 'Rating', 'Policies'];
-const actions = ['View', 'Create', 'Edit', 'Delete'];
+const RatingFactors = () => {
+  const { onDialogChange } = useDialogStore();
+  const { goToRoute } = useRouteNavigator();
+  const { expanded } = useSidebarStore();
+  const [loading, setLoading] = useState<boolean>(false);
+  const {
+    entities: items,
+    pageNo,
+    pageSize,
+    filters,
+    setFilters,
+    setEntities,
+    totalRecords,
+    setPageNumber,
+    setPageSize,
+    isNextDisabled,
+    isPrevDisabled,
+  } = usePermissionsStore();
 
-type FormValues = {
-  [module: string]: {
-    [action: string]: boolean;
+  const onSearch = (value: string) => {
+    if (value === 'All') {
+      setFilters({});
+    } else {
+      setFilters({ search: value });
+    }
   };
-};
 
-const Permission = () => {
-  const methods = useForm<FormValues>({
-    defaultValues: modules.reduce((acc, module) => {
-      acc[module] = actions.reduce(
-        (a, action) => {
-          a[action] = false;
-          return a;
-        },
-        {} as Record<string, boolean>,
-      );
-      return acc;
-    }, {} as FormValues),
-  });
-
-  const { control, handleSubmit } = methods;
-
-  const onSubmit = (data: FormValues) => {
-    console.log('Submitted Permissions:', data);
+  const fetch = async () => {
+    try {
+      setLoading(true);
+      const response = await search<Role>('roles', {
+        pageNo,
+        pageSize,
+        query: { ...filters },
+      });
+      if (response) {
+        setEntities(response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  useEffect(() => {
+    fetch();
+  }, [pageNo, pageSize, filters]);
+
+  useEffect(() => {
+    return () => setFilters({});
+  }, []);
 
   return (
     <Fragment>
       <Header>
-        <HeaderPageTitle>Permission</HeaderPageTitle>
+        <HeaderPageTitle>Permissions</HeaderPageTitle>
+
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
-      <SEO title="Permission | Bteam" description="Permission page for Bteam" name="Bteam" type="webapp" />
+      <SEO title="Permissions | Bteam" description="Permissions page for Bteam" name="Bteam" type="webapp" />
 
-      <FormProvider {...methods}>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-10 gap-10">
-          <div className="flex flex-col items-center space-y-6 rounded-lg p-6 bg-white">
-            {modules.map((module) => (
-              <div key={module} className="flex border-b space-x-8 p-2">
-                <Typography variant="table" className="font-medium mt-1">
-                  {module}
-                </Typography>
-                <div className="max-">
-                  {actions.map((action) => (
-                    <div className="flex items-center space-y-2 space-x-2" key={action}>
-                      <CheckboxField name={`${module}.${action}`} control={control} />
-                      <Typography variant="table">{action}</Typography>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
+        <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-3 items-center ">
+          <Button variant="primary" className="w-max" onClick={() => goToRoute(Paths.PERMISSION_ADD)}>
+            + Give Permissions
+          </Button>
+        </div>
+      </div>
+
+      <Fragment>
+        <div
+          className={cn(
+            'bg-white shadow-lg h-[calc(100dvh-240px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-190px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+            expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
+          )}
+        >
+          <table className="md:w-full w-max text-left">
+            <thead className="text-[#a9abac] text-xs">
+              <tr className="h-12 border-b">
+                <th className="pl-10 font-thin">Role</th>
+                <th className="font-thin">Description</th>
+                <th className="font-thin text-end pr-10">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="w-max">
+              {loading ? (
+                <tr>
+                  <td colSpan={2}>
+                    <div className="h-96 flex justify-center items-center">
+                      <Loader />
                     </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
+                  </td>
+                </tr>
+              ) : (
+                items?.map((item) => (
+                  <tr key={item.id} className="hover:bg-[#F2F2F2] ">
+                    <td className="pl-10">
+                      <span className="text-[#4a4949] w-max text-xs capitalize">{item?.name}</span>
+                    </td>
 
-          <div className="flex items-center justify-center">
-            <LoadingButton className='px-10'>Save</LoadingButton>
-          </div>
-        </form>
-      </FormProvider>
+                    <td className=" ">
+                      <span className="text-[#4a4949] w-max text-xs capitalize">{item?.description}</span>
+                    </td>
+
+                    <td className="pr-8 p-2">
+                      <div className="flex gap-2 justify-end">
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          onClick={() => goToRoute('/permission/' + item.id)}
+                          className="border-primary"
+                        >
+                          <Edit size={16} />
+                        </Button>
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          className="border-red-500 text-red-500"
+                          onClick={() => onDialogChange('delete-work-shift', true, { id: item?.id })}
+                        >
+                          <Trash size={16} />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+
+              {items.length === 0 && (
+                <tr>
+                  <td align="center" colSpan={4}>
+                    <EntitiesNotFound name="Permissions" />
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Fragment>
+      <Pagination
+        pageNo={pageNo}
+        pageSize={pageSize}
+        totalRecords={totalRecords}
+        isNextDisabled={isNextDisabled}
+        isPrevDisabled={isPrevDisabled}
+        setPageNumber={setPageNumber}
+        setPageSize={setPageSize}
+      />
+      <DeletePermission dialogKey='delete-work-shift' />
     </Fragment>
   );
 };
-
-export default Permission;
+export default RatingFactors;

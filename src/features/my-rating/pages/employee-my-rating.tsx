@@ -108,7 +108,6 @@ const EmployeeMyRating = () => {
                   <th className="px-2 font-thin">Designation</th>
                   <th className="px-2 font-thin">Current Rating</th>
                   <th className="px-2 pr-5 text-end font-thin">Comments</th>
-                  {/* <th className="px-2 text-end font-thin pr-5">Action</th> */}
                 </tr>
               </thead>
               <tbody>
@@ -160,18 +159,6 @@ const EmployeeMyRating = () => {
                           : 'N/A'}
                       </Typography>
                     </td>
-
-                    {/* <td className="pr-10 p-3 flex justify-end items-end">
-                      <img
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          deleteRating(item?.id);
-                        }}
-                        className="h-3 w-3 cursor-pointer"
-                        src="/images/trash.svg"
-                        alt=""
-                      />
-                    </td> */}
                   </tr>
                 ))}
 
