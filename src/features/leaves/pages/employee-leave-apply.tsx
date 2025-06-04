@@ -43,6 +43,7 @@ const EmployeeLeaveApply = () => {
     isNextDisabled,
     isPrevDisabled,
     setFilters,
+    reset,
   } = useLeaveStore();
 
   const onSearch = (value: string) => {
@@ -90,6 +91,13 @@ const EmployeeLeaveApply = () => {
   useEffect(() => {
     fetch();
   }, [pageNo, pageSize, filters]);
+
+  useEffect(() => {
+    return () => {
+      setFilters({});
+      reset();
+    };
+  }, []);
 
   return (
     <Fragment>
