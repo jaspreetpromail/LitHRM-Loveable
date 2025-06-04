@@ -59,13 +59,12 @@ const AdminDashboard = () => {
     },
   ];
   const user = useAuthStore((store) => store.user);
-  const { entities: leaves, setEntities } = useLeaveStore();
-  const { entities, setEntities: setPendingEntities } = useLeavePendigsStore();
+  const { entities: leaves, setEntities, reset } = useLeaveStore();
+  const { entities, setEntities: setPendingEntities, reset: restPending } = useLeavePendigsStore();
   const { action, setAction } = useActionStore();
   const { onDialogChange } = useDialogStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
   const { loading: permisonLoading, hasPermission } = usePermissionService('leaves');
-  
 
   const fetch = async () => {
     const response = await search<ILeave>('leaves/dashboard/search', {
@@ -91,18 +90,18 @@ const AdminDashboard = () => {
   };
 
   const fetchAgain = () => {
-    if (hasPermission('dashboardSearch') && !permisonLoading) {
+    if (!permisonLoading && hasPermission('dashboardSearch')) {
       fetch();
       fetchPending();
     }
   };
 
   useEffect(() => {
-    if (hasPermission('dashboardSearch') && !permisonLoading) {
+    if (!permisonLoading && hasPermission('dashboardSearch')) {
       fetchPending();
       fetch();
     }
-  }, []);
+  }, [permisonLoading]);
 
   const checkInOut = () => {
     onDialogChange('checkInOut', true);
@@ -117,6 +116,13 @@ const AdminDashboard = () => {
   const deleteLeave = (id: string) => {
     onDialogChange('deleteLeave', true, id);
   };
+
+  useEffect(() => {
+    return () => {
+      reset();
+      restPending();
+    };
+  }, []);
 
   return (
     <Fragment>
