@@ -17,6 +17,7 @@ import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import DeletePolicy from '../components/delete-policy';
+import { usePermissionService } from '@/services/permisions';
 
 const AdminPolicies: React.FC = () => {
   const { expanded } = useSidebarStore();
@@ -24,6 +25,8 @@ const AdminPolicies: React.FC = () => {
   const role = user?.role?.code;
   const { onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
+  const { hasPermission } = usePermissionService('policies');
+
   const {
     pageNo,
     pageSize,
@@ -70,9 +73,11 @@ const AdminPolicies: React.FC = () => {
       <SEO title="Policies | Bteam" description="Policies page for Bteam" name="Bteam" type="webapp" />
       {role !== 'EMPLOYEE' && (
         <div className="flex justify-end gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_POLICY)}>
-            + Add Policy
-          </Button>
+          {hasPermission('create') && (
+            <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_POLICY)}>
+              + Add Policy
+            </Button>
+          )}
         </div>
       )}
 
@@ -121,27 +126,34 @@ const AdminPolicies: React.FC = () => {
 
                     <td className="p-2">
                       <div className="flex justify-end items-center pr-8 gap-2">
-                        <Button onClick={() => navigate(Paths.POLICIES + '/' + item?.id)} size={'sm'}>
-                          View
-                        </Button>
+                        {hasPermission('get') && (
+                          <Button onClick={() => navigate(Paths.POLICIES + '/' + item?.id)} size={'sm'}>
+                            View
+                          </Button>
+                        )}
+
                         {role !== 'EMPLOYEE' && (
                           <>
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              onClick={() => navigate('/policies/edit/' + item.id)}
-                              className="border-primary"
-                            >
-                              <Edit size={16} />
-                            </Button>
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              className="border-red-500 text-red-500"
-                              onClick={(e) => deletePolicy(item?.id)}
-                            >
-                              <Trash size={16} />
-                            </Button>
+                            {hasPermission('update') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                onClick={() => navigate('/policies/edit/' + item.id)}
+                                className="border-primary"
+                              >
+                                <Edit size={16} />
+                              </Button>
+                            )}
+                            {hasPermission('delete') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                className="border-red-500 text-red-500"
+                                onClick={(e) => deletePolicy(item?.id)}
+                              >
+                                <Trash size={16} />
+                              </Button>
+                            )}
                           </>
                         )}
                       </div>

@@ -3,18 +3,22 @@ import { useMediaQuery } from '@/hooks';
 import { useSidebarStore } from '@/stores/sidebar';
 import cn from '@/utils/cn';
 import { ChevronRight, Menu } from 'lucide-react';
-import { Fragment, useEffect } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import './../shared.scss';
 import { useAuthStore } from '@/stores';
 import { useSidebarLogoStore } from '@/stores/sidebar-logo';
+import { get, search } from '@/http/generic-api';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const SIDEBAR_ITEMS = [
   {
     path: Paths.DASHBOARD,
     title: 'Dashboard',
     extras: false,
+    default: true,
     options: [],
+    name: 'dashboard',
     roles: ['ORGANIZATION', 'EMPLOYEE'],
   },
   {
@@ -22,6 +26,8 @@ const SIDEBAR_ITEMS = [
     title: 'Employees',
     extras: false,
     options: [],
+    default: false,
+    name: 'profiles',
     roles: ['ORGANIZATION'],
   },
   {
@@ -29,6 +35,8 @@ const SIDEBAR_ITEMS = [
     title: 'Attendance',
     extras: false,
     options: [],
+    default: false,
+    name: 'attendances',
     roles: ['ORGANIZATION', 'EMPLOYEE'],
   },
 
@@ -36,22 +44,29 @@ const SIDEBAR_ITEMS = [
     path: Paths.TIMELINES,
     title: 'Timelines',
     extras: false,
+    default: true,
     options: [],
+    name: 'timeLines',
     roles: ['ORGANIZATION'],
   },
   {
     path: Paths.LEAVES,
     title: 'Leaves',
     extras: true,
+    name: 'leaves',
     options: [
       {
         path: Paths.LEAVES_LIST,
         title: 'Leaves List',
         extras: false,
+        defalut: false,
+        name: 'leaves', 
       },
       {
         path: Paths.LEAVE_TYPES,
         title: 'Leave Types',
+        name: 'leaveTypes',
+        default: false,
         extras: false,
       },
 
@@ -59,13 +74,18 @@ const SIDEBAR_ITEMS = [
         path: Paths.LEAVE_BALANCE,
         title: 'Leave Balance',
         extras: false,
+        name: 'leaveBalances',
+        defalut: false,
       },
       {
         path: Paths.LEAVE_NOTICE_RULE,
         title: 'Leave Rules',
+        name: 'leaveRules',
+        defalut: false,
         extras: false,
       },
     ],
+    default: false,
     roles: ['ORGANIZATION'],
   },
   {
@@ -73,6 +93,7 @@ const SIDEBAR_ITEMS = [
     title: 'Rating',
     extras: false,
     options: [],
+    name: 'assignedRatings',
     roles: ['ORGANIZATION'],
   },
   {
@@ -80,6 +101,8 @@ const SIDEBAR_ITEMS = [
     title: 'Salary',
     extras: false,
     options: [],
+    name: 'salaries',
+    default: false,
     roles: ['ORGANIZATION'],
   },
 
@@ -88,6 +111,8 @@ const SIDEBAR_ITEMS = [
     title: 'Notice Board',
     extras: false,
     options: [],
+    name: 'noticeBoard',
+    default: true,
     roles: ['ORGANIZATION'],
   },
   {
@@ -95,6 +120,8 @@ const SIDEBAR_ITEMS = [
     title: 'Policies',
     extras: false,
     options: [],
+    name: 'policies',
+    default: false,
     roles: ['ORGANIZATION'],
   },
   {
@@ -102,6 +129,8 @@ const SIDEBAR_ITEMS = [
     title: 'Projects',
     extras: false,
     options: [],
+    name: 'projects',
+    default: false,
     roles: ['ORGANIZATION'],
   },
   {
@@ -109,6 +138,8 @@ const SIDEBAR_ITEMS = [
     title: 'Calendar',
     extras: false,
     options: [],
+    name: 'holidays',
+    default: false,
     roles: ['ORGANIZATION'],
   },
   // {
@@ -123,49 +154,67 @@ const SIDEBAR_ITEMS = [
     title: 'Work Shift',
     extras: false,
     options: [],
+    name: "workWeekAndShifts",
     roles: ['ORGANIZATION'],
+    default: false,
   },
 
   {
     path: Paths.ADMINISTRATOR,
     title: 'Administrator',
     extras: true,
+    name: 'administrator',
+    default: false,
     roles: ['ORGANIZATION'],
     options: [
       {
         path: Paths.DEPARTMENT,
         title: 'Department',
         extras: false,
+        default: false,
+        name: 'departments',
       },
       {
         path: Paths.DESIGNATION,
         title: 'Designation',
         extras: false,
+        default: false,
+        name: 'designations',
       },
       {
         path: Paths.RATING_FACTORS,
         title: 'Rating Factors',
         extras: false,
+        default: false,
+        name: 'ratingFactors',
       },
       {
         path: Paths.VALUES,
         title: 'Values',
         extras: false,
+        default: false,
+        name: 'ratingValues',
       },
       {
         path: Paths.RATING_MANAGEMENT,
         title: 'Rating Management',
         extras: false,
+        default: false,
+        name: 'departmentRatingFactors',
       },
       {
         path: Paths.SALARY_STRUCTURE,
         title: 'Salary Structure',
+        default: false,
+        name: 'salaryStructureTypes',
         extras: false,
       },
       {
         path: Paths.CUSTOMIZATION,
         title: 'Customization',
+        default: false,
         extras: false,
+        name: 'customizations',
       },
     ],
   },
@@ -177,6 +226,8 @@ const SIDEBAR_ITEMS = [
     title: 'Leaves',
     extras: false,
     options: [],
+    name: 'leaves',
+    default: false,
     roles: ['EMPLOYEE'],
   },
   {
@@ -184,6 +235,8 @@ const SIDEBAR_ITEMS = [
     title: 'Rating',
     extras: false,
     options: [],
+    name: 'rating',
+    default: false,
     roles: ['EMPLOYEE'],
   },
   {
@@ -191,6 +244,8 @@ const SIDEBAR_ITEMS = [
     title: 'Notice Board',
     extras: false,
     options: [],
+    name: 'noticeBoard',
+    default: false,
     roles: ['EMPLOYEE'],
   },
   {
@@ -198,6 +253,8 @@ const SIDEBAR_ITEMS = [
     title: 'Policies',
     extras: false,
     options: [],
+    name: 'policies',
+    default: false,
     roles: ['EMPLOYEE'],
   },
   {
@@ -205,6 +262,8 @@ const SIDEBAR_ITEMS = [
     title: 'Calendar',
     extras: false,
     options: [],
+    default: false,
+    name: 'calendar',
     roles: ['EMPLOYEE'],
   },
   {
@@ -212,6 +271,8 @@ const SIDEBAR_ITEMS = [
     title: 'Clients',
     extras: false,
     options: [],
+    name: 'clients',
+    default: false,
     roles: ['SUPER_ADMIN'],
   },
   {
@@ -219,15 +280,78 @@ const SIDEBAR_ITEMS = [
     title: 'Permission',
     extras: false,
     options: [],
+    default: false,
+    name: 'permission',
     roles: ['SUPER_ADMIN'],
   },
 ];
 
 const Sidebar = (): JSX.Element => {
   const { expanded, toggleExpanded, isSmallExpanded, expandedMenus, setExpandedMenus } = useSidebarStore();
+  const [loading, setLoading] = useState<boolean>(false);
   const { user } = useAuthStore();
+  const [permissions, setPermissions] = useState<any>(null);
+  const [role, setRole] = useState<any>(null);
+
   const role_type = user!.role?.code;
-  const tabs = SIDEBAR_ITEMS.filter((tab) => tab.roles.includes(role_type));
+
+  const fetch = async () => {
+    try {
+      setLoading(true);
+      const response = await search('permissions', {
+        serverPaging: false,
+        query: { type: 'ui' },
+      });
+      if (response) setPermissions(response.items);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchRole = async () => {
+    try {
+      setLoading(true);
+      const response = await get('roles', { id: user?.role.id });
+      if (response) setRole(response);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const hasPermission = (tab: string): boolean => {
+    if (!permissions || !role?.permissions) return false;
+
+    const filteredPermissions = permissions.filter((item: any) => role.permissions.includes(item.id));
+    const v = filteredPermissions.some((item: any) => item.module === tab);
+    return v;
+  };
+
+  const tabs = SIDEBAR_ITEMS.filter((tab) => {
+    const isVisibleToRole = tab.roles.includes(role_type);
+    if (!isVisibleToRole) return false;
+
+    if (role_type === 'SUPER_ADMIN') return true;
+
+    if(tab.extras) return true
+
+    if (tab.default) return true;
+    return hasPermission(tab.name);
+
+  }).map((item) => {
+    if (item.options?.length) {
+      const filtered_options = item.options.filter((option) => hasPermission(option.name));
+      return {
+        ...item,
+        options: filtered_options,
+      };
+    }
+    return item;
+  });
+
   const isAboveMediumScreens = useMediaQuery('(max-width:768px)');
   const { logoUrl } = useSidebarLogoStore();
 
@@ -236,6 +360,13 @@ const Sidebar = (): JSX.Element => {
       isSmallExpanded();
     }
   }, [isAboveMediumScreens]);
+
+  useEffect(() => {
+    if (role_type !== 'SUPER_ADMIN') {
+      fetchRole();
+      fetch();
+    }
+  }, []);
 
   return (
     <aside
@@ -263,7 +394,10 @@ const Sidebar = (): JSX.Element => {
         />
       </div>
       <div className="flex gap-3 pt-4 flex-col overflow-scroll h-[calc(100dvh-104px)] no-scrollbar ">
-        {tabs.length > 0 &&
+        {loading ? (
+          <SidebarNavItemSkeleton />
+        ) : (
+          tabs.length > 0 &&
           tabs.map((menu, index) => (
             <Fragment key={index}>
               {menu.extras ? (
@@ -409,10 +543,25 @@ const Sidebar = (): JSX.Element => {
                   </NavLink>
                 ))}
             </Fragment>
-          ))}
+          ))
+        )}
       </div>
     </aside>
   );
 };
 
 export default Sidebar;
+export function SidebarNavItemSkeleton() {
+  return (
+    <>
+      {Array.from({ length: 15 }).map((_, index) => (
+        <Skeleton
+          key={index}
+          className="flex items-center gap-3.5 py-3 px-4  rounded-md bg-sidebar-tab-color border-l-2 border-transparent"
+        >
+          <div className="w-24 h-5  rounded" />
+        </Skeleton>
+      ))}
+    </>
+  );
+}

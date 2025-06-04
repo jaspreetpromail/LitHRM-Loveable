@@ -1,16 +1,22 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
+import SEO from '@/components/common/seo';
+import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
 import { STATUS } from '@/constants/select-options';
+import { useRouteNavigator } from '@/hooks';
 import { create, search } from '@/http/generic-api';
+import { usePermissionService } from '@/services/permisions';
 import { useAuthStore, useDepartmentsStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
+import { AuthModel } from '@/types/auth';
 import { IEmployee } from '@/types/employee';
 import { IDepartment } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
+import { Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
@@ -18,11 +24,6 @@ import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import DeleteEmployee from './components/delete-employee';
-import { Typography } from '@/components/common/typography';
-import { Trash } from 'lucide-react';
-import SEO from '@/components/common/seo';
-import { useRouteNavigator } from '@/hooks';
-import { AuthModel } from '@/types/auth';
 
 interface IAccess {
   userId?: string;
@@ -51,6 +52,7 @@ const Employees = () => {
 
   const { expanded } = useSidebarStore();
   const { goToRoute } = useRouteNavigator();
+  const { loading, hasPermission } = usePermissionService('users');
 
   const fetch = async () => {
     try {
@@ -167,9 +169,11 @@ const Employees = () => {
           onChange={onSelectChange}
         />
         <div className="flex justify-end w-full items-end">
-          <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
-            + Add Employee
-          </Button>
+          {hasPermission('create') && (
+            <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
+              + Add Employee
+            </Button>
+          )}
         </div>
       </div>
 
@@ -258,17 +262,19 @@ const Employees = () => {
                     </td>
                     <td className="pr-5 p-2 text-end">
                       <div className="flex gap-2">
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-red-500 text-red-500"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            deleteEmployee(user.id);
-                          }}
-                        >
-                          <Trash size={16} />
-                        </Button>
+                        {hasPermission('delete') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="border-red-500 text-red-500"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteEmployee(user.id);
+                            }}
+                          >
+                            <Trash size={16} />
+                          </Button>
+                        )}
                       </div>
                     </td>
                   </tr>

@@ -1,43 +1,52 @@
 import { Typography } from '@/components/common/typography';
 import { X } from 'lucide-react';
-import { Fragment, forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 
 interface FaviconProps {
   onFilesChange: (files: File[]) => void;
 }
 
-export interface FaviconHandle {
-  commitFavicon: () => void;
-}
-
-const Favicon = forwardRef<FaviconHandle, FaviconProps>(({ onFilesChange }, ref) => {
+const Favicon = ({ onFilesChange }: FaviconProps) => {
   const [files, setFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  const updateFavicon = (file: File) => {
+    const faviconUrl = URL.createObjectURL(file);
+    document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
+    const link = Object.assign(document.createElement('link'), {
+      rel: 'icon',
+      href: faviconUrl,
+      type: file.type,
+    });
+    document.head.appendChild(link);
+    toast.success('Favicon updated!');
+  };
+
   const setMediaFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
-    const selected = Array.from(e.target.files);
+    const selected = Array.from(e.target.files).slice(0, 1);
     const validFiles: File[] = [];
 
-    const checkDimensions = (file: File): Promise<boolean> => new Promise((resolve) => {
-      if (!file.type.startsWith('image')) {
-        toast.error(`"${file.name}" is not an image.`);
-        return resolve(false);
-      }
-      const img = new Image();
-      const objectURL = URL.createObjectURL(file);
-      img.onload = () => {
-        URL.revokeObjectURL(objectURL);
-        resolve(img.width === 68 && img.height === 68);
-      };
-      img.onerror = () => {
-        URL.revokeObjectURL(objectURL);
-        toast.error(`Could not load "${file.name}".`);
-        resolve(false);
-      };
-      img.src = objectURL;
-    });
+    const checkDimensions = (file: File): Promise<boolean> =>
+      new Promise((resolve) => {
+        if (!file.type.startsWith('image')) {
+          toast.error(`"${file.name}" is not an image.`);
+          return resolve(false);
+        }
+        const img = new Image();
+        const objectURL = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(objectURL);
+          resolve(img.width === 68 && img.height === 68);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectURL);
+          toast.error(`Could not load "${file.name}".`);
+          resolve(false);
+        };
+        img.src = objectURL;
+      });
 
     Promise.all(selected.map(checkDimensions)).then((results) => {
       selected.forEach((file, i) => {
@@ -47,25 +56,11 @@ const Favicon = forwardRef<FaviconHandle, FaviconProps>(({ onFilesChange }, ref)
       if (validFiles.length) {
         setFiles(validFiles);
         onFilesChange(validFiles);
+        updateFavicon(validFiles[0]); 
       }
       e.target.value = '';
     });
   };
-
-  const commitFavicon = () => {
-    if (!files.length) return toast.error('No favicon selected.');
-    const faviconUrl = URL.createObjectURL(files[0]);
-    document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
-    const link = Object.assign(document.createElement('link'), {
-      rel: 'icon',
-      href: faviconUrl,
-      type: files[0].type,
-    });
-    document.head.appendChild(link);
-    toast.success('Favicon updated!');
-  };
-
-  useImperativeHandle(ref, () => ({ commitFavicon }));
 
   const removeMedia = (index: number) => {
     const updatedFiles = files.filter((_, i) => i !== index);
@@ -73,7 +68,11 @@ const Favicon = forwardRef<FaviconHandle, FaviconProps>(({ onFilesChange }, ref)
     onFilesChange(updatedFiles);
   };
 
-  useEffect(() => () => files.forEach((file) => URL.revokeObjectURL(file as any)), [files]);
+  useEffect(() => {
+    return () => {
+      files.forEach((file) => URL.revokeObjectURL(file as any));
+    };
+  }, [files]);
 
   return (
     <Fragment>
@@ -138,8 +137,6 @@ const Favicon = forwardRef<FaviconHandle, FaviconProps>(({ onFilesChange }, ref)
       </div>
     </Fragment>
   );
-});
-
-Favicon.displayName = 'Favicon';
+};
 
 export default Favicon;

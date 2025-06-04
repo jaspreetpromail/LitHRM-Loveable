@@ -50,7 +50,7 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
   const user = useAuthStore((s) => s.user);
   const { dialogs, onDialogChange, data } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
 
   const { entities, setEntities } = useEmployeeStore();
 
@@ -65,7 +65,9 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
 
   const fetchEmployee = async () => {
     try {
+      setLoading(true)
       const response = await search<IEmployee>('profiles', { serverPaging: false, query: { status: 'active' } });
+      setLoading(false)
       if (response) setEntities(response);
     } catch (error) {
       toast.error('Error getting Employees ');
@@ -137,7 +139,7 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
 
           <div className=" flex justify-center ml-1 gap-3">
             <LoadingButton
-              isLoading={loading}
+              isLoading={isLoading}
               className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
             >
               Generate

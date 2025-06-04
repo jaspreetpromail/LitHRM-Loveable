@@ -6,7 +6,7 @@ import { create } from '@/http/generic-api';
 import { useAuthStore, useDialogStore } from '@/stores';
 import { IAddFactor, IRatingFactor } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -25,6 +25,7 @@ export type FactorDetailsInput = z.TypeOf<typeof Schema>;
 const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgian }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
   const user = useAuthStore((s) => s.user);
+  const [isLoading, setLoading] = useState(false);
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -35,19 +36,27 @@ const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgian }) => {
   });
 
   const onSubmit: SubmitHandler<FactorDetailsInput> = async (values) => {
-    const payload = {
-      ...values,
-      description: values.description || 'No description provided',
-      organization: user?.organization?.id as string,
-    };
+  const payload = {
+    ...values,
+    description: values.description || 'No description provided',
+    organization: user?.organization?.id as string,
+  };
 
+  setLoading(true);
+
+  try {
     const res = await create<IAddFactor, IRatingFactor>('ratingFactors', payload);
     if (res) {
       onDialogChange(dialogKey, false);
       fetchAgian();
       form.reset();
     }
-  };
+  } catch (error) {
+    console.error('Failed to add factor:', error);
+  } finally {
+    setLoading(false);
+  }
+};
 
   useEffect(() => {
     return () => form.reset();
@@ -63,7 +72,10 @@ const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgian }) => {
             </div>
           </div>
           <div className=" flex justify-center ml-1 gap-3 mt-4">
-            <LoadingButton className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary">
+            <LoadingButton
+              isLoading={isLoading}
+              className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
+            >
               Save
             </LoadingButton>
           </div>

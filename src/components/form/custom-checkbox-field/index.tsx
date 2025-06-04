@@ -11,6 +11,7 @@ type CheckboxFieldProps<TFieldValues extends FieldValues, TFieldName extends Fie
   isMandatory?: boolean;
   className?: string;
   formClass?: string;
+  onChange?: () => void;
   value: string; // Required: the string to toggle in array
 };
 
@@ -23,6 +24,7 @@ const CustomOptionsCheckboxField = <TFieldValues extends FieldValues, TFieldName
   className,
   formClass,
   value,
+  onChange,
 }: CheckboxFieldProps<TFieldValues, TFieldName>) => {
   return (
     <FormField
@@ -38,6 +40,7 @@ const CustomOptionsCheckboxField = <TFieldValues extends FieldValues, TFieldName
               <FormControl>
                 <Checkbox
                   checked={isChecked}
+                  onChange={onChange}
                   onCheckedChange={(checked) => {
                     const updated = checked ? [...currentArray, value] : currentArray.filter((v) => v !== value);
 

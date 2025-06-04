@@ -1,7 +1,9 @@
+import LoadingButton from '@/components/common/loading-button';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
+import { useState } from 'react';
 
 interface DeleteAttendanceProps {
   dialogKey: string;
@@ -10,22 +12,26 @@ interface DeleteAttendanceProps {
 
 const DeleteAttendance: React.FC<DeleteAttendanceProps> = ({ dialogKey, fetchAgain }) => {
   const { data, dialogs, onDialogChange } = useDialogStore();
+    const [isLoading, setLoading] = useState(false);
+  
 
   const deleteAttendance = async () => {
+    setLoading(true)
     await remove('attendances', data);
+    setLoading(false)
     onDialogChange(dialogKey, false);
     fetchAgain();
   };
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className='md:max-w-[495px] max-w-[350px] rounded-md'>
-      <DialogHeader>
+      <DialogContent className="md:max-w-[495px] max-w-[350px] rounded-md">
+        <DialogHeader>
           <DialogTitle>Delete Attendance</DialogTitle>
         </DialogHeader>
         <div className="flex items-center gap-2">
           <DialogDescription>Are you sure you really wanna Delete Attendance ?</DialogDescription>
-          <Button onClick={deleteAttendance}>Yes</Button>
+          <LoadingButton onClick={deleteAttendance}isLoading={isLoading}>Yes</LoadingButton>
         </div>
       </DialogContent>
     </Dialog>

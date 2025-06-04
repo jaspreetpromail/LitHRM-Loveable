@@ -4,6 +4,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useDialogStore } from '@/stores/dialog';
 import { create } from '@/http/generic-api';
 import { User } from '@/types/employee';
+import { useState } from 'react';
+import LoadingButton from '@/components/common/loading-button';
 
 interface LogoutProps {
   dialogKey: string;
@@ -12,11 +14,19 @@ interface LogoutProps {
 const Logout: React.FC<LogoutProps> = ({ dialogKey }) => {
   const store = useAuthStore();
   const { dialogs, onDialogChange } = useDialogStore();
+  const [loading, setLoading] = useState(false);
 
   const logout = async () => {
-    await create<any, User>('auths/logout', {});
-    store.logout();
-    onDialogChange(dialogKey, false);
+    try {
+      setLoading(true);
+      await create<any, User>('auths/logout', {});
+      store.logout();
+      onDialogChange(dialogKey, false);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -27,7 +37,9 @@ const Logout: React.FC<LogoutProps> = ({ dialogKey }) => {
         </DialogHeader>
         <div className="flex items-center gap-2">
           <DialogDescription>Are you sure you really wanna logout ?</DialogDescription>
-          <Button onClick={logout}>Yes</Button>
+          <LoadingButton isLoading={loading} onClick={logout}>
+            Yes
+          </LoadingButton>
         </div>
       </DialogContent>
     </Dialog>

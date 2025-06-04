@@ -51,6 +51,7 @@ const useAssetsStore = createEntityStore<IRAssets>('assets');
 const useIncentivesStore = createEntityStore<any>('incentives');
 const useWeeklyAttendanceChartStore = createEntityStore<IWeeklyData>('weekly-attendance-chart');
 const useClientsStore = createEntityStore<any>('clients');
+const usePermissionsStore = createEntityStore<any>('permissions');
 
 const resetStore = () => {
   useWeeklyAttendanceChartStore.getState().reset?.();
@@ -91,6 +92,7 @@ const resetStore = () => {
   useAssetsStore.getState().reset?.();
   useIncentivesStore.getState().reset?.();
   useClientsStore.getState().reset?.();
+  usePermissionsStore.getState().reset?.();
 };
 
 const resetStoreWithoutAuth = () => {
@@ -174,4 +176,5 @@ export {
   useValuesStore,
   useWeeklyAttendanceChartStore,
   useWorkShiftStore,
+  usePermissionsStore,
 };

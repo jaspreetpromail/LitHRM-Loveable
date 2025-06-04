@@ -25,7 +25,7 @@ export type DepartmentDetailsInput = z.TypeOf<typeof Schema>;
 const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey, fetchAgain }) => {
   const user = useAuthStore((store) => store.user);
   const { dialogs, onDialogChange } = useDialogStore();
-  const [loading, setLoading] = useState(false);
+    const [isLoading, setLoading] = useState(false);
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -69,7 +69,7 @@ const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey, fetchAgain }) 
           </div>
           <div className=" flex justify-center ml-1 gap-3 mt-4">
             <LoadingButton
-              isLoading={loading}
+              isLoading={isLoading}
               className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
             >
               Save

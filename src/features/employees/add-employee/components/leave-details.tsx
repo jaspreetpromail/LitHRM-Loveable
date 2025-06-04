@@ -47,8 +47,10 @@ const LeaveDetails = () => {
   });
 
   const onSubmit: SubmitHandler<LeaveDetailsInput> = async (values) => {
+  try {
     setFormData({ leaveDetails: values });
     completeStep(EmployeeFormSteps.LeaveDetails);
+
     const payload = {
       user: {
         fullName: personalInfo?.fullName,
@@ -81,9 +83,13 @@ const LeaveDetails = () => {
     };
 
     await create<IAddEmployee, IEmployee>('users', payload);
+  } catch (error) {
+    console.error('Failed to create employee:', error);
+  } finally {
     reset();
     navigate(Paths.EMPLOYEES);
-  };
+  }
+};
 
   return (
     <Form {...form}>

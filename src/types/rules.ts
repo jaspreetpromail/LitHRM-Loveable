@@ -9,6 +9,7 @@ export interface ILeaveType {
   salaryDeductionMultiplier?: number;
   createdAt?: string;
   updatedAt?: string;
+  options: string[];
 }
 
 export interface INoticeRule {
