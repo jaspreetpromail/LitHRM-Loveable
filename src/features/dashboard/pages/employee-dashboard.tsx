@@ -102,7 +102,7 @@ const EmployeeDashboard = () => {
       fetchPending();
       fetch();
     }
-  }, []);
+  }, [permisonLoading]);
 
   const checkInOut = () => {
     onDialogChange('checkInOut', true);
