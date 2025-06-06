@@ -47,7 +47,6 @@ const Permission = () => {
   const [selectedPermissions, setSelectedPermissions] = useState<Set<string>>(new Set());
   const { id } = useParams();
   const [permissionsLoading, setPermissionsLoading] = useState<boolean>(false);
-  
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -174,15 +173,10 @@ const Permission = () => {
   return (
     <Fragment>
       <Header>
-        <HeaderPageTitle>{id ? 'Edit' : 'Add'} Permission</HeaderPageTitle>
+        <HeaderPageTitle>{id ? 'Edit' : 'Add'} Role</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
-      <SEO
-        title={`${id ? 'Edit' : 'Add'} Permission | Bteam`}
-        description="Permission page for Bteam"
-        name="Bteam"
-        type="webapp"
-      />
+      <SEO title={`${id ? 'Edit' : 'Add'} Role | Bteam`} description="Role page for Bteam" name="Bteam" type="webapp" />
 
       {permissionsLoading ? (
         <RoleFormSkeleton />
@@ -198,10 +192,10 @@ const Permission = () => {
                   control={form.control}
                   placeholder="Role Name"
                 />
-                <div className='flex items-center justify-center w-full md:w-max'>
-                <LoadingButton isLoading={loading} className="px-16 md:mt-8 lg:mx-auto">
-                  Save
-                </LoadingButton>
+                <div className="flex items-center justify-center w-full md:w-max">
+                  <LoadingButton isLoading={loading} className="px-16 md:mt-8 lg:mx-auto">
+                    Save
+                  </LoadingButton>
                 </div>
               </div>
               <TextAreaField
