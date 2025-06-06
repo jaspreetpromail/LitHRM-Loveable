@@ -51,6 +51,7 @@ const AdminLeaves = () => {
     isNextDisabled,
     isPrevDisabled,
     setFilters,
+    reset,
   } = useLeaveStore();
 
   const onSearch = (value: string) => {
@@ -128,6 +129,13 @@ const AdminLeaves = () => {
   const openLeave = (item: ILeave) => {
     onDialogChange('detailLeaves', true, item);
   };
+
+  useEffect(() => {
+    return () => {
+      setFilters({});
+      reset();
+    };
+  }, []);
 
   return (
     <Fragment>
