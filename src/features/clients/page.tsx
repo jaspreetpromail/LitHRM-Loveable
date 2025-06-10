@@ -4,7 +4,7 @@ import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { useClientsStore, useDialogStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
-import { Edit, Trash } from 'lucide-react';
+import { Edit, Info, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 import EntitiesNotFound from '../shared/entities-not-found';
@@ -15,6 +15,13 @@ import { CLIENT_STATUS } from '@/constants/select-options';
 import AddEditClient from './components/add-edit-client';
 import DeleteClient from './components/delete-client';
 import { search } from '@/http/generic-api';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import ResetPassword from './components/reset-password';
 
 const Clients = () => {
   const [isLoading, setLoading] = useState<boolean>(false);
@@ -47,6 +54,10 @@ const Clients = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const changePassword = (id: string) => {
+    onDialogChange('change-password', true, { id });
   };
 
   useEffect(() => {
@@ -129,23 +140,32 @@ const Clients = () => {
                           {client.status || 'na'}
                         </div>
                       </td>
-                      <td className="flex items-end p-2 pr-6 justify-end gap-3">
-                        {/* <Button
-                          size="sm"
-                          variant="outline"
-                          className="border-primary"
-                          onClick={() => onDialogChange('add-edit-client', true)}
-                        >
-                          <Edit size={16} />
-                        </Button> */}
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-red-500 text-red-500"
-                          onClick={() => onDialogChange('delete-client', true, { id: client?.id })}
-                        >
-                          <Trash size={16} />
-                        </Button>
+                      <td className="flex items-end p-2 pr-7 justify-end gap-3">
+                        <div className="flex justify-center items-center gap-3">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger className="focus:outline-none">
+                              <img src="/images/options.svg" className="w-5 h-5" alt="" />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  changePassword(client?.user?._id);
+                                  e.stopPropagation();
+                                }}
+                              >
+                                <Typography variant="small">Reset Password</Typography>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  onDialogChange('delete-client', true, { id: client?.id });
+                                  e.stopPropagation();
+                                }}
+                              >
+                                <Typography variant="small">Delete</Typography>
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -165,6 +185,7 @@ const Clients = () => {
       )}
       <AddEditClient fetchAgain={fetch} dialogKey="add-edit-client" />
       <DeleteClient fetch={fetch} dialogKey="delete-client" />
+      <ResetPassword dialogKey="change-password" />
     </Fragment>
   );
 };

@@ -60,7 +60,7 @@ const SIDEBAR_ITEMS = [
         title: 'Leaves List',
         extras: false,
         defalut: false,
-        name: 'leaves', 
+        name: 'leaves',
       },
       {
         path: Paths.LEAVE_TYPES,
@@ -154,7 +154,7 @@ const SIDEBAR_ITEMS = [
     title: 'Work Shift',
     extras: false,
     options: [],
-    name: "workWeekAndShifts",
+    name: 'workWeekAndShifts',
     roles: ['ORGANIZATION'],
     default: false,
   },
@@ -277,7 +277,7 @@ const SIDEBAR_ITEMS = [
   },
   {
     path: Paths.PERMISSION,
-    title: 'Permission',
+    title: 'Roles',
     extras: false,
     options: [],
     default: false,
@@ -336,11 +336,10 @@ const Sidebar = (): JSX.Element => {
 
     if (role_type === 'SUPER_ADMIN') return true;
 
-    if(tab.extras) return true
+    if (tab.extras) return true;
 
     if (tab.default) return true;
     return hasPermission(tab.name);
-
   }).map((item) => {
     if (item.options?.length) {
       const filtered_options = item.options.filter((option) => hasPermission(option.name));
