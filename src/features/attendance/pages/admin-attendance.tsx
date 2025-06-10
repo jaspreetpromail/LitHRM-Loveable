@@ -43,7 +43,7 @@ const AdminAttendance = () => {
   const { onDialogChange } = useDialogStore();
   const [isLoading, setLoading] = useState<boolean>(false);
   const { entities: employee, setEntities: setEmployee } = useEmployeeStore();
-  
+
   const { loading, hasPermission } = usePermissionService('attendances');
 
   const addAttendance = () => {
@@ -124,13 +124,13 @@ const AdminAttendance = () => {
   };
 
   useEffect(() => {
-    if (hasPermission('search') && !loading) {
+    if (!loading && hasPermission('search')) {
       fetch();
     }
   }, [pageNo, pageSize, filters, loading]);
 
   useEffect(() => {
-    if (hasPermission('search') && !loading) {
+    if (!loading && hasPermission('search')) {
       fetchEmployees();
     }
   }, []);
@@ -221,7 +221,7 @@ const AdminAttendance = () => {
                           <Typography variant="table">{item?.employee?.fullName || 'N/A'}</Typography>
                         </div>
                       </div>
-                    </td> 
+                    </td>
 
                     <td className="p-2">
                       <div className="flex items-center gap-2">
