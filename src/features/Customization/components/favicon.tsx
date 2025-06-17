@@ -140,3 +140,5 @@ const Favicon = ({ onFilesChange }: FaviconProps) => {
 };
 
 export default Favicon;
+
+

@@ -10,6 +10,8 @@ interface LoginPageLogoProps {
 const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
   const [previewFiles, setPreviewFiles] = useState<{ file: File; url: string }[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  
+  
 
   const setMediaFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
@@ -151,3 +153,4 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
 };
 
 export default LoginPageLogo;
+

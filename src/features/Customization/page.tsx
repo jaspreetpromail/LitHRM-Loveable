@@ -12,6 +12,7 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import LoginPageLogo from './components/login-page-logo';
 import SidebarLogo from './components/sidebar-logo';
 import Favicon from './components/favicon';
+import { create, upload } from '@/http/generic-api';
 
 const Customization = () => {
   const { expanded } = useSidebarStore();
@@ -93,7 +94,7 @@ const Customization = () => {
     }
   };
 
-  const onSubmit = () => {
+  const onSubmit = async () => {
     setLoading(true);
     setTimeout(() => {
       if (sidebarFiles.length > 0) {
@@ -121,6 +122,39 @@ const Customization = () => {
       });
       setLoading(false);
     }, 1000);
+
+    const formData = new FormData();
+
+    const payload = {
+      primaryColor,
+      sidebarColor,
+      tabsColor,
+    };
+
+    selectedFiles.forEach((file) => {
+      formData.append('favicon', file);
+    });
+
+    sidebarFiles.forEach((file) => {
+      formData.append('sideBarLogo', file);
+    });
+
+    loginPageFiles.forEach((file) => {
+      formData.append('loginPageLogo', file);
+    });
+
+    Object.entries(payload).forEach(([key, value]) => {
+      formData.append(key, value);
+    });
+
+    try {
+      const response = await upload('customizations', formData);
+
+      if (response) {
+        window.location.reload();
+      }
+      
+    } catch (error) {}
   };
 
   return (
