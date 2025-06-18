@@ -300,6 +300,15 @@ const SIDEBAR_ITEMS = [
     name: 'permission',
     roles: ['SUPER_ADMIN'],
   },
+   {
+    path: Paths.PLANS,
+    title: 'Plans',
+    extras: false,
+    options: [],
+    default: false,
+    name: 'plans',
+    roles: ['SUPER_ADMIN'],
+  },
 ];
 
 const Sidebar = (): JSX.Element => {

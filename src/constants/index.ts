@@ -32,6 +32,7 @@ export const Paths = {
   WORK_SHIFT: '/work-shift',
   CLIENTS: '/clients',
   PERMISSION: '/permission',
+  PLANS: '/plans',
   PERMISSION_ADD: '/permission-add',
   PERMISSION_EDIT: '/permission/:id',
   ADMINISTRATOR: '/administrator',

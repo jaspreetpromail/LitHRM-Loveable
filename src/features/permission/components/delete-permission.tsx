@@ -15,11 +15,18 @@ const DeletePermission: React.FC<DeletePermissionProps> = ({ dialogKey, refetch 
   const [isLoading, setLoading] = useState(false);
 
   const DeletePermission = async () => {
-    setLoading(true)
-    await remove('roles', data);
-    setLoading(false)
-    onDialogChange(dialogKey, false);
-   if(refetch) refetch();
+    if (!data?.id) return;
+    setLoading(true);
+
+    try {
+      await remove('roles', data.id);
+      onDialogChange(dialogKey, false);
+      if (refetch) refetch();
+    } catch (error) {
+      console.error('Delete failed:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
 
