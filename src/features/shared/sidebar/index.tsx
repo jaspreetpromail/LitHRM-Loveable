@@ -11,6 +11,7 @@ import { useSidebarLogoStore } from '@/stores/sidebar-logo';
 import { get, search } from '@/http/generic-api';
 import { Skeleton } from '@/components/ui/skeleton';
 import Spinner from '@/components/common/loaders/spinner';
+import { usePermissionService } from '@/services/permisions';
 
 interface BrandingConfig {
   _id: string;
@@ -300,7 +301,7 @@ const SIDEBAR_ITEMS = [
     name: 'permission',
     roles: ['SUPER_ADMIN'],
   },
-   {
+  {
     path: Paths.PLANS,
     title: 'Plans',
     extras: false,
@@ -317,6 +318,8 @@ const Sidebar = (): JSX.Element => {
   const { user } = useAuthStore();
   const [permissions, setPermissions] = useState<any>(null);
   const [role, setRole] = useState<any>(null);
+
+  const { loading: permissionLoading, hasPermission: hasPer } = usePermissionService('customizations');
 
   const role_type = user!.role?.code;
 
@@ -381,7 +384,6 @@ const Sidebar = (): JSX.Element => {
 
   const { setLogoUrl } = useSidebarLogoStore();
 
-
   const updateGlobalStyles = (newPrimaryColor: string, newSidebarColor: string, newTabsColor: string) => {
     let styleSheet = document.getElementById('dynamic-colors-style') as HTMLStyleElement | null;
 
@@ -428,10 +430,9 @@ const Sidebar = (): JSX.Element => {
 
         const { primaryColor, sidebarColor, tabsColor, sideBarLogo, favicon, loginPageLogo } = response;
 
-        updateGlobalStyles(primaryColor,  sidebarColor,tabsColor);
+        updateGlobalStyles(primaryColor, sidebarColor, tabsColor);
 
         setLogoUrl(sideBarLogo);
-       
 
         console.log('Theme customization loaded:', response);
       }
@@ -443,8 +444,10 @@ const Sidebar = (): JSX.Element => {
   };
 
   useEffect(() => {
-    fetchThemeCustomization();
-  }, []);
+    if (!permissionLoading && hasPer('getCustomizationSettings')) {
+      fetchThemeCustomization();
+    }
+  }, [permissionLoading]);
 
   useEffect(() => {
     if (isAboveMediumScreens) {
