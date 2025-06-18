@@ -29,7 +29,7 @@ const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
               toast.error(`Image "${file.name}" must be 129x44 pixels.`);
               resolve(false);
             } else {
-              resolve(true);
+              resolve(true); 
             }
           };
           img.onerror = () => {

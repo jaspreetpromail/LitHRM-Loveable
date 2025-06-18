@@ -10,6 +10,22 @@ import { useAuthStore } from '@/stores';
 import { useSidebarLogoStore } from '@/stores/sidebar-logo';
 import { get, search } from '@/http/generic-api';
 import { Skeleton } from '@/components/ui/skeleton';
+import Spinner from '@/components/common/loaders/spinner';
+
+interface BrandingConfig {
+  _id: string;
+  favicon: string;
+  sideBarLogo: string;
+  loginPageLogo: string;
+  primaryColor: string;
+  sidebarColor: string;
+  sidebarTabsColor: string;
+  tabsColor: string;
+  organization: string;
+  createdAt: string; // ISO timestamp
+  updatedAt: string; // ISO timestamp
+  __v: number;
+}
 
 const SIDEBAR_ITEMS = [
   {
@@ -284,6 +300,15 @@ const SIDEBAR_ITEMS = [
     name: 'permission',
     roles: ['SUPER_ADMIN'],
   },
+   {
+    path: Paths.PLANS,
+    title: 'Plans',
+    extras: false,
+    options: [],
+    default: false,
+    name: 'plans',
+    roles: ['SUPER_ADMIN'],
+  },
 ];
 
 const Sidebar = (): JSX.Element => {
@@ -354,6 +379,73 @@ const Sidebar = (): JSX.Element => {
   const isAboveMediumScreens = useMediaQuery('(max-width:768px)');
   const { logoUrl } = useSidebarLogoStore();
 
+  const { setLogoUrl } = useSidebarLogoStore();
+
+
+  const updateGlobalStyles = (newPrimaryColor: string, newSidebarColor: string, newTabsColor: string) => {
+    let styleSheet = document.getElementById('dynamic-colors-style') as HTMLStyleElement | null;
+
+    if (!styleSheet) {
+      styleSheet = document.createElement('style');
+      styleSheet.id = 'dynamic-colors-style';
+      document.head.appendChild(styleSheet);
+    }
+
+    styleSheet.innerText = `
+        :root {
+          --primary-color: ${newPrimaryColor};
+          --sidebar-color: ${newSidebarColor};
+          --tabs-color: ${newTabsColor};
+        }
+        .bg-primary {
+          background-color: var(--primary-color);
+        }
+        .hover-primary:hover {
+          background-color: var(--primary-color);
+        }
+        .text-primary {
+          color: var(--primary-color);
+        }
+        .border-primary {
+          border-color: var(--primary-color);
+        }
+        .bg-sidebar-color {
+          background-color: var(--sidebar-color);
+        }
+        .bg-sidebar-tab-color {
+          background-color: var(--tabs-color);
+        }
+      `;
+  };
+
+  const fetchThemeCustomization = async () => {
+    try {
+      setLoading(true);
+      const response = await get<BrandingConfig>('customizations/update/theme', {});
+      console.log(response);
+      if (response) {
+        const root = document.getElementById('root')?.style;
+
+        const { primaryColor, sidebarColor, tabsColor, sideBarLogo, favicon, loginPageLogo } = response;
+
+        updateGlobalStyles(primaryColor,  sidebarColor,tabsColor);
+
+        setLogoUrl(sideBarLogo);
+       
+
+        console.log('Theme customization loaded:', response);
+      }
+    } catch (error) {
+      console.error('Failed to load theme customization:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchThemeCustomization();
+  }, []);
+
   useEffect(() => {
     if (isAboveMediumScreens) {
       isSmallExpanded();
@@ -366,6 +458,10 @@ const Sidebar = (): JSX.Element => {
       fetch();
     }
   }, []);
+
+  if (loading) {
+    return <Spinner />;
+  }
 
   return (
     <aside

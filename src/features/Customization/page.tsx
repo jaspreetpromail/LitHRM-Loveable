@@ -2,6 +2,7 @@ import LoadingButton from '@/components/common/loading-button';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Form } from '@/components/ui/form';
+import { upload } from '@/http/generic-api';
 import { useSidebarStore } from '@/stores';
 import { useSidebarLogoStore } from '@/stores/sidebar-logo';
 import cn from '@/utils/cn';
@@ -9,9 +10,9 @@ import { Fragment, useRef, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import Header, { HeaderPageTitle } from '../shared/header';
+import Favicon from './components/favicon';
 import LoginPageLogo from './components/login-page-logo';
 import SidebarLogo from './components/sidebar-logo';
-import Favicon from './components/favicon';
 
 const Customization = () => {
   const { expanded } = useSidebarStore();
@@ -93,7 +94,7 @@ const Customization = () => {
     }
   };
 
-  const onSubmit = () => {
+  const onSubmit = async () => {
     setLoading(true);
     setTimeout(() => {
       if (sidebarFiles.length > 0) {
@@ -113,6 +114,7 @@ const Customization = () => {
       }
 
       console.log({
+        Favicon,
         primaryColor,
         sidebarColor,
         tabsColor,
@@ -121,6 +123,39 @@ const Customization = () => {
       });
       setLoading(false);
     }, 1000);
+
+    const formData = new FormData();
+
+    const payload = {
+      primaryColor,
+      sidebarColor,
+      tabsColor,
+    };
+
+    selectedFiles.forEach((file) => {
+      formData.append('favicon', file);
+    });
+
+    sidebarFiles.forEach((file) => {
+      formData.append('sideBarLogo', file);
+    });
+
+    loginPageFiles.forEach((file) => {
+      formData.append('loginPageLogo', file);
+    });
+
+    Object.entries(payload).forEach(([key, value]) => {
+      formData.append(key, value);
+    });
+
+    try {
+      const response = await upload('customizations', formData);
+
+      if (response) {
+        window.location.reload();
+      }
+      
+    } catch (error) {}
   };
 
   return (
@@ -141,7 +176,7 @@ const Customization = () => {
             <SidebarLogo onFilesChange={setSidebarFiles} />
           </div>
           <div className="flex box-shadow mt-4 w-full xl:h-[200px] rounded-lg justify-center items-center">
-            <Favicon onFilesChange={setSelectedFiles} />
+            <Favicon ref={faviconRef} onFilesChange={setSelectedFiles} />
           </div>
           <div className="flex box-shadow w-full xl:h-[200px] rounded-lg justify-center items-center">
             <LoginPageLogo onFilesChange={setLoginPageFiles} />
