@@ -385,6 +385,9 @@ const Sidebar = (): JSX.Element => {
   const { setLogoUrl } = useSidebarLogoStore();
 
   const updateGlobalStyles = (newPrimaryColor: string, newSidebarColor: string, newTabsColor: string) => {
+    console.log('object');
+    console.log(newSidebarColor);
+
     let styleSheet = document.getElementById('dynamic-colors-style') as HTMLStyleElement | null;
 
     if (!styleSheet) {
@@ -424,17 +427,23 @@ const Sidebar = (): JSX.Element => {
     try {
       setLoading(true);
       const response = await get<BrandingConfig>('customizations/update/theme', {});
-      console.log(response);
-      if (response) {
-        const root = document.getElementById('root')?.style;
 
-        const { primaryColor, sidebarColor, tabsColor, sideBarLogo, favicon, loginPageLogo } = response;
+      if (response) {
+        console.log(response);
+        const {
+          primaryColor = '#f28e1c',
+          sidebarColor = '#222431',
+          tabsColor = '#393a46',
+          sideBarLogo,
+          favicon,
+          loginPageLogo,
+        } = response;
 
         updateGlobalStyles(primaryColor, sidebarColor, tabsColor);
 
-        setLogoUrl(sideBarLogo);
-
-        console.log('Theme customization loaded:', response);
+        if (sideBarLogo) {
+          setLogoUrl(sideBarLogo);
+        }
       }
     } catch (error) {
       console.error('Failed to load theme customization:', error);
