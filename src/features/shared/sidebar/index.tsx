@@ -12,6 +12,8 @@ import { get, search } from '@/http/generic-api';
 import { Skeleton } from '@/components/ui/skeleton';
 import Spinner from '@/components/common/loaders/spinner';
 import { usePermissionService } from '@/services/permisions';
+import { useFaviconStore } from '@/stores/favicon';
+import { useLoginPageLogoStore } from '@/stores/login-page-logo';
 
 interface BrandingConfig {
   _id: string;
@@ -383,6 +385,8 @@ const Sidebar = (): JSX.Element => {
   const { logoUrl } = useSidebarLogoStore();
 
   const { setLogoUrl } = useSidebarLogoStore();
+  const { faviconUrl, setFaviconUrl } = useFaviconStore();
+  const { loginPageLogoUrl, setLoginPageLogoUrl } = useLoginPageLogoStore();
 
   const updateGlobalStyles = (newPrimaryColor: string, newSidebarColor: string, newTabsColor: string) => {
     console.log('object');
@@ -443,6 +447,12 @@ const Sidebar = (): JSX.Element => {
 
         if (sideBarLogo) {
           setLogoUrl(sideBarLogo);
+        }
+        if (favicon) {
+          setFaviconUrl(favicon);
+        }
+        if (loginPageLogo) {
+          setLoginPageLogoUrl(loginPageLogo);
         }
       }
     } catch (error) {

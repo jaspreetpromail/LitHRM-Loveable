@@ -1,4 +1,5 @@
 import { Typography } from '@/components/common/typography';
+import { useLoginPageLogoStore } from '@/stores/login-page-logo';
 import { X } from 'lucide-react';
 import { useEffect, useRef, useState, Fragment } from 'react';
 import toast from 'react-hot-toast';
@@ -10,6 +11,7 @@ interface LoginPageLogoProps {
 const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
   const [previewFiles, setPreviewFiles] = useState<{ file: File; url: string }[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const {loginPageLogoUrl, setLoginPageLogoUrl} = useLoginPageLogoStore()
   
   
 

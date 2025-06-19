@@ -13,6 +13,11 @@ const Favicon = forwardRef(({ onFilesChange }: FaviconProps, ref) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const { faviconUrl, setFaviconUrl } = useFaviconStore();
 
+  const setMediaFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files) return;
+    const selected = Array.from(e.target.files).slice(0, 1);
+    const validFiles: File[] = [];
+
   const checkDimensions = (file: File): Promise<boolean> => {
     return new Promise((resolve) => {
       if (file.type.includes('image')) {
@@ -26,7 +31,7 @@ const Favicon = forwardRef(({ onFilesChange }: FaviconProps, ref) => {
           } else {
             resolve(true);
           }
-        };
+        }; 
         img.onerror = () => {
           URL.revokeObjectURL(objectURL);
           resolve(false);
@@ -38,11 +43,7 @@ const Favicon = forwardRef(({ onFilesChange }: FaviconProps, ref) => {
     });
   };
 
-  const setMediaFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files) return;
-    const selected = Array.from(e.target.files).slice(0, 1);
-    const validFiles: File[] = [];
-
+  
     Promise.all(selected.map(checkDimensions)).then((results) => {
       selected.forEach((file, index) => {
         if (results[index]) {
@@ -81,22 +82,23 @@ const Favicon = forwardRef(({ onFilesChange }: FaviconProps, ref) => {
     };
   }, [files, faviconUrl]);
 
+
   useImperativeHandle(ref, () => ({
-    commitFavicon: () => {
-      if (faviconUrl) {
-        document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
+  commitFavicon: () => {
+    if (faviconUrl) {
+      document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
 
-        const link = Object.assign(document.createElement('link'), {
-          rel: 'icon',
-          href: faviconUrl,
-          type: files[0]?.type || 'image/png',
-        });
+      const link = Object.assign(document.createElement('link'), {
+        rel: 'icon',
+        href: faviconUrl,
+        type: files[0]?.type || 'image/png',
+      });
 
-        document.head.appendChild(link);
-        toast.success('Favicon updated!');
-      }
-    },
-  }));
+      document.head.appendChild(link);
+      toast.success('Favicon updated!');
+    }
+  },
+}));
 
   return (
     <Fragment>

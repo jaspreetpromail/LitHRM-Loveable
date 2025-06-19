@@ -8,7 +8,7 @@ interface SidebarLogoState {
 export const useSidebarLogoStore = create<SidebarLogoState>((set) => ({
   logoUrl: null,
   setLogoUrl: (url) => set({ logoUrl: url }),
-}));
+})); 
 
 // interface LoginPageLogoState {
 //   loginPageLogoUrl: string | null;
