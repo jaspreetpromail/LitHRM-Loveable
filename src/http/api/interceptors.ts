@@ -7,7 +7,7 @@ const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestCon
 
   // console.log(import.meta.env.MODE);
 
-  // if (import.meta.env.MODE !== 'development') {
+  if (import.meta.env.MODE !== 'development') {
     const isFormData = typeof FormData !== 'undefined' && request.data instanceof FormData;
 
     if (!request.data || isFormData || Object.keys(request.data).length === 0) {
@@ -22,8 +22,8 @@ const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestCon
       iv: encrypted.iv,
     };
 
-    // return request;
-  // }
+    return request;
+  }
   return request;
 };
 
@@ -32,7 +32,7 @@ const onRequestError = (error: AxiosError): Promise<AxiosError> => {
 };
 
 const onResponse = (response: AxiosResponse): AxiosResponse => {
-  // if (import.meta.env.MODE !== 'development') {
+  if (import.meta.env.MODE !== 'development') {
     if (response.config.headers?.['x-encrypted'] && response.data?.data && response.data?.iv) {
       try {
         const decryptedJson = decrypt(response.data.data, response.data.iv);
@@ -41,8 +41,8 @@ const onResponse = (response: AxiosResponse): AxiosResponse => {
         console.error('Decryption failed:', e);
       }
     }
-    // return response;/
-  // }
+    return response;
+  }
   return response;
 };
 
