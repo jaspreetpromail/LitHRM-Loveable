@@ -16,7 +16,7 @@ interface BrandingConfig {
 
 export function SetCustomTheme({ organization }: { organization: string }) {
   const { updateTheme } = useThemeStore();
-  const {user} = useAuthStore()
+  const { user } = useAuthStore();
 
   const updateGlobalStyles = (newPrimaryColor: string, newSidebarColor: string, newTabsColor: string) => {
     let styleSheet = document.getElementById('dynamic-colors-style') as HTMLStyleElement | null;
@@ -68,10 +68,9 @@ export function SetCustomTheme({ organization }: { organization: string }) {
   const fetchThemeCustomization = async () => {
     try {
       const response = await get<BrandingConfig>('customizations/update/theme', {
-        serverPageInput:{
-
-            query: { organization: user?.organization?.id },
-        }
+        serverPageInput: {
+          query: { organization: user?.organization?.id },
+        },
       });
       updateTheme(response);
       updateGlobalStyles(response.primaryColor, response.sidebarColor, response.tabsColor);
@@ -84,9 +83,10 @@ export function SetCustomTheme({ organization }: { organization: string }) {
   };
 
   useEffect(() => {
+    if (user) {
       fetchThemeCustomization();
-    
-  }, []);
+    }
+  }, [user]);
 
   return null;
 }
