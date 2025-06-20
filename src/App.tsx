@@ -7,7 +7,6 @@ import Routing from './routes';
 import { fallbackRender } from './features/errors/error-boundary.page';
 import { get } from '@/http/generic-api';
 import { CloudCog } from 'lucide-react';
-import { useSidebarLogoStore } from './stores/sidebar-logo';
 
 
 

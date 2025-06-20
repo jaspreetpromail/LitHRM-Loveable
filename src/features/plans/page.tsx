@@ -38,7 +38,7 @@ const plans = () => {
     if (value === 'All') {
       setFilters({});
     } else {
-      setFilters({ search: value });
+      setFilters({ name: value });
     }
   };
 

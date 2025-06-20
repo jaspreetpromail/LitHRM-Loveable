@@ -1,26 +1,25 @@
+import DebouncedSearchInput from '@/components/common/debounced-input';
+import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
-import { useClientsStore, useDialogStore, useSidebarStore } from '@/stores';
-import cn from '@/utils/cn';
-import { Edit, Info, Trash } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { Fragment } from 'react/jsx-runtime';
-import EntitiesNotFound from '../shared/entities-not-found';
-import Header, { HeaderPageTitle } from '../shared/header';
-import DebouncedSearchInput from '@/components/common/debounced-input';
-import FilterSelect from '@/components/common/filter-select';
-import { CLIENT_STATUS } from '@/constants/select-options';
-import AddEditClient from './components/add-edit-client';
-import DeleteClient from './components/delete-client';
-import { search } from '@/http/generic-api';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { CLIENT_STATUS } from '@/constants/select-options';
+import { search } from '@/http/generic-api';
+import { useClientsStore, useDialogStore, useSidebarStore } from '@/stores';
+import cn from '@/utils/cn';
+import { useEffect, useState } from 'react';
+import { Fragment } from 'react/jsx-runtime';
+import EntitiesNotFound from '../shared/entities-not-found';
+import Header, { HeaderPageTitle } from '../shared/header';
+import AddEditClient from './components/add-edit-client';
+import DeleteClient from './components/delete-client';
 import ResetPassword from './components/reset-password';
 
 const Clients = () => {
@@ -107,7 +106,7 @@ const Clients = () => {
                   <th className="pl-6 font-thin">Name</th>
                   <th className="p-2 font-thin">Company Name</th>
                   <th className="p-2 font-thin">Email</th>
-                  <th className="p-2 font-thin">Employees</th>
+                  <th className="p-2 font-thin">Plans</th>
                   <th className="p-2 font-thin">Status</th>
                   <th className="pr-7 font-thin text-end">Actions</th>
                 </tr>
@@ -126,7 +125,7 @@ const Clients = () => {
                         <Typography variant="table">{client.email || 'na'}</Typography>
                       </td>
                       <td className="p-2">
-                        <Typography variant="table">{client.employees || '0'}</Typography>
+                        <Typography variant="table">{client.plan?.name || '0'}</Typography>
                       </td>
                       <td className="p-2">
                         <div
@@ -147,14 +146,28 @@ const Clients = () => {
                               <img src="/images/options.svg" className="w-5 h-5" alt="" />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                              <DropdownMenuItem
-                                onClick={(e) => {
-                                  changePassword(client?.user?._id);
-                                  e.stopPropagation();
-                                }}
-                              >
-                                <Typography variant="small">Reset Password</Typography>
-                              </DropdownMenuItem>
+                              {client.status !== 'deleted' && (
+                                <DropdownMenuItem
+                                  onClick={(e) => {
+                                    changePassword(client?.user?._id);
+                                    e.stopPropagation();
+                                  }}
+                                >
+                                  <Typography variant="small">Reset Password</Typography>
+                                </DropdownMenuItem>
+                              )}
+
+                              {client.status !== 'deleted' && (
+                                <DropdownMenuItem
+                                  onClick={(e) => {
+                                    onDialogChange('add-edit-client', true, client);
+                                    e.stopPropagation();
+                                  }}
+                                >
+                                  <Typography variant="small">Edit</Typography>
+                                </DropdownMenuItem>
+                              )}
+
                               <DropdownMenuItem
                                 onClick={(e) => {
                                   onDialogChange('delete-client', true, { id: client?.id });

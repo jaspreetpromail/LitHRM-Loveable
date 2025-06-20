@@ -1,5 +1,5 @@
 import { Typography } from '@/components/common/typography';
-import { useSidebarLogoStore } from '@/stores/sidebar-logo';
+import { useThemeStore } from '@/stores/theme';
 import { X } from 'lucide-react';
 import { useEffect, useRef, useState, Fragment } from 'react';
 import toast from 'react-hot-toast';
@@ -11,7 +11,7 @@ interface SidebarLogoProps {
 const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
   const [files, setFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const { logoUrl, setLogoUrl } = useSidebarLogoStore();
+  const { sideBarLogo, updateTheme } = useThemeStore();
 
   const setMediaFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
@@ -29,7 +29,7 @@ const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
               toast.error(`Image "${file.name}" must be 129x44 pixels.`);
               resolve(false);
             } else {
-              resolve(true); 
+              resolve(true);
             }
           };
           img.onerror = () => {
@@ -54,8 +54,8 @@ const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
       onFilesChange(validFiles);
 
       if (validFiles[0]) {
-        const objectURL = URL.createObjectURL(validFiles[0]);
-        setLogoUrl(objectURL);
+        const sideBarLogo = URL.createObjectURL(validFiles[0]);
+        updateTheme({ sideBarLogo });
       }
 
       e.target.value = '';
@@ -68,7 +68,7 @@ const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
     onFilesChange(filesData);
 
     if (filesData.length === 0) {
-      setLogoUrl(null);
+      updateTheme({ sideBarLogo: null });
     }
   };
 
@@ -77,9 +77,9 @@ const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
   useEffect(() => {
     return () => {
       files.forEach((file) => URL.revokeObjectURL(file as any));
-      if (logoUrl) URL.revokeObjectURL(logoUrl);
+      if (sideBarLogo) URL.revokeObjectURL(sideBarLogo);
     };
-  }, [files, logoUrl]);
+  }, [files, sideBarLogo]);
 
   return (
     <Fragment>

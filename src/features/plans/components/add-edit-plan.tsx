@@ -2,12 +2,13 @@ import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import { create } from '@/http/generic-api';
+import { create, update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { Plans } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface AddEditPlanProps {
@@ -16,7 +17,8 @@ interface AddEditPlanProps {
 }
 
 const Schema = z.object({
-  name: z.string().min(1, 'plan is required'),
+  id: z.string().optional(),
+  name: z.string().min(1, 'Plan is required'),
   employeeLength: z.number().gte(0, 'Employees is required'),
 });
 
@@ -35,29 +37,51 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
     },
   });
 
-  const onSubmit: SubmitHandler<PlansDetailsInput> = async (values) => {
-    try {
-      setLoading(true);
-      const response = await create<Plans, Plans>('plans', values);
-      if (response) {
-        form.reset();
-        fetchAgain();
-        onDialogChange(dialogKey, false);
-      }
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setLoading(false);
-    }
+ const onSubmit: SubmitHandler<PlansDetailsInput> = async (values) => {
+  const payload: Plans = {
+    name: values.name || '',
+    employeeLength: values.employeeLength || 0,
   };
 
- useEffect(() => {
-  form.reset({
-    name: data?.name || '',
-    employeeLength: data?.employeeLength || 0,
-  });
-}, [dialogs[dialogKey]]);
+  try {
+    setLoading(true);
 
+    if (data?.id) {
+      const response = await update<Plans, Plans>('plans', data.id, payload);
+      if (response) {
+        toast.success('Plan updated successfully');
+      }
+    } else {
+      const response = await create<Plans, Plans>('plans', payload);
+      if (response) {
+        toast.success('Plan created successfully');
+      }
+    }
+
+    form.reset();
+    fetchAgain();
+    onDialogChange(dialogKey, false);
+  } catch (error) {
+    console.error(error);
+    toast.error('Unable to save Plan');
+  } finally {
+    setLoading(false);
+  }
+};
+
+
+  const fillForm = (data: Plans) => {
+    form.reset({
+      name: data.name ?? '',
+      employeeLength: data.employeeLength ?? 0,
+    });
+  };
+
+  useEffect(() => {
+    if (data) {
+      fillForm(data);
+    }
+  }, [data]);
 
   return (
     <CustomDialog
