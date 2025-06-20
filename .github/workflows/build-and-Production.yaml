@@ -45,7 +45,7 @@ jobs:
       - name: Build
         working-directory: ./
         run: |
-          npm run build
+          npm run build:staging
 
       - name: Set up SSH
         run: |
