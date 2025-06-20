@@ -7,28 +7,11 @@ import { Fragment, useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import './../shared.scss';
 import { useAuthStore } from '@/stores';
-import { useSidebarLogoStore } from '@/stores/sidebar-logo';
 import { get, search } from '@/http/generic-api';
 import { Skeleton } from '@/components/ui/skeleton';
 import Spinner from '@/components/common/loaders/spinner';
 import { usePermissionService } from '@/services/permisions';
-import { useFaviconStore } from '@/stores/favicon';
-import { useLoginPageLogoStore } from '@/stores/login-page-logo';
-
-interface BrandingConfig {
-  _id: string;
-  favicon: string;
-  sideBarLogo: string;
-  loginPageLogo: string;
-  primaryColor: string;
-  sidebarColor: string;
-  sidebarTabsColor: string;
-  tabsColor: string;
-  organization: string;
-  createdAt: string; // ISO timestamp
-  updatedAt: string; // ISO timestamp
-  __v: number;
-}
+import { useThemeStore } from '@/stores/theme';
 
 const SIDEBAR_ITEMS = [
   {
@@ -382,97 +365,14 @@ const Sidebar = (): JSX.Element => {
   });
 
   const isAboveMediumScreens = useMediaQuery('(max-width:768px)');
-  const { logoUrl } = useSidebarLogoStore();
-
-  const { setLogoUrl } = useSidebarLogoStore();
-  const { faviconUrl, setFaviconUrl } = useFaviconStore();
-  const { loginPageLogoUrl, setLoginPageLogoUrl } = useLoginPageLogoStore();
-
-  const updateGlobalStyles = (newPrimaryColor: string, newSidebarColor: string, newTabsColor: string) => {
-    console.log('object');
-    console.log(newSidebarColor);
-
-    let styleSheet = document.getElementById('dynamic-colors-style') as HTMLStyleElement | null;
-
-    if (!styleSheet) {
-      styleSheet = document.createElement('style');
-      styleSheet.id = 'dynamic-colors-style';
-      document.head.appendChild(styleSheet);
-    }
-
-    styleSheet.innerText = `
-        :root {
-          --primary-color: ${newPrimaryColor};
-          --sidebar-color: ${newSidebarColor};
-          --tabs-color: ${newTabsColor};
-        }
-        .bg-primary {
-          background-color: var(--primary-color);
-        }
-        .hover-primary:hover {
-          background-color: var(--primary-color);
-        }
-        .text-primary {
-          color: var(--primary-color);
-        }
-        .border-primary {
-          border-color: var(--primary-color);
-        }
-        .bg-sidebar-color {
-          background-color: var(--sidebar-color);
-        }
-        .bg-sidebar-tab-color {
-          background-color: var(--tabs-color);
-        }
-      `;
-  };
-
-  const fetchThemeCustomization = async () => {
-    try {
-      setLoading(true);
-      const response = await get<BrandingConfig>('customizations/update/theme', {});
-
-      if (response) {
-        console.log(response);
-        const {
-          primaryColor = '#f28e1c',
-          sidebarColor = '#222431',
-          tabsColor = '#393a46',
-          sideBarLogo,
-          favicon,
-          loginPageLogo,
-        } = response;
-
-        updateGlobalStyles(primaryColor, sidebarColor, tabsColor);
-
-        if (sideBarLogo) {
-          setLogoUrl(sideBarLogo);
-        }
-        if (favicon) {
-          setFaviconUrl(favicon);
-        }
-        if (loginPageLogo) {
-          setLoginPageLogoUrl(loginPageLogo);
-        }
-      }
-    } catch (error) {
-      console.error('Failed to load theme customization:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (!permissionLoading && hasPer('getCustomizationSettings')) {
-      fetchThemeCustomization();
-    }
-  }, [permissionLoading]);
+  const { sideBarLogo } = useThemeStore();
 
   useEffect(() => {
     if (isAboveMediumScreens) {
       isSmallExpanded();
     }
   }, [isAboveMediumScreens]);
+
 
   useEffect(() => {
     if (role_type !== 'SUPER_ADMIN') {
@@ -505,7 +405,7 @@ const Sidebar = (): JSX.Element => {
         )}
       >
         <img
-          src={logoUrl || '/images/logo/logo.svg'}
+          src={sideBarLogo || '/images/logo/logo.svg'}
           alt="Sidebar Logo"
           className="w-[129px] h-[44px] object-contain"
         />

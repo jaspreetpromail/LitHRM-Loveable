@@ -3,7 +3,6 @@ import { Typography } from '@/components/common/typography';
 import { Form } from '@/components/ui/form';
 import { upload } from '@/http/generic-api';
 import { useSidebarStore } from '@/stores';
-import { useSidebarLogoStore } from '@/stores/sidebar-logo';
 import cn from '@/utils/cn';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
@@ -13,6 +12,7 @@ import Favicon from './components/favicon';
 import LoginPageLogo from './components/login-page-logo';
 import SidebarLogo from './components/sidebar-logo';
 import LoadingButton from '@/components/common/loading-button';
+import { useThemeStore } from '@/stores/theme';
 
 interface CustomizationResponse {
   success: boolean;
@@ -25,12 +25,12 @@ interface CustomizationResponse {
 
 const Customization = () => {
   const { expanded } = useSidebarStore();
-  const { setLogoUrl } = useSidebarLogoStore();
+  const { updateTheme, ...theme } = useThemeStore();
   const [sidebarFiles, setSidebarFiles] = useState<File[]>([]);
   const [loginPageFiles, setLoginPageFiles] = useState<File[]>([]);
-  const [primaryColor, setPrimaryColor] = useState(localStorage.getItem('primaryColor') || '#f28e1c');
-  const [sidebarColor, setSidebarColor] = useState(localStorage.getItem('sidebarColor') || '#222431');
-  const [tabsColor, setTabsColor] = useState(localStorage.getItem('tabsColor') || '#393a46');
+  const [primaryColor, setPrimaryColor] = useState(theme.primaryColor || '#f28e1c');
+  const [sidebarColor, setSidebarColor] = useState(theme.sidebarColor || '#222431');
+  const [tabsColor, setTabsColor] = useState(theme.tabsColor || '#393a46');
   const [loading, setLoading] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const faviconRef = useRef<any>(null);
@@ -47,9 +47,6 @@ const Customization = () => {
     document.documentElement.style.setProperty('--primary-color', primary);
     document.documentElement.style.setProperty('--sidebar-color', sidebar);
     document.documentElement.style.setProperty('--tabs-color', tabs);
-    localStorage.setItem('primaryColor', primary);
-    localStorage.setItem('sidebarColor', sidebar);
-    localStorage.setItem('tabsColor', tabs);
   };
 
   useEffect(() => {
@@ -81,10 +78,10 @@ const Customization = () => {
     setLoading(true);
     try {
       if (sidebarFiles.length > 0) {
-        setLogoUrl(URL.createObjectURL(sidebarFiles[0]));
+        updateTheme({ sideBarLogo: URL.createObjectURL(sidebarFiles[0]) });
         toast.success('Sidebar logo uploaded!');
       } else {
-        setLogoUrl(null);
+        updateTheme({ sideBarLogo: null });
       }
 
       if (loginPageFiles.length > 0) {
@@ -94,7 +91,7 @@ const Customization = () => {
       if (selectedFiles.length > 0) {
         faviconRef.current?.commitFavicon();
       } else {
-        toast.error('No favicon selected.');
+        // toast.error('No favicon selected.');
       }
 
       const formData = new FormData();
@@ -129,10 +126,10 @@ const Customization = () => {
         }
         toast.success('Customizations saved successfully!');
       } else {
-        toast.error('Failed to save customizations.');
+        // toast.error('Failed to save customizations.');
       }
     } catch (error) {
-      console.error('Submission error:', error);
+      // console.error('Submission error:', error);
       toast.error('An error occurred while saving.');
     } finally {
       setLoading(false);

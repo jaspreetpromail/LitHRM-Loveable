@@ -1,8 +1,21 @@
 import { resetStore, useAuthStore } from '@/stores';
+// import { decrypt, encrypt } from '@/utils/crypto';
 import { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
 const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
   request.headers['x-access-Token'] = useAuthStore.getState().session?.accessToken;
+
+  //  const isFormData = typeof FormData !== 'undefined' && request.data instanceof FormData;
+  // request.headers['x-encrypted'] = isFormData ? 'false' : 'true';
+
+  // if (!isFormData && request.data) {
+  //   const encrypted = encrypt(JSON.stringify(request.data));
+  //   request.data = {
+  //     data: encrypted.data,
+  //     iv: encrypted.iv,
+  //   };
+  // }
+
   return request;
 };
 
@@ -11,6 +24,15 @@ const onRequestError = (error: AxiosError): Promise<AxiosError> => {
 };
 
 const onResponse = (response: AxiosResponse): AxiosResponse => {
+  // if (response.config.headers?.['x-encrypted'] === 'true' && response.data?.data && response.data?.iv) {
+  //   try {
+  //     const decryptedJson = decrypt(response.data.data, response.data.iv);
+  //     response.data = JSON.parse(decryptedJson);
+  //   } catch (e) {
+  //     console.error('Decryption failed:', e);
+  //   }
+  // }
+
   return response;
 };
 
