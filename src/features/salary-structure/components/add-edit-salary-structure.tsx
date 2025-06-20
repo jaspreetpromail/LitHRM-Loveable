@@ -89,7 +89,7 @@ const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogK
     form.reset({
       name: data.name || '',
       paymentCycle: data?.paymentCycle || '',
-    });
+    }); 
   };
 
   useEffect(() => {
