@@ -8,7 +8,7 @@ interface ThemeState {
   sidebarColor: string | null;
   tabsColor: string | null;
   updateTheme: (data: Partial<ThemeState>) => void;
-}
+} 
 
 export const useThemeStore = create<ThemeState>((set) => ({
   primaryColor: '#f28e1c',
