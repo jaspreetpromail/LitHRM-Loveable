@@ -2,10 +2,8 @@ import CryptoJS from 'crypto-js';
 
 const secret = import.meta.env.VITE_CRYPTO_KEY || '';
 
-
-
 export function encrypt(text: string) {
-  const key = CryptoJS.enc.Utf8.parse(secret);
+  const key = CryptoJS.enc.Utf8.parse(secret); 
   const iv = CryptoJS.lib.WordArray.random(16);
 
   const encrypted = CryptoJS.AES.encrypt(text, key, {
@@ -15,12 +13,10 @@ export function encrypt(text: string) {
   });
 
   return {
-    data: encrypted.toString(), // full base64 string
-    iv: iv.toString(CryptoJS.enc.Base64), // base64 IV
+    data: encrypted.toString(), 
+    iv: iv.toString(CryptoJS.enc.Base64),
   };
 }
-
-
 
 export function decrypt(cipherText: string, ivBase64: string): string {
   const key = CryptoJS.enc.Utf8.parse(secret); // parse secret same way as backend
@@ -41,13 +37,9 @@ export function decrypt(cipherText: string, ivBase64: string): string {
   return decryptedText;
 }
 
-
-
 export const encryptWithoutIV = (text: string): string => {
   return CryptoJS.AES.encrypt(text, secret).toString();
 };
-
-
 
 export const decryptWithoutIV = (ciphertext: string): string => {
   const bytes = CryptoJS.AES.decrypt(ciphertext, secret);
