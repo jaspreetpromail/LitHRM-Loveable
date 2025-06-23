@@ -1,8 +1,8 @@
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Form } from '@/components/ui/form';
-import { upload } from '@/http/generic-api';
-import { useSidebarStore } from '@/stores';
+import { search, upload } from '@/http/generic-api';
+import { useAuthStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
@@ -34,6 +34,7 @@ const Customization = () => {
   const [loading, setLoading] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const faviconRef = useRef<any>(null);
+  const { user } = useAuthStore();
 
   const methods = useForm({
     defaultValues: {
