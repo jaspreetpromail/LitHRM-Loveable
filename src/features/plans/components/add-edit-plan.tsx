@@ -70,7 +70,7 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
 };
 
 
-  const fillForm = (data: Plans) => {
+   const fillForm = (data: any) => {
     form.reset({
       name: data.name ?? '',
       employeeLength: data.employeeLength ?? 0,
@@ -82,6 +82,12 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
       fillForm(data);
     }
   }, [data]);
+
+   useEffect(() => {
+    return () => {
+      form.reset(), fillForm({});
+    };
+  }, [dialogs[dialogKey]]);
 
   return (
     <CustomDialog

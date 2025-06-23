@@ -11,8 +11,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { CLIENT_STATUS } from '@/constants/select-options';
-import { search } from '@/http/generic-api';
-import { useClientsStore, useDialogStore, useSidebarStore } from '@/stores';
+import { create, search, update } from '@/http/generic-api';
+import { useAuthStore, useClientsStore, useDialogStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
 import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
@@ -21,12 +21,23 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import AddEditClient from './components/add-edit-client';
 import DeleteClient from './components/delete-client';
 import ResetPassword from './components/reset-password';
+import { AuthModel } from '@/types/auth';
+import { useRouteNavigator } from '@/hooks';
+import toast from 'react-hot-toast';
+import ActiveClient from './components/active-client';
+
+interface IAccess {
+  userId?: string;
+}
 
 const Clients = () => {
   const [isLoading, setLoading] = useState<boolean>(false);
+  const [loadingId, setLoadingId] = useState<string | null>(null);
   const { expanded } = useSidebarStore();
   const { entities, filters, setFilters, setEntities, pageNo, pageSize } = useClientsStore();
   const { onDialogChange } = useDialogStore();
+  const { access_login, user } = useAuthStore();
+  const { goToRoute } = useRouteNavigator();
 
   const onSearch = (value: string) => {
     setFilters({ employeeName: value });
@@ -40,6 +51,10 @@ const Clients = () => {
     }
   };
 
+  const changePassword = (id: string) => {
+    onDialogChange('change-password', true, { id });
+  };
+
   const fetch = async () => {
     try {
       setLoading(true);
@@ -49,14 +64,28 @@ const Clients = () => {
       });
       if (response) setEntities(response);
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      toast.error('Failed to fetch clients');
     } finally {
       setLoading(false);
     }
   };
 
-  const changePassword = (id: string) => {
-    onDialogChange('change-password', true, { id });
+  const handleAccessOrganization = async (id: string) => {
+    try {
+      setLoadingId(id);
+      const response = await create<IAccess, AuthModel>('auths/access/employee', { userId: id });
+      if (response) {
+        access_login(response);
+        toast.success('Switched organization');
+        goToRoute('dashboard');
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error('Could not access organization');
+    } finally {
+      setLoadingId(null);
+    }
   };
 
   useEffect(() => {
@@ -108,6 +137,7 @@ const Clients = () => {
                   <th className="p-2 font-thin">Email</th>
                   <th className="p-2 font-thin">Plans</th>
                   <th className="p-2 font-thin">Status</th>
+                  <th className="p-2 text-center font-thin">Access</th>
                   <th className="pr-7 font-thin text-end">Actions</th>
                 </tr>
               </thead>
@@ -130,7 +160,7 @@ const Clients = () => {
                       <td className="p-2">
                         <div
                           className={cn(
-                            'capitalize w-max px-3 py-1 rounded-xl text-xs',
+                            'capitalize w-max px-4 py-1 h-8 flex justify-center items-center rounded-2xl text-xs',
                             client.status === 'deleted' && 'bg-red-100 text-[#F35162]',
                             client.status === 'active' && 'bg-green-100 text-green-500',
                             client.status === 'pending' && 'bg-[#f1f2f2] text-[#52575D]',
@@ -139,6 +169,28 @@ const Clients = () => {
                           {client.status || 'na'}
                         </div>
                       </td>
+
+                      <td align="center" className="p-2">
+                        <Button
+                          onClick={(e) => {
+                            handleAccessOrganization(client.id || ''), e.stopPropagation();
+                          }}
+                          disabled={client.status === 'deleted'}
+                          variant="default"
+                          className={cn(
+                            'text-xs w-auto rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center',
+                            client.status === 'deleted'
+                              ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                              : 'text-green-500 bg-green-100 hover:bg-green-200',
+                          )}
+                        >
+                          Access
+                          {loadingId === client?.client?.id && (
+                            <span className="ml-2 w-4 h-4 border-2 border-t-transparent rounded-full animate-spin border-green-900" />
+                          )}
+                        </Button>
+                      </td>
+
                       <td className="flex items-end p-2 pr-7 justify-end gap-3">
                         <div className="flex justify-center items-center gap-3">
                           <DropdownMenu>
@@ -168,23 +220,39 @@ const Clients = () => {
                                 </DropdownMenuItem>
                               )}
 
-                              <DropdownMenuItem
-                                onClick={(e) => {
-                                  onDialogChange('delete-client', true, { id: client?.id });
-                                  e.stopPropagation();
-                                }}
-                              >
-                                <Typography variant="small">Delete</Typography>
-                              </DropdownMenuItem>
+                              {client.status === 'deleted' ? (
+                                <DropdownMenuItem
+                                  onClick={(e) => {
+                                    onDialogChange('Active-client', true, { id: client?.id });
+                                    e.stopPropagation();
+                                  }}
+                                >
+                                  <Typography variant="small">Active</Typography>
+                                </DropdownMenuItem>
+                              ) : (
+                                <DropdownMenuItem
+                                  onClick={(e) => {
+                                    onDialogChange('delete-client', true, { id: client?.id });
+                                    e.stopPropagation();
+                                  }}
+                                >
+                                  <Typography variant="small">Delete</Typography>
+                                </DropdownMenuItem>
+                              )}
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
                       </td>
                     </tr>
+                    // onDialogChange(
+                    //                   client.status === 'deleted' ? 'activate-client' : 'delete-client',
+                    //                   true,
+                    //                   { id: client?.id },
+                    //                 );
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={6}>
+                    <td colSpan={7}>
                       <EntitiesNotFound name="Client List" />
                     </td>
                   </tr>
@@ -196,6 +264,7 @@ const Clients = () => {
       ) : (
         <Loader />
       )}
+      <ActiveClient fetch={fetch} dialogKey='Active-client' />
       <AddEditClient fetchAgain={fetch} dialogKey="add-edit-client" />
       <DeleteClient fetch={fetch} dialogKey="delete-client" />
       <ResetPassword dialogKey="change-password" />

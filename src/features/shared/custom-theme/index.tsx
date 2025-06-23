@@ -66,24 +66,47 @@ export function SetCustomTheme({ organization }: { organization: string }) {
   };
 
   const fetchThemeCustomization = async () => {
-    try {
-      const response = await get<BrandingConfig>('customizations/update/theme', {
-        serverPageInput: {
-          query: { organization: user?.organization?.id },
-        },
-      });
-      updateTheme(response);
-      updateGlobalStyles(response.primaryColor, response.sidebarColor, response.tabsColor);
-      if (response.favicon) {
-        updateFavicon(response.favicon);
-      }
-    } catch (error) {
-      console.error('Failed to load theme customization:', error);
-    }
-  };
+  try {
+    const response = await get<BrandingConfig>('customizations/update/theme', {
+      serverPageInput: {
+        query: { organization: user?.organization?.id },
+      },
+    });
+
+    // Define default values
+    const defaults = {
+      primaryColor: '#f28e1c', 
+      sidebarColor: '#222431', 
+      tabsColor: '#393a46', 
+      favicon: '',
+      sideBarLogo: '',
+      loginPageLogo: '',
+    };
+
+    const effectiveConfig = {
+      ...defaults,
+      ...response,
+      primaryColor: response.primaryColor || defaults.primaryColor,
+      sidebarColor: response.sidebarColor || defaults.sidebarColor,
+      tabsColor: response.tabsColor || defaults.tabsColor,
+      favicon: response.favicon || defaults.favicon,
+    };
+
+    updateTheme(effectiveConfig);
+    updateGlobalStyles(effectiveConfig.primaryColor, effectiveConfig.sidebarColor, effectiveConfig.tabsColor);
+
+   
+  } catch (error) {
+    console.error('Failed to load theme customization:', error);
+
+    updateGlobalStyles('#3b82f6', '#1f2937', '#374151');
+    updateFavicon('/favicon.ico');
+  }
+};
+
 
   useEffect(() => {
-    if (user) {
+    if (user?.role.code !== "SUPER_ADMIN") {
       fetchThemeCustomization();
     }
   }, [user]);
