@@ -31,7 +31,7 @@ interface IAccess {
 
 const Employees = () => {
   const navigate = useNavigate();
-  const user = useAuthStore((store) => store.user);
+  const { user, admin_user } = useAuthStore();
   const {
     entities,
     pageNo,
@@ -45,15 +45,12 @@ const Employees = () => {
     isPrevDisabled,
     setFilters,
   } = useEmployeeStore();
-
   const { onDialogChange } = useDialogStore();
   const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
   const [loadingEmployees, setLoadingEmployees] = useState<boolean>(false);
-
   const { expanded } = useSidebarStore();
   const { goToRoute } = useRouteNavigator();
   const { loading, hasPermission } = usePermissionService('users');
-
   const fetch = async () => {
     try {
       setLoadingEmployees(true);
@@ -69,11 +66,9 @@ const Employees = () => {
       setLoadingEmployees(false);
     }
   };
-
   const onSearch = (value: string) => {
     setFilters({ search: value });
   };
-
   const onDepSelectChange = (value: string) => {
     if (value === 'all') {
       setFilters({});
@@ -81,7 +76,6 @@ const Employees = () => {
     }
     setFilters({ departmentName: value });
   };
-
   const onSelectChange = (value: string) => {
     if (value === 'All') {
       setFilters({});
@@ -89,16 +83,13 @@ const Employees = () => {
     }
     setFilters({ status: value });
   };
-
   const deleteEmployee = (id: string) => {
     onDialogChange('deleteEmployee', true, id);
   };
-
   const departmentOptions = [
     ...(department?.map((item) => ({ value: item.name, label: item?.name })) || []),
     { value: 'all', label: 'All' },
   ];
-
   const fetchDepartment = async () => {
     try {
       const response = await search<IDepartment>('departments', {
@@ -111,7 +102,6 @@ const Employees = () => {
       toast.error('Error getting departments');
     }
   };
-
   const { access_login } = useAuthStore();
   const [loadingId, setLoadingId] = useState<string | null>(null);
 
@@ -176,7 +166,6 @@ const Employees = () => {
           )}
         </div>
       </div>
-
       {!loadingEmployees ? (
         <Fragment>
           <div
@@ -195,9 +184,9 @@ const Employees = () => {
                   <th align="center" className="p-2 font-thin">
                     Status
                   </th>
-                  <th align="center" className="p-2 font-thin">
+                  {  admin_user?.role?.code !== 'SUPER_ADMIN' && <th align="center" className="p-2 font-thin">
                     Access
-                  </th>
+                  </th>}
                   <th className="p-2 pr-5 font-thin text-end"></th>
                 </tr>
               </thead>
@@ -251,8 +240,12 @@ const Employees = () => {
                         onClick={(e) => {
                           handleAccessEmployee(user?.user?.id || ''), e.stopPropagation();
                         }}
+                        disabled={admin_user?.role?.code === 'SUPER_ADMIN'}
                         variant={'default'}
-                        className="text-xs w-auto text-green-500 bg-green-100 rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center hover:bg-green-200"
+                        className={cn(
+                          'text-xs w-auto rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center text-green-500 bg-green-100 hover:bg-green-200',
+                          admin_user?.role?.code === 'SUPER_ADMIN' && 'hidden',
+                        )}
                       >
                         Access
                         {loadingId === user?.user?.id && (
@@ -308,5 +301,4 @@ const Employees = () => {
     </Fragment>
   );
 };
-
 export default Employees;

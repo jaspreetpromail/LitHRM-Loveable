@@ -10,25 +10,20 @@ import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
-
 interface AddEditPlanProps {
   dialogKey: string;
   fetchAgain: () => void;
 }
-
 const Schema = z.object({
   id: z.string().optional(),
   name: z.string().min(1, 'Plan is required'),
   employeeLength: z.number().gte(0, 'Employees is required'),
 });
-
 export type PlansDetailsInput = z.infer<typeof Schema>;
-
 const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState(false);
   const title = data ? 'Edit Plan' : 'Add Plan';
-
   const form = useForm<PlansDetailsInput>({
     resolver: zodResolver(Schema),
     defaultValues: {
@@ -36,16 +31,13 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
       employeeLength: 0,
     },
   });
-
  const onSubmit: SubmitHandler<PlansDetailsInput> = async (values) => {
   const payload: Plans = {
     name: values.name || '',
     employeeLength: values.employeeLength || 0,
   };
-
   try {
     setLoading(true);
-
     if (data?.id) {
       const response = await update<Plans, Plans>('plans', data.id, payload);
       if (response) {
@@ -57,7 +49,6 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
         toast.success('Plan created successfully');
       }
     }
-
     form.reset();
     fetchAgain();
     onDialogChange(dialogKey, false);
@@ -68,27 +59,22 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
     setLoading(false);
   }
 };
-
-
    const fillForm = (data: any) => {
     form.reset({
       name: data.name ?? '',
       employeeLength: data.employeeLength ?? 0,
     });
   };
-
   useEffect(() => {
     if (data) {
       fillForm(data);
     }
   }, [data]);
-
    useEffect(() => {
     return () => {
       form.reset(), fillForm({});
     };
   }, [dialogs[dialogKey]]);
-
   return (
     <CustomDialog
       className="max-h-[470px] md:max-h-[100%] max-w-[500px] rounded-lg overflow-auto no-scrollbar"
@@ -98,7 +84,6 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between gap-2" noValidate>
           <TextField name="name" label="Plan" placeholder="Enter plan" isMandatory control={form.control} type="text" />
-
           <TextField
             name="employeeLength"
             label="No. of Employees"
@@ -108,7 +93,6 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
             type="number"
             maxLength={4}
           />
-
           <div className="flex justify-center mt-4">
             <LoadingButton
               isLoading={loading}
@@ -122,5 +106,4 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
     </CustomDialog>
   );
 };
-
 export default AddEditPlan;

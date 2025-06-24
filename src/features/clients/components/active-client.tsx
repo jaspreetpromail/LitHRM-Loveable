@@ -24,8 +24,6 @@ const ActiveClient: React.FC<ActiveClientProps> = ({ dialogKey, fetch }) => {
       await update('organizations/update/status',organizationId, {});
       onDialogChange(dialogKey,false)
       fetch()
-    } else {
-      toast.error('Organization ID not found');
     }
   } catch (error) {
     toast.error('Failed to update status');

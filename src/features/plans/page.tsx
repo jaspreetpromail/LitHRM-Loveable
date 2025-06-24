@@ -14,7 +14,6 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import AddEditPlan from './components/add-edit-plan';
 import { useRouteNavigator } from '@/hooks';
 import DeletePlan from './components/delete-plan';
-
 const plans = () => {
   const {
     entities: items,
@@ -33,7 +32,6 @@ const plans = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
   const { goToRoute } = useRouteNavigator();
-
   const onSearch = (value: string) => {
     if (value === 'All') {
       setFilters({});
@@ -41,7 +39,6 @@ const plans = () => {
       setFilters({ name: value });
     }
   };
-
   const fetch = async () => {
     try {
       setLoading(true);
@@ -55,11 +52,9 @@ const plans = () => {
       setLoading(false);
     }
   };
-
   useEffect(() => {
     fetch();
   }, [filters]);
-
   return (
     <Fragment>
       <Header>
@@ -75,7 +70,6 @@ const plans = () => {
           </Button>
         </div>
       </div>
-
       <Fragment>
         <div
           className={cn(
@@ -84,7 +78,7 @@ const plans = () => {
           )}
         >
           <table className="md:w-full w-max text-left">
-            <thead className="text-[#a9abac] text-xs">
+            <thead className="text-[#A9ABAC] text-xs">
               <tr className="h-12 border-b">
                 <th className="pl-10 font-thin">Plan</th>
                 <th className="font-thin">No. of Employees</th>
@@ -104,13 +98,11 @@ const plans = () => {
                 items?.map((item) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2] ">
                     <td className="pl-10">
-                      <span className="text-[#4a4949] w-max text-xs capitalize">{item?.name}</span>
+                      <span className="text-[#4A4949] w-max text-xs capitalize">{item?.name}</span>
                     </td>
-
                     <td className=" ">
-                      <span className="text-[#4a4949] w-max text-xs capitalize">{item?.employeeLength}</span>
+                      <span className="text-[#4A4949] w-max text-xs capitalize">{item?.employeeLength}</span>
                     </td>
-
                     <td className="pr-8 p-2">
                       <div className="flex gap-2 justify-end">
                         <Button
@@ -134,7 +126,6 @@ const plans = () => {
                   </tr>
                 ))
               )}
-
               {items.length === 0 && (
                 <tr>
                   <td align="center" colSpan={3}>
