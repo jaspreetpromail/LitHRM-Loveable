@@ -3,7 +3,11 @@ import CryptoJS from 'crypto-js';
 const secret = import.meta.env.VITE_CRYPTO_KEY || '';
 
 export function encrypt(text: string) {
-  const key = CryptoJS.enc.Utf8.parse(secret); 
+
+  if (!secret || secret.length !== 32) {
+    console.error("Secret key must be 32 characters (256-bit) long", secret.length);
+  }
+  const key = CryptoJS.enc.Utf8.parse(secret);
   const iv = CryptoJS.lib.WordArray.random(16);
 
   const encrypted = CryptoJS.AES.encrypt(text, key, {
@@ -11,9 +15,9 @@ export function encrypt(text: string) {
     mode: CryptoJS.mode.CBC,
     padding: CryptoJS.pad.Pkcs7,
   });
-
+ 
   return {
-    data: encrypted.toString(), 
+    data: encrypted.toString(),
     iv: iv.toString(CryptoJS.enc.Base64),
   };
 }
@@ -33,7 +37,7 @@ export function decrypt(cipherText: string, ivBase64: string): string {
   if (!decryptedText) {
     throw new Error('Decryption failed or returned empty string');
   }
-
+ 
   return decryptedText;
 }
 
