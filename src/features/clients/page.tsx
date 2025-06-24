@@ -11,25 +11,23 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { CLIENT_STATUS } from '@/constants/select-options';
-import { create, search, update } from '@/http/generic-api';
+import { useRouteNavigator } from '@/hooks';
+import { create, search } from '@/http/generic-api';
 import { useAuthStore, useClientsStore, useDialogStore, useSidebarStore } from '@/stores';
+import { AuthModel } from '@/types/auth';
 import cn from '@/utils/cn';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
+import ActiveClient from './components/active-client';
 import AddEditClient from './components/add-edit-client';
 import DeleteClient from './components/delete-client';
 import ResetPassword from './components/reset-password';
-import { AuthModel } from '@/types/auth';
-import { useRouteNavigator } from '@/hooks';
-import toast from 'react-hot-toast';
-import ActiveClient from './components/active-client';
-
 interface IAccess {
   userId?: string;
 }
-
 const Clients = () => {
   const [isLoading, setLoading] = useState<boolean>(false);
   const [loadingId, setLoadingId] = useState<string | null>(null);
@@ -38,11 +36,9 @@ const Clients = () => {
   const { onDialogChange } = useDialogStore();
   const { access_login, user } = useAuthStore();
   const { goToRoute } = useRouteNavigator();
-
   const onSearch = (value: string) => {
     setFilters({ employeeName: value });
   };
-
   const onSelectChange = (value: string) => {
     if (value === 'all') {
       setFilters({});
@@ -50,11 +46,9 @@ const Clients = () => {
       setFilters({ ...filters, status: value });
     }
   };
-
   const changePassword = (id: string) => {
     onDialogChange('change-password', true, { id });
   };
-
   const fetch = async () => {
     try {
       setLoading(true);
@@ -70,7 +64,6 @@ const Clients = () => {
       setLoading(false);
     }
   };
-
   const handleAccessOrganization = async (id: string) => {
     try {
       setLoadingId(id);
@@ -87,11 +80,9 @@ const Clients = () => {
       setLoadingId(null);
     }
   };
-
   useEffect(() => {
     fetch();
   }, [pageNo, pageSize]);
-
   return (
     <Fragment>
       <Header>
@@ -113,24 +104,22 @@ const Clients = () => {
           options={CLIENT_STATUS}
           onChange={onSelectChange}
         />
-
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('add-edit-client', true)}>
             +Add Client
           </Button>
         </div>
       </div>
-
       {!isLoading ? (
         <Fragment>
           <div
             className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-170px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-170px)] lg:h-[calc(100dvh-172px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+              'bg-white shadow-lg h-[calc(100dvh-250px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-200px)] lg:h-[calc(100dvh-172px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
               expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
             )}
           >
             <table className="md:w-full w-max text-left">
-              <thead className="text-[#a9abac] text-xs">
+              <thead className="text-[#A9ABAC] text-xs">
                 <tr className="h-12 border-b">
                   <th className="pl-6 font-thin">Name</th>
                   <th className="p-2 font-thin">Company Name</th>
@@ -163,13 +152,12 @@ const Clients = () => {
                             'capitalize w-max px-4 py-1 h-8 flex justify-center items-center rounded-2xl text-xs',
                             client.status === 'deleted' && 'bg-red-100 text-[#F35162]',
                             client.status === 'active' && 'bg-green-100 text-green-500',
-                            client.status === 'pending' && 'bg-[#f1f2f2] text-[#52575D]',
+                            client.status === 'pending' && 'bg-[#F1F2F2] text-[#52575D]',
                           )}
                         >
                           {client.status || 'na'}
                         </div>
                       </td>
-
                       <td align="center" className="p-2">
                         <Button
                           onClick={(e) => {
@@ -190,7 +178,6 @@ const Clients = () => {
                           )}
                         </Button>
                       </td>
-
                       <td className="flex items-end p-2 pr-7 justify-end gap-3">
                         <div className="flex justify-center items-center gap-3">
                           <DropdownMenu>
@@ -208,7 +195,6 @@ const Clients = () => {
                                   <Typography variant="small">Reset Password</Typography>
                                 </DropdownMenuItem>
                               )}
-
                               {client.status !== 'deleted' && (
                                 <DropdownMenuItem
                                   onClick={(e) => {
@@ -219,7 +205,6 @@ const Clients = () => {
                                   <Typography variant="small">Edit</Typography>
                                 </DropdownMenuItem>
                               )}
-
                               {client.status === 'deleted' ? (
                                 <DropdownMenuItem
                                   onClick={(e) => {
@@ -244,11 +229,6 @@ const Clients = () => {
                         </div>
                       </td>
                     </tr>
-                    // onDialogChange(
-                    //                   client.status === 'deleted' ? 'activate-client' : 'delete-client',
-                    //                   true,
-                    //                   { id: client?.id },
-                    //                 );
                   ))
                 ) : (
                   <tr>
@@ -264,7 +244,7 @@ const Clients = () => {
       ) : (
         <Loader />
       )}
-      <ActiveClient fetch={fetch} dialogKey='Active-client' />
+      <ActiveClient fetch={fetch} dialogKey="Active-client" />
       <AddEditClient fetchAgain={fetch} dialogKey="add-edit-client" />
       <DeleteClient fetch={fetch} dialogKey="delete-client" />
       <ResetPassword dialogKey="change-password" />
