@@ -5,29 +5,29 @@ import { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } 
 const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
   request.headers['x-access-Token'] = useAuthStore.getState().session?.accessToken;
 
-  console.log(import.meta.env.MODE);
+  // console.log(import.meta.env.MODE);
 
-  if (import.meta.env.MODE !== 'development') {
-    const isFormData = typeof FormData !== 'undefined' && request.data instanceof FormData;
+  // // if (import.meta.env.MODE !== 'development') {
+  //   const isFormData = typeof FormData !== 'undefined' && request.data instanceof FormData;
 
-    if (!request.data || isFormData || Object.keys(request.data).length === 0) {
-      request.headers['x-encrypted'] = 'false';
-      return request;
-    }
+  //   if (!request.data || isFormData || Object.keys(request.data).length === 0) {
+  //     request.headers['x-encrypted'] = 'false';
+  //     return request;
+  //   }
 
-    request.headers['x-encrypted'] = 'true';
+  //   request.headers['x-encrypted'] = 'true';
      
-    const encrypted = encrypt(JSON.stringify(request.data));
+  //   const encrypted = encrypt(JSON.stringify(request.data));
    
-    request.data = {
-      data: encrypted.data,
-      iv: encrypted.iv,
-    };
+  //   request.data = {
+  //     data: encrypted.data,
+  //     iv: encrypted.iv,
+  //   };
 
  
 
-    return request;
-  }
+  //   return request;
+  // }
  
   return request;
 };
@@ -37,18 +37,18 @@ const onRequestError = (error: AxiosError): Promise<AxiosError> => {
 };
 
 const onResponse = (response: AxiosResponse): AxiosResponse => {
-  if (import.meta.env.MODE !== 'development') {
-    if (response.config.headers?.['x-encrypted'] && response.data?.data && response.data?.iv) {
-      try {
-        const decryptedJson = decrypt(response.data.data, response.data.iv);
-        response.data = JSON.parse(decryptedJson);
-      } catch (e) {
-        console.error('Decryption failed:', e);
-      }
-    }
+  // if (import.meta.env.MODE !== 'development') {
+  //   if (response.config.headers?.['x-encrypted'] && response.data?.data && response.data?.iv) {
+  //     try {
+  //       const decryptedJson = decrypt(response.data.data, response.data.iv);
+  //       response.data = JSON.parse(decryptedJson);
+  //     } catch (e) {
+  //       console.error('Decryption failed:', e);
+  //     }
+  //   }
     
-    return response;
-  }
+  //   return response;
+  // }
  
   return response;
 };
