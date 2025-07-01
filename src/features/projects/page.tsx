@@ -40,13 +40,13 @@ const Projects = () => {
     isPrevDisabled,
   } = useProjectsStore();
 
-  const onSearch = (value: string) => {
-    if (value === 'All') {
-      setFilters({});
-    } else {
-      setFilters({ name: value });
-    }
-  };
+ const onSearch = (value: string) => {
+  if (value.trim() !== '') {
+    setFilters({ name: value });
+  } else {
+    setFilters({ name: undefined }); // or null, depending on your setup
+  }
+};
 
   const fetchProject = async () => {
     try {
@@ -127,8 +127,7 @@ const Projects = () => {
                     <Typography variant="table">{item?.code}</Typography>
                   </td>
                   <td className="p-2">
-                    <Typography variant="table">
-                      {' '}
+                    <Typography variant="table">                    
                       {item?.startDate ? dateUtil(item?.startDate).format('dd-MM-yyyy') : '--'}
                     </Typography>
                   </td>
