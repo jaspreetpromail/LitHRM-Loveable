@@ -17,7 +17,7 @@ import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import DeletePolicy from '../components/delete-policy';
-import { usePermissionService } from '@/services/permisions';
+import { usePermissionService } from '@/services/permisions'; 
 
 const AdminPolicies: React.FC = () => {
   const { expanded } = useSidebarStore();

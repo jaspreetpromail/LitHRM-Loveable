@@ -1,22 +1,35 @@
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
+import { useState } from 'react';
 
-interface DeleteProjectsProps {
+interface DeleteFactorProps {
   dialogKey: string;
-  fetchAgain?: () => void;
+  fetchAgain: () => void;
 }
 
-const DeleteProjects: React.FC<DeleteProjectsProps> = ({ dialogKey, fetchAgain }) => {
-  const { dialogs, onDialogChange } = useDialogStore();
+const DeleteProjects: React.FC<DeleteFactorProps> = ({ dialogKey,fetchAgain }) => {
+  const { dialogs, onDialogChange, data } = useDialogStore();
+
+  const [loading, setLoading] = useState(false);
 
   const DeleteProjects = async () => {
-    onDialogChange(dialogKey, false);
-    if (fetchAgain) {
-      fetchAgain();
+    try {
+      setLoading(true);
+      const response = await remove('projects', data?.id);
+      if (response) {
+        onDialogChange(dialogKey, false);
+        if (fetchAgain) fetchAgain();
+      }
+    } catch (error) {
+      console.error('Unable to delete project', error);
+    } finally {
+      setLoading(false);
     }
   };
 
+  
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent className='md:max-w-[450px] max-w-[340px] rounded-md'>

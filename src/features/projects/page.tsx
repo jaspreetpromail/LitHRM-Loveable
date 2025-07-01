@@ -1,27 +1,33 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
+import Loader from '@/components/common/loaders/loader';
 import SEO from '@/components/common/seo';
+import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
+import { search } from '@/http/generic-api';
+import { usePermissionService } from '@/services/permisions';
 import { useDialogStore, useProjectsStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
+import { dateUtil } from '@/utils/date';
 import { Edit, Trash } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEditProjects from './components/add-edit-projects';
 import DeleteProjects from './components/delete-projects';
-import { Typography } from '@/components/common/typography';
-import { usePermissionService } from '@/services/permisions';
+import { Project } from '@/types/project';
 
 const Projects = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
   const navigate = useNavigate();
   const { hasPermission } = usePermissionService('projects');
-
+  const [loading, setLoading] = useState<boolean>(false);
   const {
-    entities: items,
+    entities,
     filters,
     setFilters,
     pageNo,
@@ -35,41 +41,32 @@ const Projects = () => {
   } = useProjectsStore();
 
   const onSearch = (value: string) => {
-    setFilters({ search: value });
+    if (value === 'All') {
+      setFilters({});
+    } else {
+      setFilters({ name: value });
+    }
   };
 
-  const deleteProjects = () => {
-    onDialogChange('deleteProjects', true);
+  const fetchProject = async () => {
+    try {
+      setLoading(true);
+      const response = await search<Project>('projects', {
+        pageNo,
+        pageSize,
+        ...filters,
+      });
+      if (response) setEntities(response);
+    } catch (err) {
+      toast.error('Unable to get projects');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const fetch = () => {};
-
-  const projects = [
-    {
-      id: 1,
-      srNo: 1,
-      projectCode: 'A001',
-      startDate: '01-04-2025',
-      projectName: 'GardenStead',
-      isActive: true,
-    },
-    {
-      id: 2,
-      srNo: 2,
-      projectCode: 'A002',
-      startDate: '02-04-2025',
-      projectName: 'Rhea',
-      isActive: false,
-    },
-    {
-      id: 3,
-      srNo: 3,
-      projectCode: 'P003',
-      startDate: '03-04-2025',
-      projectName: 'ShipdDistrict',
-      isActive: true,
-    },
-  ];
+  useEffect(() => {
+    fetchProject();
+  }, [pageNo, pageSize, filters]);
 
   return (
     <Fragment>
@@ -112,62 +109,78 @@ const Projects = () => {
             </tr>
           </thead>
           <tbody className="w-max">
-            {projects.map((project) => (
-              <tr key={project.id} className="hover:bg-[#F2F2F2] ">
-                <td className="p-2 pl-5">
-                  <Typography variant="table">{project.srNo}</Typography>
-                </td>
-                <td className="p-2">
-                  <Typography variant="table">{project?.projectCode}</Typography>
-                </td>
-                <td className="p-2">
-                  <Typography variant="table">{project?.startDate}</Typography>
-                </td>
-                <td className="p-2">
-                  <Typography variant="table">{project?.projectName}</Typography>
-                </td>
-
-                <td className="p-2">
-                  <div
-                    className={`py-1 px-3 w-max  text-xs rounded-2xl font-medium ${
-                      project.isActive ? 'bg-green-200 text-green-700' : 'bg-red-200 text-red-700'
-                    }`}
-                  >
-                    {project.isActive ? 'Active' : 'Inactive'}
-                  </div>
-                </td>
-
-                <td className="p-2 pr-3">
-                  <div className="flex justify-end gap-2">
-                    {hasPermission('get') && (
-                      <Button onClick={() => navigate(Paths.PROJECTS + '/' + project?.id)} size={'sm'}>
-                        View
-                      </Button>
-                    )}
-                    {hasPermission('update') && (
-                      <Button
-                        size={'sm'}
-                        variant={'outline'}
-                        className="border-primary"
-                        onClick={() => onDialogChange('add-edit-projects', true, project)}
-                      >
-                        <Edit size={16} />
-                      </Button>
-                    )}
-                    {hasPermission('delete') && (
-                      <Button
-                        size={'sm'}
-                        variant={'outline'}
-                        className="border-red-500 text-red-500"
-                        onClick={deleteProjects}
-                      >
-                        <Trash size={16} />
-                      </Button>
-                    )}
+            {loading ? (
+              <tr>
+                <td colSpan={5}>
+                  <div className="h-96 flex justify-center items-center">
+                    <Loader />
                   </div>
                 </td>
               </tr>
-            ))}
+            ) : (
+              entities.map((item, index) => (
+                <tr key={index} className="hover:bg-[#F2F2F2] ">
+                  <td className="p-2 pl-5">
+                    <Typography variant="table">{index + 1 + (pageNo - 1) * pageSize}</Typography>
+                  </td>
+                  <td className="p-2">
+                    <Typography variant="table">{item?.code}</Typography>
+                  </td>
+                  <td className="p-2">
+                    <Typography variant="table">
+                      {' '}
+                      {item?.startDate ? dateUtil(item?.startDate).format('dd-MM-yyyy') : '--'}
+                    </Typography>
+                  </td>
+
+                  <td className="p-2">
+                    <Typography variant="table">{item?.name}</Typography>
+                  </td>
+                  <td className="p-2">
+                    <div
+                      className={`py-1 px-4 w-max  text-xs rounded-2xl font-medium ${
+                        item.status === 'Active'
+                          ? 'bg-green-100 text-green-500'
+                          : item.status === 'Inactive'
+                            ? 'bg-gray-200 text-gray-500'
+                            : 'bg-yellow-100 text-yellow-500'
+                      }`}
+                    >
+                      {item.status}
+                    </div>
+                  </td>
+                  <td className="p-2 pr-3">
+                    <div className="flex justify-end gap-2">
+                      {hasPermission('get') && (
+                        <Button onClick={() => navigate(Paths.PROJECTS + '/' + item?.id)} size={'sm'}>
+                          View
+                        </Button>
+                      )}
+                      {hasPermission('update') && (
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          className="border-primary"
+                          onClick={() => onDialogChange('add-edit-projects', true, item)}
+                        >
+                          <Edit size={16} />
+                        </Button>
+                      )}
+                      {hasPermission('delete') && (
+                        <Button
+                          size={'sm'}
+                          variant={'outline'}
+                          className="border-red-500 text-red-500"
+                          onClick={() => onDialogChange('delete-projects', true, { id: item?.id })}
+                        >
+                          <Trash size={16} />
+                        </Button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
@@ -180,8 +193,8 @@ const Projects = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <AddEditProjects fetchAgain={fetch} dialogKey="add-edit-projects" />
-      <DeleteProjects fetchAgain={fetch} dialogKey="deleteProjects" />
+      <AddEditProjects fetchAgain={fetchProject} dialogKey="add-edit-projects" />
+      <DeleteProjects fetchAgain={fetchProject} dialogKey="delete-projects" />
     </Fragment>
   );
 };
