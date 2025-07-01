@@ -192,7 +192,7 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
               <div className="w-full">
                 <DateField
                   isMandatory={true}
-                  disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                  // disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                   formClass="w-full"
                   name="startDate"
                   control={form.control}
@@ -202,7 +202,7 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
               <div className="w-full">
                 <DateField
                   isMandatory={true}
-                  disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                  // disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                   formClass="w-full"
                   name="endDate"
                   control={form.control}

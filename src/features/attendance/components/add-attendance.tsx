@@ -159,7 +159,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
             </div>
 
             <DateField
-              showOutSide={false}
+              showOutSide={false} 
               isMandatory={true}
               formClass="w-full"
               name="date"
