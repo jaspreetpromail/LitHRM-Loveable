@@ -50,6 +50,14 @@ const ProjectsDetails = () => {
     setFilters({ status: value });
   };
 
+  const isPastDate = (date: string | Date) => {
+    const today = new Date();
+    const due = new Date(date);
+    today.setHours(0, 0, 0, 0);
+    due.setHours(0, 0, 0, 0);
+    return due < today;
+  };
+
   const fetchProjects = async () => {
     try {
       setLoading(true);
@@ -64,22 +72,6 @@ const ProjectsDetails = () => {
       setLoading(false);
     }
   };
-
-  // const fetchProject = async () => {
-  //   try {
-  //     setLoading(true);
-  //     const response = await search<Project>('projects', {
-  //       pageNo,
-  //       pageSize,
-  //       ...filters,
-  //     });
-  //     if (response) setProjects(response);
-  //   } catch (err) {
-  //     toast.error('Unable to get projects');
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
 
   const fetchTask = async () => {
     if (!projectId) return;
@@ -97,10 +89,6 @@ const ProjectsDetails = () => {
       setLoading(false);
     }
   };
-
-  // useEffect(() => {
-  //   fetchProject();
-  // }, [pageNo, pageSize, filters]);
 
   useEffect(() => {
     fetchTask();
@@ -188,11 +176,6 @@ const ProjectsDetails = () => {
           </>
         )}
         <div className="flex justify-end w-full items-end">
-          {/* {action !== 'project-task' && (
-          <Button variant="primary" className="w-max">
-            + Add Details
-          </Button>
-          )} */}
           {action !== 'project-details' && (
             <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-task', true)}>
               + Add Task
@@ -214,7 +197,6 @@ const ProjectsDetails = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b w-max">
-                {/* <th className="pl-5 p-2 font-thin">Task Id</th> */}
                 <th className="pl-5 p-2 font-thin">Task Name</th>
                 <th className="p-2 font-thin">Priority</th>
                 <th className="p-2 font-thin">Status</th>
@@ -226,9 +208,6 @@ const ProjectsDetails = () => {
             <tbody className="w-max">
               {(projectTask ?? []).map((task) => (
                 <tr key={task.id} className="hover:bg-[#F2F2F2] ">
-                  {/* <td className="pl-5 p-2">
-                    <Typography variant="table">{task?.code}</Typography>
-                  </td> */}
                   <td className="pl-5 p-2">
                     <Typography variant="table">{task?.name}</Typography>
                   </td>
@@ -246,11 +225,19 @@ const ProjectsDetails = () => {
                   <td className="p-2">
                     <Typography variant="table">{task?.category}</Typography>
                   </td>
-                  <td className="p-2">
-                    <Typography variant="table">
-                      {task?.dueDate ? dateUtil(task?.dueDate).format('dd-MM-yyyy') : '--'}
-                    </Typography>
+
+                  <td className="p-2 w-28">
+                    <div
+                      className={`pl-2 py-1 rounded-lg ${
+                        isPastDate(task?.dueDate) ? 'bg-red-200' : 'border-transparent'
+                      }`}
+                    >
+                      <Typography variant="table" className={isPastDate(task?.dueDate) ? 'text-red-600' : ''}>
+                        {task?.dueDate ? dateUtil(task.dueDate).format('dd-MM-yyyy') : '--'}
+                      </Typography>
+                    </div>
                   </td>
+
                   <td align="right" className="pr-4 p-2">
                     <div className="flex justify-end w-full gap-2 md:flex-col lg:flex-row">
                       <Button size={'sm'} variant={'outline'} className="border-primary">
@@ -270,26 +257,26 @@ const ProjectsDetails = () => {
         {action !== 'project-task' && (
           <div>
             <div className="py-6 px-10 pb-8">
-              <Typography variant="body">{project?.name || 'N/A'}</Typography>
+              <Typography variant="body">{project?.name || '--'}</Typography>
             </div>
             <div className="pt-4 py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-y-16 gap-x-4 px-10">
               <div>
                 <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
                   Project Code
                 </Typography>
-                <Typography variant="small">{project?.code || 'N/A'}</Typography>
+                <Typography variant="small">{project?.code || '--'}</Typography>
               </div>
               <div>
                 <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
                   Project Name
                 </Typography>
-                <Typography variant="small">{project?.name || 'N/A'}</Typography>
+                <Typography variant="small">{project?.name || '--'}</Typography>
               </div>
               <div>
                 <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
                   Client Name
                 </Typography>
-                <Typography variant="small">{project?.clientName || 'N/A'}</Typography>
+                <Typography variant="small">{project?.clientName || '--'}</Typography>
               </div>
               <div>
                 <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
@@ -314,7 +301,7 @@ const ProjectsDetails = () => {
                 <Typography variant="small">
                   {project?.incharge && typeof project.incharge === 'object' && project.incharge.fullName
                     ? project?.incharge?.fullName
-                    : 'N/A'}
+                    : '--'}
                 </Typography>
               </div>
               <div>
@@ -324,14 +311,14 @@ const ProjectsDetails = () => {
                 <Typography variant="small">
                   {Array.isArray(project?.members) && project.members.length > 0
                     ? project.members.map((member) => member.fullName).join(', ')
-                    : 'N/A'}
+                    : '--'}
                 </Typography>
               </div>
               <div>
                 <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
                   Project Description
                 </Typography>
-                <Typography variant="small">{project?.description || 'N/A'}</Typography>
+                <Typography variant="small">{project?.description || '--'}</Typography>
               </div>
               <div className="w-28">
                 <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
@@ -363,21 +350,8 @@ const ProjectsDetails = () => {
                 <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
                   Priority
                 </Typography>
-                <Typography variant="small">{project?.priority || 'N/A'}</Typography>
+                <Typography variant="small">{project?.priority || '--'}</Typography>
               </div>
-
-              {/* <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                  Is Active
-                </Typography>
-                <div
-                  className={`px-3 py-1 w-max flex justify-center text-xs rounded-2xl font-medium ${
-                    project?.status === 'Active' ? 'bg-green-200 text-green-700' : 'bg-red-200 text-red-700'
-                  }`}
-                >
-                  {project?.status === 'Active' ? 'Active' : 'Inactive'}
-                </div>
-              </div> */}
             </div>
           </div>
         )}

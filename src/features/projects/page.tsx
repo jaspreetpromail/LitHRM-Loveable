@@ -40,13 +40,13 @@ const Projects = () => {
     isPrevDisabled,
   } = useProjectsStore();
 
- const onSearch = (value: string) => {
-  if (value.trim() !== '') {
-    setFilters({ name: value });
-  } else {
-    setFilters({ name: undefined }); // or null, depending on your setup
-  }
-};
+  const onSearch = (value: string) => {
+    if (value.trim() !== '') {
+      setFilters({ name: value });
+    } else {
+      setFilters({ name: undefined });
+    }
+  };
 
   const fetchProject = async () => {
     try {
@@ -100,11 +100,10 @@ const Projects = () => {
         <table className="md:w-full w-max text-left">
           <thead className="text-[#a9abac] text-xs">
             <tr className="h-12 border-b w-max">
-              <th className="pl-5 font-thin">Sr.No</th>
-              <th className="p-2 font-thin">Project Code</th>
-              <th className="p-2 font-thin">Start Date</th>
+              <th className="pl-5 p-2 font-thin">Project Code</th>
               <th className="p-2 font-thin">Project Name</th>
               <th className="p-2 font-thin">Status</th>
+              <th className="p-2 font-thin">Created At</th>
               <th className="text-end pr-5 font-thin">Action</th>
             </tr>
           </thead>
@@ -120,18 +119,10 @@ const Projects = () => {
             ) : (
               entities.map((item, index) => (
                 <tr key={index} className="hover:bg-[#F2F2F2] ">
-                  <td className="p-2 pl-5">
-                    <Typography variant="table">{index + 1 + (pageNo - 1) * pageSize}</Typography>
-                  </td>
-                  <td className="p-2">
+                  <td className="pl-5 p-2">
                     <Typography variant="table">{item?.code}</Typography>
                   </td>
-                  <td className="p-2">
-                    <Typography variant="table">                    
-                      {item?.startDate ? dateUtil(item?.startDate).format('dd-MM-yyyy') : '--'}
-                    </Typography>
-                  </td>
-
+                 
                   <td className="p-2">
                     <Typography variant="table">{item?.name}</Typography>
                   </td>
@@ -147,6 +138,11 @@ const Projects = () => {
                     >
                       {item.status}
                     </div>
+                  </td>
+                  <td className="p-2">
+                    <Typography variant="table">
+                      {item?.createdAt ? dateUtil(item?.createdAt).format('dd-MM-yyyy') : '--'}
+                    </Typography>
                   </td>
                   <td className="p-2 pr-3">
                     <div className="flex justify-end gap-2">
