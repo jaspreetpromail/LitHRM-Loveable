@@ -140,7 +140,7 @@ const Projects = () => {
                     <div
                       className={`py-1 px-4 w-max  text-xs rounded-2xl font-medium ${
                         item.status === 'Active'
-                          ? 'bg-green-400 text-white'
+                          ? 'bg-green-100 text-green-500'
                           : item.status === 'Inactive'
                             ? 'bg-gray-400 text-white'
                             : 'bg-yellow-400 text-white'
