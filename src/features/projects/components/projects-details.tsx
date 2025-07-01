@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { PRIORITY, PROJECT_STATUS } from '@/constants/select-options';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { getById, search } from '@/http/generic-api';
-import { useDialogStore, useSidebarStore, useTaskStore } from '@/stores';
+import { useDialogStore, useProjectsStore, useSidebarStore, useTaskStore } from '@/stores';
 import { Project } from '@/types/project';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
@@ -26,7 +26,9 @@ const ProjectsDetails = () => {
   const { onDialogChange } = useDialogStore();
   const { action, setAction } = useActionStore();
   const navigate = useNavigate();
-  const { entities: projectTask, filters, pageNo, pageSize, setEntities, setFilters } = useTaskStore();
+  const { entities: projectTask, filters, pageNo, pageSize, setEntities, setFilters, reset } = useTaskStore();
+  const { entities: projects, setEntities: setProjects } = useProjectsStore();
+  const projectId = useParams<{ id: string }>().id!;
 
   const actionToggle = (value: string) => {
     setAction(value);
@@ -63,13 +65,30 @@ const ProjectsDetails = () => {
     }
   };
 
+  const fetchProject = async () => {
+    try {
+      setLoading(true);
+      const response = await search<Project>('projects', {
+        pageNo,
+        pageSize,
+        ...filters,
+      });
+      if (response) setProjects(response);
+    } catch (err) {
+      toast.error('Unable to get projects');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const fetchTask = async () => {
+    if (!projectId) return;
     try {
       setLoading(true);
       const response = await search<any>('projectTasks', {
         pageNo,
         pageSize,
-        ...filters,
+        query: { projectId, ...filters },
       });
       if (response) setEntities(response);
     } catch (err) {
@@ -80,12 +99,24 @@ const ProjectsDetails = () => {
   };
 
   useEffect(() => {
-    fetchTask();
+    fetchProject();
   }, [pageNo, pageSize, filters]);
+
+  useEffect(() => {
+    fetchTask();
+  }, [projectId, pageNo, pageSize, filters]);
 
   useEffect(() => {
     fetchProjects();
   }, [id]);
+
+  useEffect(() => {
+    return () => {
+      reset();
+      setFilters({});
+      setAction('project-details');
+    };
+  }, []);
 
   if (loading) {
     return <div>Loading...</div>;
