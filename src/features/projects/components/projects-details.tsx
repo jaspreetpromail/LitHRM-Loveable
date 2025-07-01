@@ -352,8 +352,8 @@ const ProjectsDetails = () => {
                     project.status === 'Active'
                       ? 'bg-green-100 text-green-500'
                       : project.status === 'Inactive'
-                        ? 'bg-gray-400 text-white'
-                        : 'bg-yellow-400 text-white'
+                        ? 'bg-gray-200 text-gray-500'
+                        : 'bg-yellow-100 text-yellow-500'
                   }`}
                 >
                   {project.status}
