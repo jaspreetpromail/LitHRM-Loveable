@@ -3,11 +3,14 @@ import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { PRIORITY, PROJECT_STATUS } from '@/constants/select-options';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
-import { useDialogStore, useProjectsStore, useSidebarStore } from '@/stores';
-import { Policy } from '@/types/policies';
+import { getById, search } from '@/http/generic-api';
+import { useDialogStore, useSidebarStore, useTaskStore } from '@/stores';
+import { Project } from '@/types/project';
 import cn from '@/utils/cn';
+import { dateUtil } from '@/utils/date';
 import { Edit, Trash } from 'lucide-react';
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { useNavigate, useParams } from 'react-router-dom';
 import AddEditProjects from './add-edit-projects';
 import AddEditTask from './add-edit-task';
@@ -19,39 +22,22 @@ const ProjectsDetails = () => {
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState(false);
   const { id } = useParams();
-  const [policies, setPolicies] = useState<Policy | null>(null);
+  const [project, setProject] = useState<Project | null>(null);
   const { onDialogChange } = useDialogStore();
   const { action, setAction } = useActionStore();
   const navigate = useNavigate();
-  const {
-    entities,
-    pageNo,
-    pageSize,
-    filters,
-    setFilters,
-    setEntities,
-    totalRecords,
-    setPageNumber,
-    setPageSize,
-    isNextDisabled,
-    isPrevDisabled,
-  } = useProjectsStore();
+  const { entities: projectTask, filters, pageNo, pageSize, setEntities, setFilters } = useTaskStore();
 
   const actionToggle = (value: string) => {
     setAction(value);
-    setFilters({ projectsType: value });
   };
 
-  const fetchAgain = () => {
-    fetchAgain();
-  };
-
-  const onPeroritySelectChange = (value: string) => {
+  const onPrioritySelectChange = (value: string) => {
     if (value === 'all') {
       setFilters({});
       return;
     }
-    setFilters({ departmentName: value });
+    setFilters({ priority: value });
   };
 
   const onSelectChange = (value: string) => {
@@ -62,72 +48,58 @@ const ProjectsDetails = () => {
     setFilters({ status: value });
   };
 
-  const projectTask = [
-    {
-      id: 1,
-      taskId: '001',
-      taskName: 'Initial Setup',
-      priority: 'High',
-      status: 'In Progress',
-      dueDate: '2025-04-15',
-      category: 'Feature',
-      createdOn: '2025-04-01',
-    },
-    {
-      id: 2,
-      taskId: '002',
-      taskName: 'Fix Login Bug',
-      priority: 'Critical',
-      status: 'To Do',
-      dueDate: '2025-04-12',
-      category: 'Bug',
-      createdOn: '2025-04-03',
-    },
-    {
-      id: 3,
-      taskId: '003',
-      taskName: 'Update Docs',
-      priority: 'Medium',
-      status: 'Completed',
-      dueDate: '2025-04-08',
-      category: 'Improvement',
-      createdOn: '2025-04-02',
-    },
-  ];
-
-  const projects = [
-    {
-      id: 1,
-      projectCode: 'A001',
-      projectName: 'GardenStead',
-      clientName: 'GreenTech Ltd.',
-      startDate: '01-04-2025',
-      lastUpdated: '05-04-2025',
-      projectIncharge: 'Alice Morgan',
-      projectMembers: ['jass, ', 'karan, ', 'rajat'],
-      projectDescription: 'Urban gardening app for smart homes.',
-      documents: ['specs.pdf, ', 'wireframes.png'],
-      projectStatus: 'Active',
-      priority: 'High',
-      isActive: true,
-    },
-  ];
-
-  const deleteProjects = () => {
-    onDialogChange('deleteProjects', true);
+  const fetchProjects = async () => {
+    try {
+      setLoading(true);
+      const projectId = id as string;
+      const response = await getById<Project>('projects', projectId);
+      if (response) setProject(response);
+      console.log(response);
+    } catch (error) {
+      console.log(error);
+      toast.error('Unable to get projects');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  //   useEffect(() => {
-  //     // fetch();
-  //   }, [pageNo, pageSize, filters]);
+  const fetchTask = async () => {
+    try {
+      setLoading(true);
+      const response = await search<any>('projectTasks', {
+        pageNo,
+        pageSize,
+        ...filters,
+      });
+      if (response) setEntities(response);
+    } catch (err) {
+      toast.error('Unable to get task');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const currentProject = entities.find((p: any) => String(p.id) === id);
+  useEffect(() => {
+    fetchTask();
+  }, [pageNo, pageSize, filters]);
+
+  useEffect(() => {
+    fetchProjects();
+  }, [id]);
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
+  if (!project) {
+    return <div>Project not found</div>;
+  }
 
   return (
     <Fragment>
       <Header>
         <HeaderPageTitle>
-          {action === 'project-details' ? 'Project Details' : `${currentProject?.name || 'GardenStead'}`}
+          {action === 'project-details' ? 'Project Details' : `${project?.name || 'GardenStead'}`}
         </HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
@@ -173,7 +145,7 @@ const ProjectsDetails = () => {
               className="w-full"
               placeholder="Filter By Priority"
               options={PRIORITY}
-              onChange={onPeroritySelectChange}
+              onChange={onPrioritySelectChange}
             />
             <FilterSelect
               title="Status"
@@ -211,23 +183,23 @@ const ProjectsDetails = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b w-max">
-                <th className="pl-5 p-2 font-thin">Task Id</th>
-                <th className="p-2 font-thin">Task Name</th>
+                {/* <th className="pl-5 p-2 font-thin">Task Id</th> */}
+                <th className="pl-5 p-2 font-thin">Task Name</th>
                 <th className="p-2 font-thin">Priority</th>
                 <th className="p-2 font-thin">Status</th>
-                <th className="p-2 font-thin">Due Date</th>
-                <th className="p-2 font-thin">Category</th>
                 <th className="p-2 font-thin">Created On</th>
+                <th className="p-2 font-thin">Category</th>
+                <th className="p-2 font-thin">Due Date</th>
               </tr>
             </thead>
             <tbody className="w-max">
-              {projectTask.map((task) => (
+              {(projectTask ?? []).map((task) => (
                 <tr key={task.id} className="hover:bg-[#F2F2F2] ">
+                  {/* <td className="pl-5 p-2">
+                    <Typography variant="table">{task?.code}</Typography>
+                  </td> */}
                   <td className="pl-5 p-2">
-                    <Typography variant="table">{task?.taskId}</Typography>
-                  </td>
-                  <td className="p-2">
-                    <Typography variant="table">{task?.taskName}</Typography>
+                    <Typography variant="table">{task?.name}</Typography>
                   </td>
                   <td className="p-2">
                     <Typography variant="table">{task?.priority}</Typography>
@@ -236,13 +208,17 @@ const ProjectsDetails = () => {
                     <Typography variant="table">{task?.status}</Typography>
                   </td>
                   <td className="p-2">
-                    <Typography variant="table">{task?.dueDate}</Typography>
+                    <Typography variant="table">
+                      {task?.createdOn ? dateUtil(task?.createdOn).format('dd-MM-yyyy') : '--'}
+                    </Typography>
                   </td>
                   <td className="p-2">
                     <Typography variant="table">{task?.category}</Typography>
                   </td>
                   <td className="p-2">
-                    <Typography variant="table">{task?.createdOn}</Typography>
+                    <Typography variant="table">
+                      {task?.dueDate ? dateUtil(task?.dueDate).format('dd-MM-yyyy') : '--'}
+                    </Typography>
                   </td>
                   <td align="right" className="pr-4 p-2">
                     <div className="flex justify-end w-full gap-2 md:flex-col lg:flex-row">
@@ -261,104 +237,125 @@ const ProjectsDetails = () => {
         )}
 
         {action !== 'project-task' && (
-          <>
-            {projects.map((project) => (
-              <div key={project.id}>
-                <div className="py-4 px-6">
-                  <Typography variant="body"> {project?.projectName || 'N/A'}</Typography>
-                </div>
-                <div className="pt-4 py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-y-8 gap-x-4 px-10">
-                  <div>
-                    <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                      Project Code
-                    </Typography>
-                    <Typography variant="small"> {project?.projectCode || 'N/a'}</Typography>
-                  </div>
-                  <div>
-                    <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                      Project Name
-                    </Typography>
-                    <Typography variant="small"> {project?.projectName || 'N/A'}</Typography>
-                  </div>
-                  <div>
-                    <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                      Client Name
-                    </Typography>
-                    <Typography variant="small"> {project?.clientName}</Typography>
-                  </div>
-                  <div>
-                    <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                      Start Date
-                    </Typography>
-                    <Typography variant="small"> {project?.startDate}</Typography>
-                  </div>
-                  <div>
-                    <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                      Last Updated
-                    </Typography>
-                    <Typography variant="small">{project?.lastUpdated}</Typography>
-                  </div>
-                  <div>
-                    <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                      Project Incharge
-                    </Typography>
-                    <Typography variant="small"> {project?.projectIncharge || 'N/A'}</Typography>
-                  </div>
-                  <div>
-                    <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                      Project Members
-                    </Typography>
-                    <Typography variant="small"> {project?.projectMembers || 'N/A'}</Typography>
-                  </div>
-                  <div>
-                    <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                      Project Description
-                    </Typography>
-                    <Typography variant="small"> {project?.projectDescription || 'N/A'}</Typography>
-                  </div>
-                  <div className='w-28'>
-                    <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                    Documents
-                    </Typography>
-                    <Typography variant="small"> {project?.documents || 'N/A'}</Typography>
-                  </div>
-                  <div>
-                    <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                    Project Status
-                    </Typography>
-                    <Typography variant="small"> {project?.projectStatus || 'N/A'}</Typography>
-                  </div>
-                  <div>
-                    <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                    Priority
-                    </Typography>
-                    <Typography variant="small"> {project?.priority || 'N/A'}</Typography>
-                  </div>
-
-                  <div>
-                  <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                    Is Active
-                    </Typography>
-                  <div
-                    className={`px-3 py-1 w-max flex justify-center text-xs rounded-2xl font-medium ${
-                      project.isActive ? 'bg-green-200 text-green-700' : 'bg-red-200 text-red-700'
-                    }`}
-                  >
-                    {project.isActive ? 'Active' : 'Inactive'}
-                  </div>
-                  </div>
-
+          <div>
+            <div className="py-6 px-10 pb-8">
+              <Typography variant="body">{project?.name || 'N/A'}</Typography>
+            </div>
+            <div className="pt-4 py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-y-16 gap-x-4 px-10">
+              <div>
+                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                  Project Code
+                </Typography>
+                <Typography variant="small">{project?.code || 'N/A'}</Typography>
+              </div>
+              <div>
+                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                  Project Name
+                </Typography>
+                <Typography variant="small">{project?.name || 'N/A'}</Typography>
+              </div>
+              <div>
+                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                  Client Name
+                </Typography>
+                <Typography variant="small">{project?.clientName || 'N/A'}</Typography>
+              </div>
+              <div>
+                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                  Start Date
+                </Typography>
+                <Typography variant="small">
+                  {project?.startDate ? dateUtil(project?.startDate).format('dd-MM-yyyy') : '--'}
+                </Typography>
+              </div>
+              <div>
+                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                  Last Updated
+                </Typography>
+                <Typography variant="small">
+                  {project?.endDate ? dateUtil(project?.endDate).format('dd-MM-yyyy') : '--'}
+                </Typography>
+              </div>
+              <div>
+                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                  Project Incharge
+                </Typography>
+                <Typography variant="small">
+                  {project?.incharge && typeof project.incharge === 'object' && project.incharge.fullName
+                    ? project?.incharge?.fullName
+                    : 'N/A'}
+                </Typography>
+              </div>
+              <div>
+                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                  Project Members
+                </Typography>
+                <Typography variant="small">
+                  {Array.isArray(project?.members) && project.members.length > 0
+                    ? project.members.map((member) => member.fullName).join(', ')
+                    : 'N/A'}
+                </Typography>
+              </div>
+              <div>
+                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                  Project Description
+                </Typography>
+                <Typography variant="small">{project?.description || 'N/A'}</Typography>
+              </div>
+              <div className="w-28">
+                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                  Documents
+                </Typography>
+                <Typography variant="small">
+                  {Array.isArray(project?.document) && project.document.length > 0
+                    ? project.document.join(', ')
+                    : 'No documents'}
+                </Typography>
+              </div>
+              <div>
+                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                  Project Status
+                </Typography>
+                <div
+                  className={`py-1 px-4 w-max  text-xs rounded-2xl font-medium ${
+                    project.status === 'Active'
+                      ? 'bg-green-400 text-white'
+                      : project.status === 'Inactive'
+                        ? 'bg-gray-400 text-white'
+                        : 'bg-yellow-400 text-white'
+                  }`}
+                >
+                  {project.status}
                 </div>
               </div>
-            ))}
-          </>
+              <div>
+                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                  Priority
+                </Typography>
+                <Typography variant="small">{project?.priority || 'N/A'}</Typography>
+              </div>
+
+              {/* <div>
+                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                  Is Active
+                </Typography>
+                <div
+                  className={`px-3 py-1 w-max flex justify-center text-xs rounded-2xl font-medium ${
+                    project?.status === 'Active' ? 'bg-green-200 text-green-700' : 'bg-red-200 text-red-700'
+                  }`}
+                >
+                  {project?.status === 'Active' ? 'Active' : 'Inactive'}
+                </div>
+              </div> */}
+            </div>
+          </div>
         )}
       </div>
 
-      <AddEditProjects fetchAgain={fetchAgain} dialogKey="add-edit-projects" />
-      <AddEditTask fetchAgain={fetchAgain} dialogKey="add-edit-task" />
-      <DeleteTask fetchAgain={fetchAgain} dialogKey="delete-task" />
-      <DeleteProjects fetchAgain={fetchAgain} dialogKey="deleteProjects" />
+      <AddEditProjects fetchAgain={fetchProjects} dialogKey="add-edit-projects" />
+      <AddEditTask fetchAgain={fetchTask} dialogKey="add-edit-task" />
+      <DeleteTask fetchAgain={fetchTask} dialogKey="delete-task" />
+      <DeleteProjects fetchAgain={fetchProjects} dialogKey="deleteProjects" />
     </Fragment>
   );
 };

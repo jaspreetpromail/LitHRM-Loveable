@@ -24,6 +24,7 @@ import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import DeleteEmployee from './components/delete-employee';
+import UploadFile from './components/uploadFIle';
 
 interface IAccess {
   userId?: string;
@@ -51,6 +52,7 @@ const Employees = () => {
   const { expanded } = useSidebarStore();
   const { goToRoute } = useRouteNavigator();
   const { loading, hasPermission } = usePermissionService('users');
+
   const fetch = async () => {
     try {
       setLoadingEmployees(true);
@@ -66,9 +68,11 @@ const Employees = () => {
       setLoadingEmployees(false);
     }
   };
+
   const onSearch = (value: string) => {
     setFilters({ search: value });
   };
+
   const onDepSelectChange = (value: string) => {
     if (value === 'all') {
       setFilters({});
@@ -76,6 +80,7 @@ const Employees = () => {
     }
     setFilters({ departmentName: value });
   };
+
   const onSelectChange = (value: string) => {
     if (value === 'All') {
       setFilters({});
@@ -83,13 +88,20 @@ const Employees = () => {
     }
     setFilters({ status: value });
   };
+
+   const uploadFile = () => {
+    onDialogChange('upload-file', true);
+  };
+
   const deleteEmployee = (id: string) => {
     onDialogChange('deleteEmployee', true, id);
   };
+
   const departmentOptions = [
     ...(department?.map((item) => ({ value: item.name, label: item?.name })) || []),
     { value: 'all', label: 'All' },
   ];
+
   const fetchDepartment = async () => {
     try {
       const response = await search<IDepartment>('departments', {
@@ -102,6 +114,7 @@ const Employees = () => {
       toast.error('Error getting departments');
     }
   };
+
   const { access_login } = useAuthStore();
   const [loadingId, setLoadingId] = useState<string | null>(null);
 
@@ -146,19 +159,24 @@ const Employees = () => {
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <FilterSelect
           title="Departments"
-          className="w-full"
+          className="w-full mr-2"
           placeholder="Filter By Department"
           options={departmentOptions}
           onChange={onDepSelectChange}
         />
         <FilterSelect
           title="Status"
-          className="w-full"
+          className="w-full mr-3"
           placeholder="Filter By Status"
           options={STATUS}
           onChange={onSelectChange}
         />
-        <div className="flex justify-end w-full items-end">
+        <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-5 xl:col-span-1">
+          {/* {hasPermission('importEmployee') && ( */}
+            <Button variant="primary" className="w-max" onClick={uploadFile}>
+              Import
+            </Button>
+          {/* )} */}
           {hasPermission('create') && (
             <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
               + Add Employee
@@ -184,9 +202,11 @@ const Employees = () => {
                   <th align="center" className="p-2 font-thin">
                     Status
                   </th>
-                  {  admin_user?.role?.code !== 'SUPER_ADMIN' && <th align="center" className="p-2 font-thin">
-                    Access
-                  </th>}
+                  {admin_user?.role?.code !== 'SUPER_ADMIN' && (
+                    <th align="center" className="p-2 font-thin">
+                      Access
+                    </th>
+                  )}
                   <th className="p-2 pr-5 font-thin text-end"></th>
                 </tr>
               </thead>
@@ -297,6 +317,7 @@ const Employees = () => {
           setPageSize={setPageSize}
         />
       )}
+      <UploadFile refetch={fetch} dialogKey='upload-file' />
       <DeleteEmployee dialogKey="deleteEmployee" fetch={fetch} />
     </Fragment>
   );

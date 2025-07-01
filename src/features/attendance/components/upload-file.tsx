@@ -51,7 +51,7 @@ const UploadFile: React.FC<UploadFileProps> = ({ dialogKey, refetch }) => {
 
     const formData = new FormData();
 
-    formData.append('attendanceFile', files);
+    formData.append('attendanceFile', files); 
 
     try {
       setLoading(true);

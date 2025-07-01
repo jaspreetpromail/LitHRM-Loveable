@@ -32,6 +32,7 @@ const plans = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
   const { goToRoute } = useRouteNavigator();
+
   const onSearch = (value: string) => {
     if (value === 'All') {
       setFilters({});
@@ -39,6 +40,7 @@ const plans = () => {
       setFilters({ name: value });
     }
   };
+
   const fetch = async () => {
     try {
       setLoading(true);
@@ -55,6 +57,8 @@ const plans = () => {
   useEffect(() => {
     fetch();
   }, [filters]);
+
+  
   return (
     <Fragment>
       <Header>

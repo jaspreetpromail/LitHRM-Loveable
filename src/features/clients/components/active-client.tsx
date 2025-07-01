@@ -1,8 +1,6 @@
 import LoadingButton from '@/components/common/loading-button';
-import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { remove, update, upload } from '@/http/generic-api';
-import { useAuthStore } from '@/stores';
+import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -16,21 +14,21 @@ const ActiveClient: React.FC<ActiveClientProps> = ({ dialogKey, fetch }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
 
- const ActiveStatus = async () => {
-  try {
-    setLoading(true);
-    const organizationId = data?.id;
-    if (organizationId) {
-      await update('organizations/update/status',organizationId, {});
-      onDialogChange(dialogKey,false)
-      fetch()
+  const ActiveStatus = async () => {
+    try {
+      setLoading(true);
+      const organizationId = data?.id;
+      if (organizationId) {
+        await update('organizations/update/status', organizationId, {});
+        onDialogChange(dialogKey, false);
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to update status');
+    } finally {
+      setLoading(false);
     }
-  } catch (error) {
-    toast.error('Failed to update status');
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
   useEffect(() => {
     ActiveStatus();

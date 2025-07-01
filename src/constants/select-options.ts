@@ -59,14 +59,13 @@ const PROJECT_STATUS = [
   { label: 'In Progress', value: 'inProgress' },
   { label: 'In Review', value: 'inReview' },
   { label: 'Completed', value: 'completed' },
-  { label: 'Blocked', value: 'blocked' },
 ];
 
 const PRIORITY = [
-  { label: 'Low', value: 'Low' },
-  { label: 'Medium', value: 'Medium' },
-  { label: 'High', value: 'High' },
-  { label: 'Critical', value: 'Critical' },
+  { label: 'Critical (P0)', value: 'Critical' },
+  { label: 'High (P1)', value: 'High' },
+  { label: 'Medium (P2)', value: 'Medium' },
+  { label: 'Low (P3)', value: 'Low' },
 ];
 
 const CATEGORY = [

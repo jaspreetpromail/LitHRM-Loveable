@@ -70,7 +70,7 @@ const AdminAttendance = () => {
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error fetching attendance:', error);
+      console.error('Error fetching attendance:');
     } finally {
       setLoading(false);
     }
@@ -164,7 +164,7 @@ const AdminAttendance = () => {
           className="w-full"
           placeholder="Filter By Employees"
           options={empOptions}
-          onChange={onEmpSelectChange}
+          onChange={onEmpSelectChange}  
         />
         <div className={cn('flex items-center justify-between lg:justify-end xl:justify-start w-full gap-2 ')}>
           <Datepicker callback={(data) => onDateChange(data)} />
