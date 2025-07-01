@@ -65,21 +65,21 @@ const ProjectsDetails = () => {
     }
   };
 
-  const fetchProject = async () => {
-    try {
-      setLoading(true);
-      const response = await search<Project>('projects', {
-        pageNo,
-        pageSize,
-        ...filters,
-      });
-      if (response) setProjects(response);
-    } catch (err) {
-      toast.error('Unable to get projects');
-    } finally {
-      setLoading(false);
-    }
-  };
+  // const fetchProject = async () => {
+  //   try {
+  //     setLoading(true);
+  //     const response = await search<Project>('projects', {
+  //       pageNo,
+  //       pageSize,
+  //       ...filters,
+  //     });
+  //     if (response) setProjects(response);
+  //   } catch (err) {
+  //     toast.error('Unable to get projects');
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
   const fetchTask = async () => {
     if (!projectId) return;
@@ -98,9 +98,9 @@ const ProjectsDetails = () => {
     }
   };
 
-  useEffect(() => {
-    fetchProject();
-  }, [pageNo, pageSize, filters]);
+  // useEffect(() => {
+  //   fetchProject();
+  // }, [pageNo, pageSize, filters]);
 
   useEffect(() => {
     fetchTask();
