@@ -29,6 +29,7 @@ const ProjectsDetails = () => {
   const { entities: projectTask, filters, pageNo, pageSize, setEntities, setFilters, reset } = useTaskStore();
   const { entities: projects, setEntities: setProjects } = useProjectsStore();
   const projectId = useParams<{ id: string }>().id!;
+  const [viewType, setViewType] = useState<'list' | 'card'>('list');
 
   const actionToggle = (value: string) => {
     setAction(value);
@@ -123,7 +124,7 @@ const ProjectsDetails = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 p-3 bg-[#E3E5E7]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-5 xl:grid-cols-5 2xl:grid-cols-5 justify-items-center rounded-t-md px-4 p-3 bg-[#E3E5E7]">
         <div className="w-full h-10 flex bg-white gap-1 rounded-full relative p-1">
           <span
             className={cn(
@@ -161,20 +162,61 @@ const ProjectsDetails = () => {
           <>
             <FilterSelect
               title="Priority"
-              className="w-full"
+              className="w-[90%]"
               placeholder="Filter By Priority"
               options={PRIORITY}
               onChange={onPrioritySelectChange}
             />
             <FilterSelect
               title="Status"
-              className="w-full"
+              className="w-[90%]"
               placeholder="Filter By Status"
               options={PROJECT_STATUS}
               onChange={onSelectChange}
             />
           </>
         )}
+
+        <div className="flex justify-end w-[80%] items-end gap-3">
+          {action === 'project-task' && (
+            <>
+              <div className="w-full h-10 flex bg-white gap-1 rounded-full relative p-1">
+                <span
+                  className={cn(
+                    'h-8 z-10 absolute w-[48.5%] duration-300 bg-primary transition-all rounded-full',
+                    viewType === 'card' && 'translate-x-full',
+                  )}
+                ></span>
+
+                <label className="flex text-sm z-20 w-full justify-center items-center">
+                  <input
+                    onChange={() => setViewType('list')}
+                    type="radio"
+                    name="view"
+                    className="hidden peer"
+                    checked={viewType === 'list'}
+                  />
+                  <span className={cn('transition-colors', viewType === 'list' ? 'text-white' : 'text-gray-400')}>
+                    List
+                  </span>
+                </label>
+                <label className="flex text-sm z-20 w-full justify-center items-center">
+                  <input
+                    onChange={() => setViewType('card')}
+                    type="radio"
+                    name="view"
+                    className="hidden peer"
+                    checked={viewType === 'card'}
+                  />
+                  <span className={cn('transition-colors', viewType === 'card' ? 'text-white' : 'text-gray-400')}>
+                    Card
+                  </span>
+                </label>
+              </div>
+            </>
+          )}
+        </div>
+
         <div className="flex justify-end w-full items-end">
           {action !== 'project-details' && (
             <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-task', true)}>
@@ -193,7 +235,7 @@ const ProjectsDetails = () => {
             : 'shadow-lg h-[calc(100dvh-180px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-170px)] lg:h-[calc(100dvh-172px)]',
         )}
       >
-        {action !== 'project-details' && (
+        {action === 'project-task' && viewType === 'list' && (
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b w-max">
