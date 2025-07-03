@@ -33,6 +33,8 @@ import { salaryStructureRoutes } from '@/features/salary-structure/salary-struct
 import { customizationRoutes } from '@/features/Customization/Customization.routing';
 import { clientsRoutes } from '@/features/clients/clients.routing';
 import { permissionRoutes } from '@/features/permission/permission.routing';
+import { plansRoutes } from '@/features/plans/plans.routing';
+import { SetCustomTheme } from '@/features/shared/custom-theme';
 
 const PageNotFound = lazyLoad(
   () => import('@/features/errors/not-found.page'),
@@ -78,6 +80,7 @@ const App = () => {
 
   return (
     <Router>
+      <SetCustomTheme organization={user?.organization?.id || ''}  />
       <Routes>
         {renderRoutes(authRoutes, user!, isAuthenticated)}
         {renderRoutes(dashboardRoutes, user!, isAuthenticated)}
@@ -105,6 +108,7 @@ const App = () => {
         {renderRoutes(customizationRoutes, user!, isAuthenticated)}
         {renderRoutes(clientsRoutes, user!, isAuthenticated)}
         {renderRoutes(permissionRoutes, user!, isAuthenticated)}
+        {renderRoutes(plansRoutes, user!, isAuthenticated)}
 
         <Route path="*" element={<PageNotFound />} />
       </Routes>

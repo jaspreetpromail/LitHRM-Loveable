@@ -7,10 +7,15 @@ import MultiSelectTags from '@/components/form/tags-input/select-tag';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { CATEGORY, PRIORITY, PROJECT_STATUS } from '@/constants/select-options';
+import { create, getById, update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
+import { Employee } from '@/types/employee';
+import { Project } from '@/types/project';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
+import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 
 interface AddTaskProps {
@@ -19,13 +24,14 @@ interface AddTaskProps {
 }
 
 const Schema = z.object({
-  name: z.string(),
-  priority: z.string(),
-  status: z.string(),
-  dueDate: z.string(),
-  category: z.string(),
-  createdOn: z.string(),
+  name: z.string().min(1, 'Task name is required'),
+  priority: z.string().min(1, 'Priority is required'),
+  status: z.string().min(1, 'Status is required'),
+  dueDate: z.union([z.date(), z.string().min(1, 'Due date is required')]),
+  category: z.string().min(1, 'Category is required'),
+  createdOn: z.union([z.date(), z.string()]),
   description: z.string(),
+  members: z.array(z.string().min(1)).nonempty('Members is required'),
 });
 
 export type TaskDetailsInput = z.TypeOf<typeof Schema>;
@@ -34,15 +40,18 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
   const { data, dialogs, onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState(false);
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
+  const isEdit = !!data?.id;
+  const [project, setProject] = useState<Project | null>(null);
+  const { id } = useParams();
 
-  const form = useForm({
+  const form = useForm<TaskDetailsInput>({
     resolver: zodResolver(Schema),
     defaultValues: {
       name: '',
       priority: '',
       status: '',
       dueDate: '',
-      projectMembers: '',
+      members: [],
       category: '',
       createdOn: '',
       description: '',
@@ -51,38 +60,73 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
 
   const onSubmit: SubmitHandler<TaskDetailsInput> = async (values) => {
     const payload = {
-      name: values.name,
-      // description: values.description,
-      priority: values.priority,
-      status: values.status,
-      dueDate: values.dueDate,
-      category: values.category,
-      createdOn: values.createdOn,
+      ...values,
+      projectId: id,
+      members: values.members,
     };
 
-    // try {
-    //   setLoading(true);
-    //   await create<IAddDepartment, IDepartment>('departments', payload);
-    //   onDialogChange('addDepartment', false);
-    //   fetchAgain();
-    // } catch (error) {
-    //   toast.error('Unable to add department');
-    // } finally {
-    //   setLoading(false);
-    // }
+    try {
+      setLoading(true);
+      if (isEdit) {
+        await update<TaskDetailsInput, any>('projectTasks', data.id, payload);
+        toast.success('Project task updated successfully');
+      } else {
+        await create<TaskDetailsInput, any>('projectTasks', payload);
+        toast.success('Project task created successfully');
+      }
+      form.reset();
+      fetchAgain();
+      onDialogChange(dialogKey, false);
+    } catch (error) {
+      toast.error('Failed to save project task. Please try again.');
+      console.error('Project task save error:', error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  const prjctmbrsOptions =
+    project?.members?.map((user) => ({
+      value: user.id,
+      label: user.fullName,
+    })) || [];
+
+  const fetchProjects = async () => {
+    try {
+      setLoading(true);
+      const projectId = id as string;
+      const response = await getById<Project>('projects', projectId);
+      if (response) setProject(response);
+      console.log(response);
+    } catch (error) {
+      console.log(error);
+      toast.error('Unable to get projects');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fillForm = (data: Partial<any> & { id?: string }) => {
+    form.reset({
+      ...data,
+      members: data?.members?.map((m: Employee) => m.id),
+    });
+  };
+
+  useEffect(() => {
+    if (data) {
+      console.log('Data received:', data);
+      fillForm(data);
+    }
+  }, [data]);
+
+  useEffect(() => {
+    fetchProjects();
+  }, [id]);
 
   useEffect(() => {
     return () => form.reset();
   }, [dialogs[dialogKey]]);
-
-  const prjctmbrsOptions = [
-    { label: 'Jashan', value: 'jashan' },
-    { label: 'Balwinder', value: 'balwinder' },
-    { label: 'Mohit', value: 'mohit' },
-    { label: 'Hardeep', value: 'hardeep' },
-    { label: 'Sakshi', value: 'sakshi' },
-  ];
 
   return (
     <CustomDialog
@@ -127,7 +171,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
               <div className="w-full">
                 <MultiSelectTags
-                  name="projectMembers"
+                  name="members"
                   control={form.control}
                   items={prjctmbrsOptions}
                   placeholder="Project Members"
@@ -150,11 +194,10 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
               <div className="w-full">
                 <DateField
                   isMandatory={true}
-                  disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                   formClass="w-full"
-                  name="dueDate"
+                  name="createdOn"
                   control={form.control}
-                  label="Due Date"
+                  label="Created On"
                 />
               </div>
               <div className="w-full">
@@ -162,17 +205,23 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                   isMandatory={true}
                   disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                   formClass="w-full"
-                  name="createdOn"
+                  name="dueDate"
                   control={form.control}
-                  label="Created On"
+                  label="Due Date"
                 />
               </div>
             </div>
 
             <div className="w-full">
-              <TextAreaField name="description" type='text' control={form.control} rows={5} placeholder="Description" label='Description'/>
+              <TextAreaField
+                name="description"
+                type="text"
+                control={form.control}
+                rows={5}
+                placeholder="Description"
+                label="Description"
+              />
             </div>
-
           </div>
           <div className=" flex justify-center ml-1 gap-3 mt-4">
             <LoadingButton

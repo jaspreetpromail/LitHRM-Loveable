@@ -1,13 +1,15 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
+import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import { create } from '@/http/generic-api';
-import { useDialogStore } from '@/stores';
+import { create, get, update } from '@/http/generic-api';
+import { useDialogStore, usePlansStore } from '@/stores';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { z } from 'zod';
+import toast from 'react-hot-toast';
+import { optional, z } from 'zod';
 
 interface AddEditClientProps {
   dialogKey: string;
@@ -18,8 +20,8 @@ const Schema = z.object({
   fullName: z.string().min(1, 'Client name is required'),
   companyName: z.string().min(1, 'Company name is required'),
   email: z.string().email('Invalid email address'),
-  employees: z.number().gte(0, 'Employees is required'),
-  password: z.string(),
+  plan: z.string(),
+  password: z.string().optional(),
 });
 
 export type ClientDetailsInput = z.infer<typeof Schema>;
@@ -28,6 +30,8 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState(false);
   const title = data ? 'Edit Client' : 'Add Client';
+  const { entities: plans, setEntities: setplans } = usePlansStore();
+  const isEditTrue = !!data;
 
   const form = useForm<ClientDetailsInput>({
     resolver: zodResolver(Schema),
@@ -35,7 +39,7 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
       fullName: '',
       companyName: '',
       email: '',
-      employees: 0,
+      plan: '',
       password: '',
     },
   });
@@ -47,23 +51,78 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
     };
     try {
       setLoading(true);
-      const response = await create<any, any>('organizations', payload);
-      console.log(response);
-      if (response) {
-        form.reset();
-        fetchAgain();
-        onDialogChange(dialogKey, false);
+
+      if (isEditTrue) {
+        const response = await update<any, any>('organizations', data?.id, payload);
+        if (response) {
+          toast.success('Organization updated successfully');
+          onDialogChange(dialogKey, false);
+          form.reset();
+          fetchAgain();
+        }
+      } else {
+        const response = await create<any, any>('organizations', payload);
+        if (response) {
+          toast.success('Organization created successfully');
+          onDialogChange(dialogKey, false);
+          form.reset();
+          fetchAgain();
+        }
       }
     } catch (error) {
-      console.log(error);
+      toast.error('Unable to save Organization');
     } finally {
       setLoading(false);
     }
   };
 
+  const plansOptions = plans.map((plan: any) => ({
+    label: plan.name,
+    value: plan.id,
+  }));
+
+  const fetch = async () => {
+    try {
+      setLoading(true);
+      const response = await get<any>('plans', {
+        serverPageInput: {
+          query: {},
+        },
+      });
+      if (response) {
+        setplans(response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fillForm = (data: any) => {
+    form.reset({
+      fullName: data?.fullName ?? '',
+      companyName: data?.companyName ?? '',
+      email: data?.email ?? '',
+      plan: data?.plan?.id ?? '',
+    });
+  };
+
   useEffect(() => {
-    return () => form.reset();
+    if (data) {
+      fillForm(data);
+    }
+  }, [data]);
+
+  useEffect(() => {
+    return () => {
+      form.reset(), fillForm({});
+    };
   }, [dialogs[dialogKey]]);
+
+  useEffect(() => {
+    fetch();
+  }, []);
 
   return (
     <CustomDialog
@@ -100,23 +159,25 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
             type="email"
           />
 
-          <TextField
-            name="employees"
-            label="No. of Employees"
-            placeholder="Number of employees"
-            isMandatory
+          <SelectField
+            label="Plans"
+            isMandatory={true}
+            name="plan"
             control={form.control}
-            type="number"
-            maxLength={4}
+            options={plansOptions}
+            placeholder="Select a plan"
           />
-          <TextField
-            name="password"
-            label="Password"
-            placeholder="Enter password"
-            isMandatory
-            control={form.control}
-            type="text"
-          />
+
+          {!isEditTrue && (
+            <TextField
+              name="password"
+              label="Password"
+              placeholder="Enter password"
+              isMandatory
+              control={form.control}
+              type="text"
+            />
+           )} 
           <div className="flex justify-center mt-4">
             <LoadingButton
               isLoading={loading}

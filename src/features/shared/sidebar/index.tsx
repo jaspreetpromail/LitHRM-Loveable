@@ -7,9 +7,11 @@ import { Fragment, useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import './../shared.scss';
 import { useAuthStore } from '@/stores';
-import { useSidebarLogoStore } from '@/stores/sidebar-logo';
 import { get, search } from '@/http/generic-api';
 import { Skeleton } from '@/components/ui/skeleton';
+import Spinner from '@/components/common/loaders/spinner';
+import { usePermissionService } from '@/services/permisions';
+import { useThemeStore } from '@/stores/theme';
 
 const SIDEBAR_ITEMS = [
   {
@@ -284,6 +286,15 @@ const SIDEBAR_ITEMS = [
     name: 'permission',
     roles: ['SUPER_ADMIN'],
   },
+  {
+    path: Paths.PLANS,
+    title: 'Plans',
+    extras: false,
+    options: [],
+    default: false,
+    name: 'plans',
+    roles: ['SUPER_ADMIN'],
+  },
 ];
 
 const Sidebar = (): JSX.Element => {
@@ -292,6 +303,8 @@ const Sidebar = (): JSX.Element => {
   const { user } = useAuthStore();
   const [permissions, setPermissions] = useState<any>(null);
   const [role, setRole] = useState<any>(null);
+
+  const { loading: permissionLoading, hasPermission: hasPer } = usePermissionService('customizations');
 
   const role_type = user!.role?.code;
 
@@ -352,7 +365,7 @@ const Sidebar = (): JSX.Element => {
   });
 
   const isAboveMediumScreens = useMediaQuery('(max-width:768px)');
-  const { logoUrl } = useSidebarLogoStore();
+  const { sideBarLogo } = useThemeStore();
 
   useEffect(() => {
     if (isAboveMediumScreens) {
@@ -360,12 +373,17 @@ const Sidebar = (): JSX.Element => {
     }
   }, [isAboveMediumScreens]);
 
+
   useEffect(() => {
     if (role_type !== 'SUPER_ADMIN') {
       fetchRole();
       fetch();
     }
   }, []);
+
+  if (loading) {
+    return <Spinner />;
+  }
 
   return (
     <aside
@@ -387,7 +405,7 @@ const Sidebar = (): JSX.Element => {
         )}
       >
         <img
-          src={logoUrl || '/images/logo/logo.svg'}
+          src={sideBarLogo || '/images/logo/logo.svg'}
           alt="Sidebar Logo"
           className="w-[129px] h-[44px] object-contain"
         />

@@ -73,7 +73,6 @@ const RatingFactors = () => {
     <Fragment>
       <Header>
         <HeaderPageTitle>Roles</HeaderPageTitle>
-
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Roles | Bteam" description="Roles page for Bteam" name="Bteam" type="webapp" />
@@ -166,7 +165,7 @@ const RatingFactors = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <DeletePermission dialogKey="delete-work-shift" />
+      <DeletePermission refetch={fetch} dialogKey="delete-work-shift" />
     </Fragment>
   );
 };

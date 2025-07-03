@@ -24,6 +24,7 @@ import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import DeleteEmployee from './components/delete-employee';
+import UploadFile from './components/uploadFIle';
 
 interface IAccess {
   userId?: string;
@@ -31,7 +32,7 @@ interface IAccess {
 
 const Employees = () => {
   const navigate = useNavigate();
-  const user = useAuthStore((store) => store.user);
+  const { user, admin_user } = useAuthStore();
   const {
     entities,
     pageNo,
@@ -45,11 +46,9 @@ const Employees = () => {
     isPrevDisabled,
     setFilters,
   } = useEmployeeStore();
-
   const { onDialogChange } = useDialogStore();
   const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
   const [loadingEmployees, setLoadingEmployees] = useState<boolean>(false);
-
   const { expanded } = useSidebarStore();
   const { goToRoute } = useRouteNavigator();
   const { loading, hasPermission } = usePermissionService('users');
@@ -88,6 +87,10 @@ const Employees = () => {
       return;
     }
     setFilters({ status: value });
+  };
+
+   const uploadFile = () => {
+    onDialogChange('upload-file', true);
   };
 
   const deleteEmployee = (id: string) => {
@@ -156,19 +159,24 @@ const Employees = () => {
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <FilterSelect
           title="Departments"
-          className="w-full"
+          className="w-full mr-2"
           placeholder="Filter By Department"
           options={departmentOptions}
           onChange={onDepSelectChange}
         />
         <FilterSelect
           title="Status"
-          className="w-full"
+          className="w-full mr-3"
           placeholder="Filter By Status"
           options={STATUS}
           onChange={onSelectChange}
         />
-        <div className="flex justify-end w-full items-end">
+        <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-5 xl:col-span-1">
+          {/* {hasPermission('importEmployee') && ( */}
+            <Button variant="primary" className="w-max" onClick={uploadFile}>
+              Import
+            </Button>
+          {/* )} */}
           {hasPermission('create') && (
             <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
               + Add Employee
@@ -176,7 +184,6 @@ const Employees = () => {
           )}
         </div>
       </div>
-
       {!loadingEmployees ? (
         <Fragment>
           <div
@@ -195,9 +202,11 @@ const Employees = () => {
                   <th align="center" className="p-2 font-thin">
                     Status
                   </th>
-                  <th align="center" className="p-2 font-thin">
-                    Access
-                  </th>
+                  {admin_user?.role?.code !== 'SUPER_ADMIN' && (
+                    <th align="center" className="p-2 font-thin">
+                      Access
+                    </th>
+                  )}
                   <th className="p-2 pr-5 font-thin text-end"></th>
                 </tr>
               </thead>
@@ -251,8 +260,12 @@ const Employees = () => {
                         onClick={(e) => {
                           handleAccessEmployee(user?.user?.id || ''), e.stopPropagation();
                         }}
+                        disabled={admin_user?.role?.code === 'SUPER_ADMIN'}
                         variant={'default'}
-                        className="text-xs w-auto text-green-500 bg-green-100 rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center hover:bg-green-200"
+                        className={cn(
+                          'text-xs w-auto rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center text-green-500 bg-green-100 hover:bg-green-200',
+                          admin_user?.role?.code === 'SUPER_ADMIN' && 'hidden',
+                        )}
                       >
                         Access
                         {loadingId === user?.user?.id && (
@@ -304,9 +317,9 @@ const Employees = () => {
           setPageSize={setPageSize}
         />
       )}
+      <UploadFile refetch={fetch} dialogKey='upload-file' />
       <DeleteEmployee dialogKey="deleteEmployee" fetch={fetch} />
     </Fragment>
   );
 };
-
 export default Employees;

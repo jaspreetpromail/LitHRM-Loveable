@@ -461,6 +461,11 @@ export interface Role {
   permissions?: [];
 }
 
+export interface Plans {
+  name: string;
+  employeeLength: number;
+}
+
 export interface User {
   id: string;
   fullName: string;

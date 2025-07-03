@@ -59,14 +59,13 @@ const PROJECT_STATUS = [
   { label: 'In Progress', value: 'inProgress' },
   { label: 'In Review', value: 'inReview' },
   { label: 'Completed', value: 'completed' },
-  { label: 'Blocked', value: 'blocked' },
 ];
 
 const PRIORITY = [
-  { label: 'Low', value: 'Low' },
-  { label: 'Medium', value: 'Medium' },
-  { label: 'High', value: 'High' },
-  { label: 'Critical', value: 'Critical' },
+  { label: 'Critical (P0)', value: 'Critical' },
+  { label: 'High (P1)', value: 'High' },
+  { label: 'Medium (P2)', value: 'Medium' },
+  { label: 'Low (P3)', value: 'Low' },
 ];
 
 const CATEGORY = [
@@ -237,6 +236,7 @@ const DESCRIPTION_TYPE = [
 const LEAVE_COUNT_OPTIONS = [
   { label: 'Not Applicable', value: '-1' },
   { label: '0.5', value: '0.5' },
+  { label: '0.25', value: '0.25' },
   { label: '1.5', value: '1.5' },
   { label: '1', value: '1' },
   { label: '2', value: '2' },

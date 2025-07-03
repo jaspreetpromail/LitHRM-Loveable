@@ -1,6 +1,7 @@
 export const Constants = {
   HOST: process.env.VITE_API_URL,
   API_VERSION: 'api',
+  SECURITY_KEY: process.env.VITE_CRYPTO_KEY,
 };
 
 export const Paths = {
@@ -32,6 +33,7 @@ export const Paths = {
   WORK_SHIFT: '/work-shift',
   CLIENTS: '/clients',
   PERMISSION: '/permission',
+  PLANS: '/plans',
   PERMISSION_ADD: '/permission-add',
   PERMISSION_EDIT: '/permission/:id',
   ADMINISTRATOR: '/administrator',

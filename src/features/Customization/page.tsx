@@ -1,29 +1,40 @@
-import LoadingButton from '@/components/common/loading-button';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Form } from '@/components/ui/form';
-import { useSidebarStore } from '@/stores';
-import { useSidebarLogoStore } from '@/stores/sidebar-logo';
+import { search, upload } from '@/http/generic-api';
+import { useAuthStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import Header, { HeaderPageTitle } from '../shared/header';
+import Favicon from './components/favicon';
 import LoginPageLogo from './components/login-page-logo';
 import SidebarLogo from './components/sidebar-logo';
-import Favicon from './components/favicon';
+import LoadingButton from '@/components/common/loading-button';
+import { useThemeStore } from '@/stores/theme';
+
+interface CustomizationResponse {
+  success: boolean;
+  data?: {
+    primaryColor?: string;
+    sidebarColor?: string;
+    tabsColor?: string;
+  };
+}
 
 const Customization = () => {
   const { expanded } = useSidebarStore();
-  const { setLogoUrl } = useSidebarLogoStore();
+  const { updateTheme, ...theme } = useThemeStore();
   const [sidebarFiles, setSidebarFiles] = useState<File[]>([]);
   const [loginPageFiles, setLoginPageFiles] = useState<File[]>([]);
-  const [primaryColor, setPrimaryColor] = useState('#f28e1c');
-  const [sidebarColor, setSidebarColor] = useState('#222431');
-  const [tabsColor, setTabsColor] = useState('#393a46');
+  const [primaryColor, setPrimaryColor] = useState(theme.primaryColor || '#f28e1c');
+  const [sidebarColor, setSidebarColor] = useState(theme.sidebarColor || '#222431');
+  const [tabsColor, setTabsColor] = useState(theme.tabsColor || '#393a46');
   const [loading, setLoading] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const faviconRef = useRef<any>(null);
+  const { user } = useAuthStore();
 
   const methods = useForm({
     defaultValues: {
@@ -33,41 +44,15 @@ const Customization = () => {
 
   const { handleSubmit } = methods;
 
-  const updateGlobalStyles = (newPrimaryColor: string, newSidebarColor: string, newTabsColor: string) => {
-    let styleSheet = document.getElementById('dynamic-colors-style') as HTMLStyleElement | null;
-
-    if (!styleSheet) {
-      styleSheet = document.createElement('style');
-      styleSheet.id = 'dynamic-colors-style';
-      document.head.appendChild(styleSheet);
-    }
-
-    styleSheet.innerText = `
-      :root {
-        --primary-color: ${newPrimaryColor};
-        --sidebar-color: ${newSidebarColor};
-        --tabs-color: ${newTabsColor};
-      }
-      .bg-primary {
-        background-color: var(--primary-color);
-      }
-      .hover-primary:hover {
-        background-color: var(--primary-color);
-      }
-      .text-primary {
-        color: var(--primary-color);
-      }
-      .border-primary {
-        border-color: var(--primary-color);
-      }
-      .bg-sidebar-color {
-        background-color: var(--sidebar-color);
-      }
-      .bg-sidebar-tab-color {
-        background-color: var(--tabs-color);
-      }
-    `;
+  const applyColors = (primary: string, sidebar: string, tabs: string) => {
+    document.documentElement.style.setProperty('--primary-color', primary);
+    document.documentElement.style.setProperty('--sidebar-color', sidebar);
+    document.documentElement.style.setProperty('--tabs-color', tabs);
   };
+
+  useEffect(() => {
+    applyColors(primaryColor, sidebarColor, tabsColor);
+  }, [primaryColor, sidebarColor, tabsColor]);
 
   const handleColorChange = (colorType: 'primary' | 'sidebar' | 'tabs', event: React.ChangeEvent<HTMLInputElement>) => {
     const newColor = event.target.value;
@@ -75,52 +60,81 @@ const Customization = () => {
     switch (colorType) {
       case 'primary':
         setPrimaryColor(newColor);
-        updateGlobalStyles(newColor, sidebarColor, tabsColor);
-        document.documentElement.style.setProperty('--primary-color', newColor);
+        applyColors(newColor, sidebarColor, tabsColor);
         break;
       case 'sidebar':
         setSidebarColor(newColor);
-        updateGlobalStyles(primaryColor, newColor, tabsColor);
-        document.documentElement.style.setProperty('--sidebar-color', newColor);
+        applyColors(primaryColor, newColor, tabsColor);
         break;
       case 'tabs':
         setTabsColor(newColor);
-        updateGlobalStyles(primaryColor, sidebarColor, newColor);
-        document.documentElement.style.setProperty('--tabs-color', newColor);
+        applyColors(primaryColor, sidebarColor, newColor);
         break;
       default:
         break;
     }
   };
 
-  const onSubmit = () => {
+  const onSubmit = async () => {
     setLoading(true);
-    setTimeout(() => {
+    try {
       if (sidebarFiles.length > 0) {
-        setLogoUrl(URL.createObjectURL(sidebarFiles[0]));
+        updateTheme({ sideBarLogo: URL.createObjectURL(sidebarFiles[0]) });
         toast.success('Sidebar logo uploaded!');
       } else {
-        setLogoUrl(null);
+        updateTheme({ sideBarLogo: null });
       }
 
       if (loginPageFiles.length > 0) {
         toast.success('Login page logo uploaded!');
       }
+
       if (selectedFiles.length > 0) {
         faviconRef.current?.commitFavicon();
       } else {
-        toast.error('No favicon selected.');
+        // toast.error('No favicon selected.');
       }
 
-      console.log({
-        primaryColor,
-        sidebarColor,
-        tabsColor,
-        sidebarFiles,
-        loginPageFiles,
+      const formData = new FormData();
+
+      formData.append('primaryColor', primaryColor);
+      formData.append('sidebarColor', sidebarColor);
+      formData.append('tabsColor', tabsColor);
+
+      selectedFiles.forEach((file) => {
+        formData.append('favicon', file);
       });
+
+      sidebarFiles.forEach((file) => {
+        formData.append('sideBarLogo', file);
+      });
+
+      loginPageFiles.forEach((file) => {
+        formData.append('loginPageLogo', file);
+      });
+
+      const response = (await upload('customizations', formData)) as CustomizationResponse;
+
+      if (response.success) {
+        if (response.data) {
+          const newPrimary = response.data.primaryColor || primaryColor;
+          const newSidebar = response.data.sidebarColor || sidebarColor;
+          const newTabs = response.data.tabsColor || tabsColor;
+          setPrimaryColor(newPrimary);
+          setSidebarColor(newSidebar);
+          setTabsColor(newTabs);
+          applyColors(newPrimary, newSidebar, newTabs);
+        }
+        toast.success('Customizations saved successfully!');
+      } else {
+        // toast.error('Failed to save customizations.');
+      }
+    } catch (error) {
+      // console.error('Submission error:', error);
+      toast.error('An error occurred while saving.');
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
   };
 
   return (
@@ -141,7 +155,7 @@ const Customization = () => {
             <SidebarLogo onFilesChange={setSidebarFiles} />
           </div>
           <div className="flex box-shadow mt-4 w-full xl:h-[200px] rounded-lg justify-center items-center">
-            <Favicon onFilesChange={setSelectedFiles} />
+            <Favicon ref={faviconRef} onFilesChange={setSelectedFiles} />
           </div>
           <div className="flex box-shadow w-full xl:h-[200px] rounded-lg justify-center items-center">
             <LoginPageLogo onFilesChange={setLoginPageFiles} />

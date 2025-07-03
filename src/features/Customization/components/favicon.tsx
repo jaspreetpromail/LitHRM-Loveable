@@ -1,78 +1,99 @@
 import { Typography } from '@/components/common/typography';
+import { useThemeStore } from '@/stores/theme';
 import { X } from 'lucide-react';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 
 interface FaviconProps {
   onFilesChange: (files: File[]) => void;
 }
 
-const Favicon = ({ onFilesChange }: FaviconProps) => {
+const Favicon = forwardRef(({ onFilesChange }: FaviconProps, ref) => {
   const [files, setFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  const updateFavicon = (file: File) => {
-    const faviconUrl = URL.createObjectURL(file);
-    document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
-    const link = Object.assign(document.createElement('link'), {
-      rel: 'icon',
-      href: faviconUrl,
-      type: file.type,
-    });
-    document.head.appendChild(link);
-    toast.success('Favicon updated!');
-  };
+  const { favicon, updateTheme } = useThemeStore();
 
   const setMediaFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
     const selected = Array.from(e.target.files).slice(0, 1);
     const validFiles: File[] = [];
 
-    const checkDimensions = (file: File): Promise<boolean> =>
-      new Promise((resolve) => {
-        if (!file.type.startsWith('image')) {
-          toast.error(`"${file.name}" is not an image.`);
-          return resolve(false);
+    const checkDimensions = (file: File): Promise<boolean> => {
+      return new Promise((resolve) => {
+        if (file.type.includes('image')) {
+          const img = new Image();
+          const objectURL = URL.createObjectURL(file);
+          img.onload = () => {
+            URL.revokeObjectURL(objectURL);
+            if (img.width !== 68 || img.height !== 68) {
+              toast.error(`Image "${file.name}" must be 68x68 pixels.`);
+              resolve(false);
+            } else {
+              resolve(true);
+            }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(objectURL);
+            resolve(false);
+          };
+          img.src = objectURL;
+        } else {
+          resolve(true);
         }
-        const img = new Image();
-        const objectURL = URL.createObjectURL(file);
-        img.onload = () => {
-          URL.revokeObjectURL(objectURL);
-          resolve(img.width === 68 && img.height === 68);
-        };
-        img.onerror = () => {
-          URL.revokeObjectURL(objectURL);
-          toast.error(`Could not load "${file.name}".`);
-          resolve(false);
-        };
-        img.src = objectURL;
       });
+    };
 
     Promise.all(selected.map(checkDimensions)).then((results) => {
-      selected.forEach((file, i) => {
-        if (results[i]) validFiles.push(file);
-        else toast.error(`"${file.name}" must be 68x68px.`);
+      selected.forEach((file, index) => {
+        if (results[index]) {
+          validFiles.push(file);
+        }
       });
-      if (validFiles.length) {
-        setFiles(validFiles);
-        onFilesChange(validFiles);
-        updateFavicon(validFiles[0]); 
+
+      setFiles(validFiles);
+      onFilesChange(validFiles);
+
+      if (validFiles[0]) {
+        const objectURL = URL.createObjectURL(validFiles[0]);
+        updateTheme({ favicon: objectURL });
       }
+
       e.target.value = '';
     });
   };
 
   const removeMedia = (index: number) => {
-    const updatedFiles = files.filter((_, i) => i !== index);
-    setFiles(updatedFiles);
-    onFilesChange(updatedFiles);
+    const filesData = files.filter((_, i) => i !== index);
+    setFiles(filesData);
+    onFilesChange(filesData);
+
+    if (filesData.length === 0) {
+      updateTheme({ favicon: null });
+    }
   };
+
+  const triggerFileInput = () => fileInputRef.current?.click();
 
   useEffect(() => {
     return () => {
       files.forEach((file) => URL.revokeObjectURL(file as any));
+      if (favicon) URL.revokeObjectURL(favicon);
     };
-  }, [files]);
+  }, [files, favicon]);
+
+  useImperativeHandle(ref, () => ({
+    commitFavicon: () => {
+      if (favicon) {
+        document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
+        const link = Object.assign(document.createElement('link'), {
+          rel: 'icon',
+          href: favicon,
+        });
+        document.head.appendChild(link);
+        toast.success('Favicon updated!');
+      }
+    },
+  }));
 
   return (
     <Fragment>
@@ -80,7 +101,7 @@ const Favicon = ({ onFilesChange }: FaviconProps) => {
         <Typography variant="body-small">Change Favicon</Typography>
         <div
           className="w-[68px] h-[68px] flex items-center justify-center border-2 border-dashed rounded-lg relative"
-          onClick={() => fileInputRef.current?.click()}
+          onClick={triggerFileInput}
         >
           <input
             type="file"
@@ -137,6 +158,6 @@ const Favicon = ({ onFilesChange }: FaviconProps) => {
       </div>
     </Fragment>
   );
-};
+});
 
 export default Favicon;

@@ -17,6 +17,7 @@ import { useCategoryTabsStore } from './categories-tabs-store';
 import { useDialogStore } from './dialog';
 import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
+import { Project } from '@/types/project';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');
@@ -29,7 +30,8 @@ const useDepartmentsStore = createEntityStore<IDepartment>('department');
 const useRatingStore = createEntityStore<IRatings>('rating');
 const useValuesStore = createEntityStore<any>('values');
 const useDesignationStore = createEntityStore<any>('designation');
-const useProjectsStore = createEntityStore<any>('projects');
+const useProjectsStore = createEntityStore<Project>('projects');
+const useTaskStore = createEntityStore<any>('task');
 const usePoliciesStore = createEntityStore<Policy>('policies');
 const usePoliciesCategoryStore = createEntityStore<any>('policiesCategory');
 const useCategoriesStore = createEntityStore<ICategories>('categories');
@@ -52,6 +54,7 @@ const useIncentivesStore = createEntityStore<any>('incentives');
 const useWeeklyAttendanceChartStore = createEntityStore<IWeeklyData>('weekly-attendance-chart');
 const useClientsStore = createEntityStore<any>('clients');
 const usePermissionsStore = createEntityStore<any>('permissions');
+const usePlansStore = createEntityStore<any>('plans');
 
 const resetStore = () => {
   useWeeklyAttendanceChartStore.getState().reset?.();
@@ -93,6 +96,8 @@ const resetStore = () => {
   useIncentivesStore.getState().reset?.();
   useClientsStore.getState().reset?.();
   usePermissionsStore.getState().reset?.();
+  usePlansStore.getState().reset?.();
+  useTaskStore.getState().reset?.();
 };
 
 const resetStoreWithoutAuth = () => {
@@ -135,6 +140,8 @@ const resetStoreWithoutAuth = () => {
 };
 
 export {
+  useTaskStore,
+  usePlansStore,
   resetStore,
   resetStoreWithoutAuth,
   useAlertStore,
