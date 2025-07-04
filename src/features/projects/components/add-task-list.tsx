@@ -59,6 +59,10 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
     }
   };
 
+   // onDragStart={(e) => handleDragStart(e, task.id)}
+                  // onDragOver={handleDragOver}
+                  // onDrop={(e) => handleDrop(e, task.id)}
+
   return (
     <div className="px-6 pt-6 ">
       {/* Input box / Save button */}
@@ -73,9 +77,9 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
           </button>
         </div>
 
-        {showInputBox && (
+        {showInputBox && ( 
           <form
-            onSubmit={form.handleSubmit(onSubmit)} // Connect form to onSubmit
+            onSubmit={form.handleSubmit(onSubmit)} 
             className="flex flex-col gap-2 w-full items-center space-y-2"
           >
             <input
