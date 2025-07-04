@@ -3,8 +3,8 @@ import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { PRIORITY, PROJECT_STATUS } from '@/constants/select-options';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
-import { getById, search } from '@/http/generic-api';
-import { useDialogStore, useProjectsStore, useSidebarStore, useTaskStore } from '@/stores';
+import { create, getById, search } from '@/http/generic-api';
+import { useCardsStore, useDialogStore, useProjectsStore, useSidebarStore, useTaskStore } from '@/stores';
 import { Project } from '@/types/project';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
@@ -16,9 +16,12 @@ import AddEditProjects from './add-edit-projects';
 import AddEditTask from './add-edit-task';
 import DeleteProjects from './delete-projects';
 import DeleteTask from './delete-task';
+import TaskCard from './task-card';
 import { useActionStore } from './toggle-store';
+import AddTaskList from './add-task-list';
 
 const ProjectsDetails = () => {
+  const { entities: cards } = useCardsStore();
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState(false);
   const { id } = useParams();
@@ -26,12 +29,16 @@ const ProjectsDetails = () => {
   const { onDialogChange } = useDialogStore();
   const { action, setAction } = useActionStore();
   const navigate = useNavigate();
-  const { entities: projectTask, filters, pageNo, pageSize, setEntities, setFilters, reset } = useTaskStore();
+  const { entities: projectTasks, filters, pageNo, pageSize, setEntities, setFilters, reset } = useTaskStore();
   const { entities: projects, setEntities: setProjects } = useProjectsStore();
   const projectId = useParams<{ id: string }>().id!;
   const [viewType, setViewType] = useState<'list' | 'card'>('list');
 
   const actionToggle = (value: string) => {
+    setAction(value);
+  };
+
+  const actionTask = (value: string) => {
     setAction(value);
   };
 
@@ -91,6 +98,20 @@ const ProjectsDetails = () => {
     }
   };
 
+  const handleAddTask = async (taskName: string) => {
+    if (!projectId) return;
+    try {
+      setLoading(true);
+      await create('projectTasks', { name: taskName, projectId });
+      toast.success('Task added');
+      fetchTask();
+    } catch (err) {
+      toast.error('Failed to add task');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchTask();
   }, [projectId, pageNo, pageSize, filters]);
@@ -106,6 +127,9 @@ const ProjectsDetails = () => {
       setAction('project-details');
     };
   }, []);
+
+  console.log(projectTasks);
+  console.log(viewType, action);
 
   if (loading) {
     return <div>Loading...</div>;
@@ -124,7 +148,7 @@ const ProjectsDetails = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-5 xl:grid-cols-5 2xl:grid-cols-5 justify-items-center rounded-t-md px-4 p-3 bg-[#E3E5E7]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-5 xl:grid-cols-5 2xl:grid-cols-5 justify-items-center gap-4 lg:gap-0 rounded-t-md px-4 p-3 bg-[#E3E5E7]">
         <div className="w-full h-10 flex bg-white gap-1 rounded-full relative p-1">
           <span
             className={cn(
@@ -217,7 +241,7 @@ const ProjectsDetails = () => {
           )}
         </div>
 
-        <div className="flex justify-end w-full items-end">
+        <div className="flex justify-center items-center md:justify-end w-full md:items-end">
           {action !== 'project-details' && (
             <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-task', true)}>
               + Add Task
@@ -235,6 +259,25 @@ const ProjectsDetails = () => {
             : 'shadow-lg h-[calc(100dvh-180px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-170px)] lg:h-[calc(100dvh-172px)]',
         )}
       >
+        <div className="flex">
+          {action === 'project-task' &&
+            viewType === 'card' &&
+            cards?.map((card: any, index: number) => (
+              <div className="pl-6 pt-6">
+                <TaskCard
+                  key={index}
+                  card={card}
+                  isPastDate={isPastDate}
+                  onEdit={(task) => onDialogChange('add-edit-task', true, task)}
+                  onDelete={(task) => onDialogChange('delete-task', true, { id: task.id })}
+                  onAddTask={handleAddTask}
+                  fetch={fetchTask}
+                />
+              </div>
+            ))}
+          {action === 'project-task' && viewType === 'card' && <AddTaskList fetch={async () => {}} />}
+        </div>
+
         {action === 'project-task' && viewType === 'list' && (
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
@@ -248,7 +291,7 @@ const ProjectsDetails = () => {
               </tr>
             </thead>
             <tbody className="w-max">
-              {(projectTask ?? []).map((task) => (
+              {(projectTasks ?? []).map((task) => (
                 <tr key={task.id} className="hover:bg-[#F2F2F2] ">
                   <td className="pl-5 p-2">
                     <Typography variant="table">{task?.name}</Typography>

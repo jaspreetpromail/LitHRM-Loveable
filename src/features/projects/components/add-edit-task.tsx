@@ -20,18 +20,18 @@ import { z } from 'zod';
 
 interface AddTaskProps {
   dialogKey: string;
-  fetchAgain: () => void;
+  fetchAgain: () => void; 
 }
 
 const Schema = z.object({
   name: z.string().min(1, 'Task name is required'),
-  priority: z.string().min(1, 'Priority is required'),
-  status: z.string().min(1, 'Status is required'),
-  dueDate: z.union([z.date(), z.string().min(1, 'Due date is required')]),
-  category: z.string().min(1, 'Category is required'),
-  createdOn: z.union([z.date(), z.string()]),
-  description: z.string(),
-  members: z.array(z.string().min(1)).nonempty('Members is required'),
+  priority: z.string().optional(),
+  status: z.string().optional(),
+  dueDate: z.union([z.date(), z.string()]).optional(),
+  category: z.string().optional(),
+  createdOn: z.union([z.date(), z.string()]).optional(),
+  description: z.string().optional(),
+  members: z.array(z.string().min(1)).nonempty().optional(),
 });
 
 export type TaskDetailsInput = z.TypeOf<typeof Schema>;
@@ -79,7 +79,6 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       onDialogChange(dialogKey, false);
     } catch (error) {
       toast.error('Failed to save project task. Please try again.');
-      console.error('Project task save error:', error);
     } finally {
       setLoading(false);
     }

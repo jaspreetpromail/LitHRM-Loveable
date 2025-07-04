@@ -71,7 +71,7 @@ const AdminPolicies: React.FC = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Policies | Bteam" description="Policies page for Bteam" name="Bteam" type="webapp" />
-      {role !== 'EMPLOYEE' && (
+      {role !== 'EMPLOYEE' && ( 
         <div className="flex justify-end gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
           {hasPermission('create') && (
             <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_POLICY)}>
