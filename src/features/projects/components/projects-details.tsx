@@ -262,7 +262,7 @@ const ProjectsDetails = () => {
         <div className="flex">
           {action === 'project-task' &&
             viewType === 'card' &&
-            cards?.map((card: any, index: number) => (
+            cards?.map((card: { id: string; name: string; projectId: string }, index: number) => (
               <div className="pl-6 pt-6">
                 <TaskCard
                   key={index}
@@ -275,7 +275,7 @@ const ProjectsDetails = () => {
                 />
               </div>
             ))}
-          {action === 'project-task' && viewType === 'card' && <AddTaskList fetch={async () => {}} />}
+          {action === 'project-task' && viewType === 'card' && <AddTaskList fetch={fetchTask} />}
         </div>
 
         {action === 'project-task' && viewType === 'list' && (

@@ -1,4 +1,3 @@
-import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { ServerPageModel } from '@/http/contracts';
 import { create } from '@/http/generic-api';
@@ -6,7 +5,7 @@ import { useCardsStore } from '@/stores';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FilePlus2 } from 'lucide-react';
 import React, { useState } from 'react';
-import { useForm, SubmitHandler } from 'react-hook-form';
+import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { useParams } from 'react-router-dom';
 import { z } from 'zod';
@@ -49,8 +48,9 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
       const r = new ServerPageModel();
       r.items = [ ...cards, { name: trimmed, projectId }];
       setCards(r);
-      // await create('projectTasks', { name: trimmed, projectId });
-      // await fetch();
+      await create('cardLists', { name: trimmed });
+      
+      await fetch();
       toast.success('List saved to server');
     } catch (err) {
       toast.error('Server request failed');
@@ -58,10 +58,6 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
       setLoading(false);
     }
   };
-
-   // onDragStart={(e) => handleDragStart(e, task.id)}
-                  // onDragOver={handleDragOver}
-                  // onDrop={(e) => handleDrop(e, task.id)}
 
   return (
     <div className="px-6 pt-6 ">
@@ -82,7 +78,7 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
             onSubmit={form.handleSubmit(onSubmit)} 
             className="flex flex-col gap-2 w-full items-center space-y-2"
           >
-            <input
+            <input 
               type="text"
               {...form.register('name')}
               className="border border-gray-300 rounded-md p-2 text-xs text-gray-800 focus:outline-none w-full"

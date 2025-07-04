@@ -4,7 +4,7 @@ import { create, update } from '@/http/generic-api';
 import { useDialogStore, useTaskStore } from '@/stores';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FilePlus, FilePlus2, Trash, X } from 'lucide-react';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { useParams } from 'react-router-dom';
@@ -22,10 +22,12 @@ interface Task {
   description?: string;
   members?: string[];
   projectId?: string;
+  listId?: string;
 }
 
 interface Props {
-  card: any;
+  card: { id: string; name: string; projectId: string };
+  // card: any;
   isPastDate: (d: Date | string) => boolean;
   onEdit: (task: Task) => void;
   onDelete: (task: Task) => void;
@@ -42,6 +44,7 @@ const Schema = z.object({
   createdOn: z.union([z.date(), z.string()]).optional(),
   description: z.string().optional(),
   members: z.array(z.string().min(1)).nonempty().optional(),
+  listId: z.string().optional(),
 });
 
 export type TaskDetailsInput = z.TypeOf<typeof Schema>;
@@ -56,42 +59,13 @@ const TaskCard = ({ card, isPastDate, onEdit, onDelete, fetch }: Props) => {
   const { handleSubmit } = useForm<TaskDetailsInput>();
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(card.name);
-  const nodeRef = React.useRef(null);
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const dragItem = useRef<number | null>(null);
-  const dragOverItem = useRef<number | null>(null);
-
-
-  const dragStart = (_e: React.DragEvent<HTMLLIElement>, position: number) => {
-    dragItem.current = position;
-  };
-
-  const dragEnter = (_e: React.DragEvent<HTMLLIElement>, position: number) => {
-    dragOverItem.current = position;
-  };
-
-  const drop = () => {
-    if (dragItem.current === null || dragOverItem.current === null || dragItem.current === dragOverItem.current) return;
-
-    setTasks((prev) => {
-      const copy = [...prev];
-      const draggedItemContent = copy[dragItem.current as number];
-      copy.splice(dragItem.current as number, 1);
-      copy.splice(dragOverItem.current as number, 0, draggedItemContent);
-      return copy;
-    });
-
-    dragItem.current = null;
-    dragOverItem.current = null;
-  };
 
   const handleSave = async () => {
     if (title.trim() && title !== card.name) {
-      await update('projects', card.id, { name: title });
+      await update('cardLists', card.id, { name: title });
     }
     setIsEditing(false);
   };
-
 
   const form = useForm<TaskDetailsInput>({
     resolver: zodResolver(Schema),
@@ -104,6 +78,7 @@ const TaskCard = ({ card, isPastDate, onEdit, onDelete, fetch }: Props) => {
       category: '',
       createdOn: '',
       description: '',
+      listId: card.id,
     },
   });
 
@@ -113,10 +88,13 @@ const TaskCard = ({ card, isPastDate, onEdit, onDelete, fetch }: Props) => {
       name: inputValue.trim(),
       projectId: id,
       members: values.members,
+      listId: card.id,
+      status: values.status,
     };
+
     const trimmed = inputValue.trim();
     const projectId = id as string;
-    if (!trimmed || !projectId) return;
+    if (!trimmed || !projectId || !card.id) return;
 
     try {
       setLoading(true);
@@ -187,36 +165,37 @@ const TaskCard = ({ card, isPastDate, onEdit, onDelete, fetch }: Props) => {
         {projectTasks?.length > 0 && (
           <ul className="pl-0 mt-4 flex flex-col gap-2">
             {projectTasks?.length ? (
-              projectTasks?.map((task,index) => (
-                <li
-                
-                  key={task.id}
-                  draggable
-                  onDragStart={(e) => dragStart(e, index)}
-                  onDragEnter={(e) => dragEnter(e, index)}
-                  onDragEnd={drop}
-                  className="flex gap-20 justify-between items-center rounded-xl p-2 px-4 box-shadow shadow-lg"
-                  onClick={() => onEdit(task)}
-                >
-                  <div>
-                    <Typography variant="table">{task.name}</Typography>
-                  </div>
+              projectTasks
+                .filter((task) => task.listId === card.id)
+                .map((task) => (
+                  <li
+                    key={task.id}
+                    draggable
+                    // onDragStart={(e) => dragStart(e, index)}
+                    // onDragEnter={(e) => dragEnter(e, index)}
+                    // onDragEnd={drop}
+                    className="flex gap-20 justify-between items-center rounded-xl p-2 px-4 box-shadow shadow-lg"
+                    onClick={() => onEdit(task)}
+                  >
+                    <div>
+                      <Typography variant="table">{task.name}</Typography>
+                    </div>
 
-                  <div className="flex items-center justify-center">
-                    <FilePlus className="text-[#8a8b8c]" size={16} />
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDelete(task);
-                      }}
-                    >
-                      <Trash className="text-[#8a8b8c]" size={16} />
-                    </Button>
-                  </div>
-                </li>
-              ))
+                    <div className="flex items-center justify-center">
+                      <FilePlus className="text-[#8a8b8c]" size={16} />
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDelete(task);
+                        }}
+                      >
+                        <Trash className="text-[#8a8b8c]" size={16} />
+                      </Button>
+                    </div>
+                  </li>
+                ))
             ) : (
               <div className="flex items-center justify-center pt-6">
                 {/* <Typography variant="table" className="text-gray-400">
