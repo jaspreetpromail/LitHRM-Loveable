@@ -39,13 +39,40 @@
                     //   dragItem.current = null;
                     //   dragOverItem.current = null;
                     // };
-                  
-                  
-
-
-
-
-
-
 
                     
+                  
+                  
+
+// useEffect(() => setTasks(projectTasks ?? []), [projectTasks]);
+  // const [tasks, setTasks] = useState<Task[]>([]);
+
+  // const handleDragStart = (e: React.DragEvent<HTMLLIElement>, taskId: string) => {
+  //   e.dataTransfer.setData('text/plain', taskId);
+  // };
+
+  // const handleDragOver = (e: React.DragEvent<HTMLLIElement>) => {
+  //   e.preventDefault();
+  // };
+
+  // const handleDrop = (e: React.DragEvent<HTMLLIElement>, taskId: string) => {
+  //   e.preventDefault();
+  //   const draggedId = e.dataTransfer.getData('text/plain');
+  //   if (!draggedId || draggedId === taskId) return;
+
+  //   setTasks((prev) => {
+  //     const updated = [...prev];
+  //     const fromIndex = updated.findIndex((t) => t.id === draggedId);
+  //     const toIndex = updated.findIndex((t) => t.id === taskId);
+  //     if (fromIndex === -1 || toIndex === -1) return prev;
+
+  //     const [moved] = updated.splice(fromIndex, 1);
+  //     updated.splice(toIndex, 0, moved);
+  //     return updated;
+  //   });
+  // };
+
+
+
+
+

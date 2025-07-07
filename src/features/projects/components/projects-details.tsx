@@ -19,6 +19,7 @@ import DeleteTask from './delete-task';
 import TaskCard from './task-card';
 import { useActionStore } from './toggle-store';
 import AddTaskList from './add-task-list';
+import DeleteCard from './delete-card';
 
 const ProjectsDetails = () => {
   const { entities: cards } = useCardsStore();
@@ -28,9 +29,7 @@ const ProjectsDetails = () => {
   const [project, setProject] = useState<Project | null>(null);
   const { onDialogChange } = useDialogStore();
   const { action, setAction } = useActionStore();
-  const navigate = useNavigate();
   const { entities: projectTasks, filters, pageNo, pageSize, setEntities, setFilters, reset } = useTaskStore();
-  const { entities: projects, setEntities: setProjects } = useProjectsStore();
   const projectId = useParams<{ id: string }>().id!;
   const [viewType, setViewType] = useState<'list' | 'card'>('list');
 
@@ -85,7 +84,7 @@ const ProjectsDetails = () => {
     if (!projectId) return;
     try {
       setLoading(true);
-      const response = await search<any>('projectTasks', {
+      const response = await search('projectTasks', {
         pageNo,
         pageSize,
         query: { projectId, ...filters },
@@ -97,6 +96,7 @@ const ProjectsDetails = () => {
       setLoading(false);
     }
   };
+
 
   const handleAddTask = async (taskName: string) => {
     if (!projectId) return;
@@ -272,10 +272,11 @@ const ProjectsDetails = () => {
                   onDelete={(task) => onDialogChange('delete-task', true, { id: task.id })}
                   onAddTask={handleAddTask}
                   fetch={fetchTask}
+                  onCardDelete={(card) => onDialogChange('delete-card', true, { id: card.id })}
                 />
               </div>
             ))}
-          {action === 'project-task' && viewType === 'card' && <AddTaskList fetch={fetchTask} />}
+          {action === 'project-task' && viewType === 'card' && <AddTaskList fetch={fetchTask} listId="data.id" />}
         </div>
 
         {action === 'project-task' && viewType === 'list' && (
@@ -291,50 +292,51 @@ const ProjectsDetails = () => {
               </tr>
             </thead>
             <tbody className="w-max">
-              {(projectTasks ?? []).map((task) => (
-                <tr key={task.id} className="hover:bg-[#F2F2F2] ">
-                  <td className="pl-5 p-2">
-                    <Typography variant="table">{task?.name}</Typography>
-                  </td>
-                  <td className="p-2">
-                    <Typography variant="table">{task?.priority}</Typography>
-                  </td>
-                  <td className="p-2">
-                    <Typography variant="table">{task?.status}</Typography>
-                  </td>
-                  <td className="p-2">
-                    <Typography variant="table">
-                      {task?.createdOn ? dateUtil(task?.createdOn).format('dd-MM-yyyy') : '--'}
-                    </Typography>
-                  </td>
-                  <td className="p-2">
-                    <Typography variant="table">{task?.category}</Typography>
-                  </td>
-
-                  <td className="p-2 w-28">
-                    <div
-                      className={`pl-2 py-1 rounded-lg ${
-                        isPastDate(task?.dueDate) ? 'bg-red-200' : 'border-transparent'
-                      }`}
-                    >
-                      <Typography variant="table" className={isPastDate(task?.dueDate) ? 'text-red-600' : ''}>
-                        {task?.dueDate ? dateUtil(task.dueDate).format('dd-MM-yyyy') : '--'}
+              {projectTasks.length &&
+                projectTasks?.map((task) => (
+                  <tr key={task.id} className="hover:bg-[#F2F2F2] ">
+                    <td className="pl-5 p-2">
+                      <Typography variant="table">{task?.name || '--'}</Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">{task?.priority || '--'}</Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">{task?.status?.name || '--'}</Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">
+                        {task?.createdOn ? dateUtil(task?.createdOn).format('dd-MM-yyyy') : '--'}
                       </Typography>
-                    </div>
-                  </td>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">{task?.category || '--'}</Typography>
+                    </td>
 
-                  <td align="right" className="pr-4 p-2">
-                    <div className="flex justify-end w-full gap-2 md:flex-col lg:flex-row">
-                      <Button size={'sm'} variant={'outline'} className="border-primary">
-                        <Edit size={16} onClick={() => onDialogChange('add-edit-task', true, task)} />
-                      </Button>
-                      <Button size={'sm'} variant={'outline'} className="border-red-500 text-red-500">
-                        <Trash size={16} onClick={() => onDialogChange('delete-task', true, { id: task?.id })} />
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                    <td className="p-2 w-28">
+                      <div
+                        className={`pl-2 py-1 rounded-lg ${
+                          isPastDate(task?.dueDate) ? 'bg-red-200' : 'border-transparent'
+                        }`}
+                      >
+                        <Typography variant="table" className={isPastDate(task?.dueDate) ? 'text-red-600' : ''}>
+                          {task?.dueDate ? dateUtil(task.dueDate).format('dd-MM-yyyy') : '--'}
+                        </Typography>
+                      </div>
+                    </td>
+
+                    <td align="right" className="pr-4 p-2">
+                      <div className="flex justify-end w-full gap-2 md:flex-col lg:flex-row">
+                        <Button size={'sm'} variant={'outline'} className="border-primary">
+                          <Edit size={16} onClick={() => onDialogChange('add-edit-task', true, task)} />
+                        </Button>
+                        <Button size={'sm'} variant={'outline'} className="border-red-500 text-red-500">
+                          <Trash size={16} onClick={() => onDialogChange('delete-task', true, { id: task?.id })} />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         )}
@@ -446,6 +448,7 @@ const ProjectsDetails = () => {
       <AddEditTask fetchAgain={fetchTask} dialogKey="add-edit-task" />
       <DeleteTask fetchAgain={fetchTask} dialogKey="delete-task" />
       <DeleteProjects fetchAgain={fetchProjects} dialogKey="deleteProjects" />
+      <DeleteCard dialogKey="delete-card" />
     </Fragment>
   );
 };

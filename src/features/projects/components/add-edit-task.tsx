@@ -7,8 +7,8 @@ import MultiSelectTags from '@/components/form/tags-input/select-tag';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { CATEGORY, PRIORITY, PROJECT_STATUS } from '@/constants/select-options';
-import { create, getById, update } from '@/http/generic-api';
-import { useDialogStore } from '@/stores';
+import { create, getById, search, update } from '@/http/generic-api';
+import { useCardsStore, useDialogStore } from '@/stores';
 import { Employee } from '@/types/employee';
 import { Project } from '@/types/project';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -20,7 +20,7 @@ import { z } from 'zod';
 
 interface AddTaskProps {
   dialogKey: string;
-  fetchAgain: () => void; 
+  fetchAgain: () => void;
 }
 
 const Schema = z.object({
@@ -43,6 +43,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
   const isEdit = !!data?.id;
   const [project, setProject] = useState<Project | null>(null);
   const { id } = useParams();
+  const { entities, setEntities, pageNo, pageSize, filters, setFilters } = useCardsStore();
 
   const form = useForm<TaskDetailsInput>({
     resolver: zodResolver(Schema),
@@ -105,6 +106,33 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
     }
   };
 
+  const statusOptions = entities.map((item) => ({
+    value: item.id,
+    label: item.name,
+  }));
+
+  const fetchCards = async () => {
+    if (entities.length > 0) return;
+    try {
+      setLoading(true);
+      const response = await search<any>('cardLists', {
+        serverPaging: false,
+        // query: { status: 'active' },
+      });
+      if (response) {
+        setEntities(response);
+      }
+    } catch (err) {
+      toast.error('Unable to get card Lists');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCards();
+  }, [pageNo, pageSize, filters]);
+
   const fillForm = (data: Partial<any> & { id?: string }) => {
     form.reset({
       ...data,
@@ -160,7 +188,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                   isMandatory={true}
                   name="status"
                   control={form.control}
-                  options={PROJECT_STATUS}
+                  options={statusOptions}
                   label="Status"
                   placeholder="eg.Jhone"
                 />
