@@ -3,33 +3,41 @@ import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { PRIORITY, PROJECT_STATUS } from '@/constants/select-options';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
-import { create, getById, search } from '@/http/generic-api';
-import { useCardsStore, useDialogStore, useProjectsStore, useSidebarStore, useTaskStore } from '@/stores';
+import { getById, search } from '@/http/generic-api';
+import { useCardsStore, useDialogStore, useSidebarStore, useTaskStore } from '@/stores';
 import { Project } from '@/types/project';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { Edit, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import AddEditProjects from './add-edit-projects';
 import AddEditTask from './add-edit-task';
+import AddTaskList from './add-task-list';
+import DeleteCard from './delete-card';
 import DeleteProjects from './delete-projects';
 import DeleteTask from './delete-task';
 import TaskCard from './task-card';
 import { useActionStore } from './toggle-store';
-import AddTaskList from './add-task-list';
-import DeleteCard from './delete-card';
 
 const ProjectsDetails = () => {
-  const { entities: cards } = useCardsStore();
+  const {
+    entities: projectTasks,
+    filters,
+    pageNo,
+    pageSize,
+    setEntities: setTasks,
+    setFilters,
+    reset,
+  } = useTaskStore();
+  const { entities: cards, setEntities: setCardList } = useCardsStore();
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState(false);
   const { id } = useParams();
   const [project, setProject] = useState<Project | null>(null);
   const { onDialogChange } = useDialogStore();
   const { action, setAction } = useActionStore();
-  const { entities: projectTasks, filters, pageNo, pageSize, setEntities, setFilters, reset } = useTaskStore();
   const projectId = useParams<{ id: string }>().id!;
   const [viewType, setViewType] = useState<'list' | 'card'>('list');
 
@@ -80,35 +88,28 @@ const ProjectsDetails = () => {
     }
   };
 
-  const fetchTask = async () => {
+  const fetchTask = async (loading?: boolean) => {
     if (!projectId) return;
     try {
-      setLoading(true);
+      setLoading(loading ?? true);
       const response = await search('projectTasks', {
         pageNo,
         pageSize,
         query: { projectId, ...filters },
       });
-      if (response) setEntities(response);
+      if (response) setTasks(response);
     } catch (err) {
       toast.error('Unable to get task');
     } finally {
       setLoading(false);
     }
   };
-
-
-  const handleAddTask = async (taskName: string) => {
-    if (!projectId) return;
+  const fetchCards = async () => {
     try {
-      setLoading(true);
-      await create('projectTasks', { name: taskName, projectId });
-      toast.success('Task added');
-      fetchTask();
+      const response = await search<any>('cardLists', {});
+      if (response) setCardList(response);
     } catch (err) {
-      toast.error('Failed to add task');
-    } finally {
-      setLoading(false);
+      toast.error('Unable to get card Lists');
     }
   };
 
@@ -118,6 +119,7 @@ const ProjectsDetails = () => {
 
   useEffect(() => {
     fetchProjects();
+    fetchCards();
   }, [id]);
 
   useEffect(() => {
@@ -127,9 +129,6 @@ const ProjectsDetails = () => {
       setAction('project-details');
     };
   }, []);
-
-  console.log(projectTasks);
-  console.log(viewType, action);
 
   if (loading) {
     return <div>Loading...</div>;
@@ -264,19 +263,10 @@ const ProjectsDetails = () => {
             viewType === 'card' &&
             cards?.map((card: { id: string; name: string; projectId: string }, index: number) => (
               <div className="pl-6 pt-6">
-                <TaskCard
-                  key={index}
-                  card={card}
-                  isPastDate={isPastDate}
-                  onEdit={(task) => onDialogChange('add-edit-task', true, task)}
-                  onDelete={(task) => onDialogChange('delete-task', true, { id: task.id })}
-                  onAddTask={handleAddTask}
-                  fetch={fetchTask}
-                  onCardDelete={(card) => onDialogChange('delete-card', true, { id: card.id })}
-                />
+                <TaskCard key={index} card={card} isPastDate={isPastDate} fetch={fetchTask} />
               </div>
             ))}
-          {action === 'project-task' && viewType === 'card' && <AddTaskList fetch={fetchTask} listId="data.id" />}
+          {action === 'project-task' && viewType === 'card' && <AddTaskList listId="data.id" fetch={fetchCards} />}
         </div>
 
         {action === 'project-task' && viewType === 'list' && (
@@ -292,7 +282,7 @@ const ProjectsDetails = () => {
               </tr>
             </thead>
             <tbody className="w-max">
-              {projectTasks.length &&
+              {projectTasks?.length > 0 &&
                 projectTasks?.map((task) => (
                   <tr key={task.id} className="hover:bg-[#F2F2F2] ">
                     <td className="pl-5 p-2">
@@ -444,11 +434,11 @@ const ProjectsDetails = () => {
         )}
       </div>
 
-      <AddEditProjects fetchAgain={fetchProjects} dialogKey="add-edit-projects" />
-      <AddEditTask fetchAgain={fetchTask} dialogKey="add-edit-task" />
-      <DeleteTask fetchAgain={fetchTask} dialogKey="delete-task" />
-      <DeleteProjects fetchAgain={fetchProjects} dialogKey="deleteProjects" />
-      <DeleteCard dialogKey="delete-card" />
+      <AddEditProjects dialogKey="add-edit-projects" fetchAgain={fetchProjects} />
+      <AddEditTask dialogKey="add-edit-task" fetchAgain={fetchTask} />
+      <DeleteTask dialogKey="delete-task" fetch={fetchTask} />
+      <DeleteProjects dialogKey="deleteProjects" fetchAgain={fetchProjects} />
+      <DeleteCard dialogKey="delete-card" fetch={fetchCards} />
     </Fragment>
   );
 };

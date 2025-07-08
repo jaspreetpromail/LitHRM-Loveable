@@ -1,10 +1,10 @@
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
-import { create, search, update } from '@/http/generic-api';
-import { useCardsStore, useDialogStore, useTaskStore } from '@/stores';
+import { create, update } from '@/http/generic-api';
+import { useDialogStore, useTaskStore } from '@/stores';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FilePlus, FilePlus2, Trash, X } from 'lucide-react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { useParams } from 'react-router-dom';
@@ -27,11 +27,13 @@ interface Task {
 interface Props {
   card: { id: string; name: string; projectId: string };
   isPastDate: (d: Date | string) => boolean;
-  onEdit: (task: Task) => void;
-  onDelete: (task: Task) => void;
-  fetch: () => void;
-  onAddTask?: (taskName: string) => void;
-  onCardDelete: (card: { id: string }) => void;
+  fetch: (loading?: boolean) => void;
+}
+
+interface DragAndDrop {
+  projectTaskId: string;
+  fromStatusId: string;
+  toStatusId: string;
 }
 
 const Schema = z.object({
@@ -47,8 +49,9 @@ const Schema = z.object({
 
 export type TaskDetailsInput = z.TypeOf<typeof Schema>;
 
-const TaskCard = ({ card, isPastDate, onEdit, onDelete, fetch, onCardDelete }: Props) => {
-  const { entities: projectTasks } = useTaskStore();
+const TaskCard = ({ card, isPastDate, fetch }: Props) => {
+  const { onDialogChange } = useDialogStore();
+  const { entities: projectTasks, updateEntity } = useTaskStore();
   const [showInputBox, setShowInputBox] = useState(false);
   const [inputValue, setInputValue] = useState('');
   const [loading, setLoading] = useState(false);
@@ -57,30 +60,6 @@ const TaskCard = ({ card, isPastDate, onEdit, onDelete, fetch, onCardDelete }: P
   const { handleSubmit } = useForm<TaskDetailsInput>();
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(card.name);
-  const nodeRef = React.useRef(null);
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const dragItem = useRef<number | null>(null);
-  const dragOverItem = useRef<number | null>(null);
-  // const { setEntities, filters, setFilters, pageNo, pageSize } = useCardsStore();
-
-  useEffect(() => {
-    const fetchTasks = async () => {
-      try {
-        setLoading(true);
-        const response = await search<Task>('projectTasks', {
-          query: { status: card.id, projectId: id },
-        });
-        if (response?.items) {
-          setTasks(response.items);
-        }
-      } catch (err) {
-        toast.error('Unable to fetch tasks');
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchTasks();
-  }, [card.id, id]);
 
   const handleSave = async () => {
     if (title.trim() && title !== card.name) {
@@ -89,27 +68,44 @@ const TaskCard = ({ card, isPastDate, onEdit, onDelete, fetch, onCardDelete }: P
     setIsEditing(false);
   };
 
-  const dragStart = (_e: React.DragEvent<HTMLLIElement>, position: number) => {
-    dragItem.current = position;
+  // Handle drag start
+  const handleDragStart = (event: React.DragEvent<HTMLLIElement>, taskId: string) => {
+    event.dataTransfer.setData('text/plain', taskId);
   };
 
-  const dragEnter = (_e: React.DragEvent<HTMLLIElement>, position: number) => {
-    dragOverItem.current = position;
+  // Allow drop by preventing default
+  const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
   };
 
-  const drop = () => {
-    if (dragItem.current === null || dragOverItem.current === null || dragItem.current === dragOverItem.current) return;
+  // Handle drop
+  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    const taskId = event.dataTransfer.getData('text/plain');
+    updateTaskStatus(taskId);
+  };
 
-    setTasks((prev) => {
-      const copy = [...prev];
-      const draggedItemContent = copy[dragItem.current as number];
-      copy.splice(dragItem.current as number, 1);
-      copy.splice(dragOverItem.current as number, 0, draggedItemContent);
-      return copy;
-    });
-
-    dragItem.current = null;
-    dragOverItem.current = null;
+  const updateTaskStatus = async (taskId: string) => {
+    const task = projectTasks.find((t) => t.id === taskId);
+    if (!task) {
+      toast.error('Failed to update task. Try again later.');
+      return;
+    }
+    try {
+      await create<DragAndDrop, any>(
+        'projectTasks',
+        {
+          projectTaskId: taskId,
+          fromStatusId: task?.status?.id,
+          toStatusId: card.id,
+        },
+        'dragAndDrop',
+      );
+      updateEntity(taskId, { status: card });
+      toast.success('Task updated successfully.');
+    } catch (error) {
+      toast.error('Failed to update task list. Try again later.');
+    }
   };
 
   const form = useForm<TaskDetailsInput>({
@@ -135,15 +131,15 @@ const TaskCard = ({ card, isPastDate, onEdit, onDelete, fetch, onCardDelete }: P
       ...values,
       name: trimmed,
       projectId,
-      status: card.id
+      status: card.id,
     };
 
     try {
       setLoading(true);
-      const savedTask = await create<TaskDetailsInput, Task>('projectTasks', payload);
-      setTasks((prev) => [...prev, { ...savedTask, status: { id: card.id } }]);
+      await create<TaskDetailsInput, Task>('projectTasks', payload);
       setInputValue('');
       setShowInputBox(false);
+      fetch?.(false);
       toast.success('Task added');
     } catch (error) {
       toast.error('Failed to add task.');
@@ -152,44 +148,9 @@ const TaskCard = ({ card, isPastDate, onEdit, onDelete, fetch, onCardDelete }: P
     }
   };
 
-  useEffect(() => {
-    const fetchTasks = async () => {
-      try {
-        setLoading(true);
-        const response = await search<Task>('projectTasks', {
-          query: { projectId: id, status: card.id },
-        });
-        if (response?.items) {
-          setTasks(response.items);
-        }
-      } catch (err) {
-        toast.error('Unable to fetch tasks');
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchTasks();
-  }, [card.id, id]);
-
-  // const fetchCards = async () => {
-  //   try {
-  //     setLoading(true);
-  //     const response = await search<any>('cardLists', {
-  //       pageNo,
-  //       pageSize,
-  //       query: { status: card.id, ...filters },
-  //     });
-  //     if (response) setEntities(response);
-  //   } catch (err) {
-  //     toast.error('Unable to get card Lists');
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-  // useEffect(() => {
-  //   fetchCards();
-  // }, [pageNo, pageSize, filters]);
+  const cardTaskList = useMemo(() => {
+    return projectTasks.filter((task) => task?.status?.id === card.id);
+  }, [projectTasks]);
 
   useEffect(() => {
     return () => form.reset();
@@ -197,7 +158,11 @@ const TaskCard = ({ card, isPastDate, onEdit, onDelete, fetch, onCardDelete }: P
 
   return (
     <Fragment>
-      <div className="rounded-xl box-shadow shadow-md p-4 min-w-[250px]">
+      <div
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
+        className="rounded-xl box-shadow shadow-md p-4 min-w-[250px]"
+      >
         {isEditing ? (
           <input
             value={title}
@@ -215,20 +180,21 @@ const TaskCard = ({ card, isPastDate, onEdit, onDelete, fetch, onCardDelete }: P
               variant="ghost"
               onClick={(e) => {
                 e.stopPropagation();
-                onCardDelete({ id: card.id });
+                onDialogChange('delete-card', true, { id: card.id });
               }}
             >
               <X className="size-5" />
             </Button>
           </div>
         )}
-        {tasks.length > 0 && (
+        {cardTaskList?.length > 0 && (
           <ul className="pl-0 mt-4 flex flex-col gap-2">
-            {tasks.map((task) => (
+            {cardTaskList?.map((task) => (
               <li
                 key={task.id}
                 draggable
-                onClick={() => onEdit(task)}
+                onDragStart={(e: React.DragEvent<HTMLLIElement>) => handleDragStart(e, task.id)}
+                onClick={() => onDialogChange('add-edit-task', true, task)}
                 className="flex justify-between items-center rounded-xl p-2 px-4 box-shadow shadow-md"
               >
                 <Typography variant="table">{task.name}</Typography>
@@ -240,7 +206,7 @@ const TaskCard = ({ card, isPastDate, onEdit, onDelete, fetch, onCardDelete }: P
                     variant="ghost"
                     onClick={(e) => {
                       e.stopPropagation();
-                      onDelete(task);
+                      onDialogChange('delete-task', true, task);
                     }}
                   >
                     <Trash className="text-[#8a8b8c]" size={16} />
@@ -276,6 +242,7 @@ const TaskCard = ({ card, isPastDate, onEdit, onDelete, fetch, onCardDelete }: P
               <Button
                 size="sm"
                 className="flex-1 bg-primary text-white h-9 rounded-md"
+                disabled={loading}
                 onClick={handleSubmit(onSubmit)}
               >
                 Add Task

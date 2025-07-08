@@ -14,6 +14,8 @@ type GenericState<T> = {
   isPrevDisabled: boolean;
   isNextDisabled: boolean;
   setEntities: (response: ServerPageModel<T>) => void;
+  addEntity: (entity: T, atEnd?:boolean) => void;
+  updateEntity: (id: string, entity: T) => void;
   setFilters: (filters: Record<string, any>) => void;
   setPageNumber: (page: number) => void;
   setPageSize: (size: number) => void;
@@ -42,6 +44,24 @@ export const createEntityStore = <T>(entityName: string) =>
             state.isPrevDisabled = state.pageNo <= 1;
             state.isNextDisabled = state.pageNo >= Math.ceil(response.total / state.pageSize);
           }),
+
+        addEntity: (entity, atEnd?:boolean) => set(state => {
+          if (atEnd) {
+            state.entities.push(entity as Draft<T>);
+          } else {
+            state.entities.unshift(entity as Draft<T>);
+          }
+          state.totalRecords += 1;
+        }),
+
+        updateEntity: (id: string, entity) => set(state => {
+          state.entities = state.entities.map((e:any) => {
+            if (e["id"] === id) {
+              return { ...e, ...entity }
+            }
+            return e;
+          });
+        }),
 
         setPageNumber: (page) =>
           set((state) => {

@@ -1,6 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { create, search } from '@/http/generic-api';
-import { useCardsStore, useProjectsStore } from '@/stores';
+import { create } from '@/http/generic-api';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FilePlus2 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
@@ -10,8 +9,8 @@ import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 
 interface Props {
-  fetch: () => Promise<void>;
   listId?: string;
+  fetch: () => Promise<void>
 }
 
 const Schema = z.object({
@@ -24,8 +23,6 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
   const [showInputBox, setShowInputBox] = useState(false);
   const [loading, setLoading] = useState(false);
   const { id: projectId } = useParams<{ id: string }>();
-  const { setEntities, pageNo, pageSize, filters, setFilters } = useCardsStore();
-  const { id } = useParams();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(Schema),
@@ -34,7 +31,6 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
 
   const onSubmit: SubmitHandler<FormValues> = async (values) => {
     const name = values.name.trim();
-    const listId = id as string;
     if (!name) return;
 
     form.reset();
@@ -47,8 +43,8 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
 
     try {
       setLoading(true);
-      await create('cardLists', { name, listId });
-      await fetch();
+      await create('cardLists', { name });
+      fetch();
       toast.success('List saved to server');
     } catch {
       toast.error('Server request failed');
@@ -56,22 +52,6 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
       setLoading(false);
     }
   };
-
-  const fetchCards = async () => {
-    try {
-      setLoading(true);
-      const response = await search<any>('cardLists', { pageNo, pageSize });
-      if (response) setEntities(response);
-    } catch (err) {
-      toast.error('Unable to get card Lists');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchCards();
-  }, [pageNo, pageSize, filters]);
 
   useEffect(() => {
     return () => form.reset();

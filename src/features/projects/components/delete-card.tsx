@@ -6,10 +6,10 @@ import { useState } from 'react';
 
 interface DeleteCardProps {
   dialogKey: string;
-  fetchAgain?: () => void;
+  fetch?: () => void;
 }
 
-const DeleteCard: React.FC<DeleteCardProps> = ({ dialogKey, fetchAgain }) => {
+const DeleteCard: React.FC<DeleteCardProps> = ({ dialogKey, fetch }) => {
  const { dialogs, onDialogChange, data } = useDialogStore();
  
    const [loading, setLoading] = useState(false);
@@ -20,7 +20,7 @@ const DeleteCard: React.FC<DeleteCardProps> = ({ dialogKey, fetchAgain }) => {
        const response = await remove('cardLists', data?.id);
        if (response) {
          onDialogChange(dialogKey, false);
-         if (fetchAgain) fetchAgain();
+         fetch?.();
        }
      } catch (error) {
        console.error('Unable to delete card list', error);

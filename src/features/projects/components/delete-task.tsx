@@ -6,32 +6,32 @@ import { useState } from 'react';
 
 interface DeleteTaskProps {
   dialogKey: string;
-  fetchAgain?: () => void;
+  fetch?: (loading?: boolean) => void;
 }
 
-const DeleteTask: React.FC<DeleteTaskProps> = ({ dialogKey, fetchAgain }) => {
- const { dialogs, onDialogChange, data } = useDialogStore();
- 
-   const [loading, setLoading] = useState(false);
- 
-   const DeleteProjecttTask = async () => {
-     try {
-       setLoading(true);
-       const response = await remove('projectTasks', data?.id);
-       if (response) {
-         onDialogChange(dialogKey, false);
-         if (fetchAgain) fetchAgain();
-       }
-     } catch (error) {
-       console.error('Unable to delete project task', error);
-     } finally {
-       setLoading(false);
-     }
-   };
- 
+const DeleteTask: React.FC<DeleteTaskProps> = ({ dialogKey, fetch }) => {
+  const { dialogs, onDialogChange, data } = useDialogStore();
+
+  const [loading, setLoading] = useState(false);
+
+  const DeleteProjecttTask = async () => {
+    try {
+      setLoading(true);
+      const response = await remove('projectTasks', data?.id);
+      if (response) {
+        onDialogChange(dialogKey, false);
+        fetch?.(false);
+      }
+    } catch (error) {
+      console.error('Unable to delete project task', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className='md:max-w-[440px] max-w-[350px] rounded-md'>
+      <DialogContent className="md:max-w-[440px] max-w-[350px] rounded-md">
         <DialogHeader>
           <DialogTitle>Delete Task</DialogTitle>
         </DialogHeader>
