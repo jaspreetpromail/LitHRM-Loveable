@@ -31,7 +31,7 @@ const Schema = z.object({
   category: z.string().optional(),
   createdOn: z.union([z.date(), z.string()]).optional(),
   description: z.string().optional(),
-  members: z.array(z.string().min(1)).nonempty().optional(),
+  members: z.array(z.string()).optional(),
 });
 
 export type TaskDetailsInput = z.TypeOf<typeof Schema>;
@@ -65,6 +65,12 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       projectId: id,
       members: values.members,
     };
+
+    Object.entries(payload).forEach(([k,v]: any) => {
+      if ((Array.isArray(v) && !v?.length) || !v) {
+        delete (payload as any)[k];
+      }
+    });
 
     try {
       setLoading(true);
