@@ -65,6 +65,11 @@ const ProjectsDetails = () => {
     setFilters({ status: value });
   };
 
+   const cardList = [
+    ...(cards?.map((c) => ({ value: c.name, label: c?.name })) || []),
+    { value: 'all', label: 'All' },
+  ];
+
   const isPastDate = (date: string | Date) => {
     const today = new Date();
     const due = new Date(date);
@@ -194,7 +199,7 @@ const ProjectsDetails = () => {
               title="Status"
               className="w-[90%]"
               placeholder="Filter By Status"
-              options={PROJECT_STATUS}
+              options={cardList}
               onChange={onSelectChange}
             />
           </>

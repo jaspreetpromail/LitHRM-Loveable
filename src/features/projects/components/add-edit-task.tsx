@@ -123,7 +123,6 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       setLoading(true);
       const response = await search<any>('cardLists', {
         serverPaging: false,
-        // query: { status: 'active' },
       });
       if (response) {
         setEntities(response);
