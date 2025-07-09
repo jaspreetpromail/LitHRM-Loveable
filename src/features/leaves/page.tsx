@@ -11,7 +11,7 @@ const LeavePage = () => {
       case 'ORGANIZATION':
         return <AdminLeaves />;
       case 'EMPLOYEE':
-        return <EmployeeLeaveApply />;
+        return <EmployeeLeaveApply />; 
       default:
         return <div>Unauthorized Access</div>;
     }

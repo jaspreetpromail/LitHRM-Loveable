@@ -76,9 +76,12 @@ const SIDEBAR_ITEMS = [
         path: Paths.LEAVE_BALANCE,
         title: 'Leave Balance',
         extras: false,
+        options: [],
         name: 'leaveBalances',
         defalut: false,
+        roles: ['ORGANIZATION'],
       },
+
       {
         path: Paths.LEAVE_NOTICE_RULE,
         title: 'Leave Rules',
@@ -96,7 +99,7 @@ const SIDEBAR_ITEMS = [
     extras: false,
     options: [],
     name: 'assignedRatings',
-    roles: ['ORGANIZATION'],
+    roles: ['ORGANIZATION', 'EMPLOYEE'],
   },
   {
     path: Paths.SALARY,
@@ -226,12 +229,31 @@ const SIDEBAR_ITEMS = [
   {
     path: Paths.LEAVES_LIST,
     title: 'Leaves',
-    extras: false,
-    options: [],
+    extras: true,
     name: 'leaves',
     default: false,
     roles: ['EMPLOYEE'],
+    options: [
+      {
+        path: Paths.LEAVE_BALANCE,
+        title: 'Leave Balance',
+        extras: false,
+        options: [],
+        name: 'leaveBalances',
+        default: false,
+        roles: ['EMPLOYEE'],
+      },
+      {
+        path: Paths.LEAVES_LIST,
+        title: 'Leave Apply',
+        extras: true,
+        name: 'leaves',
+        default: false,
+        roles: ['EMPLOYEE'],
+      },
+    ],
   },
+
   {
     path: Paths.EMPLOYEE_RATING,
     title: 'Rating',
@@ -372,7 +394,6 @@ const Sidebar = (): JSX.Element => {
       isSmallExpanded();
     }
   }, [isAboveMediumScreens]);
-
 
   useEffect(() => {
     if (role_type !== 'SUPER_ADMIN') {

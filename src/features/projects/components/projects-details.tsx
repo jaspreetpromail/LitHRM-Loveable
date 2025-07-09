@@ -4,33 +4,49 @@ import { Button } from '@/components/ui/button';
 import { PRIORITY, PROJECT_STATUS } from '@/constants/select-options';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { getById, search } from '@/http/generic-api';
-import { useDialogStore, useProjectsStore, useSidebarStore, useTaskStore } from '@/stores';
+import { useCardsStore, useDialogStore, useSidebarStore, useTaskStore } from '@/stores';
 import { Project } from '@/types/project';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { Edit, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import AddEditProjects from './add-edit-projects';
 import AddEditTask from './add-edit-task';
+import AddTaskList from './add-task-list';
+import DeleteCard from './delete-card';
 import DeleteProjects from './delete-projects';
 import DeleteTask from './delete-task';
+import TaskCard from './task-card';
 import { useActionStore } from './toggle-store';
 
 const ProjectsDetails = () => {
+  const {
+    entities: projectTasks,
+    filters,
+    pageNo,
+    pageSize,
+    setEntities: setTasks,
+    setFilters,
+    reset,
+  } = useTaskStore();
+  const { entities: cards, setEntities: setCardList } = useCardsStore();
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState(false);
   const { id } = useParams();
   const [project, setProject] = useState<Project | null>(null);
   const { onDialogChange } = useDialogStore();
   const { action, setAction } = useActionStore();
-  const navigate = useNavigate();
-  const { entities: projectTask, filters, pageNo, pageSize, setEntities, setFilters, reset } = useTaskStore();
-  const { entities: projects, setEntities: setProjects } = useProjectsStore();
   const projectId = useParams<{ id: string }>().id!;
+  const [viewType, setViewType] = useState<'list' | 'card'>('list');
+  const pickId = (item: any) => item._id ?? item.id ?? '';
 
   const actionToggle = (value: string) => {
+    setAction(value);
+  };
+
+  const actionTask = (value: string) => {
     setAction(value);
   };
 
@@ -50,6 +66,18 @@ const ProjectsDetails = () => {
     setFilters({ status: value });
   };
 
+  const cardList = [
+    ...(cards?.map((c) => ({ value: pickId(c), label: c.name })) ?? []),
+  ];
+
+  const isPastDate = (date: string | Date) => {
+    const today = new Date();
+    const due = new Date(date);
+    today.setHours(0, 0, 0, 0);
+    due.setHours(0, 0, 0, 0);
+    return due < today;
+  };
+
   const fetchProjects = async () => {
     try {
       setLoading(true);
@@ -65,42 +93,33 @@ const ProjectsDetails = () => {
     }
   };
 
-  // const fetchProject = async () => {
-  //   try {
-  //     setLoading(true);
-  //     const response = await search<Project>('projects', {
-  //       pageNo,
-  //       pageSize,
-  //       ...filters,
-  //     });
-  //     if (response) setProjects(response);
-  //   } catch (err) {
-  //     toast.error('Unable to get projects');
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-  const fetchTask = async () => {
+  const fetchTask = async (loading?: boolean) => {
     if (!projectId) return;
     try {
-      setLoading(true);
-      const response = await search<any>('projectTasks', {
+      setLoading(loading ?? true);
+      const response = await search('projectTasks', {
         pageNo,
         pageSize,
         query: { projectId, ...filters },
       });
-      if (response) setEntities(response);
+      if (response) setTasks(response);
     } catch (err) {
       toast.error('Unable to get task');
     } finally {
       setLoading(false);
     }
   };
-
-  // useEffect(() => {
-  //   fetchProject();
-  // }, [pageNo, pageSize, filters]);
+  const fetchCards = async () => {
+    try {
+      setLoading(true);
+      const response = await search<any>('cardLists', { query: { projectId } });
+      if (response) setCardList(response);
+    } catch (err) {
+      toast.error('Unable to get card Lists');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     fetchTask();
@@ -108,6 +127,7 @@ const ProjectsDetails = () => {
 
   useEffect(() => {
     fetchProjects();
+    fetchCards();
   }, [id]);
 
   useEffect(() => {
@@ -135,7 +155,7 @@ const ProjectsDetails = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 p-3 bg-[#E3E5E7]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-5 xl:grid-cols-5 2xl:grid-cols-5 justify-items-center gap-4 lg:gap-0 rounded-t-md px-4 p-3 bg-[#E3E5E7]">
         <div className="w-full h-10 flex bg-white gap-1 rounded-full relative p-1">
           <span
             className={cn(
@@ -169,31 +189,67 @@ const ProjectsDetails = () => {
             </span>
           </label>
         </div>
-        {action !== 'project-details' && (
+        {action === 'project-task' && viewType === 'list' && (
           <>
             <FilterSelect
               title="Priority"
-              className="w-full"
+              className="w-[90%]"
               placeholder="Filter By Priority"
               options={PRIORITY}
               onChange={onPrioritySelectChange}
             />
             <FilterSelect
               title="Status"
-              className="w-full"
+              className="w-[90%]"
               placeholder="Filter By Status"
-              options={PROJECT_STATUS}
+              options={cardList}
               onChange={onSelectChange}
             />
           </>
         )}
-        <div className="flex justify-end w-full items-end">
-          {/* {action !== 'project-task' && (
-          <Button variant="primary" className="w-max">
-            + Add Details
-          </Button>
-          )} */}
-          {action !== 'project-details' && (
+
+        <div className="flex justify-end w-[80%] items-end gap-3">
+          {action === 'project-task' && (
+            <>
+              <div className="w-full h-10 flex bg-white gap-1 rounded-full relative p-1">
+                <span
+                  className={cn(
+                    'h-8 z-10 absolute w-[48.5%] duration-300 bg-primary transition-all rounded-full',
+                    viewType === 'card' && 'translate-x-full',
+                  )}
+                ></span>
+
+                <label className="flex text-sm z-20 w-full justify-center items-center">
+                  <input
+                    onChange={() => setViewType('list')}
+                    type="radio"
+                    name="view"
+                    className="hidden peer"
+                    checked={viewType === 'list'}
+                  />
+                  <span className={cn('transition-colors', viewType === 'list' ? 'text-white' : 'text-gray-400')}>
+                    List
+                  </span>
+                </label>
+                <label className="flex text-sm z-20 w-full justify-center items-center">
+                  <input
+                    onChange={() => setViewType('card')}
+                    type="radio"
+                    name="view"
+                    className="hidden peer"
+                    checked={viewType === 'card'}
+                  />
+                  <span className={cn('transition-colors', viewType === 'card' ? 'text-white' : 'text-gray-400')}>
+                    Card
+                  </span>
+                </label>
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="flex justify-center items-center md:justify-end w-full md:items-end">
+          {action === 'project-task' && viewType === 'list' && (
             <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-task', true)}>
               + Add Task
             </Button>
@@ -210,11 +266,21 @@ const ProjectsDetails = () => {
             : 'shadow-lg h-[calc(100dvh-180px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-170px)] lg:h-[calc(100dvh-172px)]',
         )}
       >
-        {action !== 'project-details' && (
+        <div className="flex">
+          {action === 'project-task' &&
+            viewType === 'card' &&
+            cards?.map((card: { id: string; name: string; projectId: string }, index: number) => (
+              <div className="pl-6 pt-6">
+                <TaskCard key={index} card={card} isPastDate={isPastDate} fetch={fetchTask} />
+              </div>
+            ))}
+          {action === 'project-task' && viewType === 'card' && <AddTaskList listId="data.id" fetch={fetchCards} />}
+        </div>
+
+        {action === 'project-task' && viewType === 'list' && (
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b w-max">
-                {/* <th className="pl-5 p-2 font-thin">Task Id</th> */}
                 <th className="pl-5 p-2 font-thin">Task Name</th>
                 <th className="p-2 font-thin">Priority</th>
                 <th className="p-2 font-thin">Status</th>
@@ -224,45 +290,51 @@ const ProjectsDetails = () => {
               </tr>
             </thead>
             <tbody className="w-max">
-              {(projectTask ?? []).map((task) => (
-                <tr key={task.id} className="hover:bg-[#F2F2F2] ">
-                  {/* <td className="pl-5 p-2">
-                    <Typography variant="table">{task?.code}</Typography>
-                  </td> */}
-                  <td className="pl-5 p-2">
-                    <Typography variant="table">{task?.name}</Typography>
-                  </td>
-                  <td className="p-2">
-                    <Typography variant="table">{task?.priority}</Typography>
-                  </td>
-                  <td className="p-2">
-                    <Typography variant="table">{task?.status}</Typography>
-                  </td>
-                  <td className="p-2">
-                    <Typography variant="table">
-                      {task?.createdOn ? dateUtil(task?.createdOn).format('dd-MM-yyyy') : '--'}
-                    </Typography>
-                  </td>
-                  <td className="p-2">
-                    <Typography variant="table">{task?.category}</Typography>
-                  </td>
-                  <td className="p-2">
-                    <Typography variant="table">
-                      {task?.dueDate ? dateUtil(task?.dueDate).format('dd-MM-yyyy') : '--'}
-                    </Typography>
-                  </td>
-                  <td align="right" className="pr-4 p-2">
-                    <div className="flex justify-end w-full gap-2 md:flex-col lg:flex-row">
-                      <Button size={'sm'} variant={'outline'} className="border-primary">
-                        <Edit size={16} onClick={() => onDialogChange('add-edit-task', true, task)} />
-                      </Button>
-                      <Button size={'sm'} variant={'outline'} className="border-red-500 text-red-500">
-                        <Trash size={16} onClick={() => onDialogChange('delete-task', true, { id: task?.id })} />
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              {projectTasks?.length > 0 &&
+                projectTasks?.map((task) => (
+                  <tr key={task.id} className="hover:bg-[#F2F2F2] ">
+                    <td className="pl-5 p-2">
+                      <Typography variant="table">{task?.name || '--'}</Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">{task?.priority || '--'}</Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">{task?.status?.name || '--'}</Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">
+                        {task?.createdOn ? dateUtil(task?.createdOn).format('dd-MM-yyyy') : '--'}
+                      </Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">{task?.category || '--'}</Typography>
+                    </td>
+
+                    <td className="p-2 w-28">
+                      <div
+                        className={`pl-2 py-1 rounded-lg ${
+                          isPastDate(task?.dueDate) ? 'bg-red-200' : 'border-transparent'
+                        }`}
+                      >
+                        <Typography variant="table" className={isPastDate(task?.dueDate) ? 'text-red-600' : ''}>
+                          {task?.dueDate ? dateUtil(task.dueDate).format('dd-MM-yyyy') : '--'}
+                        </Typography>
+                      </div>
+                    </td>
+
+                    <td align="right" className="pr-4 p-2">
+                      <div className="flex justify-end w-full gap-2 md:flex-col lg:flex-row">
+                        <Button size={'sm'} variant={'outline'} className="border-primary">
+                          <Edit size={16} onClick={() => onDialogChange('add-edit-task', true, task)} />
+                        </Button>
+                        <Button size={'sm'} variant={'outline'} className="border-red-500 text-red-500">
+                          <Trash size={16} onClick={() => onDialogChange('delete-task', true, { id: task?.id })} />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         )}
@@ -270,26 +342,26 @@ const ProjectsDetails = () => {
         {action !== 'project-task' && (
           <div>
             <div className="py-6 px-10 pb-8">
-              <Typography variant="body">{project?.name || 'N/A'}</Typography>
+              <Typography variant="body">{project?.name || '--'}</Typography>
             </div>
             <div className="pt-4 py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-y-16 gap-x-4 px-10">
               <div>
                 <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
                   Project Code
                 </Typography>
-                <Typography variant="small">{project?.code || 'N/A'}</Typography>
+                <Typography variant="small">{project?.code || '--'}</Typography>
               </div>
               <div>
                 <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
                   Project Name
                 </Typography>
-                <Typography variant="small">{project?.name || 'N/A'}</Typography>
+                <Typography variant="small">{project?.name || '--'}</Typography>
               </div>
               <div>
                 <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
                   Client Name
                 </Typography>
-                <Typography variant="small">{project?.clientName || 'N/A'}</Typography>
+                <Typography variant="small">{project?.clientName || '--'}</Typography>
               </div>
               <div>
                 <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
@@ -314,7 +386,7 @@ const ProjectsDetails = () => {
                 <Typography variant="small">
                   {project?.incharge && typeof project.incharge === 'object' && project.incharge.fullName
                     ? project?.incharge?.fullName
-                    : 'N/A'}
+                    : '--'}
                 </Typography>
               </div>
               <div>
@@ -324,14 +396,14 @@ const ProjectsDetails = () => {
                 <Typography variant="small">
                   {Array.isArray(project?.members) && project.members.length > 0
                     ? project.members.map((member) => member.fullName).join(', ')
-                    : 'N/A'}
+                    : '--'}
                 </Typography>
               </div>
               <div>
                 <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
                   Project Description
                 </Typography>
-                <Typography variant="small">{project?.description || 'N/A'}</Typography>
+                <Typography variant="small">{project?.description || '--'}</Typography>
               </div>
               <div className="w-28">
                 <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
@@ -363,30 +435,18 @@ const ProjectsDetails = () => {
                 <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
                   Priority
                 </Typography>
-                <Typography variant="small">{project?.priority || 'N/A'}</Typography>
+                <Typography variant="small">{project?.priority || '--'}</Typography>
               </div>
-
-              {/* <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                  Is Active
-                </Typography>
-                <div
-                  className={`px-3 py-1 w-max flex justify-center text-xs rounded-2xl font-medium ${
-                    project?.status === 'Active' ? 'bg-green-200 text-green-700' : 'bg-red-200 text-red-700'
-                  }`}
-                >
-                  {project?.status === 'Active' ? 'Active' : 'Inactive'}
-                </div>
-              </div> */}
             </div>
           </div>
         )}
       </div>
 
-      <AddEditProjects fetchAgain={fetchProjects} dialogKey="add-edit-projects" />
-      <AddEditTask fetchAgain={fetchTask} dialogKey="add-edit-task" />
-      <DeleteTask fetchAgain={fetchTask} dialogKey="delete-task" />
-      <DeleteProjects fetchAgain={fetchProjects} dialogKey="deleteProjects" />
+      <AddEditProjects dialogKey="add-edit-projects" fetchAgain={fetchProjects} />
+      <AddEditTask dialogKey="add-edit-task" fetchAgain={fetchTask} />
+      <DeleteTask dialogKey="delete-task" fetch={fetchTask} />
+      <DeleteProjects dialogKey="deleteProjects" fetchAgain={fetchProjects} />
+      <DeleteCard dialogKey="delete-card" fetch={fetchCards} />
     </Fragment>
   );
 };
