@@ -121,9 +121,8 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
     if (entities.length > 0) return;
     try {
       setLoading(true);
-      const response = await search<any>('cardLists', {
-        serverPaging: false,
-      });
+            const projectId = id as string;
+      const response = await search<any>('cardLists', {query:{projectId}});
       if (response) {
         setEntities(response);
       }
