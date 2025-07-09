@@ -6,7 +6,7 @@ import SelectField from '@/components/form/select-field';
 import MultiSelectTags from '@/components/form/tags-input/select-tag';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import { CATEGORY, PRIORITY, PROJECT_STATUS } from '@/constants/select-options';
+import { CATEGORY, PRIORITY } from '@/constants/select-options';
 import { create, getById, search, update } from '@/http/generic-api';
 import { useCardsStore, useDialogStore } from '@/stores';
 import { Employee } from '@/types/employee';
@@ -66,7 +66,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       members: values.members,
     };
 
-    Object.entries(payload).forEach(([k,v]: any) => {
+    Object.entries(payload).forEach(([k, v]: any) => {
       if ((Array.isArray(v) && !v?.length) || !v) {
         delete (payload as any)[k];
       }
@@ -143,6 +143,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
     form.reset({
       ...data,
       members: data?.members?.map((m: Employee) => m.id),
+      status: typeof data?.status === 'object' && data.status !== null ? data.status.id : (data?.status ?? ''),
     });
   };
 
@@ -186,7 +187,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                   control={form.control}
                   options={PRIORITY}
                   label="priority"
-                  placeholder="eg.Jhone"
+                  placeholder="Priority"
                 />
               </div>
               <div className="w-full">
@@ -196,7 +197,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                   control={form.control}
                   options={statusOptions}
                   label="Status"
-                  placeholder="eg.Jhone"
+                  placeholder="Status"
                 />
               </div>
             </div>
@@ -218,7 +219,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                   control={form.control}
                   options={CATEGORY}
                   label="Category"
-                  placeholder="eg.Jhone"
+                  placeholder="Category"
                 />
               </div>
             </div>

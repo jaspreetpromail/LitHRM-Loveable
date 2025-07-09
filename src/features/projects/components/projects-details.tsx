@@ -106,7 +106,7 @@ const ProjectsDetails = () => {
   };
   const fetchCards = async () => {
     try {
-      const response = await search<any>('cardLists', {});
+      const response = await search<any>('cardLists', { query: { projectId } });
       if (response) setCardList(response);
     } catch (err) {
       toast.error('Unable to get card Lists');
@@ -181,7 +181,7 @@ const ProjectsDetails = () => {
             </span>
           </label>
         </div>
-        {action !== 'project-details' && (
+        {action === 'project-task' && viewType === 'list' && (
           <>
             <FilterSelect
               title="Priority"
@@ -241,7 +241,7 @@ const ProjectsDetails = () => {
         </div>
 
         <div className="flex justify-center items-center md:justify-end w-full md:items-end">
-          {action !== 'project-details' && (
+          {action === 'project-task' && viewType === 'list' && (
             <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-task', true)}>
               + Add Task
             </Button>

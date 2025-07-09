@@ -43,7 +43,7 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
 
     try {
       setLoading(true);
-      await create('cardLists', { name });
+      await create('cardLists', { name, projectId });
       fetch();
       toast.success('List saved to server');
     } catch {
