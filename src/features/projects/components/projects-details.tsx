@@ -40,6 +40,7 @@ const ProjectsDetails = () => {
   const { action, setAction } = useActionStore();
   const projectId = useParams<{ id: string }>().id!;
   const [viewType, setViewType] = useState<'list' | 'card'>('list');
+  const pickId = (item: any) => item._id ?? item.id ?? '';
 
   const actionToggle = (value: string) => {
     setAction(value);
@@ -65,9 +66,8 @@ const ProjectsDetails = () => {
     setFilters({ status: value });
   };
 
-   const cardList = [
-    ...(cards?.map((c) => ({ value: c.name, label: c?.name })) || []),
-    { value: 'all', label: 'All' },
+  const cardList = [
+    ...(cards?.map((c) => ({ value: pickId(c), label: c.name })) ?? []),
   ];
 
   const isPastDate = (date: string | Date) => {
