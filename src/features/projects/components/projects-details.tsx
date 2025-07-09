@@ -111,10 +111,13 @@ const ProjectsDetails = () => {
   };
   const fetchCards = async () => {
     try {
+      setLoading(true);
       const response = await search<any>('cardLists', { query: { projectId } });
       if (response) setCardList(response);
     } catch (err) {
       toast.error('Unable to get card Lists');
+    } finally {
+      setLoading(false);
     }
   };
 

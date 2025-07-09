@@ -17,7 +17,7 @@ const DeleteProjects: React.FC<DeleteFactorProps> = ({ dialogKey,fetchAgain }) =
   const DeleteProjects = async () => {
     try {
       setLoading(true);
-      const response = await remove('projects', data?.id);
+      const response = await remove('projects', data?.id); 
       if (response) {
         onDialogChange(dialogKey, false);
         if (fetchAgain) fetchAgain();

@@ -72,11 +72,13 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
       fillForm(data);
     }
   }, [data]);
+  
    useEffect(() => {
     return () => {
       form.reset(), fillForm({});
     };
   }, [dialogs[dialogKey]]);
+
   return (
     <CustomDialog
       className="max-h-[470px] md:max-h-[100%] max-w-[500px] rounded-lg overflow-auto no-scrollbar"

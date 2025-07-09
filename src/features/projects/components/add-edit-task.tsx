@@ -142,13 +142,12 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
     form.reset({
       ...data,
       members: data?.members?.map((m: Employee) => m.id),
-      status: typeof data?.status === 'object' && data.status !== null ? data.status.id : (data?.status ?? ''),
+      status: typeof data?.status === 'object' ? data.status.id : (data?.status ?? ''),
     });
   };
 
   useEffect(() => {
     if (data) {
-      console.log('Data received:', data);
       fillForm(data);
     }
   }, [data]);
@@ -158,8 +157,10 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
   }, [id]);
 
   useEffect(() => {
-    return () => form.reset();
-  }, [dialogs[dialogKey]]);
+      return () => {
+        form.reset(), fillForm({});
+      };
+    }, [dialogs[dialogKey]]);
 
   return (
     <CustomDialog

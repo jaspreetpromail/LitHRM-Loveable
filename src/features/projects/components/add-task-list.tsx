@@ -37,7 +37,7 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
     setShowInputBox(false);
 
     if (!projectId) {
-      toast.success('List added locally');
+      toast.success('List');
       return;
     }
 
@@ -46,7 +46,7 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
       await create('cardLists', { name, projectId });
       fetch();
       toast.success('List saved to server');
-    } catch {
+    } catch { 
       toast.error('Server request failed');
     } finally {
       setLoading(false);

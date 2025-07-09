@@ -139,8 +139,8 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
       await create<TaskDetailsInput, Task>('projectTasks', payload);
       setInputValue('');
       setShowInputBox(false);
-      fetch?.(false);
       toast.success('Task added');
+      fetch?.(false);
     } catch (error) {
       toast.error('Failed to add task.');
     } finally {
