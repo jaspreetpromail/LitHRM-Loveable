@@ -1,8 +1,9 @@
 import { Button } from '@/components/ui/button';
-import { create } from '@/http/generic-api';
+import { create, update } from '@/http/generic-api';
+import { useDialogStore, useTaskStore } from '@/stores';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FilePlus2 } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { useParams } from 'react-router-dom';
@@ -10,7 +11,7 @@ import { z } from 'zod';
 
 interface Props {
   listId?: string;
-  fetch: () => Promise<void>
+  fetch: () => Promise<void>;
 }
 
 const Schema = z.object({
@@ -23,6 +24,8 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
   const [showInputBox, setShowInputBox] = useState(false);
   const [loading, setLoading] = useState(false);
   const { id: projectId } = useParams<{ id: string }>();
+  const { entities: projectTasks } = useTaskStore();
+  const { data, dialogs, onDialogChange } = useDialogStore();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(Schema),
@@ -30,6 +33,11 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
   });
 
   const onSubmit: SubmitHandler<FormValues> = async (values) => {
+    const payload = {
+      ...values,
+      projectId,
+    };
+
     const name = values.name.trim();
     if (!name) return;
 
@@ -40,13 +48,19 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
       toast.success('List');
       return;
     }
-
+    
     try {
       setLoading(true);
-      await create('cardLists', { name, projectId });
-      fetch();
+      if (data?.id) {
+        console.log("data",data.id)
+        await update<any, any>('cardLists', data.id, payload);
+        toast.success('Project task updated successfully');
+      } else {
+        await create<any, any>('cardLists', { name, projectId });
+        fetch();
+      }
       toast.success('List saved to server');
-    } catch { 
+    } catch {
       toast.error('Server request failed');
     } finally {
       setLoading(false);

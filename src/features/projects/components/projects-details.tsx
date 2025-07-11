@@ -21,6 +21,7 @@ import DeleteTask from './delete-task';
 import TaskCard from './task-card';
 import { useActionStore } from './toggle-store';
 
+
 const ProjectsDetails = () => {
   const {
     entities: projectTasks,
@@ -66,9 +67,7 @@ const ProjectsDetails = () => {
     setFilters({ status: value });
   };
 
-  const cardList = [
-    ...(cards?.map((c) => ({ value: pickId(c), label: c.name })) ?? []),
-  ];
+  const cardList = [...(cards?.map((c) => ({ value: pickId(c), label: c.name })) ?? [])];
 
   const isPastDate = (date: string | Date) => {
     const today = new Date();
@@ -270,10 +269,18 @@ const ProjectsDetails = () => {
           {action === 'project-task' &&
             viewType === 'card' &&
             cards?.map((card: { id: string; name: string; projectId: string }, index: number) => (
-              <div className="pl-6 pt-6">
-                <TaskCard key={index} card={card} isPastDate={isPastDate} fetch={fetchTask} />
+              <div key={card.id} className="pl-6 pt-6">
+                <TaskCard
+                  card={{
+                    ...card,
+                    colorIndex: index % 4,
+                  }}
+                  isPastDate={isPastDate}
+                  fetch={fetchTask}
+                />
               </div>
             ))}
+
           {action === 'project-task' && viewType === 'card' && <AddTaskList listId="data.id" fetch={fetchCards} />}
         </div>
 
@@ -293,14 +300,14 @@ const ProjectsDetails = () => {
               {projectTasks?.length > 0 &&
                 projectTasks?.map((task) => (
                   <tr key={task.id} className="hover:bg-[#F2F2F2] ">
-                    <td className="pl-5 p-2">
+                    <td className="pl-5 p-2 w-[15%]">
                       <Typography variant="table">{task?.name || '--'}</Typography>
                     </td>
                     <td className="p-2">
                       <Typography variant="table">{task?.priority || '--'}</Typography>
                     </td>
                     <td className="p-2">
-                      <Typography variant="table">{task?.status?.name || '--'}</Typography>
+                      <Typography variant="table">{task?.status || '--'}</Typography>
                     </td>
                     <td className="p-2">
                       <Typography variant="table">

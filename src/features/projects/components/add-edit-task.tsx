@@ -6,7 +6,7 @@ import SelectField from '@/components/form/select-field';
 import MultiSelectTags from '@/components/form/tags-input/select-tag';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import { CATEGORY, PRIORITY } from '@/constants/select-options';
+import { CATEGORY, PRIORITY, PROJECT_STATUS } from '@/constants/select-options';
 import { create, getById, search, update } from '@/http/generic-api';
 import { useCardsStore, useDialogStore } from '@/stores';
 import { Employee } from '@/types/employee';
@@ -27,6 +27,7 @@ const Schema = z.object({
   name: z.string().min(1, 'Task name is required'),
   priority: z.string().optional(),
   status: z.string().optional(),
+  cardList: z.string().optional(),
   dueDate: z.union([z.date(), z.string()]).optional(),
   category: z.string().optional(),
   createdOn: z.union([z.date(), z.string()]).optional(),
@@ -51,6 +52,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       name: '',
       priority: '',
       status: '',
+      cardList: '',
       dueDate: '',
       members: [],
       category: '',
@@ -112,7 +114,8 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
     }
   };
 
-  const statusOptions = entities.map((item) => ({
+  // hun check kr
+  const statusOptions = entities.filter(i => i?.id).map((item) => ({
     value: item.id,
     label: item.name,
   }));
@@ -121,10 +124,14 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
     if (entities.length > 0) return;
     try {
       setLoading(true);
-            const projectId = id as string;
-      const response = await search<any>('cardLists', {query:{projectId}});
+      const projectId = id as string;
+      const response = await search<any>('cardLists', { query: { projectId } });
       if (response) {
-        setEntities(response);
+
+        setEntities({
+          ...response,
+          items: [{ name: "Default" }, ...response.items]
+        });
       }
     } catch (err) {
       toast.error('Unable to get card Lists');
@@ -141,7 +148,8 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
     form.reset({
       ...data,
       members: data?.members?.map((m: Employee) => m.id),
-      status: typeof data?.status === 'object' ? data.status.id : (data?.status ?? ''),
+      status: typeof data?.status === 'object' ? data.status : (data?.status ?? ''),
+      cardList: typeof data?.cardList === 'object' ? data.cardList.id : (data?.cardList ?? ''),
     });
   };
 
@@ -156,10 +164,10 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
   }, [id]);
 
   useEffect(() => {
-      return () => {
-        form.reset(), fillForm({});
-      };
-    }, [dialogs[dialogKey]]);
+    return () => {
+      form.reset(), fillForm({});
+    };
+  }, [dialogs[dialogKey]]);
 
   return (
     <CustomDialog
@@ -170,33 +178,43 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="space-y-1">
-            <TextField
-              name="name"
-              control={form.control}
-              type="text"
-              placeholder="Task name"
-              label="Task Name"
-              className="w-full mt-4"
-            />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-              <div className="w-full">
-                <SelectField
-                  isMandatory={true}
-                  name="priority"
-                  control={form.control}
-                  options={PRIORITY}
-                  label="priority"
-                  placeholder="Priority"
-                />
-              </div>
+              <TextField
+                name="name"
+                control={form.control}
+                type="text"
+                placeholder="Task name"
+                label="Task Name"
+                className="w-full mt-4"
+              />
+              <SelectField
+                isMandatory={true}
+                name="priority"
+                control={form.control}
+                options={PRIORITY}
+                label="priority"
+                placeholder="Priority"
+              />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
               <div className="w-full">
                 <SelectField
                   isMandatory={true}
                   name="status"
                   control={form.control}
-                  options={statusOptions}
+                  options={PROJECT_STATUS}
                   label="Status"
                   placeholder="Status"
+                />
+              </div>
+              <div className="w-full">
+                <SelectField
+                  isMandatory={true}
+                  name="cardList"
+                  control={form.control}
+                  options={statusOptions}
+                  label="CardList"
+                  placeholder="CardList"
                 />
               </div>
             </div>
