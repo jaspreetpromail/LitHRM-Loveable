@@ -61,6 +61,13 @@ const PROJECT_STATUS = [
   { label: 'Completed', value: 'completed' },
 ];
 
+const CARD_COLORS = [
+  { bg: 'bg-blue-100', text: 'text-blue-500', },
+  { bg: 'bg-green-100', text: 'text-green-600' },
+  { bg: 'bg-orange-100', text: 'text-orange-500' },
+  { bg: 'bg-pink-100', text: 'text-pink-500' },
+];
+
 const PRIORITY = [
   { label: 'Critical (P0)', value: 'Critical' },
   { label: 'High (P1)', value: 'High' },
@@ -302,4 +309,5 @@ export {
   LEAVE_OPTIONS,
   LEAVE_OPTIONS_WFH,
   LEAVE_OPTIONS_SHORT,
+  CARD_COLORS,
 };

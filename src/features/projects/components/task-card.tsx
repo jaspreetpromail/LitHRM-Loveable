@@ -1,5 +1,6 @@
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
+import { CARD_COLORS } from '@/constants/select-options';
 import { create, update } from '@/http/generic-api';
 import { useDialogStore, useTaskStore } from '@/stores';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,22 +11,26 @@ import toast from 'react-hot-toast';
 import { useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import { z } from 'zod';
+import UploadFile from './upload-file';
 
 interface Task {
   id: string;
   name: string;
   priority?: string;
-  status?: { id: string };
+  status?: string;
+  cardList?: { id: string };
   dueDate?: Date | string;
   category?: string;
   createdOn?: Date | string;
   description?: string;
   members?: string[];
+  tag?: string;
   projectId?: string;
+  imageUrl?: string;
 }
 
 interface Props {
-  card: { id: string; name: string; projectId: string };
+  card: { id: string; name: string; projectId: string; colorIndex?: number };
   isPastDate: (d: Date | string) => boolean;
   fetch: (loading?: boolean) => void;
 }
@@ -40,11 +45,13 @@ const Schema = z.object({
   name: z.string().min(1, 'Task name is required'),
   priority: z.string().optional(),
   status: z.string().optional(),
+  cardList: z.string().optional(),
   dueDate: z.union([z.date(), z.string()]).optional(),
   category: z.string().optional(),
   createdOn: z.union([z.date(), z.string()]).optional(),
   description: z.string().optional(),
   members: z.array(z.string().min(1)).nonempty().optional(),
+  tag: z.string().optional(),
 });
 
 export type TaskDetailsInput = z.TypeOf<typeof Schema>;
@@ -60,6 +67,8 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
   const { handleSubmit } = useForm<TaskDetailsInput>();
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(card.name);
+  const [image, setImage] = useState<string | null>(null);
+  const color = CARD_COLORS[card.colorIndex ?? 0 % CARD_COLORS.length];
 
   const handleSave = async () => {
     if (title.trim() && title !== card.name) {
@@ -118,9 +127,22 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
       category: '',
       createdOn: '',
       description: '',
-      status: card.id,
+      status: '',
+      cardList: card.id,
+      tag: '',
     },
   });
+
+  const handleRefetch = (data?: { imageUrl: string; taskId?: string }) => {
+    if (data?.imageUrl && data?.taskId) {
+      updateEntity(data.taskId, { imageUrl: data.imageUrl });
+    }
+    fetch?.(false);
+  };
+
+  const uploadFile = (taskId: string) => {
+    onDialogChange('upload-file', true, { taskId });
+  };
 
   const onSubmit: SubmitHandler<TaskDetailsInput> = async (values) => {
     const trimmed = inputValue.trim();
@@ -131,7 +153,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
       ...values,
       name: trimmed,
       projectId,
-      status: card.id,
+      cardList: card.id,
     };
 
     try {
@@ -147,9 +169,12 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
       setLoading(false);
     }
   };
+  const fetchAgain = () => {
+    fetch();
+  };
 
   const cardTaskList = useMemo(() => {
-    return projectTasks.filter((task) => task?.status?.id === card.id);
+    return projectTasks.filter((task) => task?.cardList?.id === card.id);
   }, [projectTasks]);
 
   useEffect(() => {
@@ -172,8 +197,10 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
             className="text-sm p-1 rounded py-2"
           />
         ) : (
-          <div className="flex justify-between" onClick={() => setIsEditing(true)}>
-            <Typography variant="body-small">{title}</Typography>
+          <div className="flex justify-between border-b pb-3" onClick={() => setIsEditing(true)}>
+            <Typography variant="body-small" className="font-medium">
+              {title}
+            </Typography>
 
             <Button
               size="icon"
@@ -187,31 +214,66 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
             </Button>
           </div>
         )}
+
+        {/* <input
+          type="text"
+          {...form.register('tag')}
+          placeholder="Tag"
+          className={`mt-2 border box-shadow shadow-md rounded-xl p-3 text-xs ${color.text} focus:outline-none w-[40%]`}
+        /> */}
+
         {cardTaskList?.length > 0 && (
-          <ul className="pl-0 mt-4 flex flex-col gap-2">
+          <ul className="pl-0 mt-4 flex flex-col gap-2 list-none space-y-4">
             {cardTaskList?.map((task) => (
               <li
                 key={task.id}
                 draggable
-                onDragStart={(e: React.DragEvent<HTMLLIElement>) => handleDragStart(e, task.id)}
-                onClick={() => onDialogChange('add-edit-task', true, task)}
-                className="flex justify-between items-center rounded-xl p-2 px-4 box-shadow shadow-md"
+                // onDragStart={(e: React.DragEvent<HTMLLIElement>) => handleDragStart(e, task.id)}
+                className={`rounded-xl px-4 box-shadow shadow-md space-y-6 py-4 ${color.bg}`}
               >
-                <Typography variant="table">{task.name}</Typography>
+                <Typography variant="table" className={`bg-white py-2 px-4 mt-6 rounded-lg ${color.text}`}>
+                  #Client
+                </Typography>
 
-                <div className="flex items-center">
-                  <FilePlus className="text-[#8a8b8c]" size={16} />
-                  <Button
-                    size="icon"
-                    variant="ghost"
+                <div
+                  className="flex items-center justify-between space-y-4 px-4 py-3 box-shadow shadow-md rounded-xl"
+                  onClick={() => onDialogChange('add-edit-task', true, task)}
+                >
+                  <Typography variant="table" className={`pt-2 ${color.text}`}>
+                    {task.name}
+                  </Typography>
+                  <div className="flex gap-1">
+                    <FilePlus className={color.text} size={16} />
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDialogChange('delete-task', true, task);
+                      }}
+                    >
+                      <Trash className={`mb-2 ${color.text}`} size={16} />
+                    </Button>
+                  </div>
+                </div>
+
+                {task.imageUrl ? (
+                  <img
+                    src={task.imageUrl}
+                    alt="Uploaded"
+                    className="rounded-2xl mb-3 w-full h-auto max-h-48 object-cover"
+                  />
+                ) : (
+                  <div
+                    className={`rounded-xl w-full h-48 bg-white flex items-center justify-center ${color.text} text-sm`}
                     onClick={(e) => {
                       e.stopPropagation();
-                      onDialogChange('delete-task', true, task);
+                      uploadFile(task.id);
                     }}
                   >
-                    <Trash className="text-[#8a8b8c]" size={16} />
-                  </Button>
-                </div>
+                    No image uploaded
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -224,7 +286,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="Enter task name"
-              className="border border-gray-300 rounded-md p-2 text-xs text-gray-800 focus:outline-none"
+              className="border border-gray-300 rounded-md p-3 text-xs text-gray-800 focus:outline-none"
               autoFocus
             />
             <div className="flex gap-2 pt-2">
@@ -260,6 +322,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
           </button>
         )}
       </div>
+      <UploadFile dialogKey="upload-file" refetch={handleRefetch} />
     </Fragment>
   );
 };

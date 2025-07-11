@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
+
 interface AddEditPlanProps {
   dialogKey: string;
   fetchAgain: () => void;
@@ -32,12 +33,12 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
     },
   });
 
-
  const onSubmit: SubmitHandler<PlansDetailsInput> = async (values) => {
   const payload: Plans = {
     name: values.name || '',
     employeeLength: values.employeeLength || 0,
   };
+  
   try {
     setLoading(true);
     if (data?.id) {
@@ -111,26 +112,3 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
   );
 };
 export default AddEditPlan;
-
-
-
-//  const membersOptions = [
-//     { label: 'Jashan', value: 'jashan' },
-//     { label: 'Balwinder', value: 'balwinder' },
-//     { label: 'Mohit', value: 'mohit' },
-//     { label: 'Hardeep', value: 'hardeep' },
-//     { label: 'Sakshi', value: 'sakshi' },
-//     { label: 'Rajat', value: 'rajat' },
-//     { label: 'Karan', value: 'karan' },
-//     { label: 'Vinay', value: 'vinay' },
-//     { label: 'Navdeep', value: 'navdeep' },
-//     { label: 'Tanush', value: 'tanush' },
-//   ]
-
-//   const InchargeOption =[
-//     { label: 'Mohit', value: 'mohit' },
-//     { label: 'Jass', value: 'jass' },
-//     { label: 'Rajat', value: 'rajat' },
-//     { label: 'Karan', value: 'karan' },
-//     { label: 'Vinay', value: 'vinay' },
-//   ]
