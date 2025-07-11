@@ -73,7 +73,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
 
   const handleSave = async () => {
     if (title.trim() && title !== card.name) {
-      await update('cardLists', card.id, { name: title });
+      await update('cardLists', card.id, { name: title, projectId: id });
     }
     setIsEditing(false);
   };
