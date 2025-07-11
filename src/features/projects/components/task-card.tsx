@@ -12,6 +12,7 @@ import { useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import { z } from 'zod';
 import UploadFile from './upload-file';
+import ProgressDots from './progress-dots';
 
 interface Task {
   id: string;
@@ -27,6 +28,7 @@ interface Task {
   tag?: string;
   projectId?: string;
   imageUrl?: string;
+  progress?: number;
 }
 
 interface Props {
@@ -68,6 +70,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(card.name);
   const [image, setImage] = useState<string | null>(null);
+
   const color = CARD_COLORS[card.colorIndex ?? 0 % CARD_COLORS.length];
 
   const handleSave = async () => {
@@ -274,6 +277,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
                     No image uploaded
                   </div>
                 )}
+                <ProgressDots progress={task.progress ?? 0} colorIndex={card.colorIndex} />
               </li>
             ))}
           </ul>

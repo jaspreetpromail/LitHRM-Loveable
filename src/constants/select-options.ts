@@ -68,6 +68,13 @@ const CARD_COLORS = [
   { bg: 'bg-pink-100', text: 'text-pink-500' },
 ];
 
+const DOTS_COLOR = [
+  { bg: 'bg-blue-300', text: 'text-blue-500', },
+  { bg: 'bg-green-300', text: 'text-green-600' },
+  { bg: 'bg-orange-300', text: 'text-orange-500' },
+  { bg: 'bg-pink-300', text: 'text-pink-500' },
+];
+
 const PRIORITY = [
   { label: 'Critical (P0)', value: 'Critical' },
   { label: 'High (P1)', value: 'High' },
@@ -310,4 +317,5 @@ export {
   LEAVE_OPTIONS_WFH,
   LEAVE_OPTIONS_SHORT,
   CARD_COLORS,
+  DOTS_COLOR,
 };
