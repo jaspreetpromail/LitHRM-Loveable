@@ -39,8 +39,8 @@ interface Props {
 
 interface DragAndDrop {
   projectTaskId: string;
-  fromStatusId: string;
-  toStatusId: string;
+  fromCardId: string;
+  toCardId: string;
 }
 
 const Schema = z.object({
@@ -69,7 +69,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
   const { handleSubmit } = useForm<TaskDetailsInput>();
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(card.name);
-  const [image, setImage] = useState<string | null>(null);
+  // const [image, setImage] = useState<string | null>(null);
 
   const color = CARD_COLORS[card.colorIndex ?? 0 % CARD_COLORS.length];
 
@@ -108,12 +108,12 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
         'projectTasks',
         {
           projectTaskId: taskId,
-          fromStatusId: task?.status?.id,
-          toStatusId: card.id,
+          fromCardId: task?.cardList?.id,
+          toCardId: card.id,
         },
         'dragAndDrop',
       );
-      updateEntity(taskId, { status: card });
+      updateEntity(taskId, { cardList: card });
       toast.success('Task updated successfully.');
     } catch (error) {
       toast.error('Failed to update task list. Try again later.');
@@ -143,9 +143,9 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
     fetch?.(false);
   };
 
-  const uploadFile = (taskId: string) => {
-    onDialogChange('upload-file', true, { taskId });
-  };
+  // const uploadFile = (taskId: string) => {
+  //   onDialogChange('upload-file', true, { taskId });
+  // };
 
   const onSubmit: SubmitHandler<TaskDetailsInput> = async (values) => {
     const trimmed = inputValue.trim();
@@ -171,9 +171,6 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
     } finally {
       setLoading(false);
     }
-  };
-  const fetchAgain = () => {
-    fetch();
   };
 
   const cardTaskList = useMemo(() => {
@@ -231,7 +228,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
               <li
                 key={task.id}
                 draggable
-                // onDragStart={(e: React.DragEvent<HTMLLIElement>) => handleDragStart(e, task.id)}
+                onDragStart={(e: React.DragEvent<HTMLLIElement>) => handleDragStart(e, task.id)}
                 className={`rounded-xl px-4 box-shadow shadow-md space-y-6 py-4 ${color.bg}`}
               >
                 <Typography variant="table" className={`bg-white py-2 px-4 mt-6 rounded-lg ${color.text}`}>
@@ -260,7 +257,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
                   </div>
                 </div>
 
-                {task.imageUrl ? (
+                {/* {task.imageUrl ? (
                   <img
                     src={task.imageUrl}
                     alt="Uploaded"
@@ -276,7 +273,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
                   >
                     No image uploaded
                   </div>
-                )}
+                )} */}
                 <ProgressDots progress={task.progress ?? 0} colorIndex={card.colorIndex} />
               </li>
             ))}
@@ -326,7 +323,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
           </button>
         )}
       </div>
-      <UploadFile dialogKey="upload-file" refetch={handleRefetch} />
+      {/* <UploadFile dialogKey="upload-file" refetch={handleRefetch} /> */}
     </Fragment>
   );
 };
