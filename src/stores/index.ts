@@ -55,6 +55,7 @@ const useWeeklyAttendanceChartStore = createEntityStore<IWeeklyData>('weekly-att
 const useClientsStore = createEntityStore<any>('clients');
 const usePermissionsStore = createEntityStore<any>('permissions');
 const usePlansStore = createEntityStore<any>('plans');
+const useCardsStore = createEntityStore<any>('cards');
 
 const resetStore = () => {
   useWeeklyAttendanceChartStore.getState().reset?.();
@@ -98,6 +99,7 @@ const resetStore = () => {
   usePermissionsStore.getState().reset?.();
   usePlansStore.getState().reset?.();
   useTaskStore.getState().reset?.();
+  useCardsStore.getState().reset?.();
 };
 
 const resetStoreWithoutAuth = () => {
@@ -140,6 +142,7 @@ const resetStoreWithoutAuth = () => {
 };
 
 export {
+  useCardsStore,
   useTaskStore,
   usePlansStore,
   resetStore,

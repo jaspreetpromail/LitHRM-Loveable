@@ -7,8 +7,8 @@ import MultiSelectTags from '@/components/form/tags-input/select-tag';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { CATEGORY, PRIORITY, PROJECT_STATUS } from '@/constants/select-options';
-import { create, getById, update } from '@/http/generic-api';
-import { useDialogStore } from '@/stores';
+import { create, getById, search, update } from '@/http/generic-api';
+import { useCardsStore, useDialogStore } from '@/stores';
 import { Employee } from '@/types/employee';
 import { Project } from '@/types/project';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -25,13 +25,14 @@ interface AddTaskProps {
 
 const Schema = z.object({
   name: z.string().min(1, 'Task name is required'),
-  priority: z.string().min(1, 'Priority is required'),
-  status: z.string().min(1, 'Status is required'),
-  dueDate: z.union([z.date(), z.string().min(1, 'Due date is required')]),
-  category: z.string().min(1, 'Category is required'),
-  createdOn: z.union([z.date(), z.string()]),
-  description: z.string(),
-  members: z.array(z.string().min(1)).nonempty('Members is required'),
+  priority: z.string().optional(),
+  status: z.string().optional(),
+  cardList: z.string().optional(),
+  dueDate: z.union([z.date(), z.string()]).optional(),
+  category: z.string().optional(),
+  createdOn: z.union([z.date(), z.string()]).optional(),
+  description: z.string().optional(),
+  members: z.array(z.string()).optional(),
 });
 
 export type TaskDetailsInput = z.TypeOf<typeof Schema>;
@@ -43,6 +44,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
   const isEdit = !!data?.id;
   const [project, setProject] = useState<Project | null>(null);
   const { id } = useParams();
+  const { entities, setEntities, pageNo, pageSize, filters, setFilters } = useCardsStore();
 
   const form = useForm<TaskDetailsInput>({
     resolver: zodResolver(Schema),
@@ -50,6 +52,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       name: '',
       priority: '',
       status: '',
+      cardList: '',
       dueDate: '',
       members: [],
       category: '',
@@ -65,6 +68,12 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       members: values.members,
     };
 
+    Object.entries(payload).forEach(([k, v]: any) => {
+      if ((Array.isArray(v) && !v?.length) || !v) {
+        delete (payload as any)[k];
+      }
+    });
+
     try {
       setLoading(true);
       if (isEdit) {
@@ -79,7 +88,6 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       onDialogChange(dialogKey, false);
     } catch (error) {
       toast.error('Failed to save project task. Please try again.');
-      console.error('Project task save error:', error);
     } finally {
       setLoading(false);
     }
@@ -106,16 +114,47 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
     }
   };
 
+  // hun check kr
+  const statusOptions = entities.filter(i => i?.id).map((item) => ({
+    value: item.id,
+    label: item.name,
+  }));
+
+  const fetchCards = async () => {
+    if (entities.length > 0) return;
+    try {
+      setLoading(true);
+      const projectId = id as string;
+      const response = await search<any>('cardLists', { query: { projectId } });
+      if (response) {
+
+        setEntities({
+          ...response,
+          items: [{ name: "Default" }, ...response.items]
+        });
+      }
+    } catch (err) {
+      toast.error('Unable to get card Lists');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCards();
+  }, [pageNo, pageSize, filters]);
+
   const fillForm = (data: Partial<any> & { id?: string }) => {
     form.reset({
       ...data,
       members: data?.members?.map((m: Employee) => m.id),
+      status: typeof data?.status === 'object' ? data.status : (data?.status ?? ''),
+      cardList: typeof data?.cardList === 'object' ? data.cardList.id : (data?.cardList ?? ''),
     });
   };
 
   useEffect(() => {
     if (data) {
-      console.log('Data received:', data);
       fillForm(data);
     }
   }, [data]);
@@ -125,7 +164,9 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
   }, [id]);
 
   useEffect(() => {
-    return () => form.reset();
+    return () => {
+      form.reset(), fillForm({});
+    };
   }, [dialogs[dialogKey]]);
 
   return (
@@ -137,25 +178,25 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="space-y-1">
-            <TextField
-              name="name"
-              control={form.control}
-              type="text"
-              placeholder="Task name"
-              label="Task Name"
-              className="w-full mt-4"
-            />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-              <div className="w-full">
-                <SelectField
-                  isMandatory={true}
-                  name="priority"
-                  control={form.control}
-                  options={PRIORITY}
-                  label="priority"
-                  placeholder="eg.Jhone"
-                />
-              </div>
+              <TextField
+                name="name"
+                control={form.control}
+                type="text"
+                placeholder="Task name"
+                label="Task Name"
+                className="w-full mt-4"
+              />
+              <SelectField
+                isMandatory={true}
+                name="priority"
+                control={form.control}
+                options={PRIORITY}
+                label="priority"
+                placeholder="Priority"
+              />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
               <div className="w-full">
                 <SelectField
                   isMandatory={true}
@@ -163,7 +204,17 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                   control={form.control}
                   options={PROJECT_STATUS}
                   label="Status"
-                  placeholder="eg.Jhone"
+                  placeholder="Status"
+                />
+              </div>
+              <div className="w-full">
+                <SelectField
+                  isMandatory={true}
+                  name="cardList"
+                  control={form.control}
+                  options={statusOptions}
+                  label="CardList"
+                  placeholder="CardList"
                 />
               </div>
             </div>
@@ -185,7 +236,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                   control={form.control}
                   options={CATEGORY}
                   label="Category"
-                  placeholder="eg.Jhone"
+                  placeholder="Category"
                 />
               </div>
             </div>
@@ -203,7 +254,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
               <div className="w-full">
                 <DateField
                   isMandatory={true}
-                  disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                  // disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                   formClass="w-full"
                   name="dueDate"
                   control={form.control}

@@ -1,7 +1,7 @@
 import { useAuthStore } from '@/stores';
 import AdminPolicies from './pages/admin-policies';
 
-const PoliciesPage = () => {
+const PoliciesPage = () => { 
   const user = useAuthStore((store) => store.user);
 
   const renderPages = () => {

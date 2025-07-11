@@ -12,13 +12,13 @@ const LeaveBalancePage = lazyLoad(
   },
 );
 
-export const leaveBalenceRoutes = [
+export const leaveBalenceRoutes = [  
   {
     path: Paths.LEAVE_BALANCE,
     element: <LeaveBalancePage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['ORGANIZATION'].includes(user?.role?.code ?? ''),
+      isAuthenticated && ['ORGANIZATION', 'EMPLOYEE'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
 ];

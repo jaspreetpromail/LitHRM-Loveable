@@ -64,7 +64,7 @@ const EmployeeLeaveApply = () => {
       setLoadingLeaves(true);
       const response = await search<ILeave>('leaves', {
         pageNo,
-        pageSize,
+        pageSize, 
         query: { status: 'pending', ...filters },
       });
 
@@ -89,7 +89,7 @@ const EmployeeLeaveApply = () => {
   };
 
   useEffect(() => {
-    if (!loading && hasPermission('search')) {
+    if (!hasPermission('search')) {
       fetch();
     }
   }, [pageNo, pageSize, filters]);

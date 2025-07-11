@@ -7,7 +7,7 @@ import MultiSelectTags from '@/components/form/tags-input/select-tag';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { create, search, update } from '@/http/generic-api';
-import { useDialogStore, useEmployeeStore, useProjectsStore } from '@/stores';
+import { useCardsStore, useDialogStore, useEmployeeStore, useProjectsStore } from '@/stores';
 import { Employee, IEmployee } from '@/types/employee';
 import { Project } from '@/types/project';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -26,16 +26,16 @@ const priorityOptions = ['Low', 'Medium', 'High'] as const;
 
 const Schema = z.object({
   name: z.string().min(1, 'Project Name is required'),
-  code: z.string().min(1, 'Project Code is required'),
-  clientName: z.string().min(1, 'Client Name is required'),
-  startDate: z.union([z.date(), z.string().min(1, 'Start Date is required')]),
-  endDate: z.union([z.date(), z.string().min(1, 'End Date is required')]),
+  code: z.string().optional(),
+  clientName: z.string().optional(),
+  startDate: z.union([z.date(), z.string()]).optional(),
+  endDate: z.union([z.date(), z.string()]).optional(),
   members: z.array(z.string()).optional(),
   incharge: z.string().optional(),
-  description: z.string().min(1, 'Description is required'),
-  comments: z.string().min(1, 'Comments are required'),
-  status: z.enum(statusOptions, { required_error: 'Status is required' }),
-  priority: z.enum(priorityOptions, { required_error: 'Priority is required' }),
+  description: z.string().optional(),
+  comments: z.string().optional(),
+  status: z.enum(statusOptions).optional(),
+  priority: z.enum(priorityOptions).optional(),
 });
 
 export type ProjectDetailsInput = z.TypeOf<typeof Schema>;
@@ -52,14 +52,12 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
     resolver: zodResolver(Schema),
     defaultValues: {
       name: '',
-      code: '',
       clientName: '',
       startDate: '',
       endDate: '',
       incharge: '',
       members: [],
       description: '',
-      comments: '',
       status: 'Active',
       priority: 'Medium',
     },
@@ -68,16 +66,16 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
   const onSubmit: SubmitHandler<ProjectDetailsInput> = async (values) => {
     const payload = {
       name: values.name,
-      code: values.code ?? '',
-      clientName: values.clientName ?? '',
-      startDate: values.startDate ?? '',
-      endDate: values.endDate ?? '',
-      incharge: values.incharge ?? '',
+      code: values.code || undefined,
+      clientName: values.clientName || undefined,
+      startDate: values.startDate || undefined,
+      endDate: values.endDate || undefined,
+      incharge: values.incharge || undefined,
       members: Array.isArray(values.members) ? values.members : [],
-      description: values.description ?? '',
-      comments: values.comments ?? '',
-      status: values.status,
-      priority: values.priority,
+      description: values.description || undefined,
+      comments: values.comments || undefined,
+      status: values.status || undefined,
+      priority: values.priority || undefined,
     };
 
     try {
@@ -170,24 +168,14 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
               label="Project Name"
               className="w-full mt-4"
             />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-              <TextField
-                name="code"
-                control={form.control}
-                type="text"
-                placeholder="Project code"
-                label="Project code"
-                className="w-full mt-4"
-              />
-              <TextField
-                name="clientName"
-                control={form.control}
-                type="text"
-                placeholder="Client Name"
-                label="Client Name"
-                className="w-full mt-4"
-              />
-            </div>
+            <TextField
+              name="clientName"
+              control={form.control}
+              type="text"
+              placeholder="Client Name"
+              label="Client Name"
+              className="w-full mt-4"
+            />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
               <div className="w-full">
                 <DateField
@@ -239,16 +227,6 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
               label="Project Description"
               className="w-full mt-4"
             />
-
-            <TextField
-              name="comments"
-              control={form.control}
-              type="text"
-              placeholder="comments"
-              label="comments"
-              className="w-full mt-4"
-            />
-
             <div className="flex flex-col">
               <Typography variant="small" className="mt-1">
                 Project Status
