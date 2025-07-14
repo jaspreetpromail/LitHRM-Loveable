@@ -114,7 +114,6 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
     }
   };
 
-  // hun check kr
   const statusOptions = entities.filter(i => i?.id).map((item) => ({
     value: item.id,
     label: item.name,
@@ -126,13 +125,13 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       setLoading(true);
       const projectId = id as string;
       const response = await search<any>('cardLists', { query: { projectId } });
-      if (response) {
+      // if (response) {
 
-        setEntities({
-          ...response,
-          items: [{ name: "Default" }, ...response.items]
-        });
-      }
+      //   setEntities({
+      //     ...response,
+      //     items: [{ name: "Default" }, ...response.items]
+      //   });
+      // }
     } catch (err) {
       toast.error('Unable to get card Lists');
     } finally {

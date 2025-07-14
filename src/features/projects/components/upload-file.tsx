@@ -29,7 +29,7 @@ const UploadFile: React.FC<UploadFileProps> = ({ dialogKey, refetch, taskId }) =
 
   const form = useForm<UploadFileInput>({
     resolver: zodResolver(UploadFileSchema),
-    defaultValues: { name: '' },
+    // defaultValues: { name: '' },
   });
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {

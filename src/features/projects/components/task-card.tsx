@@ -141,10 +141,6 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
     fetch?.(false);
   };
 
-  // const uploadFile = (taskId: string) => {
-  //   onDialogChange('upload-file', true, { taskId });
-  // };
-
   const onSubmit: SubmitHandler<TaskDetailsInput> = async (values) => {
     const trimmed = inputValue.trim();
     const projectId = id as string;
