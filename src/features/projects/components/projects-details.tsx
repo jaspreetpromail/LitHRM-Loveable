@@ -201,7 +201,7 @@ const ProjectsDetails = () => {
               title="Status"
               className="w-[90%]"
               placeholder="Filter By Status"
-              options={cardList}
+              options={PROJECT_STATUS}
               onChange={onSelectChange}
             />
           </>
