@@ -110,7 +110,7 @@ const ProjectsDetails = () => {
   };
   const fetchCards = async () => {
     try {
-      setLoading(true);
+      setLoading(loading ?? true);
       const response = await search<any>('cardLists', { query: { projectId } });
       if (response) setCardList(response);
     } catch (err) {

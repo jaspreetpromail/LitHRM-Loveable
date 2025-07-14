@@ -78,6 +78,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       setLoading(true);
       if (isEdit) {
         await update<TaskDetailsInput, any>('projectTasks', data.id, payload);
+        console.log(data);
         toast.success('Project task updated successfully');
       } else {
         await create<TaskDetailsInput, any>('projectTasks', payload);
@@ -114,10 +115,12 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
     }
   };
 
-  const statusOptions = entities.filter(i => i?.id).map((item) => ({
-    value: item.id,
-    label: item.name,
-  }));
+  const statusOptions = entities
+    .filter((i) => i?.id)
+    .map((item) => ({
+      value: item.id,
+      label: item.name,
+    }));
 
   const fetchCards = async () => {
     if (entities.length > 0) return;
@@ -125,6 +128,8 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       setLoading(true);
       const projectId = id as string;
       const response = await search<any>('cardLists', { query: { projectId } });
+      if (response) setEntities(response);
+
       // if (response) {
 
       //   setEntities({
