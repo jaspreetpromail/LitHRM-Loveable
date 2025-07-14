@@ -1,9 +1,7 @@
-import React, { InputHTMLAttributes } from 'react';
-import { FieldValues, FieldPath, Control } from 'react-hook-form';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import cn from '@/utils/cn';
 import { Textarea } from '@/components/ui/taxarea';
+import { InputHTMLAttributes } from 'react';
+import { Control, FieldPath, FieldValues } from 'react-hook-form';
 
 /**
  * Props for the TextField component.
@@ -39,6 +37,8 @@ type TextFieldProps<TFieldValues extends FieldValues, TFieldName extends FieldPa
   iconPath?: string;
   formClass?: string;
   rows?: number;
+  minRows?: number;
+  maxRows?: number;
 };
 
 /**
@@ -56,6 +56,8 @@ const TextAreaField = <TFieldValues extends FieldValues, TFieldName extends Fiel
   iconPath,
   formClass,
   rows,
+  minRows,
+  maxRows,
 }: TextFieldProps<TFieldValues, TFieldName>): JSX.Element => {
   return (
     <FormField

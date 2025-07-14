@@ -25,7 +25,7 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
   const [loading, setLoading] = useState(false);
   const { id: projectId } = useParams<{ id: string }>();
   const { entities: projectTasks } = useTaskStore();
-  const { data, dialogs, onDialogChange } = useDialogStore();
+  const { data } = useDialogStore();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(Schema),
@@ -73,7 +73,7 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
 
   return (
     <div className="px-6 pt-6">
-      <div className="box-shadow px-4 py-4 rounded-xl shadow-lg flex flex-col items-center gap-2 w-full space-y-2 min-w-[250px]">
+      <div className="box-shadow px-4 py-4 rounded-xl shadow-lg flex flex-col items-center gap-2 w-full space-y-2 min-w-[270px]">
         <div className="w-32 h-4 flex items-center justify-center">
           <button
             onClick={() => setShowInputBox((s) => !s)}
@@ -89,7 +89,7 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
             <input
               type="text"
               {...form.register('name')}
-              className="border border-gray-300 rounded-md p-2 text-xs text-gray-800 focus:outline-none w-full"
+              className="border border-gray-300 rounded-md p-3 text-xs text-gray-800 focus:outline-none w-full"
               placeholder="Enter list name"
             />
             {form.formState.errors.name && <p className="text-red-500 text-xs">{form.formState.errors.name.message}</p>}

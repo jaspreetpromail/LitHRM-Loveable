@@ -196,7 +196,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                 name="priority"
                 control={form.control}
                 options={PRIORITY}
-                label="priority"
+                label="Priority"
                 placeholder="Priority"
               />
             </div>
@@ -258,7 +258,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
               <div className="w-full">
                 <DateField
                   isMandatory={true}
-                  // disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                  disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                   formClass="w-full"
                   name="dueDate"
                   control={form.control}
@@ -267,6 +267,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
               </div>
             </div>
 
+      
             <div className="w-full">
               <TextAreaField
                 name="description"
@@ -276,6 +277,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                 placeholder="Description"
                 label="Description"
               />
+
             </div>
           </div>
           <div className=" flex justify-center ml-1 gap-3 mt-4">

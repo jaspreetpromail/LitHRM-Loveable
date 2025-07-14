@@ -180,7 +180,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
       <div
         onDragOver={handleDragOver}
         onDrop={handleDrop}
-        className="rounded-xl box-shadow shadow-md p-4 min-w-[250px]"
+        className="rounded-xl box-shadow shadow-md p-4 min-w-[200px]"
       >
         {isEditing ? (
           <input
@@ -230,7 +230,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
                 </Typography>
 
                 <div
-                  className="flex items-center justify-between space-y-4 px-4 py-3 box-shadow shadow-md rounded-xl"
+                  className="flex items-center justify-between space-y-4 px-4 py-3 gap-2 box-shadow shadow-md rounded-xl w-52"
                   onClick={() => onDialogChange('add-edit-task', true, task)}
                 >
                   <Typography variant="table" className={`pt-2 ${color.text}`}>

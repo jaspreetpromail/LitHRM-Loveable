@@ -20,7 +20,12 @@ import DeleteProjects from './delete-projects';
 import DeleteTask from './delete-task';
 import TaskCard from './task-card';
 import { useActionStore } from './toggle-store';
-
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 const ProjectsDetails = () => {
   const {
@@ -269,7 +274,7 @@ const ProjectsDetails = () => {
           {action === 'project-task' &&
             viewType === 'card' &&
             cards?.map((card: { id: string; name: string; projectId: string }, index: number) => (
-              <div key={card.id} className="pl-6 pt-6">
+              <div key={card.id} className="pl-6 pt-6 min-w-[23%]">
                 <TaskCard
                   card={{
                     ...card,
@@ -288,19 +293,20 @@ const ProjectsDetails = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b w-max">
-                <th className="pl-5 p-2 font-thin">Task Name</th>
+                <th className="pl-5 px-6 font-thin">Task Name</th>
                 <th className="p-2 font-thin">Priority</th>
                 <th className="p-2 font-thin">Status</th>
                 <th className="p-2 font-thin">Created On</th>
                 <th className="p-2 font-thin">Category</th>
                 <th className="p-2 font-thin">Due Date</th>
+                <th className="p-2 pr-5 text-end font-thin">Action</th>
               </tr>
             </thead>
             <tbody className="w-max">
               {projectTasks?.length > 0 &&
                 projectTasks?.map((task) => (
                   <tr key={task.id} className="hover:bg-[#F2F2F2] ">
-                    <td className="pl-5 p-2 w-[15%]">
+                    <td className="pl-5 px-6 py-2 w-[40%]">
                       <Typography variant="table">{task?.name || '--'}</Typography>
                     </td>
                     <td className="p-2">
@@ -330,15 +336,40 @@ const ProjectsDetails = () => {
                       </div>
                     </td>
 
-                    <td align="right" className="pr-4 p-2">
-                      <div className="flex justify-end w-full gap-2 md:flex-col lg:flex-row">
+                    <td className="text-end pr-10 p-2">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger className="focus:outline-none">
+                          <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
+                          <DropdownMenuItem
+                            onClick={(e) => {
+                              onDialogChange('add-edit-task',true, task),
+                              e.stopPropagation();
+                            }}
+                            
+                          >
+                            <Typography variant="small">Edit</Typography>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={(e) => {
+                              onDialogChange('delete-task',true, {id:task?.id}),
+                              e.stopPropagation();
+                            }}
+                          >
+                            <Typography variant="small">Delete</Typography>
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+
+                      {/* <div className="flex justify-end w-full gap-2 md:flex-col lg:flex-row">
                         <Button size={'sm'} variant={'outline'} className="border-primary">
                           <Edit size={16} onClick={() => onDialogChange('add-edit-task', true, task)} />
                         </Button>
                         <Button size={'sm'} variant={'outline'} className="border-red-500 text-red-500">
                           <Trash size={16} onClick={() => onDialogChange('delete-task', true, { id: task?.id })} />
                         </Button>
-                      </div>
+                      </div> */}
                     </td>
                   </tr>
                 ))}
