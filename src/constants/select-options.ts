@@ -62,11 +62,12 @@ const PROJECT_STATUS = [
 ];
 
 const CARD_COLORS = [
-  { bg: 'bg-blue-100', text: 'text-blue-500', },
-  { bg: 'bg-green-100', text: 'text-green-600' },
-  { bg: 'bg-orange-100', text: 'text-orange-500' },
-  { bg: 'bg-pink-100', text: 'text-pink-500' },
+  { bg: 'bg-blue-100', text: 'text-blue-500', border: 'border-blue-200' },
+  { bg: 'bg-green-100', text: 'text-green-600', border: 'border-green-200' },
+  { bg: 'bg-orange-100', text: 'text-orange-500', border: 'border-orange-200' },
+  { bg: 'bg-pink-100', text: 'text-pink-500', border: 'border-pink-200' },
 ];
+
 
 const DOTS_COLOR = [
   { bg: 'bg-blue-300', text: 'text-blue-500', },

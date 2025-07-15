@@ -28,7 +28,7 @@ const EmployeeAttendance = () => {
       const response = await get<IEmployee>('profiles/me');
       if (response && response.id) {
         if (currentMonthDate) fetch(response.id);
-        setEmployeeId(response.id);
+        setEmployeeId(response.id); 
       }
     } catch (error) {
       toast.error('Error getting Employees');

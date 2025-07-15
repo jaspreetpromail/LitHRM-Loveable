@@ -33,11 +33,6 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
   });
 
   const onSubmit: SubmitHandler<FormValues> = async (values) => {
-    const payload = {
-      ...values,
-      projectId,
-    };
-
     const name = values.name.trim();
     if (!name) return;
 
@@ -48,17 +43,11 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
       toast.success('List');
       return;
     }
-    
+
     try {
       setLoading(true);
-      if (data?.id) {
-        console.log("data",data.id)
-        await update<any, any>('cardLists', data.id, payload);
-        toast.success('Project task updated successfully');
-      } else {
-        await create<any, any>('cardLists', { name, projectId });
-        fetch();
-      }
+      await create<any, any>('cardLists', { name, projectId });
+      fetch();
       toast.success('List saved to server');
     } catch {
       toast.error('Server request failed');
@@ -70,6 +59,13 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
   useEffect(() => {
     return () => form.reset();
   }, []);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const value = e.target.value;
+  const capitalized = value.charAt(0).toUpperCase() + value.slice(1);
+  form.setValue('name', capitalized);
+};
+
 
   return (
     <div className="px-6 pt-6">
@@ -89,6 +85,7 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
             <input
               type="text"
               {...form.register('name')}
+              onChange={handleChange}
               className="border border-gray-300 rounded-md p-3 text-xs text-gray-800 focus:outline-none w-full"
               placeholder="Enter list name"
             />

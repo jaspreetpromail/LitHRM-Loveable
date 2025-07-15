@@ -138,7 +138,7 @@ const ProjectsDetails = () => {
     return () => {
       reset();
       setFilters({});
-      setAction('project-details');
+      setAction('project-details'); 
     };
   }, []);
 
@@ -274,7 +274,7 @@ const ProjectsDetails = () => {
           {action === 'project-task' &&
             viewType === 'card' &&
             cards?.map((card: { id: string; name: string; projectId: string }, index: number) => (
-              <div key={card.id} className="pl-6 pt-6 min-w-[23%]">
+              <div key={card.id} className="pl-6 pt-6 w-full">
                 <TaskCard
                   card={{
                     ...card,
