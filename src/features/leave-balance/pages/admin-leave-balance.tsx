@@ -113,6 +113,12 @@ const AdminLeaveBalance = () => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
+  useEffect(() => {
+    return () => {
+      setFilters({});
+    };
+  }, []);
+
   return (
     <Fragment>
       <Header>

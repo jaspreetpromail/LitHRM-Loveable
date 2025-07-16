@@ -81,6 +81,12 @@ const EmployeeMyRating = () => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
+  useEffect(() => {
+    return () => {
+      setFilters({});
+    };
+  }, []);
+
   return (
     <Fragment>
       <Header>
@@ -141,13 +147,15 @@ const EmployeeMyRating = () => {
                     </td>
 
                     <td className="flex flex-col gap-1 p-2">
-                      <div className='flex gap-3'>
-                      <img src="/images/ic_star.svg" alt="star" className="pt-2" />
-                      <Typography variant="small" className="font-semibold pt-3">
-                        {item?.averageRating ? item.averageRating.toFixed(1) : 'N/A'}
-                      </Typography>
+                      <div className="flex gap-3">
+                        <img src="/images/ic_star.svg" alt="star" className="pt-2" />
+                        <Typography variant="small" className="font-semibold pt-3">
+                          {item?.averageRating ? item.averageRating.toFixed(1) : 'N/A'}
+                        </Typography>
                       </div>
-                      <Typography variant='table'>{item.month}, {item.year}</Typography>
+                      <Typography variant="table">
+                        {item.month}, {item.year}
+                      </Typography>
                     </td>
 
                     <td className="p-3 pr-20 text-end">

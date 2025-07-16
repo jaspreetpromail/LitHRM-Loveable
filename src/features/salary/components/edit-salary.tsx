@@ -243,7 +243,7 @@ const EditSalary = () => {
                   <TextField
                     key={item.index}
                     isMandatory={true}
-                    name={`components.${item.index}.amount`} // ✅ correct index
+                    name={`components.${item.index}.amount`} 
                     control={form.control}
                     type="number"
                     label={item.componentName}
@@ -258,7 +258,7 @@ const EditSalary = () => {
                   <TextField
                     key={item.index}
                     isMandatory={true}
-                    name={`components.${item.index}.amount`} // ✅ correct index
+                    name={`components.${item.index}.amount`} 
                     control={form.control}
                     type="number"
                     disabled

@@ -280,6 +280,7 @@ const CLIENT_STATUS = [
 ];
 
 export {
+
   CLIENT_STATUS,
   COMPONENTS_TYPES,
   SALARY_STATUS,
