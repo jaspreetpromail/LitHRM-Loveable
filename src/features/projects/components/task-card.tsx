@@ -12,6 +12,12 @@ import { useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import { z } from 'zod';
 import ProgressDots from './progress-dots';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 interface Task {
   id: string;
@@ -180,7 +186,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
       <div
         onDragOver={handleDragOver}
         onDrop={handleDrop}
-        className="rounded-xl box-shadow shadow-md p-4 min-w-[250px]"
+        className="rounded-xl box-shadow shadow-md p-4 min-w-[270px] overflow-auto no-scrollbar"
       >
         {isEditing ? (
           <input
@@ -188,7 +194,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
             onChange={(e) => setTitle(e.target.value)}
             onBlur={handleSave}
             autoFocus
-            className="text-sm p-1 rounded py-2"
+            className="text-sm p-1 rounded py-2 w-auto"
           />
         ) : (
           <div className="flex justify-between border-b pb-3" onClick={() => setIsEditing(true)}>
@@ -196,6 +202,23 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
               {title}
             </Typography>
 
+            <DropdownMenu>
+              <DropdownMenuTrigger className="focus:outline-none">
+                <img src="/images/options.svg" className="w-6 h-6 pt-1 pb-1" alt="" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="mr-4 bg-white shadow-lg p-1 rounded-md">
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    onDialogChange('delete-card', true, { id: card.id });
+                    e.stopPropagation();
+                  }}
+                >
+                  <Typography variant="small">Delete</Typography>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {/* 
             <Button
               size="icon"
               variant="ghost"
@@ -205,17 +228,9 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
               }}
             >
               <X className="size-5" />
-            </Button>
+            </Button> */}
           </div>
         )}
-
-        {/* <input
-          type="text"
-          {...form.register('tag')}
-          placeholder="Tag"
-          className={`mt-2 border box-shadow shadow-md rounded-xl p-3 text-xs ${color.text} focus:outline-none w-[40%]`}
-        /> */}
-
         {cardTaskList?.length > 0 && (
           <ul className="pl-0 mt-4 flex flex-col gap-2 list-none space-y-4">
             {cardTaskList?.map((task) => (
@@ -225,20 +240,38 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
                 onDragStart={(e: React.DragEvent<HTMLLIElement>) => handleDragStart(e, task.id)}
                 className={`rounded-xl px-4 box-shadow shadow-md space-y-6 py-4 ${color.bg}`}
               >
-                <Typography variant="table" className={`bg-white py-2 px-4 mt-6 rounded-lg ${color.text}`}>
-                  #Client
-                </Typography>
+                <div className="flex items-center justify-between gap-2">
+                  <Typography variant="table" className={`bg-white py-1 px-2 rounded-md ${color.text}`}>
+                    #Client
+                  </Typography>
+
+                  <DropdownMenu>
+                    <DropdownMenuTrigger className={`focus:outline-none border rounded-md ${color.border}`}>
+                      <img src="/images/options.svg" className="w-6 h-6 pt-1 pb-1" alt="" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="mr-4 bg-white shadow-lg p-1 rounded-md">
+                      <DropdownMenuItem
+                        onClick={(e) => {
+                          onDialogChange('delete-task', true, task);
+                          e.stopPropagation();
+                        }}
+                      >
+                        <Typography variant="small">Delete</Typography>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
 
                 <div
-                  className="flex items-center justify-between space-y-4 px-4 py-3 box-shadow shadow-md rounded-xl"
+                  className="flex items-center justify-between space-y-4 gap-2 w-52"
                   onClick={() => onDialogChange('add-edit-task', true, task)}
                 >
-                  <Typography variant="table" className={`pt-2 ${color.text}`}>
+                  <Typography variant="body-small" className={`font-medium ${color.text}`}>
                     {task.name}
                   </Typography>
                   <div className="flex gap-1">
                     <FilePlus className={color.text} size={16} />
-                    <Button
+                    {/* <Button
                       size="icon"
                       variant="ghost"
                       onClick={(e) => {
@@ -247,28 +280,10 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
                       }}
                     >
                       <Trash className={`mb-2 ${color.text}`} size={16} />
-                    </Button>
+                    </Button> */}
                   </div>
                 </div>
-
-                {/* {task.imageUrl ? (
-                  <img
-                    src={task.imageUrl}
-                    alt="Uploaded"
-                    className="rounded-2xl mb-3 w-full h-auto max-h-48 object-cover"
-                  />
-                ) : (
-                  <div
-                    className={`rounded-xl w-full h-48 bg-white flex items-center justify-center ${color.text} text-sm`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      uploadFile(task.id);
-                    }}
-                  >
-                    No image uploaded
-                  </div>
-                )} */}
-                <ProgressDots progress={task.progress ?? 0} colorIndex={card.colorIndex} />
+                {/* <ProgressDots progress={task.progress ?? 0} colorIndex={card.colorIndex} /> */}
               </li>
             ))}
           </ul>
@@ -317,7 +332,6 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
           </button>
         )}
       </div>
-      {/* <UploadFile dialogKey="upload-file" refetch={handleRefetch} /> */}
     </Fragment>
   );
 };
