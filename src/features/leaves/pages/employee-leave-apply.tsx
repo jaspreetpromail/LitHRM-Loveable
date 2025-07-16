@@ -93,16 +93,15 @@ const EmployeeLeaveApply = () => {
   };
 
   useEffect(() => {
-    if (hasPermission('search')) {
+    if (!loading && hasPermission('search')) {
       fetch();
     }
-  }, [ pageNo, pageSize, filters]);
+  }, [pageNo, pageSize, filters, loading]);
 
   useEffect(() => {
     return () => {
       setFilters({});
       reset();
-      setAction('actioned');
     };
   }, []);
 
