@@ -15,13 +15,12 @@ import LoadingButton from '@/components/common/loading-button';
 import { useThemeStore } from '@/stores/theme';
 
 interface CustomizationResponse {
-  success: boolean;
-  data?: {
-    primaryColor?: string;
-    sidebarColor?: string;
-    tabsColor?: string;
-    favicon?: string;
-  };
+  success: any;
+  data: any;
+  primaryColor: string;
+  sidebarColor: string;
+  tabsColor: string;
+  favicon: string;
 }
 
 const Customization = () => {
@@ -51,15 +50,14 @@ const Customization = () => {
     document.documentElement.style.setProperty('--tabs-color', tabs);
   };
 
-  // Fetch saved customizations on mount
-  useEffect(() => {
-    const fetchCustomizations = async () => {
+
+      const fetchCustomizations = async () => {
       try {
-        const response = (await search('customizations')) as CustomizationResponse;
-        if (response.success && response.data) {
-          const newPrimary = response.data.primaryColor || primaryColor;
-          const newSidebar = response.data.sidebarColor || sidebarColor;
-          const newTabs = response.data.tabsColor || tabsColor;
+        const response = await search<CustomizationResponse>('customizations',{});
+        if (response) {
+          const newPrimary = response?.primaryColor ?? primaryColor;
+          const newSidebar = response.sidebarColor || sidebarColor;
+          const newTabs = response?.tabsColor || tabsColor;
           setPrimaryColor(newPrimary);
           setSidebarColor(newSidebar);
           setTabsColor(newTabs);
@@ -68,14 +66,17 @@ const Customization = () => {
             primaryColor: newPrimary,
             sidebarColor: newSidebar,
             tabsColor: newTabs,
-            favicon: response.data.favicon,
+            favicon: response?.favicon,
           });
         }
       } catch (error) {
         console.error('Failed to fetch customizations:', error);
       }
     };
-    fetchCustomizations();
+
+  useEffect(() => {
+
+    // fetchCustomizations();
   }, []);
 
   const handleColorChange = (colorType: 'primary' | 'sidebar' | 'tabs', event: React.ChangeEvent<HTMLInputElement>) => {
@@ -100,8 +101,8 @@ const Customization = () => {
   };
 
   const onSubmit = async () => {
-    setLoading(true);
     try {
+      setLoading(true);
       if (sidebarFiles.length > 0) {
         updateTheme({ sideBarLogo: URL.createObjectURL(sidebarFiles[0]) });
         toast.success('Sidebar logo uploaded!');
@@ -115,11 +116,10 @@ const Customization = () => {
 
       if (selectedFiles.length > 0) {
         faviconRef.current?.commitFavicon();
-      } else {
-        toast.error('No favicon selected.');
-      }
+      } 
 
       const formData = new FormData();
+
       formData.append('primaryColor', primaryColor);
       formData.append('sidebarColor', sidebarColor);
       formData.append('tabsColor', tabsColor);
@@ -136,40 +136,33 @@ const Customization = () => {
         formData.append('loginPageLogo', file);
       });
 
-      const response = (await upload('customizations', formData)) as CustomizationResponse;
+      const response = await upload<any, CustomizationResponse>('customizations', formData);
 
-      if (response.success && response.data) {
-        const newPrimary = response.data.primaryColor || primaryColor;
-        const newSidebar = response.data.sidebarColor || sidebarColor;
-        const newTabs = response.data.tabsColor || tabsColor;
-        setPrimaryColor(newPrimary);
-        setSidebarColor(newSidebar);
-        setTabsColor(newTabs);
-        applyColors(newPrimary, newSidebar, newTabs);
+      if (response) {
+          const newPrimary = response.primaryColor || primaryColor;
+          const newSidebar = response.sidebarColor || sidebarColor;
+          const newTabs = response.tabsColor || tabsColor;
+          setPrimaryColor(newPrimary);
+          setSidebarColor(newSidebar);
+          setTabsColor(newTabs);
+          applyColors(newPrimary, newSidebar, newTabs);
 
-        // Update theme store with new colors
-        updateTheme({
-          primaryColor: newPrimary,
-          sidebarColor: newSidebar,
-          tabsColor: newTabs,
-          favicon: response.data.favicon,
-        });
+          if (response.favicon) {
+            updateTheme({ favicon: response.favicon });
 
-        if (response.data.favicon) {
-          document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
-          const link = Object.assign(document.createElement('link'), {
-            rel: 'icon',
-            href: response.data.favicon,
-          });
-          document.head.appendChild(link);
-        }
+            document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
+            const link = Object.assign(document.createElement('link'), {
+              rel: 'icon',
+              href: response.data.favicon,
+            });
+            document.head.appendChild(link);
+          }
+        
 
         toast.success('Customizations saved successfully!');
-      } else {
-        toast.error('Failed to save customizations.');
-      }
+      } 
     } catch (error) {
-      toast.error('An error occurred while saving.');
+      // toast.error('An error occurred while saving.');
     } finally {
       setLoading(false);
     }

@@ -5,6 +5,10 @@ export class ServerPageModel<TModel> {
   total: number = 0;
   items: Array<TModel> = [];
   serverPaging:boolean = true;
+  primaryColor: string;
+  sidebarColor: string;
+  tabsColor: string;
+  favicon: string | null | undefined;
 }
 
 export class RolesModel<TModel> {
