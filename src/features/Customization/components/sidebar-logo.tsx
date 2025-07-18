@@ -25,12 +25,9 @@ const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
           const objectURL = URL.createObjectURL(file);
           img.onload = () => {
             URL.revokeObjectURL(objectURL);
-            if (img.width !== 129 || img.height !== 44) {
-              toast.error(`Image "${file.name}" must be 129x44 pixels.`);
-              resolve(false);
-            } else {
+           
               resolve(true);
-            }
+           
           };
           img.onerror = () => {
             URL.revokeObjectURL(objectURL);
