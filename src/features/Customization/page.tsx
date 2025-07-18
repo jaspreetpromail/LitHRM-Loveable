@@ -15,8 +15,7 @@ import LoadingButton from '@/components/common/loading-button';
 import { useThemeStore } from '@/stores/theme';
 
 interface CustomizationResponse {
-  success: any;
-  data: any;
+ 
   primaryColor: string;
   sidebarColor: string;
   tabsColor: string;
@@ -50,34 +49,7 @@ const Customization = () => {
     document.documentElement.style.setProperty('--tabs-color', tabs);
   };
 
-
-      const fetchCustomizations = async () => {
-      try {
-        const response = await search<CustomizationResponse>('customizations',{});
-        if (response) {
-          const newPrimary = response?.primaryColor ?? primaryColor;
-          const newSidebar = response.sidebarColor || sidebarColor;
-          const newTabs = response?.tabsColor || tabsColor;
-          setPrimaryColor(newPrimary);
-          setSidebarColor(newSidebar);
-          setTabsColor(newTabs);
-          applyColors(newPrimary, newSidebar, newTabs);
-          updateTheme({
-            primaryColor: newPrimary,
-            sidebarColor: newSidebar,
-            tabsColor: newTabs,
-            favicon: response?.favicon,
-          });
-        }
-      } catch (error) {
-        console.error('Failed to fetch customizations:', error);
-      }
-    };
-
-  useEffect(() => {
-
-    // fetchCustomizations();
-  }, []);
+ 
 
   const handleColorChange = (colorType: 'primary' | 'sidebar' | 'tabs', event: React.ChangeEvent<HTMLInputElement>) => {
     const newColor = event.target.value;
@@ -153,7 +125,7 @@ const Customization = () => {
             document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
             const link = Object.assign(document.createElement('link'), {
               rel: 'icon',
-              href: response.data.favicon,
+              href: response.favicon,
             });
             document.head.appendChild(link);
           }
