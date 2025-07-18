@@ -78,6 +78,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       setLoading(true);
       if (isEdit) {
         await update<TaskDetailsInput, any>('projectTasks', data.id, payload);
+        console.log(data);
         toast.success('Project task updated successfully');
       } else {
         await create<TaskDetailsInput, any>('projectTasks', payload);
@@ -114,11 +115,12 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
     }
   };
 
-  // hun check kr
-  const statusOptions = entities.filter(i => i?.id).map((item) => ({
-    value: item.id,
-    label: item.name,
-  }));
+  const statusOptions = entities
+    .filter((i) => i?.id)
+    .map((item) => ({
+      value: item.id,
+      label: item.name,
+    }));
 
   const fetchCards = async () => {
     if (entities.length > 0) return;
@@ -126,13 +128,15 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       setLoading(true);
       const projectId = id as string;
       const response = await search<any>('cardLists', { query: { projectId } });
-      if (response) {
+      if (response) setEntities(response);
 
-        setEntities({
-          ...response,
-          items: [{ name: "Default" }, ...response.items]
-        });
-      }
+      // if (response) {
+
+      //   setEntities({
+      //     ...response,
+      //     items: [{ name: "Default" }, ...response.items]
+      //   });
+      // }
     } catch (err) {
       toast.error('Unable to get card Lists');
     } finally {
@@ -192,7 +196,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                 name="priority"
                 control={form.control}
                 options={PRIORITY}
-                label="priority"
+                label="Priority"
                 placeholder="Priority"
               />
             </div>
@@ -254,7 +258,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
               <div className="w-full">
                 <DateField
                   isMandatory={true}
-                  // disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                  disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                   formClass="w-full"
                   name="dueDate"
                   control={form.control}
@@ -263,6 +267,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
               </div>
             </div>
 
+      
             <div className="w-full">
               <TextAreaField
                 name="description"
@@ -272,6 +277,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                 placeholder="Description"
                 label="Description"
               />
+
             </div>
           </div>
           <div className=" flex justify-center ml-1 gap-3 mt-4">

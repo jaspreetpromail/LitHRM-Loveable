@@ -11,7 +11,7 @@ interface LoginPageLogoProps {
 const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
   const [files, setFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const { loginPageLogo, updateTheme } = useThemeStore();
+  const { loginPageLogo, updateTheme } = useThemeStore(); 
 
   const setMediaFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) {
@@ -39,12 +39,9 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
         const objectURL = URL.createObjectURL(file);
         img.onload = () => {
           URL.revokeObjectURL(objectURL);
-          if (img.width !== 228 || img.height !== 78) {
-            toast.error(`Image "${file.name}" must be exactly 228x78 pixels`);
-            resolve(false);
-          } else {
+          
             resolve(true);
-          }
+          
         };
         img.onerror = () => {
           URL.revokeObjectURL(objectURL);

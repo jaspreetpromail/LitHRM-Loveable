@@ -15,6 +15,7 @@ import * as z from 'zod';
 import logo from '../../../assets/images/bCoder Logo.png';
 import AuthTextField from '../components/auth-text-field';
 import { useThemeStore } from '@/stores/theme';
+import { Typography } from '@/components/common/typography';
 
 const schema = z.object({
   email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
@@ -49,9 +50,11 @@ const Login = () => {
   return (
     <Fragment>
       <SEO title="Login | Bteam" description="Login page for Bteam" name="Bteam" type="webapp" />
-      <div className=" flex flex-col justify-center items-center">
-        <div className="mb-20 flex items-center justify-center">
-          <img src={loginPageLogo || logo} className="h-24" alt="" />
+      <div className="flex flex-col justify-center items-center">
+        <div className="mb-14 flex flex-col gap-5 items-center justify-center">
+          {/* <img src={loginPageLogo || logo} className="h-24" alt="" /> */}
+          <Typography variant="h1">Login</Typography>
+          <Typography variant="h5" className='text-gray-500'>Welcome back!</Typography>
         </div>
 
         <Form {...form}>
@@ -89,7 +92,7 @@ const Login = () => {
         </Form>
 
         <div className="items-center fixed bottom-5 text-gray-400">
-          <p>Powered by BTeams</p>
+          <p>Powered by IntalHRM</p>
         </div>
       </div>
     </Fragment>

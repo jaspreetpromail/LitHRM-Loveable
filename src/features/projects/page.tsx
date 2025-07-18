@@ -68,6 +68,12 @@ const Projects = () => {
     fetchProject();
   }, [pageNo, pageSize, filters]);
 
+  useEffect(() => {
+    return () => {
+      setFilters({});
+    };
+  }, []);
+
   return (
     <Fragment>
       <Header>
@@ -122,7 +128,7 @@ const Projects = () => {
                   <td className="pl-5 p-2">
                     <Typography variant="table">{item?.code}</Typography>
                   </td>
-                 
+
                   <td className="p-2">
                     <Typography variant="table">{item?.name}</Typography>
                   </td>

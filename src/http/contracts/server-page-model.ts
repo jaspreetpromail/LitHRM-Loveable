@@ -5,6 +5,7 @@ export class ServerPageModel<TModel> {
   total: number = 0;
   items: Array<TModel> = [];
   serverPaging:boolean = true;
+  favicon: string | null | undefined;
 }
 
 export class RolesModel<TModel> {

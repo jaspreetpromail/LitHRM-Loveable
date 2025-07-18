@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Paths } from '@/constants';
-import { DESIGNATION } from '@/constants/select-options';
+import { DESIGNATION, SALARY_STATUS } from '@/constants/select-options';
 import { search } from '@/http/generic-api';
 import { usePermissionService } from '@/services/permisions';
 import { useDialogStore, useSalaryStore, useSidebarStore } from '@/stores';
@@ -29,6 +29,8 @@ import AddEditSalary from './components/add-edit-salary';
 import DeleteSalary from './components/delete';
 import SalaryDetail from './components/salary-detail';
 
+const SALARY_STATUS_NEW = [...SALARY_STATUS, { label: 'All', value: 'All' }];
+
 const Salary = () => {
   const navigate = useNavigate();
   const { expanded } = useSidebarStore();
@@ -38,15 +40,15 @@ const Salary = () => {
   const { hasPermission } = usePermissionService('salaries');
 
   const onSearch = (value: string) => {
-    setFilters({ search: value });
+    setFilters({ employeeName: value });
   };
 
   const onSelectChange = (value: string) => {
     if (value === 'All') {
-      setFilters({ ...filters, search: '' });
+      setFilters({ ...filters, status: undefined });
       return;
     }
-    setFilters({ ...filters, search: value });
+    setFilters({ ...filters, status: value });
   };
 
   const fetch = async () => {
@@ -84,20 +86,8 @@ const Salary = () => {
       </Header>
       <SEO title="Salary | Bteam" description="Salary page for Bteam" name="Bteam" type="webapp" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput
-          disabled
-          className="w-full"
-          onSearch={onSearch}
-          value={filters?.search}
-          placeholder="Search..."
-        />
-        <FilterSelect
-          disabled
-          className="w-full"
-          placeholder="Filter"
-          options={DESIGNATION}
-          onChange={onSelectChange}
-        />
+        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
+        <FilterSelect className="w-full" placeholder="Filter" options={SALARY_STATUS_NEW} onChange={onSelectChange} />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           {hasPermission('create') && (
             <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('add-edit-salary', true)}>

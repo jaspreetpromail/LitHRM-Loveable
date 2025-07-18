@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import Spinner from '@/components/common/loaders/spinner';
 import { usePermissionService } from '@/services/permisions';
 import { useThemeStore } from '@/stores/theme';
+import { Typography } from '@/components/common/typography';
 
 const SIDEBAR_ITEMS = [
   {
@@ -425,11 +426,11 @@ const Sidebar = (): JSX.Element => {
           'h-16 flex duration-500 transition-opacity justify-center px-5 pb-5 m-0',
         )}
       >
-        <img
-          src={sideBarLogo || '/images/logo/logo.svg'}
+       {sideBarLogo ? <img
+          src={sideBarLogo}
           alt="Sidebar Logo"
           className="w-[129px] h-[44px] object-contain"
-        />
+        /> : <Typography variant='body'>Logo</Typography>}
       </div>
       <div className="flex gap-3 pt-4 flex-col overflow-scroll h-[calc(100dvh-104px)] no-scrollbar ">
         {loading ? (
