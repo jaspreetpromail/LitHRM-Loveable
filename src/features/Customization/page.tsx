@@ -20,6 +20,7 @@ interface CustomizationResponse {
     primaryColor?: string;
     sidebarColor?: string;
     tabsColor?: string;
+    favicon?: string;
   };
 }
 
@@ -50,9 +51,32 @@ const Customization = () => {
     document.documentElement.style.setProperty('--tabs-color', tabs);
   };
 
+  // Fetch saved customizations on mount
   useEffect(() => {
-    applyColors(primaryColor, sidebarColor, tabsColor);
-  }, [primaryColor, sidebarColor, tabsColor]);
+    const fetchCustomizations = async () => {
+      try {
+        const response = (await search('customizations')) as CustomizationResponse;
+        if (response.success && response.data) {
+          const newPrimary = response.data.primaryColor || primaryColor;
+          const newSidebar = response.data.sidebarColor || sidebarColor;
+          const newTabs = response.data.tabsColor || tabsColor;
+          setPrimaryColor(newPrimary);
+          setSidebarColor(newSidebar);
+          setTabsColor(newTabs);
+          applyColors(newPrimary, newSidebar, newTabs);
+          updateTheme({
+            primaryColor: newPrimary,
+            sidebarColor: newSidebar,
+            tabsColor: newTabs,
+            favicon: response.data.favicon,
+          });
+        }
+      } catch (error) {
+        console.error('Failed to fetch customizations:', error);
+      }
+    };
+    fetchCustomizations();
+  }, []);
 
   const handleColorChange = (colorType: 'primary' | 'sidebar' | 'tabs', event: React.ChangeEvent<HTMLInputElement>) => {
     const newColor = event.target.value;
@@ -92,11 +116,10 @@ const Customization = () => {
       if (selectedFiles.length > 0) {
         faviconRef.current?.commitFavicon();
       } else {
-        // toast.error('No favicon selected.');
+        toast.error('No favicon selected.');
       }
 
       const formData = new FormData();
-
       formData.append('primaryColor', primaryColor);
       formData.append('sidebarColor', sidebarColor);
       formData.append('tabsColor', tabsColor);
@@ -115,27 +138,53 @@ const Customization = () => {
 
       const response = (await upload('customizations', formData)) as CustomizationResponse;
 
-      if (response.success) {
-        if (response.data) {
-          const newPrimary = response.data.primaryColor || primaryColor;
-          const newSidebar = response.data.sidebarColor || sidebarColor;
-          const newTabs = response.data.tabsColor || tabsColor;
-          setPrimaryColor(newPrimary);
-          setSidebarColor(newSidebar);
-          setTabsColor(newTabs);
-          applyColors(newPrimary, newSidebar, newTabs);
+      if (response.success && response.data) {
+        const newPrimary = response.data.primaryColor || primaryColor;
+        const newSidebar = response.data.sidebarColor || sidebarColor;
+        const newTabs = response.data.tabsColor || tabsColor;
+        setPrimaryColor(newPrimary);
+        setSidebarColor(newSidebar);
+        setTabsColor(newTabs);
+        applyColors(newPrimary, newSidebar, newTabs);
+
+        // Update theme store with new colors
+        updateTheme({
+          primaryColor: newPrimary,
+          sidebarColor: newSidebar,
+          tabsColor: newTabs,
+          favicon: response.data.favicon,
+        });
+
+        if (response.data.favicon) {
+          document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
+          const link = Object.assign(document.createElement('link'), {
+            rel: 'icon',
+            href: response.data.favicon,
+          });
+          document.head.appendChild(link);
         }
+
         toast.success('Customizations saved successfully!');
       } else {
-        // toast.error('Failed to save customizations.');
+        toast.error('Failed to save customizations.');
       }
     } catch (error) {
-      // console.error('Submission error:', error);
       toast.error('An error occurred while saving.');
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (theme.favicon) {
+      document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
+      const link = Object.assign(document.createElement('link'), {
+        rel: 'icon',
+        href: theme.favicon,
+      });
+      document.head.appendChild(link);
+    }
+  }, [theme.favicon]);
 
   return (
     <Fragment>

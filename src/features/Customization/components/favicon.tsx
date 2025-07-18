@@ -20,23 +20,16 @@ const Favicon = forwardRef(({ onFilesChange }: FaviconProps, ref) => {
 
     const checkDimensions = (file: File): Promise<boolean> => {
       return new Promise((resolve) => {
-        if (file.type.includes('image')) {
-          const img = new Image();
-          const objectURL = URL.createObjectURL(file);
-          img.onload = () => {
-            URL.revokeObjectURL(objectURL);
-            if (img.width !== 68 || img.height !== 68) {
-              toast.error(`Image "${file.name}" must be 68x68 pixels.`);
-              resolve(false);
-            } else {
-              resolve(true);
-            }
-          };
-          img.onerror = () => {
-            URL.revokeObjectURL(objectURL);
-            resolve(false);
-          };
-          img.src = objectURL;
+        if (validFiles[0]) {
+          const objectURL = URL.createObjectURL(validFiles[0]);
+          updateTheme({ favicon: objectURL });
+
+          document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
+          const link = Object.assign(document.createElement('link'), {
+            rel: 'icon',
+            href: objectURL,
+          });
+          document.head.appendChild(link);
         } else {
           resolve(true);
         }

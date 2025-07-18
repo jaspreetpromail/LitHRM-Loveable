@@ -11,7 +11,7 @@ interface LoginPageLogoProps {
 const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
   const [files, setFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const { loginPageLogo, updateTheme } = useThemeStore();
+  const { loginPageLogo, updateTheme } = useThemeStore(); 
 
   const setMediaFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) {

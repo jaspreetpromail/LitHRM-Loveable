@@ -77,6 +77,7 @@ const AttendanceCalendar = () => {
     const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999); // Correctly gets the last day of the previous month (i.e., desired month)
 
     try {
+      setLoading(true);
       const response = await search<ILeave>('leaves', {
         serverPaging: false,
         query: { status: 'approved', from: startOfMonth, to: endOfMonth, ...leaveFilters },
@@ -84,11 +85,14 @@ const AttendanceCalendar = () => {
       if (response) setLeaves(response);
     } catch (error) {
       toast.error('Error getting Leaves');
+    } finally {
+      setLoading(false);
     }
   };
 
   const fetchHolidays = async () => {
     try {
+      setLoading(true);
       const response = await search<IHoliday>('holidays', {
         serverPaging: false,
       });
@@ -97,6 +101,8 @@ const AttendanceCalendar = () => {
       }
     } catch (error) {
       console.error('Error', error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -135,29 +141,56 @@ const AttendanceCalendar = () => {
     const year = parseFloat(dateUtil(d).format('yyyy'));
     const month = parseFloat(dateUtil(d).format('M'));
 
-    const startOfMonth = new Date(year, month - 1, 1, 0, 0, 0, 0); // Month - 1 because dateUtil gives 1-based month
-    const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999); // Correctly gets the last day of the previous month (i.e., desired month)
+    const startOfMonth = new Date(year, month - 1, 1, 0, 0, 0, 0);
+    const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999);
 
     setLeaveFilters({ ...leaveFilters, from: startOfMonth, to: endOfMonth });
   };
 
-  useEffect(() => {
-    if (hasPermission('search') && !permisonLoading) fetchEmployee();
-  }, []);
+ useEffect(() => {
+  if (hasPermission('search') && !permisonLoading) {
+    fetchEmployee();
+
+    const today = new Date();
+    const year = parseFloat(dateUtil(today).format('yyyy'));
+    const month = parseFloat(dateUtil(today).format('M'));
+
+    const startOfMonth = new Date(year, month - 1, 1, 0, 0, 0, 0);
+    const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999);
+
+    setLeaveFilters({
+      ...leaveFilters,
+      from: startOfMonth,
+      to: endOfMonth,
+    });
+
+    if (leaveHasPermision('search') && !leavsLoading) {
+      fetchLeaves();
+    }
+  }
+}, []);
 
   useEffect(() => {
     if (employeeId) fetch(employeeId);
   }, [filters]);
 
+
   useEffect(() => {
-    if (leaveHasPermision('search') && !leavsLoading) fetchLeaves();
-  }, [leaveFilters]);
+  if (leaveHasPermision('search') && !leavsLoading) fetchLeaves();
+}, [leaveFilters]);
 
   const isToday = (date: Date): boolean => {
     const today = dateUtil(new Date()).format('dd-MM-yyyy');
     const dateStr = dateUtil(date).format('dd-MM-yyyy');
     return today === dateStr;
   };
+
+  useEffect(() => {
+        return () => {
+          setFilters({});
+        };
+      }, []);
+
 
   return (
     <Fragment>
