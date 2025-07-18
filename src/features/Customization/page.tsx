@@ -15,12 +15,12 @@ import LoadingButton from '@/components/common/loading-button';
 import { useThemeStore } from '@/stores/theme';
 
 interface CustomizationResponse {
-  success: boolean;
-  data?: {
-    primaryColor?: string;
-    sidebarColor?: string;
-    tabsColor?: string;
-  };
+  success: any;
+  data: any;
+  primaryColor: string;
+  sidebarColor: string;
+  tabsColor: string;
+  favicon: string;
 }
 
 const Customization = () => {
@@ -50,9 +50,34 @@ const Customization = () => {
     document.documentElement.style.setProperty('--tabs-color', tabs);
   };
 
+
+      const fetchCustomizations = async () => {
+      try {
+        const response = await search<CustomizationResponse>('customizations',{});
+        if (response) {
+          const newPrimary = response?.primaryColor ?? primaryColor;
+          const newSidebar = response.sidebarColor || sidebarColor;
+          const newTabs = response?.tabsColor || tabsColor;
+          setPrimaryColor(newPrimary);
+          setSidebarColor(newSidebar);
+          setTabsColor(newTabs);
+          applyColors(newPrimary, newSidebar, newTabs);
+          updateTheme({
+            primaryColor: newPrimary,
+            sidebarColor: newSidebar,
+            tabsColor: newTabs,
+            favicon: response?.favicon,
+          });
+        }
+      } catch (error) {
+        console.error('Failed to fetch customizations:', error);
+      }
+    };
+
   useEffect(() => {
-    applyColors(primaryColor, sidebarColor, tabsColor);
-  }, [primaryColor, sidebarColor, tabsColor]);
+
+    // fetchCustomizations();
+  }, []);
 
   const handleColorChange = (colorType: 'primary' | 'sidebar' | 'tabs', event: React.ChangeEvent<HTMLInputElement>) => {
     const newColor = event.target.value;
@@ -76,8 +101,8 @@ const Customization = () => {
   };
 
   const onSubmit = async () => {
-    setLoading(true);
     try {
+      setLoading(true);
       if (sidebarFiles.length > 0) {
         updateTheme({ sideBarLogo: URL.createObjectURL(sidebarFiles[0]) });
         toast.success('Sidebar logo uploaded!');
@@ -91,9 +116,7 @@ const Customization = () => {
 
       if (selectedFiles.length > 0) {
         faviconRef.current?.commitFavicon();
-      } else {
-        // toast.error('No favicon selected.');
-      }
+      } 
 
       const formData = new FormData();
 
@@ -113,29 +136,48 @@ const Customization = () => {
         formData.append('loginPageLogo', file);
       });
 
-      const response = (await upload('customizations', formData)) as CustomizationResponse;
+      const response = await upload<any, CustomizationResponse>('customizations', formData);
 
-      if (response.success) {
-        if (response.data) {
-          const newPrimary = response.data.primaryColor || primaryColor;
-          const newSidebar = response.data.sidebarColor || sidebarColor;
-          const newTabs = response.data.tabsColor || tabsColor;
+      if (response) {
+          const newPrimary = response.primaryColor || primaryColor;
+          const newSidebar = response.sidebarColor || sidebarColor;
+          const newTabs = response.tabsColor || tabsColor;
           setPrimaryColor(newPrimary);
           setSidebarColor(newSidebar);
           setTabsColor(newTabs);
           applyColors(newPrimary, newSidebar, newTabs);
-        }
+
+          if (response.favicon) {
+            updateTheme({ favicon: response.favicon });
+
+            document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
+            const link = Object.assign(document.createElement('link'), {
+              rel: 'icon',
+              href: response.data.favicon,
+            });
+            document.head.appendChild(link);
+          }
+        
+
         toast.success('Customizations saved successfully!');
-      } else {
-        // toast.error('Failed to save customizations.');
-      }
+      } 
     } catch (error) {
-      // console.error('Submission error:', error);
-      toast.error('An error occurred while saving.');
+      // toast.error('An error occurred while saving.');
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (theme.favicon) {
+      document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
+      const link = Object.assign(document.createElement('link'), {
+        rel: 'icon',
+        href: theme.favicon,
+      });
+      document.head.appendChild(link);
+    }
+  }, [theme.favicon]);
 
   return (
     <Fragment>

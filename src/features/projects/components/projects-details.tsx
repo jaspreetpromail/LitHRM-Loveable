@@ -50,6 +50,9 @@ const ProjectsDetails = () => {
 
   const actionToggle = (value: string) => {
     setAction(value);
+    if (value === 'project-details') {
+      setFilters({});
+    }
   };
 
   const actionTask = (value: string) => {
@@ -138,7 +141,7 @@ const ProjectsDetails = () => {
     return () => {
       reset();
       setFilters({});
-      setAction('project-details'); 
+      setAction('project-details');
     };
   }, []);
 
@@ -344,17 +347,14 @@ const ProjectsDetails = () => {
                         <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
                           <DropdownMenuItem
                             onClick={(e) => {
-                              onDialogChange('add-edit-task',true, task),
-                              e.stopPropagation();
+                              onDialogChange('add-edit-task', true, task), e.stopPropagation();
                             }}
-                            
                           >
                             <Typography variant="small">Edit</Typography>
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={(e) => {
-                              onDialogChange('delete-task',true, {id:task?.id}),
-                              e.stopPropagation();
+                              onDialogChange('delete-task', true, { id: task?.id }), e.stopPropagation();
                             }}
                           >
                             <Typography variant="small">Delete</Typography>

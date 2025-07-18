@@ -14,6 +14,8 @@ import toast from 'react-hot-toast';
 import { IWeeklyData } from '@/types/attandance';
 import { usePermissionService } from '@/services/permisions';
 
+
+
 const EmployeeAttendance = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const { expanded } = useSidebarStore();
@@ -28,7 +30,7 @@ const EmployeeAttendance = () => {
       const response = await get<IEmployee>('profiles/me');
       if (response && response.id) {
         if (currentMonthDate) fetch(response.id);
-        setEmployeeId(response.id); 
+        setEmployeeId(response.id);
       }
     } catch (error) {
       toast.error('Error getting Employees');

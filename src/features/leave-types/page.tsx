@@ -73,6 +73,13 @@ const LeaveTypes = () => {
   useEffect(() => {
     fetch();
   }, [pageNo, pageSize, filters]);
+
+  useEffect(() => {
+      return () => {
+        setFilters({});
+      };
+    }, []);
+    
   return (
     <Fragment>
       <Header>
