@@ -1,5 +1,6 @@
 import { get, search } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { useState, useEffect } from 'react';
 
 interface Permission {
@@ -16,20 +17,18 @@ interface Permission {
 }
 
 export const usePermissionService = (module?: string) => {
-  const [permissions, setPermissions] = useState<Permission[] | null>(null);
-  const [role, setRole] = useState<any>(null);
+  const {permissions, role, setRole, setPermissions} = useUserPermissionsStore();
   const [loading, setLoading] = useState(false);
   const user = useAuthStore((s) => s.user);
 
   // Fetch permissions
   const fetchPermissions = async () => {
     try {
-      setLoading(true);
       const response = await search<Permission>('permissions', {
         serverPaging: false,
         query: { type: 'both', module: module },
       });
-      if (response) setPermissions(response.items);
+      if (response) setPermissions(module!, response.items);
     } catch (error) {
       console.error(error);
     } finally {
@@ -40,7 +39,6 @@ export const usePermissionService = (module?: string) => {
   // Fetch role by ID
   const fetchRole = async () => {
     try {
-      setLoading(true);
       const response = await get('roles', { id: user?.role?.id });
       if (response) setRole(response);
     } catch (error) {
@@ -55,17 +53,23 @@ export const usePermissionService = (module?: string) => {
     if (!user) return;
 
     const init = async () => {
-      await fetchPermissions();
-      await fetchRole();
+      setLoading(true);
+      if (!permissions[module!]?.length) {
+        await fetchPermissions();
+      }
+      if (!role) {
+        await fetchRole();
+      }
+      setLoading(false);
     };
 
     init();
   }, [user]);
 
   const hasPermission = (permissionName: string): boolean => {
-    if (!permissions?.length || !role?.permissions) return false;
+    if (!permissions[module!]?.length || !role?.permissions) return false;
 
-    const filteredPermissions = permissions.filter((perm: Permission) => role.permissions.includes(perm.id));
+    const filteredPermissions = permissions[module!]?.filter((perm: Permission) => role.permissions.includes(perm.id)) || [];
 
     return filteredPermissions.some((perm: Permission) => {
       const parts = perm.name.split('.');
@@ -78,7 +82,7 @@ export const usePermissionService = (module?: string) => {
   return {
     loading,
     hasPermission,
-    permissions,
+    permissions: permissions[module!] || [],
     role,
     refresh: () => {
       if (user) {

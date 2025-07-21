@@ -12,7 +12,6 @@ import { useDialogStore, useMyRatingStore, useSidebarStore } from '@/stores';
 import { IRMyRating } from '@/types/my-rating';
 import cn from '@/utils/cn';
 import { Fragment, useEffect, useState } from 'react';
-import AddEmployeeRating from '../components/add-employee-rating';
 import DeleteRating from '../components/delete-rating';
 import EmployeeRating from '../components/rating-detail';
 import SEO from '@/components/common/seo';
@@ -195,7 +194,6 @@ const EmployeeMyRating = () => {
           setPageSize={setPageSize}
         />
       )}
-      <AddEmployeeRating dialogKey="addEmployeeRating" refetch={fetch} />
       <DeleteRating refetch={fetch} dialogKey="deleteRating" />
       <EmployeeRating dialogKey="e-rating-details" />
     </Fragment>
