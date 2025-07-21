@@ -190,7 +190,7 @@ const AdminAttendance = () => {
               'bg-white shadow-lg h-[calc(100dvh-390px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-240px)] lg:h-[calc(100dvh-240px)] xl:h-[calc(100dvh-180px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
               expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
             )}
-          >
+          >  
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">

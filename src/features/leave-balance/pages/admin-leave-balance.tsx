@@ -18,7 +18,11 @@ import { Fragment, useEffect, useState } from 'react';
 import AddEditLeaveBalanceForm from '../component/add-edit-leavebalance-form';
 import DeleteLeaveBalance from '../component/delete-leave-balance';
 
-const AdminLeaveBalance = () => {
+interface Props {
+  accessType?: string;
+}
+
+const AdminLeaveBalance = ({ accessType }: Props) => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
@@ -277,10 +281,14 @@ const AdminLeaveBalance = () => {
           setPageNumber={setPageNumber}
           setPageSize={setPageSize}
         />
-      )}
+    )}
 
-      <DeleteLeaveBalance dialogKey="deleteBalance" refetch={fetch} />
-      <AddEditLeaveBalanceForm dialogKey="addEditBalance" refetch={fetch} />
+      {accessType === 'orgnization' && (
+        <>
+          <DeleteLeaveBalance dialogKey="deleteBalance" refetch={fetch} />
+          <AddEditLeaveBalanceForm dialogKey="addEditBalance" refetch={fetch} />
+        </>
+      )}
     </Fragment>
   );
 };
