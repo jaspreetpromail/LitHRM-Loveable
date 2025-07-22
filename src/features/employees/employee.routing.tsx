@@ -13,7 +13,7 @@ const EmployeesPage = lazyLoad(
 );
 const AddEmployeesPage = lazyLoad(
   () => import('@/features/employees/add-employee/page'),
-  (module) => module.default,
+  (module) => module.default, 
   {
     fallback: <ModuleLoader />,
   },

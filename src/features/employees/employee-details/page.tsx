@@ -88,7 +88,7 @@ const EmployeeDetails = () => {
                     <img src="/images/dob.svg" />
                     <Typography variant="small">{dateUtil(employee?.dob).format('dd MMM yyyy') || 'N/a'}</Typography>
                   </div>
-                  <div className="flex gap-2 items-center">
+                  <div className="flex gap-2 items-center"> 
                     <img src="/images/address.svg" />
                     <Typography variant="small">{employee?.address || 'N/a'}</Typography>
                   </div>

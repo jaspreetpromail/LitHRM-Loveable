@@ -283,12 +283,12 @@ const AdminLeaveBalance = ({ accessType }: Props) => {
         />
     )}
 
-      {accessType === 'orgnization' && (
+      {/* {accessType === 'orgnization' && ( */}
         <>
           <DeleteLeaveBalance dialogKey="deleteBalance" refetch={fetch} />
           <AddEditLeaveBalanceForm dialogKey="addEditBalance" refetch={fetch} />
         </>
-      )}
+      {/* )} */}
     </Fragment>
   );
 };

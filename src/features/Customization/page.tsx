@@ -1,8 +1,10 @@
+import LoadingButton from '@/components/common/loading-button';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Form } from '@/components/ui/form';
-import { search, upload } from '@/http/generic-api';
+import { upload } from '@/http/generic-api';
 import { useAuthStore, useSidebarStore } from '@/stores';
+import { useThemeStore } from '@/stores/theme';
 import cn from '@/utils/cn';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
@@ -11,11 +13,8 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Favicon from './components/favicon';
 import LoginPageLogo from './components/login-page-logo';
 import SidebarLogo from './components/sidebar-logo';
-import LoadingButton from '@/components/common/loading-button';
-import { useThemeStore } from '@/stores/theme';
 
 interface CustomizationResponse {
- 
   primaryColor: string;
   sidebarColor: string;
   tabsColor: string;
@@ -27,9 +26,9 @@ const Customization = () => {
   const { updateTheme, ...theme } = useThemeStore();
   const [sidebarFiles, setSidebarFiles] = useState<File[]>([]);
   const [loginPageFiles, setLoginPageFiles] = useState<File[]>([]);
-  const [primaryColor, setPrimaryColor] = useState(theme.primaryColor || '#f28e1c');
-  const [sidebarColor, setSidebarColor] = useState(theme.sidebarColor || '#222431');
-  const [tabsColor, setTabsColor] = useState(theme.tabsColor || '#393a46');
+  const [primaryColor, setPrimaryColor] = useState('');
+  const [sidebarColor, setSidebarColor] = useState('');
+  const [tabsColor, setTabsColor] = useState('');
   const [loading, setLoading] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const faviconRef = useRef<any>(null);
@@ -48,8 +47,6 @@ const Customization = () => {
     document.documentElement.style.setProperty('--sidebar-color', sidebar);
     document.documentElement.style.setProperty('--tabs-color', tabs);
   };
-
- 
 
   const handleColorChange = (colorType: 'primary' | 'sidebar' | 'tabs', event: React.ChangeEvent<HTMLInputElement>) => {
     const newColor = event.target.value;
@@ -75,64 +72,58 @@ const Customization = () => {
   const onSubmit = async () => {
     try {
       setLoading(true);
+
       if (sidebarFiles.length > 0) {
         updateTheme({ sideBarLogo: URL.createObjectURL(sidebarFiles[0]) });
         toast.success('Sidebar logo uploaded!');
-      } else {
-        updateTheme({ sideBarLogo: null });
       }
-
       if (loginPageFiles.length > 0) {
         toast.success('Login page logo uploaded!');
       }
 
       if (selectedFiles.length > 0) {
         faviconRef.current?.commitFavicon();
-      } 
+      }
 
       const formData = new FormData();
-
       formData.append('primaryColor', primaryColor);
       formData.append('sidebarColor', sidebarColor);
       formData.append('tabsColor', tabsColor);
 
-      selectedFiles.forEach((file) => {
-        formData.append('favicon', file);
-      });
-
-      sidebarFiles.forEach((file) => {
-        formData.append('sideBarLogo', file);
-      });
-
-      loginPageFiles.forEach((file) => {
-        formData.append('loginPageLogo', file);
-      });
+      selectedFiles.forEach((file) => formData.append('favicon', file));
+      sidebarFiles.forEach((file) => formData.append('sideBarLogo', file));
+      loginPageFiles.forEach((file) => formData.append('loginPageLogo', file));
 
       const response = await upload<any, CustomizationResponse>('customizations', formData);
 
       if (response) {
-          const newPrimary = response.primaryColor || primaryColor;
-          const newSidebar = response.sidebarColor || sidebarColor;
-          const newTabs = response.tabsColor || tabsColor;
-          setPrimaryColor(newPrimary);
-          setSidebarColor(newSidebar);
-          setTabsColor(newTabs);
-          applyColors(newPrimary, newSidebar, newTabs);
+        const newPrimary = response.primaryColor || primaryColor;
+        const newSidebar = response.sidebarColor || sidebarColor;
+        const newTabs = response.tabsColor || tabsColor;
 
-          if (response.favicon) {
-            updateTheme({ favicon: response.favicon });
+        setPrimaryColor(newPrimary);
+        setSidebarColor(newSidebar);
+        setTabsColor(newTabs);
+        applyColors(newPrimary, newSidebar, newTabs);
 
-            document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
-            const link = Object.assign(document.createElement('link'), {
-              rel: 'icon',
-              href: response.favicon,
-            });
-            document.head.appendChild(link);
-          }
-        
+        updateTheme({
+          primaryColor: newPrimary,
+          sidebarColor: newSidebar,
+          tabsColor: newTabs,
+          favicon: response.favicon,
+        });
+
+        if (response.favicon) {
+          document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
+          const link = Object.assign(document.createElement('link'), {
+            rel: 'icon',
+            href: response.favicon,
+          });
+          document.head.appendChild(link);
+        }
 
         toast.success('Customizations saved successfully!');
-      } 
+      }
     } catch (error) {
       // toast.error('An error occurred while saving.');
     } finally {
@@ -141,6 +132,21 @@ const Customization = () => {
   };
 
   useEffect(() => {
+    if (theme.primaryColor) {
+      setPrimaryColor(theme.primaryColor);
+      document.documentElement.style.setProperty('--primary-color', theme.primaryColor);
+    }
+
+    if (theme.sidebarColor) {
+      setSidebarColor(theme.sidebarColor);
+      document.documentElement.style.setProperty('--sidebar-color', theme.sidebarColor);
+    }
+
+    if (theme.tabsColor) {
+      setTabsColor(theme.tabsColor);
+      document.documentElement.style.setProperty('--tabs-color', theme.tabsColor);
+    }
+
     if (theme.favicon) {
       document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
       const link = Object.assign(document.createElement('link'), {
@@ -149,7 +155,7 @@ const Customization = () => {
       });
       document.head.appendChild(link);
     }
-  }, [theme.favicon]);
+  }, [theme.primaryColor, theme.sidebarColor, theme.tabsColor, theme.favicon]);
 
   return (
     <Fragment>
@@ -178,56 +184,245 @@ const Customization = () => {
 
         <FormProvider {...methods}>
           <Form {...methods}>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 md:ml-8">
-              <div className="grid grid-cols-1 w-max px-8 py-6 items-center justify-center gap-10 box-shadow rounded-lg overflow-auto no-scrollbar">
-                {/* Primary Color */}
-                <div className="flex flex-col md:flex-row gap-4 w-full items-center justify-center">
-                  <Typography variant="body-small" className="flex flex-col">
-                    Change Primary Color
-                  </Typography>
-                  <div className="flex items-center justify-center gap-2">
-                    <input
-                      type="text"
-                      className="border rounded px-2 py-1 w-24 text-center text-xs"
-                      placeholder="#FF5C23"
-                      value={primaryColor}
-                      onChange={(e) => handleColorChange('primary', e)}
-                    />
-                    <div className="h-4 w-4 rounded-full border-2" style={{ backgroundColor: primaryColor }} />
+            <form onSubmit={handleSubmit(onSubmit)} className="md:ml-8">
+              <div className="flex flex-col md:flex-row space-x-6 justify-center gap-4 mr-8">
+                <div className="grid grid-cols-1 w-max px-8 py-6 items-start justify-start gap-10 box-shadow rounded-lg overflow-auto no-scrollbar">
+                  {/* Primary Color */}
+                  <div className="flex flex-col md:flex-row gap-4 w-full">
+                    <Typography variant="body-small">Change Primary Color</Typography>
+                    <div className="flex items-center justify-center gap-2">
+                      <input
+                        type="text"
+                        className="border rounded px-2 py-1 w-24 text-center text-xs"
+                        placeholder="#FF5C23"
+                        value={primaryColor}
+                        onChange={(e) => handleColorChange('primary', e)}
+                      />
+                      <label className="relative">
+                        <input
+                          type="color"
+                          value={primaryColor}
+                          onChange={(e) => handleColorChange('primary', e)}
+                          className="absolute inset-0 opacity-0 cursor-pointer"
+                        />
+                        <div
+                          className="h-4 w-4 rounded-full border cursor-pointer"
+                          style={{ backgroundColor: primaryColor }}
+                          title="Pick color"
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Sidebar Color */}
+                  <div className="flex flex-col md:flex-row gap-4 w-full">
+                    <Typography variant="body-small">Change Sidebar Color</Typography>
+                    <div className="flex items-center justify-center gap-2">
+                      <input
+                        type="text"
+                        value={sidebarColor}
+                        onChange={(e) => handleColorChange('sidebar', e)}
+                        className="border rounded px-2 py-1 w-24 text-center text-xs"
+                        placeholder="#222431"
+                      />
+                      <label className="relative">
+                        <input
+                          type="color"
+                          value={sidebarColor}
+                          onChange={(e) => handleColorChange('sidebar', e)}
+                          className="absolute inset-0 opacity-0 cursor-pointer"
+                        />
+                        <div
+                          className="h-4 w-4 rounded-full border-2"
+                          style={{ backgroundColor: sidebarColor }}
+                          title="Pick color"
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Tabs Color */}
+                  <div className="flex flex-col md:flex-row gap-4 md:gap-9 w-full">
+                    <Typography variant="body-small">Change Tabs Color</Typography>
+                    <div className="flex items-center justify-center gap-2">
+                      <input
+                        type="text"
+                        value={tabsColor}
+                        onChange={(e) => handleColorChange('tabs', e)}
+                        className="border rounded px-2 py-1 w-24 text-center text-xs"
+                        placeholder="#393a46"
+                      />
+                      <label className="relative">
+                        <input
+                          type="color"
+                          value={tabsColor}
+                          onChange={(e) => handleColorChange('tabs', e)}
+                          className="absolute inset-0 opacity-0 cursor-pointer"
+                        />
+                        <div
+                          className="h-4 w-4 rounded-full border-2"
+                          style={{ backgroundColor: tabsColor }}
+                          title="Pick color"
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col md:flex-row gap-4 md:gap-9 w-full">
+                    <Typography variant="body-small">Change Tabs Text Color</Typography>
+                    <div className="flex items-center justify-center gap-2">
+                      <input
+                        type="text"
+                        // value={tabsColor}
+                        // onChange={(e) => handleColorChange('tabs', e)}
+                        className="border rounded px-2 py-1 w-24 text-center text-xs"
+                        placeholder="#393a46"
+                      />
+                      <label className="relative">
+                        <input
+                          type="color"
+                          // value={tabsColor}
+                          // onChange={(e) => handleColorChange('tabs', e)}
+                          className="absolute inset-0 opacity-0 cursor-pointer"
+                        />
+                        <div
+                          className="h-4 w-4 rounded-full border-2"
+                          style={{ backgroundColor: tabsColor }}
+                          title="Pick color"
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col md:flex-row gap-4 md:gap-9 w-full">
+                    <Typography variant="body-small">Change Button Text Color</Typography>
+                    <div className="flex items-center justify-center gap-2">
+                      <input
+                        type="text"
+                        // value={tabsColor}
+                        // onChange={(e) => handleColorChange('tabs', e)}
+                        className="border rounded px-2 py-1 w-24 text-center text-xs"
+                        placeholder="#393a46"
+                      />
+                      <label className="relative">
+                        <input
+                          type="color"
+                          // value={tabsColor}
+                          // onChange={(e) => handleColorChange('tabs', e)}
+                          className="absolute inset-0 opacity-0 cursor-pointer"
+                        />
+                        <div
+                          className="h-4 w-4 rounded-full border-2"
+                          style={{ backgroundColor: tabsColor }}
+                          title="Pick color"
+                        />
+                      </label>
+                    </div>
                   </div>
                 </div>
 
-                {/* Sidebar Color */}
-                <div className="flex flex-col md:flex-row gap-4 w-full items-center justify-center">
-                  <Typography variant="body-small" className="flex flex-col">
-                    Change Sidebar Color
-                  </Typography>
-                  <div className="flex items-center justify-center gap-2">
-                    <input
-                      type="text"
-                      value={sidebarColor}
-                      onChange={(e) => handleColorChange('sidebar', e)}
-                      className="border rounded px-2 py-1 w-24 text-center text-xs"
-                      placeholder="#FF5C23"
-                    />
-                    <div className="h-4 w-4 rounded-full border-2" style={{ backgroundColor: sidebarColor }} />
+                <div className="grid grid-cols-1 w-max px-6 py-6 items-start justify-start gap-10 box-shadow rounded-lg overflow-auto no-scrollbar">
+                  <div className="flex flex-col md:flex-row gap-4 md:gap-9 w-full">
+                    <Typography variant="body-small">Change Tabs Hover Color</Typography>
+                    <div className="flex items-center justify-center gap-2">
+                      <input
+                        type="text"
+                        // value={tabsColor}
+                        // onChange={(e) => handleColorChange('tabs', e)}
+                        className="border rounded px-2 py-1 w-24 text-center text-xs"
+                        placeholder="#393a46"
+                      />
+                      <label className="relative">
+                        <input
+                          type="color"
+                          // value={tabsColor}
+                          // onChange={(e) => handleColorChange('tabs', e)}
+                          className="absolute inset-0 opacity-0 cursor-pointer"
+                        />
+                        <div
+                          className="h-4 w-4 rounded-full border-2"
+                          style={{ backgroundColor: tabsColor }}
+                          title="Pick color"
+                        />
+                      </label>
+                    </div>
                   </div>
-                </div>
 
-                {/* Tabs Color */}
-                <div className="flex flex-col md:flex-row gap-4 md:gap-9 w-full items-center justify-center">
-                  <Typography variant="body-small" className="flex flex-col">
-                    Change Tabs Color
-                  </Typography>
-                  <div className="flex items-center justify-center gap-2">
-                    <input
-                      type="text"
-                      value={tabsColor}
-                      onChange={(e) => handleColorChange('tabs', e)}
-                      className="border rounded px-2 py-1 w-24 text-center text-xs"
-                      placeholder="#FF5C23"
-                    />
-                    <div className="h-4 w-4 rounded-full border-2" style={{ backgroundColor: tabsColor }} />
+                  <div className="flex flex-col md:flex-row gap-4 md:gap-9 w-full">
+                    <Typography variant="body-small">Change Tabs Text Hover Color</Typography>
+                    <div className="flex items-center justify-center gap-2">
+                      <input
+                        type="text"
+                        // value={tabsColor}
+                        // onChange={(e) => handleColorChange('tabs', e)}
+                        className="border rounded px-2 py-1 w-24 text-center text-xs"
+                        placeholder="#393a46"
+                      />
+                      <label className="relative">
+                        <input
+                          type="color"
+                          // value={tabsColor}
+                          // onChange={(e) => handleColorChange('tabs', e)}
+                          className="absolute inset-0 opacity-0 cursor-pointer"
+                        />
+                        <div
+                          className="h-4 w-4 rounded-full border-2"
+                          style={{ backgroundColor: tabsColor }}
+                          title="Pick color"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                  <div className="flex flex-col md:flex-row gap-4 md:gap-9 w-full">
+                    <Typography variant="body-small">Change Button Hover Color</Typography>
+                    <div className="flex items-center justify-center gap-2">
+                      <input
+                        type="text"
+                        // value={tabsColor}
+                        // onChange={(e) => handleColorChange('tabs', e)}
+                        className="border rounded px-2 py-1 w-24 text-center text-xs"
+                        placeholder="#393a46"
+                      />
+                      <label className="relative">
+                        <input
+                          type="color"
+                          // value={tabsColor}
+                          // onChange={(e) => handleColorChange('tabs', e)}
+                          className="absolute inset-0 opacity-0 cursor-pointer"
+                        />
+                        <div
+                          className="h-4 w-4 rounded-full border-2"
+                          style={{ backgroundColor: tabsColor }}
+                          title="Pick color"
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col md:flex-row gap-4 md:gap-9 w-full">
+                    <Typography variant="body-small">Change Button Text Hover Color</Typography>
+                    <div className="flex items-center justify-center gap-2">
+                      <input
+                        type="text"
+                        // value={tabsColor}
+                        // onChange={(e) => handleColorChange('tabs', e)}
+                        className="border rounded px-2 py-1 w-24 text-center text-xs"
+                        placeholder="#393a46"
+                      />
+                      <label className="relative">
+                        <input
+                          type="color"
+                          // value={tabsColor}
+                          // onChange={(e) => handleColorChange('tabs', e)}
+                          className="absolute inset-0 opacity-0 cursor-pointer"
+                        />
+                        <div
+                          className="h-4 w-4 rounded-full border-2"
+                          style={{ backgroundColor: tabsColor }}
+                          title="Pick color"
+                        />
+                      </label>
+                    </div>
                   </div>
                 </div>
               </div>

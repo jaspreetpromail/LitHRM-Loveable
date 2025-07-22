@@ -215,7 +215,7 @@ const Employees = () => {
                   <tr
                     onClick={() => navigate('/employees/employee-details/' + user.id)}
                     key={user.id}
-                    className="hover:bg-[#F2F2F2]"
+                    className="hover:bg-[#F2F2F2]" 
                   >
                     <td className="pl-5 p-2">
                       <div className="flex gap-3 items-center">
