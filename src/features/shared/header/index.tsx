@@ -17,6 +17,7 @@ import EmployeeChangePassword from './components/employee-change-password';
 import Logout from './logout';
 import { useRouteNavigator } from '@/hooks';
 import { resetStoreWithoutAuth } from '@/stores';
+import Profile from './components/profile';
 
 interface CommonProps {
   children: ReactNode;
@@ -79,7 +80,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleProfileClick}>
+                <DropdownMenuItem onClick={()=> onDialogChange('profile',true)}>
                   <Typography variant="small">Profile</Typography>
                 </DropdownMenuItem>
                 {user?.role?.code !== 'SUPER_ADMIN' && (
@@ -100,6 +101,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
             )}
           </div>
         </div>
+        <Profile dialogKey='profile' />
         <Logout dialogKey="logout" />
         <EmployeeChangePassword dialogKey="emp-change-password" />
       </header>

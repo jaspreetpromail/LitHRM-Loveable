@@ -56,6 +56,8 @@ const useClientsStore = createEntityStore<any>('clients');
 const usePermissionsStore = createEntityStore<any>('permissions');
 const usePlansStore = createEntityStore<any>('plans');
 const useCardsStore = createEntityStore<any>('cards');
+const useProfileStore = createEntityStore<any>('profile');
+
 
 const resetStore = () => {
   useWeeklyAttendanceChartStore.getState().reset?.();
@@ -100,7 +102,8 @@ const resetStore = () => {
   usePlansStore.getState().reset?.();
   useTaskStore.getState().reset?.();
   useCardsStore.getState().reset?.();
-};
+  useProfileStore.getState().reset?.();
+}
 
 const resetStoreWithoutAuth = () => {
   useWeeklyAttendanceChartStore.getState().reset?.();
@@ -187,4 +190,5 @@ export {
   useWeeklyAttendanceChartStore,
   useWorkShiftStore,
   usePermissionsStore,
+  useProfileStore
 };
