@@ -12,7 +12,7 @@ import LeaveAction from '@/features/leaves/components/leave-action';
 import { useActionStore } from '@/features/leaves/components/toggle-store';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { create, search } from '@/http/generic-api';
-import { useDialogStore, useLeavePendigsStore, useLeaveStore } from '@/stores';
+import { useAuthStore, useDialogStore, useLeavePendigsStore, useLeaveStore } from '@/stores';
 import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
@@ -28,36 +28,36 @@ interface IRequestStatus {
 }
 
 const EmployeeDashboard = () => {
-  const projects = [
-    {
-      id: 1,
-      title: 'Politic Me',
-      status: 'AtRisk',
-      message: 'Bumblebee Global Visa & Passport Services will help travelers who need renew passports.',
-      date: '07 Oct, 2020',
-    },
-    {
-      id: 2,
-      title: 'Bumble Bee',
-      status: 'OnTrack',
-      message: 'Bumblebee Global Visa & Passport Services will help travelers who need renew passports.',
-      date: '07 Oct, 2020',
-    },
-    {
-      id: 3,
-      title: 'OnTrack',
-      status: 'TobeStarted',
-      message: 'Love clubbing together with friends, family to buy a group gift for a special someone.',
-      date: '05 Oct, 2020',
-    },
-    {
-      id: 4,
-      title: 'OnTrack',
-      status: 'TobeStarted',
-      message: 'Love clubbing together with friends, family to buy a group gift for a special someone.',
-      date: '05 Oct, 2020',
-    },
-  ];
+  // const projects = [
+  //   {
+  //     id: 1,
+  //     title: 'Politic Me',
+  //     status: 'AtRisk',
+  //     message: 'Bumblebee Global Visa & Passport Services will help travelers who need renew passports.',
+  //     date: '07 Oct, 2020',
+  //   },
+  //   {
+  //     id: 2,
+  //     title: 'Bumble Bee',
+  //     status: 'OnTrack',
+  //     message: 'Bumblebee Global Visa & Passport Services will help travelers who need renew passports.',
+  //     date: '07 Oct, 2020',
+  //   },
+  //   {
+  //     id: 3,
+  //     title: 'OnTrack',
+  //     status: 'TobeStarted',
+  //     message: 'Love clubbing together with friends, family to buy a group gift for a special someone.',
+  //     date: '05 Oct, 2020',
+  //   },
+  //   {
+  //     id: 4,
+  //     title: 'OnTrack',
+  //     status: 'TobeStarted',
+  //     message: 'Love clubbing together with friends, family to buy a group gift for a special someone.',
+  //     date: '05 Oct, 2020',
+  //   },
+  // ];
 
   const { entities: leaves, setEntities } = useLeaveStore();
   const { entities, setEntities: setPendingEntities } = useLeavePendigsStore();
@@ -65,6 +65,7 @@ const EmployeeDashboard = () => {
   const { onDialogChange } = useDialogStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
   const { loading: permisonLoading, hasPermission } = usePermissionService('leaves');
+  const user = useAuthStore((store) => store.user);
 
   const fetch = async () => {
     const today = new Date();
@@ -128,7 +129,7 @@ const EmployeeDashboard = () => {
             <div className="flex items-center gap-2">
               <div>
                 <h3 className="text-[#52575D] text-xs text-end">Last In </h3>
-                <p className="text-primary text-xs">Today | 10:15 AM</p>
+                <p className="text-primary text-xs">{dateUtil(user?.updatedAt).format('hh:mm a')}</p>
               </div>
               <div>
                 <img onClick={checkInOut} src="/images/logout.svg" className="h-6 w-6" />
@@ -147,7 +148,7 @@ const EmployeeDashboard = () => {
                 <img className="w-4 h-4" src="/images/sidebar-inactive/whiteCalendar.svg" />
                 <h3 className="text-xs">07 Oct, 2020 10:30 AM</h3>
               </div>
-              <h4 className="pb-2 text-xs">Hello, Johnson Marshall</h4>
+              <h4 className="pb-2 text-xs">Hello, {user?.fullName || 'Not Available'}</h4>
               <p className="text-sm font-bold">Manage all task related activities</p>
             </div>
             <div>
@@ -357,8 +358,8 @@ const EmployeeDashboard = () => {
           <div className="flex flex-col md:flex-row gap-2 mb-4">
             <div className="flex-1 bg-[#FF7476] bg-cover bg-center text-[#FFFFFF] px-4 pt-4 mr-4 h-24 rounded-2xl">
               <div className="flex justify-between items-end mb-4">
-                <h2 className="text-2xl font-bold">27</h2>
-                <h4 className="text-xs">+3</h4>
+                <h2 className="text-2xl font-bold">0</h2>
+                <h4 className="text-xs">0</h4>
               </div>
               <div>
                 <p className="text-xs">Deadlines</p>
@@ -367,8 +368,8 @@ const EmployeeDashboard = () => {
 
             <div className="flex-1 bg-gradient-to-b from-[#FFCE00] to-[#FEBE73] bg-cover bg-center text-[#FFFFFF] px-4 pt-4 mr-4 h-24 rounded-2xl">
               <div className="flex justify-between items-end mb-4">
-                <h2 className="text-2xl font-bold">5</h2>
-                <h4 className="text-xs">-3</h4>
+                <h2 className="text-2xl font-bold">0</h2>
+                <h4 className="text-xs">0</h4>
               </div>
               <div>
                 <p className="text-xs">At Risk</p>
@@ -376,15 +377,16 @@ const EmployeeDashboard = () => {
             </div>
             <div className=" flex-1 bg-gradient-to-b from-[#B3B8BD] to-[#676B70] bg-cover bg-center text-[#FFFFFF] px-4 pt-4 mr-4 h-24 rounded-2xl">
               <div className="flex justify-between items-end mb-4">
-                <h2 className="text-2xl font-bold">2</h2>
-                <h4 className="text-xs">+1</h4>
+                <h2 className="text-2xl font-bold">0</h2>
+                <h4 className="text-xs">0</h4>
               </div>
               <div>
                 <p className="text-xs">To Be Started</p>
               </div>
             </div>
           </div>
-          <div className="bg-white shadow-md shadow-[#0000001C] mb-6 rounded-lg ">
+
+          {/* <div className="bg-white shadow-md shadow-[#0000001C] mb-6 rounded-lg ">
             <div className="h-12 flex justify-between items-center pl-5 p-1 border-b">
               <h2 className="text-[#1C1D1E] text-sm font-bold">Projects Timeline Overview</h2>
             </div>
@@ -411,7 +413,7 @@ const EmployeeDashboard = () => {
               ))}
               <div className="fixed right-3 bottom-1"></div>
             </div>
-          </div>
+          </div> */}
         </div>
       </div>
       <CheckInOut dialogKey="checkInOut" />

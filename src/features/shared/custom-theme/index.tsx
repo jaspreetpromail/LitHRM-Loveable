@@ -88,7 +88,7 @@ export function SetCustomTheme({ organization }: { organization: string }) {
     }
   };
   useEffect(() => {
-    if (user?.role.code !== 'SUPER_ADMIN' && user?.organization?.id) {
+    if (user?.role?.code !== 'SUPER_ADMIN' && user?.organization?.id) {
       fetchThemeCustomization();
     }
   }, [user]);

@@ -59,7 +59,7 @@ const Employees = () => {
       const response = await search<IEmployee>('profiles', {
         pageNo,
         pageSize,
-        query: { status: 'active', ...filters },
+        query: { ...filters },
       });
       if (response) setEntities(response);
     } catch (error) {
@@ -89,7 +89,7 @@ const Employees = () => {
     setFilters({ status: value });
   };
 
-   const uploadFile = () => {
+  const uploadFile = () => {
     onDialogChange('upload-file', true);
   };
 
@@ -173,9 +173,9 @@ const Employees = () => {
         />
         <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-5 xl:col-span-1">
           {/* {hasPermission('importEmployee') && ( */}
-            <Button variant="primary" className="w-max" onClick={uploadFile}>
-              Import
-            </Button>
+          <Button variant="primary" className="w-max" onClick={uploadFile}>
+            Import
+          </Button>
           {/* )} */}
           {hasPermission('create') && (
             <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
@@ -215,7 +215,7 @@ const Employees = () => {
                   <tr
                     onClick={() => navigate('/employees/employee-details/' + user.id)}
                     key={user.id}
-                    className="hover:bg-[#F2F2F2]" 
+                    className="hover:bg-[#F2F2F2]"
                   >
                     <td className="pl-5 p-2">
                       <div className="flex gap-3 items-center">
@@ -251,7 +251,12 @@ const Employees = () => {
                       </div>
                     </td>
                     <td align="center" className="p-2">
-                      <span className="text-xs w-max text-green-500 bg-green-100 rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center">
+                      <span
+                        className={cn('px-4 py-2 text-xs rounded-2xl capitalize transition-colors', {
+                          'bg-red-100 text-red-500 hover:bg-red-200': user?.user?.status === 'deleted',
+                          'bg-green-100 text-green-500 hover:bg-green-200': user?.user?.status === 'active',
+                        })}
+                      >
                         {user?.user?.status}
                       </span>
                     </td>
@@ -317,7 +322,7 @@ const Employees = () => {
           setPageSize={setPageSize}
         />
       )}
-      <UploadFile refetch={fetch} dialogKey='upload-file' />
+      <UploadFile refetch={fetch} dialogKey="upload-file" />
       <DeleteEmployee dialogKey="deleteEmployee" fetch={fetch} />
     </Fragment>
   );

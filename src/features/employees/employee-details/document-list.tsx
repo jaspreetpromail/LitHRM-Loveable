@@ -94,7 +94,7 @@ const DocumentList = ({ id }: { id: string }) => {
                             size={'sm'}
                             variant={'outline'}
                             className="box-shadow"
-                            onClick={() => onDialogChange('doc-details', true, { id: item.id })}
+                            onClick={() => onDialogChange('upload-documents', true, { id: item.id })}
                           >
                             <Edit size={16} />
                           </Button>
