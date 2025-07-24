@@ -1,9 +1,12 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
+import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { search } from '@/http/generic-api';
-import { useAuthStore, useDialogStore, useManageLeaveTypeStore, useSidebarStore } from '@/stores';
+import { usePermissionService } from '@/services/permisions';
+import { useDialogStore, useManageLeaveTypeStore, useSidebarStore } from '@/stores';
 import { ILeaveType } from '@/types/leave-management';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
@@ -12,9 +15,6 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEditLeaveTypesForm from './components/add-edit-leavetypes.form';
 import DeleteLeaveType from './components/delete-leave-type';
-import SEO from '@/components/common/seo';
-import { Badge } from '@/components/ui/badge';
-import { usePermissionService } from '@/services/permisions';
 
 const LeaveTypes = () => {
   const { expanded } = useSidebarStore();

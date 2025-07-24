@@ -31,7 +31,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     default: false,
     name: 'profiles',
-    roles: ['ORGANIZATION', 'EMPLOYEE'],
+    roles: ['ORGANIZATION'],
   },
   {
     path: Paths.ATTENDANCE,
@@ -165,7 +165,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'noticeBoard',
     default: true,
-    roles: ['ORGANIZATION','EMPLOYEE'],
+    roles: ['ORGANIZATION', 'EMPLOYEE'],
   },
   {
     path: Paths.POLICIES,
@@ -209,6 +209,16 @@ const SIDEBAR_ITEMS = [
     name: 'workWeekAndShifts',
     roles: ['ORGANIZATION'],
     default: false,
+  },
+
+  {
+    path: Paths.PERMISSION,
+    title: 'Roles',
+    extras: false,
+    options: [],
+    name: 'permissions',
+    default: true,
+    roles: ['ORGANIZATION'],
   },
 
   {

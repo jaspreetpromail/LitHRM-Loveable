@@ -140,7 +140,7 @@ const AdminLeaveBalance = () =>
             placeholder="Search..."
           />
           <FilterSelect className="w-full" placeholder="Filter" options={leaveTypeOptions} onChange={onSelectChange} />
-          {role !== 'EMPLOYEE' && (
+          {/* {role !== 'EMPLOYEE' && ( */}
             <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
               {hasPermission('create') && (
                 <Button variant="primary" className="w-max gap-2" onClick={leaveBalanceAdd}>
@@ -148,7 +148,7 @@ const AdminLeaveBalance = () =>
                 </Button>
               )}
             </div>
-          )}
+          {/* // )} */}
         </div>
 
         {!requestLoading ? (
@@ -232,7 +232,7 @@ const AdminLeaveBalance = () =>
                       </td>
 
                       <td align="center" className="p-2 text-end">
-                        {role !== 'EMPLOYEE' && (
+                        {/* {role !== 'EMPLOYEE' && ( */}
                           <div className="flex gap-2 justify-end pr-3">
                             {hasPermission('update') && (
                               <Button
@@ -261,7 +261,7 @@ const AdminLeaveBalance = () =>
                               </Button>
                             )}
                           </div>
-                        )}
+                        {/* // )} */}
                       </td>
                     </tr>
                   ))}

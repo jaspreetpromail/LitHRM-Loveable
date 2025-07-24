@@ -26,7 +26,7 @@ export const permissionRoutes = [
     element: <PermissinPage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
+      isAuthenticated && ['SUPER_ADMIN', 'ORGANIZATION'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
   {
@@ -34,7 +34,7 @@ export const permissionRoutes = [
     element: <AddPage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
+      isAuthenticated && ['SUPER_ADMIN', 'ORGANIZATION'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
   {
@@ -42,7 +42,7 @@ export const permissionRoutes = [
     element: <AddPage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
+      isAuthenticated && ['SUPER_ADMIN', 'ORGANIZATION'].includes(user?.role?.code ?? ''),
     redirectRoute: Paths.LOGIN,
   },
 ];
