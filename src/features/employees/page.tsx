@@ -263,9 +263,10 @@ const Employees = () => {
                     <td align="center" className="p-2">
                       <Button
                         onClick={(e) => {
-                          handleAccessEmployee(user?.user?.id || ''), e.stopPropagation();
+                          handleAccessEmployee(user?.user?.id || '');
+                          e.stopPropagation();
                         }}
-                        disabled={admin_user?.role?.code === 'SUPER_ADMIN'}
+                        disabled={admin_user?.role?.code === 'SUPER_ADMIN' || user?.user?.status === 'deleted'}
                         variant={'default'}
                         className={cn(
                           'text-xs w-auto rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center text-green-500 bg-green-100 hover:bg-green-200',

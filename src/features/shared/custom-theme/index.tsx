@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useThemeStore } from '@/stores/theme';
 import { get } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
+
 interface BrandingConfig {
   favicon: string;
   sideBarLogo: string;
@@ -11,11 +12,30 @@ interface BrandingConfig {
   sidebarTabsColor: string;
   tabsColor: string;
   organization: string;
+
+  tabsTextColor: string;
+  tabsHoverColor: string;
+  tabsTextHoverColor: string;
+  buttonHoverColor: string;
+  buttonTextColor: string;
+  buttonTextHoverColor: string;
 }
+
 export function SetCustomTheme({ organization }: { organization: string }) {
   const { updateTheme } = useThemeStore();
   const { user } = useAuthStore();
-  const updateGlobalStyles = (newPrimaryColor: string, newSidebarColor: string, newTabsColor: string) => {
+  const updateGlobalStyles = (settings: BrandingConfig) => {
+    const {
+      primaryColor,
+      sidebarColor,
+      tabsColor,
+      tabsHoverColor,
+      tabsTextHoverColor,
+      tabsTextColor,
+      buttonHoverColor,
+      buttonTextColor,
+      buttonTextHoverColor,
+    } = settings;
     let styleSheet = document.getElementById('dynamic-colors-style') as HTMLStyleElement | null;
     if (!styleSheet) {
       styleSheet = document.createElement('style');
@@ -24,13 +44,24 @@ export function SetCustomTheme({ organization }: { organization: string }) {
     }
     styleSheet.innerText = `
         :root {
-          --primary-color: ${newPrimaryColor};
-          --sidebar-color: ${newSidebarColor};
-          --tabs-color: ${newTabsColor};
+          --primary-color: ${primaryColor};
+          --sidebar-color: ${sidebarColor};
+          --tabs-color: ${tabsColor};
+          --tabs-hover-color: ${tabsHoverColor};
+          --tabs-text-color: ${tabsTextColor};
+          --tabs-text-hover-color: ${tabsTextHoverColor};
+          --button-text-color: ${buttonTextColor};
+          --button-hover-color: ${buttonHoverColor}
+          --button-text-hover-color: ${buttonTextHoverColor}
         }
-        .bg-primary {
-          background-color: var(--primary-color);
+         .bg-primary {
+           background-color: var(--primary-color);
+           color: var(--button-text-color);
         }
+        .bg-primary:hover {
+           background-color: var(--button-hover-color);
+           color: var(--button-text-hover-color);
+      }
         .hover-primary:hover {
           background-color: var(--primary-color);
         }
@@ -45,7 +76,13 @@ export function SetCustomTheme({ organization }: { organization: string }) {
         }
         .bg-sidebar-tab-color {
           background-color: var(--tabs-color);
+          color: var(--tabs-text-color);
+          &:hover {
+            background-color: var(--tabs-hover-color);
+            color: var(--tabs-text-hover-color);
+          }
         }
+          
       `;
   };
   const updateFavicon = (favicon: string) => {
@@ -74,16 +111,14 @@ export function SetCustomTheme({ organization }: { organization: string }) {
       const effectiveConfig = {
         ...defaults,
         ...response,
-        primaryColor: response.primaryColor || defaults.primaryColor,
-        sidebarColor: response.sidebarColor || defaults.sidebarColor,
-        tabsColor: response.tabsColor || defaults.tabsColor,
-        favicon: response.favicon || defaults.favicon,
       };
+      if (response?.favicon) {
+        updateFavicon(response.favicon);
+      }
       updateTheme(effectiveConfig);
-      updateGlobalStyles(effectiveConfig.primaryColor, effectiveConfig.sidebarColor, effectiveConfig.tabsColor);
+      updateGlobalStyles(effectiveConfig);
     } catch (error) {
       console.error('Failed to load theme customization:', error);
-      updateGlobalStyles('#F28E1C', '#222431', '#393A46');
       updateFavicon('/favicon.ico');
     }
   };

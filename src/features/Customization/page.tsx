@@ -25,7 +25,7 @@ interface CustomizationResponse {
   buttonHoverColor: string;
   buttonTextColor: string;
   buttonTextHoverColor: string;
-}
+} 
 
 const Customization = () => {
   const { expanded } = useSidebarStore();
@@ -73,7 +73,7 @@ const Customization = () => {
     buttonHover: string,
     buttonTextHover: string,
   ) => {
-    console.log('Applying tabsTextColor:', tabsText); // Debug CSS variable
+    console.log('Applying tabsTextColor:', tabsText);
     document.documentElement.style.setProperty('--primary-color', primary);
     document.documentElement.style.setProperty('--sidebar-color', sidebar);
     document.documentElement.style.setProperty('--tabs-color', tabs);
@@ -83,7 +83,6 @@ const Customization = () => {
     document.documentElement.style.setProperty('--tabs-text-hover-color', tabsTextHover);
     document.documentElement.style.setProperty('--button-hover-color', buttonHover);
     document.documentElement.style.setProperty('--button-text-hover-color', buttonTextHover);
-    // NEW: Fallback to ensure text-basic uses tabsTextColor
     document.documentElement.style.setProperty('--text-basic', tabsText);
   };
 
@@ -108,39 +107,129 @@ const Customization = () => {
     switch (colorType) {
       case 'primaryColor':
         setPrimaryColor(newColor);
-        applyColors(newColor, sidebarColor, tabsColor, tabsTextColor, buttonTextColor, tabsHoverColor, tabsTextHoverColor, buttonHoverColor, buttonTextHoverColor);
+        applyColors(
+          newColor,
+          sidebarColor,
+          tabsColor,
+          tabsTextColor,
+          buttonTextColor,
+          tabsHoverColor,
+          tabsTextHoverColor,
+          buttonHoverColor,
+          buttonTextHoverColor,
+        );
         break;
       case 'sidebarColor':
         setSidebarColor(newColor);
-        applyColors(primaryColor, newColor, tabsColor, tabsTextColor, buttonTextColor, tabsHoverColor, tabsTextHoverColor, buttonHoverColor, buttonTextHoverColor);
+        applyColors(
+          primaryColor,
+          newColor,
+          tabsColor,
+          tabsTextColor,
+          buttonTextColor,
+          tabsHoverColor,
+          tabsTextHoverColor,
+          buttonHoverColor,
+          buttonTextHoverColor,
+        );
         break;
       case 'tabsColor':
         setTabsColor(newColor);
-        applyColors(primaryColor, sidebarColor, newColor, tabsTextColor, buttonTextColor, tabsHoverColor, tabsTextHoverColor, buttonHoverColor, buttonTextHoverColor);
+        applyColors(
+          primaryColor,
+          sidebarColor,
+          newColor,
+          tabsTextColor,
+          buttonTextColor,
+          tabsHoverColor,
+          tabsTextHoverColor,
+          buttonHoverColor,
+          buttonTextHoverColor,
+        );
         break;
       case 'tabsTextColor':
         setTabsTextColor(newColor);
-        applyColors(primaryColor, sidebarColor, tabsColor, newColor, buttonTextColor, tabsHoverColor, tabsTextHoverColor, buttonHoverColor, buttonTextHoverColor);
+        applyColors(
+          primaryColor,
+          sidebarColor,
+          tabsColor,
+          newColor,
+          buttonTextColor,
+          tabsHoverColor,
+          tabsTextHoverColor,
+          buttonHoverColor,
+          buttonTextHoverColor,
+        );
         break;
       case 'buttonTextColor':
         setButtonTextColor(newColor);
-        applyColors(primaryColor, sidebarColor, tabsColor, tabsTextColor, newColor, tabsHoverColor, tabsTextHoverColor, buttonHoverColor, buttonTextHoverColor);
+        applyColors(
+          primaryColor,
+          sidebarColor,
+          tabsColor,
+          tabsTextColor,
+          newColor,
+          tabsHoverColor,
+          tabsTextHoverColor,
+          buttonHoverColor,
+          buttonTextHoverColor,
+        );
         break;
       case 'tabsHoverColor':
         setTabsHoverColor(newColor);
-        applyColors(primaryColor, sidebarColor, tabsColor, tabsTextColor, buttonTextColor, newColor, tabsTextHoverColor, buttonHoverColor, buttonTextHoverColor);
+        applyColors(
+          primaryColor,
+          sidebarColor,
+          tabsColor,
+          tabsTextColor,
+          buttonTextColor,
+          newColor,
+          tabsTextHoverColor,
+          buttonHoverColor,
+          buttonTextHoverColor,
+        );
         break;
       case 'tabsTextHoverColor':
         setTabsTextHoverColor(newColor);
-        applyColors(primaryColor, sidebarColor, tabsColor, tabsTextColor, buttonTextColor, tabsHoverColor, newColor, buttonHoverColor, buttonTextHoverColor);
+        applyColors(
+          primaryColor,
+          sidebarColor,
+          tabsColor,
+          tabsTextColor,
+          buttonTextColor,
+          tabsHoverColor,
+          newColor,
+          buttonHoverColor,
+          buttonTextHoverColor,
+        );
         break;
       case 'buttonHoverColor':
         setButtonHoverColor(newColor);
-        applyColors(primaryColor, sidebarColor, tabsColor, tabsTextColor, buttonTextColor, tabsHoverColor, tabsTextHoverColor, newColor, buttonTextHoverColor);
+        applyColors(
+          primaryColor,
+          sidebarColor,
+          tabsColor,
+          tabsTextColor,
+          buttonTextColor,
+          tabsHoverColor,
+          tabsTextHoverColor,
+          newColor,
+          buttonTextHoverColor,
+        );
         break;
       case 'buttonTextHoverColor':
         setButtonTextHoverColor(newColor);
-        applyColors(primaryColor, sidebarColor, tabsColor, tabsTextColor, buttonTextColor, tabsHoverColor, tabsTextHoverColor, buttonHoverColor, newColor);
+        applyColors(
+          primaryColor,
+          sidebarColor,
+          tabsColor,
+          tabsTextColor,
+          buttonTextColor,
+          tabsHoverColor,
+          tabsTextHoverColor,
+          buttonHoverColor,
+          newColor,
+        );
         break;
     }
   };
@@ -202,7 +291,17 @@ const Customization = () => {
         setButtonTextColor(newButtonText);
         setButtonTextHoverColor(newButtonTextHover);
 
-        applyColors(newPrimary, newSidebar, newTabs, newTabsText, newButtonText, newTabsHover, newTabsTextHover, newButtonHover, newButtonTextHover);
+        applyColors(
+          newPrimary,
+          newSidebar,
+          newTabs,
+          newTabsText,
+          newButtonText,
+          newTabsHover,
+          newTabsTextHover,
+          newButtonHover,
+          newButtonTextHover,
+        );
 
         updateTheme({
           primaryColor: newPrimary,
@@ -296,7 +395,17 @@ const Customization = () => {
     setValue('buttonTextHoverColor', newButtonTextHover);
 
     console.log('Setting form value for tabsTextColor:', newTabsText); // Debug form value
-    applyColors(newPrimary, newSidebar, newTabs, newTabsText, newButtonText, newTabsHover, newTabsTextHover, newButtonHover, newButtonTextHover);
+    applyColors(
+      newPrimary,
+      newSidebar,
+      newTabs,
+      newTabsText,
+      newButtonText,
+      newTabsHover,
+      newTabsTextHover,
+      newButtonHover,
+      newButtonTextHover,
+    );
 
     console.log('Theme State on Mount:', {
       primaryColor: newPrimary,
@@ -620,7 +729,7 @@ const Customization = () => {
               </div>
 
               <div className="flex h-full items-end justify-center">
-                <LoadingButton isLoading={loading} className="py-2 px-14 mt-20 font-bold">
+                <LoadingButton isLoading={loading} className="py-2 px-14 mt-20 font-bold hover:bg-primary">
                   Submit
                 </LoadingButton>
               </div>

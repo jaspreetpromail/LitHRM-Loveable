@@ -35,9 +35,9 @@ const Salary = () => {
   const navigate = useNavigate();
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
-  const [loading, setLoading] = useState<boolean>(false);
+  const [isLoading, setLoading] = useState<boolean>(false);
   const { filters, setFilters, setEntities, entities, pageNo, pageSize, reset } = useSalaryStore();
-  const { hasPermission } = usePermissionService('salaries');
+  const { loading, hasPermission } = usePermissionService('salaries');
 
   const onSearch = (value: string) => {
     setFilters({ employeeName: value });
@@ -97,7 +97,7 @@ const Salary = () => {
         </div>
       </div>
 
-      {!loading ? (
+      {!isLoading ? (
         <Fragment>
           <div
             className={cn(
@@ -182,7 +182,7 @@ const Salary = () => {
                               e.stopPropagation();
                               navigate(`${Paths.SALARY}/${salary?.id}`);
                             }}
-                            className="border-primary"
+                            className="border-primary" 
                           >
                             <Edit size={16} />
                           </Button>

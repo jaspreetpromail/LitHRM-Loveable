@@ -251,7 +251,7 @@ const PersonalInformation = () => {
           />
         </div>
         <div className="flex items-center justify-center">
-          <LoadingButton className="bg-primary py-3 px-20 text-white font-bold rounded hover:bg-primary">
+          <LoadingButton className="bg-primary py-3 px-20 text-white font-bold rounded">
             Continue
           </LoadingButton>
         </div>

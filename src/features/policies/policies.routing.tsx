@@ -43,7 +43,7 @@ export const policiesRoutes = [
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
       isAuthenticated && ['ORGANIZATION', 'EMPLOYEE'].includes(user?.role?.code ?? ''),
-    redirectRoute: Paths.LOGIN,
+    redirectRoute: Paths.LOGIN, 
   },
 
   {

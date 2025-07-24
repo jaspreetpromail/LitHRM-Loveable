@@ -31,7 +31,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     default: false,
     name: 'profiles',
-    roles: ['ORGANIZATION'],
+    roles: ['ORGANIZATION', 'EMPLOYEE'],
   },
   {
     path: Paths.ATTENDANCE,
@@ -52,6 +52,52 @@ const SIDEBAR_ITEMS = [
     name: 'timeLines',
     roles: ['ORGANIZATION'],
   },
+  // employee routes
+
+  {
+    path: Paths.LEAVES_LIST,
+    title: 'Leaves',
+    extras: true,
+    name: 'leaves',
+    default: false,
+    roles: ['EMPLOYEE'],
+    options: [
+      {
+        path: Paths.LEAVES_LIST,
+        title: 'Leave Apply',
+        extras: true,
+        name: 'leaves',
+        default: false,
+        roles: ['EMPLOYEE'],
+      },
+      {
+        path: Paths.LEAVE_TYPES,
+        title: 'Leave Types',
+        extras: true,
+        name: 'leaveTypes',
+        default: false,
+        roles: ['EMPLOYEE'],
+      },
+      {
+        path: Paths.LEAVE_BALANCE,
+        title: 'Leave Balance',
+        extras: true,
+        options: [],
+        name: 'leaveBalances',
+        default: false,
+        roles: ['EMPLOYEE'],
+      },
+      {
+        path: Paths.LEAVE_NOTICE_RULE,
+        title: 'Leave Rules',
+        extras: true,
+        name: 'leaveRules',
+        defalut: false,
+        roles: ['EMPLOYEE'],
+      },
+    ],
+  },
+
   {
     path: Paths.LEAVES,
     title: 'Leaves',
@@ -119,7 +165,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'noticeBoard',
     default: true,
-    roles: ['ORGANIZATION'],
+    roles: ['ORGANIZATION','EMPLOYEE'],
   },
   {
     path: Paths.POLICIES,
@@ -228,39 +274,20 @@ const SIDEBAR_ITEMS = [
   // employee routes
 
   {
-    path: Paths.LEAVES_LIST,
-    title: 'Leaves',
-    extras: true,
-    name: 'leaves',
-    default: false,
-    roles: ['EMPLOYEE'],
-    options: [
-      {
-        path: Paths.LEAVE_BALANCE,
-        title: 'Leave Balance',
-        extras: false,
-        options: [],
-        name: 'leaveBalances',
-        default: false,
-        roles: ['EMPLOYEE'],
-      },
-      {
-        path: Paths.LEAVES_LIST,
-        title: 'Leave Apply',
-        extras: true,
-        name: 'leaves',
-        default: false,
-        roles: ['EMPLOYEE'],
-      },
-    ],
-  },
-
-  {
     path: Paths.EMPLOYEE_RATING,
     title: 'Rating',
     extras: false,
     options: [],
     name: 'rating',
+    default: false,
+    roles: ['EMPLOYEE'],
+  },
+  {
+    path: Paths.SALARY,
+    title: 'Salary',
+    extras: false,
+    options: [],
+    name: 'salaries',
     default: false,
     roles: ['EMPLOYEE'],
   },
@@ -283,14 +310,92 @@ const SIDEBAR_ITEMS = [
     roles: ['EMPLOYEE'],
   },
   {
+    path: Paths.PROJECTS,
+    title: 'Projects',
+    extras: false,
+    options: [],
+    name: 'projects',
+    default: false,
+    roles: ['EMPLOYEE'],
+  },
+  {
     path: Paths.CALENDAR,
     title: 'Calendar',
     extras: false,
     options: [],
     default: false,
-    name: 'calendar',
+    name: 'holidays',
     roles: ['EMPLOYEE'],
   },
+  {
+    path: Paths.WORK_SHIFT,
+    title: 'Work Shift',
+    extras: false,
+    options: [],
+    name: 'workWeekAndShifts',
+    roles: ['EMPLOYEE'],
+    default: false,
+  },
+  {
+    path: Paths.ADMINISTRATOR,
+    title: 'Administrator',
+    extras: true,
+    name: 'administrator',
+    default: false,
+    roles: ['EMPLOYEE'],
+    options: [
+      {
+        path: Paths.DEPARTMENT,
+        title: 'Department',
+        extras: false,
+        default: false,
+        name: 'departments',
+      },
+      {
+        path: Paths.DESIGNATION,
+        title: 'Designation',
+        extras: false,
+        default: false,
+        name: 'designations',
+      },
+      {
+        path: Paths.RATING_FACTORS,
+        title: 'Rating Factors',
+        extras: false,
+        default: false,
+        name: 'ratingFactors',
+      },
+      {
+        path: Paths.VALUES,
+        title: 'Values',
+        extras: false,
+        default: false,
+        name: 'ratingValues',
+      },
+      {
+        path: Paths.RATING_MANAGEMENT,
+        title: 'Rating Management',
+        extras: false,
+        default: false,
+        name: 'departmentRatingFactors',
+      },
+      {
+        path: Paths.SALARY_STRUCTURE,
+        title: 'Salary Structure',
+        default: false,
+        name: 'salaryStructureTypes',
+        extras: false,
+      },
+      {
+        path: Paths.CUSTOMIZATION,
+        title: 'Customization',
+        default: false,
+        extras: false,
+        name: 'customizations',
+      },
+    ],
+  },
+
   {
     path: Paths.CLIENTS,
     title: 'Clients',
@@ -426,11 +531,11 @@ const Sidebar = (): JSX.Element => {
           'h-16 flex duration-500 transition-opacity justify-center px-5 pb-5 m-0',
         )}
       >
-       {sideBarLogo ? <img
-          src={sideBarLogo}
-          alt="Sidebar Logo"
-          className="w-[129px] h-[44px] object-contain"
-        /> : <Typography variant='body'>Logo</Typography>}
+        {sideBarLogo ? (
+          <img src={sideBarLogo} alt="Sidebar Logo" className="w-[129px] h-[44px] object-contain" />
+        ) : (
+          <Typography variant="body">Logo</Typography>
+        )}
       </div>
       <div className="flex gap-3 pt-4 flex-col overflow-scroll h-[calc(100dvh-104px)] no-scrollbar ">
         {loading ? (
@@ -463,7 +568,7 @@ const Sidebar = (): JSX.Element => {
                     />
                     <h2
                       className={cn(
-                        'text-sm whitespace-pre duration-500 transition-opacity text-basic group-hover:hidden',
+                        'text-sm whitespace-pre duration-500 transition-opacity group-hover:hidden',
                         !expanded && 'opacity-0 overflow-hidden',
                       )}
                     >
@@ -471,7 +576,7 @@ const Sidebar = (): JSX.Element => {
                     </h2>
                     <h2
                       className={cn(
-                        'text-sm hidden whitespace-pre duration-500 transition-opacity text-theme-basic group-hover:block',
+                        'text-sm hidden whitespace-pre duration-500 transition-opacit group-hover:block',
                         !expanded && 'opacity-0 overflow-hidden',
                       )}
                     >
@@ -519,7 +624,7 @@ const Sidebar = (): JSX.Element => {
                   />
                   <h2
                     className={cn(
-                      'text-sm whitespace-pre duration-500 transition-opacity text-basic group-hover:hidden',
+                      'text-sm whitespace-pre duration-500 transition-opacity group-hover:hidden',
                       !expanded && 'opacity-0 overflow-hidden',
                     )}
                   >
@@ -527,7 +632,7 @@ const Sidebar = (): JSX.Element => {
                   </h2>
                   <h2
                     className={cn(
-                      'text-sm hidden whitespace-pre duration-500 transition-opacity text-theme-basic group-hover:block',
+                      'text-sm hidden whitespace-pre duration-500 transition-opacity group-hover:block',
                       !expanded && 'opacity-0 overflow-hidden',
                     )}
                   >
@@ -565,7 +670,7 @@ const Sidebar = (): JSX.Element => {
                     />
                     <h2
                       className={cn(
-                        'text-xs whitespace-pre duration-500 transition-opacity text-basic group-hover:hidden',
+                        'text-xs whitespace-pre duration-500 transition-opacity group-hover:hidden',
                         !expanded && 'opacity-0 overflow-hidden',
                       )}
                     >
@@ -573,7 +678,7 @@ const Sidebar = (): JSX.Element => {
                     </h2>
                     <h2
                       className={cn(
-                        'text-xs hidden whitespace-pre duration-500 transition-opacity text-theme-basic group-hover:block',
+                        'text-xs hidden whitespace-pre duration-500 transition-opacity group-hover:block',
                         !expanded && 'opacity-0 overflow-hidden',
                       )}
                     >
