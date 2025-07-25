@@ -17,7 +17,7 @@ import AuthTextField from '../components/auth-text-field';
 import { useThemeStore } from '@/stores/theme';
 import { Typography } from '@/components/common/typography';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import Permission from '@/features/permission/components/add-edit-permissions';
+import { IPermission } from '@/types/permissions';
 
 const schema = z.object({
   email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
@@ -55,9 +55,9 @@ const Login = () => {
 
   const fetchPermissions = async () => {
     try {
-      const response = await search<Permission>('permissions', {
+      const response = await search<IPermission>('permissions', {
         serverPaging: false,
-        query: { type: 'both' },
+         
       });
       if (response) setPermissions(response.items);
     } catch (error) {

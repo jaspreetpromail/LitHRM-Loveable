@@ -25,6 +25,7 @@ import Pagination from '../shared/pagination';
 import DeleteEmployee from './components/delete-employee';
 import UploadFile from './components/uploadFIle';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IPermission } from '@/types/permissions';
 
 interface IAccess {
   userId?: string;
@@ -118,6 +119,8 @@ const Employees = () => {
   const { access_login } = useAuthStore();
   const [loadingId, setLoadingId] = useState<string | null>(null);
 
+  const { setPermissions } = useUserPermissionsStore();
+
   const handleAccessEmployee = async (id: string) => {
     const payload = {
       userId: id,
@@ -127,12 +130,24 @@ const Employees = () => {
       const response = await create<IAccess, AuthModel>('auths/access/employee', payload);
       if (response) {
         access_login(response);
-        goToRoute('dashboard');
+        fetchPermissions();
+        goToRoute('/dashboard');
       }
     } catch (error) {
       console.log(error);
     } finally {
       setLoadingId(null);
+    }
+  };
+
+  const fetchPermissions = async () => {
+    try {
+      const response = await search<IPermission>('permissions', {
+        serverPaging: false,
+      });
+      if (response) setPermissions(response.items);
+    } catch (error) {
+      console.error(error);
     }
   };
 
@@ -172,11 +187,11 @@ const Employees = () => {
           onChange={onSelectChange}
         />
         <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-5 xl:col-span-1">
-          {hasPermission('users','import') && (
-          <Button variant="primary" className="w-max" onClick={uploadFile}>
-            Import
-          </Button>
-           )}
+          {hasPermission('users', 'import') && (
+            <Button variant="primary" className="w-max" onClick={uploadFile}>
+              Import
+            </Button>
+          )}
           {hasPermission('users', 'create') && (
             <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
               + Add Employee
@@ -261,12 +276,12 @@ const Employees = () => {
                       </span>
                     </td>
                     <td align="center" className="p-2">
-                      <Button
+                      {user?.user?.status === 'active' && <Button
                         onClick={(e) => {
                           handleAccessEmployee(user?.user?.id || '');
                           e.stopPropagation();
                         }}
-                        disabled={admin_user?.role?.code === 'SUPER_ADMIN' || user?.user?.status === 'deleted'}
+                        disabled={admin_user?.role?.code === 'SUPER_ADMIN'}
                         variant={'default'}
                         className={cn(
                           'text-xs w-auto rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center text-green-500 bg-green-100 hover:bg-green-200',
@@ -277,7 +292,7 @@ const Employees = () => {
                         {loadingId === user?.user?.id && (
                           <span className="ml-2 w-4 h-4 border-2 border-t-transparent rounded-full animate-spin border-green-900" />
                         )}
-                      </Button>
+                      </Button>}
                     </td>
                     <td className="pr-5 p-2 text-end">
                       <div className="flex gap-2">
