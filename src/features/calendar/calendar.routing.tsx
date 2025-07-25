@@ -18,7 +18,7 @@ export const calendarRoutes = [
     element: <CalendarPage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['ORGANIZATION', 'EMPLOYEE'].includes(user?.role?.code ?? ''), 
+      isAuthenticated, 
     redirectRoute: Paths.LOGIN,
   },
 ];

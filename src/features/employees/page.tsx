@@ -9,7 +9,6 @@ import { Paths } from '@/constants';
 import { STATUS } from '@/constants/select-options';
 import { useRouteNavigator } from '@/hooks';
 import { create, search } from '@/http/generic-api';
-import { usePermissionService } from '@/services/permisions';
 import { useAuthStore, useDepartmentsStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
 import { AuthModel } from '@/types/auth';
 import { IEmployee } from '@/types/employee';
@@ -25,6 +24,7 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import DeleteEmployee from './components/delete-employee';
 import UploadFile from './components/uploadFIle';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 interface IAccess {
   userId?: string;
@@ -51,7 +51,7 @@ const Employees = () => {
   const [loadingEmployees, setLoadingEmployees] = useState<boolean>(false);
   const { expanded } = useSidebarStore();
   const { goToRoute } = useRouteNavigator();
-  const { loading, hasPermission } = usePermissionService('users');
+  const { hasPermission } = useUserPermissionsStore();
 
   const fetch = async () => {
     try {
@@ -172,12 +172,12 @@ const Employees = () => {
           onChange={onSelectChange}
         />
         <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-5 xl:col-span-1">
-          {/* {hasPermission('importEmployee') && ( */}
+          {hasPermission('users','import') && (
           <Button variant="primary" className="w-max" onClick={uploadFile}>
             Import
           </Button>
-          {/* )} */}
-          {hasPermission('create') && (
+           )}
+          {hasPermission('users', 'create') && (
             <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
               + Add Employee
             </Button>
@@ -281,7 +281,7 @@ const Employees = () => {
                     </td>
                     <td className="pr-5 p-2 text-end">
                       <div className="flex gap-2">
-                        {hasPermission('delete') && (
+                        {hasPermission('users', 'delete') && (
                           <Button
                             size={'sm'}
                             variant={'outline'}

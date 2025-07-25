@@ -21,15 +21,15 @@ import { Fragment } from 'react/jsx-runtime';
 import EmployeeCreateLeave from '../components/employee-create-leave';
 import EmployeeDeleteLeave from '../components/employee-cancel-leave';
 import EmployeeLeaveDetails from '../components/employee-leave-detail';
-import { usePermissionService } from '@/services/permisions';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
-const EmployeeLeaveApply = () => {
+const EmployeeLeaves = () => {
   const { expanded } = useSidebarStore();
   const { action, setAction } = useActionStore();
   const { onDialogChange } = useDialogStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
   const store = useAuthStore();
-  const { loading, hasPermission } = usePermissionService('leaves');
+  const { hasPermission } = useUserPermissionsStore();
 
   const {
     entities,
@@ -93,10 +93,10 @@ const EmployeeLeaveApply = () => {
   };
 
   useEffect(() => {
-    if (!loading && hasPermission('search')) {
+    if (hasPermission('leaves', 'search')) {
       fetch();
     }
-  }, [pageNo, pageSize, filters, loading]);
+  }, [pageNo, pageSize, filters]);
 
   useEffect(() => {
     return () => {
@@ -149,7 +149,7 @@ const EmployeeLeaveApply = () => {
         </div>
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center">
-          {hasPermission('create') && (
+          {hasPermission('leaves', 'create') && (
             <Button variant="primary" className="w-max" onClick={createLeave}>
               Create leave
             </Button>
@@ -265,13 +265,13 @@ const EmployeeLeaveApply = () => {
 
                     <td className="pr-6 p-3 items-end">
                       <div className="flex justify-end items-end gap-2">
-                        {hasPermission('detail') && (
+                        {hasPermission('leaves', 'detail') && (
                           <Button onClick={() => openLeave(leave)} className="rounded-lg px-4">
                             View
                           </Button>
                         )}
 
-                        {action === 'pending' && hasPermission('delete') && (
+                        {action === 'pending' && hasPermission('leaves', 'delete') && (
                           <Button onClick={() => deleteLeave(leave.id)} className="rounded-lg px-4">
                             Cancel
                           </Button>
@@ -310,4 +310,4 @@ const EmployeeLeaveApply = () => {
     </Fragment>
   );
 };
-export default EmployeeLeaveApply;
+export default EmployeeLeaves;

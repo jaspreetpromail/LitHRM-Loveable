@@ -48,7 +48,7 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
       toast.error('You can select a maximum of 5 files.');
       return;
     } else if (selectedFiles) {
-      const fileArray = Array.from(selectedFiles); 
+      const fileArray = Array.from(selectedFiles);
       setFiles([...files, ...fileArray]);
     }
     console.log(selectedFiles);
@@ -59,34 +59,32 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
     setFiles(filesData);
   };
 
- const onSubmit: SubmitHandler<UploadDocumentsInput> = async (values) => {
-  const formData = new FormData();
+  const onSubmit: SubmitHandler<UploadDocumentsInput> = async (values) => {
+    const formData = new FormData();
 
-  files.forEach((file) => {
-    formData.append('documents', file); 
-  });
+    files.forEach((file) => {
+      formData.append('documents', file);
+    });
 
-  formData.append('employee', data?.employeeId); 
-  formData.append('name', values.name);
-  formData.append('documents', data?.id);
+    formData.append('employee', data?.employeeId);
+    formData.append('name', values.name);
+    if (data?.id) {
+      formData.append('documentId', data?.id);
+    }
 
-  try {
-    setLoading(true);
-
-    const response = data?.id
-      ? await upload(`/documents/${data.id}`, formData,)
-      : await upload('/documents', formData);
-
-    onDialogChange(dialogKey, false);
-    form.reset();
-    setFiles([]);
-    refetch();
-  } catch (error) {
-    toast.error('Unable to upload documents');
-  } finally {
-    setLoading(false);
-  }
-};
+    try {
+      setLoading(true);
+      const response = await upload('/documents', formData);
+      onDialogChange(dialogKey, false);
+      form.reset();
+      setFiles([]);
+      refetch();
+    } catch (error) {
+      toast.error('Unable to upload documents');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const fillForm = (data: any) => {
     form.reset({
@@ -182,5 +180,3 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
 };
 
 export default UploadDocuments;
-
-

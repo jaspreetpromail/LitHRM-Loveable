@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
 import { search } from '@/http/generic-api';
-import { usePermissionService } from '@/services/permisions';
 import { useAuthStore, useDialogStore, useLeaveBalanceStore, useLeaveTypeStore, useSidebarStore } from '@/stores';
 import { ILeaveBalance, ILeaveType } from '@/types/leave-management';
 import cn from '@/utils/cn';
@@ -17,6 +16,7 @@ import { Edit, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import AddEditLeaveBalanceForm from '../component/add-edit-leavebalance-form';
 import DeleteLeaveBalance from '../component/delete-leave-balance';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 // interface Props {
 //   accessType?: string;
@@ -29,7 +29,7 @@ const AdminLeaveBalance = () =>
     const [requestLoading, setRequestLoading] = useState<boolean>(false);
     const { onDialogChange } = useDialogStore();
     const { entities: leaveType, setEntities: setLeaveType } = useLeaveTypeStore();
-    const { loading, hasPermission } = usePermissionService('leaveBalances');
+    const { hasPermission } = useUserPermissionsStore();
     const user = useAuthStore((store) => store.user);
     const role = user?.role?.code;
 
@@ -141,13 +141,13 @@ const AdminLeaveBalance = () =>
           />
           <FilterSelect className="w-full" placeholder="Filter" options={leaveTypeOptions} onChange={onSelectChange} />
           {/* {role !== 'EMPLOYEE' && ( */}
-            <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-              {hasPermission('create') && (
-                <Button variant="primary" className="w-max gap-2" onClick={leaveBalanceAdd}>
-                  +Add Leave Balance
-                </Button>
-              )}
-            </div>
+          <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+            {hasPermission('leaveBalances', 'create') && (
+              <Button variant="primary" className="w-max gap-2" onClick={leaveBalanceAdd}>
+                +Add Leave Balance
+              </Button>
+            )}
+          </div>
           {/* // )} */}
         </div>
 
@@ -233,34 +233,34 @@ const AdminLeaveBalance = () =>
 
                       <td align="center" className="p-2 text-end">
                         {/* {role !== 'EMPLOYEE' && ( */}
-                          <div className="flex gap-2 justify-end pr-3">
-                            {hasPermission('update') && (
-                              <Button
-                                size={'sm'}
-                                variant={'outline'}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  leaveBalanceEdit(item);
-                                }}
-                                className="border-primary"
-                              >
-                                <Edit size={16} />
-                              </Button>
-                            )}
-                            {hasPermission('delete') && (
-                              <Button
-                                size={'sm'}
-                                variant={'outline'}
-                                className="border-red-500 text-red-500"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  leaveBalanceDelete(item?.id);
-                                }}
-                              >
-                                <Trash size={16} />
-                              </Button>
-                            )}
-                          </div>
+                        <div className="flex gap-2 justify-end pr-3">
+                          {hasPermission('leaveBalances', 'update') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                leaveBalanceEdit(item);
+                              }}
+                              className="border-primary"
+                            >
+                              <Edit size={16} />
+                            </Button>
+                          )}
+                          {hasPermission('leaveBalances', 'delete') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              className="border-red-500 text-red-500"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                leaveBalanceDelete(item?.id);
+                              }}
+                            >
+                              <Trash size={16} />
+                            </Button>
+                          )}
+                        </div>
                         {/* // )} */}
                       </td>
                     </tr>

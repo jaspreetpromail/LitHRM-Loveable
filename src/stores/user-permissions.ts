@@ -1,42 +1,44 @@
+import { IPermission } from '@/types/permissions';
 import { create } from 'zustand';
-import { devtools } from 'zustand/middleware';
+import { devtools, persist, createJSONStorage } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 
 
-interface Permission {
-  id: string;
-  name: string;
-  route: string;
-  createdAt: string;
-  updatedAt: string;
-  module: string;
-  key: string;
-  label: string;
-  type: string;
-  default: boolean;
-}
 
 type State = {
-  permissions: Record<string, Permission[]>;
+  permissions: IPermission[];
   role: any;
   setRole: (role: any) => void;
-  setPermissions: (module: string, permissions: Permission[]) => void;
+  setPermissions: (permissions: IPermission[]) => void;
+  hasPermission: (module: string, name: string) => boolean;
 };
 
 export const useUserPermissionsStore = create(
   devtools(
-    immer<State>((set) => ({
-      permissions: {},
-      role: null,
-      setRole: (role) => 
-        set((state) => {
-          state.role = role;
-        }),
-      setPermissions: (module, permissions) =>
-        set((state) => {
-          state.permissions[module] = permissions;
-        }),
-    })),
+    persist(
+      immer<State>((set, get) => ({
+        permissions: [],
+        role: null,
+        setRole: (role) =>
+          set((state) => {
+            state.role = role;
+          }),
+        setPermissions: (permissions) =>
+          set((state) => {
+            state.permissions = permissions;
+          }),
+        hasPermission: (module, name) => {
+          const { permissions } = get();
+          if (!Array.isArray(permissions)) return false;
+
+          return permissions.some((perm) => perm.module === module && perm?.name?.split('.')[1] === name);
+        },
+      })),
+      {
+        name: 'user-permissions',
+        storage: createJSONStorage(() => localStorage),
+      },
+    ),
     { name: 'permissions' },
   ),
 );

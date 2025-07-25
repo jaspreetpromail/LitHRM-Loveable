@@ -36,6 +36,7 @@ export function SetCustomTheme({ organization }: { organization: string }) {
       buttonTextColor,
       buttonTextHoverColor,
     } = settings;
+    console.log(settings);
     let styleSheet = document.getElementById('dynamic-colors-style') as HTMLStyleElement | null;
     if (!styleSheet) {
       styleSheet = document.createElement('style');
@@ -51,17 +52,17 @@ export function SetCustomTheme({ organization }: { organization: string }) {
           --tabs-text-color: ${tabsTextColor};
           --tabs-text-hover-color: ${tabsTextHoverColor};
           --button-text-color: ${buttonTextColor};
-          --button-hover-color: ${buttonHoverColor}
-          --button-text-hover-color: ${buttonTextHoverColor}
+          --button-hover-color: ${buttonHoverColor};
+          --button-text-hover-color: ${buttonTextHoverColor};
         }
          .bg-primary {
            background-color: var(--primary-color);
            color: var(--button-text-color);
+           &:hover {
+             background-color: var(--button-hover-color);
+             color: var(--button-text-hover-color);
+           }
         }
-        .bg-primary:hover {
-           background-color: var(--button-hover-color);
-           color: var(--button-text-hover-color);
-      }
         .hover-primary:hover {
           background-color: var(--primary-color);
         }

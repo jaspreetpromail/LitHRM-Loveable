@@ -17,7 +17,7 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEditSalaryStructure from './components/add-edit-salary-structure';
 import DeleteSalaryStructure from './components/delete-salary-structure';
-import { usePermissionService } from '@/services/permisions';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const SalaryStructure = () => {
   const {
@@ -39,7 +39,7 @@ const SalaryStructure = () => {
   const { onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const navigate = useNavigate();
-  const { hasPermission } = usePermissionService('salaryStructureTypes');
+  const { hasPermission} = useUserPermissionsStore();
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -93,7 +93,7 @@ const SalaryStructure = () => {
           placeholder="Search..."
         />
         <div className="flex justify-end w-full items-end">
-          {hasPermission('create') && (
+          {hasPermission('salaryStructureTypes', 'create') && (
             <Button
               variant="primary"
               className="w-max"
@@ -145,7 +145,7 @@ const SalaryStructure = () => {
 
                   <td className="pr-5 p-2 items-end">
                     <div className="flex gap-2 justify-end">
-                      {hasPermission('update') && (
+                      {hasPermission('salaryStructureTypes', 'update') && (
                         <Button
                           size={'sm'}
                           variant={'outline'}
@@ -158,7 +158,7 @@ const SalaryStructure = () => {
                           <Edit size={16} />
                         </Button>
                       )}
-                      {hasPermission('delete') && (
+                      {hasPermission('salaryStructureTypes', 'delete') && (
                         <Button
                           size={'sm'}
                           variant={'outline'}

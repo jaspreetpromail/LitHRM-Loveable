@@ -4,11 +4,11 @@ import LoadingButton from '@/components/common/loading-button';
 import SEO from '@/components/common/seo';
 import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
-import { create } from '@/http/generic-api';
+import { create, search } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
 import { AuthModel } from '@/types/auth';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import * as z from 'zod';
@@ -16,6 +16,8 @@ import logo from '../../../assets/images/bCoder Logo.png';
 import AuthTextField from '../components/auth-text-field';
 import { useThemeStore } from '@/stores/theme';
 import { Typography } from '@/components/common/typography';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import Permission from '@/features/permission/components/add-edit-permissions';
 
 const schema = z.object({
   email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
@@ -29,6 +31,7 @@ const Login = () => {
   const { login } = useAuthStore();
   const { loginPageLogo } = useThemeStore();
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const { setPermissions } = useUserPermissionsStore();
 
   const form = useForm<LoginInput>({
     resolver: zodResolver(schema),
@@ -39,11 +42,26 @@ const Login = () => {
     try {
       setIsLoading(true);
       const response = await create<LoginInput, AuthModel>('auths/login', values);
-      if (response) login(response);
+      if (response) {
+        login(response);
+          fetchPermissions();
+      }
     } catch (error) {
       console.error(error);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const fetchPermissions = async () => {
+    try {
+      const response = await search<Permission>('permissions', {
+        serverPaging: false,
+        query: { type: 'both' },
+      });
+      if (response) setPermissions(response.items);
+    } catch (error) {
+      console.error(error);
     }
   };
 
@@ -54,7 +72,9 @@ const Login = () => {
         <div className="mb-14 flex flex-col gap-5 items-center justify-center">
           {/* <img src={loginPageLogo || logo} className="h-24" alt="" /> */}
           <Typography variant="h1">Login</Typography>
-          <Typography variant="h5" className='text-gray-500'>Welcome back!</Typography>
+          <Typography variant="h5" className="text-gray-500">
+            Welcome back!
+          </Typography>
         </div>
 
         <Form {...form}>

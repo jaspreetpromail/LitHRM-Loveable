@@ -21,7 +21,7 @@ import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import CheckInOut from '../components/check-in-out';
 import NotificationsList from '../components/notifications-list';
-import { usePermissionService } from '@/services/permisions';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 interface IRequestStatus {
   leaveId: string;
@@ -64,7 +64,7 @@ const EmployeeDashboard = () => {
   const { action, setAction } = useActionStore();
   const { onDialogChange } = useDialogStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
-  const { loading: permisonLoading, hasPermission } = usePermissionService('leaves');
+  const { hasPermission } = useUserPermissionsStore();
   const user = useAuthStore((store) => store.user);
 
   const fetch = async () => {
@@ -92,18 +92,18 @@ const EmployeeDashboard = () => {
   };
 
   const fetchAgain = () => {
-    if (!permisonLoading && hasPermission('dashboardSearch')) {
+    if (hasPermission('leaves', 'dashboardSearch')) {
       fetch();
       fetchPending();
     }
   };
 
   useEffect(() => {
-    if (!permisonLoading && hasPermission('dashboardSearch')) {
+    if (hasPermission('leaves', 'dashboardSearch')) {
       fetchPending();
       fetch();
     }
-  }, [permisonLoading]);
+  }, []);
 
   const checkInOut = () => {
     onDialogChange('checkInOut', true);
@@ -299,7 +299,7 @@ const EmployeeDashboard = () => {
                                 <img src="/images/options.svg" className="w-5 h-5" alt="" />
                               </DropdownMenuTrigger>
                               <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                                {hasPermission('rejectLeave') && (
+                                {hasPermission('leaves', 'rejectLeave') && (
                                   <DropdownMenuItem
                                     onClick={(e) => {
                                       onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id }),
@@ -309,7 +309,7 @@ const EmployeeDashboard = () => {
                                     <Typography variant="small">Reject</Typography>
                                   </DropdownMenuItem>
                                 )}
-                                {hasPermission('approveLeave') && (
+                                {hasPermission('leaves', 'approveLeave') && (
                                   <DropdownMenuItem
                                     onClick={(e) => {
                                       onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id }),
@@ -319,7 +319,7 @@ const EmployeeDashboard = () => {
                                     <Typography variant="small">Approve</Typography>
                                   </DropdownMenuItem>
                                 )}
-                                {hasPermission('cancelLeave') && (
+                                {hasPermission('leaves', 'cancelLeave') && (
                                   <DropdownMenuItem
                                     onClick={(e) => {
                                       onDialogChange('leaveAction', true, {
@@ -332,7 +332,7 @@ const EmployeeDashboard = () => {
                                     <Typography variant="small">Cancel</Typography>
                                   </DropdownMenuItem>
                                 )}
-                                {hasPermission('delete') && (
+                                {hasPermission('leaves', 'delete') && (
                                   <DropdownMenuItem
                                     onClick={(e) => {
                                       deleteLeave(leave?.id), e.stopPropagation();

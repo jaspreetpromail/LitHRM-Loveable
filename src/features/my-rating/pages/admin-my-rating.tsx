@@ -18,13 +18,13 @@ import AddEmployeeRating from '../components/add-employee-rating';
 import DeleteRating from '../components/delete-rating';
 import EmployeeRating from '../components/rating-detail';
 import SEO from '@/components/common/seo';
-import { usePermissionService } from '@/services/permisions';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const AdminMyRating = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
-  const { loading, hasPermission } = usePermissionService('assignedRatings');
+  const { hasPermission} = useUserPermissionsStore();
 
   const {
     entities: items,
@@ -132,7 +132,7 @@ const AdminMyRating = () => {
 
         {/* Button in last column aligned right */}
         <div className="flex justify-end items-center col-span-1 md:col-span-2 lg:col-span-1 ">
-          {hasPermission('create') && (
+          {hasPermission('assignedRatings', 'create') && (
             <Button variant="primary" className="w-max" onClick={addEmployeeRating}>
               + Rate Employee
             </Button>
@@ -211,7 +211,7 @@ const AdminMyRating = () => {
                     </td>
 
                     <td className="pr-8 p-2 flex justify-end items-end">
-                      {hasPermission('delete') && (
+                      {hasPermission('assignedRatings', 'delete') && (
                         <Button
                           size={'sm'}
                           variant={'outline'}

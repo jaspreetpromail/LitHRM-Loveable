@@ -13,11 +13,11 @@ const EmployeesPage = lazyLoad(
 );
 const AddEmployeesPage = lazyLoad(
   () => import('@/features/employees/add-employee/page'),
-  (module) => module.default, 
+  (module) => module.default,
   {
     fallback: <ModuleLoader />,
   },
-); 
+);
 const EmployeeDetails = lazyLoad(
   () => import('@/features/employees/employee-details/page'),
   (module) => module.default,
@@ -32,7 +32,7 @@ export const employeeRoutes = [
     element: <EmployeesPage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['ORGANIZATION','EMPLOYEE'].includes(user?.role?.code ?? ''),
+      isAuthenticated,
     redirectRoute: Paths.LOGIN,
   },
   {
@@ -40,7 +40,7 @@ export const employeeRoutes = [
     element: <AddEmployeesPage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['ORGANIZATION', 'EMPLOYEE'].includes(user?.role?.code ?? ''),
+      isAuthenticated,
     redirectRoute: Paths.LOGIN,
   },
   {
@@ -48,7 +48,7 @@ export const employeeRoutes = [
     element: <AddEmployeesPage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['ORGANIZATION','EMPLOYEE'].includes(user?.role?.code ?? ''),
+      isAuthenticated,
     redirectRoute: Paths.LOGIN,
   },
   {
@@ -56,7 +56,7 @@ export const employeeRoutes = [
     element: <EmployeeDetails />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['ORGANIZATION', 'EMPLOYEE'].includes(user?.role?.code ?? ''),
+      isAuthenticated,
     redirectRoute: Paths.LOGIN,
   },
 ];

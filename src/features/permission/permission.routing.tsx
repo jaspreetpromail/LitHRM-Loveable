@@ -16,7 +16,7 @@ const AddPage = lazyLoad(
   () => import('@/features/permission/components/add-edit-permissions'),
   (module) => module.default,
   {
-    fallback: <ModuleLoader />,
+    fallback: <ModuleLoader />, 
   },
 );
 
@@ -27,7 +27,7 @@ export const permissionRoutes = [
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
       isAuthenticated && ['SUPER_ADMIN', 'ORGANIZATION'].includes(user?.role?.code ?? ''),
-    redirectRoute: Paths.LOGIN,
+    redirectRoute: Paths.LOGIN, 
   },
   {
     path: Paths.PERMISSION_ADD,

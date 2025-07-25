@@ -23,7 +23,7 @@ import EditRatings from './components/edit-ratings';
 import { Edit, Trash } from 'lucide-react';
 import SEO from '@/components/common/seo';
 import Loader from '@/components/common/loaders/loader';
-import { usePermissionService } from '@/services/permisions';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const RatingManagement = () => {
   const { onDialogChange } = useDialogStore();
@@ -45,7 +45,7 @@ const RatingManagement = () => {
   const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
   const { entities: designation, setEntities: setDesignation } = useDesignationOptionsStore();
   const [loading, setLoading] = useState<boolean>(false);
-  const { hasPermission } = usePermissionService('departmentRatingFactors');
+  const { hasPermission} = useUserPermissionsStore();
 
   const departmentOptions = [
     ...(department?.map((item) => ({ value: item.name, label: item?.name })) || []),
@@ -182,7 +182,7 @@ const RatingManagement = () => {
         )}
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-1 md:col-span-1 lg:col-span-1 xl:col-span-1 items-end">
-          {hasPermission('create') && (
+          {hasPermission('departmentRatingFactors', 'create') && (
             <Button variant="primary" className="w-max" onClick={() => addRatings()}>
               + Add Ratings
             </Button>
@@ -244,7 +244,7 @@ const RatingManagement = () => {
 
                     <td className="pr-8 p-2">
                       <div className="flex gap-2 justify-end">
-                        {hasPermission('update') && (
+                        {hasPermission('departmentRatingFactors', 'update') && (
                           <Button
                             size={'sm'}
                             variant={'outline'}
@@ -254,7 +254,7 @@ const RatingManagement = () => {
                             <Edit size={16} />
                           </Button>
                         )}
-                        {hasPermission('delete') && (
+                        {hasPermission('departmentRatingFactors', 'delete') && (
                           <Button
                             size={'sm'}
                             variant={'outline'}

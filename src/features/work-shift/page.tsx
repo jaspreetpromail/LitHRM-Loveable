@@ -15,13 +15,13 @@ import DeleteWorkShift from './components/delete-work-shift';
 import { Typography } from '@/components/common/typography';
 import Loader from '@/components/common/loaders/loader';
 import EntitiesNotFound from '../shared/entities-not-found';
-import { usePermissionService } from '@/services/permisions';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const WorkShift = () => {
   const { onDialogChange } = useDialogStore();
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState<boolean>(false);
-  const { hasPermission } = usePermissionService('workWeekAndShifts');
+  const { hasPermission} = useUserPermissionsStore();
 
   const {
     entities,
@@ -77,7 +77,7 @@ const WorkShift = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <div className="flex justify-end w-full sm:col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-3 items-center ">
-          {hasPermission('create') && (
+          {hasPermission('workWeekAndShifts', 'create') && (
             <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-work-shift', true)}>
               + Add Work Shift
             </Button>
@@ -159,7 +159,7 @@ const WorkShift = () => {
                     </td>
                     <td className="pr-5 p-2 text-end">
                       <div className="flex justify-end gap-2">
-                        {hasPermission('update') && (
+                        {hasPermission('workWeekAndShifts', 'update') && (
                           <Button
                             size="sm"
                             variant="outline"
@@ -169,7 +169,7 @@ const WorkShift = () => {
                             <Edit size={16} />
                           </Button>
                         )}
-                        {hasPermission('delete') && (
+                        {hasPermission('workWeekAndShifts', 'delete') && (
                           <Button
                             size="sm"
                             variant="outline"

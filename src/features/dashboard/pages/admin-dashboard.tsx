@@ -12,7 +12,7 @@ import LeaveAction from '@/features/leaves/components/leave-action';
 import { useActionStore } from '@/features/leaves/components/toggle-store';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { search } from '@/http/generic-api';
-import { usePermissionService } from '@/services/permisions';
+
 import { useAuthStore, useDialogStore, useLeavePendigsStore, useLeaveStore } from '@/stores';
 import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
@@ -22,6 +22,7 @@ import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import CheckInOut from '../components/check-in-out';
 import NotificationsList from '../components/notifications-list';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 interface IRequestStatus {
   leaveId: string;
@@ -66,7 +67,7 @@ const AdminDashboard = () => {
   const { action, setAction } = useActionStore();
   const { onDialogChange } = useDialogStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
-  const { loading: permisonLoading, hasPermission } = usePermissionService('leaves');
+  const { hasPermission } = useUserPermissionsStore();
 
   const fetch = async () => {
     const response = await search<ILeave>('leaves/dashboard/search', {
@@ -92,18 +93,18 @@ const AdminDashboard = () => {
   };
 
   const fetchAgain = () => {
-    if (!permisonLoading && hasPermission('dashboardSearch')) {
+    if (hasPermission('leaves', 'dashboardSearch')) {
       fetch();
       fetchPending();
     }
   };
 
   useEffect(() => {
-    if (!permisonLoading && hasPermission('dashboardSearch')) {
+    if (hasPermission('leaves', 'dashboardSearch')) {
       fetchPending();
       fetch();
     }
-  }, [permisonLoading]);
+  }, []);
 
   const checkInOut = () => {
     onDialogChange('checkInOut', true);
@@ -306,7 +307,7 @@ const AdminDashboard = () => {
                                 <img src="/images/options.svg" className="w-5 h-5" alt="" />
                               </DropdownMenuTrigger>
                               <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                                {hasPermission('rejectLeave') && (
+                                {hasPermission( 'leaves', 'rejectLeave') && (
                                   <DropdownMenuItem
                                     onClick={(e) => {
                                       onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id }),
@@ -316,7 +317,7 @@ const AdminDashboard = () => {
                                     <Typography variant="small">Reject</Typography>
                                   </DropdownMenuItem>
                                 )}
-                                {hasPermission('approveLeave') && (
+                                {hasPermission('leaves', 'approveLeave') && (
                                   <DropdownMenuItem
                                     onClick={(e) => {
                                       onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id }),
@@ -326,7 +327,7 @@ const AdminDashboard = () => {
                                     <Typography variant="small">Approve</Typography>
                                   </DropdownMenuItem>
                                 )}
-                                {hasPermission('cancelLeave') && (
+                                {hasPermission('leaves', 'cancelLeave') && (
                                   <DropdownMenuItem
                                     onClick={(e) => {
                                       onDialogChange('leaveAction', true, {
@@ -339,7 +340,7 @@ const AdminDashboard = () => {
                                     <Typography variant="small">Cancel</Typography>
                                   </DropdownMenuItem>
                                 )}
-                                {hasPermission('delete') && (
+                                {hasPermission('leaves', 'delete') && (
                                   <DropdownMenuItem
                                     onClick={(e) => {
                                       deleteLeave(leave?.id), e.stopPropagation();
