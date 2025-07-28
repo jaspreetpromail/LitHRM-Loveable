@@ -7,7 +7,9 @@ const LeaveBalance = () => {
   const renderPages = () => {
     switch (user?.role?.code) {
       case 'ORGANIZATION':
-        return <AdminLeaveBalance accessType={"organization"} />;
+        return <AdminLeaveBalance 
+        // accessType={"organization"} 
+        />;
       case 'EMPLOYEE':
         return <AdminLeaveBalance />;
       default:

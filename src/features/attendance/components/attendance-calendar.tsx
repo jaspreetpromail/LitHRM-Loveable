@@ -11,7 +11,7 @@ import { ResponsiveContainer } from 'recharts';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import AttendanceDetails from './attendance-details';
 import { IHoliday, ILeave } from '@/types/leaves';
-import { usePermissionService } from '@/services/permisions';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const LegendItem = ({ color, label }: { color: string; label: string }) => (
   <div className="flex items-center gap-1">
@@ -32,8 +32,7 @@ const AttendanceCalendar = () => {
   const [isLoading, setLoading] = useState<boolean>(false);
   const [employeeId, setEmployeeId] = useState<string>('');
   const { onDialogChange } = useDialogStore();
-  const { loading: permisonLoading, hasPermission } = usePermissionService('attendances');
-  const { loading: leavsLoading, hasPermission: leaveHasPermision } = usePermissionService('leaves');
+  const { hasPermission } = useUserPermissionsStore();
 
   const fetchEmployee = async () => {
     try {
@@ -147,37 +146,36 @@ const AttendanceCalendar = () => {
     setLeaveFilters({ ...leaveFilters, from: startOfMonth, to: endOfMonth });
   };
 
- useEffect(() => {
-  if (hasPermission('search') && !permisonLoading) {
-    fetchEmployee();
+  useEffect(() => {
+    if (hasPermission('attendances', 'search')) {
+      fetchEmployee();
 
-    const today = new Date();
-    const year = parseFloat(dateUtil(today).format('yyyy'));
-    const month = parseFloat(dateUtil(today).format('M'));
+      const today = new Date();
+      const year = parseFloat(dateUtil(today).format('yyyy'));
+      const month = parseFloat(dateUtil(today).format('M'));
 
-    const startOfMonth = new Date(year, month - 1, 1, 0, 0, 0, 0);
-    const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999);
+      const startOfMonth = new Date(year, month - 1, 1, 0, 0, 0, 0);
+      const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999);
 
-    setLeaveFilters({
-      ...leaveFilters,
-      from: startOfMonth,
-      to: endOfMonth,
-    });
+      setLeaveFilters({
+        ...leaveFilters,
+        from: startOfMonth,
+        to: endOfMonth,
+      });
 
-    if (leaveHasPermision('search') && !leavsLoading) {
-      fetchLeaves();
+      if (hasPermission('leaves', 'search')) {
+        fetchLeaves();
+      }
     }
-  }
-}, []);
+  }, []);
 
   useEffect(() => {
     if (employeeId) fetch(employeeId);
   }, [filters]);
 
-
   useEffect(() => {
-  if (leaveHasPermision('search') && !leavsLoading) fetchLeaves();
-}, [leaveFilters]);
+    if (hasPermission('leaves', 'search')) fetchLeaves();
+  }, [leaveFilters]);
 
   const isToday = (date: Date): boolean => {
     const today = dateUtil(new Date()).format('dd-MM-yyyy');
@@ -186,11 +184,10 @@ const AttendanceCalendar = () => {
   };
 
   useEffect(() => {
-        return () => {
-          setFilters({});
-        };
-      }, []);
-
+    return () => {
+      setFilters({});
+    };
+  }, []);
 
   return (
     <Fragment>

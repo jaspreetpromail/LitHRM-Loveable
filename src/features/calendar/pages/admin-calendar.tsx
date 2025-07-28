@@ -15,13 +15,13 @@ import DeleteEvent from '../components/delete-event';
 import Pagination from '@/features/shared/pagination';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Loader from '@/components/common/loaders/loader';
-import { usePermissionService } from '@/services/permisions';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const AdminCalendar = () => {
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
-  const { hasPermission } = usePermissionService('holidays');
+  const { hasPermission } = useUserPermissionsStore();
 
   const {
     entities: items,
@@ -66,7 +66,7 @@ const AdminCalendar = () => {
       </Header>
       <SEO title="Calendar | Bteam" description="Calendar page for Bteam" name="Bteam" type="webapp" />
       <div className="flex justify-end gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        {hasPermission('create') && (
+        {hasPermission('holidays', 'create') && (
           <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-event', true)}>
             + Add Event
           </Button>
@@ -126,7 +126,7 @@ const AdminCalendar = () => {
 
                     <td className="p-3 pr-5 text-end">
                       <div className="flex justify-end gap-2">
-                        {hasPermission('update') && (
+                        {hasPermission('holidays', 'update') && (
                           <Button
                             size={'sm'}
                             variant={'outline'}
@@ -136,7 +136,7 @@ const AdminCalendar = () => {
                             <Edit size={16} />
                           </Button>
                         )}
-                        {hasPermission('delete') && (
+                        {hasPermission('holidays', 'delete') && (
                           <Button
                             size={'sm'}
                             variant={'outline'}

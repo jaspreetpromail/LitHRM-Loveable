@@ -1,9 +1,11 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
+import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { search } from '@/http/generic-api';
-import { useAuthStore, useDialogStore, useManageLeaveTypeStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useManageLeaveTypeStore, useSidebarStore } from '@/stores';
 import { ILeaveType } from '@/types/leave-management';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
@@ -12,15 +14,13 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEditLeaveTypesForm from './components/add-edit-leavetypes.form';
 import DeleteLeaveType from './components/delete-leave-type';
-import SEO from '@/components/common/seo';
-import { Badge } from '@/components/ui/badge';
-import { usePermissionService } from '@/services/permisions';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const LeaveTypes = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
-  const { loading, hasPermission } = usePermissionService('leaveTypes');
+  const { hasPermission} = useUserPermissionsStore();
 
   const {
     entities: items,
@@ -91,7 +91,7 @@ const LeaveTypes = () => {
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
 
         <div className="flex  justify-end w-full col-span-1 sm:col-span-1 lg:col-span-3 items-end">
-          {hasPermission('create') && (
+          {hasPermission('leaveTypes', 'create') && (
             <Button variant="primary" className="w-max" onClick={() => addLeaveType()}>
               + Add Leave Type
             </Button>
@@ -159,7 +159,7 @@ const LeaveTypes = () => {
 
                     <td className="p-2">
                       <div className="flex gap-2 justify-end pr-3">
-                        {hasPermission('update') && (
+                        {hasPermission('leaveTypes', 'update') && (
                           <Button
                             size={'sm'}
                             variant={'outline'}
@@ -172,7 +172,7 @@ const LeaveTypes = () => {
                             <Edit size={16} />
                           </Button>
                         )}
-                        {hasPermission('delete') && (
+                        {hasPermission('leaveTypes', 'delete') && (
                           <Button
                             size={'sm'}
                             variant={'outline'}

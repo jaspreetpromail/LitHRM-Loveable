@@ -9,7 +9,6 @@ import { Paths } from '@/constants';
 import { STATUS } from '@/constants/select-options';
 import { useRouteNavigator } from '@/hooks';
 import { create, search } from '@/http/generic-api';
-import { usePermissionService } from '@/services/permisions';
 import { useAuthStore, useDepartmentsStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
 import { AuthModel } from '@/types/auth';
 import { IEmployee } from '@/types/employee';
@@ -25,6 +24,8 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import DeleteEmployee from './components/delete-employee';
 import UploadFile from './components/uploadFIle';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IPermission } from '@/types/permissions';
 
 interface IAccess {
   userId?: string;
@@ -51,7 +52,7 @@ const Employees = () => {
   const [loadingEmployees, setLoadingEmployees] = useState<boolean>(false);
   const { expanded } = useSidebarStore();
   const { goToRoute } = useRouteNavigator();
-  const { loading, hasPermission } = usePermissionService('users');
+  const { hasPermission } = useUserPermissionsStore();
 
   const fetch = async () => {
     try {
@@ -59,7 +60,7 @@ const Employees = () => {
       const response = await search<IEmployee>('profiles', {
         pageNo,
         pageSize,
-        query: { status: 'active', ...filters },
+        query: { ...filters },
       });
       if (response) setEntities(response);
     } catch (error) {
@@ -89,7 +90,7 @@ const Employees = () => {
     setFilters({ status: value });
   };
 
-   const uploadFile = () => {
+  const uploadFile = () => {
     onDialogChange('upload-file', true);
   };
 
@@ -118,6 +119,8 @@ const Employees = () => {
   const { access_login } = useAuthStore();
   const [loadingId, setLoadingId] = useState<string | null>(null);
 
+  const { setPermissions } = useUserPermissionsStore();
+
   const handleAccessEmployee = async (id: string) => {
     const payload = {
       userId: id,
@@ -127,12 +130,24 @@ const Employees = () => {
       const response = await create<IAccess, AuthModel>('auths/access/employee', payload);
       if (response) {
         access_login(response);
-        goToRoute('dashboard');
+        fetchPermissions();
+        goToRoute('/dashboard');
       }
     } catch (error) {
       console.log(error);
     } finally {
       setLoadingId(null);
+    }
+  };
+
+  const fetchPermissions = async () => {
+    try {
+      const response = await search<IPermission>('permissions', {
+        serverPaging: false,
+      });
+      if (response) setPermissions(response.items);
+    } catch (error) {
+      console.error(error);
     }
   };
 
@@ -172,12 +187,12 @@ const Employees = () => {
           onChange={onSelectChange}
         />
         <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-5 xl:col-span-1">
-          {/* {hasPermission('importEmployee') && ( */}
+          {hasPermission('users', 'import') && (
             <Button variant="primary" className="w-max" onClick={uploadFile}>
               Import
             </Button>
-          {/* )} */}
-          {hasPermission('create') && (
+          )}
+          {hasPermission('users', 'create') && (
             <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
               + Add Employee
             </Button>
@@ -215,7 +230,7 @@ const Employees = () => {
                   <tr
                     onClick={() => navigate('/employees/employee-details/' + user.id)}
                     key={user.id}
-                    className="hover:bg-[#F2F2F2]" 
+                    className="hover:bg-[#F2F2F2]"
                   >
                     <td className="pl-5 p-2">
                       <div className="flex gap-3 items-center">
@@ -251,14 +266,20 @@ const Employees = () => {
                       </div>
                     </td>
                     <td align="center" className="p-2">
-                      <span className="text-xs w-max text-green-500 bg-green-100 rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center">
+                      <span
+                        className={cn('px-4 py-2 text-xs rounded-2xl capitalize transition-colors', {
+                          'bg-red-100 text-red-500 hover:bg-red-200': user?.user?.status === 'deleted',
+                          'bg-green-100 text-green-500 hover:bg-green-200': user?.user?.status === 'active',
+                        })}
+                      >
                         {user?.user?.status}
                       </span>
                     </td>
                     <td align="center" className="p-2">
-                      <Button
+                      {user?.user?.status === 'active' && <Button
                         onClick={(e) => {
-                          handleAccessEmployee(user?.user?.id || ''), e.stopPropagation();
+                          handleAccessEmployee(user?.user?.id || '');
+                          e.stopPropagation();
                         }}
                         disabled={admin_user?.role?.code === 'SUPER_ADMIN'}
                         variant={'default'}
@@ -271,11 +292,11 @@ const Employees = () => {
                         {loadingId === user?.user?.id && (
                           <span className="ml-2 w-4 h-4 border-2 border-t-transparent rounded-full animate-spin border-green-900" />
                         )}
-                      </Button>
+                      </Button>}
                     </td>
                     <td className="pr-5 p-2 text-end">
                       <div className="flex gap-2">
-                        {hasPermission('delete') && (
+                        {hasPermission('users', 'delete') && (
                           <Button
                             size={'sm'}
                             variant={'outline'}
@@ -317,7 +338,7 @@ const Employees = () => {
           setPageSize={setPageSize}
         />
       )}
-      <UploadFile refetch={fetch} dialogKey='upload-file' />
+      <UploadFile refetch={fetch} dialogKey="upload-file" />
       <DeleteEmployee dialogKey="deleteEmployee" fetch={fetch} />
     </Fragment>
   );

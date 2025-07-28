@@ -15,6 +15,7 @@ import { Fragment, useEffect, useState } from 'react';
 import DeleteRating from '../components/delete-rating';
 import EmployeeRating from '../components/rating-detail';
 import SEO from '@/components/common/seo';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const EmployeeMyRating = () => {
   const { expanded } = useSidebarStore();

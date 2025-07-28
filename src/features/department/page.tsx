@@ -15,13 +15,13 @@ import Loader from '@/components/common/loaders/loader';
 import EntitiesNotFound from '../shared/entities-not-found';
 import { Edit, Trash } from 'lucide-react';
 import SEO from '@/components/common/seo';
-import { usePermissionService } from '@/services/permisions';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const Department = () => {
   const { onDialogChange } = useDialogStore();
   const { expanded } = useSidebarStore();
   const [loadingDepartments, setLoadingDepartments] = useState<boolean>(false);
-  const { loading, hasPermission } = usePermissionService('departments');
+  const { hasPermission  } = useUserPermissionsStore();
 
   const {
     entities: items,
@@ -98,7 +98,7 @@ const Department = () => {
           placeholder="Search..."
         />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          {hasPermission('create') && (
+          {hasPermission('departments', 'create') && (
             <Button variant="primary" className="w-max" onClick={addDepartment}>
               + Add Department
             </Button>
@@ -136,7 +136,7 @@ const Department = () => {
                       </td>
                       <td className="pr-8 p-2 text-end">
                         <div className="flex justify-end gap-2">
-                          {hasPermission('update') && (
+                          {hasPermission('departments', 'update') && (
                             <Button
                               size={'sm'}
                               variant={'outline'}
@@ -146,7 +146,7 @@ const Department = () => {
                               <Edit size={16} />
                             </Button>
                           )}
-                          {hasPermission('delete') && (
+                          {hasPermission('departments', 'delete') && (
                             <Button
                               size={'sm'}
                               variant={'outline'}

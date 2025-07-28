@@ -19,6 +19,7 @@ interface AddEditClientProps {
 const Schema = z.object({
   fullName: z.string().min(1, 'Client name is required'),
   companyName: z.string().min(1, 'Company name is required'),
+  hostName: z.string().min(1, 'Company name is required'),
   email: z.string().email('Invalid email address'),
   plan: z.string(),
   password: z.string().optional(),
@@ -38,6 +39,7 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
     defaultValues: {
       fullName: '',
       companyName: '',
+      hostName:'',
       email: '',
       plan: '',
       password: '',
@@ -56,7 +58,7 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
         const response = await update<any, any>('organizations', data?.id, payload);
         if (response) {
           toast.success('Organization updated successfully');
-          onDialogChange(dialogKey, false);
+          onDialogChange(dialogKey, false); 
           form.reset();
           fetchAgain();
         }
@@ -103,6 +105,7 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
     form.reset({
       fullName: data?.fullName ?? '',
       companyName: data?.companyName ?? '',
+      hostName: data?.hostName ?? '',
       email: data?.email ?? '',
       plan: data?.plan?.id ?? '',
     });
@@ -151,6 +154,15 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
           />
 
           <TextField
+            name="hostName"
+            label="Host Name"
+            placeholder="Enter Host name"
+            isMandatory
+            control={form.control}
+            type="text"
+          />
+
+          <TextField
             name="email"
             label="Email"
             placeholder="Enter company email"
@@ -177,7 +189,7 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
               control={form.control}
               type="text"
             />
-           )} 
+          )}
           <div className="flex justify-center mt-4">
             <LoadingButton
               isLoading={loading}

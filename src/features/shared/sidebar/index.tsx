@@ -10,9 +10,10 @@ import { useAuthStore } from '@/stores';
 import { get, search } from '@/http/generic-api';
 import { Skeleton } from '@/components/ui/skeleton';
 import Spinner from '@/components/common/loaders/spinner';
-import { usePermissionService } from '@/services/permisions';
 import { useThemeStore } from '@/stores/theme';
 import { Typography } from '@/components/common/typography';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IPermission } from '@/types/permissions';
 
 const SIDEBAR_ITEMS = [
   {
@@ -22,7 +23,6 @@ const SIDEBAR_ITEMS = [
     default: true,
     options: [],
     name: 'dashboard',
-    roles: ['ORGANIZATION', 'EMPLOYEE'],
   },
   {
     path: Paths.EMPLOYEES,
@@ -31,7 +31,6 @@ const SIDEBAR_ITEMS = [
     options: [],
     default: false,
     name: 'profiles',
-    roles: ['ORGANIZATION'],
   },
   {
     path: Paths.ATTENDANCE,
@@ -40,7 +39,6 @@ const SIDEBAR_ITEMS = [
     options: [],
     default: false,
     name: 'attendances',
-    roles: ['ORGANIZATION', 'EMPLOYEE'],
   },
 
   {
@@ -50,57 +48,54 @@ const SIDEBAR_ITEMS = [
     default: true,
     options: [],
     name: 'timeLines',
-    roles: ['ORGANIZATION'],
   },
+  // employee routes
+
   {
-    path: Paths.LEAVES,
+    path: Paths.LEAVES_LIST,
     title: 'Leaves',
     extras: true,
     name: 'leaves',
+    default: false,
     options: [
       {
         path: Paths.LEAVES_LIST,
-        title: 'Leaves List',
-        extras: false,
-        defalut: false,
+        title: 'Leave List',
+        extras: true,
         name: 'leaves',
+        default: false,
       },
       {
         path: Paths.LEAVE_TYPES,
         title: 'Leave Types',
+        extras: true,
         name: 'leaveTypes',
         default: false,
-        extras: false,
       },
-
       {
         path: Paths.LEAVE_BALANCE,
         title: 'Leave Balance',
-        extras: false,
+        extras: true,
         options: [],
         name: 'leaveBalances',
-        defalut: false,
-        roles: ['ORGANIZATION'],
+        default: false,
       },
-
       {
         path: Paths.LEAVE_NOTICE_RULE,
         title: 'Leave Rules',
+        extras: true,
         name: 'leaveRules',
         defalut: false,
-        extras: false,
       },
     ],
-    default: false,
-    roles: ['ORGANIZATION'],
   },
+
   {
     path: Paths.MY_RATING,
     title: 'Rating',
     extras: false,
     options: [],
     name: 'assignedRatings',
-    roles: ['ORGANIZATION', 'EMPLOYEE'],
   },
   {
     path: Paths.SALARY,
@@ -109,7 +104,6 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'salaries',
     default: false,
-    roles: ['ORGANIZATION'],
   },
 
   {
@@ -119,7 +113,6 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'noticeBoard',
     default: true,
-    roles: ['ORGANIZATION'],
   },
   {
     path: Paths.POLICIES,
@@ -128,7 +121,6 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'policies',
     default: false,
-    roles: ['ORGANIZATION'],
   },
   {
     path: Paths.PROJECTS,
@@ -137,7 +129,6 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'projects',
     default: false,
-    roles: ['ORGANIZATION'],
   },
   {
     path: Paths.CALENDAR,
@@ -146,32 +137,31 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'holidays',
     default: false,
-    roles: ['ORGANIZATION'],
   },
-  // {
-  //   path: Paths.OUR_RULES,
-  //   title: 'Our Rules',
-  //   extras: false,
-  //   options: [],
 
-  // },
   {
     path: Paths.WORK_SHIFT,
     title: 'Work Shift',
     extras: false,
     options: [],
     name: 'workWeekAndShifts',
-    roles: ['ORGANIZATION'],
     default: false,
   },
 
+  {
+    path: Paths.PERMISSION,
+    title: 'Roles',
+    extras: false,
+    options: [],
+    name: 'roles',
+    default: false,
+  },
   {
     path: Paths.ADMINISTRATOR,
     title: 'Administrator',
     extras: true,
     name: 'administrator',
     default: false,
-    roles: ['ORGANIZATION'],
     options: [
       {
         path: Paths.DEPARTMENT,
@@ -228,69 +218,64 @@ const SIDEBAR_ITEMS = [
   // employee routes
 
   {
-    path: Paths.LEAVES_LIST,
-    title: 'Leaves',
-    extras: true,
-    name: 'leaves',
-    default: false,
-    roles: ['EMPLOYEE'],
-    options: [
-      {
-        path: Paths.LEAVE_BALANCE,
-        title: 'Leave Balance',
-        extras: false,
-        options: [],
-        name: 'leaveBalances',
-        default: false,
-        roles: ['EMPLOYEE'],
-      },
-      {
-        path: Paths.LEAVES_LIST,
-        title: 'Leave Apply',
-        extras: true,
-        name: 'leaves',
-        default: false,
-        roles: ['EMPLOYEE'],
-      },
-    ],
-  },
-
-  {
     path: Paths.EMPLOYEE_RATING,
     title: 'Rating',
     extras: false,
     options: [],
     name: 'rating',
     default: false,
-    roles: ['EMPLOYEE'],
   },
-  {
-    path: Paths.NOTICE_BOARD,
-    title: 'Notice Board',
-    extras: false,
-    options: [],
-    name: 'noticeBoard',
-    default: false,
-    roles: ['EMPLOYEE'],
-  },
-  {
-    path: Paths.POLICIES,
-    title: 'Policies',
-    extras: false,
-    options: [],
-    name: 'policies',
-    default: false,
-    roles: ['EMPLOYEE'],
-  },
-  {
-    path: Paths.CALENDAR,
-    title: 'Calendar',
-    extras: false,
-    options: [],
-    default: false,
-    name: 'calendar',
-    roles: ['EMPLOYEE'],
-  },
+  // {
+  //   path: Paths.SALARY,
+  //   title: 'Salary',
+  //   extras: false,
+  //   options: [],
+  //   name: 'salaries',
+  //   default: false,
+  // },
+  // {
+  //   path: Paths.NOTICE_BOARD,
+  //   title: 'Notice Board',
+  //   extras: false,
+  //   options: [],
+  //   name: 'noticeBoard',
+  //   default: false,
+  // },
+  // {
+  //   path: Paths.POLICIES,
+  //   title: 'Policies',
+  //   extras: false,
+  //   options: [],
+  //   name: 'policies',
+  //   default: false,
+  // },
+  // {
+  //   path: Paths.PROJECTS,
+  //   title: 'Projects',
+  //   extras: false,
+  //   options: [],
+  //   name: 'projects',
+  //   default: false,
+  // },
+  // {
+  //   path: Paths.CALENDAR,
+  //   title: 'Calendar',
+  //   extras: false,
+  //   options: [],
+  //   default: false,
+  //   name: 'holidays',
+  // },
+  // {
+  //   path: Paths.WORK_SHIFT,
+  //   title: 'Work Shift',
+  //   extras: false,
+  //   options: [],
+  //   name: 'workWeekAndShifts',
+  //   default: false,
+  // },
+];
+
+const SUPER_ADMIN_TABS = [
   {
     path: Paths.CLIENTS,
     title: 'Clients',
@@ -298,7 +283,6 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'clients',
     default: false,
-    roles: ['SUPER_ADMIN'],
   },
   {
     path: Paths.PERMISSION,
@@ -307,7 +291,6 @@ const SIDEBAR_ITEMS = [
     options: [],
     default: false,
     name: 'permission',
-    roles: ['SUPER_ADMIN'],
   },
   {
     path: Paths.PLANS,
@@ -316,7 +299,6 @@ const SIDEBAR_ITEMS = [
     options: [],
     default: false,
     name: 'plans',
-    roles: ['SUPER_ADMIN'],
   },
 ];
 
@@ -324,19 +306,16 @@ const Sidebar = (): JSX.Element => {
   const { expanded, toggleExpanded, isSmallExpanded, expandedMenus, setExpandedMenus } = useSidebarStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { user } = useAuthStore();
-  const [permissions, setPermissions] = useState<any>(null);
+  const { permissions, setPermissions } = useUserPermissionsStore();
   const [role, setRole] = useState<any>(null);
-
-  const { loading: permissionLoading, hasPermission: hasPer } = usePermissionService('customizations');
 
   const role_type = user!.role?.code;
 
   const fetch = async () => {
     try {
       setLoading(true);
-      const response = await search('permissions', {
+      const response = await search<IPermission>('permissions', {
         serverPaging: false,
-        query: { type: 'ui' },
       });
       if (response) setPermissions(response.items);
     } catch (error) {
@@ -361,17 +340,13 @@ const Sidebar = (): JSX.Element => {
   const hasPermission = (tab: string): boolean => {
     if (!permissions || !role?.permissions) return false;
 
-    const filteredPermissions = permissions.filter((item: any) => role.permissions.includes(item.id));
+    const filteredPermissions = permissions.filter((item: any) => item.type === 'ui' && role.permissions.includes(item.id));
     const v = filteredPermissions.some((item: any) => item.module === tab);
     return v;
-  };
-
+  }; 
+  
+  /// ***************
   const tabs = SIDEBAR_ITEMS.filter((tab) => {
-    const isVisibleToRole = tab.roles.includes(role_type);
-    if (!isVisibleToRole) return false;
-
-    if (role_type === 'SUPER_ADMIN') return true;
-
     if (tab.extras) return true;
 
     if (tab.default) return true;
@@ -403,6 +378,8 @@ const Sidebar = (): JSX.Element => {
     }
   }, []);
 
+  const sidebar_tabs = role_type === 'SUPER_ADMIN' ? SUPER_ADMIN_TABS : tabs;
+
   if (loading) {
     return <Spinner />;
   }
@@ -426,18 +403,18 @@ const Sidebar = (): JSX.Element => {
           'h-16 flex duration-500 transition-opacity justify-center px-5 pb-5 m-0',
         )}
       >
-       {sideBarLogo ? <img
-          src={sideBarLogo}
-          alt="Sidebar Logo"
-          className="w-[129px] h-[44px] object-contain"
-        /> : <Typography variant='body'>Logo</Typography>}
+        {sideBarLogo ? (
+          <img src={sideBarLogo} alt="Sidebar Logo" className="w-[129px] h-[44px] object-contain" />
+        ) : (
+          <Typography variant="body">Logo</Typography>
+        )}
       </div>
       <div className="flex gap-3 pt-4 flex-col overflow-scroll h-[calc(100dvh-104px)] no-scrollbar ">
         {loading ? (
           <SidebarNavItemSkeleton />
         ) : (
-          tabs.length > 0 &&
-          tabs.map((menu, index) => (
+          sidebar_tabs.length > 0 &&
+          sidebar_tabs.map((menu, index) => (
             <Fragment key={index}>
               {menu.extras ? (
                 <span
@@ -463,7 +440,7 @@ const Sidebar = (): JSX.Element => {
                     />
                     <h2
                       className={cn(
-                        'text-sm whitespace-pre duration-500 transition-opacity text-basic group-hover:hidden',
+                        'text-sm whitespace-pre duration-500 transition-opacity group-hover:hidden',
                         !expanded && 'opacity-0 overflow-hidden',
                       )}
                     >
@@ -471,7 +448,7 @@ const Sidebar = (): JSX.Element => {
                     </h2>
                     <h2
                       className={cn(
-                        'text-sm hidden whitespace-pre duration-500 transition-opacity text-theme-basic group-hover:block',
+                        'text-sm hidden whitespace-pre duration-500 transition-opacit group-hover:block',
                         !expanded && 'opacity-0 overflow-hidden',
                       )}
                     >
@@ -519,7 +496,7 @@ const Sidebar = (): JSX.Element => {
                   />
                   <h2
                     className={cn(
-                      'text-sm whitespace-pre duration-500 transition-opacity text-basic group-hover:hidden',
+                      'text-sm whitespace-pre duration-500 transition-opacity group-hover:hidden',
                       !expanded && 'opacity-0 overflow-hidden',
                     )}
                   >
@@ -527,7 +504,7 @@ const Sidebar = (): JSX.Element => {
                   </h2>
                   <h2
                     className={cn(
-                      'text-sm hidden whitespace-pre duration-500 transition-opacity text-theme-basic group-hover:block',
+                      'text-sm hidden whitespace-pre duration-500 transition-opacity group-hover:block',
                       !expanded && 'opacity-0 overflow-hidden',
                     )}
                   >
@@ -565,7 +542,7 @@ const Sidebar = (): JSX.Element => {
                     />
                     <h2
                       className={cn(
-                        'text-xs whitespace-pre duration-500 transition-opacity text-basic group-hover:hidden',
+                        'text-xs whitespace-pre duration-500 transition-opacity group-hover:hidden',
                         !expanded && 'opacity-0 overflow-hidden',
                       )}
                     >
@@ -573,7 +550,7 @@ const Sidebar = (): JSX.Element => {
                     </h2>
                     <h2
                       className={cn(
-                        'text-xs hidden whitespace-pre duration-500 transition-opacity text-theme-basic group-hover:block',
+                        'text-xs hidden whitespace-pre duration-500 transition-opacity group-hover:block',
                         !expanded && 'opacity-0 overflow-hidden',
                       )}
                     >

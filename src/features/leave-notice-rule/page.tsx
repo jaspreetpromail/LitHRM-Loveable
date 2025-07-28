@@ -17,14 +17,14 @@ import EntitiesNotFound from '../shared/entities-not-found';
 import DeleteRule from './components/delete-rule';
 import AddEditMaxRule from './components/add-edit-max-rule';
 import SEO from '@/components/common/seo';
-import { usePermissionService } from '@/services/permisions';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const LeaveNoticeRule = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
   const { action, setAction } = useActionStore();
-  const { loading, hasPermission } = usePermissionService('leaveRules');
+  const { hasPermission } = useUserPermissionsStore();
 
   const {
     entities,
@@ -66,7 +66,9 @@ const LeaveNoticeRule = () => {
   };
 
   useEffect(() => {
-    fetch();
+    if (hasPermission('leaveRules', 'search')) {
+      fetch();
+    }
   }, [pageNo, pageSize, filters]);
 
   useEffect(() => {
@@ -120,7 +122,7 @@ const LeaveNoticeRule = () => {
         </div>
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center">
-          {hasPermission('create') &&
+          {hasPermission('leaveRules', 'create') &&
             (action !== 'maxRule' ? (
               <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-notice-rule', true)}>
                 + Add Notice Rule
@@ -207,7 +209,7 @@ const LeaveNoticeRule = () => {
                       </td>
                       <td align="right" className="pr-4 p-2">
                         <div className="flex justify-end w-full gap-2 md:flex-col lg:flex-row">
-                          {hasPermission('update') && (
+                          {hasPermission('leaveRules', 'update') && (
                             <Button
                               size={'sm'}
                               variant={'outline'}
@@ -217,7 +219,7 @@ const LeaveNoticeRule = () => {
                               <Edit size={16} />
                             </Button>
                           )}
-                          {hasPermission('delete') && (
+                          {hasPermission('leaveRules', 'delete') && (
                             <Button
                               size={'sm'}
                               variant={'outline'}
@@ -325,7 +327,7 @@ const LeaveNoticeRule = () => {
                         </td>
                         <td align="right" className="pr-4 p-2">
                           <div className="flex w-full justify-end gap-2 md:flex-col lg:flex-row">
-                            {hasPermission('update') && (
+                            {hasPermission('leaveRules', 'update') && (
                               <Button
                                 size="sm"
                                 variant="outline"
@@ -335,7 +337,7 @@ const LeaveNoticeRule = () => {
                                 <Edit size={16} />
                               </Button>
                             )}
-                            {hasPermission('delete') && (
+                            {hasPermission('leaveRules', 'delete') && (
                               <Button
                                 size="sm"
                                 variant="outline"

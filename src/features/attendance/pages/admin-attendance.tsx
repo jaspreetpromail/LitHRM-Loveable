@@ -7,8 +7,10 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { STATUS_ATTENDANCE } from '@/constants/select-options';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
+import Pagination from '@/features/shared/pagination';
 import { search } from '@/http/generic-api';
 import { useAttendanceStore, useAuthStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IAttendance, IEmployee } from '@/types/employee';
 import cn from '@/utils/cn';
 import { dateUtil, get12hoursFormat } from '@/utils/date';
@@ -16,12 +18,10 @@ import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
-import UploadFile from '../components/upload-file';
 import AddAttendance from '../components/add-attendance';
 import DeleteAttendance from '../components/delete-attendance';
 import EditAttendance from '../components/edit-attendance';
-import Pagination from '@/features/shared/pagination';
-import { usePermissionService } from '@/services/permisions';
+import UploadFile from '../components/upload-file';
 
 const AdminAttendance = () => {
   const {
@@ -44,7 +44,7 @@ const AdminAttendance = () => {
   const [isLoading, setLoading] = useState<boolean>(false);
   const { entities: employee, setEntities: setEmployee } = useEmployeeStore();
 
-  const { loading, hasPermission } = usePermissionService('attendances');
+  const { hasPermission } = useUserPermissionsStore();
 
   const addAttendance = () => {
     onDialogChange('addAttendance', true);
@@ -124,13 +124,13 @@ const AdminAttendance = () => {
   };
 
   useEffect(() => {
-    if (!loading && hasPermission('search')) {
+    if (hasPermission('attendances', 'search')) {
       fetch();
     }
-  }, [pageNo, pageSize, filters, loading]);
+  }, [pageNo, pageSize, filters]);
 
   useEffect(() => {
-    if (!loading && hasPermission('search')) {
+    if (hasPermission('attendances', 'search')) {
       fetchEmployees();
     }
   }, []);
@@ -164,18 +164,18 @@ const AdminAttendance = () => {
           className="w-full"
           placeholder="Filter By Employees"
           options={empOptions}
-          onChange={onEmpSelectChange}  
+          onChange={onEmpSelectChange}
         />
         <div className={cn('flex items-center justify-between lg:justify-end xl:justify-start w-full gap-2 ')}>
           <Datepicker callback={(data) => onDateChange(data)} />
         </div>
         <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-3 xl:col-span-1">
-          {hasPermission('importAttendance') && (
+          {hasPermission('attendances', 'importAttendance') && (
             <Button variant="primary" className="w-max" onClick={uploadFile}>
               Import
             </Button>
           )}
-          {hasPermission('create') && (
+          {hasPermission('attendances', 'create') && (
             <Button variant="primary" className="w-max" onClick={addAttendance}>
               + Add Attendance
             </Button>
@@ -190,7 +190,7 @@ const AdminAttendance = () => {
               'bg-white shadow-lg h-[calc(100dvh-390px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-240px)] lg:h-[calc(100dvh-240px)] xl:h-[calc(100dvh-180px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
               expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
             )}
-          >  
+          >
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
@@ -252,7 +252,7 @@ const AdminAttendance = () => {
 
                     <td className="pr-8 p-3 text-end">
                       <div className="flex justify-end gap-4">
-                        {hasPermission('update') && (
+                        {hasPermission('attendances', 'update') && (
                           <Button
                             size={'sm'}
                             variant={'outline'}
@@ -262,7 +262,7 @@ const AdminAttendance = () => {
                             <Edit size={16} />
                           </Button>
                         )}
-                        {hasPermission('delete') && (
+                        {hasPermission('attendances', 'delete') && (
                           <Button
                             size={'sm'}
                             variant={'outline'}

@@ -17,7 +17,7 @@ import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import DeletePolicy from '../components/delete-policy';
-import { usePermissionService } from '@/services/permisions'; 
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const AdminPolicies: React.FC = () => {
   const { expanded } = useSidebarStore();
@@ -25,7 +25,7 @@ const AdminPolicies: React.FC = () => {
   const role = user?.role?.code;
   const { onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
-  const { hasPermission } = usePermissionService('policies');
+  const { hasPermission } = useUserPermissionsStore();
 
   const {
     pageNo,
@@ -71,15 +71,15 @@ const AdminPolicies: React.FC = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Policies | Bteam" description="Policies page for Bteam" name="Bteam" type="webapp" />
-      {role !== 'EMPLOYEE' && ( 
+      {/* {role !== 'EMPLOYEE' && (  */}
         <div className="flex justify-end gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          {hasPermission('create') && (
+          {hasPermission('policies', 'create') && (
             <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_POLICY)}>
               + Add Policy
             </Button>
           )}
         </div>
-      )}
+      {/* )} */}
 
       <Fragment>
         <div
@@ -126,15 +126,15 @@ const AdminPolicies: React.FC = () => {
 
                     <td className="p-2">
                       <div className="flex justify-end items-center pr-8 gap-2">
-                        {hasPermission('get') && (
+                        {hasPermission('policies','get') && (
                           <Button onClick={() => navigate(Paths.POLICIES + '/' + item?.id)} size={'sm'}>
                             View
                           </Button>
                         )}
 
-                        {role !== 'EMPLOYEE' && (
+                        {/* {role !== 'EMPLOYEE' && ( */}
                           <>
-                            {hasPermission('update') && (
+                            {hasPermission('policies', 'update') && (
                               <Button
                                 size={'sm'}
                                 variant={'outline'}
@@ -144,7 +144,7 @@ const AdminPolicies: React.FC = () => {
                                 <Edit size={16} />
                               </Button>
                             )}
-                            {hasPermission('delete') && (
+                            {hasPermission('policies','delete') && (
                               <Button
                                 size={'sm'}
                                 variant={'outline'}
@@ -155,7 +155,7 @@ const AdminPolicies: React.FC = () => {
                               </Button>
                             )}
                           </>
-                        )}
+                        {/* )} */}
                       </div>
                     </td>
                   </tr>

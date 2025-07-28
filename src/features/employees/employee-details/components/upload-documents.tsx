@@ -1,17 +1,13 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
-import ImgVidUploader from '@/components/common/uploader';
-import PasswordField from '@/components/form/password-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import { create, update, upload } from '@/http/generic-api';
+import { update, upload } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
-import { getImgFromFile, removeKey } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
-import axios from 'axios';
 import { X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
@@ -32,6 +28,11 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
   const [loading, setLoading] = useState<boolean>(false);
   const [files, setFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const title = data?.id ? 'Edit Documents' : 'Upload Documents';
+
+  const uploadedFiles = useMemo(() => {
+    return data?.documents?.[0]?.media ?? [];
+  }, [data?.documents]);
 
   const form = useForm<UploadDocumentsInput>({
     resolver: zodResolver(UploadDocumentsSchema),
@@ -47,8 +48,8 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
       toast.error('You can select a maximum of 5 files.');
       return;
     } else if (selectedFiles) {
-      const fileArray = Array.from(selectedFiles); // Convert FileList to Array
-      setFiles([...files, ...fileArray]); // Append new files to existing files
+      const fileArray = Array.from(selectedFiles);
+      setFiles([...files, ...fileArray]);
     }
     console.log(selectedFiles);
   };
@@ -59,25 +60,25 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
   };
 
   const onSubmit: SubmitHandler<UploadDocumentsInput> = async (values) => {
-    
     const formData = new FormData();
 
     files.forEach((file) => {
       formData.append('documents', file);
     });
 
-    formData.append('employee', data?.id);
+    formData.append('employee', data?.employeeId);
     formData.append('name', values.name);
+    if (data?.id) {
+      formData.append('documentId', data?.id);
+    }
+
     try {
       setLoading(true);
-
       const response = await upload('/documents', formData);
-      if (response) {
-        onDialogChange(dialogKey, false);
-        form.reset();
-        setFiles([]);
-        refetch();
-      }
+      onDialogChange(dialogKey, false);
+      form.reset();
+      setFiles([]);
+      refetch();
     } catch (error) {
       toast.error('Unable to upload documents');
     } finally {
@@ -85,14 +86,27 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
     }
   };
 
+  const fillForm = (data: any) => {
+    form.reset({
+      name: data?.name ?? '',
+    });
+  };
+
+  useEffect(() => {
+    if (data?.documents?.length) {
+      const { name } = data?.documents[0];
+      form.reset(), fillForm({ name });
+    }
+  }, [data]);
+
   useEffect(() => {
     return () => {
-      form.reset(), setFiles([]);
+      form.reset(), setFiles([]), fillForm({});
     };
   }, [dialogs[dialogKey]]);
 
   return (
-    <CustomDialog title="Upload Documents" className="max-w-[500px]" dialogKey={dialogKey}>
+    <CustomDialog title={title} className="max-w-[500px]" dialogKey={dialogKey}>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 mt-4" noValidate>
           {/* Old Password Field */}
@@ -117,12 +131,30 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
             </Typography>
           </div>
           <div className="grid grid-cols-3 gap-3">
+            {uploadedFiles?.map((doc: any, i: number) => {
+              return (
+                <div key={i} className="relative w-28 h-28 bg-gray-100 rounded-lg border ">
+                  {doc?.type?.includes('image') && (
+                    <img src={doc.url} alt="" className="w-full h-full object-contain" />
+                  )}
+                  {doc.type.includes('pdf') && (
+                    <iframe src={doc.url} height="112px" width="100%" className="rounded-lg"></iframe>
+                  )}
+                  <div
+                    onClick={() => removeMedia(i)}
+                    className="bg-gray-300 rounded-full w-5 h-5 flex justify-center items-center -right-1 -top-2 absolute"
+                  >
+                    <X size={16} />
+                  </div>
+                </div>
+              );
+            })}
             {files.map((file, i) => {
               const objectURL = URL.createObjectURL(file);
               return (
                 <div key={i} className="relative w-28 h-28 bg-gray-100 rounded-lg border ">
                   {file.type.includes('image') && (
-                    <img src={URL.createObjectURL(file)} alt="" className="w-full h-full object-contain" />
+                    <img src={objectURL} alt="" className="w-full h-full object-contain" />
                   )}
                   {file.type.includes('pdf') && (
                     <iframe src={objectURL} height="112px" width="100%" className="rounded-lg"></iframe>

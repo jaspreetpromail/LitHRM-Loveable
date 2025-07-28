@@ -17,6 +17,7 @@ import { z } from 'zod';
 interface AddLeaveTypesProps {
   dialogKey: string;
   refetch?: () => void;
+  disableEmployeeFetch?: boolean;
 }
 const Schema = z.object({
   validFrom: z.union([z.string().min(1, 'Valid From is required'), z.date()]),
@@ -29,7 +30,7 @@ const Schema = z.object({
 });
 export type ValidSchemaFrom = z.TypeOf<typeof Schema>;
 
-const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch }) => {
+const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch, disableEmployeeFetch }) => {
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
@@ -46,11 +47,10 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
   const { data, dialogs, onDialogChange } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
   // const [requestLoading, setRequestLoading] = useState<boolean>(false);
-    const [isLoading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const { entities, setEntities } = useEmployeeStore();
   const { entities: leaveType, setEntities: setLeaveType } = useLeaveTypeStore();
   const validDates = form.watch('validFrom') || new Date();
-
 
   const leaveTypeOpt = [...(leaveType.map((item) => ({ label: item.name, value: item?.id })) || [])];
   const empOptions = entities.map((empl: IEmployee) => {
@@ -115,7 +115,9 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
 
   useEffect(() => {
     fetchLeaveType();
-    fetchEmployee();
+    if (!disableEmployeeFetch) {
+      fetchEmployee();
+    }
   }, []);
 
   useEffect(() => {
@@ -177,17 +179,19 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
           </div>
 
           {/* employeID */}
-          <div>
-            <SelectField
-              disabled={isEditTrue}
-              isMandatory={true}
-              name="employeeId"
-              control={form.control}
-              options={empOptions}
-              label="Select Employee"
-              placeholder="eg.Jhone"
-            />
-          </div>
+          {!disableEmployeeFetch && (
+            <div>
+              <SelectField
+                disabled={isEditTrue}
+                isMandatory={true}
+                name="employeeId"
+                control={form.control}
+                options={empOptions}
+                label="Select Employee"
+                placeholder="eg.Jhone"
+              />
+            </div>
+          )}
 
           {/* leave type */}
           <div>

@@ -19,7 +19,7 @@ const Favicon = forwardRef(({ onFilesChange }: FaviconProps, ref) => {
     if (!e.target.files) return;
 
     const selected = Array.from(e.target.files).slice(0, 1);
-    const validFiles: File[] = [];
+    const validFiles: File[] = []; 
 
     const checkDimensions = (file: File): Promise<boolean> => {
       return new Promise((resolve) => {

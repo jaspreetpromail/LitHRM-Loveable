@@ -48,7 +48,7 @@ const Profile: React.FC<ProfileProps> = ({ dialogKey }) => {
     try {
       setLoading(true);
       if (!organizationId) {
-        toast.error('Organization ID not found');
+        // toast.error('Organization ID not found');
         return;
       }
       const response = await get<Organization>(`organizations/${organizationId}`);

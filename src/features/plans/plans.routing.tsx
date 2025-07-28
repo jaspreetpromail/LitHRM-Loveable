@@ -18,7 +18,7 @@ export const plansRoutes = [
     element: <PlansPage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['SUPER_ADMIN'].includes(user?.role?.code ?? ''),
+      isAuthenticated, 
     redirectRoute: Paths.LOGIN,
   },
 ];
