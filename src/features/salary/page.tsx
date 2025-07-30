@@ -37,7 +37,7 @@ const Salary = () => {
   const { onDialogChange } = useDialogStore();
   const [isLoading, setLoading] = useState<boolean>(false);
   const { filters, setFilters, setEntities, entities, pageNo, pageSize, reset } = useSalaryStore();
-  const { hasPermission} = useUserPermissionsStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const onSearch = (value: string) => {
     setFilters({ employeeName: value });
@@ -81,6 +81,8 @@ const Salary = () => {
     };
   }, []);
 
+  const hasAnyActionPermission = hasPermission('salaries', 'update') || hasPermission('salaries', 'delete');
+
   return (
     <Fragment>
       <Header>
@@ -116,7 +118,7 @@ const Salary = () => {
                   <th className="p-2 font-thin">Deduction Amount</th>
                   <th className="p-2 font-thin">Net Amount</th>
                   <th className="p-2 font-thin">Status</th>
-                  <th className="pr-7 font-thin text-end">Actions</th>
+                  {hasAnyActionPermission && <th className="pr-7 font-thin text-end">Actions</th>}
                 </tr>
               </thead>
               <tbody>
@@ -176,46 +178,49 @@ const Salary = () => {
                         </div>
                       </td>
 
-                      <td className="p-2 text-end" align="center">
-                        {hasPermission('salaries', 'update') && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              navigate(`${Paths.SALARY}/${salary?.id}`);
-                            }}
-                            className="border-primary" 
-                          >
-                            <Edit size={16} />
-                          </Button>
-                        )}
+                      {hasAnyActionPermission && (
+                        <td className="p-2 text-end" align="center">
+                          {hasPermission('salaries', 'update') && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                navigate(`${Paths.SALARY}/${salary?.id}`);
+                              }}
+                              className="border-primary"
+                            >
+                              <Edit size={16} />
+                            </Button>
+                          )}
 
-                        <DropdownMenu>
-                          <DropdownMenuTrigger className="focus:outline-none px-4">
-                            <img src="/images/options.svg" className="w-4 h-5" alt="action" />
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="mr-6 bg-white shadow-lg rounded-lg">
-                            <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
-                              <Typography variant="small">Download Slip</Typography>
-                            </DropdownMenuItem>
-                            {hasPermission('salaries', 'delete') && (
-                              <DropdownMenuItem
-                                onClick={(e) => {
-                                  onDialogChange('delete-salary', true, { id: salary?.id }), e.stopPropagation();
-                                }}
-                              >
-                                <Typography variant="small">Delete</Typography>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger className="focus:outline-none px-4">
+                              <img src="/images/options.svg" className="w-4 h-5" alt="action" />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="mr-6 bg-white shadow-lg rounded-lg">
+                              <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
+                                <Typography variant="small">Download Slip</Typography>
                               </DropdownMenuItem>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </td>
+                              {hasPermission('salaries', 'delete') && (
+                                <DropdownMenuItem
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onDialogChange('delete-salary', true, { id: salary?.id });
+                                  }}
+                                >
+                                  <Typography variant="small">Delete</Typography>
+                                </DropdownMenuItem>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </td>
+                      )}
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={7}>
+                    <td colSpan={hasAnyActionPermission ? 7 : 6}>
                       <EntitiesNotFound name="Salary List" />
                     </td>
                   </tr>

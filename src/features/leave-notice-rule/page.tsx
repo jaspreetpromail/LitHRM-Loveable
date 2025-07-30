@@ -51,7 +51,7 @@ const LeaveNoticeRule = () => {
 
   const fetch = async () => {
     try {
-       if (!hasPermission('leaveRules', 'search')) {
+      if (!hasPermission('leaveRules', 'search')) {
         return;
       }
       setRequestLoading(true);
@@ -79,6 +79,8 @@ const LeaveNoticeRule = () => {
       setFilters({});
     };
   }, []);
+
+  const hasAnyActionPermission = hasPermission('leaveRules', 'update') || hasPermission('leaveRules', 'delete');
 
   return (
     <Fragment>
@@ -171,9 +173,11 @@ const LeaveNoticeRule = () => {
                     <th align="center" className="p-2 font-thin">
                       Approval Allowed
                     </th>
-                    <th align="right" className="p-2 pr-5 font-thin md:flex-col lg:flex-row">
-                      Actions
-                    </th>
+                    {hasAnyActionPermission && (
+                      <th align="right" className="p-2 pr-5 font-thin md:flex-col lg:flex-row">
+                        Actions
+                      </th>
+                    )}
                   </tr>
                 </thead>
                 <tbody>
@@ -210,30 +214,33 @@ const LeaveNoticeRule = () => {
                       <td align="center" className="p-2 text-center">
                         <Typography variant="table">{item?.allowManagerApproval ? 'yes' : 'no'}</Typography>
                       </td>
-                      <td align="right" className="pr-4 p-2">
-                        <div className="flex justify-end w-full gap-2 md:flex-col lg:flex-row">
-                          {hasPermission('leaveRules', 'update') && (
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              className="border-primary"
-                              onClick={() => onDialogChange('add-edit-notice-rule', true, item)}
-                            >
-                              <Edit size={16} />
-                            </Button>
-                          )}
-                          {hasPermission('leaveRules', 'delete') && (
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              className="border-red-500 text-red-500"
-                              onClick={() => onDialogChange('delete-rule', true, { id: item?.id })}
-                            >
-                              <Trash size={16} />
-                            </Button>
-                          )}
-                        </div>
-                      </td>
+
+                      {hasAnyActionPermission && (
+                        <td align="right" className="pr-4 p-2">
+                          <div className="flex justify-end w-full gap-2 md:flex-col lg:flex-row">
+                            {hasPermission('leaveRules', 'update') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                className="border-primary"
+                                onClick={() => onDialogChange('add-edit-notice-rule', true, item)}
+                              >
+                                <Edit size={16} />
+                              </Button>
+                            )}
+                            {hasPermission('leaveRules', 'delete') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                className="border-red-500 text-red-500"
+                                onClick={() => onDialogChange('delete-rule', true, { id: item?.id })}
+                              >
+                                <Trash size={16} />
+                              </Button>
+                            )}
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -271,9 +278,11 @@ const LeaveNoticeRule = () => {
                     <th align="center" className="p-1 font-thin">
                       Manager Approval
                     </th>
-                    <th align="right" className="p-1 pr-5 font-thin md:flex-col lg:flex-row">
-                      Actions
-                    </th>
+                    {hasAnyActionPermission && (
+                      <th align="right" className="p-1 pr-5 font-thin md:flex-col lg:flex-row">
+                        Actions
+                      </th>
+                    )}
                   </tr>
                 </thead>
                 <tbody>
@@ -328,30 +337,32 @@ const LeaveNoticeRule = () => {
                             {item?.allowManagerApproval ? 'Required' : 'Not Required'}
                           </Typography>
                         </td>
-                        <td align="right" className="pr-4 p-2">
-                          <div className="flex w-full justify-end gap-2 md:flex-col lg:flex-row">
-                            {hasPermission('leaveRules', 'update') && (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                className="border-primary"
-                                onClick={() => onDialogChange('add-edit-max-rule', true, item)}
-                              >
-                                <Edit size={16} />
-                              </Button>
-                            )}
-                            {hasPermission('leaveRules', 'delete') && (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                className="border-red-500 text-red-500"
-                                onClick={() => onDialogChange('delete-rule', true, { id: item?.id })}
-                              >
-                                <Trash size={16} />
-                              </Button>
-                            )}
-                          </div>
-                        </td>
+                        {hasAnyActionPermission && (
+                          <td align="right" className="pr-4 p-2">
+                            <div className="flex w-full justify-end gap-2 md:flex-col lg:flex-row">
+                              {hasPermission('leaveRules', 'update') && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="border-primary"
+                                  onClick={() => onDialogChange('add-edit-max-rule', true, item)}
+                                >
+                                  <Edit size={16} />
+                                </Button>
+                              )}
+                              {hasPermission('leaveRules', 'delete') && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="border-red-500 text-red-500"
+                                  onClick={() => onDialogChange('delete-rule', true, { id: item?.id })}
+                                >
+                                  <Trash size={16} />
+                                </Button>
+                              )}
+                            </div>
+                          </td>
+                        )}
                       </tr>
                     ))
                   )}

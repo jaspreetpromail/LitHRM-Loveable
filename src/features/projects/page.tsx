@@ -24,7 +24,7 @@ const Projects = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
   const navigate = useNavigate();
-  const { hasPermission} = useUserPermissionsStore();
+  const { hasPermission } = useUserPermissionsStore();
   const [loading, setLoading] = useState<boolean>(false);
   const {
     entities,
@@ -50,7 +50,7 @@ const Projects = () => {
 
   const fetchProject = async () => {
     try {
-       if (!hasPermission('projects', 'search')) {
+      if (!hasPermission('projects', 'search')) {
         return;
       }
       setLoading(true);
@@ -76,6 +76,9 @@ const Projects = () => {
       setFilters({});
     };
   }, []);
+
+  const showActionColumn =
+    hasPermission('projects', 'get') || hasPermission('projects', 'update') || hasPermission('projects', 'delete');
 
   return (
     <Fragment>
@@ -113,7 +116,7 @@ const Projects = () => {
               <th className="p-2 font-thin">Project Name</th>
               <th className="p-2 font-thin">Status</th>
               <th className="p-2 font-thin">Created At</th>
-              <th className="text-end pr-5 font-thin">Action</th>
+              {showActionColumn && <th className="text-end pr-5 font-thin">Action</th>}
             </tr>
           </thead>
           <tbody className="w-max">
@@ -153,35 +156,37 @@ const Projects = () => {
                       {item?.createdAt ? dateUtil(item?.createdAt).format('dd-MM-yyyy') : '--'}
                     </Typography>
                   </td>
-                  <td className="p-2 pr-3">
-                    <div className="flex justify-end gap-2">
-                      {hasPermission('projects', 'get') && (
-                        <Button onClick={() => navigate(Paths.PROJECTS + '/' + item?.id)} size={'sm'}>
-                          View
-                        </Button>
-                      )}
-                      {hasPermission('projects', 'update') && (
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-primary"
-                          onClick={() => onDialogChange('add-edit-projects', true, item)}
-                        >
-                          <Edit size={16} />
-                        </Button>
-                      )}
-                      {hasPermission('projects', 'delete') && (
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-red-500 text-red-500"
-                          onClick={() => onDialogChange('delete-projects', true, { id: item?.id })}
-                        >
-                          <Trash size={16} />
-                        </Button>
-                      )}
-                    </div>
-                  </td>
+                  {showActionColumn && (
+                    <td className="p-2 pr-3">
+                      <div className="flex justify-end gap-2">
+                        {hasPermission('projects', 'get') && (
+                          <Button onClick={() => navigate(Paths.PROJECTS + '/' + item?.id)} size={'sm'}>
+                            View
+                          </Button>
+                        )}
+                        {hasPermission('projects', 'update') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="border-primary"
+                            onClick={() => onDialogChange('add-edit-projects', true, item)}
+                          >
+                            <Edit size={16} />
+                          </Button>
+                        )}
+                        {hasPermission('projects', 'delete') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="border-red-500 text-red-500"
+                            onClick={() => onDialogChange('delete-projects', true, { id: item?.id })}
+                          >
+                            <Trash size={16} />
+                          </Button>
+                        )}
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))
             )}

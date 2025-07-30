@@ -349,21 +349,43 @@ const Sidebar = (): JSX.Element => {
   }; 
   
   /// ***************
-  const tabs = SIDEBAR_ITEMS.filter((tab) => {
-    if (tab.extras) return true;
 
-    if (tab.default) return true;
-    return hasPermission(tab.name);
-  }).map((item) => {
-    if (item.options?.length) {
-      const filtered_options = item.options.filter((option) => hasPermission(option.name));
-      return {
-        ...item,
-        options: filtered_options,
-      };
-    }
-    return item;
-  });
+  const tabs = SIDEBAR_ITEMS.filter((tab) => {
+  if (tab.extras) return true;
+
+  if (tab.default) return true;
+  return hasPermission(tab.name);
+}).map((item) => {
+  if (item.options?.length) {
+    const filtered_options = item.options.filter((option) => hasPermission(option.name));
+    return {
+      ...item,
+      options: filtered_options,
+    };
+  }
+  return item;
+});
+
+
+//  const tabs = SIDEBAR_ITEMS
+//   .map((item) => {
+//     if (item.options?.length) {
+//       const filtered_options = item.options.filter((option) => hasPermission(option.name));
+//       if (item.extras && filtered_options.length === 0) return null;
+
+//       return {
+//         ...item,
+//         options: filtered_options,
+//       };
+//     }
+//     if (item.default || hasPermission(item.name)) {
+//       return item;
+//     }
+
+//     return null;
+//   })
+//   .filter(Boolean);
+
 
   const isAboveMediumScreens = useMediaQuery('(max-width:768px)');
   const { sideBarLogo } = useThemeStore();

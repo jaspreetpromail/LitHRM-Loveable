@@ -106,6 +106,9 @@ const EmployeeLeaves = () => {
     };
   }, []);
 
+  const hasAnyActionPermission =
+    hasPermission('leaves', 'detail') || (action === 'pending' && hasPermission('leaves', 'delete'));
+
   return (
     <Fragment>
       <Header>
@@ -184,7 +187,7 @@ const EmployeeLeaves = () => {
                     </th>
                   )}
 
-                  <th className="pr-8 font-thin text-end">Action</th>
+                  {hasAnyActionPermission && <th className="pr-8 font-thin text-end">Action</th>}
                 </tr>
               </thead>
               <tbody>
@@ -264,27 +267,28 @@ const EmployeeLeaves = () => {
                       </td>
                     )}
 
-                    <td className="pr-6 p-3 items-end">
-                      <div className="flex justify-end items-end gap-2">
-                        {hasPermission('leaves', 'detail') && (
-                          <Button onClick={() => openLeave(leave)} className="rounded-lg px-4">
-                            View
-                          </Button>
-                        )}
-
-                        {action === 'pending' && hasPermission('leaves', 'delete') && (
-                          <Button onClick={() => deleteLeave(leave.id)} className="rounded-lg px-4">
-                            Cancel
-                          </Button>
-                        )}
-                      </div>
-                    </td>
+                    {hasAnyActionPermission && (
+                      <td className="pr-6 p-3 items-end">
+                        <div className="flex justify-end items-end gap-2">
+                          {hasPermission('leaves', 'detail') && (
+                            <Button onClick={() => openLeave(leave)} className="rounded-lg px-4">
+                              View
+                            </Button>
+                          )}
+                          {action === 'pending' && hasPermission('leaves', 'delete') && (
+                            <Button onClick={() => deleteLeave(leave.id)} className="rounded-lg px-4">
+                              Cancel
+                            </Button>
+                          )}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))}
 
                 {entities.length === 0 && (
                   <tr>
-                    <td align="center" colSpan={6}>
+                   <td align="center" colSpan={hasAnyActionPermission ? 6 : 5}>
                       <EntitiesNotFound name="Leaves" />
                     </td>
                   </tr>

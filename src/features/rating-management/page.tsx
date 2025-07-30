@@ -45,7 +45,7 @@ const RatingManagement = () => {
   const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
   const { entities: designation, setEntities: setDesignation } = useDesignationOptionsStore();
   const [loading, setLoading] = useState<boolean>(false);
-  const { hasPermission} = useUserPermissionsStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const departmentOptions = [
     ...(department?.map((item) => ({ value: item.name, label: item?.name })) || []),
@@ -55,7 +55,7 @@ const RatingManagement = () => {
 
   const fetchDesignation = async (id: string) => {
     try {
-       if (!hasPermission('designations', 'get')) {
+      if (!hasPermission('designations', 'get')) {
         return;
       }
       setLoading(true);
@@ -110,7 +110,7 @@ const RatingManagement = () => {
 
   const fetch = async () => {
     try {
-        if (!hasPermission('departmentRatingFactors', 'search')) {
+      if (!hasPermission('departmentRatingFactors', 'search')) {
         return;
       }
       setLoading(true);
@@ -131,7 +131,7 @@ const RatingManagement = () => {
 
   const fetchDepartment = async () => {
     try {
-       if (!hasPermission('departments', 'search')) {
+      if (!hasPermission('departments', 'search')) {
         return;
       }
       setLoading(true);
@@ -162,6 +162,8 @@ const RatingManagement = () => {
       setFilters({});
     };
   }, []);
+
+  const showActionColumn = hasPermission('departmentRatingFactors', 'update') || hasPermission('departmentRatingFactors', 'delete');
 
   return (
     <Fragment>
@@ -213,7 +215,7 @@ const RatingManagement = () => {
                 <th className="p-3 font-thin">Values</th>
                 <th className="p-3 font-thin">Department</th>
                 <th className="p-3 font-thin">Designation</th>
-                <th className="font-thin text-end pr-10">Action</th>
+                {showActionColumn && <th className="font-thin text-end pr-10">Action</th>}
               </tr>
             </thead>
             <tbody className="w-max">
@@ -250,31 +252,32 @@ const RatingManagement = () => {
                     <td className="pl-3 p-3">
                       <Typography variant="table">{item?.designation?.name || 'N/A'}</Typography>
                     </td>
-
-                    <td className="pr-8 p-2">
-                      <div className="flex gap-2 justify-end">
-                        {hasPermission('departmentRatingFactors', 'update') && (
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            onClick={() => editRatings(item)}
-                            className="border-primary"
-                          >
-                            <Edit size={16} />
-                          </Button>
-                        )}
-                        {hasPermission('departmentRatingFactors', 'delete') && (
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            className="border-red-500 text-red-500"
-                            onClick={() => deleteRatings(item.id)}
-                          >
-                            <Trash size={16} />
-                          </Button>
-                        )}
-                      </div>
-                    </td>
+                    {showActionColumn && (
+                      <td className="pr-8 p-2">
+                        <div className="flex gap-2 justify-end">
+                          {hasPermission('departmentRatingFactors', 'update') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              onClick={() => editRatings(item)}
+                              className="border-primary"
+                            >
+                              <Edit size={16} />
+                            </Button>
+                          )}
+                          {hasPermission('departmentRatingFactors', 'delete') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              className="border-red-500 text-red-500"
+                              onClick={() => deleteRatings(item.id)}
+                            >
+                              <Trash size={16} />
+                            </Button>
+                          )}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}
