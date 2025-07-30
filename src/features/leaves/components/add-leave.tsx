@@ -8,6 +8,7 @@ import { Form, FormLabel } from '@/components/ui/form';
 import { GroupButton } from '@/components/ui/group-button';
 import { create, search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useEmployeeStore, useLeaveTypeStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ICreateLeave, IEmployee, ILeave } from '@/types/employee';
 import { ILeaveType } from '@/types/leaves';
 import { dateUtil } from '@/utils/date';
@@ -64,6 +65,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
   const user = useAuthStore((store) => store.user);
   const [daysCount, setDaysCount] = useState<number>(0);
   const { entities, setEntities } = useLeaveTypeStore();
+  const { hasPermission} = useUserPermissionsStore();
 
   const form = useForm<AddLeaveInput>({
     resolver: zodResolver(Schema),
@@ -97,7 +99,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
   setLoading(true);
   try {
     const payload = { ...values, organization: user?.organization?.id };
-    await create<ICreateLeave, ILeave>('leaves', payload);
+    await create<ICreateLeave, ILeave>('leaves/createByAdmin', payload);
     onDialogChange(dialogKey, false);
     form.reset();
     if (refetch) refetch();
@@ -116,6 +118,9 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
 
   const fetchLeaveTypes = async () => {
     try {
+       if (!hasPermission('leaveTypes', 'search')) {
+        return;
+      }
       const response = await search<ILeaveType>('leaveTypes', {
         serverPaging: false,
       });
@@ -196,6 +201,9 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
 
   const fetchEmployee = async () => {
     try {
+      if (!hasPermission('profiles', 'search')) {
+        return;
+      }
       setEmployeesLoading(true);
       const response = await search<IEmployee>('profiles', {
         serverPaging: false,

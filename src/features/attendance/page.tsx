@@ -1,18 +1,32 @@
 import { useAuthStore } from '@/stores';
 import AdminAttendance from './pages/admin-attendance';
 import EmployeeAttendance from './pages/employee-attendance';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import CommonAttendance from './pages/common-attendance';
 
 const AttendancePage = () => {
   const user = useAuthStore((store) => store.user);
+  const { hasPermission } = useUserPermissionsStore();
+
+  // const renderPages = () => {
+
+  //   if (user?.role?.code === 'ORGANIZATION') {
+  //     return <AdminAttendance />;
+  //   } else {
+  //     return <EmployeeAttendance />;
+  //   }
+  // };
 
   const renderPages = () => {
-    switch (user?.role?.code) {
-      case 'ORGANIZATION':
+    switch (true) {
+      case user?.role?.code === 'ORGANIZATION':
         return <AdminAttendance />;
-      case 'EMPLOYEE':
+      case hasPermission('attendances', 'search') && hasPermission('attendances', 'employeeAttendance') && hasPermission('attendances', 'importAttendance'):
+        return <CommonAttendance />;
+      case hasPermission('attendances', 'employeeAttendance'):
         return <EmployeeAttendance />;
       default:
-        return <div>Unauthorized Access</div>;
+        return <div>NO ACCESS</div>;
     }
   };
 

@@ -54,6 +54,9 @@ const LeaveTypes = () => {
 
   const fetch = async () => {
     try {
+        if (!hasPermission('leaveTypes', 'search')) {
+        return;
+      }
       setRequestLoading(true);
       const response = await search<ILeaveType>('leaveTypes', {
         pageNo,
@@ -130,7 +133,7 @@ const LeaveTypes = () => {
                     <td className="pl-5 p-2">
                       <Typography variant="table">{item?.name || 'N/a'}</Typography>
                     </td>
-                    <td className="  p-2 flex gap-2 justify-start items-center flex-wrap">
+                    <td className="p-2 flex gap-2 justify-start items-center flex-wrap">
                       {item?.options?.map((item: string, i: number) => <Badge key={i}>{item}</Badge>)}
                     </td>
 

@@ -1,263 +1,263 @@
-import DebouncedSearchInput from '@/components/common/debounced-input';
-import Loader from '@/components/common/loaders/loader';
-import MonthPicker from '@/components/common/month-picker';
-import { Typography } from '@/components/common/typography';
-import YearPickerCustom from '@/components/common/year-picker-custom';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
-import EntitiesNotFound from '@/features/shared/entities-not-found';
-import Header, { HeaderPageTitle } from '@/features/shared/header';
-import Pagination from '@/features/shared/pagination';
-import { search } from '@/http/generic-api';
-import { useDialogStore, useMyRatingStore, useSidebarStore } from '@/stores';
-import { IRMyRating } from '@/types/my-rating';
-import cn from '@/utils/cn';
-import { Trash } from 'lucide-react';
-import { Fragment, useEffect, useState } from 'react';
-import AddEmployeeRating from '../components/add-employee-rating';
-import DeleteRating from '../components/delete-rating';
-import EmployeeRating from '../components/rating-detail';
-import SEO from '@/components/common/seo';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
+// import DebouncedSearchInput from '@/components/common/debounced-input';
+// import Loader from '@/components/common/loaders/loader';
+// import MonthPicker from '@/components/common/month-picker';
+// import { Typography } from '@/components/common/typography';
+// import YearPickerCustom from '@/components/common/year-picker-custom';
+// import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+// import { Button } from '@/components/ui/button';
+// import EntitiesNotFound from '@/features/shared/entities-not-found';
+// import Header, { HeaderPageTitle } from '@/features/shared/header';
+// import Pagination from '@/features/shared/pagination';
+// import { search } from '@/http/generic-api';
+// import { useDialogStore, useMyRatingStore, useSidebarStore } from '@/stores';
+// import { IRMyRating } from '@/types/my-rating';
+// import cn from '@/utils/cn';
+// import { Trash } from 'lucide-react';
+// import { Fragment, useEffect, useState } from 'react';
+// import AddEmployeeRating from '../components/add-employee-rating';
+// import DeleteRating from '../components/delete-rating';
+// import EmployeeRating from '../components/rating-detail';
+// import SEO from '@/components/common/seo';
+// import { useUserPermissionsStore } from '@/stores/user-permissions';
 
-const AdminMyRating = () => {
-  const { expanded } = useSidebarStore();
-  const [requestLoading, setRequestLoading] = useState<boolean>(false);
-  const { onDialogChange } = useDialogStore();
-  const { hasPermission} = useUserPermissionsStore();
+// const AdminMyRating = () => {
+//   const { expanded } = useSidebarStore();
+//   const [requestLoading, setRequestLoading] = useState<boolean>(false);
+//   const { onDialogChange } = useDialogStore();
+//   const { hasPermission} = useUserPermissionsStore();
 
-  const {
-    entities: items,
-    pageNo,
-    pageSize,
-    filters,
-    setFilters,
-    setEntities,
-    totalRecords,
-    setPageNumber,
-    setPageSize,
-    isNextDisabled,
-    isPrevDisabled,
-  } = useMyRatingStore();
+//   const {
+//     entities: items,
+//     pageNo,
+//     pageSize,
+//     filters,
+//     setFilters,
+//     setEntities,
+//     totalRecords,
+//     setPageNumber,
+//     setPageSize,
+//     isNextDisabled,
+//     isPrevDisabled,
+//   } = useMyRatingStore();
 
-  const onSearch = (value: string) => {
-    setFilters({ search: value });
-  };
+//   const onSearch = (value: string) => {
+//     setFilters({ search: value });
+//   };
 
-  const onSelectChange = (value?: string) => {
-    if (value) {
-      setFilters({ ...filters, month: value });
-    } else {
-      setFilters({ ...filters, month: '' });
-    }
-  };
-  const onYearChange = (value?: number) => {
-    if (value) {
-      setFilters({ ...filters, year: value });
-    } else {
-      setFilters({ ...filters, year: '' });
-    }
-  };
+//   const onSelectChange = (value?: string) => {
+//     if (value) {
+//       setFilters({ ...filters, month: value });
+//     } else {
+//       setFilters({ ...filters, month: '' });
+//     }
+//   };
+//   const onYearChange = (value?: number) => {
+//     if (value) {
+//       setFilters({ ...filters, year: value });
+//     } else {
+//       setFilters({ ...filters, year: '' });
+//     }
+//   };
 
-  const addEmployeeRating = () => {
-    onDialogChange('addEmployeeRating', true);
-  };
+//   const addEmployeeRating = () => {
+//     onDialogChange('addEmployeeRating', true);
+//   };
 
-  const employeeRating = () => {
-    onDialogChange('employeeRating', true);
-  };
+//   const employeeRating = () => {
+//     onDialogChange('employeeRating', true);
+//   };
 
-  const fetch = async () => {
-    try {
-      setRequestLoading(true);
-      const response = await search<IRMyRating>('assignedRatings', {
-        pageNo,
-        pageSize,
-        query: { ...filters },
-      });
-      if (response) {
-        setEntities(response);
-      }
-    } catch (error) {
-      console.error('error', error);
-    } finally {
-      setRequestLoading(false);
-    }
-  };
+//   const fetch = async () => {
+//     try {
+//       setRequestLoading(true);
+//       const response = await search<IRMyRating>('assignedRatings', {
+//         pageNo,
+//         pageSize,
+//         query: { ...filters },
+//       });
+//       if (response) {
+//         setEntities(response);
+//       }
+//     } catch (error) {
+//       console.error('error', error);
+//     } finally {
+//       setRequestLoading(false);
+//     }
+//   };
 
-  const deleteRating = (id: any) => {
-    onDialogChange('deleteRating', true, id);
-  };
+//   const deleteRating = (id: any) => {
+//     onDialogChange('deleteRating', true, id);
+//   };
 
-  useEffect(() => {
-    fetch();
-  }, [pageNo, pageSize, filters]);
+//   useEffect(() => {
+//     fetch();
+//   }, [pageNo, pageSize, filters]);
 
-  useEffect(() => {
-    return () => {
-      setFilters({});
-    };
-  }, []);
+//   useEffect(() => {
+//     return () => {
+//       setFilters({});
+//     };
+//   }, []);
 
-  return (
-    <Fragment>
-      <Header>
-        <HeaderPageTitle>Ratings</HeaderPageTitle>
-        <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
-      </Header>
-      <SEO title="Rating | Bteam" description="Rating page for Bteam" name="Bteam" type="webapp" />
-      <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        {/* Search + Month/Year - span 2 columns */}
-        <div className="flex justify-between items-center gap-4 col-span-1 md:col-span-2 lg:col-span-2 xl:col-span-2 flex-col md:flex-row">
-          <DebouncedSearchInput
-            className="w-full md:max-w-96"
-            onSearch={onSearch}
-            value={filters?.search}
-            placeholder="Search..."
-          />
-          <div className="flex gap-4 w-full flex-col sm:flex-row">
-            <MonthPicker
-              className="lg:w-max w-full"
-              full
-              resetFields={() => onSelectChange('')}
-              onSelect={(data) => onSelectChange(data)}
-            />
-            <YearPickerCustom
-              className="lg:w-max w-full justify-between"
-              resetTrigger={() => onYearChange(undefined)}
-              callback={(data) => onYearChange(data)}
-            />
-          </div>
-        </div>
+//   return (
+//     <Fragment>
+//       <Header>
+//         <HeaderPageTitle>Ratings</HeaderPageTitle>
+//         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
+//       </Header>
+//       <SEO title="Rating | Bteam" description="Rating page for Bteam" name="Bteam" type="webapp" />
+//       <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+//         {/* Search + Month/Year - span 2 columns */}
+//         <div className="flex justify-between items-center gap-4 col-span-1 md:col-span-2 lg:col-span-2 xl:col-span-2 flex-col md:flex-row">
+//           <DebouncedSearchInput
+//             className="w-full md:max-w-96"
+//             onSearch={onSearch}
+//             value={filters?.search}
+//             placeholder="Search..."
+//           />
+//           <div className="flex gap-4 w-full flex-col sm:flex-row">
+//             <MonthPicker
+//               className="lg:w-max w-full"
+//               full
+//               resetFields={() => onSelectChange('')}
+//               onSelect={(data) => onSelectChange(data)}
+//             />
+//             <YearPickerCustom
+//               className="lg:w-max w-full justify-between"
+//               resetTrigger={() => onYearChange(undefined)}
+//               callback={(data) => onYearChange(data)}
+//             />
+//           </div>
+//         </div>
 
-        {/* Button in last column aligned right */}
-        <div className="flex justify-end items-center col-span-1 md:col-span-2 lg:col-span-1 ">
-          {hasPermission('assignedRatings', 'create') && (
-            <Button variant="primary" className="w-max" onClick={addEmployeeRating}>
-              + Rate Employee
-            </Button>
-          )}
-        </div>
-      </div>
+//         {/* Button in last column aligned right */}
+//         <div className="flex justify-end items-center col-span-1 md:col-span-2 lg:col-span-1 ">
+//           {hasPermission('assignedRatings', 'create') && (
+//             <Button variant="primary" className="w-max" onClick={addEmployeeRating}>
+//               + Rate Employee
+//             </Button>
+//           )}
+//         </div>
+//       </div>
 
-      {!requestLoading ? (
-        <Fragment>
-          <div
-            className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-330px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-            )}
-          >
-            <table className="md:w-full text-left">
-              <thead className="text-[#a9abac] text-xs">
-                <tr className="h-12 border-b">
-                  <th className="pl-6 font-thin">Employee</th>
-                  <th className="px-2 font-thin">Designation</th>
-                  <th className="px-2 font-thin">Current Rating</th>
-                  <th className="px-2 font-thin">Comments</th>
-                  <th className="pr-10 text-end font-thin">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items?.map((item) => (
-                  <tr
-                    onClick={() => onDialogChange('e-rating-details', true, item.id)}
-                    key={item.id}
-                    className="hover:bg-[#F2F2F2]"
-                  >
-                    <td className="pl-6 p-2">
-                      <div className="flex gap-3 items-center">
-                        <Avatar className="border border-primary">
-                          <AvatarImage className="object-cover object-top" src={item?.ratingTo?.imgUrl} />
-                          <AvatarFallback>
-                            <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="flex flex-col w-max">
-                          <Typography variant="small" className="font-bold">
-                            {item?.ratingTo?.employeeId || 'N/A'}
-                          </Typography>
-                          <Typography variant="table">{item?.ratingTo?.fullName || 'N/A'}</Typography>
-                        </div>
-                      </div>
-                    </td>
+//       {!requestLoading ? (
+//         <Fragment>
+//           <div
+//             className={cn(
+//               'bg-white shadow-lg h-[calc(100dvh-330px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+//               expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
+//             )}
+//           >
+//             <table className="md:w-full text-left">
+//               <thead className="text-[#a9abac] text-xs">
+//                 <tr className="h-12 border-b">
+//                   <th className="pl-6 font-thin">Employee</th>
+//                   <th className="px-2 font-thin">Designation</th>
+//                   <th className="px-2 font-thin">Current Rating</th>
+//                   <th className="px-2 font-thin">Comments</th>
+//                   <th className="pr-10 text-end font-thin">Action</th>
+//                 </tr>
+//               </thead>
+//               <tbody>
+//                 {items?.map((item) => (
+//                   <tr
+//                     onClick={() => onDialogChange('e-rating-details', true, item.id)}
+//                     key={item.id}
+//                     className="hover:bg-[#F2F2F2]"
+//                   >
+//                     <td className="pl-6 p-2">
+//                       <div className="flex gap-3 items-center">
+//                         <Avatar className="border border-primary">
+//                           <AvatarImage className="object-cover object-top" src={item?.ratingTo?.imgUrl} />
+//                           <AvatarFallback>
+//                             <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
+//                           </AvatarFallback>
+//                         </Avatar>
+//                         <div className="flex flex-col w-max">
+//                           <Typography variant="small" className="font-bold">
+//                             {item?.ratingTo?.employeeId || 'N/A'}
+//                           </Typography>
+//                           <Typography variant="table">{item?.ratingTo?.fullName || 'N/A'}</Typography>
+//                         </div>
+//                       </div>
+//                     </td>
 
-                    <td className="p-2 w-max">
-                      <Typography variant="table" className="w-max">
-                        {item?.designation?.name || 'N/a'}
-                      </Typography>
-                    </td>
+//                     <td className="p-2 w-max">
+//                       <Typography variant="table" className="w-max">
+//                         {item?.designation?.name || 'N/a'}
+//                       </Typography>
+//                     </td>
 
-                    <td className="flex flex-col gap-1 p-2">
-                      <div className="flex gap-3">
-                        <img src="/images/ic_star.svg" alt="star" className="pt-2" />
-                        <Typography variant="small" className="font-semibold pt-3">
-                          {item?.averageRating ? item.averageRating.toFixed(1) : 'N/A'}
-                        </Typography>
-                      </div>
-                      <Typography variant="table">
-                        {item.month}, {item.year}
-                      </Typography>
-                    </td>
+//                     <td className="flex flex-col gap-1 p-2">
+//                       <div className="flex gap-3">
+//                         <img src="/images/ic_star.svg" alt="star" className="pt-2" />
+//                         <Typography variant="small" className="font-semibold pt-3">
+//                           {item?.averageRating ? item.averageRating.toFixed(1) : 'N/A'}
+//                         </Typography>
+//                       </div>
+//                       <Typography variant="table">
+//                         {item.month}, {item.year}
+//                       </Typography>
+//                     </td>
 
-                    <td className="text-[#131313] p-2">
-                      <Typography variant="table">
-                        {item?.comment
-                          ? item.comment.length > 12
-                            ? item.comment.slice(0, 12) + '...'
-                            : item.comment
-                          : 'N/A'}
-                      </Typography>
-                    </td>
+//                     <td className="text-[#131313] p-2">
+//                       <Typography variant="table">
+//                         {item?.comment
+//                           ? item.comment.length > 12
+//                             ? item.comment.slice(0, 12) + '...'
+//                             : item.comment
+//                           : 'N/A'}
+//                       </Typography>
+//                     </td>
 
-                    <td className="pr-8 p-2 flex justify-end items-end">
-                      {hasPermission('assignedRatings', 'delete') && (
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-red-500 text-red-500"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            deleteRating(item?.id);
-                          }}
-                        >
-                          <Trash size={16} />
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+//                     <td className="pr-8 p-2 flex justify-end items-end">
+//                       {hasPermission('assignedRatings', 'delete') && (
+//                         <Button
+//                           size={'sm'}
+//                           variant={'outline'}
+//                           className="border-red-500 text-red-500"
+//                           onClick={(e) => {
+//                             e.stopPropagation();
+//                             deleteRating(item?.id);
+//                           }}
+//                         >
+//                           <Trash size={16} />
+//                         </Button>
+//                       )}
+//                     </td>
+//                   </tr>
+//                 ))}
 
-                {items.length === 0 && (
-                  <tr>
-                    <td align="center" colSpan={4}>
-                      <EntitiesNotFound name="Ratings" />
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </Fragment>
-      ) : (
-        <Loader />
-      )}
-      {!requestLoading && (
-        <Pagination
-          pageNo={pageNo}
-          pageSize={pageSize}
-          totalRecords={totalRecords}
-          isNextDisabled={isNextDisabled}
-          isPrevDisabled={isPrevDisabled}
-          setPageNumber={setPageNumber}
-          setPageSize={setPageSize}
-        />
-      )}
-      <AddEmployeeRating dialogKey="addEmployeeRating" refetch={fetch} />
-      <DeleteRating refetch={fetch} dialogKey="deleteRating" />
-      <EmployeeRating dialogKey="e-rating-details" />
-    </Fragment>
-  );
-};
+//                 {items.length === 0 && (
+//                   <tr>
+//                     <td align="center" colSpan={4}>
+//                       <EntitiesNotFound name="Ratings" />
+//                     </td>
+//                   </tr>
+//                 )}
+//               </tbody>
+//             </table>
+//           </div>
+//         </Fragment>
+//       ) : (
+//         <Loader />
+//       )}
+//       {!requestLoading && (
+//         <Pagination
+//           pageNo={pageNo}
+//           pageSize={pageSize}
+//           totalRecords={totalRecords}
+//           isNextDisabled={isNextDisabled}
+//           isPrevDisabled={isPrevDisabled}
+//           setPageNumber={setPageNumber}
+//           setPageSize={setPageSize}
+//         />
+//       )}
+//       <AddEmployeeRating dialogKey="addEmployeeRating" refetch={fetch} />
+//       <DeleteRating refetch={fetch} dialogKey="deleteRating" />
+//       <EmployeeRating dialogKey="e-rating-details" />
+//     </Fragment>
+//   );
+// };
 
-export default AdminMyRating;
+// export default AdminMyRating;

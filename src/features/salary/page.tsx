@@ -53,6 +53,9 @@ const Salary = () => {
 
   const fetch = async () => {
     try {
+      if (!hasPermission('salaries', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<ISalary>('salaries', { pageNo, pageSize, query: { ...filters } });
       if (response) setEntities(response);

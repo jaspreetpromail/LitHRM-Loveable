@@ -43,6 +43,9 @@ const WorkShift = () => {
 
   const fetch = async () => {
     try {
+      if (!hasPermission('workWeekAndShifts', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<IWorkShift>('workWeekAndShifts', {
         pageNo,

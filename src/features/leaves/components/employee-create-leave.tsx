@@ -7,6 +7,7 @@ import { Form, FormLabel } from '@/components/ui/form';
 import { GroupButton } from '@/components/ui/group-button';
 import { create, search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useLeaveTypeStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ICreateLeave, ILeave } from '@/types/employee';
 import { ILeaveType } from '@/types/leaves';
 import { dateUtil } from '@/utils/date';
@@ -59,6 +60,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
   const [leaveDayType, setLeaveDayType] = useState<string>('');
   const { entities, setEntities } = useLeaveTypeStore();
   const [isLoading, setLoading] = useState(false);
+    const { hasPermission } = useUserPermissionsStore();
 
   const store = useAuthStore();
 
@@ -98,7 +100,11 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     };
 
     setLoading(true);
+
     try {
+       if (hasPermission('leaves', 'create')) {
+        return;
+      }
       await create<ICreateLeave, ILeave>('leaves', payload);
       onDialogChange(dialogKey, false);
       form.reset();

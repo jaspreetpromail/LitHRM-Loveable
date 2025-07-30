@@ -36,6 +36,9 @@ const AttendanceCalendar = () => {
 
   const fetchEmployee = async () => {
     try {
+      if (!hasPermission('profiles', 'getMyProfile')) {
+        return;
+      }
       setLoading(true);
       const response = await get<IEmployee>('profiles/me');
       if (response) {
@@ -53,6 +56,9 @@ const AttendanceCalendar = () => {
 
   const fetch = async (id: string) => {
     try {
+       if (!hasPermission('attendances', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<IAttendance>('attendances', {
         serverPaging: false,
@@ -76,6 +82,9 @@ const AttendanceCalendar = () => {
     const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999); // Correctly gets the last day of the previous month (i.e., desired month)
 
     try {
+       if (!hasPermission('leaves', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<ILeave>('leaves', {
         serverPaging: false,
@@ -91,6 +100,9 @@ const AttendanceCalendar = () => {
 
   const fetchHolidays = async () => {
     try {
+      if (!hasPermission('holidays', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<IHoliday>('holidays', {
         serverPaging: false,
@@ -174,7 +186,7 @@ const AttendanceCalendar = () => {
   }, [filters]);
 
   useEffect(() => {
-    if (hasPermission('leaves', 'search')) fetchLeaves();
+    fetchLeaves();
   }, [leaveFilters]);
 
   const isToday = (date: Date): boolean => {

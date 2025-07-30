@@ -70,6 +70,9 @@ const AdminDashboard = () => {
   const { hasPermission } = useUserPermissionsStore();
 
   const fetch = async () => {
+    if (!hasPermission('leaves', 'dashboardSearch')) {
+      return;
+    }
     const response = await search<ILeave>('leaves/dashboard/search', {
       query: { status: 'approved', currentDate: new Date().toISOString() },
       serverPaging: false,
@@ -79,6 +82,9 @@ const AdminDashboard = () => {
 
   const fetchPending = async () => {
     try {
+      if (!hasPermission('leaves', 'dashboardSearch')) {
+        return;
+      }
       setLoadingLeaves(true);
       const response = await search<ILeave>('leaves/dashboard/search', {
         query: { status: 'pending' },
@@ -307,7 +313,7 @@ const AdminDashboard = () => {
                                 <img src="/images/options.svg" className="w-5 h-5" alt="" />
                               </DropdownMenuTrigger>
                               <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                                {hasPermission( 'leaves', 'rejectLeave') && (
+                                {hasPermission('leaves', 'rejectLeave') && (
                                   <DropdownMenuItem
                                     onClick={(e) => {
                                       onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id }),

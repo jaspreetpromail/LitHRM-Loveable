@@ -18,6 +18,8 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 import Header, { HeaderPageTitle } from '../../shared/header';
+import { IPermission } from '@/types/permissions';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 interface Permission {
   id: string;
@@ -40,10 +42,10 @@ const Schema = z.object({
 export type RatingsDetailsInput = z.TypeOf<typeof Schema>;
 
 const Permission = () => {
-  const { entities, setEntities } = useRolesStore();
   const { goToRoute } = useRouteNavigator();
   const [loading, setLoading] = useState<boolean>(false);
   const [permissions, setPermissions] = useState<any>(null);
+  const { setPermissions: setUserPermissions } = useUserPermissionsStore();
   const [selectedPermissions, setSelectedPermissions] = useState<Set<string>>(new Set());
   const { id } = useParams();
   const [permissionsLoading, setPermissionsLoading] = useState<boolean>(false);
@@ -107,6 +109,17 @@ const Permission = () => {
     }
   };
 
+  // const getPermissions = async () => {
+  //   try {
+  //     const response = await search<IPermission>('permissions', {
+  //       serverPaging: false,
+  //     });
+  //     if (response) setUserPermissions(response.items);
+  //   } catch (error) {
+  //     console.error(error);
+  //   }
+  // };
+
   const fetchPermissions = async () => {
     try {
       setPermissionsLoading(true);
@@ -154,7 +167,7 @@ const Permission = () => {
       module: moduleName,
       permissions: grouped[moduleName],
     }));
-    console.log(modules.map((m) => m.module));
+    console.log(modules);
     return modules;
   };
 

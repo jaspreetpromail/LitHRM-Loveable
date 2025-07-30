@@ -17,8 +17,7 @@ export const leavesRoutes = [
     path: Paths.LEAVES_LIST,
     element: <LeavesPage />,
     layout: MainLayout,
-    guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated,
+    guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated,
     redirectRoute: Paths.LOGIN,
   },
 ];

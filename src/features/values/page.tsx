@@ -47,6 +47,9 @@ const Values = () => {
 
   const fetch = async () => {
     try {
+       if (!hasPermission('ratingValues', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<IValue>('ratingValues', {
         pageNo,

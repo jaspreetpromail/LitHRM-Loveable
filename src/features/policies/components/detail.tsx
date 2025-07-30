@@ -6,7 +6,6 @@ import { useSidebarStore } from '@/stores';
 import { Policy } from '@/types/policies';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
-import DOMPurify from 'dompurify';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useParams } from 'react-router-dom';

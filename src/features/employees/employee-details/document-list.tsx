@@ -76,10 +76,10 @@ const DocumentList = ({ id }: { id: string }) => {
               {entities.length > 0 &&
                 entities.map((item) => (
                   <>
-                    {item.documents?.map((doc) => (
+                    {/* {item?.map((doc) => ( */}
                       <TableRow key={item?.id}>
-                        <TableCell className="text-xs py-3">{doc.name || 'N/a'}</TableCell>
-                        <TableCell className="py-3">{doc.media?.length || 'N/a'}</TableCell>
+                        <TableCell className="text-xs py-3">{item.name || 'N/a'}</TableCell>
+                        <TableCell className="py-3">{item.media?.length || 'N/a'}</TableCell>
 
                         <TableCell className="text-right py-3 flex justify-end gap-2 items-center">
                           <Button
@@ -108,7 +108,7 @@ const DocumentList = ({ id }: { id: string }) => {
                           </Button>
                         </TableCell>
                       </TableRow>
-                    ))}
+                    {/* ))} */}
                   </>
                 ))}
             </TableBody>

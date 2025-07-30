@@ -8,6 +8,7 @@ import { Form } from '@/components/ui/form';
 import { ATTENDANCE_STATUS } from '@/constants/select-options';
 import { create, search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useEmployeeStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IAddAttendance, IAttendance, IEmployee } from '@/types/employee';
 import { dateUtil, getTotalHours } from '@/utils/date';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -45,6 +46,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
   const [loading, setLoading] = useState(false);
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
   const [employeesLoading, setEmployeesLoading] = useState<boolean>(false);
+    const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -59,6 +61,9 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
 
   const onSubmit: SubmitHandler<AttendanceDetailsInput> = async (values) => {
     try {
+      if (!hasPermission('attendances', 'create')) {
+        return;
+      }
       console.log(values.startTime);
       if (!values.date) throw new Error('Invalid date');
 
@@ -97,6 +102,9 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
 
   const fetchEmployee = async () => {
     try {
+      if (!hasPermission('profiles', 'search')) {
+        return;
+      }
       setEmployeesLoading(true);
       const response = await search<IEmployee>('profiles', {
         serverPaging: false,

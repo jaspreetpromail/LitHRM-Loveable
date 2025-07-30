@@ -4,14 +4,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import { search } from '@/http/generic-api';
 import { useAssetsStore, useDialogStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IRAssets } from '@/types/assets-access';
 import cn from '@/utils/cn';
-import { Edit, Loader, Pencil, Trash } from 'lucide-react';
+import { dateUtil } from '@/utils/date';
+import { Edit, Loader, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import AddEditAssetAllocation from './add-edit-assests';
 import DeleteAssets from './delete-assets';
-import { IRAssets } from '@/types/assets-access';
-import { dateUtil } from '@/utils/date';
 
 export interface IAssets {
   id: string;
@@ -25,9 +26,13 @@ const Assets = ({ id }: { id: string }) => {
   const { onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { entities, setEntities, pageNo, pageSize } = useAssetsStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const fetch = async () => {
     try {
+      if (!hasPermission('assetDetails', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<IRAssets>('assetDetails', {
         pageNo,

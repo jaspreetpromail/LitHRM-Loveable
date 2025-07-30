@@ -6,13 +6,19 @@ const DashboardPage = () => {
   const user = useAuthStore((store) => store.user);
 
   const renderPages = () => {
-    switch (user?.role?.code) {
-      case 'ORGANIZATION':
-        return <AdminDashboard />;
-      case 'EMPLOYEE':
-        return <EmployeeDashboard />;
-      default:
-        return <div>Unauthorized Access</div>;
+    // switch (user?.role?.code) {
+    //   case 'ORGANIZATION':
+    //     return <AdminDashboard />;
+    //   case 'EMPLOYEE':
+    //     return <EmployeeDashboard />;
+    //   default:
+    //   return <div>NO ACCESS</div>;
+    // }
+
+    if (user?.role?.code === 'ORGANIZATION') {
+      return <AdminDashboard />;
+    } else {
+      return <EmployeeDashboard />;
     }
   };
 

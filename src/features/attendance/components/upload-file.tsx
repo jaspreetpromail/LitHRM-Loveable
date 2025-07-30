@@ -4,6 +4,7 @@ import { Typography } from '@/components/common/typography';
 import { Form } from '@/components/ui/form';
 import { upload } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useRef, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -26,6 +27,7 @@ const UploadFile: React.FC<UploadFileProps> = ({ dialogKey, refetch }) => {
   const [loading, setLoading] = useState<boolean>(false);
   const [files, setFiles] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+      const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm<UploadFileInput>({
     resolver: zodResolver(UploadFileSchema),
@@ -51,9 +53,12 @@ const UploadFile: React.FC<UploadFileProps> = ({ dialogKey, refetch }) => {
 
     const formData = new FormData();
 
-    formData.append('attendanceFile', files); 
+    formData.append('attendanceFile', files);
 
     try {
+      if (!hasPermission('attendances', 'importAttendance')) {
+        return;
+      }
       setLoading(true);
 
       const response = await upload('/attendances/import/attendance', formData);

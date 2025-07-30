@@ -1,8 +1,8 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Fragment, useState } from 'react';
-import Incentives from './incentives';
 import DocumentList from '../document-list';
 import Assets from './assests-list';
+import Incentives from './incentives';
 
 const EmployeeManagementTabs = ({ id }: { id: string }) => {
   const [activeTab, setActiveTab] = useState('assets');

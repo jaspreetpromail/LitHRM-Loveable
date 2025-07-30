@@ -10,6 +10,7 @@ import { Form } from '@/components/ui/form';
 import { SALARY_STATUS } from '@/constants/select-options';
 import { create, search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useEmployeeStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IEmployee } from '@/types/employee';
 import { ISalary } from '@/types/salary';
 import { removeKey } from '@/utils/helpers';
@@ -51,7 +52,7 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
   const { dialogs, onDialogChange, data } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
   const [isLoading, setLoading] = useState(false);
-
+  const { hasPermission } = useUserPermissionsStore();
   const { entities, setEntities } = useEmployeeStore();
 
   const form = useForm<LeaveTypes>({
@@ -65,9 +66,9 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
 
   const fetchEmployee = async () => {
     try {
-      setLoading(true)
+      setLoading(true);
       const response = await search<IEmployee>('profiles', { serverPaging: false, query: { status: 'active' } });
-      setLoading(false)
+      setLoading(false);
       if (response) setEntities(response);
     } catch (error) {
       toast.error('Error getting Employees ');
@@ -102,7 +103,9 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
   };
 
   useEffect(() => {
-    fetchEmployee();
+    if (hasPermission('profile', 'search')) {
+      fetchEmployee();
+    }
   }, []);
 
   useEffect(() => {
