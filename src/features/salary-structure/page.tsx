@@ -47,6 +47,9 @@ const SalaryStructure = () => {
 
   const fetch = async () => {
     try {
+       if (!hasPermission('salaryStructureTypes', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<ISalaryStructure>('salaryStructureTypes', {
         pageNo,

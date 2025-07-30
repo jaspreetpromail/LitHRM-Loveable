@@ -47,6 +47,9 @@ const RatingFactors = () => {
 
   const fetch = async () => {
     try {
+        if (!hasPermission('ratingFactors', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<IRatingFactor>('ratingFactors', {
         pageNo,

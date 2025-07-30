@@ -45,6 +45,9 @@ const Designation = () => {
 
   const fetch = async () => {
     try {
+       if (!hasPermission('designations', 'search')) {
+        return;
+      }
       setLoadingDesignations(true);
       const response = await search<IDesignation>('designations', {
         pageNo,
@@ -63,6 +66,9 @@ const Designation = () => {
 
   const fetchDepartments = async () => {
     try {
+      if (!hasPermission('departments', 'search')) {
+        return;
+      }
       const response = await search<IDepartment>('departments', {
         serverPaging: false,
       });

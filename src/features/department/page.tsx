@@ -43,6 +43,9 @@ const Department = () => {
 
   const fetch = async () => {
     try {
+      if (!hasPermission('departments', 'search')) {
+        return;
+      }
       setLoadingDepartments(true);
       const response = await search<IDepartment>('departments', {
         pageNo,

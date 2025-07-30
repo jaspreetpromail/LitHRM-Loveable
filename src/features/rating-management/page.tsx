@@ -55,6 +55,9 @@ const RatingManagement = () => {
 
   const fetchDesignation = async (id: string) => {
     try {
+       if (!hasPermission('designations', 'get')) {
+        return;
+      }
       setLoading(true);
       const response = await get<any>('designations', {
         serverPageInput: {
@@ -107,6 +110,9 @@ const RatingManagement = () => {
 
   const fetch = async () => {
     try {
+        if (!hasPermission('departmentRatingFactors', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<IRatings>('departmentRatingFactors', {
         pageNo,
@@ -125,6 +131,9 @@ const RatingManagement = () => {
 
   const fetchDepartment = async () => {
     try {
+       if (!hasPermission('departments', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<IDepartment>('departments', {
         serverPaging: false,

@@ -50,6 +50,9 @@ const Projects = () => {
 
   const fetchProject = async () => {
     try {
+       if (!hasPermission('projects', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<Project>('projects', {
         pageNo,

@@ -27,7 +27,7 @@ interface IEditRating {
 }
 
 const Schema = z.object({
-  ratingValues: z.array(z.string()),
+  ratingValues: z.array(z.string()), 
 });
 
 export type RatingsDetailsInput = z.TypeOf<typeof Schema>;

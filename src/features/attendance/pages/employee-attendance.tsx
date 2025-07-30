@@ -24,6 +24,9 @@ const EmployeeAttendance = () => {
 
   const fetchEmployee = async () => {
     try {
+      if (!hasPermission('profiles', 'getMyProfile')) {
+        return;
+      }
       setLoading(true);
       const response = await get<IEmployee>('profiles/me');
       if (response && response.id) {
@@ -39,10 +42,11 @@ const EmployeeAttendance = () => {
 
   const fetch = async (id: string) => {
     try {
+      if (!hasPermission('attendances', 'employeeAttendance')) {
+        return;
+      }
       setLoading(true);
-      const response = await search<IWeeklyData>(
-        'attendances/employee',
-        { query: { date: currentMonthDate ? currentMonthDate : new Date() } },
+      const response = await search<IWeeklyData>('attendances/employee', { query: { date: currentMonthDate ? currentMonthDate : new Date() } },
         id,
       );
       if (response) setEmployeeAttendance(response as IWeeklyData);

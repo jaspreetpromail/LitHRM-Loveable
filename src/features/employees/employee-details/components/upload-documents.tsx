@@ -26,13 +26,14 @@ export type UploadDocumentsInput = z.TypeOf<typeof UploadDocumentsSchema>;
 const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
+  const [removeMediaIds, setRemoveMediaIds] = useState<string[]>([])
   const [files, setFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const title = data?.id ? 'Edit Documents' : 'Upload Documents';
 
   const uploadedFiles = useMemo(() => {
-    return data?.documents?.[0]?.media ?? [];
-  }, [data?.documents]);
+    return data?.media?.filter(({ id }:any) => !removeMediaIds.includes(id)) ?? [];
+  }, [data, removeMediaIds]);
 
   const form = useForm<UploadDocumentsInput>({
     resolver: zodResolver(UploadDocumentsSchema),
@@ -66,6 +67,9 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
       formData.append('documents', file);
     });
 
+    removeMediaIds.forEach(id => {
+      formData.append('removeMedia', id);
+    });
     formData.append('employee', data?.employeeId);
     formData.append('name', values.name);
     if (data?.id) {
@@ -93,8 +97,8 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
   };
 
   useEffect(() => {
-    if (data?.documents?.length) {
-      const { name } = data?.documents[0];
+    if (data) {
+      const { name } = data;
       form.reset(), fillForm({ name });
     }
   }, [data]);
@@ -141,7 +145,7 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
                     <iframe src={doc.url} height="112px" width="100%" className="rounded-lg"></iframe>
                   )}
                   <div
-                    onClick={() => removeMedia(i)}
+                    onClick={() => setRemoveMediaIds(prv => ([doc.id, ...prv]))}
                     className="bg-gray-300 rounded-full w-5 h-5 flex justify-center items-center -right-1 -top-2 absolute"
                   >
                     <X size={16} />

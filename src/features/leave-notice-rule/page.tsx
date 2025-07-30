@@ -51,6 +51,9 @@ const LeaveNoticeRule = () => {
 
   const fetch = async () => {
     try {
+       if (!hasPermission('leaveRules', 'search')) {
+        return;
+      }
       setRequestLoading(true);
       const response = await search<INoticeRule>('leaveRules', {
         pageNo,

@@ -5,6 +5,7 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -26,7 +27,7 @@ const AddEditIncentive: React.FC<AddEditIncentiveProps> = ({ dialogKey, refetch 
   const [loading, setLoading] = useState(false);
   const { dialogs, onDialogChange, data } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0;
-
+      const { hasPermission } = useUserPermissionsStore();
   const form = useForm<IncentiveInput>({
     resolver: zodResolver(Schema),
     defaultValues: {
@@ -37,6 +38,9 @@ const AddEditIncentive: React.FC<AddEditIncentiveProps> = ({ dialogKey, refetch 
 
   const submitHandler: SubmitHandler<IncentiveInput> = async (values) => {
     try {
+       if (!hasPermission('incentives', 'create')) {
+        return;
+      }
       setLoading(true);
       const payload = {
         employee: data?.id,

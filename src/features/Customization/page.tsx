@@ -13,6 +13,7 @@ import Favicon from './components/favicon';
 import LoginPageLogo from './components/login-page-logo';
 import SidebarLogo from './components/sidebar-logo';
 import { useThemeStore } from '@/stores/theme';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 interface CustomizationResponse {
   primaryColor: string;
@@ -45,6 +46,7 @@ const Customization = () => {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const faviconRef = useRef<any>(null);
   const { user } = useAuthStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const methods = useForm({
     defaultValues: {
@@ -100,7 +102,7 @@ const Customization = () => {
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const newColor = event.target.value;
-    console.log(`Color change for ${colorType}:`, newColor); // Debug input change
+    console.log(`Color change for ${colorType}:`, newColor);
 
     setValue(colorType, newColor);
 
@@ -236,6 +238,9 @@ const Customization = () => {
 
   const onSubmit = async () => {
     try {
+       if (!hasPermission('customizations', 'upload')) {
+        return;
+      }
       setLoading(true);
 
       if (sidebarFiles.length > 0) {
@@ -264,12 +269,9 @@ const Customization = () => {
       sidebarFiles.forEach((file) => formData.append('sideBarLogo', file));
       loginPageFiles.forEach((file) => formData.append('loginPageLogo', file));
 
-      console.log('Submitting FormData:', { tabsTextColor }); // Debug FormData
+      console.log('Submitting FormData:', { tabsTextColor });
 
       const response = await upload<any, CustomizationResponse>('customizations', formData);
-
-      console.log('API Response:', response); // Debug API response
-
       if (response) {
         const newPrimary = response.primaryColor || primaryColor;
         const newSidebar = response.sidebarColor || sidebarColor;
@@ -394,7 +396,7 @@ const Customization = () => {
     setValue('buttonHoverColor', newButtonHover);
     setValue('buttonTextHoverColor', newButtonTextHover);
 
-    console.log('Setting form value for tabsTextColor:', newTabsText); // Debug form value
+    console.log('Setting form value for tabsTextColor:', newTabsText);
     applyColors(
       newPrimary,
       newSidebar,

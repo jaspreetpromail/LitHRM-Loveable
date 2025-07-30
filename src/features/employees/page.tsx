@@ -52,10 +52,13 @@ const Employees = () => {
   const [loadingEmployees, setLoadingEmployees] = useState<boolean>(false);
   const { expanded } = useSidebarStore();
   const { goToRoute } = useRouteNavigator();
-  const { hasPermission } = useUserPermissionsStore();
+  const { hasPermission, setPermissions } = useUserPermissionsStore();
 
   const fetch = async () => {
     try {
+      if (!hasPermission('profiles', 'search')) {
+        return;
+      }
       setLoadingEmployees(true);
       const response = await search<IEmployee>('profiles', {
         pageNo,
@@ -105,6 +108,9 @@ const Employees = () => {
 
   const fetchDepartment = async () => {
     try {
+      if (!hasPermission('departments', 'search')) {
+        return;
+      }
       const response = await search<IDepartment>('departments', {
         serverPaging: false,
       });
@@ -119,8 +125,6 @@ const Employees = () => {
   const { access_login } = useAuthStore();
   const [loadingId, setLoadingId] = useState<string | null>(null);
 
-  const { setPermissions } = useUserPermissionsStore();
-
   const handleAccessEmployee = async (id: string) => {
     const payload = {
       userId: id,
@@ -131,7 +135,6 @@ const Employees = () => {
       if (response) {
         access_login(response);
         fetchPermissions();
-        goToRoute('/dashboard');
       }
     } catch (error) {
       console.log(error);
@@ -145,22 +148,31 @@ const Employees = () => {
       const response = await search<IPermission>('permissions', {
         serverPaging: false,
       });
-      if (response) setPermissions(response.items);
+      if (response) {
+        setPermissions(response.items);
+        goToRoute('/dashboard');
+      }
     } catch (error) {
       console.error(error);
     }
   };
 
   useEffect(() => {
-    fetch();
+    if (hasPermission('profiles', 'search')) {
+      fetch();
+    }
   }, [pageNo, pageSize, filters]);
 
   useEffect(() => {
-    fetchDepartment();
+    if (hasPermission('departments', 'search')) {
+      fetchDepartment();
+    }
   }, []);
 
   useEffect(() => {
-    return () => setFilters({});
+    return () => {
+      setFilters({});
+    };
   }, []);
 
   return (
@@ -254,7 +266,7 @@ const Employees = () => {
                       </span>
                     </td>
                     <td className="p-2">
-                      <div className="flex flex-col break-words w-24">
+                      <div className="flex flex-col break-words w-40">
                         <Typography variant="table">{user?.user?.phone || 'N/A'}</Typography>
                         <Typography variant="table">{user?.user?.email || 'N/A'}</Typography>
                       </div>
@@ -268,23 +280,26 @@ const Employees = () => {
                     <td align="center" className="p-2">
                       <span
                         className={cn('px-4 py-2 text-xs rounded-2xl capitalize transition-colors', {
-                          'bg-red-100 text-red-500 hover:bg-red-200': user?.user?.status === 'deleted',
-                          'bg-green-100 text-green-500 hover:bg-green-200': user?.user?.status === 'active',
+                          'bg-red-100 text-red-500 hover:bg-red-200 box-shadow': user?.user?.status === 'deleted',
+                          'bg-green-100 text-green-500 hover:bg-green-200 box-shadow': user?.user?.status === 'active',
                         })}
                       >
                         {user?.user?.status}
                       </span>
                     </td>
                     <td align="center" className="p-2">
-                      {user?.user?.status === 'active' && <Button
+                      <Button
                         onClick={(e) => {
                           handleAccessEmployee(user?.user?.id || '');
                           e.stopPropagation();
                         }}
-                        disabled={admin_user?.role?.code === 'SUPER_ADMIN'}
-                        variant={'default'}
+                        disabled={user?.user?.status === 'deleted' || admin_user?.role?.code === 'SUPER_ADMIN'}
+                        variant="default"
                         className={cn(
-                          'text-xs w-auto rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center text-green-500 bg-green-100 hover:bg-green-200',
+                          'text-xs w-auto rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center',
+                          user?.user?.status === 'deleted'
+                            ? 'text-gray-500 bg-gray-100 cursor-not-allowed box-shadow'
+                            : 'text-green-500 bg-green-100 hover:bg-green-200 box-shadow',
                           admin_user?.role?.code === 'SUPER_ADMIN' && 'hidden',
                         )}
                       >
@@ -292,8 +307,9 @@ const Employees = () => {
                         {loadingId === user?.user?.id && (
                           <span className="ml-2 w-4 h-4 border-2 border-t-transparent rounded-full animate-spin border-green-900" />
                         )}
-                      </Button>}
+                      </Button>
                     </td>
+
                     <td className="pr-5 p-2 text-end">
                       <div className="flex gap-2">
                         {hasPermission('users', 'delete') && (

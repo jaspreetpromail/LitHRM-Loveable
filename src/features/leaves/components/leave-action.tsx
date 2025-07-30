@@ -51,10 +51,6 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain }) => {
     }
   };
 
-  useEffect(() => {
-    fetchAgain();
-  }, []);
-
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
       <DialogContent className="md:max-w-[460px] max-w-[340px] rounded-md">

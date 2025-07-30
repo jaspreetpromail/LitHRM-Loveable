@@ -8,6 +8,7 @@ import { Form } from '@/components/ui/form';
 import { DESCRIPTION_TYPE } from '@/constants/select-options';
 import { create, update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IRAssets } from '@/types/assets-access';
 import { removeKey } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -37,7 +38,7 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
   const [loading, setLoading] = useState(false);
   const { dialogs, onDialogChange, data } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0;
-
+      const { hasPermission } = useUserPermissionsStore();
   const placeholder = isEditTrue ? '' : 'add Assets/access Details';
 
   const config = useMemo(
@@ -85,6 +86,9 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
       employee: id,
     };
     try {
+      if (!hasPermission('assetDetails', 'update')) {
+        return;
+      }
       setLoading(true);
       if (data) {
         const response = await update<AssetsInput, IRAssets>('assetDetails', assetId, payload);
@@ -94,6 +98,9 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
           refetch();
         }
       } else {
+         if (!hasPermission('assetDetails', 'create')) {
+        return;
+      }
         const response = await create<AssetsInput, IRAssets>('assetDetails', payload);
         if (response) {
           onDialogChange(dialogKey, false);

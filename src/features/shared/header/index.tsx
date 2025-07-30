@@ -18,6 +18,9 @@ import Logout from './logout';
 import { useRouteNavigator } from '@/hooks';
 import { resetStoreWithoutAuth } from '@/stores';
 import Profile from './components/profile';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { create, search } from '@/http/generic-api';
+import { IPermission } from '@/types/permissions';
 
 interface CommonProps {
   children: ReactNode;
@@ -26,6 +29,21 @@ interface CommonProps {
 const Header: React.FC<CommonProps> = ({ children }) => {
   const { goToRoute } = useRouteNavigator();
   const { onDialogChange } = useDialogStore();
+  const { setPermissions } = useUserPermissionsStore();
+
+  const fetchPermissions = async () => {
+    try {
+      const response = await search<IPermission>('permissions', {
+        serverPaging: false,
+      });
+      if (response) {
+        setPermissions(response.items);
+        goToRoute('/employees');
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const { user, admin_session, access_exit } = useAuthStore();
 
@@ -40,8 +58,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
   const handleExit = () => {
     resetStoreWithoutAuth();
     access_exit();
-    goToRoute('/employees');
-    window.location.reload();
+    fetchPermissions();
   };
 
   return (
@@ -80,7 +97,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={()=> onDialogChange('profile',true)}>
+                <DropdownMenuItem onClick={() => onDialogChange('profile', true)}>
                   <Typography variant="small">Profile</Typography>
                 </DropdownMenuItem>
                 {user?.role?.code !== 'SUPER_ADMIN' && (
@@ -101,7 +118,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
             )}
           </div>
         </div>
-        <Profile dialogKey='profile' />
+        <Profile dialogKey="profile" />
         <Logout dialogKey="logout" />
         <EmployeeChangePassword dialogKey="emp-change-password" />
       </header>

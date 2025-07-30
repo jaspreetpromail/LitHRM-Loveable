@@ -1,5 +1,5 @@
 import { Paths } from '@/constants';
-import { useMediaQuery } from '@/hooks';
+import { useMediaQuery, useRouteNavigator } from '@/hooks';
 import { useSidebarStore } from '@/stores/sidebar';
 import cn from '@/utils/cn';
 import { ChevronRight, Menu } from 'lucide-react';
@@ -308,6 +308,7 @@ const Sidebar = (): JSX.Element => {
   const { user } = useAuthStore();
   const { permissions, setPermissions } = useUserPermissionsStore();
   const [role, setRole] = useState<any>(null);
+  const {goToRoute} = useRouteNavigator()
 
   const role_type = user!.role?.code;
 
@@ -317,7 +318,9 @@ const Sidebar = (): JSX.Element => {
       const response = await search<IPermission>('permissions', {
         serverPaging: false,
       });
-      if (response) setPermissions(response.items);
+      if (response) {
+        setPermissions(response.items)};
+        goToRoute('/dashboard')
     } catch (error) {
       console.log(error);
     } finally {

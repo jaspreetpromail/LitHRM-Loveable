@@ -69,6 +69,9 @@ const AdminLeaves = () => {
 
   const fetch = async () => {
     try {
+       if (!hasPermission('leaves', 'search')) {
+        return;
+      }
       setLoadingLeaves(true);
       const response = await search<ILeave>('leaves', {
         pageNo,
@@ -140,7 +143,7 @@ const AdminLeaves = () => {
   return (
     <Fragment>
       <Header>
-        <HeaderPageTitle>Leaves 1</HeaderPageTitle>
+        <HeaderPageTitle>Leaves</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Leaves | Bteam" description="Leaves page for Bteam" name="Bteam" type="webapp" />
@@ -182,7 +185,7 @@ const AdminLeaves = () => {
         </div>
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          {hasPermission('leaves','create') && (
+          {hasPermission('leaves','createLeaveByAdmin') && (
             <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-leave', true)}>
               Add Leave
             </Button>

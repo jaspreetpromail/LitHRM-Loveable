@@ -59,8 +59,8 @@ const EmployeeDashboard = () => {
   //   },
   // ];
 
-  const { entities: leaves, setEntities } = useLeaveStore();
-  const { entities, setEntities: setPendingEntities } = useLeavePendigsStore();
+  const { entities: leaves, setEntities, reset } = useLeaveStore();
+  const { entities, setEntities: setPendingEntities, reset: resetPending } = useLeavePendigsStore();
   const { action, setAction } = useActionStore();
   const { onDialogChange } = useDialogStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
@@ -68,19 +68,23 @@ const EmployeeDashboard = () => {
   const user = useAuthStore((store) => store.user);
 
   const fetch = async () => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const response = await search<ILeave>('leaves/dashboard/search', {
-      query: { statusType: today.toISOString() },
-      serverPaging: false,
-    });
-    if (response) setEntities(response);
+    try {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const response = await search<ILeave>('leaves/dashboard/search', {
+        query: { statusType: today.toISOString() },
+        serverPaging: false,
+      });
+      if (response) setEntities(response);
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   const fetchPending = async () => {
     try {
       setLoadingLeaves(true);
-      const response = await search<ILeave>('leaves', {
+      const response = await search<ILeave>('leaves/dashboard/search', {
         query: { status: 'pending', serverPaging: false },
       });
       if (response) setPendingEntities(response);
@@ -99,25 +103,30 @@ const EmployeeDashboard = () => {
   };
 
   useEffect(() => {
+    console.log(hasPermission('leaves', 'dashboardSearch'));
     if (hasPermission('leaves', 'dashboardSearch')) {
-      fetchPending();
-      fetch();
+      fetchAgain();
     }
   }, []);
 
   const checkInOut = () => {
     onDialogChange('checkInOut', true);
-    fetch();
   };
 
   const notificationsList = () => {
     onDialogChange('notificationsList', true);
-    fetch();
   };
 
   const deleteLeave = (id: string) => {
     onDialogChange('deleteLeave', true, id);
   };
+
+  useEffect(() => {
+    return () => {
+      reset();
+      resetPending();
+    };
+  }, []);
 
   return (
     <Fragment>

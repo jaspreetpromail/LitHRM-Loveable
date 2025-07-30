@@ -8,6 +8,7 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { create, search, update } from '@/http/generic-api';
 import { useCardsStore, useDialogStore, useEmployeeStore, useProjectsStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { Employee, IEmployee } from '@/types/employee';
 import { Project } from '@/types/project';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -47,6 +48,7 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
   const [loading, setLoading] = useState(false);
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
   const [employeesLoading, setEmployeesLoading] = useState<boolean>(false);
+  const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm<ProjectDetailsInput>({
     resolver: zodResolver(Schema),
@@ -148,7 +150,9 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
   }, [dialogs[dialogKey]]);
 
   useEffect(() => {
-    fetchEmployee();
+    if (hasPermission('profile', 'search')) {
+      fetchEmployee();
+    }
   }, []);
 
   return (

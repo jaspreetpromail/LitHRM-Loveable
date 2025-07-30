@@ -61,6 +61,9 @@ const EmployeeLeaves = () => {
 
   const fetch = async () => {
     try {
+      if (!hasPermission('leaves', 'search')) {
+        return;
+      }
       setLoadingLeaves(true);
       const query = {
         ...filters,
@@ -93,9 +96,7 @@ const EmployeeLeaves = () => {
   };
 
   useEffect(() => {
-    if (hasPermission('leaves', 'search')) {
-      fetch();
-    }
+    fetch();
   }, [pageNo, pageSize, filters]);
 
   useEffect(() => {

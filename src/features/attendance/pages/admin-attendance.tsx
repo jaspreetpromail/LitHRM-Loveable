@@ -60,6 +60,9 @@ const AdminAttendance = () => {
 
   const fetch = async () => {
     try {
+      if (!hasPermission('attendances', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<IAttendance>('attendances', {
         pageNo,
@@ -83,6 +86,9 @@ const AdminAttendance = () => {
 
   const fetchEmployees = async () => {
     try {
+      if (!hasPermission('profiles', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<IEmployee>('profiles', {
         serverPaging: false,
@@ -124,9 +130,7 @@ const AdminAttendance = () => {
   };
 
   useEffect(() => {
-    if (hasPermission('attendances', 'search')) {
       fetch();
-    }
   }, [pageNo, pageSize, filters]);
 
   useEffect(() => {

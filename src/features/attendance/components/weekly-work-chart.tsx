@@ -9,6 +9,7 @@ import { useAttendanceCalendarStore } from './attendance-store';
 import { dateUtil } from '@/utils/date';
 import { IWeeklyData } from '@/types/attandance';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const WeeklyWorkChart = () => {
   const [isLoading, setLoading] = useState<boolean>(false);
@@ -16,9 +17,13 @@ const WeeklyWorkChart = () => {
   const [employeeId, setEmployeeId] = useState<string | null>(null);
   const { setCurrentMonthDate } = useAttendanceCalendarStore();
   const [endDate, setDate] = useState<Date | undefined>(new Date());
+  const { hasPermission } = useUserPermissionsStore();
 
   const fetchEmployee = async () => {
     try {
+      if (!hasPermission('profiles', 'getMyProfile')) {
+        return;
+      }
       setLoading(true);
       const response = await get<IEmployee>('profiles/me');
       if (response && response.id) {
@@ -34,6 +39,9 @@ const WeeklyWorkChart = () => {
 
   const fetch = async (id: string) => {
     try {
+       if (!hasPermission('attendances', 'employeeAttendance')) {
+        return;
+      }
       setLoading(true);
       const response = await search<IWeeklyData>('attendances/employee', { query: { date: endDate } }, id);
       if (response) setEmployeeAttendance(response);

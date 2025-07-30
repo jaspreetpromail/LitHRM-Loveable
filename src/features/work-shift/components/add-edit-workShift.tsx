@@ -6,6 +6,7 @@ import TimePickerField from '@/components/form/timei-picker';
 import { Form } from '@/components/ui/form';
 import { create, search, update } from '@/http/generic-api';
 import { useAuthStore, useDepartmentsStore, useDialogStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IAddWorkShift, IEditWorkShift } from '@/types/employee';
 import { IDepartment } from '@/types/leaves';
 import { IWorkShift } from '@/types/work-shift';
@@ -42,6 +43,7 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState(false);
   const { entities, setEntities } = useDepartmentsStore();
+  const { hasPermission, setPermissions } = useUserPermissionsStore();
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -117,7 +119,9 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
   };
 
   useEffect(() => {
-    fetchDepartment();
+    if (hasPermission('departments', 'search')) {
+      fetchDepartment();
+    }
   }, []);
 
   const fillForm = (data: any) => {
