@@ -21,7 +21,7 @@ const Department = () => {
   const { onDialogChange } = useDialogStore();
   const { expanded } = useSidebarStore();
   const [loadingDepartments, setLoadingDepartments] = useState<boolean>(false);
-  const { hasPermission  } = useUserPermissionsStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const {
     entities: items,
@@ -86,6 +86,8 @@ const Department = () => {
     return () => setFilters({});
   }, []);
 
+  const showActionColumn = hasPermission('departments', 'update') || hasPermission('departments', 'delete');
+
   return (
     <Fragment>
       <Header>
@@ -120,7 +122,7 @@ const Department = () => {
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
                 <th className="pl-10 font-thin">Department Name</th>
-                <th className="text-end font-thin pr-10">Action</th>
+                {showActionColumn && <th className="text-end font-thin pr-10">Action</th>}
               </tr>
             </thead>
             <tbody>
@@ -137,30 +139,32 @@ const Department = () => {
                       <td>
                         <span className="pl-10 text-[#4a4949] text-xs">{item?.name}</span>
                       </td>
-                      <td className="pr-8 p-2 text-end">
-                        <div className="flex justify-end gap-2">
-                          {hasPermission('departments', 'update') && (
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              onClick={() => editDepartment(item)}
-                              className="primary"
-                            >
-                              <Edit size={16} />
-                            </Button>
-                          )}
-                          {hasPermission('departments', 'delete') && (
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              className="border-red-500 text-red-500"
-                              onClick={() => deleteDepartment(item.id)}
-                            >
-                              <Trash size={16} />
-                            </Button>
-                          )}
-                        </div>
-                      </td>
+                      {showActionColumn && (
+                        <td className="pr-8 p-2 text-end">
+                          <div className="flex justify-end gap-2">
+                            {hasPermission('departments', 'update') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                onClick={() => editDepartment(item)}
+                                className="primary"
+                              >
+                                <Edit size={16} />
+                              </Button>
+                            )}
+                            {hasPermission('departments', 'delete') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                className="border-red-500 text-red-500"
+                                onClick={() => deleteDepartment(item.id)}
+                              >
+                                <Trash size={16} />
+                              </Button>
+                            )}
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </>

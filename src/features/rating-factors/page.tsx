@@ -21,7 +21,7 @@ const RatingFactors = () => {
   const { onDialogChange } = useDialogStore();
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState<boolean>(false);
-  const { hasPermission} = useUserPermissionsStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const {
     entities: items,
@@ -47,7 +47,7 @@ const RatingFactors = () => {
 
   const fetch = async () => {
     try {
-        if (!hasPermission('ratingFactors', 'search')) {
+      if (!hasPermission('ratingFactors', 'search')) {
         return;
       }
       setLoading(true);
@@ -86,6 +86,8 @@ const RatingFactors = () => {
     return () => setFilters({});
   }, []);
 
+  const showActionColumn = hasPermission('ratingFactors', 'update') || hasPermission('ratingFactors', 'delete');
+
   return (
     <Fragment>
       <Header>
@@ -116,7 +118,7 @@ const RatingFactors = () => {
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
                 <th className="pl-10 font-thin">Factors</th>
-                <th className="font-thin text-end pr-10">Action</th>
+                {showActionColumn && <th className="font-thin text-end pr-10">Action</th>}
               </tr>
             </thead>
             <tbody className="w-max">
@@ -134,30 +136,32 @@ const RatingFactors = () => {
                     <td className="pl-10">
                       <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
                     </td>
-                    <td className="pr-8 p-2">
-                      <div className="flex gap-2 justify-end">
-                        {hasPermission('ratingFactors', 'update') && (
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            onClick={() => editFactor(item)}
-                            className="border-primary"
-                          >
-                            <Edit size={16} />
-                          </Button>
-                        )}
-                        {hasPermission('ratingFactors', 'delete') && (
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            className="border-red-500 text-red-500"
-                            onClick={() => deleteFactor(item.id)}
-                          >
-                            <Trash size={16} />
-                          </Button>
-                        )}
-                      </div>
-                    </td>
+                    {showActionColumn && (
+                      <td className="pr-8 p-2">
+                        <div className="flex gap-2 justify-end">
+                          {hasPermission('ratingFactors', 'update') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              onClick={() => editFactor(item)}
+                              className="border-primary"
+                            >
+                              <Edit size={16} />
+                            </Button>
+                          )}
+                          {hasPermission('ratingFactors', 'delete') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              className="border-red-500 text-red-500"
+                              onClick={() => deleteFactor(item.id)}
+                            >
+                              <Trash size={16} />
+                            </Button>
+                          )}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}

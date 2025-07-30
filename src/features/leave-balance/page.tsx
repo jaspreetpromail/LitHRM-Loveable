@@ -80,8 +80,8 @@ const AdminLeaveBalance = () =>
     const fetchLeaveType = async () => {
       try {
         if (!hasPermission('leaveTypes', 'search')) {
-        return;
-      }
+          return;
+        }
         setRequestLoading(true);
         const response = await search<ILeaveType>('leaveTypes', {
           serverPaging: false,
@@ -131,6 +131,8 @@ const AdminLeaveBalance = () =>
       };
     }, []);
 
+    const hasAnyActionPermission = hasPermission('leaveBalances', 'update') || hasPermission('leaveBalances', 'delete');
+
     return (
       <Fragment>
         <Header>
@@ -175,7 +177,7 @@ const AdminLeaveBalance = () =>
                     <th className="p-2 text-center font-thin">Remaning Leave</th>
                     <th className="p-2 font-thin">Valid From</th>
                     <th className="p-2 font-thin">Valid To</th>
-                    {role !== 'EMPLOYEE' && (
+                    {hasAnyActionPermission && (
                       <th align="right" className="pr-5 font-thin">
                         Actions
                       </th>
@@ -237,6 +239,7 @@ const AdminLeaveBalance = () =>
                         </div>
                       </td>
 
+                    {hasAnyActionPermission && (
                       <td align="center" className="p-2 text-end">
                         {/* {role !== 'EMPLOYEE' && ( */}
                         <div className="flex gap-2 justify-end pr-3">
@@ -269,6 +272,7 @@ const AdminLeaveBalance = () =>
                         </div>
                         {/* // )} */}
                       </td>
+                        )}
                     </tr>
                   ))}
                 </tbody>

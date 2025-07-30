@@ -23,7 +23,7 @@ const AdminMyRating = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
-  const { hasPermission} = useUserPermissionsStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const {
     entities: items,
@@ -68,7 +68,7 @@ const AdminMyRating = () => {
 
   const fetch = async () => {
     try {
-       if (!hasPermission('assignedRatings', 'search')) {
+      if (!hasPermission('assignedRatings', 'search')) {
         return;
       }
       setRequestLoading(true);
@@ -100,6 +100,8 @@ const AdminMyRating = () => {
       setFilters({});
     };
   }, []);
+
+  const hasAnyActionPermission = hasPermission('assignedRatings', 'delete');
 
   return (
     <Fragment>
@@ -157,7 +159,7 @@ const AdminMyRating = () => {
                   <th className="px-2 font-thin">Designation</th>
                   <th className="px-2 font-thin">Current Rating</th>
                   <th className="px-2 font-thin">Comments</th>
-                  <th className="pr-10 text-end font-thin">Action</th>
+                  {hasAnyActionPermission && <th className="pr-10 text-end font-thin">Action</th>}
                 </tr>
               </thead>
               <tbody>
@@ -211,22 +213,24 @@ const AdminMyRating = () => {
                           : 'N/A'}
                       </Typography>
                     </td>
-
-                    <td className="pr-8 p-2 flex justify-end items-end">
-                      {hasPermission('assignedRatings', 'delete') && (
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-red-500 text-red-500"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            deleteRating(item?.id);
-                          }}
-                        >
-                          <Trash size={16} />
-                        </Button>
-                      )}
-                    </td>
+                    
+                    {hasAnyActionPermission && (
+                      <td className="pr-8 p-2 flex justify-end items-end">
+                        {hasPermission('assignedRatings', 'delete') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="border-red-500 text-red-500"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteRating(item?.id);
+                            }}
+                          >
+                            <Trash size={16} />
+                          </Button>
+                        )}
+                      </td>
+                    )}
                   </tr>
                 ))}
 
@@ -264,13 +268,9 @@ const AdminMyRating = () => {
 
 export default AdminMyRating;
 
-
-
-
 // import { useAuthStore } from '@/stores';
 // import AdminMyRating from './pages/admin-my-rating';
 // import EmployeeMyRating from './pages/employee-my-rating';
-
 
 // const MyRatingPage = () => {
 //   const user = useAuthStore((store) => store.user);
@@ -290,4 +290,3 @@ export default AdminMyRating;
 // };
 
 // export default MyRatingPage;
-

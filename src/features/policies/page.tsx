@@ -67,6 +67,9 @@ const AdminPolicies: React.FC = () => {
     fetchPolicy();
   }, [pageNo, pageSize]);
 
+  const showActionColumn =
+    hasPermission('policies', 'get') || hasPermission('policies', 'update') || hasPermission('policies', 'delete');
+
   return (
     <Fragment>
       <Header>
@@ -75,13 +78,13 @@ const AdminPolicies: React.FC = () => {
       </Header>
       <SEO title="Policies | Bteam" description="Policies page for Bteam" name="Bteam" type="webapp" />
       {/* {role !== 'EMPLOYEE' && (  */}
-        <div className="flex justify-end gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          {hasPermission('policies', 'create') && (
-            <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_POLICY)}>
-              + Add Policy
-            </Button>
-          )}
-        </div>
+      <div className="flex justify-end items-center gap-4 rounded-t-md px-4 h-16 bg-[#E3E5E7]">
+        {hasPermission('policies', 'create') && (
+          <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_POLICY)}>
+            + Add Policy
+          </Button>
+        )}
+      </div>
       {/* )} */}
 
       <Fragment>
@@ -100,7 +103,7 @@ const AdminPolicies: React.FC = () => {
                 <th className="pl-10 font-thin w-2/6">Name</th>
                 <th className="px-2 font-thin">Created At</th>
                 <th className="px-2 font-thin">Updated At</th>
-                <th className="px-2 pr-10 text-end font-thin">Action</th>
+                {showActionColumn && <th className="px-2 pr-10 text-end font-thin">Action</th>}
               </tr>
             </thead>
             <tbody className="w-max">
@@ -127,15 +130,16 @@ const AdminPolicies: React.FC = () => {
                       <Typography variant="table">{dateUtil(item?.updatedAt).format('dd-MM-yyyy')}</Typography>
                     </td>
 
-                    <td className="p-2">
-                      <div className="flex justify-end items-center pr-8 gap-2">
-                        {hasPermission('policies','get') && (
-                          <Button onClick={() => navigate(Paths.POLICIES + '/' + item?.id)} size={'sm'}>
-                            View
-                          </Button>
-                        )}
+                    {showActionColumn && (
+                      <td className="p-2">
+                        <div className="flex justify-end items-center pr-8 gap-2">
+                          {hasPermission('policies', 'get') && (
+                            <Button onClick={() => navigate(Paths.POLICIES + '/' + item?.id)} size={'sm'}>
+                              View
+                            </Button>
+                          )}
 
-                        {/* {role !== 'EMPLOYEE' && ( */}
+                          {/* {role !== 'EMPLOYEE' && ( */}
                           <>
                             {hasPermission('policies', 'update') && (
                               <Button
@@ -147,7 +151,7 @@ const AdminPolicies: React.FC = () => {
                                 <Edit size={16} />
                               </Button>
                             )}
-                            {hasPermission('policies','delete') && (
+                            {hasPermission('policies', 'delete') && (
                               <Button
                                 size={'sm'}
                                 variant={'outline'}
@@ -158,9 +162,10 @@ const AdminPolicies: React.FC = () => {
                               </Button>
                             )}
                           </>
-                        {/* )} */}
-                      </div>
-                    </td>
+                          {/* )} */}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}

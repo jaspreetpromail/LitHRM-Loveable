@@ -21,7 +21,7 @@ const WorkShift = () => {
   const { onDialogChange } = useDialogStore();
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState<boolean>(false);
-  const { hasPermission} = useUserPermissionsStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const {
     entities,
@@ -70,6 +70,8 @@ const WorkShift = () => {
     return () => setFilters({});
   }, []);
 
+  const showActionColumn = hasPermission('workWeekAndShifts', 'update') || hasPermission('workWeekAndShifts', 'delete');
+
   return (
     <Fragment>
       <Header>
@@ -108,7 +110,7 @@ const WorkShift = () => {
                 <th className="p-2 font-thin">Fri</th>
                 <th className="p-2 font-thin">Sat</th>
                 <th className="p-2 font-thin">Sun</th>
-                <th className="text-end font-thin pr-5 p-2">Action</th>
+                {showActionColumn && <th className="text-end font-thin pr-5 p-2">Action</th>}
               </tr>
             </thead>
             <tbody>
@@ -160,36 +162,38 @@ const WorkShift = () => {
                     <td className="p-2">
                       <Typography variant="table">{item.sunday}</Typography>
                     </td>
-                    <td className="pr-5 p-2 text-end">
-                      <div className="flex justify-end gap-2">
-                        {hasPermission('workWeekAndShifts', 'update') && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="border-primary"
-                            onClick={() => onDialogChange('add-edit-work-shift', true, item)}
-                          >
-                            <Edit size={16} />
-                          </Button>
-                        )}
-                        {hasPermission('workWeekAndShifts', 'delete') && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="border-red-500 text-red-500"
-                            onClick={() => onDialogChange('delete-work-shift', true, { id: item?.id })}
-                          >
-                            <Trash size={16} />
-                          </Button>
-                        )}
-                      </div>
-                    </td>
+                    {showActionColumn && (
+                      <td className="pr-5 p-2 text-end">
+                        <div className="flex justify-end gap-2">
+                          {hasPermission('workWeekAndShifts', 'update') && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="border-primary"
+                              onClick={() => onDialogChange('add-edit-work-shift', true, item)}
+                            >
+                              <Edit size={16} />
+                            </Button>
+                          )}
+                          {hasPermission('workWeekAndShifts', 'delete') && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="border-red-500 text-red-500"
+                              onClick={() => onDialogChange('delete-work-shift', true, { id: item?.id })}
+                            >
+                              <Trash size={16} />
+                            </Button>
+                          )}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}
               {entities.length === 0 && (
                 <tr>
-                  <td align="center" colSpan={11}>
+                  <td align="center" colSpan={showActionColumn ? 11 : 10}>
                     <EntitiesNotFound name="Work Shift" />
                   </td>
                 </tr>

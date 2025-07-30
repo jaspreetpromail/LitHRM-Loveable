@@ -38,7 +38,7 @@ const AdminCalendar = () => {
 
   const fetch = async () => {
     try {
-       if (!hasPermission('holidays', 'search')) {
+      if (!hasPermission('holidays', 'search')) {
         return;
       }
       setLoading(true);
@@ -61,6 +61,8 @@ const AdminCalendar = () => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
+  const showActionColumn = hasPermission('holidays', 'update') || hasPermission('holidays', 'delete');
+
   return (
     <Fragment>
       <Header>
@@ -68,7 +70,7 @@ const AdminCalendar = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Calendar | Bteam" description="Calendar page for Bteam" name="Bteam" type="webapp" />
-      <div className="flex justify-end gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+      <div className="flex justify-end items-center gap-4 rounded-t-md px-4 h-16 bg-[#E3E5E7]">
         {hasPermission('holidays', 'create') && (
           <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-event', true)}>
             + Add Event
@@ -90,7 +92,7 @@ const AdminCalendar = () => {
                 <th className="p-2 font-thin">Day</th>
                 <th className="p-2 font-thin">Reason</th>
                 <th className="p-2 font-thin">Type</th>
-                <th className="pr-6 p-2 font-thin text-end">Action</th>
+                {showActionColumn && <th className="pr-6 p-2 font-thin text-end">Action</th>}
               </tr>
             </thead>
             <tbody className="">
@@ -126,38 +128,39 @@ const AdminCalendar = () => {
                         {item.type}
                       </div>
                     </td>
-
-                    <td className="p-3 pr-5 text-end">
-                      <div className="flex justify-end gap-2">
-                        {hasPermission('holidays', 'update') && (
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            className="border-primary"
-                            onClick={() => onDialogChange('add-edit-event', true, item)}
-                          >
-                            <Edit size={16} />
-                          </Button>
-                        )}
-                        {hasPermission('holidays', 'delete') && (
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            className="border-red-500 text-red-500"
-                            onClick={() => onDialogChange('delete-event', true, { id: item?.id })}
-                          >
-                            <Trash size={16} />
-                          </Button>
-                        )}
-                      </div>
-                    </td>
+                    {showActionColumn && (
+                      <td className="p-3 pr-5 text-end">
+                        <div className="flex justify-end gap-2">
+                          {hasPermission('holidays', 'update') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              className="border-primary"
+                              onClick={() => onDialogChange('add-edit-event', true, item)}
+                            >
+                              <Edit size={16} />
+                            </Button>
+                          )}
+                          {hasPermission('holidays', 'delete') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              className="border-red-500 text-red-500"
+                              onClick={() => onDialogChange('delete-event', true, { id: item?.id })}
+                            >
+                              <Trash size={16} />
+                            </Button>
+                          )}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}
 
               {items.length === 0 && (
                 <tr>
-                  <td align="center" colSpan={5}>
+                  <td align="center" colSpan={showActionColumn ? 5 : 4}>
                     <EntitiesNotFound name="Holidays" />
                   </td>
                 </tr>
