@@ -324,7 +324,7 @@ const Employees = () => {
 
                     <td className="pr-5 p-2 text-end">
                       <div className="flex gap-2">
-                        {hasPermission('users', 'delete') && (
+                        {hasPermission('profiles', 'delete') && (
                           <Button
                             size={'sm'}
                             variant={'outline'}
