@@ -1322,7 +1322,7 @@
             "updatedAt": "2025-06-02T06:53:22.128Z",
             "module": "policies",
             "label": "Update Policy",
-            "type": "both"
+            "type": "both" 
         },
         {
             "id": "683d4a62e9e132f1ae7364d1",

@@ -18,6 +18,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 interface Task {
   id: string;
@@ -74,6 +75,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
   const { handleSubmit } = useForm<TaskDetailsInput>();
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(card.name);
+  const { hasPermission } = useUserPermissionsStore();
   // const [image, setImage] = useState<string | null>(null);
   const color = CARD_COLORS[card.colorIndex ?? 0 % CARD_COLORS.length];
 
@@ -108,13 +110,12 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
       return;
     }
     try {
+      if (!hasPermission('projectTasks', 'dragAndDropTask')) {
+        return;
+      }
       await create<DragAndDrop, any>(
         'projectTasks',
-        {
-          projectTaskId: taskId,
-          fromCardId: task?.cardList?.id,
-          toCardId: card.id,
-        },
+        { projectTaskId: taskId, fromCardId: task?.cardList?.id, toCardId: card.id },
         'dragAndDrop',
       );
       updateEntity(taskId, { cardList: card });
@@ -160,6 +161,9 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
     };
 
     try {
+      if (!hasPermission('projectTasks', 'create')) {
+        return;
+      }
       setLoading(true);
       await create<TaskDetailsInput, Task>('projectTasks', payload);
       setInputValue('');
@@ -288,49 +292,49 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
             ))}
           </ul>
         )}
-
-        {showInputBox ? (
-          <div className="flex flex-col gap-2 w-full pt-4">
-            <input
-              type="text"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              placeholder="Enter task name"
-              className="border border-gray-300 rounded-md p-3 text-xs text-gray-800 focus:outline-none"
-              autoFocus
-            />
-            <div className="flex gap-2 pt-2">
-              <Button
-                size="sm"
-                variant="ghost"
-                className="flex-1 bg-gray-400 text-white h-9 rounded-md"
-                onClick={() => {
-                  setShowInputBox(false);
-                  setInputValue('');
-                }}
-              >
-                Cancel
-              </Button>
-              <Button
-                size="sm"
-                className="flex-1 bg-primary text-white h-9 rounded-md"
-                disabled={loading}
-                onClick={handleSubmit(onSubmit)}
-              >
-                Add Task
-              </Button>
+        {hasPermission('projectTasks', 'create') &&
+          (showInputBox ? (
+            <div className="flex flex-col gap-2 w-full pt-4">
+              <input
+                type="text"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                placeholder="Enter task name"
+                className="border border-gray-300 rounded-md p-3 text-xs text-gray-800 focus:outline-none"
+                autoFocus
+              />
+              <div className="flex gap-2 pt-2">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="flex-1 bg-gray-400 text-white h-9 rounded-md"
+                  onClick={() => {
+                    setShowInputBox(false);
+                    setInputValue('');
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  size="sm"
+                  className="flex-1 bg-primary text-white h-9 rounded-md"
+                  disabled={loading}
+                  onClick={handleSubmit(onSubmit)}
+                >
+                  Add Task
+                </Button>
+              </div>
             </div>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setShowInputBox(true)}
-            className="flex items-center gap-2 text-sm text-gray-00 hover:text-primary mt-4"
-          >
-            <FilePlus2 size={14} />
-            Add a Task
-          </button>
-        )}
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowInputBox(true)}
+              className="flex items-center gap-2 text-sm text-gray-00 hover:text-primary mt-4"
+            >
+              <FilePlus2 size={14} />
+              Add a Task
+            </button>
+          ))}
       </div>
     </Fragment>
   );

@@ -130,6 +130,9 @@ const Employees = () => {
       userId: id,
     };
     try {
+      if (!hasPermission('auths', 'accessEmployee')) {
+        return;
+      }
       setLoadingId(id);
       const response = await create<IAccess, AuthModel>('auths/access/employee', payload);
       if (response) {
@@ -175,6 +178,8 @@ const Employees = () => {
     };
   }, []);
 
+    const hasAnyActionPermission = hasPermission('auths', 'accessEmployee');
+
   return (
     <Fragment>
       <Header>
@@ -199,7 +204,7 @@ const Employees = () => {
           onChange={onSelectChange}
         />
         <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-5 xl:col-span-1">
-          {hasPermission('users', 'import') && (
+          {hasPermission('profiles', 'importEmployees') && (
             <Button variant="primary" className="w-max" onClick={uploadFile}>
               Import
             </Button>
@@ -215,7 +220,7 @@ const Employees = () => {
         <Fragment>
           <div
             className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-350px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-240px)] lg:h-[calc(100dvh-180px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+              'bg-white shadow-lg h-[calc(100dvh-350px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-243px)] lg:h-[calc(100dvh-240px)] xl:h-[calc(100dvh-180px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
               expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
             )}
           >
@@ -229,7 +234,7 @@ const Employees = () => {
                   <th align="center" className="p-2 font-thin">
                     Status
                   </th>
-                  {admin_user?.role?.code !== 'SUPER_ADMIN' && (
+                  {hasAnyActionPermission && (
                     <th align="center" className="p-2 font-thin">
                       Access
                     </th>
@@ -287,27 +292,30 @@ const Employees = () => {
                         {user?.user?.status}
                       </span>
                     </td>
+
                     <td align="center" className="p-2">
-                      <Button
-                        onClick={(e) => {
-                          handleAccessEmployee(user?.user?.id || '');
-                          e.stopPropagation();
-                        }}
-                        disabled={user?.user?.status === 'deleted' || admin_user?.role?.code === 'SUPER_ADMIN'}
-                        variant="default"
-                        className={cn(
-                          'text-xs w-auto rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center',
-                          user?.user?.status === 'deleted'
-                            ? 'text-gray-500 bg-gray-100 cursor-not-allowed box-shadow'
-                            : 'text-green-500 bg-green-100 hover:bg-green-200 box-shadow',
-                          admin_user?.role?.code === 'SUPER_ADMIN' && 'hidden',
-                        )}
-                      >
-                        Access
-                        {loadingId === user?.user?.id && (
-                          <span className="ml-2 w-4 h-4 border-2 border-t-transparent rounded-full animate-spin border-green-900" />
-                        )}
-                      </Button>
+                      {hasPermission('auths', 'accessEmployee') && (
+                        <Button
+                          onClick={(e) => {
+                            handleAccessEmployee(user?.user?.id || '');
+                            e.stopPropagation();
+                          }}
+                          disabled={user?.user?.status === 'deleted' || admin_user?.role?.code === 'SUPER_ADMIN'}
+                          variant="default"
+                          className={cn(
+                            'text-xs w-auto rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center',
+                            user?.user?.status === 'deleted'
+                              ? 'text-gray-500 bg-gray-100 cursor-not-allowed box-shadow'
+                              : 'text-green-500 bg-green-100 hover:bg-green-200 box-shadow',
+                            admin_user?.role?.code === 'SUPER_ADMIN' && 'hidden',
+                          )}
+                        >
+                          Access
+                          {loadingId === user?.user?.id && (
+                            <span className="ml-2 w-4 h-4 border-2 border-t-transparent rounded-full animate-spin border-green-900" />
+                          )}
+                        </Button>
+                      )}
                     </td>
 
                     <td className="pr-5 p-2 text-end">

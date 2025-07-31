@@ -12,14 +12,19 @@ import toast from 'react-hot-toast';
 import DeleteDocument from './components/delete-document';
 import DocumentsDetails from './components/documents-detials';
 import UploadDocuments from './components/upload-documents';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const DocumentList = ({ id }: { id: string }) => {
   const { onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { entities, setEntities, pageNo, pageSize } = useDocumentsStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const fetch = async () => {
     try {
+      if (!hasPermission('documents', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<IDocuments>('documents', {
         pageNo,
@@ -52,9 +57,11 @@ const DocumentList = ({ id }: { id: string }) => {
             Documents
           </Typography>
         </div>
-        <Button className="rounded-md" onClick={() => onDialogChange('upload-documents', true, { employeeId: id })}>
-          Add Documents
-        </Button>
+        {hasPermission('documents', 'create') && (
+          <Button className="rounded-md" onClick={() => onDialogChange('upload-documents', true, { employeeId: id })}>
+            Add Documents
+          </Button>
+        )}
       </div>
       <div className="bg-white rounded-xl px-3">
         {loading ? (
@@ -77,11 +84,12 @@ const DocumentList = ({ id }: { id: string }) => {
                 entities.map((item) => (
                   <>
                     {/* {item?.map((doc) => ( */}
-                      <TableRow key={item?.id}>
-                        <TableCell className="text-xs py-3">{item.name || 'N/a'}</TableCell>
-                        <TableCell className="py-3">{item.media?.length || 'N/a'}</TableCell>
+                    <TableRow key={item?.id}>
+                      <TableCell className="text-xs py-3">{item.name || 'N/a'}</TableCell>
+                      <TableCell className="py-3">{item.media?.length || 'N/a'}</TableCell>
 
-                        <TableCell className="text-right py-3 flex justify-end gap-2 items-center">
+                      <TableCell className="text-right py-3 flex justify-end gap-2 items-center">
+                        {hasPermission('documents', 'get') && (
                           <Button
                             size={'sm'}
                             className="box-shadow"
@@ -89,7 +97,8 @@ const DocumentList = ({ id }: { id: string }) => {
                           >
                             View
                           </Button>
-
+                        )}
+                        {hasPermission('documents', 'update') && (
                           <Button
                             size={'sm'}
                             variant={'outline'}
@@ -98,6 +107,8 @@ const DocumentList = ({ id }: { id: string }) => {
                           >
                             <Edit size={16} />
                           </Button>
+                        )}
+                        {hasPermission('documents', 'delete') && (
                           <Button
                             size={'sm'}
                             variant={'outline'}
@@ -106,8 +117,9 @@ const DocumentList = ({ id }: { id: string }) => {
                           >
                             <Trash size={16} />
                           </Button>
-                        </TableCell>
-                      </TableRow>
+                        )}
+                      </TableCell>
+                    </TableRow>
                     {/* ))} */}
                   </>
                 ))}
@@ -128,7 +140,6 @@ const DocumentList = ({ id }: { id: string }) => {
 };
 
 export default DocumentList;
-
 
 //  const onSubmit: SubmitHandler<UploadDocumentsInput> = async (values) => {
 //     const formData = new FormData();

@@ -6,6 +6,7 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { create, search, update } from '@/http/generic-api';
 import { useDialogStore, usePermissionsStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { Role } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
@@ -31,6 +32,7 @@ const AssignRole: React.FC<AssignRoleProps> = ({ dialogKey, refetch }) => {
   const [loading, setLoading] = useState(false);
   const { dialogs, onDialogChange, data } = useDialogStore();
   const { entities, filters, setEntities } = usePermissionsStore();
+      const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm<AssignRoleInput>({
     resolver: zodResolver(Schema),
@@ -41,6 +43,9 @@ const AssignRole: React.FC<AssignRoleProps> = ({ dialogKey, refetch }) => {
 
   const fetch = async () => {
     try {
+       if (!hasPermission('roles', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<Role>('roles', {
         query: { ...filters },
@@ -71,6 +76,9 @@ const AssignRole: React.FC<AssignRoleProps> = ({ dialogKey, refetch }) => {
     };
 
     try {
+       if (!hasPermission('users', 'updateRole')) {
+        return;
+      }
       setLoading(true);
       await update<AssignRole, any>('users', `${id}/updateRole`, payload);
       refetch();

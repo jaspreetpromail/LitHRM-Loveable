@@ -1,20 +1,32 @@
 import SEO from '@/components/common/seo';
 import { Fragment } from 'react';
+import { AlertTriangle } from 'lucide-react'; // optional: lucide icon for warning
 
 const DomainNotFound = () => {
   return (
     <Fragment>
-      <SEO title="403 - Access Denied" description="You do not have access to this domain" name="Project" type="webapp" />
-      <div className="flex justify-center items-center h-screen px-12">
-        <div className="text-center max-w-xl px-4">
-          <h1 className="text-6xl font-bold mb-4">404</h1>
-          <h3 className="text-2xl font-bold mb-2">Access Denied</h3>
-          <p className="text-lg mb-4">
-            You do not have permission to access this domain. If you believe this is a mistake, please contact your administrator.
+      <SEO
+        title="Domain Not Found or Not Verified"
+        description="The requested domain was not found or is not verified"
+        name="Project"
+        type="webapp"
+      />
+      <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4">
+        <div className="bg-white shadow-xl rounded-xl p-8 max-w-md w-full text-center space-y-6 border border-gray-200">
+          <div className="flex justify-center">
+            <div className="bg-red-100 text-red-600 p-4 rounded-full">
+              <AlertTriangle className="w-8 h-8" />
+            </div>
+          </div>
+          <h1 className="text-5xl font-extrabold text-gray-800">404</h1>
+          <h2 className="text-2xl font-semibold text-gray-700">Domain Not Found or Not Verified</h2>
+          <p className="text-gray-600">
+            The domain you're trying to access either doesn't exist or hasn't been verified yet. If this seems wrong,
+            please contact your administrator.
           </p>
           <button
             onClick={() => window.location.replace('https://intelhrm.bcoder.online')}
-            className="bg-primary text-white font-bold py-2 px-4 rounded-lg focus:outline-none focus:shadow-outline"
+            className="bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-6 rounded-lg transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary"
           >
             Go to Main Site
           </button>

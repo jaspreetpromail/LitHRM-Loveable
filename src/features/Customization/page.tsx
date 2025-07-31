@@ -238,9 +238,9 @@ const Customization = () => {
 
   const onSubmit = async () => {
     try {
-       if (!hasPermission('customizations', 'upload')) {
-        return;
-      }
+      //  if (!hasPermission('customizations', 'upload')) {
+      //   return;
+      // }
       setLoading(true);
 
       if (sidebarFiles.length > 0) {
@@ -318,7 +318,7 @@ const Customization = () => {
           favicon: response.favicon,
         });
 
-        console.log('Theme Updated:', { tabsTextColor: newTabsText }); // Debug theme update
+        console.log('Theme Updated:', { tabsTextColor: newTabsText }); 
 
         reset({
           primaryColor: newPrimary,

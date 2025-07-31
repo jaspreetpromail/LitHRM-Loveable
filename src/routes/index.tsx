@@ -35,6 +35,9 @@ import { clientsRoutes } from '@/features/clients/clients.routing';
 import { permissionRoutes } from '@/features/permission/permission.routing';
 import { plansRoutes } from '@/features/plans/plans.routing';
 import { SetCustomTheme } from '@/features/shared/custom-theme';
+import { useRefetchPermissions } from '@/hooks/permissions';
+import LoadingOverlay from '@/components/common/loaders/doamin-overlay';
+import PermissionsVerification from '@/features/shared/permission';
 
 const PageNotFound = lazyLoad(
   () => import('@/features/errors/not-found.page'),
@@ -77,10 +80,12 @@ const renderRoutes = (routesArray: RouteConfig[], user: UserModel, isAuthenticat
 const App = () => {
   const isOnline = useNetwork();
   const { isAuthenticated, user } = useAuthStore();
+  const { loading } = useRefetchPermissions();
 
   return (
     <Router>
-      <SetCustomTheme organization={user?.organization?.id || ''}  />
+      <SetCustomTheme organization={user?.organization?.id || ''} />
+      <PermissionsVerification/>
       <Routes>
         {renderRoutes(authRoutes, user!, isAuthenticated)}
         {renderRoutes(dashboardRoutes, user!, isAuthenticated)}
@@ -113,6 +118,7 @@ const App = () => {
         <Route path="*" element={<PageNotFound />} />
       </Routes>
       {!isOnline && <NoInternetConnection />}
+      
     </Router>
   );
 };
