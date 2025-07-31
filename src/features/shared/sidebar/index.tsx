@@ -1,19 +1,17 @@
+import { Typography } from '@/components/common/typography';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Paths } from '@/constants';
-import { useMediaQuery, useRouteNavigator } from '@/hooks';
+import { useMediaQuery } from '@/hooks';
+import { useRefetchPermissions } from '@/hooks/permissions';
+import { useAuthStore } from '@/stores';
 import { useSidebarStore } from '@/stores/sidebar';
+import { useThemeStore } from '@/stores/theme';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import cn from '@/utils/cn';
 import { ChevronRight, Menu } from 'lucide-react';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import './../shared.scss';
-import { useAuthStore } from '@/stores';
-import { get, search } from '@/http/generic-api';
-import { Skeleton } from '@/components/ui/skeleton';
-import Spinner from '@/components/common/loaders/spinner';
-import { useThemeStore } from '@/stores/theme';
-import { Typography } from '@/components/common/typography';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IPermission } from '@/types/permissions';
 
 const SIDEBAR_ITEMS = [
   {
@@ -49,7 +47,6 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'timeLines',
   },
-  // employee routes
 
   {
     path: Paths.LEAVES_LIST,
@@ -215,8 +212,6 @@ const SIDEBAR_ITEMS = [
     ],
   },
 
-  // employee routes
-
   {
     path: Paths.EMPLOYEE_RATING,
     title: 'Rating',
@@ -225,54 +220,6 @@ const SIDEBAR_ITEMS = [
     name: 'rating',
     default: false,
   },
-  // {
-  //   path: Paths.SALARY,
-  //   title: 'Salary',
-  //   extras: false,
-  //   options: [],
-  //   name: 'salaries',
-  //   default: false,
-  // },
-  // {
-  //   path: Paths.NOTICE_BOARD,
-  //   title: 'Notice Board',
-  //   extras: false,
-  //   options: [],
-  //   name: 'noticeBoard',
-  //   default: false,
-  // },
-  // {
-  //   path: Paths.POLICIES,
-  //   title: 'Policies',
-  //   extras: false,
-  //   options: [],
-  //   name: 'policies',
-  //   default: false,
-  // },
-  // {
-  //   path: Paths.PROJECTS,
-  //   title: 'Projects',
-  //   extras: false,
-  //   options: [],
-  //   name: 'projects',
-  //   default: false,
-  // },
-  // {
-  //   path: Paths.CALENDAR,
-  //   title: 'Calendar',
-  //   extras: false,
-  //   options: [],
-  //   default: false,
-  //   name: 'holidays',
-  // },
-  // {
-  //   path: Paths.WORK_SHIFT,
-  //   title: 'Work Shift',
-  //   extras: false,
-  //   options: [],
-  //   name: 'workWeekAndShifts',
-  //   default: false,
-  // },
 ];
 
 const SUPER_ADMIN_TABS = [
@@ -304,66 +251,44 @@ const SUPER_ADMIN_TABS = [
 
 const Sidebar = (): JSX.Element => {
   const { expanded, toggleExpanded, isSmallExpanded, expandedMenus, setExpandedMenus } = useSidebarStore();
-  const [loading, setLoading] = useState<boolean>(false);
+
   const { user } = useAuthStore();
-  const { permissions, setPermissions } = useUserPermissionsStore();
-  const [role, setRole] = useState<any>(null);
-  const {goToRoute} = useRouteNavigator()
+  const { permissions } = useUserPermissionsStore();
+  const { loading } = useRefetchPermissions();
 
   const role_type = user!.role?.code;
 
-  const fetch = async () => {
-    try {
-      setLoading(true);
-      const response = await search<IPermission>('permissions', {
-        serverPaging: false,
-      });
-      if (response) {
-        setPermissions(response.items)};
-        goToRoute('/dashboard')
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchRole = async () => {
-    try {
-      setLoading(true);
-      const response = await get('roles', { id: user?.role.id });
-      if (response) setRole(response);
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const hasPermission = (tab: string): boolean => {
-    if (!permissions || !role?.permissions) return false;
+    if (!permissions) return false;
 
-    const filteredPermissions = permissions.filter((item: any) => item.type === 'ui' && role.permissions.includes(item.id));
+    const filteredPermissions = permissions.filter((item: any) => item.type === 'ui');
     const v = filteredPermissions.some((item: any) => item.module === tab);
     return v;
-  }; 
-  
-  /// ***************
+  };
+
   const tabs = SIDEBAR_ITEMS.filter((tab) => {
     if (tab.extras) return true;
+    if (tab.default) return false;
 
-    if (tab.default) return true;
-    return hasPermission(tab.name);
-  }).map((item) => {
-    if (item.options?.length) {
-      const filtered_options = item.options.filter((option) => hasPermission(option.name));
-      return {
-        ...item,
-        options: filtered_options,
-      };
-    }
-    return item;
-  });
+    const hasTabPermission = hasPermission(tab.name);
+    const hasOptionPermissions = tab.options?.some((option) => hasPermission(option.name));
+
+    return hasTabPermission || hasOptionPermissions;
+  })
+    .map((item) => {
+      if (item.options?.length) {
+        const filtered_options = item.options.filter((option) => hasPermission(option.name));
+
+        if (!filtered_options.length && !hasPermission(item.name)) return null;
+
+        return {
+          ...item,
+          options: filtered_options,
+        };
+      }
+      return item;
+    })
+    .filter(Boolean);
 
   const isAboveMediumScreens = useMediaQuery('(max-width:768px)');
   const { sideBarLogo } = useThemeStore();
@@ -374,18 +299,7 @@ const Sidebar = (): JSX.Element => {
     }
   }, [isAboveMediumScreens]);
 
-  useEffect(() => {
-    if (role_type !== 'SUPER_ADMIN') {
-      fetchRole();
-      fetch();
-    }
-  }, []);
-
   const sidebar_tabs = role_type === 'SUPER_ADMIN' ? SUPER_ADMIN_TABS : tabs;
-
-  if (loading) {
-    return <Spinner />;
-  }
 
   return (
     <aside
@@ -400,171 +314,174 @@ const Sidebar = (): JSX.Element => {
       >
         <Menu />
       </button>
-      <div
-        className={cn(
-          !expanded && 'opacity-0 overflow-hidden',
-          'h-16 flex duration-500 transition-opacity justify-center px-5 pb-5 m-0',
-        )}
-      >
-        {sideBarLogo ? (
-          <img src={sideBarLogo} alt="Sidebar Logo" className="w-[129px] h-[44px] object-contain" />
-        ) : (
-          <Typography variant="body">Logo</Typography>
-        )}
-      </div>
-      <div className="flex gap-3 pt-4 flex-col overflow-scroll h-[calc(100dvh-104px)] no-scrollbar ">
-        {loading ? (
-          <SidebarNavItemSkeleton />
-        ) : (
-          sidebar_tabs.length > 0 &&
-          sidebar_tabs.map((menu, index) => (
-            <Fragment key={index}>
-              {menu.extras ? (
-                <span
-                  onClick={() => setExpandedMenus(index)}
-                  className={cn(
-                    'group bg-sidebar-tab-color flex items-center justify-between gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md',
-                    {
-                      active: expandedMenus[index],
-                      'border-transparent': !expandedMenus[index],
-                    },
-                  )}
-                >
-                  <div className="flex items-center gap-3.5">
-                    <img
-                      src={`/images/sidebar-inactive/${menu.title}.svg`}
-                      className="inactive block w-4 flex-shrink-0 group-hover:hidden"
-                      alt={menu.title}
-                    />
-                    <img
-                      src={`/images/sidebar-active/${menu.title}.svg`}
-                      className="active hidden w-4 flex-shrink-0 group-hover:block"
-                      alt={menu.title}
-                    />
-                    <h2
+      {loading ? (
+        <SidebarNavItemSkeleton />
+      ) : (
+        <>
+          <div
+            className={cn(
+              !expanded && 'opacity-0 overflow-hidden',
+              'h-16 flex duration-500 transition-opacity justify-center px-5 pb-5 m-0',
+            )}
+          >
+            {sideBarLogo ? (
+              <img src={sideBarLogo} alt="Sidebar Logo" className="w-[129px] h-[44px] object-contain" />
+            ) : (
+              <Typography variant="body">Logo</Typography>
+            )}
+          </div>
+          <div className="flex gap-3 pt-4 flex-col overflow-scroll h-[calc(100dvh-104px)] no-scrollbar ">
+            {sidebar_tabs.length > 0 &&
+              sidebar_tabs.map((menu, index) => (
+                <Fragment key={index}>
+                  {menu?.extras ? (
+                    <span
+                      onClick={() => setExpandedMenus(index)}
                       className={cn(
-                        'text-sm whitespace-pre duration-500 transition-opacity group-hover:hidden',
-                        !expanded && 'opacity-0 overflow-hidden',
-                      )}
-                    >
-                      {menu?.title}
-                    </h2>
-                    <h2
-                      className={cn(
-                        'text-sm hidden whitespace-pre duration-500 transition-opacit group-hover:block',
-                        !expanded && 'opacity-0 overflow-hidden',
-                      )}
-                    >
-                      {menu?.title}
-                    </h2>
-                  </div>
-
-                  <ChevronRight
-                    color="white"
-                    className={cn(
-                      'ml-4 inactive block w-4 h-4 flex-shrink-0 group-hover:hidden transition-all duration-100',
-                      expandedMenus[index] && 'rotate-90',
-                    )}
-                  />
-                  <ChevronRight
-                    color="black"
-                    className={cn(
-                      'ml-4 active hidden w-4 h-4 flex-shrink-0 group-hover:block transition-all duration-100',
-                      expandedMenus[index] && 'rotate-90',
-                    )}
-                  />
-                </span>
-              ) : (
-                <NavLink
-                  to={menu.path}
-                  className={({ isActive }) =>
-                    cn(
-                      'group bg-sidebar-tab-color flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md',
-                      {
-                        active: isActive,
-                        'border-transparent': !isActive,
-                      },
-                    )
-                  }
-                >
-                  <img
-                    src={`/images/sidebar-inactive/${menu.title}.svg`}
-                    className="inactive block w-4 flex-shrink-0 group-hover:hidden"
-                    alt={menu.title}
-                  />
-                  <img
-                    src={`/images/sidebar-active/${menu.title}.svg`}
-                    className="active hidden w-4 flex-shrink-0 group-hover:block"
-                    alt={menu.title}
-                  />
-                  <h2
-                    className={cn(
-                      'text-sm whitespace-pre duration-500 transition-opacity group-hover:hidden',
-                      !expanded && 'opacity-0 overflow-hidden',
-                    )}
-                  >
-                    {menu?.title}
-                  </h2>
-                  <h2
-                    className={cn(
-                      'text-sm hidden whitespace-pre duration-500 transition-opacity group-hover:block',
-                      !expanded && 'opacity-0 overflow-hidden',
-                    )}
-                  >
-                    {menu?.title}
-                  </h2>
-                </NavLink>
-              )}
-
-              {expandedMenus[index] &&
-                menu.options.length > 0 &&
-                menu.options?.map((option) => (
-                  <NavLink
-                    key={option.title}
-                    to={option.path}
-                    className={({ isActive }) =>
-                      cn(
-                        'group bg-sidebar-tab-color flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md',
+                        'group bg-sidebar-tab-color flex items-center justify-between gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md',
                         {
-                          active: isActive,
-                          'border-transparent': !isActive,
+                          active: expandedMenus[index],
+                          'border-transparent': !expandedMenus[index],
                         },
-                        expanded && 'transition-all duration-200 ml-4',
-                      )
-                    }
-                  >
-                    <img
-                      src={`/images/sidebar-inactive/${option.title}.svg`}
-                      className="inactive block w-4 flex-shrink-0 group-hover:hidden"
-                      alt={option.title}
-                    />
-                    <img
-                      src={`/images/sidebar-active/${option.title}.svg`}
-                      className="active hidden w-4 flex-shrink-0 group-hover:block"
-                      alt={option.title}
-                    />
-                    <h2
-                      className={cn(
-                        'text-xs whitespace-pre duration-500 transition-opacity group-hover:hidden',
-                        !expanded && 'opacity-0 overflow-hidden',
                       )}
                     >
-                      {option?.title}
-                    </h2>
-                    <h2
-                      className={cn(
-                        'text-xs hidden whitespace-pre duration-500 transition-opacity group-hover:block',
-                        !expanded && 'opacity-0 overflow-hidden',
-                      )}
+                      <div className="flex items-center gap-3.5">
+                        <img
+                          src={`/images/sidebar-inactive/${menu.title}.svg`}
+                          className="inactive block w-4 flex-shrink-0 group-hover:hidden"
+                          alt={menu.title}
+                        />
+                        <img
+                          src={`/images/sidebar-active/${menu.title}.svg`}
+                          className="active hidden w-4 flex-shrink-0 group-hover:block"
+                          alt={menu.title}
+                        />
+                        <h2
+                          className={cn(
+                            'text-sm whitespace-pre duration-500 transition-opacity group-hover:hidden',
+                            !expanded && 'opacity-0 overflow-hidden',
+                          )}
+                        >
+                          {menu?.title}
+                        </h2>
+                        <h2
+                          className={cn(
+                            'text-sm hidden whitespace-pre duration-500 transition-opacit group-hover:block',
+                            !expanded && 'opacity-0 overflow-hidden',
+                          )}
+                        >
+                          {menu?.title}
+                        </h2>
+                      </div>
+
+                      <ChevronRight
+                        color="white"
+                        className={cn(
+                          'ml-4 inactive block w-4 h-4 flex-shrink-0 group-hover:hidden transition-all duration-100',
+                          expandedMenus[index] && 'rotate-90',
+                        )}
+                      />
+                      <ChevronRight
+                        color="black"
+                        className={cn(
+                          'ml-4 active hidden w-4 h-4 flex-shrink-0 group-hover:block transition-all duration-100',
+                          expandedMenus[index] && 'rotate-90',
+                        )}
+                      />
+                    </span>
+                  ) : (
+                    <NavLink
+                      to={menu?.path || ''}
+                      className={({ isActive }) =>
+                        cn(
+                          'group bg-sidebar-tab-color flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md',
+                          {
+                            active: isActive,
+                            'border-transparent': !isActive,
+                          },
+                        )
+                      }
                     >
-                      {option?.title}
-                    </h2>
-                  </NavLink>
-                ))}
-            </Fragment>
-          ))
-        )}
-      </div>
+                      <img
+                        src={`/images/sidebar-inactive/${menu?.title}.svg`}
+                        className="inactive block w-4 flex-shrink-0 group-hover:hidden"
+                        alt={menu?.title}
+                      />
+                      <img
+                        src={`/images/sidebar-active/${menu?.title}.svg`}
+                        className="active hidden w-4 flex-shrink-0 group-hover:block"
+                        alt={menu?.title}
+                      />
+                      <h2
+                        className={cn(
+                          'text-sm whitespace-pre duration-500 transition-opacity group-hover:hidden',
+                          !expanded && 'opacity-0 overflow-hidden',
+                        )}
+                      >
+                        {menu?.title}
+                      </h2>
+                      <h2
+                        className={cn(
+                          'text-sm hidden whitespace-pre duration-500 transition-opacity group-hover:block',
+                          !expanded && 'opacity-0 overflow-hidden',
+                        )}
+                      >
+                        {menu?.title}
+                      </h2>
+                    </NavLink>
+                  )}
+
+                  {expandedMenus[index] &&
+                    menu?.options &&
+                    menu?.options?.length > 0 &&
+                    menu?.options?.map((option) => (
+                      <NavLink
+                        key={option.title}
+                        to={option.path}
+                        className={({ isActive }) =>
+                          cn(
+                            'group bg-sidebar-tab-color flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md',
+                            {
+                              active: isActive,
+                              'border-transparent': !isActive,
+                            },
+                            expanded && 'transition-all duration-200 ml-4',
+                          )
+                        }
+                      >
+                        <img
+                          src={`/images/sidebar-inactive/${option.title}.svg`}
+                          className="inactive block w-4 flex-shrink-0 group-hover:hidden"
+                          alt={option.title}
+                        />
+                        <img
+                          src={`/images/sidebar-active/${option.title}.svg`}
+                          className="active hidden w-4 flex-shrink-0 group-hover:block"
+                          alt={option.title}
+                        />
+                        <h2
+                          className={cn(
+                            'text-xs whitespace-pre duration-500 transition-opacity group-hover:hidden',
+                            !expanded && 'opacity-0 overflow-hidden',
+                          )}
+                        >
+                          {option?.title}
+                        </h2>
+                        <h2
+                          className={cn(
+                            'text-xs hidden whitespace-pre duration-500 transition-opacity group-hover:block',
+                            !expanded && 'opacity-0 overflow-hidden',
+                          )}
+                        >
+                          {option?.title}
+                        </h2>
+                      </NavLink>
+                    ))}
+                </Fragment>
+              ))}
+          </div>
+        </>
+      )}
     </aside>
   );
 };
@@ -572,15 +489,20 @@ const Sidebar = (): JSX.Element => {
 export default Sidebar;
 export function SidebarNavItemSkeleton() {
   return (
-    <>
-      {Array.from({ length: 15 }).map((_, index) => (
-        <Skeleton
-          key={index}
-          className="flex items-center gap-3.5 py-3 px-4  rounded-md bg-sidebar-tab-color border-l-2 border-transparent"
-        >
-          <div className="w-24 h-5  rounded" />
-        </Skeleton>
-      ))}
-    </>
+    <div className="flex flex-col gap-4">
+      <div className={cn('h-16 flex duration-500 transition-opacity justify-center px-5 pb-5 m-0')}>
+        <Skeleton className="h-4"> </Skeleton>
+      </div>
+      <div className="flex flex-col gap-3">
+        {Array.from({ length: 15 }).map((_, index) => (
+          <Skeleton
+            key={index}
+            className="flex items-center gap-3.5 py-3 px-4 rounded-md bg-sidebar-tab-color border-l-2 border-transparent"
+          >
+            <div className="w-24 h-5  rounded" />
+          </Skeleton>
+        ))}
+      </div>
+    </div>
   );
 }
