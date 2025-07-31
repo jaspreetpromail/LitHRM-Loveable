@@ -65,9 +65,11 @@ const Assets = ({ id }: { id: string }) => {
             Assets
           </Typography>
         </div>
-        <Button className="rounded-md mb-2" onClick={() => onDialogChange('add-assets', true)}>
-          Add Assets
-        </Button>
+        {hasPermission('assetDetails', 'create') && (
+          <Button className="rounded-md mb-2" onClick={() => onDialogChange('add-assets', true)}>
+            Add Assets
+          </Button>
+        )}
       </div>
       <div className="bg-white rounded-xl px-3">
         {loading ? (
@@ -109,21 +111,25 @@ const Assets = ({ id }: { id: string }) => {
                         {item.createdAt ? dateUtil(item.createdAt).format('dd-MM-yyyy') : 'N/a'}
                       </TableCell>
                       <TableCell className="text-right py-3 flex justify-end gap-2 items-center">
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          onClick={() => onDialogChange('add-assets', true, item)}
-                        >
-                          <Edit size={16} />
-                        </Button>
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-red-500 text-red-500"
-                          onClick={() => onDialogChange('delete-assets', true, { id: item.id })}
-                        >
-                          <Trash size={16} />
-                        </Button>
+                        {hasPermission('assetDetails', 'update') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            onClick={() => onDialogChange('add-assets', true, item)}
+                          >
+                            <Edit size={16} />
+                          </Button>
+                        )}
+                        {hasPermission('assetDetails', 'delete') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="border-red-500 text-red-500"
+                            onClick={() => onDialogChange('delete-assets', true, { id: item.id })}
+                          >
+                            <Trash size={16} />
+                          </Button>
+                        )}
                       </TableCell>
                     </TableRow>
                   </>

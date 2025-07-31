@@ -14,7 +14,7 @@ import toast from 'react-hot-toast';
 import { useParams } from 'react-router-dom';
 import AddEditProjects from './add-edit-projects';
 import AddEditTask from './add-edit-task';
-import AddTaskList from './add-task-list';
+import AddTaskList from './add-card-list';
 import DeleteCard from './delete-card';
 import DeleteProjects from './delete-projects';
 import DeleteTask from './delete-task';
@@ -26,6 +26,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const ProjectsDetails = () => {
   const {
@@ -47,6 +48,7 @@ const ProjectsDetails = () => {
   const projectId = useParams<{ id: string }>().id!;
   const [viewType, setViewType] = useState<'list' | 'card'>('list');
   const pickId = (item: any) => item._id ?? item.id ?? '';
+  const { hasPermission } = useUserPermissionsStore();
 
   const actionToggle = (value: string) => {
     setAction(value);
@@ -87,6 +89,9 @@ const ProjectsDetails = () => {
 
   const fetchProjects = async () => {
     try {
+       if (!hasPermission('projects', 'get')) {
+        return;
+      }
       setLoading(true);
       const projectId = id as string;
       const response = await getById<Project>('projects', projectId);
@@ -103,6 +108,9 @@ const ProjectsDetails = () => {
   const fetchTask = async (loading?: boolean) => {
     if (!projectId) return;
     try {
+      if (!hasPermission('projectTasks', 'search')) {
+        return;
+      }
       setLoading(loading ?? true);
       const response = await search('projectTasks', {
         pageNo,
@@ -118,6 +126,9 @@ const ProjectsDetails = () => {
   };
   const fetchCards = async () => {
     try {
+       if (!hasPermission('cardLists', 'search')) {
+        return;
+      }
       setLoading(loading ?? true);
       const response = await search<any>('cardLists', { query: { projectId } });
       if (response) setCardList(response);
@@ -256,7 +267,7 @@ const ProjectsDetails = () => {
         </div>
 
         <div className="flex justify-center items-center md:justify-end w-full md:items-end">
-          {action === 'project-task' && viewType === 'list' && (
+          {hasPermission('projectTasks', 'create') && action === 'project-task' && viewType === 'list' && (
             <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-task', true)}>
               + Add Task
             </Button>
@@ -345,20 +356,24 @@ const ProjectsDetails = () => {
                           <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              onDialogChange('add-edit-task', true, task), e.stopPropagation();
-                            }}
-                          >
-                            <Typography variant="small">Edit</Typography>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              onDialogChange('delete-task', true, { id: task?.id }), e.stopPropagation();
-                            }}
-                          >
-                            <Typography variant="small">Delete</Typography>
-                          </DropdownMenuItem>
+                          {hasPermission('projectTasks', 'update') && (
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                onDialogChange('add-edit-task', true, task), e.stopPropagation();
+                              }}
+                            >
+                              <Typography variant="small">Edit</Typography>
+                            </DropdownMenuItem>
+                          )}
+                          {hasPermission('projectTasks', 'delete') && (
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                onDialogChange('delete-task', true, { id: task?.id }), e.stopPropagation();
+                              }}
+                            >
+                              <Typography variant="small">Delete</Typography>
+                            </DropdownMenuItem>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
 

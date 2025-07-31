@@ -4,7 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import { useDialogStore, useIncentivesStore } from '@/stores';
 import cn from '@/utils/cn';
-import {  Trash } from 'lucide-react';
+import { Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import AddEditIncentive from './add-edit-incentive';
 import { Edit } from 'lucide-react';
@@ -13,6 +13,7 @@ import { search } from '@/http/generic-api';
 import toast from 'react-hot-toast';
 import { dateUtil } from '@/utils/date';
 import Loader from '@/components/common/loaders/loader';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 export interface IAssets {
   id: string;
@@ -26,9 +27,13 @@ const Incentives = ({ id }: { id: string }) => {
   const { onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { entities, setEntities, pageNo, pageSize } = useIncentivesStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const fetch = async () => {
     try {
+      if (!hasPermission('incentives', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<any>('incentives', {
         pageNo,
@@ -49,7 +54,7 @@ const Incentives = ({ id }: { id: string }) => {
 
   return (
     <Fragment>
-       <div className="flex flex-col md:flex-row gap-4 px-5 justify-between items-center">
+      <div className="flex flex-col md:flex-row gap-4 px-5 justify-between items-center">
         <div className="flex items-center">
           <div className="flex items-center">
             <div className="bg-primary h-2 w-2 rounded-full" />
@@ -59,9 +64,11 @@ const Incentives = ({ id }: { id: string }) => {
             Incentives
           </Typography>
         </div>
-        <Button className="rounded-md" onClick={() => onDialogChange('add-edit-incentive', true, { id: id })}>
-          Add Incentives
-        </Button>
+        {hasPermission('incentives', 'create') && (
+          <Button className="rounded-md" onClick={() => onDialogChange('add-edit-incentive', true, { id: id })}>
+            Add Incentives
+          </Button>
+        )}
       </div>
       <div className="bg-white rounded-xl px-3">
         {loading ? (
@@ -78,7 +85,7 @@ const Incentives = ({ id }: { id: string }) => {
                 <TableHead>Incentive</TableHead>
                 <TableHead></TableHead>
               </TableRow>
-            </TableHeader>  
+            </TableHeader>
             <TableBody>
               {entities.length > 0 &&
                 entities.map((item) => (
@@ -90,22 +97,26 @@ const Incentives = ({ id }: { id: string }) => {
                       <TableCell className="text-xs py-3">{item.incentive || 'N/a'}</TableCell>
 
                       <TableCell className="text-right py-3 flex justify-end gap-2 items-center">
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="box-shadow"
-                          onClick={() => onDialogChange('add-edit-incentive', true, { item })}
-                        >
-                          <Edit size={16} />
-                        </Button>
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-red-500 text-red-500"
-                          onClick={() => onDialogChange('delete-incentive', true, { id: item.id })}
-                        >
-                          <Trash size={16} />
-                        </Button>
+                        {hasPermission('incentives', 'update') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="box-shadow"
+                            onClick={() => onDialogChange('add-edit-incentive', true, { item })}
+                          >
+                            <Edit size={16} />
+                          </Button>
+                        )}
+                        {hasPermission('incentives', 'delete') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="border-red-500 text-red-500"
+                            onClick={() => onDialogChange('delete-incentive', true, { id: item.id })}
+                          >
+                            <Trash size={16} />
+                          </Button>
+                        )}
                       </TableCell>
                     </TableRow>
                   </>

@@ -3,6 +3,7 @@ import { Paths } from '@/constants';
 import ModuleLoader from '@/components/common/loaders/module-loader';
 import { UserModel } from '@/types/auth';
 import MainLayout from '@/features/layouts/main-layout';
+// import { PermissionsVerificationGuardLayout } from '../shared/permission';
 
 const DashboardPage = lazyLoad(
   () => import('@/features/dashboard/page'),
@@ -17,8 +18,7 @@ export const dashboardRoutes = [
     path: Paths.DASHBOARD,
     element: <DashboardPage />,
     layout: MainLayout,
-    guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated,
+    guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated,
     redirectRoute: Paths.LOGIN,
   },
   // {

@@ -29,11 +29,12 @@ const EmployeeDetails = () => {
   const { onDialogChange } = useDialogStore();
   const { employee, setEmployee } = useEmployeeStore();
   const [loading, setLoading] = useState<boolean>(false);
-      const { hasPermission } = useUserPermissionsStore();
+  const { hasPermission } = useUserPermissionsStore();
+
 
   const fetch = async () => {
     try {
-       if (!hasPermission('profiles', 'get')) {
+      if (!hasPermission('profiles', 'get')) {
         return;
       }
       setLoading(true);
@@ -57,6 +58,16 @@ const EmployeeDetails = () => {
   useEffect(() => {
     fetch();
   }, [id]);
+
+    const hasViewPermission = hasPermission('profiles', 'get');
+
+  //   if (!hasViewPermission) {
+  //   return (
+  //     <div className="flex items-center justify-center h-[calc(100dvh-80px)]">
+  //       <Typography variant="body">You do not have permission to view this page.</Typography>
+  //     </div>
+  //   );
+  // }
 
   return (
     <Fragment>
@@ -119,44 +130,51 @@ const EmployeeDetails = () => {
                   <img src="/images/options.svg" className="w-6 h-6  mt-5" alt="" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="mr-2 bg-white shadow-lg p-1 rounded-md">
-                  <DropdownMenuItem onClick={() => navigate('/employees/edit-employee/' + employee.id)}>
-                    <Typography variant="small">Edit Profile</Typography>
-                  </DropdownMenuItem>
-
-                  <DropdownMenuItem
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      deleteActivateDeactivate(
-                        employee?.status === 'deleted'
-                          ? {
-                              id: employee?.user?.id,
-                              status: employee?.user?.status,
-                            }
-                          : {
-                              id: employee?.id,
-                              status: employee?.status,
-                            },
-                      );
-                    }}
-                  >
-                    <Typography variant="small">
-                      {employee?.status === 'deleted' ? 'Activate User' : 'Deactivate User'}
-                    </Typography>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => changePassword(employee?.user?.id)}>
-                    <div className="text-xs">Reset Password</div>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() =>
-                      onDialogChange('assign-role', true, {
-                        id: employee?.user?.id,
-                        roleId: employee?.user?.role?.id,
-                        updateRole: true,
-                      })
-                    }
-                  >
-                    <div className="text-xs">Assign Role</div>
-                  </DropdownMenuItem>
+                  {hasPermission('profiles', 'update') && (
+                    <DropdownMenuItem onClick={() => navigate('/employees/edit-employee/' + employee.id)}>
+                      <Typography variant="small">Edit Profile</Typography>
+                    </DropdownMenuItem>
+                  )}
+                  {hasPermission('users', 'activateUser') && (
+                    <DropdownMenuItem
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteActivateDeactivate(
+                          employee?.status === 'deleted'
+                            ? {
+                                id: employee?.user?.id,
+                                status: employee?.user?.status,
+                              }
+                            : {
+                                id: employee?.id,
+                                status: employee?.status,
+                              },
+                        );
+                      }}
+                    >
+                      <Typography variant="small">
+                        {employee?.status === 'deleted' ? 'Activate User' : 'Deactivate User'}
+                      </Typography>
+                    </DropdownMenuItem>
+                  )}
+                  {hasPermission('users', 'resetPassword') && (
+                    <DropdownMenuItem onClick={() => changePassword(employee?.user?.id)}>
+                      <div className="text-xs">Reset Password</div>
+                    </DropdownMenuItem>
+                  )}
+                  {hasPermission('users', 'updateRole') && (
+                    <DropdownMenuItem
+                      onClick={() =>
+                        onDialogChange('assign-role', true, {
+                          id: employee?.user?.id,
+                          roleId: employee?.user?.role?.id,
+                          updateRole: true,
+                        })
+                      }
+                    >
+                      <div className="text-xs">Assign Role</div>
+                    </DropdownMenuItem>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
