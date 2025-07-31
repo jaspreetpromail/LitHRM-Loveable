@@ -178,7 +178,7 @@ const Employees = () => {
     };
   }, []);
 
-    const hasAnyActionPermission = hasPermission('auths', 'accessEmployee');
+  const hasAnyActionPermission = hasPermission('auths', 'accessEmployee');
 
   return (
     <Fragment>
@@ -245,9 +245,13 @@ const Employees = () => {
               <tbody>
                 {entities?.map((user) => (
                   <tr
-                    onClick={() => navigate('/employees/employee-details/' + user.id)}
                     key={user.id}
-                    className="hover:bg-[#F2F2F2]"
+                    onClick={
+                      hasPermission('profiles', 'get')
+                        ? () => navigate('/employees/employee-details/' + user.id)
+                        : undefined
+                    }
+                    className={`hover:bg-[#F2F2F2] ${hasPermission('profiles', 'get') ? 'cursor-pointer' : ''}`}
                   >
                     <td className="pl-5 p-2">
                       <div className="flex gap-3 items-center">

@@ -31,6 +31,7 @@ const EmployeeDetails = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
 
+
   const fetch = async () => {
     try {
       if (!hasPermission('profiles', 'get')) {
@@ -57,6 +58,16 @@ const EmployeeDetails = () => {
   useEffect(() => {
     fetch();
   }, [id]);
+
+    const hasViewPermission = hasPermission('profiles', 'get');
+
+  //   if (!hasViewPermission) {
+  //   return (
+  //     <div className="flex items-center justify-center h-[calc(100dvh-80px)]">
+  //       <Typography variant="body">You do not have permission to view this page.</Typography>
+  //     </div>
+  //   );
+  // }
 
   return (
     <Fragment>
