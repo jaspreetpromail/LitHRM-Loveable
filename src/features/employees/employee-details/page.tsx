@@ -31,7 +31,6 @@ const EmployeeDetails = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
 
-
   const fetch = async () => {
     try {
       if (!hasPermission('profiles', 'get')) {
@@ -59,7 +58,7 @@ const EmployeeDetails = () => {
     fetch();
   }, [id]);
 
-    const hasViewPermission = hasPermission('profiles', 'get');
+  const hasViewPermission = hasPermission('profiles', 'get');
 
   //   if (!hasViewPermission) {
   //   return (
@@ -135,7 +134,7 @@ const EmployeeDetails = () => {
                       <Typography variant="small">Edit Profile</Typography>
                     </DropdownMenuItem>
                   )}
-                  {hasPermission('users', 'activateUser') && (
+                  {(hasPermission('users', 'activateUser')) && (
                     <DropdownMenuItem
                       onClick={(e) => {
                         e.stopPropagation();
@@ -157,6 +156,7 @@ const EmployeeDetails = () => {
                       </Typography>
                     </DropdownMenuItem>
                   )}
+
                   {hasPermission('users', 'resetPassword') && (
                     <DropdownMenuItem onClick={() => changePassword(employee?.user?.id)}>
                       <div className="text-xs">Reset Password</div>

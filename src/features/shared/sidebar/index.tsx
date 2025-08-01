@@ -338,7 +338,7 @@ const Sidebar = (): JSX.Element => {
                     <span
                       onClick={() => setExpandedMenus(index)}
                       className={cn(
-                        'group bg-sidebar-tab-color flex items-center justify-between gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md',
+                        'group bg-sidebar-tab-color flex items-center justify-between gap-3.5 font-medium  py-3 px-4 rounded-md',
                         {
                           active: expandedMenus[index],
                           'border-transparent': !expandedMenus[index],
@@ -394,7 +394,7 @@ const Sidebar = (): JSX.Element => {
                       to={menu?.path || ''}
                       className={({ isActive }) =>
                         cn(
-                          'group bg-sidebar-tab-color flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md',
+                          'group bg-sidebar-tab-color flex items-center gap-3.5 font-medium  py-3 px-4 rounded-md',
                           {
                             active: isActive,
                             'border-transparent': !isActive,
@@ -440,7 +440,7 @@ const Sidebar = (): JSX.Element => {
                         to={option.path}
                         className={({ isActive }) =>
                           cn(
-                            'group bg-sidebar-tab-color flex items-center gap-3.5 font-medium border-l-2 py-3 px-4 rounded-md',
+                            'group bg-sidebar-tab-color flex items-center gap-3.5 font-medium  py-3 px-4 rounded-md',
                             {
                               active: isActive,
                               'border-transparent': !isActive,
@@ -497,7 +497,7 @@ export function SidebarNavItemSkeleton() {
         {Array.from({ length: 15 }).map((_, index) => (
           <Skeleton
             key={index}
-            className="flex items-center gap-3.5 py-3 px-4 rounded-md bg-sidebar-tab-color border-l-2 border-transparent"
+            className="flex items-center gap-3.5 py-3 px-4 rounded-md bg-sidebar-tab-color  border-transparent"
           >
             <div className="w-24 h-5  rounded" />
           </Skeleton>

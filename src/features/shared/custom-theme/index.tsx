@@ -21,6 +21,21 @@ interface BrandingConfig {
   buttonTextHoverColor: string;
 }
 
+const defaults = {
+  primaryColor: '#f28e1c',
+  sidebarColor: '#222431',
+  tabsColor: '#393a46',
+  tabsTextColor: '#FFFFFF',
+  buttonTextColor: '#FFFFFF',
+  tabsHoverColor: '#ffffff',
+  tabsTextHoverColor: '#222431',
+  buttonHoverColor: '#ec8004',
+  buttonTextHoverColor: '#FFFFFF',
+  favicon: '',
+  sideBarLogo: '',
+  loginPageLogo: '',
+};
+
 export function SetCustomTheme({ organization }: { organization: string }) {
   const { updateTheme } = useThemeStore();
   const { user } = useAuthStore();
@@ -36,7 +51,6 @@ export function SetCustomTheme({ organization }: { organization: string }) {
       buttonTextColor,
       buttonTextHoverColor,
     } = settings;
-    console.log(settings);
     let styleSheet = document.getElementById('dynamic-colors-style') as HTMLStyleElement | null;
     if (!styleSheet) {
       styleSheet = document.createElement('style');
@@ -101,14 +115,6 @@ export function SetCustomTheme({ organization }: { organization: string }) {
           query: { organization: user?.organization?.id },
         },
       });
-      const defaults = {
-        primaryColor: '#F28E1C',
-        sidebarColor: '#222431',
-        tabsColor: '#393A46',
-        favicon: '',
-        sideBarLogo: '',
-        loginPageLogo: '',
-      };
       const effectiveConfig = {
         ...defaults,
         ...response,
@@ -126,6 +132,8 @@ export function SetCustomTheme({ organization }: { organization: string }) {
   useEffect(() => {
     if (user?.role?.code !== 'SUPER_ADMIN' && user?.organization?.id) {
       fetchThemeCustomization();
+    } else {
+      updateGlobalStyles({ ...defaults } as BrandingConfig);
     }
   }, [user]);
   return null;

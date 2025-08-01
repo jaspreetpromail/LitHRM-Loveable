@@ -4,7 +4,7 @@ interface ThemeState {
   primaryColor: string;
   sidebarColor: string | null;
   tabsColor: string | null;
- tabsTextColor?: string | null;
+  tabsTextColor?: string | null;
   tabsHoverColor?: string | null;
   tabsTextHoverColor?: string | null;
   buttonHoverColor?: string | null;
@@ -20,9 +20,9 @@ export const useThemeStore = create<ThemeState>((set) => ({
   primaryColor: '#f28e1c',
   sidebarColor: '#222431',
   tabsColor: '#393a46',
-   tabsTextColor: null,
+  tabsTextColor: null,
   tabsHoverColor: null,
-  tabsTextHoverColor: null,
+  tabsTextHoverColor: '#222431',
   buttonHoverColor: null,
   buttonTextColor: null,
   buttonTextHoverColor: null,

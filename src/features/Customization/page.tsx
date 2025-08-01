@@ -26,7 +26,7 @@ interface CustomizationResponse {
   buttonHoverColor: string;
   buttonTextColor: string;
   buttonTextHoverColor: string;
-} 
+}
 
 const Customization = () => {
   const { expanded } = useSidebarStore();
@@ -56,7 +56,7 @@ const Customization = () => {
       tabsTextColor: '#FFFFFF',
       buttonTextColor: '#FFFFFF',
       tabsHoverColor: '#4A4B57',
-      tabsTextHoverColor: '#FFFFFF',
+      tabsTextHoverColor: '#222431',
       buttonHoverColor: '#4A4B57',
       buttonTextHoverColor: '#FFFFFF',
     },
@@ -318,7 +318,7 @@ const Customization = () => {
           favicon: response.favicon,
         });
 
-        console.log('Theme Updated:', { tabsTextColor: newTabsText }); 
+        console.log('Theme Updated:', { tabsTextColor: newTabsText });
 
         reset({
           primaryColor: newPrimary,
@@ -355,14 +355,14 @@ const Customization = () => {
 
   useEffect(() => {
     const defaults = {
-      primaryColor: '#FF5C23',
+      primaryColor: '#f28e1c',
       sidebarColor: '#222431',
-      tabsColor: '#393A46',
+      tabsColor: '#393a46',
       tabsTextColor: '#FFFFFF',
       buttonTextColor: '#FFFFFF',
-      tabsHoverColor: '#4A4B57',
-      tabsTextHoverColor: '#FFFFFF',
-      buttonHoverColor: '#4A4B57',
+      tabsHoverColor: '#ffffff',
+      tabsTextHoverColor: '#222431',
+      buttonHoverColor: '#ec8004',
       buttonTextHoverColor: '#FFFFFF',
     };
 
@@ -421,15 +421,6 @@ const Customization = () => {
       buttonTextHoverColor: newButtonTextHover,
       favicon: theme.favicon,
     });
-
-    if (theme.favicon) {
-      document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
-      const link = Object.assign(document.createElement('link'), {
-        rel: 'icon',
-        href: theme.favicon,
-      });
-      document.head.appendChild(link);
-    }
   }, [
     theme.primaryColor,
     theme.sidebarColor,
@@ -440,7 +431,6 @@ const Customization = () => {
     theme.tabsTextHoverColor,
     theme.buttonHoverColor,
     theme.buttonTextHoverColor,
-    theme.favicon,
     setValue,
   ]);
 
