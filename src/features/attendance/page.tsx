@@ -21,8 +21,8 @@ const AttendancePage = () => {
     switch (true) {
       case user?.role?.code === 'ORGANIZATION':
         return <AdminAttendance />;
-      case hasPermission('attendances', 'search') && hasPermission('attendances', 'employeeAttendance') && hasPermission('attendances', 'importAttendance'):
-        return <CommonAttendance />;
+      // case hasPermission('attendances', 'search') && hasPermission('attendances', 'employeeAttendance') && hasPermission('attendances', 'importAttendance'):
+      //   return <CommonAttendance />;
       case hasPermission('attendances', 'employeeAttendance'):
         return <EmployeeAttendance />;
       default:

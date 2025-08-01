@@ -6,6 +6,7 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { create, search, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useEmployeeStore, useLeaveTypeStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IEmployee } from '@/types/employee';
 import { ILeaveType, IRLeaveBalanceFrom } from '@/types/leave-management';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -51,6 +52,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
   const { entities, setEntities } = useEmployeeStore();
   const { entities: leaveType, setEntities: setLeaveType } = useLeaveTypeStore();
   const validDates = form.watch('validFrom') || new Date();
+  const { hasPermission } = useUserPermissionsStore();
 
   const leaveTypeOpt = [...(leaveType.map((item) => ({ label: item.name, value: item?.id })) || [])];
   const empOptions = entities.map((empl: IEmployee) => {
@@ -100,6 +102,9 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
 
   const fetchLeaveType = async () => {
     try {
+      if (!hasPermission('leaveTypes', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<ILeaveType>('leaveTypes', {
         serverPaging: false,

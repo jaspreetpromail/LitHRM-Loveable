@@ -36,7 +36,7 @@ import { permissionRoutes } from '@/features/permission/permission.routing';
 import { plansRoutes } from '@/features/plans/plans.routing';
 import { SetCustomTheme } from '@/features/shared/custom-theme';
 import { useRefetchPermissions } from '@/hooks/permissions';
-import LoadingOverlay from '@/components/common/loaders/doamin-overlay';
+import LoadingOverlay from '@/components/common/loaders/verfiying-loader';
 import PermissionsVerification from '@/features/shared/permission';
 
 const PageNotFound = lazyLoad(

@@ -245,10 +245,10 @@ const Customization = () => {
 
       if (sidebarFiles.length > 0) {
         updateTheme({ sideBarLogo: URL.createObjectURL(sidebarFiles[0]) });
-        toast.success('Sidebar logo uploaded!');
+        // toast.success('Sidebar logo uploaded!');
       }
       if (loginPageFiles.length > 0) {
-        toast.success('Login page logo uploaded!');
+        // toast.success('Login page logo uploaded!');
       }
       if (selectedFiles.length > 0) {
         faviconRef.current?.commitFavicon();
@@ -318,7 +318,7 @@ const Customization = () => {
           favicon: response.favicon,
         });
 
-        console.log('Theme Updated:', { tabsTextColor: newTabsText });
+        // console.log('Theme Updated:', { tabsTextColor: newTabsText });
 
         reset({
           primaryColor: newPrimary,
@@ -341,7 +341,7 @@ const Customization = () => {
           document.head.appendChild(link);
         }
 
-        toast.success('Customizations saved successfully!');
+        // toast.success('Customizations saved successfully!');
       } else {
         toast.error('No response from server. Changes may not have saved.');
       }
