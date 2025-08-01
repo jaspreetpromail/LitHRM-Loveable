@@ -1,7 +1,6 @@
 import LoadingButton from '@/components/common/loading-button';
-import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { remove, update } from '@/http/generic-api';
+import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { useState } from 'react';
@@ -16,32 +15,23 @@ const DeleteActivateDeactivate: React.FC<DeleteEmployeeProps> = ({ dialogKey, fe
   const { data, dialogs, onDialogChange } = useDialogStore();
   const [isLoading, setLoading] = useState(false);
   const { hasPermission } = useUserPermissionsStore();
+   const isDeleted = data?.status === 'deleted';
+  const action = isDeleted ? 'activate' : 'delete';
 
-  const isDeleted = data?.status === 'deleted';
-  const action = isDeleted ? 'activate' : 'deactivate';
-  const titleText = isDeleted ? 'Activate User' : 'Deactivate User';
+  const titleText = isDeleted ? 'Activate User' : 'Delete User';
   const confirmText = isDeleted
     ? 'Are you sure you want to activate this employee?'
-    : 'Are you sure you want to deactivate this employee?';
+    : 'Are you sure you want to delete this employee?';
 
   const handleStatusToggle = async () => {
+    if (!hasPermission('users', 'activateUser')) return;
+
+    setLoading(true);
+
     try {
-      if (!hasPermission('users', 'activateUser')) {
-        return;
-      }
-      setLoading(true);
-
-      if (!isDeleted) {
-        await remove('profiles', data?.id);
-        toast.success('User deactivated');
-      } else {
-        await update<any, any>('users', `${data?.id}/activateUser`, {
-          status: 'active',
-        });
-        toast.success('User activated successfully');
-      }
-
-      onDialogChange(dialogKey, false);
+      const newStatus = isDeleted ? 'active' : 'deleted';
+      await update<any, any>('users', `${data?.id}/activateUser`, { status: newStatus });
+      toast.success(`User ${isDeleted ? 'activated' : 'deleted'} successfully`);
       if (fetch) fetch();
     } catch (error) {
       toast.error(`Failed to ${action} user`);

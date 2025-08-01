@@ -129,7 +129,7 @@ const EmployeeDetails = () => {
                   <img src="/images/options.svg" className="w-6 h-6  mt-5" alt="" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="mr-2 bg-white shadow-lg p-1 rounded-md">
-                  {hasPermission('profiles', 'update') && (
+                  {hasPermission('profiles', 'createAndUpdate') && (
                     <DropdownMenuItem onClick={() => navigate('/employees/edit-employee/' + employee.id)}>
                       <Typography variant="small">Edit Profile</Typography>
                     </DropdownMenuItem>
@@ -145,7 +145,7 @@ const EmployeeDetails = () => {
                                 status: employee?.user?.status,
                               }
                             : {
-                                id: employee?.id,
+                                id: employee?.user?.id,
                                 status: employee?.status,
                               },
                         );

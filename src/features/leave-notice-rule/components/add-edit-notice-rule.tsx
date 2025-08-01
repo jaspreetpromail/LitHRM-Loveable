@@ -8,6 +8,7 @@ import { Form } from '@/components/ui/form';
 import { LEAVE_COUNT_OPTIONS } from '@/constants/select-options';
 import { create, search, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useManageLeaveTypeStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IAddRules, IEditRules } from '@/types/employee';
 import { ILeaveType } from '@/types/leave-management';
 import { INoticeRule } from '@/types/rules';
@@ -40,6 +41,7 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
   const [loading, setLoading] = useState(false);
   const title = data ? 'Edit Notice Rule' : 'Add Notice Rule';
   const { entities, setEntities } = useManageLeaveTypeStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -57,6 +59,9 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
 
   const fetchLeaveTypes = async () => {
     try {
+      if (!hasPermission('leaveTypes', 'search')) {
+        return;
+      }
       const response = await search<ILeaveType>('leaveTypes', {
         serverPaging: false,
       });
@@ -77,7 +82,9 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
         maxLeaveCount: Number(values.maxLeaveCount),
         organization: user?.organization?.id as string,
       };
-
+      if (!hasPermission('leaveRules', 'update')) {
+        return;
+      }
       setLoading(true);
       if (data) {
         const response = await update<IEditRules, INoticeRule>('leaveRules', data.id, payload);
@@ -88,6 +95,9 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
           toast.success('Notice Rule updated successfully');
         }
       } else {
+         if (!hasPermission('leaveRules', 'create')) {
+        return;
+      }
         const response = await create<IAddRules, INoticeRule>('leaveRules', payload);
         if (response) {
           onDialogChange(dialogKey, false);

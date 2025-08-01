@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { create, search } from '@/http/generic-api';
 import { useAuthStore, useDepartmentsStore, useDialogStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IAddDesignation, IDesignation } from '@/types/employee';
 import { IDepartment } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -29,7 +30,7 @@ const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey, fetchAgain }
   const { dialogs, onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { entities: department, pageNo, pageSize, filters, setEntities: setDepartment } = useDepartmentsStore();
-
+  const { hasPermission } = useUserPermissionsStore();
   const departmentOptions = department.map((item) => ({ value: item?.id, label: item?.name }));
 
   const form = useForm({
@@ -43,6 +44,9 @@ const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey, fetchAgain }
   const onSubmit: SubmitHandler<DesignationDetailsInput> = async (values) => {
     const payload = { ...values, organization: user?.organization?.id as string };
     try {
+      if (!hasPermission('designations', 'create')) {
+        return;
+      }
       setLoading(true);
       const response = await create<IAddDesignation, IDesignation>('designations', payload);
 
@@ -60,6 +64,9 @@ const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey, fetchAgain }
 
   const fetchDepartment = async () => {
     try {
+       if (!hasPermission('departments', 'search')) {
+        return;
+      }
       const response = await search<IDepartment>('departments', {
         query: { ...filters },
       });

@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { useState } from 'react';
 
 interface DeleteCardProps {
@@ -11,11 +12,14 @@ interface DeleteCardProps {
 
 const DeleteCard: React.FC<DeleteCardProps> = ({ dialogKey, fetch }) => {
  const { dialogs, onDialogChange, data } = useDialogStore();
- 
+   const { hasPermission } = useUserPermissionsStore();
    const [loading, setLoading] = useState(false);
  
    const DeleteCard = async () => {
      try {
+      if (!hasPermission('cardLists', 'delete')) {
+        return;
+      }
        setLoading(true);
        const response = await remove('cardLists', data?.id);
        if (response) {

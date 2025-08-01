@@ -5,6 +5,7 @@ import { Form } from '@/components/ui/form';
 import { Switch } from '@/components/ui/switch';
 import { create } from '@/http/generic-api';
 import { useAuthStore, useDialogStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IAddValue, IValue } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
@@ -21,6 +22,7 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
   const user = useAuthStore((s) => s.user);
   const [isEnabled, setIsEnabled] = useState(true);
   const [isLoading, setLoading] = useState(false);
+  const { hasPermission } = useUserPermissionsStore();
 
   const getSchema = (enabled: boolean) =>
     z.object({
@@ -51,6 +53,9 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
     };
 
     try {
+       if (!hasPermission('ratingValues', 'create')) {
+        return;
+      }
       setLoading(true);
       const res = await create<IAddValue, IValue>('ratingValues', payload);
       if (res) {

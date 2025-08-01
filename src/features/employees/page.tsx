@@ -324,10 +324,10 @@ const Employees = () => {
 
                     <td className="pr-5 p-2 text-end">
                       <div className="flex gap-2">
-                        {hasPermission('profiles', 'delete') && (
+                        {hasPermission('users', 'activateUser') && (
                           <Button
-                            size={'sm'}
-                            variant={'outline'}
+                            size="sm"
+                            variant="outline"
                             className="border-red-500 text-red-500"
                             onClick={(e) => {
                               e.stopPropagation();

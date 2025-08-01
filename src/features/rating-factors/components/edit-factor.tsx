@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Form } from '@/components/ui/form';
 import { get, update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IEditFactor, IRatingFactor } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
@@ -26,7 +27,8 @@ export type FactorDetailsInput = z.TypeOf<typeof Schema>;
 const EditFactor: React.FC<EditFactorProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [isLoading, setLoading] = useState(false);
-
+  const { hasPermission } = useUserPermissionsStore();
+  
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
@@ -43,6 +45,9 @@ const EditFactor: React.FC<EditFactorProps> = ({ dialogKey, fetchAgain }) => {
 
   setLoading(true);
   try {
+     if (!hasPermission('ratingFactors', 'update')) {
+        return;
+      }
     await update<IEditFactor, IRatingFactor>('ratingFactors', data.id, payload);
     onDialogChange(dialogKey, false);
     fetchAgain();

@@ -81,11 +81,17 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
     };
 
     try {
+      if (!hasPermission('projects', 'update')) {
+        return;
+      }
       setLoading(true);
       if (isEdit) {
         await update<ProjectDetailsInput, Project>('projects', data.id, payload);
         toast.success('Project updated successfully');
       } else {
+        if (!hasPermission('projects', 'create')) {
+          return;
+        }
         await create<ProjectDetailsInput, Project>('projects', payload);
         toast.success('Project created successfully');
       }
@@ -108,6 +114,9 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
   const fetchEmployee = async () => {
     if (employeeEntities.length > 0) return;
     try {
+      if (!hasPermission('profiles', 'search')) {
+        return;
+      }
       setEmployeesLoading(true);
       const response = await search<IEmployee>('profiles', {
         serverPaging: false,

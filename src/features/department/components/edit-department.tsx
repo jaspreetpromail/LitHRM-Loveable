@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IDepartment, IEditDepartment } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { DialogTitle } from '@radix-ui/react-dialog';
@@ -25,7 +26,7 @@ export type DepartmentDetailsInput = z.TypeOf<typeof Schema>;
 const EditDepartment: React.FC<EditDepartmentProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [isLoading, setLoading] = useState(false);
-
+  const { hasPermission } = useUserPermissionsStore();
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
@@ -41,6 +42,9 @@ const EditDepartment: React.FC<EditDepartmentProps> = ({ dialogKey, fetchAgain }
     const id = data.id;
 
     try {
+       if (!hasPermission('departments', 'update')) {
+      return;
+    }
       setLoading(true);
       await update<IEditDepartment, IDepartment>('departments', id, payload);
       onDialogChange('editDepartment', false);

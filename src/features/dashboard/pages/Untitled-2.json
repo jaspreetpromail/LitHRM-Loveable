@@ -1492,7 +1492,7 @@
             "createdAt": "2025-06-02T06:53:21.498Z",
             "updatedAt": "2025-06-02T06:53:21.498Z",
             "module": "departmentRatingFactors",
-            "label": "Delete Department Rating Factor",
+            "label": "Delete Department Rating Factor", 
             "type": "both"
         },
         {
@@ -1555,7 +1555,7 @@
             "createdAt": "2025-06-02T06:53:22.098Z",
             "updatedAt": "2025-06-02T06:53:22.098Z",
             "module": "designations",
-            "label": "Create Designation",
+            "label": "Create Designation", 
             "type": "both"
         },
         {

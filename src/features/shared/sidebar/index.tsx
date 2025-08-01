@@ -28,7 +28,7 @@ const SIDEBAR_ITEMS = [
     extras: false,
     options: [],
     default: false,
-    name: 'profiles',
+    name: 'employees',
   },
   {
     path: Paths.ATTENDANCE,

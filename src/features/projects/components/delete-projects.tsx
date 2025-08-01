@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { useState } from 'react';
 
 interface DeleteFactorProps {
@@ -11,11 +12,14 @@ interface DeleteFactorProps {
 
 const DeleteProjects: React.FC<DeleteFactorProps> = ({ dialogKey,fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
-
+   const { hasPermission } = useUserPermissionsStore();
   const [loading, setLoading] = useState(false);
 
   const DeleteProjects = async () => {
     try {
+       if (!hasPermission('projects', 'delete')) {
+        return;
+      }
       setLoading(true);
       const response = await remove('projects', data?.id); 
       if (response) {

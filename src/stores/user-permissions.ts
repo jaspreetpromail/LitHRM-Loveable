@@ -29,7 +29,7 @@ export const useUserPermissionsStore = create(
           const { permissions } = get();
           if (!Array.isArray(permissions)) return false;
 
-          return permissions.some((perm) => perm.module === module && perm?.name?.split('.')[1] === name);
+          return permissions.some((perm) => perm.name?.split('.')[0] === module && perm?.name?.split('.')[1] === name);
         },
       })),
       {

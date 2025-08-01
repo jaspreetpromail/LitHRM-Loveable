@@ -6,6 +6,7 @@ import { Form } from '@/components/ui/form';
 import { PAYMENT_CYCLE } from '@/constants/select-options';
 import { create, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useSalaryStructureStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ISalaryStructure } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
@@ -37,6 +38,7 @@ const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogK
   const { data, dialogs, onDialogChange } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
   const { entities, setEntities } = useSalaryStructureStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm<SalaryStructureDetailsInput>({
     resolver: zodResolver(Schema),
@@ -54,6 +56,9 @@ const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogK
     };
 
     try {
+      if (!hasPermission('salaryStructureTypes', 'update')) {
+        return;
+      }
       setLoading(true);
       if (isEditTrue) {
         const response = await update<IStructure, ISalaryStructure>('salaryStructureTypes', data?.id, payload);
@@ -67,6 +72,9 @@ const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogK
           toast.success('Salary Structure updated successfully');
         }
       } else {
+        if (!hasPermission('salaryStructureTypes', 'create')) {
+        return;
+      }
         setLoading(true)
         const response = await create<IStructure, ISalaryStructure>('salaryStructureTypes', payload);
         setLoading(false)
