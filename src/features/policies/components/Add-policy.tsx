@@ -5,6 +5,7 @@ import { Paths } from '@/constants';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { create, update } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IEditPolicy } from '@/types/employee';
 import { IPolicies } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -27,6 +28,7 @@ const AddPolicy = () => {
   const [loading, setLoading] = useState(false);
   const [content, setContent] = useState('');
   const navigate = useNavigate();
+      const { hasPermission } = useUserPermissionsStore();
 
   const config = useMemo(
     () => ({
@@ -84,6 +86,9 @@ const AddPolicy = () => {
     };
 
     try {
+      if (!hasPermission('policies', 'create')) {
+        return;
+      }
       setLoading(true);
 
       await create<IPolicies, IPolicies>('policies', payload);

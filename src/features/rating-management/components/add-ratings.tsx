@@ -13,6 +13,7 @@ import {
   useRatingFactorsStore,
   useValuesStore,
 } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IAddRatings, IRatingFactor, IRatings } from '@/types/employee';
 import { IDepartment, IValue } from '@/types/leaves';
 import cn from '@/utils/cn';
@@ -45,6 +46,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   const { entities: designation, setEntities: setDesignation } = useDesignationOptionsStore();
   const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
   const [isLoading, setLoading] = useState(false);
+  const { hasPermission } = useUserPermissionsStore();
 
   const factorsOptions = factors.map((item) => ({ value: item?.id, label: item?.name }));
   const valuesOptions = values.map((item) => ({ value: item?.id, label: item?.ratingName }));
@@ -63,6 +65,9 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
 
   const fetchDepartment = async () => {
     try {
+       if (!hasPermission('departments', 'search')) {
+        return;
+      }
       setLoading(true);
       setRequestLoading(false);
       const response = await search<IDepartment>('departments', {
@@ -75,12 +80,15 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
     } catch (error) {
       console.error('Error', error);
     } finally {
-      setLoading(false);
+      setLoading(false);  
     }
   };
 
   const fetchFactors = async () => {
     try {
+       if (!hasPermission('departmentRatingFactors', 'getFactors')) {
+        return;
+      }
       setLoading(true);
       const response = await search<IRatingFactor>('departmentRatingFactors/get/factors', {
         serverPaging: false,
@@ -97,6 +105,9 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
 
   const fetchValues = async () => {
     try {
+        if (!hasPermission('ratingValues', 'search')) {
+        return;
+      }
       setLoading(true)
       const response = await search<IValue>('ratingValues', {
         query: { ...filters },
@@ -112,6 +123,9 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
 
   const fetchDesignation = async () => {
     try {
+        if (!hasPermission('designations', 'get')) {
+        return;
+      }
       setLoading(true);
       const response = await get<any>('designations', {
         serverPageInput: {
@@ -139,6 +153,9 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   };
 
   try {
+    if (!hasPermission('departmentRatingFactors', 'create')) {
+        return;
+      }
     setLoading(true);
     const r = await create<IAddRatings, IRatings>('departmentRatingFactors', payload);
     if (r) {

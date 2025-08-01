@@ -12,6 +12,7 @@ import { useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import AddEditComponents from './add-Edit-components';
 import DeleteComponents from './delete-components';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const SalaryStructureDetail = () => {
   const { id } = useParams();
@@ -19,9 +20,13 @@ const SalaryStructureDetail = () => {
   const { onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const [salaryStructureTypes, setSalaryStructureTypes] = useState<ISalaryStructure | null>(null);
+  const { hasPermission } = useUserPermissionsStore();
 
   const fetch = async () => {
     try {
+      if (!hasPermission('salaryStructureTypes', 'get')) {
+        return;
+      }
       setLoading(true);
       const salaryStructureTypesId = id as string;
       const response = await getById<ISalaryStructure>('salaryStructureTypes', salaryStructureTypesId);
@@ -72,13 +77,15 @@ const SalaryStructureDetail = () => {
             <Typography variant="body" className="font-semibold">
               Components
             </Typography>
-            <Button
-              variant="primary"
-              className="w-max"
-              onClick={() => onDialogChange('add-edit-components', true, { id: salaryStructureTypes?.id })}
-            >
-              Add Components
-            </Button>
+            {hasPermission('salaryStructureTypes', 'addComponent') && (
+              <Button
+                variant="primary"
+                className="w-max"
+                onClick={() => onDialogChange('add-edit-components', true, { id: salaryStructureTypes?.id })}
+              >
+                Add Components
+              </Button>
+            )}
           </div>
 
           <table className="md:w-full text-left">
@@ -122,32 +129,36 @@ const SalaryStructureDetail = () => {
                       </td>
                       <td className="p-2">
                         <div className="flex justify-end items-center pr-4 gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="border-primary"
-                            onClick={() =>
-                              onDialogChange('add-edit-components', true, {
-                                item: component,
-                                id: salaryStructureTypes.id,
-                              })
-                            }
-                          >
-                            <Edit size={16} />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="border-red-500 text-red-500"
-                            onClick={() =>
-                              onDialogChange('delete-salary-structure', true, {
-                                salaryStructureId: salaryStructureTypes?.id,
-                                id: component?._id,
-                              })
-                            }
-                          >
-                            <Trash size={16} />
-                          </Button>
+                          {hasPermission('salaryStructureTypes', 'updateComponent') && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="border-primary"
+                              onClick={() =>
+                                onDialogChange('add-edit-components', true, {
+                                  item: component,
+                                  id: salaryStructureTypes.id,
+                                })
+                              }
+                            >
+                              <Edit size={16} />
+                            </Button>
+                          )}
+                          {hasPermission('salaryStructureTypes', 'deleteComponent') && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="border-red-500 text-red-500"
+                              onClick={() =>
+                                onDialogChange('delete-salary-structure', true, {
+                                  salaryStructureId: salaryStructureTypes?.id,
+                                  id: component?._id,
+                                })
+                              }
+                            >
+                              <Trash size={16} />
+                            </Button>
+                          )}
                         </div>
                       </td>
                     </tr>

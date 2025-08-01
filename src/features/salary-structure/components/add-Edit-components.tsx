@@ -8,6 +8,7 @@ import { Form } from '@/components/ui/form';
 import { COMPONENT_VALUE_TYPES, COMPONENTS_TYPES } from '@/constants/select-options';
 import { create, update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IComponent } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
@@ -32,6 +33,7 @@ export type ComponentsDetailsInput = z.TypeOf<typeof Schema>;
 const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetch }) => {
   const [isLoading, setLoading] = useState(false);
   const { dialogs, onDialogChange, data } = useDialogStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm<ComponentsDetailsInput>({
     resolver: zodResolver(Schema),
@@ -47,6 +49,9 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
   const submitHandler: SubmitHandler<ComponentsDetailsInput> = async (value) => {
     const structureId = data?.id;
     try {
+       if (!hasPermission('salaryStructureTypes', 'updateComponent')) {
+        return;
+      }
       setLoading(true);
       if (data?.item) {
         const response = await update<IComponent, IComponent>(
@@ -61,6 +66,9 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
           refetch();
         }
       } else {
+         if (!hasPermission('salaryStructureTypes', 'addComponent')) {
+        return;
+      }
         setLoading(true)
         const response = await create<IComponent, IComponent>(
           `salaryStructureTypes/add/component/${structureId}`,

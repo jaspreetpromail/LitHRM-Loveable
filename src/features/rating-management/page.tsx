@@ -57,7 +57,7 @@ const RatingManagement = () => {
     try {
       if (!hasPermission('designations', 'get')) {
         return;
-      }
+      } 
       setLoading(true);
       const response = await get<any>('designations', {
         serverPageInput: {

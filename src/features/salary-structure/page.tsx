@@ -138,7 +138,11 @@ const SalaryStructure = () => {
               items.map((item) => (
                 <tr
                   key={item.id}
-                  onClick={() => navigate(Paths.SALARY_STRUCTURE + '/' + item?.id)}
+                  onClick={
+                    hasPermission('salaryStructureTypes', 'get')
+                      ? () => navigate(Paths.SALARY_STRUCTURE + '/' + item?.id)
+                      : undefined
+                  }
                   className="hover:bg-[#F2F2F2]"
                 >
                   <td className="p-2 pl-5">

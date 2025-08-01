@@ -91,6 +91,9 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
     };
 
     try {
+       if (!hasPermission('assignedRatings', 'create')) {
+        return;
+      }
       setRequestLoading(true);
       await create<IMyRating, IRMyRating>('assignedRatings', payload);
       if (refetch) refetch();
@@ -113,6 +116,9 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
 
   const fetchEmployee = async () => {
     try {
+      if (!hasPermission('profiles', 'search')) {
+        return;
+      }
       setEmployeesLoading(true);
       const response = await search<IEmployee>('profiles', {
         serverPaging: false,

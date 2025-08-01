@@ -30,7 +30,7 @@ const DeleteSalary: React.FC<DeleteSalaryProps> = ({ dialogKey, fetchAgain }) =>
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="md:max-w-[470px] max-w-[350px] rounded-md">
+      <DialogContent className="md:max-w-[440px] max-w-[350px] rounded-md">
         <DialogHeader>
           <DialogTitle>Delete Salary</DialogTitle>
         </DialogHeader>

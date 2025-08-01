@@ -4,6 +4,7 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { create } from '@/http/generic-api';
 import { useAuthStore, useDialogStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IAddFactor, IRatingFactor } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
@@ -26,7 +27,8 @@ const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgian }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
   const user = useAuthStore((s) => s.user);
   const [isLoading, setLoading] = useState(false);
-
+  const { hasPermission } = useUserPermissionsStore();
+  
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
@@ -45,6 +47,9 @@ const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgian }) => {
   setLoading(true);
 
   try {
+    if (!hasPermission('ratingFactors', 'create')) {
+        return;
+      }
     const res = await create<IAddFactor, IRatingFactor>('ratingFactors', payload);
     if (res) {
       onDialogChange(dialogKey, false);
