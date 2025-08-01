@@ -217,12 +217,12 @@ const AttendanceCalendar = () => {
                 className="p-0"
                 onMonthChange={(d) => handleMonthChange(d)}
                 classNames={{
-                  cell: 'w-14 md:w-[72px] lg:w-10 xl:w-20 h-10 lg:h-9 xl:h-14 flex items-center justify-center',
+                  cell: 'w-14 md:w-[72px] lg:w-10 xl:w-20 h-10 lg:h-8 xl:h-12 flex items-center justify-center',
                   day: 'text-xs sm:text-sm font-medium',
                   day_selected: 'bg-blue-500 text-white',
                   day_outside: 'text-gray-400',
                   head_cell:
-                    'w-14 md:w-[72px] lg:w-10 xl:w-20 h-10 lg:h-9 xl:h-14 text-gray-500 font-normal text-xs text-center flex justify-center items-center',
+                    'w-14 md:w-[72px] lg:w-10 xl:w-20 h-10 lg:h-8 xl:h-12 text-gray-500 font-normal text-xs text-center flex justify-center items-center',
                 }}
                 components={{
                   Day: ({ date }) => {
