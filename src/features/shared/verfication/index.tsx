@@ -1,4 +1,4 @@
-import LoadingOverlay from '@/components/common/loaders/doamin-overlay';
+import LoadingOverlay from '@/components/common/loaders/verfiying-loader';
 import DomainNotFound from '@/features/errors/domain-not-found';
 import { get } from '@/http/generic-api';
 import React, { useEffect, useState } from 'react';

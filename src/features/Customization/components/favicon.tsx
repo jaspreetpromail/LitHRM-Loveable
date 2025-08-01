@@ -1,5 +1,3 @@
-'use client';
-
 import { Typography } from '@/components/common/typography';
 import { useThemeStore } from '@/stores/theme';
 import { Upload, X } from 'lucide-react';
@@ -92,7 +90,7 @@ const Favicon = forwardRef(({ onFilesChange }: FaviconProps, ref) => {
         link.rel = 'icon';
         link.href = favicon;
         document.head.appendChild(link);
-        toast.success('Favicon updated!');
+        // toast.success('Favicon updated!');
       }
     },
   }));

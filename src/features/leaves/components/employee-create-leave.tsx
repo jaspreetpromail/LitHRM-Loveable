@@ -102,7 +102,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     setLoading(true);
 
     try {
-       if (hasPermission('leaves', 'create')) {
+       if (!hasPermission('leaves', 'create')) {
         return;
       }
       await create<ICreateLeave, ILeave>('leaves', payload);
@@ -123,6 +123,9 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
 
   const fetchLeaveTypes = async () => {
     try {
+       if (!hasPermission('leaveTypes', 'search')) {
+        return;
+      }
       const response = await search<ILeaveType>('leaveTypes', {
         serverPaging: false,
       });

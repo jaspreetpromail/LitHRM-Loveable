@@ -1,4 +1,4 @@
-import LoadingOverlay from '@/components/common/loaders/doamin-overlay';
+import LoadingOverlay from '@/components/common/loaders/verfiying-loader';
 import { Typography } from '@/components/common/typography';
 import MainLayout from '@/features/layouts/main-layout';
 import { search } from '@/http/generic-api';
