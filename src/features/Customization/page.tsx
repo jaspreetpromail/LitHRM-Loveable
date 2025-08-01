@@ -341,7 +341,7 @@ const Customization = () => {
           document.head.appendChild(link);
         }
 
-        // toast.success('Customizations saved successfully!');
+        toast.success('Customizations saved successfully!');
       } else {
         toast.error('No response from server. Changes may not have saved.');
       }
@@ -364,6 +364,10 @@ const Customization = () => {
       tabsTextHoverColor: '#222431',
       buttonHoverColor: '#ec8004',
       buttonTextHoverColor: '#FFFFFF',
+      favicon: '',
+      sideBarLogo: 'src/assets/images/bCoderLogo2.png',
+      loginPageLogo: '',
+      
     };
 
     const newPrimary = theme.primaryColor || defaults.primaryColor;

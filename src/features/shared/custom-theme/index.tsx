@@ -31,8 +31,8 @@ const defaults = {
   tabsTextHoverColor: '#222431',
   buttonHoverColor: '#ec8004',
   buttonTextHoverColor: '#FFFFFF',
-  favicon: '',
-  sideBarLogo: '',
+  favicon: '/icons/favicon-32x32.svg',
+  sideBarLogo: 'src/assets/images/bCoderLogo2.png',
   loginPageLogo: '',
 };
 
@@ -129,12 +129,20 @@ export function SetCustomTheme({ organization }: { organization: string }) {
       updateFavicon('/favicon.ico');
     }
   };
-  useEffect(() => {
-    if (user?.role?.code !== 'SUPER_ADMIN' && user?.organization?.id) {
-      fetchThemeCustomization();
-    } else {
-      updateGlobalStyles({ ...defaults } as BrandingConfig);
-    }
-  }, [user]);
+ useEffect(() => {
+  if (user?.role?.code !== 'SUPER_ADMIN' && user?.organization?.id) {
+    fetchThemeCustomization();
+  } else {
+    updateFavicon(defaults.favicon);
+    updateGlobalStyles(defaults as BrandingConfig);
+    updateTheme({
+      ...defaults,
+      sideBarLogo: defaults.sideBarLogo,
+      loginPageLogo: defaults.loginPageLogo || '',
+      favicon: defaults.favicon,
+    });
+  }
+}, [user]);
+
   return null;
 }
