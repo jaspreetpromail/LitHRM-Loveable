@@ -7,6 +7,7 @@ import { Form } from '@/components/ui/form';
 import { ATTENDANCE_STATUS } from '@/constants/select-options';
 import { search, update } from '@/http/generic-api';
 import { useDialogStore, useEmployeeStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IAttendance, IEditAttendance, IEmployee } from '@/types/employee';
 import { dateUtil, get12hoursFormat, getTotalHours } from '@/utils/date';
 import { removeKey } from '@/utils/helpers';
@@ -45,6 +46,7 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
   const { dialogs, onDialogChange, data } = useDialogStore();
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
   const [loading, setLoading] = useState<boolean>(false);
+    const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -76,6 +78,9 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
 
     const id = data.id;
     try {
+       if (!hasPermission('attendances', 'update')) {
+        return;
+      }
       setLoading(true);
       const response = await update<IEditAttendance, IAttendance>('attendances', id, payload);
       if (response) {
@@ -96,6 +101,9 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
 
   const fetchEmployee = async () => {
     try {
+      if (!hasPermission('profiles', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<IEmployee>('profiles', {
         serverPaging: false,

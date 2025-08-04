@@ -49,11 +49,10 @@ const DocumentsDetails: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch }
         </div>
       ) : (
         <>
-          {docData?.documents?.map((doc) => (
-            <div key={doc.name} className="col-span-3">
-              <h3 className="font-semibold mb-2 text-lg">{doc.name}</h3>
+            <div className="col-span-3">
+              <h3 className="font-semibold mb-2 text-lg">{docData?.name}</h3>
               <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-                {doc.media?.map((media) => (
+                {docData?.media?.map((media) => (
                   <div key={media.name} className="border rounded-lg p-2 shadow-sm hover:shadow-md transition">
                     {media.type?.includes('image') && (
                       <img className="object-contain h-[500px] w-full rounded-lg" src={media.url} alt={media.name} />
@@ -75,7 +74,6 @@ const DocumentsDetails: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch }
                 ))}
               </div>
             </div>
-          ))}
         </>
       )}
     </CustomDialog>

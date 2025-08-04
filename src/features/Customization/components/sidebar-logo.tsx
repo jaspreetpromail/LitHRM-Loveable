@@ -1,6 +1,6 @@
 import { Typography } from '@/components/common/typography';
 import { useThemeStore } from '@/stores/theme';
-import { X } from 'lucide-react';
+import { Upload, X } from 'lucide-react';
 import { useEffect, useRef, useState, Fragment } from 'react';
 import toast from 'react-hot-toast';
 
@@ -25,9 +25,8 @@ const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
           const objectURL = URL.createObjectURL(file);
           img.onload = () => {
             URL.revokeObjectURL(objectURL);
-           
-              resolve(true);
-           
+
+            resolve(true);
           };
           img.onerror = () => {
             URL.revokeObjectURL(objectURL);
@@ -95,47 +94,50 @@ const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
             onClick={(e) => (e.currentTarget.value = '')}
             onChange={setMediaFile}
             accept=".png, .jpeg, .jpg, .heic, .heif, .webp"
+            placeholder='select image'
           />
           <div className="flex justify-center items-center">
-            {files.map((file, i) => {
-              const objectURL = URL.createObjectURL(file);
-              return (
-                <div key={i} className="relative w-[129px] h-[44px] bg-gray-100 rounded-lg border group">
-                  {file.type.includes('image') && (
-                    <img src={objectURL} alt="" className="w-[129px] h-[44px] object-contain" />
-                  )}
-                  <div className="absolute right-[-30px] top-0 flex flex-col gap-1">
-                    <div
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        removeMedia(i);
-                      }}
-                      className="w-5 h-5 flex items-center rounded-full bg-gray-300 justify-center"
-                    >
-                      <X size={16} />
-                    </div>
-                    <div
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        triggerFileInput();
-                      }}
-                      className="h-5 w-5 flex items-center rounded-full bg-gray-300 justify-center"
-                    >
-                      <img src="/images/upload-ic.svg" className="h-6 w-6" />
-                    </div>
+            {(sideBarLogo || files.length > 0) && (
+              <div className="relative w-[129px] h-[44px] bg-gray-100 rounded-lg border group">
+                <img
+                  src={sideBarLogo || URL.createObjectURL(files[0])}
+                  alt="Sidebar Logo"
+                  className="w-[129px] h-[44px] object-contain"
+                />
+                <div className="absolute right-[-30px] top-0 flex flex-col gap-1">
+                  <div
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeMedia(0);
+                    }}
+                    className="w-5 h-5 flex items-center rounded-full bg-gray-300 justify-center"
+                  >
+                    <X size={16} />
+                  </div>
+                  <div
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      triggerFileInput();
+                    }}
+                    className="h-5 w-5 flex items-center rounded-full bg-gray-300 justify-center"
+                  >
+                    {/* <img src="/images/upload-ic.svg" className="h-6 w-6" /> */}
+                    <Upload size={14} className="text-gray-800" />
+
                   </div>
                 </div>
-              );
-            })}
+              </div>
+            )}
+            I
           </div>
-          {files.length === 0 && (
+          {/* {files.length === 0 && (
             <Typography
               variant="body-small"
               className="absolute inset-0 flex items-center justify-center text-gray-400 pointer-events-none"
             >
               Select Image
             </Typography>
-          )}
+          )} */}
         </div>
         <Typography variant="small" className="text-gray-400">
           Upload file with dimensions 129x44px, in JPG or PNG formats.

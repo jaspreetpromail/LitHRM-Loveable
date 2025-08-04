@@ -17,7 +17,7 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEditSalaryStructure from './components/add-edit-salary-structure';
 import DeleteSalaryStructure from './components/delete-salary-structure';
-import { usePermissionService } from '@/services/permisions';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const SalaryStructure = () => {
   const {
@@ -39,7 +39,7 @@ const SalaryStructure = () => {
   const { onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const navigate = useNavigate();
-  const { hasPermission } = usePermissionService('salaryStructureTypes');
+  const { hasPermission } = useUserPermissionsStore();
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -47,6 +47,9 @@ const SalaryStructure = () => {
 
   const fetch = async () => {
     try {
+      if (!hasPermission('salaryStructureTypes', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<ISalaryStructure>('salaryStructureTypes', {
         pageNo,
@@ -78,6 +81,9 @@ const SalaryStructure = () => {
     };
   }, []);
 
+  const showActionColumn =
+    hasPermission('salaryStructureTypes', 'update') || hasPermission('salaryStructureTypes', 'delete');
+
   return (
     <Fragment>
       <Header>
@@ -93,7 +99,7 @@ const SalaryStructure = () => {
           placeholder="Search..."
         />
         <div className="flex justify-end w-full items-end">
-          {hasPermission('create') && (
+          {hasPermission('salaryStructureTypes', 'create') && (
             <Button
               variant="primary"
               className="w-max"
@@ -116,7 +122,7 @@ const SalaryStructure = () => {
             <tr className="h-12 border-b">
               <th className="pl-5 font-thin">Name</th>
               <th className="pl-2 font-thin">Payment Cycle</th>
-              <th className="pr-6 font-thin text-end">Action</th>
+              {showActionColumn && <th className="pr-6 font-thin text-end">Action</th>}
             </tr>
           </thead>
           <tbody>
@@ -132,7 +138,11 @@ const SalaryStructure = () => {
               items.map((item) => (
                 <tr
                   key={item.id}
-                  onClick={() => navigate(Paths.SALARY_STRUCTURE + '/' + item?.id)}
+                  onClick={
+                    hasPermission('salaryStructureTypes', 'get')
+                      ? () => navigate(Paths.SALARY_STRUCTURE + '/' + item?.id)
+                      : undefined
+                  }
                   className="hover:bg-[#F2F2F2]"
                 >
                   <td className="p-2 pl-5">
@@ -143,36 +153,38 @@ const SalaryStructure = () => {
                     <Typography variant="table">{item.paymentCycle}</Typography>
                   </td>
 
-                  <td className="pr-5 p-2 items-end">
-                    <div className="flex gap-2 justify-end">
-                      {hasPermission('update') && (
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onDialogChange('add-edit-salary-structure', true, item);
-                          }}
-                          className="border-primary"
-                        >
-                          <Edit size={16} />
-                        </Button>
-                      )}
-                      {hasPermission('delete') && (
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-red-500 text-red-500"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onDialogChange('delete-salary-structure', true, { id: item?.id });
-                          }}
-                        >
-                          <Trash size={16} />
-                        </Button>
-                      )}
-                    </div>
-                  </td>
+                  {showActionColumn && (
+                    <td className="pr-5 p-2 items-end">
+                      <div className="flex gap-2 justify-end">
+                        {hasPermission('salaryStructureTypes', 'update') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onDialogChange('add-edit-salary-structure', true, item);
+                            }}
+                            className="border-primary"
+                          >
+                            <Edit size={16} />
+                          </Button>
+                        )}
+                        {hasPermission('salaryStructureTypes', 'delete') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="border-red-500 text-red-500"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onDialogChange('delete-salary-structure', true, { id: item?.id });
+                            }}
+                          >
+                            <Trash size={16} />
+                          </Button>
+                        )}
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))
             )}

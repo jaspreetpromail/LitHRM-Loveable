@@ -51,6 +51,7 @@ const PersonalInformation = () => {
   const [open, setOpen] = useState<boolean>(false);
   const [imgUrl, setImgUrl] = useState<string>('');
   const { personalInfo, setFormData, completeStep } = useAddEmployeeFormStore();
+  const [sameAsCurrent, setSameAsCurrent] = useState(false);
 
   const form = useForm<PersonalInformationInput>({
     resolver: zodResolver(schema),
@@ -84,10 +85,27 @@ const PersonalInformation = () => {
   const calculateTeen = () => new Date().getFullYear() - 18;
 
   const handleSameAsCurrent = (checked: boolean) => {
+    setSameAsCurrent(checked);
+
     if (checked) {
-      form.setValue('permanentAddress', form.getValues('address'));
+      const currentAddress = form.getValues('address');
+      form.setValue('permanentAddress', currentAddress, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
     }
   };
+
+  useEffect(() => {
+    const currentAddress = form.getValues('address');
+    const permanentAddress = form.getValues('permanentAddress');
+
+    if (currentAddress && permanentAddress && currentAddress === permanentAddress) {
+      setSameAsCurrent(true);
+    } else {
+      setSameAsCurrent(false);
+    }
+  }, []);
 
   const handleNumericChange = (e: React.ChangeEvent<HTMLInputElement>, onChange: (value: string) => void) => {
     const numericValue = e.target.value.replace(/[^0-9]/g, '');
@@ -217,12 +235,13 @@ const PersonalInformation = () => {
           <div className="flex gap-4 items-center justify-between">
             <span className="text-xs">Permanent Address</span>
             <div className="flex items-center gap-2">
-              <Checkbox onCheckedChange={handleSameAsCurrent} id="sameAsCurrent" />
+              <Checkbox id="sameAsCurrent" checked={sameAsCurrent} onCheckedChange={handleSameAsCurrent} />
               <label htmlFor="sameAsCurrent" className="text-xs text-gray-950">
                 Same as Current Address
               </label>
             </div>
           </div>
+
           <TextField
             isMandatory={true}
             formClass="w-full"
@@ -232,7 +251,7 @@ const PersonalInformation = () => {
           />
         </div>
         <div className="flex items-center justify-center">
-          <LoadingButton className="bg-primary py-3 px-20 text-white font-bold rounded hover:bg-primary">
+          <LoadingButton className="bg-primary py-3 px-20 text-white font-bold rounded">
             Continue
           </LoadingButton>
         </div>

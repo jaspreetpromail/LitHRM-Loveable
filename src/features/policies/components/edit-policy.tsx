@@ -5,6 +5,7 @@ import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { getById, update } from '@/http/generic-api';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IEditPolicy } from '@/types/employee';
 import { IPolicies } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -30,6 +31,7 @@ const EditPolicy = () => {
   const [content, setContent] = useState('');
   const navigate = useNavigate();
   const policyId = id!;
+    const { hasPermission } = useUserPermissionsStore();
 
   const config = useMemo(
     () => ({
@@ -82,6 +84,9 @@ const EditPolicy = () => {
 
   const fetchPolicy = async () => {
     try {
+      if (!hasPermission('policies', 'get')) {
+        return;
+      }
       setLoading(true);
       const response = await getById<IPolicies>('policies', policyId);
       if (response) {
@@ -102,6 +107,9 @@ const EditPolicy = () => {
     };
 
     try {
+      if (!hasPermission('policies', 'update')) {
+        return;
+      }
       setPolicyLoading(true);
 
       await update<IEditPolicy, IPolicies>('policies', policyId, payload);

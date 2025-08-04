@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 
@@ -14,10 +15,13 @@ interface DeleteSalaryStructureProps {
 const DeleteSalaryStructure: React.FC<DeleteSalaryStructureProps> = ({ dialogKey, fetchAgain }) => {
  const {  dialogs, onDialogChange, data} = useDialogStore();
    const [isLoading, setLoading] = useState(false);
- 
+   const { hasPermission } = useUserPermissionsStore();
  
    const deleteSalaryStructure = async () => {
     try {
+        if (!hasPermission('salaryStructureTypes', 'delete')) {
+        return;
+      }
       setLoading(true);
       const response = await remove('salaryStructureTypes', data?.id);
       if (response) {

@@ -12,9 +12,7 @@ import { get, search } from '@/http/generic-api';
 import { IEmployee } from '@/types/employee';
 import toast from 'react-hot-toast';
 import { IWeeklyData } from '@/types/attandance';
-import { usePermissionService } from '@/services/permisions';
-
-
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const EmployeeAttendance = () => {
   const [loading, setLoading] = useState<boolean>(false);
@@ -22,10 +20,13 @@ const EmployeeAttendance = () => {
   const [employeeAttendance, setEmployeeAttendance] = useState<IWeeklyData | null>(null);
   const [employeeId, setEmployeeId] = useState<string | null>(null);
   const { currentMonthDate } = useAttendanceCalendarStore();
-  const { loading: permisonLoading, hasPermission } = usePermissionService('attendances');
+  const { hasPermission } = useUserPermissionsStore();
 
   const fetchEmployee = async () => {
     try {
+      if (!hasPermission('profiles', 'getMyProfile')) {
+        return;
+      }
       setLoading(true);
       const response = await get<IEmployee>('profiles/me');
       if (response && response.id) {
@@ -41,8 +42,13 @@ const EmployeeAttendance = () => {
 
   const fetch = async (id: string) => {
     try {
+      if (!hasPermission('attendances', 'employeeAttendance')) {
+        return;
+      }
       setLoading(true);
-      const response = await search<IWeeklyData>('attendances/employee', { query: { date: currentMonthDate } }, id);
+      const response = await search<IWeeklyData>('attendances/employee', { query: { date: currentMonthDate ? currentMonthDate : new Date() } },
+        id,
+      );
       if (response) setEmployeeAttendance(response as IWeeklyData);
     } catch (error) {
       console.log(error);
@@ -53,11 +59,11 @@ const EmployeeAttendance = () => {
   };
 
   useEffect(() => {
-    if (hasPermission('employeeAttendance') && !permisonLoading) fetchEmployee();
+    if (hasPermission('attendances', 'employeeAttendance')) fetchEmployee();
   }, []);
 
   useEffect(() => {
-    if (employeeId && currentMonthDate && hasPermission('employeeAttendance')) fetch(employeeId);
+    if (employeeId && hasPermission('attendances', 'employeeAttendance')) fetch(employeeId);
   }, [currentMonthDate, employeeId]);
 
   return (

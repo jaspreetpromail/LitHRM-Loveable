@@ -3,6 +3,7 @@ import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
 import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 
@@ -14,9 +15,13 @@ interface DeleteRuleProps {
 const DeleteRule: React.FC<DeleteRuleProps> = ({ dialogKey, fetchAgain }) => {
   const { onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState(false);
+  const { hasPermission } = useUserPermissionsStore();
 
   const deleteLaveRules = async () => {
     try {
+       if (!hasPermission('leaveTypes', 'delete')) {
+        return;
+      }
       setLoading(true);
       const response = await remove('leaveRules', data?.id);
       if (response) {

@@ -16,13 +16,13 @@ import Loader from '@/components/common/loaders/loader';
 import EntitiesNotFound from '../shared/entities-not-found';
 import { Edit, Trash } from 'lucide-react';
 import SEO from '@/components/common/seo';
-import { usePermissionService } from '@/services/permisions';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const Designation = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
   const [loadingDesignations, setLoadingDesignations] = useState<boolean>(false);
-   const { loading, hasPermission } = usePermissionService('designations');
+  const { hasPermission } = useUserPermissionsStore();
 
   const {
     entities: items,
@@ -45,6 +45,9 @@ const Designation = () => {
 
   const fetch = async () => {
     try {
+      if (!hasPermission('designations', 'search')) {
+        return;
+      }
       setLoadingDesignations(true);
       const response = await search<IDesignation>('designations', {
         pageNo,
@@ -63,6 +66,9 @@ const Designation = () => {
 
   const fetchDepartments = async () => {
     try {
+      if (!hasPermission('departments', 'search')) {
+        return;
+      }
       const response = await search<IDepartment>('departments', {
         serverPaging: false,
       });
@@ -115,6 +121,8 @@ const Designation = () => {
     return () => setFilters({});
   }, []);
 
+  const showActionColumn = hasPermission('designations', 'update') || hasPermission('designations', 'delete');
+
   return (
     <Fragment>
       <Header>
@@ -132,7 +140,7 @@ const Designation = () => {
           onChange={onDepSelectChange}
         />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          {hasPermission('create') && (
+          {hasPermission('designations', 'create') && (
             <Button variant="primary" className="w-max" onClick={addDesignation}>
               + Add Designation
             </Button>
@@ -152,7 +160,7 @@ const Designation = () => {
               <tr className="h-12 border-b w-max">
                 <th className="pl-10 font-thin">Designation</th>
                 <th className="font-thin">Department Name</th>
-                <th className="text-end font-thin pr-10">Action</th>
+                {showActionColumn && <th className="text-end font-thin pr-10">Action</th>}
               </tr>
             </thead>
             <tbody className="w-max">
@@ -172,30 +180,32 @@ const Designation = () => {
                       <td>
                         <span className="text-[#4a4949] text-xs">{item?.department?.name}</span>
                       </td>
-                      <td className="pr-8 p-2">
-                        <div className="flex justify-end gap-2">
-                          {hasPermission('update') && (
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              onClick={() => editDesignation(item)}
-                              className="border-primary"
-                            >
-                              <Edit size={16} />
-                            </Button>
-                          )}
-                          {hasPermission('delete') && (
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              className="border-red-500 text-red-500"
-                              onClick={() => deleteDesignation(item.id)}
-                            >
-                              <Trash size={16} />
-                            </Button>
-                          )}
-                        </div>
-                      </td>
+                      {showActionColumn && (
+                        <td className="pr-8 p-2">
+                          <div className="flex justify-end gap-2">
+                            {hasPermission('designations', 'update') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                onClick={() => editDesignation(item)}
+                                className="border-primary"
+                              >
+                                <Edit size={16} />
+                              </Button>
+                            )}
+                            {hasPermission('designations', 'delete') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                className="border-red-500 text-red-500"
+                                onClick={() => deleteDesignation(item.id)}
+                              >
+                                <Trash size={16} />
+                              </Button>
+                            )}
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </>

@@ -1,9 +1,11 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
+import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { search } from '@/http/generic-api';
-import { useAuthStore, useDialogStore, useManageLeaveTypeStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useManageLeaveTypeStore, useSidebarStore } from '@/stores';
 import { ILeaveType } from '@/types/leave-management';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
@@ -12,15 +14,14 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEditLeaveTypesForm from './components/add-edit-leavetypes.form';
 import DeleteLeaveType from './components/delete-leave-type';
-import SEO from '@/components/common/seo';
-import { Badge } from '@/components/ui/badge';
-import { usePermissionService } from '@/services/permisions';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import EntitiesNotFound from '../shared/entities-not-found';
 
 const LeaveTypes = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
-  const { loading, hasPermission } = usePermissionService('leaveTypes');
+  const { hasPermission } = useUserPermissionsStore();
 
   const {
     entities: items,
@@ -54,6 +55,9 @@ const LeaveTypes = () => {
 
   const fetch = async () => {
     try {
+      if (!hasPermission('leaveTypes', 'search')) {
+        return;
+      }
       setRequestLoading(true);
       const response = await search<ILeaveType>('leaveTypes', {
         pageNo,
@@ -75,11 +79,13 @@ const LeaveTypes = () => {
   }, [pageNo, pageSize, filters]);
 
   useEffect(() => {
-      return () => {
-        setFilters({});
-      };
-    }, []);
-    
+    return () => {
+      setFilters({});
+    };
+  }, []);
+
+  const hasAnyActionPermission = hasPermission('leaveTypes', 'update') || hasPermission('leaveTypes', 'delete');
+
   return (
     <Fragment>
       <Header>
@@ -91,7 +97,7 @@ const LeaveTypes = () => {
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
 
         <div className="flex  justify-end w-full col-span-1 sm:col-span-1 lg:col-span-3 items-end">
-          {hasPermission('create') && (
+          {hasPermission('leaveTypes', 'create') && (
             <Button variant="primary" className="w-max" onClick={() => addLeaveType()}>
               + Add Leave Type
             </Button>
@@ -119,9 +125,11 @@ const LeaveTypes = () => {
                   <th className="px-2 text-center font-thin">Short Leave</th>
                   <th className="px-2 text-center font-thin">No Leave Date</th>
                   <th className="px-2 text-center font-thin">Allowed On Past Date</th>
-                  <th align="right" className="pr-5 font-thin">
-                    Actions
-                  </th>
+                  {hasAnyActionPermission && (
+                    <th align="right" className="pr-5 font-thin">
+                      Actions
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -130,7 +138,7 @@ const LeaveTypes = () => {
                     <td className="pl-5 p-2">
                       <Typography variant="table">{item?.name || 'N/a'}</Typography>
                     </td>
-                    <td className="  p-2 flex gap-2 justify-start items-center flex-wrap">
+                    <td className="p-2 flex gap-2 justify-start items-center flex-wrap">
                       {item?.options?.map((item: string, i: number) => <Badge key={i}>{item}</Badge>)}
                     </td>
 
@@ -157,38 +165,47 @@ const LeaveTypes = () => {
                       <Typography variant="table">{item?.isAllowedOnPastDate ? 'YES' : 'NO'}</Typography>
                     </td>
 
-                    <td className="p-2">
-                      <div className="flex gap-2 justify-end pr-3">
-                        {hasPermission('update') && (
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              leaveTypesEdit(item);
-                            }}
-                            className="border-primary"
-                          >
-                            <Edit size={16} />
-                          </Button>
-                        )}
-                        {hasPermission('delete') && (
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            className="border-red-500 text-red-500"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              deleteLeaveType(item?.id);
-                            }}
-                          >
-                            <Trash size={16} />
-                          </Button>
-                        )}
-                      </div>
-                    </td>
+                    {hasAnyActionPermission && (
+                      <td className="p-2">
+                        <div className="flex gap-2 justify-end pr-3">
+                          {hasPermission('leaveTypes', 'update') && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                leaveTypesEdit(item);
+                              }}
+                              className="border-primary"
+                            >
+                              <Edit size={16} />
+                            </Button>
+                          )}
+                          {hasPermission('leaveTypes', 'delete') && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="border-red-500 text-red-500"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                deleteLeaveType(item?.id);
+                              }}
+                            >
+                              <Trash size={16} />
+                            </Button>
+                          )}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))}
+                {items.length === 0 && (
+                  <tr>
+                    <td colSpan={hasAnyActionPermission ? 9 : 8}>
+                      <EntitiesNotFound name="Leave Types" />
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

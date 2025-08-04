@@ -14,7 +14,7 @@ import toast from 'react-hot-toast';
 import { useParams } from 'react-router-dom';
 import AddEditProjects from './add-edit-projects';
 import AddEditTask from './add-edit-task';
-import AddTaskList from './add-task-list';
+import AddTaskList from './add-card-list';
 import DeleteCard from './delete-card';
 import DeleteProjects from './delete-projects';
 import DeleteTask from './delete-task';
@@ -26,6 +26,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const ProjectsDetails = () => {
   const {
@@ -47,6 +48,7 @@ const ProjectsDetails = () => {
   const projectId = useParams<{ id: string }>().id!;
   const [viewType, setViewType] = useState<'list' | 'card'>('list');
   const pickId = (item: any) => item._id ?? item.id ?? '';
+  const { hasPermission } = useUserPermissionsStore();
 
   const actionToggle = (value: string) => {
     setAction(value);
@@ -87,6 +89,9 @@ const ProjectsDetails = () => {
 
   const fetchProjects = async () => {
     try {
+      if (!hasPermission('projects', 'get')) {
+        return;
+      }
       setLoading(true);
       const projectId = id as string;
       const response = await getById<Project>('projects', projectId);
@@ -103,6 +108,9 @@ const ProjectsDetails = () => {
   const fetchTask = async (loading?: boolean) => {
     if (!projectId) return;
     try {
+      if (!hasPermission('projectTasks', 'search')) {
+        return;
+      }
       setLoading(loading ?? true);
       const response = await search('projectTasks', {
         pageNo,
@@ -118,6 +126,9 @@ const ProjectsDetails = () => {
   };
   const fetchCards = async () => {
     try {
+      if (!hasPermission('cardLists', 'search')) {
+        return;
+      }
       setLoading(loading ?? true);
       const response = await search<any>('cardLists', { query: { projectId } });
       if (response) setCardList(response);
@@ -153,6 +164,8 @@ const ProjectsDetails = () => {
     return <div>Project not found</div>;
   }
 
+  const showActionColumn = hasPermission('projectTasks', 'update') || hasPermission('projectTasks', 'delete');
+
   return (
     <Fragment>
       <Header>
@@ -162,7 +175,8 @@ const ProjectsDetails = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-5 xl:grid-cols-5 2xl:grid-cols-5 justify-items-center gap-4 lg:gap-0 rounded-t-md px-4 p-3 bg-[#E3E5E7]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5 2xl:grid-cols-5 justify-items-center gap-4 lg:gap-0 rounded-t-md px-4 p-3 bg-[#E3E5E7]">
+        {/* {hasPermission('projectTasks', 'get') && ( */}
         <div className="w-full h-10 flex bg-white gap-1 rounded-full relative p-1">
           <span
             className={cn(
@@ -183,6 +197,7 @@ const ProjectsDetails = () => {
               Project Details
             </span>
           </label>
+          {/* {hasPermission('projectTasks', 'get') && ( */}
           <label className="flex text-sm z-20 w-full justify-center items-center">
             <input
               onChange={() => actionToggle('project-task')}
@@ -195,7 +210,10 @@ const ProjectsDetails = () => {
               Project Task
             </span>
           </label>
+          {/* )} */}
         </div>
+        {/* )} */}
+
         {action === 'project-task' && viewType === 'list' && (
           <>
             <FilterSelect
@@ -256,7 +274,7 @@ const ProjectsDetails = () => {
         </div>
 
         <div className="flex justify-center items-center md:justify-end w-full md:items-end">
-          {action === 'project-task' && viewType === 'list' && (
+          {hasPermission('projectTasks', 'create') && action === 'project-task' && viewType === 'list' && (
             <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-task', true)}>
               + Add Task
             </Button>
@@ -269,7 +287,7 @@ const ProjectsDetails = () => {
           'bg-white  overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
           expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
           action !== 'project-details'
-            ? 'shadow-lg h-[calc(100dvh-330px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-220px)] lg:h-[calc(100dvh-172px)]'
+            ? 'shadow-lg h-[calc(100dvh-330px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-100px)] lg:h-[calc(100dvh-172px)]'
             : 'shadow-lg h-[calc(100dvh-180px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-170px)] lg:h-[calc(100dvh-172px)]',
         )}
       >
@@ -289,7 +307,9 @@ const ProjectsDetails = () => {
               </div>
             ))}
 
-          {action === 'project-task' && viewType === 'card' && <AddTaskList listId="data.id" fetch={fetchCards} />}
+          {action === 'project-task' && viewType === 'card' && hasPermission('cardLists', 'create') && (
+            <AddTaskList listId="data.id" fetch={fetchCards} />
+          )}
         </div>
 
         {action === 'project-task' && viewType === 'list' && (
@@ -302,7 +322,7 @@ const ProjectsDetails = () => {
                 <th className="p-2 font-thin">Created On</th>
                 <th className="p-2 font-thin">Category</th>
                 <th className="p-2 font-thin">Due Date</th>
-                <th className="p-2 pr-5 text-end font-thin">Action</th>
+                {showActionColumn && <th className="p-2 pr-5 text-end font-thin">Action</th>}
               </tr>
             </thead>
             <tbody className="w-max">
@@ -338,31 +358,35 @@ const ProjectsDetails = () => {
                         </Typography>
                       </div>
                     </td>
+                    {showActionColumn && (
+                      <td className="text-end pr-10 p-2">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger className="focus:outline-none">
+                            <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
+                            {hasPermission('projectTasks', 'update') && (
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  onDialogChange('add-edit-task', true, task), e.stopPropagation();
+                                }}
+                              >
+                                <Typography variant="small">Edit</Typography>
+                              </DropdownMenuItem>
+                            )}
+                            {hasPermission('projectTasks', 'delete') && (
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  onDialogChange('delete-task', true, { id: task?.id }), e.stopPropagation();
+                                }}
+                              >
+                                <Typography variant="small">Delete</Typography>
+                              </DropdownMenuItem>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
 
-                    <td className="text-end pr-10 p-2">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger className="focus:outline-none">
-                          <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              onDialogChange('add-edit-task', true, task), e.stopPropagation();
-                            }}
-                          >
-                            <Typography variant="small">Edit</Typography>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              onDialogChange('delete-task', true, { id: task?.id }), e.stopPropagation();
-                            }}
-                          >
-                            <Typography variant="small">Delete</Typography>
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-
-                      {/* <div className="flex justify-end w-full gap-2 md:flex-col lg:flex-row">
+                        {/* <div className="flex justify-end w-full gap-2 md:flex-col lg:flex-row">
                         <Button size={'sm'} variant={'outline'} className="border-primary">
                           <Edit size={16} onClick={() => onDialogChange('add-edit-task', true, task)} />
                         </Button>
@@ -370,7 +394,8 @@ const ProjectsDetails = () => {
                           <Trash size={16} onClick={() => onDialogChange('delete-task', true, { id: task?.id })} />
                         </Button>
                       </div> */}
-                    </td>
+                      </td>
+                    )}
                   </tr>
                 ))}
             </tbody>

@@ -18,6 +18,7 @@ import toast from 'react-hot-toast';
 import SelectField from '@/components/form/select-field';
 import { ISalaryStructure } from '@/types/leaves';
 import { useAuthStore, useSalaryStructureStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const schema = z.object({
   grossSalary: z.union([z.string(), z.number()]),
@@ -48,6 +49,7 @@ const SalaryDetails = () => {
   const [deductionComponent, setComponentDeductions] = useState<ISalaryComponent[] | null>(null);
   const [avaialivilty, setAvaialivilty] = useState<boolean>(false);
   const user = useAuthStore((store) => store.user);
+    const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm<SalaryDetailsInput>({
     resolver: zodResolver(schema),
@@ -90,6 +92,9 @@ const SalaryDetails = () => {
     const filteredPayload = removeEmptyKeysValues(update as IUpdate);
 
     try {
+       if (!hasPermission('profiles', 'createAndUpdate')) {
+        return;
+      }
       if (id) {
         setLoading(true);
         await create<IUpdate, IEmployee>('profiles/createAndUpdate', filteredPayload);
@@ -112,6 +117,9 @@ const SalaryDetails = () => {
 
   const fetch = async () => {
     try {
+       if (!hasPermission('salaryStructureTypes', 'search')) {
+        return;
+      }
       const response = await search<ISalaryStructure>('salaryStructureTypes', {
         serverPaging: false,
         query: { ...filters },

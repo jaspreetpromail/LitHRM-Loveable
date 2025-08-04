@@ -18,7 +18,7 @@ export const timelineRoutes = [
     element: <TimelinesPage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['ORGANIZATION'].includes(user?.role?.code ?? ''),
+      isAuthenticated,
     redirectRoute: Paths.LOGIN,
   },
 ];

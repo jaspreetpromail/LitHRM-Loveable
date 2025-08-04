@@ -8,6 +8,7 @@ import { Form } from '@/components/ui/form';
 import { Select } from '@/components/ui/select';
 import { search, update } from '@/http/generic-api';
 import { useDialogStore, useRatingFactorsStore, useValuesStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IRatings, IValue } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
@@ -27,7 +28,7 @@ interface IEditRating {
 }
 
 const Schema = z.object({
-  ratingValues: z.array(z.string()),
+  ratingValues: z.array(z.string()), 
 });
 
 export type RatingsDetailsInput = z.TypeOf<typeof Schema>;
@@ -38,6 +39,7 @@ const EditRatings: React.FC<EditRatingsProps> = ({ dialogKey, fetchAgain }) => {
   const { entities: values, setEntities: setValues } = useValuesStore();
   const valuesOptions = values?.map((item) => ({ value: item?.id, label: item?.ratingName })) || [];
   const [isLoading, setLoading] = useState(false);
+  const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -48,6 +50,9 @@ const EditRatings: React.FC<EditRatingsProps> = ({ dialogKey, fetchAgain }) => {
 
   const fetchValues = async () => {
     try {
+       if (!hasPermission('ratingValues', 'search')) {
+        return;
+      }
       setLoading(true)
       const response = await search<IValue>('ratingValues', {
         query: { ...filters },
@@ -72,6 +77,9 @@ const EditRatings: React.FC<EditRatingsProps> = ({ dialogKey, fetchAgain }) => {
   const id = data?.id;
 
   try {
+     if (!hasPermission('departmentRatingFactors', 'update')) {
+        return;
+      }
     setLoading(true);
     await update<IEditRating, IRatings>('departmentRatingFactors', id, payload);
     onDialogChange(dialogKey, false);

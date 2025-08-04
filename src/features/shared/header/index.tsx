@@ -1,4 +1,3 @@
-import { ReactNode } from 'react';
 import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -10,13 +9,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Paths } from '@/constants';
+import { useRouteNavigator } from '@/hooks';
+import { useRefetchPermissions } from '@/hooks/permissions';
+import { resetStoreWithoutAuth } from '@/stores';
 import { useAuthStore } from '@/stores/auth';
 import { useDialogStore } from '@/stores/dialog';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { ReactNode } from 'react';
 import EmployeeChangePassword from './components/employee-change-password';
+import Profile from './components/profile';
 import Logout from './logout';
-import { useRouteNavigator } from '@/hooks';
-import { resetStoreWithoutAuth } from '@/stores';
 
 interface CommonProps {
   children: ReactNode;
@@ -25,12 +27,10 @@ interface CommonProps {
 const Header: React.FC<CommonProps> = ({ children }) => {
   const { goToRoute } = useRouteNavigator();
   const { onDialogChange } = useDialogStore();
+  const { setPermissions } = useUserPermissionsStore();
+  const { refetchPermissions } = useRefetchPermissions();
 
   const { user, admin_session, access_exit } = useAuthStore();
-
-  const handleProfileClick = () => {
-    goToRoute(Paths.DASHBOARD);
-  };
 
   const handleLogoutClick = () => {
     onDialogChange('logout', true);
@@ -39,8 +39,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
   const handleExit = () => {
     resetStoreWithoutAuth();
     access_exit();
-    goToRoute('/employees');
-    window.location.reload();
+    refetchPermissions('/employees');
   };
 
   return (
@@ -79,7 +78,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleProfileClick}>
+                <DropdownMenuItem onClick={() => onDialogChange('profile', true)}>
                   <Typography variant="small">Profile</Typography>
                 </DropdownMenuItem>
                 {user?.role?.code !== 'SUPER_ADMIN' && (
@@ -100,6 +99,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
             )}
           </div>
         </div>
+        <Profile dialogKey="profile" />
         <Logout dialogKey="logout" />
         <EmployeeChangePassword dialogKey="emp-change-password" />
       </header>

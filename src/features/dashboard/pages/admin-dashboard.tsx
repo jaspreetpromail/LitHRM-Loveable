@@ -12,7 +12,7 @@ import LeaveAction from '@/features/leaves/components/leave-action';
 import { useActionStore } from '@/features/leaves/components/toggle-store';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { search } from '@/http/generic-api';
-import { usePermissionService } from '@/services/permisions';
+
 import { useAuthStore, useDialogStore, useLeavePendigsStore, useLeaveStore } from '@/stores';
 import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
@@ -22,51 +22,57 @@ import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import CheckInOut from '../components/check-in-out';
 import NotificationsList from '../components/notifications-list';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 interface IRequestStatus {
   leaveId: string;
 }
 
 const AdminDashboard = () => {
-  const projects = [
-    {
-      id: 1,
-      title: 'Politic Me',
-      status: 'AtRisk',
-      message: 'Bumblebee Global Visa & Passport Services will help travelers who need renew passports.',
-      date: '07 Oct, 2020',
-    },
-    {
-      id: 2,
-      title: 'Bumble Bee',
-      status: 'OnTrack',
-      message: 'Bumblebee Global Visa & Passport Services will help travelers who need renew passports.',
-      date: '07 Oct, 2020',
-    },
-    {
-      id: 3,
-      title: 'OnTrack',
-      status: 'TobeStarted',
-      message: 'Love clubbing together with friends, family to buy a group gift for a special someone.',
-      date: '05 Oct, 2020',
-    },
-    {
-      id: 4,
-      title: 'OnTrack',
-      status: 'TobeStarted',
-      message: 'Love clubbing together with friends, family to buy a group gift for a special someone.',
-      date: '05 Oct, 2020',
-    },
-  ];
+  // const projects = [
+  //   {
+  //     id: 1,
+  //     title: 'Politic Me',
+  //     status: 'AtRisk',
+  //     message: 'Bumblebee Global Visa & Passport Services will help travelers who need renew passports.',
+  //     date: '07 Oct, 2020',
+  //   },
+  //   {
+  //     id: 2,
+  //     title: 'Bumble Bee',
+  //     status: 'OnTrack',
+  //     message: 'Bumblebee Global Visa & Passport Services will help travelers who need renew passports.',
+  //     date: '07 Oct, 2020',
+  //   },
+  //   {
+  //     id: 3,
+  //     title: 'OnTrack',
+  //     status: 'TobeStarted',
+  //     message: 'Love clubbing together with friends, family to buy a group gift for a special someone.',
+  //     date: '05 Oct, 2020',
+  //   },
+  //   {
+  //     id: 4,
+  //     title: 'OnTrack',
+  //     status: 'TobeStarted',
+  //     message: 'Love clubbing together with friends, family to buy a group gift for a special someone.',
+  //     date: '05 Oct, 2020',
+  //   },
+
+  // ];
+
   const user = useAuthStore((store) => store.user);
   const { entities: leaves, setEntities, reset } = useLeaveStore();
   const { entities, setEntities: setPendingEntities, reset: restPending } = useLeavePendigsStore();
   const { action, setAction } = useActionStore();
   const { onDialogChange } = useDialogStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
-  const { loading: permisonLoading, hasPermission } = usePermissionService('leaves');
+  const { hasPermission } = useUserPermissionsStore();
 
   const fetch = async () => {
+    if (!hasPermission('leaves', 'dashboardSearch')) {
+      return;
+    }
     const response = await search<ILeave>('leaves/dashboard/search', {
       query: { status: 'approved', currentDate: new Date().toISOString() },
       serverPaging: false,
@@ -76,6 +82,9 @@ const AdminDashboard = () => {
 
   const fetchPending = async () => {
     try {
+      if (!hasPermission('leaves', 'dashboardSearch')) {
+        return;
+      }
       setLoadingLeaves(true);
       const response = await search<ILeave>('leaves/dashboard/search', {
         query: { status: 'pending' },
@@ -90,18 +99,18 @@ const AdminDashboard = () => {
   };
 
   const fetchAgain = () => {
-    if (!permisonLoading && hasPermission('dashboardSearch')) {
+    if (hasPermission('leaves', 'dashboardSearch')) {
       fetch();
       fetchPending();
     }
   };
 
   useEffect(() => {
-    if (!permisonLoading && hasPermission('dashboardSearch')) {
+    if (hasPermission('leaves', 'dashboardSearch')) {
       fetchPending();
       fetch();
     }
-  }, [permisonLoading]);
+  }, []);
 
   const checkInOut = () => {
     onDialogChange('checkInOut', true);
@@ -133,8 +142,8 @@ const AdminDashboard = () => {
           <div className="flex justify-end mr-3">
             <div className="flex items-center gap-2">
               <div>
-                <h3 className="text-[#52575D] text-xs text-end">Last In </h3>
-                <p className="text-primary text-xs">Today | 10:15 AM</p>
+                <h3 className="text-[#52575D] text-xs text-end">Last In</h3>
+                <p className="text-primary text-xs">{dateUtil(user?.updatedAt).format('hh:mm a')}</p>
               </div>
               <div>
                 <img onClick={checkInOut} src="/images/logout.svg" className="h-6 w-6" />
@@ -304,7 +313,7 @@ const AdminDashboard = () => {
                                 <img src="/images/options.svg" className="w-5 h-5" alt="" />
                               </DropdownMenuTrigger>
                               <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                                {hasPermission('rejectLeave') && (
+                                {hasPermission('leaves', 'rejectLeave') && (
                                   <DropdownMenuItem
                                     onClick={(e) => {
                                       onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id }),
@@ -314,7 +323,7 @@ const AdminDashboard = () => {
                                     <Typography variant="small">Reject</Typography>
                                   </DropdownMenuItem>
                                 )}
-                                {hasPermission('approveLeave') && (
+                                {hasPermission('leaves', 'approveLeave') && (
                                   <DropdownMenuItem
                                     onClick={(e) => {
                                       onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id }),
@@ -324,7 +333,7 @@ const AdminDashboard = () => {
                                     <Typography variant="small">Approve</Typography>
                                   </DropdownMenuItem>
                                 )}
-                                {hasPermission('cancelLeave') && (
+                                {hasPermission('leaves', 'cancelLeave') && (
                                   <DropdownMenuItem
                                     onClick={(e) => {
                                       onDialogChange('leaveAction', true, {
@@ -337,7 +346,7 @@ const AdminDashboard = () => {
                                     <Typography variant="small">Cancel</Typography>
                                   </DropdownMenuItem>
                                 )}
-                                {hasPermission('delete') && (
+                                {hasPermission('leaves', 'delete') && (
                                   <DropdownMenuItem
                                     onClick={(e) => {
                                       deleteLeave(leave?.id), e.stopPropagation();
@@ -363,8 +372,8 @@ const AdminDashboard = () => {
           <div className="flex flex-col md:flex-row gap-2 mb-4">
             <div className="flex-1 bg-[#FF7476] bg-cover bg-center text-[#FFFFFF] px-4 pt-4 mr-4 h-24 rounded-2xl">
               <div className="flex justify-between items-end mb-4">
-                <h2 className="text-2xl font-bold">27</h2>
-                <h4 className="text-xs">+3</h4>
+                <h2 className="text-2xl font-bold">0</h2>
+                <h4 className="text-xs">+0</h4>
               </div>
               <div>
                 <p className="text-xs">Deadlines</p>
@@ -373,8 +382,8 @@ const AdminDashboard = () => {
 
             <div className="flex-1 bg-gradient-to-b from-[#FFCE00] to-[#FEBE73] bg-cover bg-center text-[#FFFFFF] px-4 pt-4 mr-4 h-24 rounded-2xl">
               <div className="flex justify-between items-end mb-4">
-                <h2 className="text-2xl font-bold">5</h2>
-                <h4 className="text-xs">-3</h4>
+                <h2 className="text-2xl font-bold">0</h2>
+                <h4 className="text-xs">-0</h4>
               </div>
               <div>
                 <p className="text-xs">At Risk</p>
@@ -382,15 +391,16 @@ const AdminDashboard = () => {
             </div>
             <div className=" flex-1 bg-gradient-to-b from-[#B3B8BD] to-[#676B70] bg-cover bg-center text-[#FFFFFF] px-4 pt-4 mr-4 h-24 rounded-2xl">
               <div className="flex justify-between items-end mb-4">
-                <h2 className="text-2xl font-bold">2</h2>
-                <h4 className="text-xs">+1</h4>
+                <h2 className="text-2xl font-bold">0</h2>
+                <h4 className="text-xs">+0</h4>
               </div>
               <div>
                 <p className="text-xs">To Be Started</p>
               </div>
             </div>
           </div>
-          <div className="bg-white shadow-md shadow-[#0000001C] mb-6 rounded-lg ">
+
+          {/* <div className="bg-white shadow-md shadow-[#0000001C] mb-6 rounded-lg ">
             <div className="h-12 flex justify-between items-center pl-5 p-1 border-b">
               <h2 className="text-[#1C1D1E] text-sm font-bold">Projects Timeline Overview</h2>
             </div>
@@ -417,7 +427,7 @@ const AdminDashboard = () => {
               ))}
               <div className="fixed right-3 bottom-1"></div>
             </div>
-          </div>
+          </div> */}
         </div>
       </div>
       <CheckInOut dialogKey="checkInOut" />

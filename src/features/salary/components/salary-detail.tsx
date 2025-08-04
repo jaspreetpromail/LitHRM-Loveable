@@ -4,6 +4,7 @@ import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { get } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ISalary } from '@/types/salary';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
@@ -15,6 +16,7 @@ interface salaryDetailsProps {
 
 const SalaryDetail: React.FC<salaryDetailsProps> = ({ dialogKey }) => {
   const { dialogs, data } = useDialogStore();
+    const { hasPermission } = useUserPermissionsStore();
 
   const [loading, setLoading] = useState<boolean>(false);
   const [salaryData, setSalaryData] = useState<ISalary | null>(null);
@@ -22,6 +24,9 @@ const SalaryDetail: React.FC<salaryDetailsProps> = ({ dialogKey }) => {
   const fetch = async () => {
     const salariesId = data?.id as string;
     try {
+      if (!hasPermission('salaries', 'get')) {
+        return;
+      }
       setLoading(true);
       const response = await get<ISalary>('salaries', { id: salariesId });
       if (response) setSalaryData(response);

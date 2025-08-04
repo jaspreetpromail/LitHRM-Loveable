@@ -9,7 +9,6 @@ import { Paths } from '@/constants';
 import { STATUS } from '@/constants/select-options';
 import { useRouteNavigator } from '@/hooks';
 import { create, search } from '@/http/generic-api';
-import { usePermissionService } from '@/services/permisions';
 import { useAuthStore, useDepartmentsStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
 import { AuthModel } from '@/types/auth';
 import { IEmployee } from '@/types/employee';
@@ -25,6 +24,8 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import DeleteEmployee from './components/delete-employee';
 import UploadFile from './components/uploadFIle';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IPermission } from '@/types/permissions';
 
 interface IAccess {
   userId?: string;
@@ -51,15 +52,18 @@ const Employees = () => {
   const [loadingEmployees, setLoadingEmployees] = useState<boolean>(false);
   const { expanded } = useSidebarStore();
   const { goToRoute } = useRouteNavigator();
-  const { loading, hasPermission } = usePermissionService('users');
+  const { hasPermission, setPermissions } = useUserPermissionsStore();
 
   const fetch = async () => {
     try {
+      if (!hasPermission('profiles', 'search')) {
+        return;
+      }
       setLoadingEmployees(true);
       const response = await search<IEmployee>('profiles', {
         pageNo,
         pageSize,
-        query: { status: 'active', ...filters },
+        query: { ...filters },
       });
       if (response) setEntities(response);
     } catch (error) {
@@ -89,12 +93,12 @@ const Employees = () => {
     setFilters({ status: value });
   };
 
-   const uploadFile = () => {
+  const uploadFile = () => {
     onDialogChange('upload-file', true);
   };
 
   const deleteEmployee = (id: string) => {
-    onDialogChange('deleteEmployee', true, id);
+    onDialogChange('deleteEmployee', true, {id});
   };
 
   const departmentOptions = [
@@ -104,6 +108,9 @@ const Employees = () => {
 
   const fetchDepartment = async () => {
     try {
+      if (!hasPermission('departments', 'search')) {
+        return;
+      }
       const response = await search<IDepartment>('departments', {
         serverPaging: false,
       });
@@ -123,11 +130,14 @@ const Employees = () => {
       userId: id,
     };
     try {
+      if (!hasPermission('auths', 'accessEmployee')) {
+        return;
+      }
       setLoadingId(id);
       const response = await create<IAccess, AuthModel>('auths/access/employee', payload);
       if (response) {
         access_login(response);
-        goToRoute('dashboard');
+        fetchPermissions();
       }
     } catch (error) {
       console.log(error);
@@ -136,17 +146,39 @@ const Employees = () => {
     }
   };
 
+  const fetchPermissions = async () => {
+    try {
+      const response = await search<IPermission>('permissions', {
+        serverPaging: false,
+      });
+      if (response) {
+        setPermissions(response.items);
+        goToRoute('/dashboard');
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   useEffect(() => {
-    fetch();
+    if (hasPermission('profiles', 'search')) {
+      fetch();
+    }
   }, [pageNo, pageSize, filters]);
 
   useEffect(() => {
-    fetchDepartment();
+    if (hasPermission('departments', 'search')) {
+      fetchDepartment();
+    }
   }, []);
 
   useEffect(() => {
-    return () => setFilters({});
+    return () => {
+      setFilters({});
+    };
   }, []);
+
+  const hasAnyActionPermission = hasPermission('auths', 'accessEmployee');
 
   return (
     <Fragment>
@@ -172,12 +204,12 @@ const Employees = () => {
           onChange={onSelectChange}
         />
         <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-5 xl:col-span-1">
-          {/* {hasPermission('importEmployee') && ( */}
+          {hasPermission('profiles', 'importEmployees') && (
             <Button variant="primary" className="w-max" onClick={uploadFile}>
               Import
             </Button>
-          {/* )} */}
-          {hasPermission('create') && (
+          )}
+          {hasPermission('users', 'create') && (
             <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
               + Add Employee
             </Button>
@@ -188,7 +220,7 @@ const Employees = () => {
         <Fragment>
           <div
             className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-350px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-240px)] lg:h-[calc(100dvh-180px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+              'bg-white shadow-lg h-[calc(100dvh-350px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-243px)] lg:h-[calc(100dvh-240px)] xl:h-[calc(100dvh-180px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
               expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
             )}
           >
@@ -202,7 +234,7 @@ const Employees = () => {
                   <th align="center" className="p-2 font-thin">
                     Status
                   </th>
-                  {admin_user?.role?.code !== 'SUPER_ADMIN' && (
+                  {hasAnyActionPermission && (
                     <th align="center" className="p-2 font-thin">
                       Access
                     </th>
@@ -213,9 +245,13 @@ const Employees = () => {
               <tbody>
                 {entities?.map((user) => (
                   <tr
-                    onClick={() => navigate('/employees/employee-details/' + user.id)}
                     key={user.id}
-                    className="hover:bg-[#F2F2F2]"
+                    onClick={
+                      hasPermission('profiles', 'get')
+                        ? () => navigate('/employees/employee-details/' + user.id)
+                        : undefined
+                    }
+                    className={`hover:bg-[#F2F2F2] ${hasPermission('profiles', 'get') ? 'cursor-pointer' : ''}`}
                   >
                     <td className="pl-5 p-2">
                       <div className="flex gap-3 items-center">
@@ -239,7 +275,7 @@ const Employees = () => {
                       </span>
                     </td>
                     <td className="p-2">
-                      <div className="flex flex-col break-words w-24">
+                      <div className="flex flex-col break-words w-40">
                         <Typography variant="table">{user?.user?.phone || 'N/A'}</Typography>
                         <Typography variant="table">{user?.user?.email || 'N/A'}</Typography>
                       </div>
@@ -251,38 +287,51 @@ const Employees = () => {
                       </div>
                     </td>
                     <td align="center" className="p-2">
-                      <span className="text-xs w-max text-green-500 bg-green-100 rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center">
+                      <span
+                        className={cn('px-4 py-2 text-xs rounded-2xl capitalize transition-colors', {
+                          'bg-red-100 text-red-500 hover:bg-red-200 box-shadow': user?.user?.status === 'deleted',
+                          'bg-green-100 text-green-500 hover:bg-green-200 box-shadow': user?.user?.status === 'active',
+                        })}
+                      >
                         {user?.user?.status}
                       </span>
                     </td>
+
                     <td align="center" className="p-2">
-                      <Button
-                        onClick={(e) => {
-                          handleAccessEmployee(user?.user?.id || ''), e.stopPropagation();
-                        }}
-                        disabled={admin_user?.role?.code === 'SUPER_ADMIN'}
-                        variant={'default'}
-                        className={cn(
-                          'text-xs w-auto rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center text-green-500 bg-green-100 hover:bg-green-200',
-                          admin_user?.role?.code === 'SUPER_ADMIN' && 'hidden',
-                        )}
-                      >
-                        Access
-                        {loadingId === user?.user?.id && (
-                          <span className="ml-2 w-4 h-4 border-2 border-t-transparent rounded-full animate-spin border-green-900" />
-                        )}
-                      </Button>
+                      {hasPermission('auths', 'accessEmployee') && (
+                        <Button
+                          onClick={(e) => {
+                            handleAccessEmployee(user?.user?.id || '');
+                            e.stopPropagation();
+                          }}
+                          disabled={user?.user?.status === 'deleted' || admin_user?.role?.code === 'SUPER_ADMIN'}
+                          variant="default"
+                          className={cn(
+                            'text-xs w-auto rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center',
+                            user?.user?.status === 'deleted'
+                              ? 'text-gray-500 bg-gray-100 cursor-not-allowed box-shadow'
+                              : 'text-green-500 bg-green-100 hover:bg-green-200 box-shadow',
+                            admin_user?.role?.code === 'SUPER_ADMIN' && 'hidden',
+                          )}
+                        >
+                          Access
+                          {loadingId === user?.user?.id && (
+                            <span className="ml-2 w-4 h-4 border-2 border-t-transparent rounded-full animate-spin border-green-900" />
+                          )}
+                        </Button>
+                      )}
                     </td>
+
                     <td className="pr-5 p-2 text-end">
                       <div className="flex gap-2">
-                        {hasPermission('delete') && (
+                        {hasPermission('users', 'activateUser') && (
                           <Button
-                            size={'sm'}
-                            variant={'outline'}
+                            size="sm"
+                            variant="outline"
                             className="border-red-500 text-red-500"
                             onClick={(e) => {
                               e.stopPropagation();
-                              deleteEmployee(user.id);
+                              deleteEmployee(user.user!.id!);
                             }}
                           >
                             <Trash size={16} />
@@ -317,7 +366,7 @@ const Employees = () => {
           setPageSize={setPageSize}
         />
       )}
-      <UploadFile refetch={fetch} dialogKey='upload-file' />
+      <UploadFile refetch={fetch} dialogKey="upload-file" />
       <DeleteEmployee dialogKey="deleteEmployee" fetch={fetch} />
     </Fragment>
   );

@@ -513,7 +513,9 @@ interface Document {
 
 export interface IDocuments {
   id?: string;
-  documents?: Document[];
+  name?: string;
+  media?: Media[];
+  // documents?: Document[];
   createdAt?: string;
   updatedAt?: string;
   employee?: Employee;

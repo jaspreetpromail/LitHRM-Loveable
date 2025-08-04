@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Form } from '@/components/ui/form';
 import { search, update } from '@/http/generic-api';
 import { useDepartmentsStore, useDialogStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IDesignation, IEditDesignation } from '@/types/employee';
 import { IDepartment } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -28,6 +29,7 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
   const { dialogs, onDialogChange, data } = useDialogStore();
   const { entities: department, pageNo, pageSize, filters, setEntities: setDepartment } = useDepartmentsStore();
   const [isLoading, setLoading] = useState(false);
+  const { hasPermission } = useUserPermissionsStore();
 
   const departmentOptions = department?.length
     ? department.map((item) => ({ value: item?.id, label: item?.name }))
@@ -42,27 +44,32 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
   });
 
   const onSubmit: SubmitHandler<DesignationDetailsInput> = async (values) => {
-  const id = data?.id;
-  const payload = {
-    name: values.name,
-    department: values.department,
+    const id = data?.id;
+    const payload = {
+      name: values.name,
+      department: values.department,
+    };
+
+    try {
+      if (!hasPermission('designations', 'update')) {
+        return;
+      }
+      setLoading(true);
+      await update<IEditDesignation, IDesignation>('designations', id, payload);
+      onDialogChange(dialogKey, false);
+      fetchAgain();
+    } catch (error) {
+      console.error('Failed to update designation:', error);
+    } finally {
+      setLoading(false);
+    }
   };
-
-  try {
-    setLoading(true);
-    await update<IEditDesignation, IDesignation>('designations', id, payload);
-    onDialogChange(dialogKey, false);
-    fetchAgain();
-  } catch (error) {
-    console.error('Failed to update designation:', error);
-  } finally {
-    setLoading(false);
-  }
-};
-
 
   const fetchDepartment = async () => {
     try {
+      if (!hasPermission('departments', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<IDepartment>('departments', {
         query: { ...filters },
@@ -110,7 +117,10 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
               </div>
             </div>
             <div className=" flex justify-center ml-1 gap-3 mt-4">
-              <LoadingButton isLoading={isLoading} className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary">
+              <LoadingButton
+                isLoading={isLoading}
+                className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
+              >
                 Save
               </LoadingButton>
             </div>

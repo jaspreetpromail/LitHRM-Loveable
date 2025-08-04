@@ -5,6 +5,7 @@ import PasswordField from '@/components/form/password-field';
 import { Form } from '@/components/ui/form';
 import { create, update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { removeKey } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
@@ -35,6 +36,8 @@ interface IResetPassword {
 const ChangePassword: React.FC<ChangePasswordProps> = ({ dialogKey }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
+    const { hasPermission } = useUserPermissionsStore();
+
 
   const form = useForm<ChangePasswordInput>({
     resolver: zodResolver(ChangePasswordSchema),
@@ -47,6 +50,9 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ dialogKey }) => {
   const onSubmit: SubmitHandler<ChangePasswordInput> = async (values) => {
     const payload = removeKey(values, ['confirmPassword']);
     try {
+       if (!hasPermission('users', 'resetPassword')) {
+        return;
+      }
       setLoading(true);
       const response = await update<IResetPassword, any>('users/resetPassword', data?.id, payload);
       if (response) {

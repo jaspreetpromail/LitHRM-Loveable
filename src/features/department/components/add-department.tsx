@@ -4,6 +4,7 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { create } from '@/http/generic-api';
 import { useAuthStore, useDialogStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IAddDepartment, IDepartment } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
@@ -26,6 +27,7 @@ const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey, fetchAgain }) 
   const user = useAuthStore((store) => store.user);
   const { dialogs, onDialogChange } = useDialogStore();
     const [isLoading, setLoading] = useState(false);
+  const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -41,6 +43,9 @@ const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey, fetchAgain }) 
     };
 
     try {
+       if (!hasPermission('departments', 'create')) {
+        return;
+      }
       setLoading(true);
       const response = await create<IAddDepartment, IDepartment>('departments', payload);
       if (response) {

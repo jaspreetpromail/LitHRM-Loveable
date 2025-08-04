@@ -13,6 +13,7 @@ import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
 import { search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useLeaveStore, useSidebarStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
@@ -25,7 +26,6 @@ import DeleteLeave from '../components/delete-leave';
 import EmployeeLeaveDetails from '../components/employee-leave-detail';
 import LeaveAction from '../components/leave-action';
 import { useActionStore } from '../components/toggle-store';
-import { usePermissionService } from '@/services/permisions';
 
 interface ILeaveStatus {
   leaveId: string;
@@ -37,8 +37,8 @@ const AdminLeaves = () => {
   const { action, setAction } = useActionStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
-  const { loading, hasPermission } = usePermissionService('leaves');
-
+  const { hasPermission} = useUserPermissionsStore();
+  
   const {
     entities,
     pageNo,
@@ -69,6 +69,9 @@ const AdminLeaves = () => {
 
   const fetch = async () => {
     try {
+       if (!hasPermission('leaves', 'search')) {
+        return;
+      }
       setLoadingLeaves(true);
       const response = await search<ILeave>('leaves', {
         pageNo,
@@ -182,7 +185,7 @@ const AdminLeaves = () => {
         </div>
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          {hasPermission('create') && (
+          {hasPermission('leaves','createLeaveByAdmin') && (
             <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-leave', true)}>
               Add Leave
             </Button>
@@ -327,7 +330,7 @@ const AdminLeaves = () => {
                             <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                            {hasPermission('rejectLeave') && (
+                            {hasPermission( 'leaves','rejectLeave') && (
                               <DropdownMenuItem
                                 onClick={(e) => {
                                   onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id }),
@@ -337,7 +340,7 @@ const AdminLeaves = () => {
                                 <Typography variant="small">Reject</Typography>
                               </DropdownMenuItem>
                             )}
-                            {hasPermission('approveLeave') && (
+                            {hasPermission('leaves', 'approveLeave') && (
                               <DropdownMenuItem
                                 onClick={(e) => {
                                   onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id }),
@@ -347,7 +350,7 @@ const AdminLeaves = () => {
                                 <Typography variant="small">Approve</Typography>
                               </DropdownMenuItem>
                             )}
-                            {hasPermission('cancelLeave') && (
+                            {hasPermission('leaves', 'cancelLeave') && (
                               <DropdownMenuItem
                                 onClick={(e) => {
                                   onDialogChange('leaveAction', true, { path: 'cancel', leaveId: leave?.id }),
@@ -357,7 +360,7 @@ const AdminLeaves = () => {
                                 <Typography variant="small">Cancel</Typography>
                               </DropdownMenuItem>
                             )}
-                            {hasPermission('delete') && (
+                            {hasPermission('leaves', 'delete') && (
                               <DropdownMenuItem
                                 onClick={(e) => {
                                   deleteLeave(leave?.id), e.stopPropagation();

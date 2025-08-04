@@ -11,7 +11,7 @@ import { ResponsiveContainer } from 'recharts';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import AttendanceDetails from './attendance-details';
 import { IHoliday, ILeave } from '@/types/leaves';
-import { usePermissionService } from '@/services/permisions';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const LegendItem = ({ color, label }: { color: string; label: string }) => (
   <div className="flex items-center gap-1">
@@ -32,11 +32,13 @@ const AttendanceCalendar = () => {
   const [isLoading, setLoading] = useState<boolean>(false);
   const [employeeId, setEmployeeId] = useState<string>('');
   const { onDialogChange } = useDialogStore();
-  const { loading: permisonLoading, hasPermission } = usePermissionService('attendances');
-  const { loading: leavsLoading, hasPermission: leaveHasPermision } = usePermissionService('leaves');
+  const { hasPermission } = useUserPermissionsStore();
 
   const fetchEmployee = async () => {
     try {
+      if (!hasPermission('profiles', 'getMyProfile')) {
+        return;
+      }
       setLoading(true);
       const response = await get<IEmployee>('profiles/me');
       if (response) {
@@ -54,6 +56,9 @@ const AttendanceCalendar = () => {
 
   const fetch = async (id: string) => {
     try {
+       if (!hasPermission('attendances', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<IAttendance>('attendances', {
         serverPaging: false,
@@ -77,6 +82,9 @@ const AttendanceCalendar = () => {
     const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999); // Correctly gets the last day of the previous month (i.e., desired month)
 
     try {
+       if (!hasPermission('leaves', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<ILeave>('leaves', {
         serverPaging: false,
@@ -92,6 +100,9 @@ const AttendanceCalendar = () => {
 
   const fetchHolidays = async () => {
     try {
+      if (!hasPermission('holidays', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<IHoliday>('holidays', {
         serverPaging: false,
@@ -147,37 +158,36 @@ const AttendanceCalendar = () => {
     setLeaveFilters({ ...leaveFilters, from: startOfMonth, to: endOfMonth });
   };
 
- useEffect(() => {
-  if (hasPermission('search') && !permisonLoading) {
-    fetchEmployee();
+  useEffect(() => {
+    if (hasPermission('attendances', 'search')) {
+      fetchEmployee();
 
-    const today = new Date();
-    const year = parseFloat(dateUtil(today).format('yyyy'));
-    const month = parseFloat(dateUtil(today).format('M'));
+      const today = new Date();
+      const year = parseFloat(dateUtil(today).format('yyyy'));
+      const month = parseFloat(dateUtil(today).format('M'));
 
-    const startOfMonth = new Date(year, month - 1, 1, 0, 0, 0, 0);
-    const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999);
+      const startOfMonth = new Date(year, month - 1, 1, 0, 0, 0, 0);
+      const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999);
 
-    setLeaveFilters({
-      ...leaveFilters,
-      from: startOfMonth,
-      to: endOfMonth,
-    });
+      setLeaveFilters({
+        ...leaveFilters,
+        from: startOfMonth,
+        to: endOfMonth,
+      });
 
-    if (leaveHasPermision('search') && !leavsLoading) {
-      fetchLeaves();
+      if (hasPermission('leaves', 'search')) {
+        fetchLeaves();
+      }
     }
-  }
-}, []);
+  }, []);
 
   useEffect(() => {
     if (employeeId) fetch(employeeId);
   }, [filters]);
 
-
   useEffect(() => {
-  if (leaveHasPermision('search') && !leavsLoading) fetchLeaves();
-}, [leaveFilters]);
+    fetchLeaves();
+  }, [leaveFilters]);
 
   const isToday = (date: Date): boolean => {
     const today = dateUtil(new Date()).format('dd-MM-yyyy');
@@ -186,11 +196,10 @@ const AttendanceCalendar = () => {
   };
 
   useEffect(() => {
-        return () => {
-          setFilters({});
-        };
-      }, []);
-
+    return () => {
+      setFilters({});
+    };
+  }, []);
 
   return (
     <Fragment>
@@ -208,12 +217,12 @@ const AttendanceCalendar = () => {
                 className="p-0"
                 onMonthChange={(d) => handleMonthChange(d)}
                 classNames={{
-                  cell: 'w-14 md:w-[72px] lg:w-10 xl:w-20 h-10 lg:h-9 xl:h-14 flex items-center justify-center',
+                  cell: 'w-14 md:w-[72px] lg:w-10 xl:w-20 h-10 lg:h-8 xl:h-12 flex items-center justify-center',
                   day: 'text-xs sm:text-sm font-medium',
                   day_selected: 'bg-blue-500 text-white',
                   day_outside: 'text-gray-400',
                   head_cell:
-                    'w-14 md:w-[72px] lg:w-10 xl:w-20 h-10 lg:h-9 xl:h-14 text-gray-500 font-normal text-xs text-center flex justify-center items-center',
+                    'w-14 md:w-[72px] lg:w-10 xl:w-20 h-10 lg:h-8 xl:h-12 text-gray-500 font-normal text-xs text-center flex justify-center items-center',
                 }}
                 components={{
                   Day: ({ date }) => {

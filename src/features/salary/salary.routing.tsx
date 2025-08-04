@@ -26,7 +26,7 @@ export const salaryRoutes = [
     element: <SalaryPage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['ORGANIZATION'].includes(user?.role?.code ?? ''),
+      isAuthenticated,
     redirectRoute: Paths.LOGIN,
   },
   {
@@ -34,7 +34,7 @@ export const salaryRoutes = [
     element: <SalaryDetail />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated && ['ORGANIZATION'].includes(user?.role?.code ?? ''),
+      isAuthenticated,
     redirectRoute: Paths.LOGIN,
   },
 ];

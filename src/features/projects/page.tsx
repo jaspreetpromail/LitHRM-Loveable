@@ -5,7 +5,6 @@ import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
 import { search } from '@/http/generic-api';
-import { usePermissionService } from '@/services/permisions';
 import { useDialogStore, useProjectsStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
@@ -19,12 +18,13 @@ import Pagination from '../shared/pagination';
 import AddEditProjects from './components/add-edit-projects';
 import DeleteProjects from './components/delete-projects';
 import { Project } from '@/types/project';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const Projects = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
   const navigate = useNavigate();
-  const { hasPermission } = usePermissionService('projects');
+  const { hasPermission } = useUserPermissionsStore();
   const [loading, setLoading] = useState<boolean>(false);
   const {
     entities,
@@ -50,6 +50,9 @@ const Projects = () => {
 
   const fetchProject = async () => {
     try {
+      if (!hasPermission('projects', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<Project>('projects', {
         pageNo,
@@ -74,6 +77,9 @@ const Projects = () => {
     };
   }, []);
 
+  const showActionColumn =
+    hasPermission('projects', 'get') || hasPermission('projects', 'update') || hasPermission('projects', 'delete');
+
   return (
     <Fragment>
       <Header>
@@ -89,7 +95,7 @@ const Projects = () => {
           placeholder="Search..."
         />
         <div className="flex justify-end w-full items-end">
-          {hasPermission('create') && (
+          {hasPermission('projects', 'create') && (
             <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-projects', true)}>
               + Add Project
             </Button>
@@ -110,7 +116,7 @@ const Projects = () => {
               <th className="p-2 font-thin">Project Name</th>
               <th className="p-2 font-thin">Status</th>
               <th className="p-2 font-thin">Created At</th>
-              <th className="text-end pr-5 font-thin">Action</th>
+              {showActionColumn && <th className="text-end pr-5 font-thin">Action</th>}
             </tr>
           </thead>
           <tbody className="w-max">
@@ -150,35 +156,37 @@ const Projects = () => {
                       {item?.createdAt ? dateUtil(item?.createdAt).format('dd-MM-yyyy') : '--'}
                     </Typography>
                   </td>
-                  <td className="p-2 pr-3">
-                    <div className="flex justify-end gap-2">
-                      {hasPermission('get') && (
-                        <Button onClick={() => navigate(Paths.PROJECTS + '/' + item?.id)} size={'sm'}>
-                          View
-                        </Button>
-                      )}
-                      {hasPermission('update') && (
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-primary"
-                          onClick={() => onDialogChange('add-edit-projects', true, item)}
-                        >
-                          <Edit size={16} />
-                        </Button>
-                      )}
-                      {hasPermission('delete') && (
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-red-500 text-red-500"
-                          onClick={() => onDialogChange('delete-projects', true, { id: item?.id })}
-                        >
-                          <Trash size={16} />
-                        </Button>
-                      )}
-                    </div>
-                  </td>
+                  {showActionColumn && (
+                    <td className="p-2 pr-3">
+                      <div className="flex justify-end gap-2">
+                        {hasPermission('projects', 'get') && (
+                          <Button onClick={() => navigate(Paths.PROJECTS + '/' + item?.id)} size={'sm'}>
+                            View
+                          </Button>
+                        )}
+                        {hasPermission('projects', 'update') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="border-primary"
+                            onClick={() => onDialogChange('add-edit-projects', true, item)}
+                          >
+                            <Edit size={16} />
+                          </Button>
+                        )}
+                        {hasPermission('projects', 'delete') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="border-red-500 text-red-500"
+                            onClick={() => onDialogChange('delete-projects', true, { id: item?.id })}
+                          >
+                            <Trash size={16} />
+                          </Button>
+                        )}
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))
             )}

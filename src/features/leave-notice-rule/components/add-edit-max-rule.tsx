@@ -18,6 +18,7 @@ import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 import { LEAVE_COUNT_OPTIONS } from '@/constants/select-options';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 interface AddEditMaxRuleProps {
   dialogKey: string;
@@ -46,6 +47,7 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
   const { entities, setEntities } = useManageLeaveTypeStore();
   const user = useAuthStore((s) => s.user);
   const title = data ? 'Edit Max Rule' : 'Add Max Rule';
+  const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -65,6 +67,9 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
 
   const fetchLeaveTypes = async () => {
     try {
+       if (!hasPermission('leaveTypes', 'search')) {
+        return;
+      }
       const response = await search<ILeaveType>('leaveTypes', {
         serverPaging: false,
       });
@@ -87,6 +92,9 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
     };
 
     try {
+       if (!hasPermission('leaveRules', 'update')) {
+        return;
+      }
       setLoading(true);
       if (data) {
         const response = await update<IEditRules, INoticeRule>('leaveRules', data.id, payload);
@@ -97,6 +105,9 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
           form.reset();
         }
       } else {
+        if (!hasPermission('leaveRules', 'create')) {
+        return;
+      }
         const response = await create<IAddRules, INoticeRule>('leaveRules', payload);
         if (response) {
           onDialogChange(dialogKey, false);

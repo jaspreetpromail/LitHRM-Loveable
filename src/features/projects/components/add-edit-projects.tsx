@@ -8,6 +8,7 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { create, search, update } from '@/http/generic-api';
 import { useCardsStore, useDialogStore, useEmployeeStore, useProjectsStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { Employee, IEmployee } from '@/types/employee';
 import { Project } from '@/types/project';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -47,6 +48,7 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
   const [loading, setLoading] = useState(false);
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
   const [employeesLoading, setEmployeesLoading] = useState<boolean>(false);
+  const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm<ProjectDetailsInput>({
     resolver: zodResolver(Schema),
@@ -79,11 +81,17 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
     };
 
     try {
+      if (!hasPermission('projects', 'update')) {
+        return;
+      }
       setLoading(true);
       if (isEdit) {
         await update<ProjectDetailsInput, Project>('projects', data.id, payload);
         toast.success('Project updated successfully');
       } else {
+        if (!hasPermission('projects', 'create')) {
+          return;
+        }
         await create<ProjectDetailsInput, Project>('projects', payload);
         toast.success('Project created successfully');
       }
@@ -106,6 +114,9 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
   const fetchEmployee = async () => {
     if (employeeEntities.length > 0) return;
     try {
+      if (!hasPermission('profiles', 'search')) {
+        return;
+      }
       setEmployeesLoading(true);
       const response = await search<IEmployee>('profiles', {
         serverPaging: false,
@@ -148,7 +159,9 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
   }, [dialogs[dialogKey]]);
 
   useEffect(() => {
-    fetchEmployee();
+    if (hasPermission('profile', 'search')) {
+      fetchEmployee();
+    }
   }, []);
 
   return (

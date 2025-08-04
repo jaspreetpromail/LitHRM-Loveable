@@ -21,15 +21,15 @@ import { Fragment } from 'react/jsx-runtime';
 import EmployeeCreateLeave from '../components/employee-create-leave';
 import EmployeeDeleteLeave from '../components/employee-cancel-leave';
 import EmployeeLeaveDetails from '../components/employee-leave-detail';
-import { usePermissionService } from '@/services/permisions';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
-const EmployeeLeaveApply = () => {
+const EmployeeLeaves = () => {
   const { expanded } = useSidebarStore();
   const { action, setAction } = useActionStore();
   const { onDialogChange } = useDialogStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
   const store = useAuthStore();
-  const { loading, hasPermission } = usePermissionService('leaves');
+  const { hasPermission } = useUserPermissionsStore();
 
   const {
     entities,
@@ -61,6 +61,9 @@ const EmployeeLeaveApply = () => {
 
   const fetch = async () => {
     try {
+      if (!hasPermission('leaves', 'search')) {
+        return;
+      }
       setLoadingLeaves(true);
       const query = {
         ...filters,
@@ -93,10 +96,8 @@ const EmployeeLeaveApply = () => {
   };
 
   useEffect(() => {
-    if (!loading && hasPermission('search')) {
-      fetch();
-    }
-  }, [pageNo, pageSize, filters, loading]);
+    fetch();
+  }, [pageNo, pageSize, filters]);
 
   useEffect(() => {
     return () => {
@@ -104,6 +105,9 @@ const EmployeeLeaveApply = () => {
       reset();
     };
   }, []);
+
+  const hasAnyActionPermission =
+    hasPermission('leaves', 'detail') || (action === 'pending' && hasPermission('leaves', 'delete'));
 
   return (
     <Fragment>
@@ -149,7 +153,7 @@ const EmployeeLeaveApply = () => {
         </div>
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center">
-          {hasPermission('create') && (
+          {hasPermission('leaves', 'create') && (
             <Button variant="primary" className="w-max" onClick={createLeave}>
               Create leave
             </Button>
@@ -183,7 +187,7 @@ const EmployeeLeaveApply = () => {
                     </th>
                   )}
 
-                  <th className="pr-8 font-thin text-end">Action</th>
+                  {hasAnyActionPermission && <th className="pr-8 font-thin text-end">Action</th>}
                 </tr>
               </thead>
               <tbody>
@@ -263,27 +267,28 @@ const EmployeeLeaveApply = () => {
                       </td>
                     )}
 
-                    <td className="pr-6 p-3 items-end">
-                      <div className="flex justify-end items-end gap-2">
-                        {hasPermission('detail') && (
-                          <Button onClick={() => openLeave(leave)} className="rounded-lg px-4">
-                            View
-                          </Button>
-                        )}
-
-                        {action === 'pending' && hasPermission('delete') && (
-                          <Button onClick={() => deleteLeave(leave.id)} className="rounded-lg px-4">
-                            Cancel
-                          </Button>
-                        )}
-                      </div>
-                    </td>
+                    {hasAnyActionPermission && (
+                      <td className="pr-6 p-3 items-end">
+                        <div className="flex justify-end items-end gap-2">
+                          {hasPermission('leaves', 'detail') && (
+                            <Button onClick={() => openLeave(leave)} className="rounded-lg px-4">
+                              View
+                            </Button>
+                          )}
+                          {action === 'pending' && hasPermission('leaves', 'delete') && (
+                            <Button onClick={() => deleteLeave(leave.id)} className="rounded-lg px-4">
+                              Cancel
+                            </Button>
+                          )}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))}
 
                 {entities.length === 0 && (
                   <tr>
-                    <td align="center" colSpan={6}>
+                   <td align="center" colSpan={hasAnyActionPermission ? 6 : 5}>
                       <EntitiesNotFound name="Leaves" />
                     </td>
                   </tr>
@@ -310,4 +315,4 @@ const EmployeeLeaveApply = () => {
     </Fragment>
   );
 };
-export default EmployeeLeaveApply;
+export default EmployeeLeaves;

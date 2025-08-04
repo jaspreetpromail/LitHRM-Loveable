@@ -1,9 +1,10 @@
 import { Button } from '@/components/ui/button';
-import { create, update } from '@/http/generic-api';
+import { create } from '@/http/generic-api';
 import { useDialogStore, useTaskStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FilePlus2 } from 'lucide-react';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { useParams } from 'react-router-dom';
@@ -26,7 +27,8 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
   const { id: projectId } = useParams<{ id: string }>();
   const { entities: projectTasks } = useTaskStore();
   const { data } = useDialogStore();
-
+  const { hasPermission } = useUserPermissionsStore();
+  
   const form = useForm<FormValues>({
     resolver: zodResolver(Schema),
     defaultValues: { name: '' },
@@ -45,6 +47,9 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
     }
 
     try {
+      if (!hasPermission('cardLists', 'create')) {
+        return;
+      }
       setLoading(true);
       await create<any, any>('cardLists', { name, projectId });
       fetch();

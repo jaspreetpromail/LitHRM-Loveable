@@ -1,6 +1,6 @@
 import { Typography } from '@/components/common/typography';
 import { useThemeStore } from '@/stores/theme';
-import { X } from 'lucide-react';
+import { Upload, X } from 'lucide-react';
 import { useEffect, useRef, useState, Fragment } from 'react';
 import toast from 'react-hot-toast';
 
@@ -11,7 +11,7 @@ interface LoginPageLogoProps {
 const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
   const [files, setFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const { loginPageLogo, updateTheme } = useThemeStore(); 
+  const { loginPageLogo, updateTheme } = useThemeStore();
 
   const setMediaFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) {
@@ -39,9 +39,8 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
         const objectURL = URL.createObjectURL(file);
         img.onload = () => {
           URL.revokeObjectURL(objectURL);
-          
-            resolve(true);
-          
+
+          resolve(true);
         };
         img.onerror = () => {
           URL.revokeObjectURL(objectURL);
@@ -120,7 +119,7 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
                         e.stopPropagation();
                         removeMedia(i);
                       }}
-                      className="w-5 h-5 flex items-center rounded-full bg-gray-300 justify-center"
+                      className="w-6 h-6 flex items-center rounded-full bg-gray-300 justify-center"
                     >
                       <X size={16} />
                     </div>
@@ -129,9 +128,10 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
                         e.stopPropagation();
                         triggerFileInput();
                       }}
-                      className="h-5 w-5 flex items-center rounded-full bg-gray-300 justify-center"
+                      className="h-6 w-6 flex items-center rounded-full bg-gray-300 justify-center"
                     >
-                      <img src="/images/upload-ic.svg" className="h-6 w-6" />
+                      {/* <img src="/images/upload-ic.svg" className="h-6 w-6" /> */}
+                      <Upload size={14} className="text-gray-800" />
                     </div>
                   </div>
                 </div>

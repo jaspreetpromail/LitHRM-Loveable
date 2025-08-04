@@ -5,6 +5,7 @@ import { useDialogStore } from '@/stores/dialog';
 import { remove } from '@/http/generic-api';
 import { useState } from 'react';
 import LoadingButton from '@/components/common/loading-button';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 interface DeleteValueProps {
   dialogKey: string;
@@ -14,8 +15,12 @@ interface DeleteValueProps {
 const DeleteValue: React.FC<DeleteValueProps> = ({ dialogKey,fetchAgain }) => {
   const { data, dialogs, onDialogChange } = useDialogStore();
     const [isLoading, setLoading] = useState(false);
+  const { hasPermission } = useUserPermissionsStore();
 
   const DeleteValue = async () => {
+     if (!hasPermission('ratingValues', 'delete')) {
+        return;
+      }
     setLoading(true)
     await remove('ratingValues', data);
     setLoading(false)

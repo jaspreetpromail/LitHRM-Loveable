@@ -11,6 +11,7 @@ import { IEmployee } from '@/types/employee';
 import { get } from '@/http/generic-api';
 import { useParams, useSearchParams } from 'react-router-dom';
 import SalaryDetails from './components/salary-details';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const AddEmployee = () => {
   const [, setSearchParams] = useSearchParams();
@@ -18,6 +19,7 @@ const AddEmployee = () => {
   const [loading, setLoading] = useState(false);
   const { currentStep, setFormData, completedSteps, reset, completeStep } = useAddEmployeeFormStore();
   const { id } = useParams();
+  const { hasPermission } = useUserPermissionsStore();
 
   const steps = [
     { name: 'Personal Information', step: 'STEP 1', stepName: EmployeeFormSteps.PersonalInfo },
@@ -108,6 +110,9 @@ const AddEmployee = () => {
   }
 
   const fetch = async () => {
+    if (!hasPermission('profiles', 'get')) {
+      return;
+    }
     setLoading(true);
     const response = await get<IEmployee>('profiles', { id });
     if (response) {

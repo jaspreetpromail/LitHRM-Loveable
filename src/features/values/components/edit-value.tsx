@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IEditValue, IValue } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
@@ -25,6 +26,7 @@ export type ValueDetailsInput = z.TypeOf<typeof Schema>;
 const EditValue: React.FC<EditValueProps> = ({ dialogKey,fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
     const [isLoading, setLoading] = useState(false);
+  const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -44,6 +46,9 @@ const EditValue: React.FC<EditValueProps> = ({ dialogKey,fetchAgain }) => {
   setLoading(true);
 
   try {
+     if (!hasPermission('ratingValues', 'update')) {
+        return;
+      }
     await update<IEditValue, IValue>('ratingValues', id, payload);
     onDialogChange(dialogKey, false);
     fetchAgain();

@@ -4,14 +4,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import { search } from '@/http/generic-api';
 import { useAssetsStore, useDialogStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IRAssets } from '@/types/assets-access';
 import cn from '@/utils/cn';
-import { Edit, Loader, Pencil, Trash } from 'lucide-react';
+import { dateUtil } from '@/utils/date';
+import { Edit, Loader, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import AddEditAssetAllocation from './add-edit-assests';
 import DeleteAssets from './delete-assets';
-import { IRAssets } from '@/types/assets-access';
-import { dateUtil } from '@/utils/date';
 
 export interface IAssets {
   id: string;
@@ -25,9 +26,13 @@ const Assets = ({ id }: { id: string }) => {
   const { onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { entities, setEntities, pageNo, pageSize } = useAssetsStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const fetch = async () => {
     try {
+      if (!hasPermission('assetDetails', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<IRAssets>('assetDetails', {
         pageNo,
@@ -60,9 +65,11 @@ const Assets = ({ id }: { id: string }) => {
             Assets
           </Typography>
         </div>
-        <Button className="rounded-md mb-2" onClick={() => onDialogChange('add-assets', true)}>
-          Add Assets
-        </Button>
+        {hasPermission('assetDetails', 'create') && (
+          <Button className="rounded-md mb-2" onClick={() => onDialogChange('add-assets', true)}>
+            Add Assets
+          </Button>
+        )}
       </div>
       <div className="bg-white rounded-xl px-3">
         {loading ? (
@@ -104,21 +111,25 @@ const Assets = ({ id }: { id: string }) => {
                         {item.createdAt ? dateUtil(item.createdAt).format('dd-MM-yyyy') : 'N/a'}
                       </TableCell>
                       <TableCell className="text-right py-3 flex justify-end gap-2 items-center">
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          onClick={() => onDialogChange('add-assets', true, item)}
-                        >
-                          <Edit size={16} />
-                        </Button>
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-red-500 text-red-500"
-                          onClick={() => onDialogChange('delete-assets', true, { id: item.id })}
-                        >
-                          <Trash size={16} />
-                        </Button>
+                        {hasPermission('assetDetails', 'update') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            onClick={() => onDialogChange('add-assets', true, item)}
+                          >
+                            <Edit size={16} />
+                          </Button>
+                        )}
+                        {hasPermission('assetDetails', 'delete') && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="border-red-500 text-red-500"
+                            onClick={() => onDialogChange('delete-assets', true, { id: item.id })}
+                          >
+                            <Trash size={16} />
+                          </Button>
+                        )}
                       </TableCell>
                     </TableRow>
                   </>

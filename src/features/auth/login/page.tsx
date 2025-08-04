@@ -2,20 +2,20 @@ import emailIcon from '@/assets/images/ic_email.svg';
 import passwordIcon from '@/assets/images/ic_password.svg';
 import LoadingButton from '@/components/common/loading-button';
 import SEO from '@/components/common/seo';
+import { Typography } from '@/components/common/typography';
 import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
+import { useRefetchPermissions } from '@/hooks/permissions';
 import { create } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
+import { useThemeStore } from '@/stores/theme';
 import { AuthModel } from '@/types/auth';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fragment, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import * as z from 'zod';
-import logo from '../../../assets/images/bCoder Logo.png';
 import AuthTextField from '../components/auth-text-field';
-import { useThemeStore } from '@/stores/theme';
-import { Typography } from '@/components/common/typography';
 
 const schema = z.object({
   email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
@@ -27,8 +27,9 @@ export type LoginInput = z.TypeOf<typeof schema>;
 
 const Login = () => {
   const { login } = useAuthStore();
-  const { loginPageLogo } = useThemeStore();
+
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const { refetchPermissions, loading } = useRefetchPermissions();
 
   const form = useForm<LoginInput>({
     resolver: zodResolver(schema),
@@ -39,7 +40,10 @@ const Login = () => {
     try {
       setIsLoading(true);
       const response = await create<LoginInput, AuthModel>('auths/login', values);
-      if (response) login(response);
+      if (response) {
+        // refetchPermissions();
+        login(response);
+      }
     } catch (error) {
       console.error(error);
     } finally {
@@ -54,7 +58,9 @@ const Login = () => {
         <div className="mb-14 flex flex-col gap-5 items-center justify-center">
           {/* <img src={loginPageLogo || logo} className="h-24" alt="" /> */}
           <Typography variant="h1">Login</Typography>
-          <Typography variant="h5" className='text-gray-500'>Welcome back!</Typography>
+          <Typography variant="h5" className="text-gray-500">
+            Welcome back!
+          </Typography>
         </div>
 
         <Form {...form}>

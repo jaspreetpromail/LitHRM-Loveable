@@ -9,6 +9,7 @@ import { Form } from '@/components/ui/form';
 import { CATEGORY, PRIORITY, PROJECT_STATUS } from '@/constants/select-options';
 import { create, getById, search, update } from '@/http/generic-api';
 import { useCardsStore, useDialogStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { Employee } from '@/types/employee';
 import { Project } from '@/types/project';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -45,6 +46,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
   const [project, setProject] = useState<Project | null>(null);
   const { id } = useParams();
   const { entities, setEntities, pageNo, pageSize, filters, setFilters } = useCardsStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm<TaskDetailsInput>({
     resolver: zodResolver(Schema),
@@ -75,12 +77,18 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
     });
 
     try {
+      // if (!hasPermission('projectTasks', 'update')) {
+      //   return;
+      // }
       setLoading(true);
       if (isEdit) {
         await update<TaskDetailsInput, any>('projectTasks', data.id, payload);
         console.log(data);
         toast.success('Project task updated successfully');
       } else {
+         if (!hasPermission('projectTasks', 'create')) {
+        return;
+      }
         await create<TaskDetailsInput, any>('projectTasks', payload);
         toast.success('Project task created successfully');
       }
@@ -102,6 +110,9 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
 
   const fetchProjects = async () => {
     try {
+      if (!hasPermission('projects', 'get')) {
+        return;
+      }
       setLoading(true);
       const projectId = id as string;
       const response = await getById<Project>('projects', projectId);
@@ -125,6 +136,9 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
   const fetchCards = async () => {
     if (entities.length > 0) return;
     try {
+      if (!hasPermission('cardLists', 'search')) {
+        return;
+      }
       setLoading(true);
       const projectId = id as string;
       const response = await search<any>('cardLists', { query: { projectId } });

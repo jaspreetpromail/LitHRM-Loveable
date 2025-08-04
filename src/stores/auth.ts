@@ -52,6 +52,8 @@ export const useAuthStore = create(
             state.user = undefined;
             state.session = undefined;
             state.isAuthenticated = false;
+            state.admin_session = undefined
+            state.admin_user = undefined;
             resetStore();
           }),
         update: (user) =>

@@ -18,6 +18,7 @@ import { IEmployee } from '@/types/employee';
 import { IMyRating } from '@/types/leaves';
 import { IRMyRating } from '@/types/my-rating';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 interface AddEmployeeRatingProps {
   dialogKey: string;
@@ -45,6 +46,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
   const [factorLoading, setFactorLoading] = useState<boolean>(false);
   const [employeesLoading, setEmployeesLoading] = useState<boolean>(false);
   const [requestLoading, setRequestLoading] = useState(false);
+  const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm<AddEmployeeRatingInput>({
     resolver: zodResolver(schema),
@@ -89,6 +91,9 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
     };
 
     try {
+       if (!hasPermission('assignedRatings', 'create')) {
+        return;
+      }
       setRequestLoading(true);
       await create<IMyRating, IRMyRating>('assignedRatings', payload);
       if (refetch) refetch();
@@ -111,6 +116,9 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
 
   const fetchEmployee = async () => {
     try {
+      if (!hasPermission('profiles', 'search')) {
+        return;
+      }
       setEmployeesLoading(true);
       const response = await search<IEmployee>('profiles', {
         serverPaging: false,
@@ -146,7 +154,9 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
   };
 
   useEffect(() => {
-    fetchEmployee();
+    if (hasPermission('profile', 'search')) {
+      fetchEmployee();
+    }
   }, []);
 
   useEffect(() => {
@@ -162,107 +172,109 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
     };
   }, [dialogs[dialogKey]]);
 
-  return (
-    <CustomDialog title="Add Employee Rating" className="max-w-[500px]" dialogKey={dialogKey}>
-      <div className="overflow-y-auto no-scrollbar max-h-[70vh] ">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <div className="flex md:flex-row flex-col gap-3 mb-2">
-              <SelectField
-                label="Select Employee"
-                name="employeeId"
-                control={form.control}
-                options={empOptions}
-                placeholder="Select an employee"
-              />
-              <MonthYearField
-                label=" Select month and year"
-                disabled={!form.watch('employeeId')}
-                control={form.control}
-                name="month_year"
-              />
-            </div>
-            {employeesLoading || factorLoading ? (
-              <div className="h-40">
-                <Loader />
+
+
+    return (
+      <CustomDialog title="Add Employee Rating" className="max-w-[500px]" dialogKey={dialogKey}>
+        <div className="overflow-y-auto no-scrollbar max-h-[70vh] ">
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)}>
+              <div className="flex md:flex-row flex-col gap-3 mb-2">
+                <SelectField
+                  label="Select Employee"
+                  name="employeeId"
+                  control={form.control}
+                  options={empOptions}
+                  placeholder="Select an employee"
+                />
+                <MonthYearField
+                  label=" Select month and year"
+                  disabled={!form.watch('employeeId')}
+                  control={form.control}
+                  name="month_year"
+                />
               </div>
-            ) : (
-              <>
-                {departmentFactors && departmentFactors.length > 0 && (
-                  <div className="box-shadow rounded-lg mx-1 py-2 pb-4 mb-5">
-                    <div></div>
-                    {selectedEmployee && (
-                      <div className="rounded-lg w-full px-3 py-2">
-                        <div className="flex justify-between mb-3">
-                          <div className="flex gap-3">
-                            <Avatar className="border border-primary">
-                              <AvatarFallback>
-                                <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                              </AvatarFallback>
-                            </Avatar>
-                            <div className="flex flex-col">
-                              <span className="text-xs font-bold w-max">{selectedEmployee.employeeId}</span>
-                              <span className="text-xs text-[#5c5b5b] w-max">
-                                {selectedEmployee?.user?.fullName || 'N/A'}
-                              </span>
+              {employeesLoading || factorLoading ? (
+                <div className="h-40">
+                  <Loader />
+                </div>
+              ) : (
+                <>
+                  {departmentFactors && departmentFactors.length > 0 && (
+                    <div className="box-shadow rounded-lg mx-1 py-2 pb-4 mb-5">
+                      <div></div>
+                      {selectedEmployee && (
+                        <div className="rounded-lg w-full px-3 py-2">
+                          <div className="flex justify-between mb-3">
+                            <div className="flex gap-3">
+                              <Avatar className="border border-primary">
+                                <AvatarFallback>
+                                  <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
+                                </AvatarFallback>
+                              </Avatar>
+                              <div className="flex flex-col">
+                                <span className="text-xs font-bold w-max">{selectedEmployee.employeeId}</span>
+                                <span className="text-xs text-[#5c5b5b] w-max">
+                                  {selectedEmployee?.user?.fullName || 'N/A'}
+                                </span>
+                              </div>
                             </div>
+                            <span className="text-xs text-green-500 bg-green-100 rounded-2xl h-8 px-4 pt-2 text-center">
+                              Active
+                            </span>
                           </div>
-                          <span className="text-xs text-green-500 bg-green-100 rounded-2xl h-8 px-4 pt-2 text-center">
-                            Active
-                          </span>
                         </div>
-                      </div>
-                    )}
-                    <div className="pb-2 px-4">
-                      <p className="text-xs font-semibold mb-3">Add employee skills rating</p>
-                      {departmentFactors?.map((item, index) => {
-                        const options = getRatingValues(item);
-                        return (
-                          <div key={index} className="flex items-center justify-between py-2 last:border-none">
-                            <p className="text-gray-700 text-xs break-words w-1/2">
-                              {index + 1}. {item?.ratingFactor?.factor?.name}
-                            </p>
-                            <div className="w-[45%]">
-                              <SelectField
-                                name={`ratingValues.${index}`}
-                                control={form.control}
-                                options={options}
-                                placeholder="Select"
-                              />
+                      )}
+                      <div className="pb-2 px-4">
+                        <p className="text-xs font-semibold mb-3">Add employee skills rating</p>
+                        {departmentFactors?.map((item, index) => {
+                          const options = getRatingValues(item);
+                          return (
+                            <div key={index} className="flex items-center justify-between py-2 last:border-none">
+                              <p className="text-gray-700 text-xs break-words w-1/2">
+                                {index + 1}. {item?.ratingFactor?.factor?.name}
+                              </p>
+                              <div className="w-[45%]">
+                                <SelectField
+                                  name={`ratingValues.${index}`}
+                                  control={form.control}
+                                  options={options}
+                                  placeholder="Select"
+                                />
+                              </div>
                             </div>
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                      </div>
+                      <div className="px-4">
+                        <p className="text-xs font-semibold mb-1">Comments/Reviews</p>
+                        <TextAreaField name="comment" control={form.control} rows={5} placeholder="Comments" />
+                      </div>
                     </div>
-                    <div className="px-4">
-                      <p className="text-xs font-semibold mb-1">Comments/Reviews</p>
-                      <TextAreaField name="comment" control={form.control} rows={5} placeholder="Comments" />
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
+                  )}
+                </>
+              )}
 
-            {form.watch('employeeId') && departmentFactors && departmentFactors.length <= 0 && (
-              <Typography variant="body" className="text-gray-800 text-center mb-3">
-                Factors not Available
-              </Typography>
-            )}
+              {form.watch('employeeId') && departmentFactors && departmentFactors.length <= 0 && (
+                <Typography variant="body" className="text-gray-800 text-center mb-3">
+                  Factors not Available
+                </Typography>
+              )}
 
-            <div className="w-full flex justify-center items-center">
-              <LoadingButton
-                disabled={departmentFactors?.length === 0}
-                isLoading={requestLoading}
-                className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
-              >
-                Add Rating
-              </LoadingButton>
-            </div>
-          </form>
-        </Form>
-      </div>
-    </CustomDialog>
-  );
+              <div className="w-full flex justify-center items-center">
+                <LoadingButton
+                  disabled={departmentFactors?.length === 0}
+                  isLoading={requestLoading}
+                  className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
+                >
+                  Add Rating
+                </LoadingButton>
+              </div>
+            </form>
+          </Form>
+        </div>
+      </CustomDialog>
+    );
 };
 
 export default AddEmployeeRating;

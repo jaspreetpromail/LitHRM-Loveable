@@ -1,0 +1,1617 @@
+{
+    "isSuccess": true,
+    "items": [
+        {
+            "id": "683d4a62e9e132f1ae736529",
+            "name": "salaries.update",
+            "createdAt": "2025-06-02T06:53:22.321Z",
+            "updatedAt": "2025-06-02T06:53:22.321Z",
+            "module": "salaries",
+            "label": "Update Salary",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736513",
+            "name": "documents.search",
+            "createdAt": "2025-06-02T06:53:22.284Z",
+            "updatedAt": "2025-06-02T06:53:22.284Z",
+            "module": "documents",
+            "label": "View Documents",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736515",
+            "name": "salaryStructureTypes.get",
+            "createdAt": "2025-06-02T06:53:22.287Z",
+            "updatedAt": "2025-06-02T06:53:22.287Z",
+            "module": "salaryStructureTypes",
+            "label": "Get Salary Structure Type",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736517",
+            "name": "salaryStructureTypes.update",
+            "createdAt": "2025-06-02T06:53:22.290Z",
+            "updatedAt": "2025-06-02T06:53:22.290Z",
+            "module": "salaryStructureTypes",
+            "label": "Update Salary Structure Type",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736519",
+            "name": "salaryStructureTypes.delete",
+            "createdAt": "2025-06-02T06:53:22.296Z",
+            "updatedAt": "2025-06-02T06:53:22.296Z",
+            "module": "salaryStructureTypes",
+            "label": "Delete Salary Structure Type",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae73651b",
+            "name": "salaryStructureTypes.create",
+            "createdAt": "2025-06-02T06:53:22.300Z",
+            "updatedAt": "2025-06-02T06:53:22.300Z",
+            "module": "salaryStructureTypes",
+            "label": "Create Salary Structure Type",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae73651d",
+            "name": "salaryStructureTypes.search",
+            "createdAt": "2025-06-02T06:53:22.302Z",
+            "updatedAt": "2025-06-02T06:53:22.302Z",
+            "module": "salaryStructureTypes",
+            "label": "View Salary Structure Types",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a62e9e132f1ae73651f",
+            "name": "salaryStructureTypes.updateComponent",
+            "createdAt": "2025-06-02T06:53:22.310Z",
+            "updatedAt": "2025-06-02T06:53:22.310Z",
+            "module": "salaryStructureTypes",
+            "label": "Update Component in Structure",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736521",
+            "name": "salaryStructureTypes.deleteComponent",
+            "createdAt": "2025-06-02T06:53:22.312Z",
+            "updatedAt": "2025-06-02T06:53:22.312Z",
+            "module": "salaryStructureTypes",
+            "label": "Delete Component from Structure",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736523",
+            "name": "salaryStructureTypes.addComponent",
+            "createdAt": "2025-06-02T06:53:22.315Z",
+            "updatedAt": "2025-06-02T06:53:22.315Z",
+            "module": "salaryStructureTypes",
+            "label": "Add Component to Structure",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736525",
+            "name": "salaryStructureTypes.assignStructure",
+            "createdAt": "2025-06-02T06:53:22.317Z",
+            "updatedAt": "2025-06-02T06:53:22.317Z",
+            "module": "salaryStructureTypes",
+            "label": "Assign Structure to Employee",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736527",
+            "name": "salaries.get",
+            "createdAt": "2025-06-02T06:53:22.319Z",
+            "updatedAt": "2025-06-02T06:53:22.319Z",
+            "module": "salaries",
+            "label": "Get Salary",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736511",
+            "name": "documents.create",
+            "createdAt": "2025-06-02T06:53:22.282Z",
+            "updatedAt": "2025-06-02T06:53:22.282Z",
+            "module": "documents",
+            "label": "Create Document",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae73652b",
+            "name": "salaries.delete",
+            "createdAt": "2025-06-02T06:53:22.323Z",
+            "updatedAt": "2025-06-02T06:53:22.323Z",
+            "module": "salaries",
+            "label": "Delete Salary",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae73652d",
+            "name": "salaries.create",
+            "createdAt": "2025-06-02T06:53:22.327Z",
+            "updatedAt": "2025-06-02T06:53:22.327Z",
+            "module": "salaries",
+            "label": "Create Salary",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae73652f",
+            "name": "salaries.search",
+            "createdAt": "2025-06-02T06:53:22.332Z",
+            "updatedAt": "2025-06-02T06:53:22.332Z",
+            "module": "salaries",
+            "label": "View Salaries",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736531",
+            "name": "salaries.createSalary",
+            "createdAt": "2025-06-02T06:53:22.336Z",
+            "updatedAt": "2025-06-02T06:53:22.336Z",
+            "module": "salaries",
+            "label": "Create Salary for Profile",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736533",
+            "name": "salaries.generateMultipleSalary",
+            "createdAt": "2025-06-02T06:53:22.338Z",
+            "updatedAt": "2025-06-02T06:53:22.338Z",
+            "module": "salaries",
+            "label": "Generate Multiple Salaries",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736535",
+            "name": "assetDetails.create",
+            "createdAt": "2025-06-02T06:53:22.347Z",
+            "updatedAt": "2025-06-02T06:53:22.347Z",
+            "module": "assetDetails",
+            "label": "Create Asset Detail",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736537",
+            "name": "assetDetails.search",
+            "createdAt": "2025-06-02T06:53:22.349Z",
+            "updatedAt": "2025-06-02T06:53:22.349Z",
+            "module": "assetDetails",
+            "label": "View Assets/Access",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736539",
+            "name": "assetDetails.delete",
+            "createdAt": "2025-06-02T06:53:22.353Z",
+            "updatedAt": "2025-06-02T06:53:22.353Z",
+            "module": "assetDetails",
+            "label": "Delete Asset Detail",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae73653b",
+            "name": "assetDetails.get",
+            "createdAt": "2025-06-02T06:53:22.355Z",
+            "updatedAt": "2025-06-02T06:53:22.355Z",
+            "module": "assetDetails",
+            "label": "Get Asset Detail",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae73653d",
+            "name": "assetDetails.update",
+            "createdAt": "2025-06-02T06:53:22.358Z",
+            "updatedAt": "2025-06-02T06:53:22.358Z",
+            "module": "assetDetails",
+            "label": "Update Asset Detail",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364fb",
+            "name": "leaveBalances.delete",
+            "createdAt": "2025-06-02T06:53:22.245Z",
+            "updatedAt": "2025-06-02T06:53:22.245Z",
+            "module": "leaveBalances",
+            "label": "Delete Leave Balance",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364e7",
+            "name": "workWeekAndShifts.search",
+            "createdAt": "2025-06-02T06:53:22.211Z",
+            "updatedAt": "2025-06-02T06:53:22.211Z",
+            "module": "workWeekAndShifts",
+            "label": "View Work Week and Shifts",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364e9",
+            "name": "attendances.get",
+            "createdAt": "2025-06-02T06:53:22.213Z",
+            "updatedAt": "2025-06-02T06:53:22.213Z",
+            "module": "attendances",
+            "label": "Get Attendance",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364eb",
+            "name": "leaves.assignLeave",
+            "createdAt": "2025-06-02T06:53:22.219Z",
+            "updatedAt": "2025-06-02T06:53:22.219Z",
+            "module": "leaves",
+            "label": "Assign Leave",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364ed",
+            "name": "attendances.delete",
+            "createdAt": "2025-06-02T06:53:22.224Z",
+            "updatedAt": "2025-06-02T06:53:22.224Z",
+            "module": "attendances",
+            "label": "Delete Attendance",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364ef",
+            "name": "attendances.search",
+            "createdAt": "2025-06-02T06:53:22.228Z",
+            "updatedAt": "2025-06-02T06:53:22.228Z",
+            "module": "attendances",
+            "label": "View Attendance",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364f1",
+            "name": "attendances.importAttendance",
+            "createdAt": "2025-06-02T06:53:22.231Z",
+            "updatedAt": "2025-06-02T06:53:22.231Z",
+            "module": "attendances",
+            "label": "Import Attendance",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364f3",
+            "name": "attendances.create",
+            "createdAt": "2025-06-02T06:53:22.233Z",
+            "updatedAt": "2025-06-02T06:53:22.233Z",
+            "module": "attendances",
+            "label": "Create Attendance",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364f5",
+            "name": "attendances.employeeAttendance",
+            "createdAt": "2025-06-02T06:53:22.237Z",
+            "updatedAt": "2025-06-02T06:53:22.237Z",
+            "module": "attendances",
+            "label": "Get Employee Attendance",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364f7",
+            "name": "leaveBalances.get",
+            "createdAt": "2025-06-02T06:53:22.239Z",
+            "updatedAt": "2025-06-02T06:53:22.239Z",
+            "module": "leaveBalances",
+            "label": "Get Leave Balance",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364f9",
+            "name": "leaveBalances.update",
+            "createdAt": "2025-06-02T06:53:22.242Z",
+            "updatedAt": "2025-06-02T06:53:22.242Z",
+            "module": "leaveBalances",
+            "label": "Update Leave Balance",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae73653f",
+            "name": "incentives.get",
+            "createdAt": "2025-06-02T06:53:22.361Z",
+            "updatedAt": "2025-06-02T06:53:22.361Z",
+            "module": "incentives",
+            "label": "Get Incentive",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364fd",
+            "name": "leaveBalances.create",
+            "createdAt": "2025-06-02T06:53:22.247Z",
+            "updatedAt": "2025-06-02T06:53:22.247Z",
+            "module": "leaveBalances",
+            "label": "Create Leave Balance",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364ff",
+            "name": "leaveBalances.search",
+            "createdAt": "2025-06-02T06:53:22.249Z",
+            "updatedAt": "2025-06-02T06:53:22.249Z",
+            "module": "leaveBalances",
+            "label": "View Leave Balances",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736501",
+            "name": "leaveRules.get",
+            "createdAt": "2025-06-02T06:53:22.255Z",
+            "updatedAt": "2025-06-02T06:53:22.255Z",
+            "module": "leaveRules",
+            "label": "Get Leave Rule",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736503",
+            "name": "leaveRules.update",
+            "createdAt": "2025-06-02T06:53:22.260Z",
+            "updatedAt": "2025-06-02T06:53:22.260Z",
+            "module": "leaveRules",
+            "label": "Update Leave Rule",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736505",
+            "name": "leaveRules.delete",
+            "createdAt": "2025-06-02T06:53:22.264Z",
+            "updatedAt": "2025-06-02T06:53:22.264Z",
+            "module": "leaveRules",
+            "label": "Delete Leave Rule",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736507",
+            "name": "leaveRules.create",
+            "createdAt": "2025-06-02T06:53:22.266Z",
+            "updatedAt": "2025-06-02T06:53:22.266Z",
+            "module": "leaveRules",
+            "label": "Create Leave Rule",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736509",
+            "name": "leaveRules.search",
+            "createdAt": "2025-06-02T06:53:22.273Z",
+            "updatedAt": "2025-06-02T06:53:22.273Z",
+            "module": "leaveRules",
+            "label": "View Leave Rules",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a62e9e132f1ae73650b",
+            "name": "documents.get",
+            "createdAt": "2025-06-02T06:53:22.275Z",
+            "updatedAt": "2025-06-02T06:53:22.275Z",
+            "module": "documents",
+            "label": "Get Document",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae73650d",
+            "name": "documents.update",
+            "createdAt": "2025-06-02T06:53:22.278Z",
+            "updatedAt": "2025-06-02T06:53:22.278Z",
+            "module": "documents",
+            "label": "Update Document",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae73650f",
+            "name": "documents.delete",
+            "createdAt": "2025-06-02T06:53:22.280Z",
+            "updatedAt": "2025-06-02T06:53:22.280Z",
+            "module": "documents",
+            "label": "Delete Document",
+            "type": "both"
+        },
+        {
+            "id": "6878ab8b66282c23f6e2db6b",
+            "name": "applications.stagesListCards",
+            "createdAt": "2025-07-17T07:51:39.201Z",
+            "updatedAt": "2025-07-17T09:11:46.840Z",
+            "module": "applications",
+            "label": "View Stages List",
+            "type": "both"
+        },
+        {
+            "id": "687635a7c7f2f0266cef93cc",
+            "name": "applications.create",
+            "createdAt": "2025-07-15T11:04:07.343Z",
+            "updatedAt": "2025-07-15T11:04:07.343Z",
+            "module": "applications",
+            "label": "Create Application",
+            "type": "both"
+        },
+        {
+            "id": "687635a7c7f2f0266cef93ce",
+            "name": "jobs.get",
+            "createdAt": "2025-07-15T11:04:07.344Z",
+            "updatedAt": "2025-07-15T12:22:52.409Z",
+            "module": "jobs",
+            "label": "Get Job",
+            "type": "both"
+        },
+        {
+            "id": "687635a7c7f2f0266cef93d0",
+            "name": "jobs.create",
+            "createdAt": "2025-07-15T11:04:07.346Z",
+            "updatedAt": "2025-07-15T12:22:50.581Z",
+            "module": "jobs",
+            "label": "Create Job",
+            "type": "both"
+        },
+        {
+            "id": "687635a9c7f2f0266cef944a",
+            "name": "applications.search",
+            "createdAt": "2025-07-15T11:04:09.228Z",
+            "updatedAt": "2025-07-15T11:04:09.228Z",
+            "module": "applications",
+            "label": "View Applications",
+            "type": "ui"
+        },
+        {
+            "id": "687635a9c7f2f0266cef944f",
+            "name": "applications.update",
+            "createdAt": "2025-07-15T11:04:09.235Z",
+            "updatedAt": "2025-07-15T11:04:09.235Z",
+            "module": "applications",
+            "label": "Update Application",
+            "type": "both"
+        },
+        {
+            "id": "687635a9c7f2f0266cef9453",
+            "name": "jobs.search",
+            "createdAt": "2025-07-15T11:04:09.240Z",
+            "updatedAt": "2025-07-15T12:22:52.453Z",
+            "module": "jobs",
+            "label": "View Jobs",
+            "type": "ui"
+        },
+        {
+            "id": "687635a9c7f2f0266cef9457",
+            "name": "jobs.update",
+            "createdAt": "2025-07-15T11:04:09.247Z",
+            "updatedAt": "2025-07-15T12:22:53.408Z",
+            "module": "jobs",
+            "label": "Update Job",
+            "type": "both"
+        },
+        {
+            "id": "687635aac7f2f0266cef9494",
+            "name": "applications.delete",
+            "createdAt": "2025-07-15T11:04:10.225Z",
+            "updatedAt": "2025-07-15T11:04:10.225Z",
+            "module": "applications",
+            "label": "Delete Application",
+            "type": "both"
+        },
+        {
+            "id": "687635aac7f2f0266cef9497",
+            "name": "jobs.delete",
+            "createdAt": "2025-07-15T11:04:10.238Z",
+            "updatedAt": "2025-07-15T12:22:53.523Z",
+            "module": "jobs",
+            "label": "Delete Job",
+            "type": "both"
+        },
+        {
+            "id": "6876481aa76d95ae92f8b94f",
+            "name": "applications.createInterviewRound",
+            "createdAt": "2025-07-15T12:22:50.586Z",
+            "updatedAt": "2025-07-15T12:22:50.586Z",
+            "module": "applications",
+            "label": "Create Interview Round",
+            "type": "both"
+        },
+        {
+            "id": "68764e20137c132ef1cbcf09",
+            "name": "applications.updateInterviewRound",
+            "createdAt": "2025-07-15T12:48:32.389Z",
+            "updatedAt": "2025-07-15T12:48:32.389Z",
+            "module": "applications",
+            "label": "Update Interview Round",
+            "type": "both"
+        },
+        {
+            "id": "687635a7c7f2f0266cef93c8",
+            "name": "applications.get",
+            "createdAt": "2025-07-15T11:04:07.335Z",
+            "updatedAt": "2025-07-15T11:04:07.335Z",
+            "module": "applications",
+            "label": "Get Application",
+            "type": "both"
+        },
+        {
+            "id": "6878be52fe99f54d148d2d20",
+            "name": "applications.createStageCard",
+            "createdAt": "2025-07-17T09:11:46.831Z",
+            "updatedAt": "2025-07-17T09:11:46.831Z",
+            "module": "applications",
+            "label": "Create Stage Card",
+            "type": "both"
+        },
+        {
+            "id": "6878da5a71d0a6256385bfb7",
+            "name": "applications.dragAndDropStageRound",
+            "createdAt": "2025-07-17T11:11:22.213Z",
+            "updatedAt": "2025-07-17T11:11:22.213Z",
+            "module": "applications",
+            "label": "Change Stage of Round",
+            "type": "both"
+        },
+        {
+            "id": "687e231fece2ad03e3d8e9da",
+            "name": "users.updateRole",
+            "createdAt": "2025-07-21T11:23:11.851Z",
+            "updatedAt": "2025-07-24T08:14:47.015Z",
+            "module": "users",
+            "label": "Assign Role to Employee",
+            "type": "both"
+        },
+        {
+            "id": "6882105126a000b6efb791b2",
+            "name": "templates.get",
+            "createdAt": "2025-07-24T10:52:01.711Z",
+            "updatedAt": "2025-07-24T10:52:01.711Z",
+            "module": "templates",
+            "label": "Get template",
+            "type": "both"
+        },
+        {
+            "id": "6882105126a000b6efb791b4",
+            "name": "templates.update",
+            "createdAt": "2025-07-24T10:52:01.762Z",
+            "updatedAt": "2025-07-24T10:52:01.762Z",
+            "module": "templates",
+            "label": "Update template",
+            "type": "both"
+        },
+        {
+            "id": "6882105126a000b6efb791b6",
+            "name": "templates.delete",
+            "createdAt": "2025-07-24T10:52:01.805Z",
+            "updatedAt": "2025-07-24T10:52:01.805Z",
+            "module": "templates",
+            "label": "Delete template",
+            "type": "both"
+        },
+        {
+            "id": "6882105126a000b6efb791b8",
+            "name": "templates.create",
+            "createdAt": "2025-07-24T10:52:01.847Z",
+            "updatedAt": "2025-07-24T10:52:01.847Z",
+            "module": "templates",
+            "label": "Create template",
+            "type": "both"
+        },
+        {
+            "id": "6882105126a000b6efb791ba",
+            "name": "templates.search",
+            "createdAt": "2025-07-24T10:52:01.888Z",
+            "updatedAt": "2025-07-24T10:52:01.888Z",
+            "module": "templates",
+            "label": "View template",
+            "type": "ui"
+        },
+        {
+            "id": "68871f9949fdaf30d5e77364",
+            "name": "users.activateUser",
+            "createdAt": "2025-07-28T06:58:33.042Z",
+            "updatedAt": "2025-07-28T06:58:33.042Z",
+            "module": "users",
+            "label": "Activate User",
+            "type": "both"
+        },
+        {
+            "id": "68887d29bfb9b6fa33213957",
+            "name": "leaves.createLeaveByAdmin",
+            "createdAt": "2025-07-29T07:50:01.217Z",
+            "updatedAt": "2025-07-29T07:50:01.217Z",
+            "module": "leaves",
+            "label": "Create Leave By Admin",
+            "type": "both"
+        },
+        {
+            "id": "683d4a63e9e132f1ae73657f",
+            "name": "incentives.create",
+            "createdAt": "2025-06-02T06:53:23.196Z",
+            "updatedAt": "2025-06-02T06:53:23.196Z",
+            "module": "incentives",
+            "label": "Create Incentive",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736541",
+            "name": "incentives.update",
+            "createdAt": "2025-06-02T06:53:22.363Z",
+            "updatedAt": "2025-06-02T06:53:22.363Z",
+            "module": "incentives",
+            "label": "Update Incentive",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736543",
+            "name": "policies.delete",
+            "createdAt": "2025-06-02T06:53:22.366Z",
+            "updatedAt": "2025-06-02T06:53:22.366Z",
+            "module": "policies",
+            "label": "Delete Policy",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736545",
+            "name": "incentives.delete",
+            "createdAt": "2025-06-02T06:53:22.368Z",
+            "updatedAt": "2025-06-02T06:53:22.368Z",
+            "module": "incentives",
+            "label": "Delete Incentive",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736547",
+            "name": "incentives.search",
+            "createdAt": "2025-06-02T06:53:22.372Z",
+            "updatedAt": "2025-06-02T06:53:22.372Z",
+            "module": "incentives",
+            "label": "View Incentives",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736549",
+            "name": "customizations.get",
+            "createdAt": "2025-06-02T06:53:22.374Z",
+            "updatedAt": "2025-06-02T06:53:22.374Z",
+            "module": "customizations",
+            "label": "Get Customization",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae73654b",
+            "name": "customizations.update",
+            "createdAt": "2025-06-02T06:53:22.376Z",
+            "updatedAt": "2025-06-02T06:53:22.376Z",
+            "module": "customizations",
+            "label": "Update Customization",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae73654d",
+            "name": "customizations.delete",
+            "createdAt": "2025-06-02T06:53:22.383Z",
+            "updatedAt": "2025-06-02T06:53:22.383Z",
+            "module": "customizations",
+            "label": "Delete Customization",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae73654f",
+            "name": "customizations.create",
+            "createdAt": "2025-06-02T06:53:22.386Z",
+            "updatedAt": "2025-06-02T06:53:22.386Z",
+            "module": "customizations",
+            "label": "Create Customization",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae736551",
+            "name": "customizations.search",
+            "createdAt": "2025-06-02T06:53:22.390Z",
+            "updatedAt": "2025-06-02T06:53:22.390Z",
+            "module": "customizations",
+            "label": "View Customizations",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a63e9e132f1ae73656d",
+            "name": "attendances.update",
+            "createdAt": "2025-06-02T06:53:23.141Z",
+            "updatedAt": "2025-06-02T06:53:23.141Z",
+            "module": "attendances",
+            "label": "Update Attendance",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364e5",
+            "name": "workWeekAndShifts.create",
+            "createdAt": "2025-06-02T06:53:22.209Z",
+            "updatedAt": "2025-06-02T06:53:22.209Z",
+            "module": "workWeekAndShifts",
+            "label": "Create Work Week and Shift",
+            "type": "both"
+        },
+        {
+            "id": "68513a4e8ff2289aa6c57f66",
+            "name": "customizations.viewCustomization",
+            "createdAt": "2025-06-17T09:50:06.441Z",
+            "updatedAt": "2025-06-17T10:08:13.456Z",
+            "module": "customizations",
+            "label": "view customization",
+            "type": "ui"
+        },
+        {
+            "id": "68513f3b852f8b4ecfd47f42",
+            "name": "customizations.getCustomizationSettings",
+            "createdAt": "2025-06-17T10:11:07.599Z",
+            "updatedAt": "2025-06-17T10:34:32.169Z",
+            "module": "customizations",
+            "label": "Get customization settings",
+            "type": "ui"
+        },
+        {
+            "id": "685255629ecdbf51a4714112",
+            "name": "plans.search",
+            "createdAt": "2025-06-18T05:57:54.199Z",
+            "updatedAt": "2025-06-18T05:57:54.199Z",
+            "module": "plans",
+            "label": "View plan",
+            "type": "ui"
+        },
+        {
+            "id": "685e7a2d509bb50dbb5f8d46",
+            "name": "profiles.importEmployees",
+            "createdAt": "2025-06-27T11:02:05.163Z",
+            "updatedAt": "2025-07-25T04:45:47.636Z",
+            "module": "profiles",
+            "label": "Import profiles excel file",
+            "type": "both"
+        },
+        {
+            "id": "6867bf3e4c42d425e88ab6bb",
+            "name": "cardLists.get",
+            "createdAt": "2025-07-04T11:47:10.908Z",
+            "updatedAt": "2025-07-04T11:47:10.908Z",
+            "module": "cardLists",
+            "label": "Get cardList",
+            "type": "both"
+        },
+        {
+            "id": "6867bf3e4c42d425e88ab6be",
+            "name": "cardLists.create",
+            "createdAt": "2025-07-04T11:47:10.915Z",
+            "updatedAt": "2025-07-04T11:47:10.915Z",
+            "module": "cardLists",
+            "label": "Create cardList",
+            "type": "both"
+        },
+        {
+            "id": "6867bf404c42d425e88ab736",
+            "name": "cardLists.search",
+            "createdAt": "2025-07-04T11:47:12.815Z",
+            "updatedAt": "2025-07-04T11:47:12.815Z",
+            "module": "cardLists",
+            "label": "View cardLists",
+            "type": "ui"
+        },
+        {
+            "id": "6867bf414c42d425e88ab772",
+            "name": "cardLists.update",
+            "createdAt": "2025-07-04T11:47:13.015Z",
+            "updatedAt": "2025-07-04T11:47:13.015Z",
+            "module": "cardLists",
+            "label": "Update cardList",
+            "type": "both"
+        },
+        {
+            "id": "6867bf414c42d425e88ab779",
+            "name": "cardLists.delete",
+            "createdAt": "2025-07-04T11:47:13.868Z",
+            "updatedAt": "2025-07-04T11:47:13.868Z",
+            "module": "cardLists",
+            "label": "Delete cardList",
+            "type": "both"
+        },
+        {
+            "id": "6867c9ea5420d37de0ea5668",
+            "name": "projectTasks.dragAndDropTask",
+            "createdAt": "2025-07-04T12:32:42.988Z",
+            "updatedAt": "2025-07-04T12:32:42.988Z",
+            "module": "projectTasks",
+            "label": "Update Task Status",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736475",
+            "name": "departments.get",
+            "createdAt": "2025-06-02T06:53:21.412Z",
+            "updatedAt": "2025-06-02T06:53:21.412Z",
+            "module": "departments",
+            "label": "Get Department",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae73645d",
+            "name": "leaves.delete",
+            "createdAt": "2025-06-02T06:53:21.353Z",
+            "updatedAt": "2025-06-02T06:53:21.353Z",
+            "module": "leaves",
+            "label": "Delete Leave",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae73645f",
+            "name": "leaves.create",
+            "createdAt": "2025-06-02T06:53:21.357Z",
+            "updatedAt": "2025-06-02T06:53:21.357Z",
+            "module": "leaves",
+            "label": "Create Leave",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736461",
+            "name": "leaves.search",
+            "createdAt": "2025-06-02T06:53:21.360Z",
+            "updatedAt": "2025-06-02T06:53:21.360Z",
+            "module": "leaves",
+            "label": "View Leaves",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736463",
+            "name": "leaves.approveLeave",
+            "createdAt": "2025-06-02T06:53:21.372Z",
+            "updatedAt": "2025-06-02T06:53:21.372Z",
+            "module": "leaves",
+            "label": "Approve Leave",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736465",
+            "name": "leaves.rejectLeave",
+            "createdAt": "2025-06-02T06:53:21.375Z",
+            "updatedAt": "2025-06-02T06:53:21.375Z",
+            "module": "leaves",
+            "label": "Reject Leave",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736467",
+            "name": "leaves.dashboardSearch",
+            "createdAt": "2025-06-02T06:53:21.391Z",
+            "updatedAt": "2025-06-02T06:53:21.391Z",
+            "module": "leaves",
+            "label": "Dashboard Leave Search",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae73646b",
+            "name": "holidays.get",
+            "createdAt": "2025-06-02T06:53:21.396Z",
+            "updatedAt": "2025-06-02T06:53:21.396Z",
+            "module": "holidays",
+            "label": "Get Holiday",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae73646d",
+            "name": "holidays.update",
+            "createdAt": "2025-06-02T06:53:21.399Z",
+            "updatedAt": "2025-06-02T06:53:21.399Z",
+            "module": "holidays",
+            "label": "Update Holiday",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae73646f",
+            "name": "holidays.delete",
+            "createdAt": "2025-06-02T06:53:21.402Z",
+            "updatedAt": "2025-06-02T06:53:21.402Z",
+            "module": "holidays",
+            "label": "Delete Holiday",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736471",
+            "name": "leaves.cancelLeave",
+            "createdAt": "2025-06-02T06:53:21.405Z",
+            "updatedAt": "2025-06-02T06:53:21.405Z",
+            "module": "leaves",
+            "label": "Cancel Leave",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736473",
+            "name": "holidays.create",
+            "createdAt": "2025-06-02T06:53:21.409Z",
+            "updatedAt": "2025-06-02T06:53:21.409Z",
+            "module": "holidays",
+            "label": "Create Holiday",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae73645b",
+            "name": "leaves.update",
+            "createdAt": "2025-06-02T06:53:21.351Z",
+            "updatedAt": "2025-06-02T06:53:21.351Z",
+            "module": "leaves",
+            "label": "Update Leave",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736477",
+            "name": "holidays.search",
+            "createdAt": "2025-06-02T06:53:21.415Z",
+            "updatedAt": "2025-06-02T06:53:21.415Z",
+            "module": "holidays",
+            "label": "View Holidays",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736479",
+            "name": "departments.update",
+            "createdAt": "2025-06-02T06:53:21.427Z",
+            "updatedAt": "2025-06-02T06:53:21.427Z",
+            "module": "departments",
+            "label": "Update Department",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae73647b",
+            "name": "departments.delete",
+            "createdAt": "2025-06-02T06:53:21.430Z",
+            "updatedAt": "2025-06-02T06:53:21.430Z",
+            "module": "departments",
+            "label": "Delete Department",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae73647d",
+            "name": "departments.create",
+            "createdAt": "2025-06-02T06:53:21.433Z",
+            "updatedAt": "2025-06-02T06:53:21.433Z",
+            "module": "departments",
+            "label": "Create Department",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae73647f",
+            "name": "departments.search",
+            "createdAt": "2025-06-02T06:53:21.436Z",
+            "updatedAt": "2025-06-02T06:53:21.436Z",
+            "module": "departments",
+            "label": "View Departments",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736481",
+            "name": "ratingFactors.create",
+            "createdAt": "2025-06-02T06:53:21.440Z",
+            "updatedAt": "2025-06-02T06:53:21.440Z",
+            "module": "ratingFactors",
+            "label": "Create Rating Factor",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736483",
+            "name": "ratingFactors.update",
+            "createdAt": "2025-06-02T06:53:21.445Z",
+            "updatedAt": "2025-06-02T06:53:21.445Z",
+            "module": "ratingFactors",
+            "label": "Update Rating Factor",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736485",
+            "name": "ratingFactors.search",
+            "createdAt": "2025-06-02T06:53:21.447Z",
+            "updatedAt": "2025-06-02T06:53:21.447Z",
+            "module": "ratingFactors",
+            "label": "View Rating Factors",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736487",
+            "name": "ratingFactors.delete",
+            "createdAt": "2025-06-02T06:53:21.450Z",
+            "updatedAt": "2025-06-02T06:53:21.450Z",
+            "module": "ratingFactors",
+            "label": "Delete Rating Factor",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736489",
+            "name": "ratingFactors.get",
+            "createdAt": "2025-06-02T06:53:21.462Z",
+            "updatedAt": "2025-06-02T06:53:21.462Z",
+            "module": "ratingFactors",
+            "label": "Get Rating Factor",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736425",
+            "name": "profiles.delete",
+            "createdAt": "2025-06-02T06:53:21.211Z",
+            "updatedAt": "2025-06-02T06:53:21.211Z",
+            "module": "profiles",
+            "label": "Profiles Delete",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736411",
+            "name": "users.update",
+            "createdAt": "2025-06-02T06:53:21.152Z",
+            "updatedAt": "2025-06-02T06:53:21.152Z",
+            "module": "users",
+            "label": "Update User",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736413",
+            "name": "users.delete",
+            "createdAt": "2025-06-02T06:53:21.156Z",
+            "updatedAt": "2025-06-02T06:53:21.156Z",
+            "module": "users",
+            "label": "Delete User",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736415",
+            "name": "users.search",
+            "createdAt": "2025-06-02T06:53:21.167Z",
+            "updatedAt": "2025-06-02T06:53:21.167Z",
+            "module": "users",
+            "label": "View Users",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736417",
+            "name": "users.create",
+            "createdAt": "2025-06-02T06:53:21.169Z",
+            "updatedAt": "2025-06-02T06:53:21.169Z",
+            "module": "users",
+            "label": "Create User",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736419",
+            "name": "users.resetPassword",
+            "createdAt": "2025-06-02T06:53:21.181Z",
+            "updatedAt": "2025-06-02T06:53:21.181Z",
+            "module": "users",
+            "label": "Reset User Password",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae73641b",
+            "name": "profiles.createAndUpdate",
+            "createdAt": "2025-06-02T06:53:21.183Z",
+            "updatedAt": "2025-06-02T06:53:21.183Z",
+            "module": "profiles",
+            "label": "Update Profile",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae73641d",
+            "name": "profiles.get",
+            "createdAt": "2025-06-02T06:53:21.199Z",
+            "updatedAt": "2025-06-02T06:53:21.199Z",
+            "module": "profiles",
+            "label": "View Profile",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae73641f",
+            "name": "profiles.checkUsername",
+            "createdAt": "2025-06-02T06:53:21.203Z",
+            "updatedAt": "2025-06-02T06:53:21.203Z",
+            "module": "profiles",
+            "label": "Check User Name",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736421",
+            "name": "profiles.getMyProfile",
+            "createdAt": "2025-06-02T06:53:21.206Z",
+            "updatedAt": "2025-06-02T06:53:21.206Z",
+            "module": "profiles",
+            "label": "My Profile",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736423",
+            "name": "profiles.update",
+            "createdAt": "2025-06-02T06:53:21.209Z",
+            "updatedAt": "2025-06-02T06:53:21.209Z",
+            "module": "profiles",
+            "label": "Update",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae73648b",
+            "name": "ratingValues.create",
+            "createdAt": "2025-06-02T06:53:21.466Z",
+            "updatedAt": "2025-06-02T06:53:21.466Z",
+            "module": "ratingValues",
+            "label": "Create Rating Value",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736427",
+            "name": "profiles.search",
+            "createdAt": "2025-06-02T06:53:21.216Z",
+            "updatedAt": "2025-06-02T06:53:21.216Z",
+            "module": "profiles",
+            "label": "View Profiles",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736433",
+            "name": "roles.get",
+            "createdAt": "2025-06-02T06:53:21.252Z",
+            "updatedAt": "2025-07-25T06:31:45.095Z",
+            "module": "roles",
+            "label": "Get Role",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736437",
+            "name": "roles.update",
+            "createdAt": "2025-06-02T06:53:21.259Z",
+            "updatedAt": "2025-07-25T06:31:45.113Z",
+            "module": "roles",
+            "label": "Update Role",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736439",
+            "name": "roles.delete",
+            "createdAt": "2025-06-02T06:53:21.266Z",
+            "updatedAt": "2025-07-25T06:31:45.121Z",
+            "module": "roles",
+            "label": "Delete Role",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae73643b",
+            "name": "roles.create",
+            "createdAt": "2025-06-02T06:53:21.277Z",
+            "updatedAt": "2025-07-25T06:31:45.129Z",
+            "module": "roles",
+            "label": "Create Role",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae73643d",
+            "name": "roles.search",
+            "createdAt": "2025-06-02T06:53:21.281Z",
+            "updatedAt": "2025-07-25T06:52:46.707Z",
+            "module": "roles",
+            "label": "Get List of Roles",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736453",
+            "name": "images.bulkUpload",
+            "createdAt": "2025-06-02T06:53:21.336Z",
+            "updatedAt": "2025-06-02T08:03:44.315Z",
+            "module": "images",
+            "label": "Bulk Upload Images",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736455",
+            "name": "images.delete",
+            "createdAt": "2025-06-02T06:53:21.339Z",
+            "updatedAt": "2025-06-02T08:03:44.318Z",
+            "module": "images",
+            "label": "Images Delete",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736457",
+            "name": "images.imageUpload",
+            "createdAt": "2025-06-02T06:53:21.343Z",
+            "updatedAt": "2025-06-02T08:03:44.310Z",
+            "module": "images",
+            "label": "Image Upload",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736459",
+            "name": "leaves.get",
+            "createdAt": "2025-06-02T06:53:21.348Z",
+            "updatedAt": "2025-06-02T06:53:21.348Z",
+            "module": "leaves",
+            "label": "Get Leave",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364cf",
+            "name": "projectTasks.delete",
+            "createdAt": "2025-06-02T06:53:22.170Z",
+            "updatedAt": "2025-06-02T06:53:22.170Z",
+            "module": "projectTasks",
+            "label": "Delete Project Task",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364bb",
+            "name": "policies.create",
+            "createdAt": "2025-06-02T06:53:22.133Z",
+            "updatedAt": "2025-06-02T06:53:22.133Z",
+            "module": "policies",
+            "label": "Create Policy",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364bd",
+            "name": "policies.search",
+            "createdAt": "2025-06-02T06:53:22.136Z",
+            "updatedAt": "2025-06-02T06:53:22.136Z",
+            "module": "policies",
+            "label": "View Policies",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364bf",
+            "name": "policies.getPolicyByCategory",
+            "createdAt": "2025-06-02T06:53:22.138Z",
+            "updatedAt": "2025-06-02T06:53:22.138Z",
+            "module": "policies",
+            "label": "Get Policy By Category",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364c1",
+            "name": "projects.update",
+            "createdAt": "2025-06-02T06:53:22.142Z",
+            "updatedAt": "2025-06-02T06:53:22.142Z",
+            "module": "projects",
+            "label": "Update Project",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364c3",
+            "name": "projects.get",
+            "createdAt": "2025-06-02T06:53:22.146Z",
+            "updatedAt": "2025-06-02T06:53:22.146Z",
+            "module": "projects",
+            "label": "Get Project",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364c5",
+            "name": "projects.delete",
+            "createdAt": "2025-06-02T06:53:22.148Z",
+            "updatedAt": "2025-06-02T06:53:22.148Z",
+            "module": "projects",
+            "label": "Delete Project",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364c7",
+            "name": "projects.create",
+            "createdAt": "2025-06-02T06:53:22.151Z",
+            "updatedAt": "2025-06-02T06:53:22.151Z",
+            "module": "projects",
+            "label": "Create Project",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364c9",
+            "name": "projects.search",
+            "createdAt": "2025-06-02T06:53:22.155Z",
+            "updatedAt": "2025-06-02T06:53:22.155Z",
+            "module": "projects",
+            "label": "View Projects",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364cb",
+            "name": "projectTasks.get",
+            "createdAt": "2025-06-02T06:53:22.165Z",
+            "updatedAt": "2025-06-02T06:53:22.165Z",
+            "module": "projectTasks",
+            "label": "Get Project Task",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364cd",
+            "name": "projectTasks.update",
+            "createdAt": "2025-06-02T06:53:22.167Z",
+            "updatedAt": "2025-06-02T06:53:22.167Z",
+            "module": "projectTasks",
+            "label": "Update Project Task",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364b7",
+            "name": "policies.update",
+            "createdAt": "2025-06-02T06:53:22.128Z",
+            "updatedAt": "2025-06-02T06:53:22.128Z",
+            "module": "policies",
+            "label": "Update Policy",
+            "type": "both" 
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364d1",
+            "name": "projectTasks.create",
+            "createdAt": "2025-06-02T06:53:22.173Z",
+            "updatedAt": "2025-06-02T06:53:22.173Z",
+            "module": "projectTasks",
+            "label": "Create Project Task",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364d3",
+            "name": "projectTasks.search",
+            "createdAt": "2025-06-02T06:53:22.175Z",
+            "updatedAt": "2025-06-02T06:53:22.175Z",
+            "module": "projectTasks",
+            "label": "View Project Tasks",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364d5",
+            "name": "leaveTypes.get",
+            "createdAt": "2025-06-02T06:53:22.178Z",
+            "updatedAt": "2025-06-02T06:53:22.178Z",
+            "module": "leaveTypes",
+            "label": "Get Leave Type",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364d7",
+            "name": "leaveTypes.delete",
+            "createdAt": "2025-06-02T06:53:22.187Z",
+            "updatedAt": "2025-06-02T06:53:22.187Z",
+            "module": "leaveTypes",
+            "label": "Delete Leave Type",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364d9",
+            "name": "leaveTypes.update",
+            "createdAt": "2025-06-02T06:53:22.189Z",
+            "updatedAt": "2025-06-02T06:53:22.189Z",
+            "module": "leaveTypes",
+            "label": "Update Leave Type",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364db",
+            "name": "leaveTypes.create",
+            "createdAt": "2025-06-02T06:53:22.192Z",
+            "updatedAt": "2025-06-02T06:53:22.192Z",
+            "module": "leaveTypes",
+            "label": "Create Leave Type",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364dd",
+            "name": "leaveTypes.search",
+            "createdAt": "2025-06-02T06:53:22.194Z",
+            "updatedAt": "2025-06-02T06:53:22.194Z",
+            "module": "leaveTypes",
+            "label": "View Leave Types",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364df",
+            "name": "workWeekAndShifts.get",
+            "createdAt": "2025-06-02T06:53:22.201Z",
+            "updatedAt": "2025-06-02T06:53:22.201Z",
+            "module": "workWeekAndShifts",
+            "label": "Get Work Week and Shift",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364e1",
+            "name": "workWeekAndShifts.update",
+            "createdAt": "2025-06-02T06:53:22.203Z",
+            "updatedAt": "2025-06-02T06:53:22.203Z",
+            "module": "workWeekAndShifts",
+            "label": "Update Work Week and Shift",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364e3",
+            "name": "workWeekAndShifts.delete",
+            "createdAt": "2025-06-02T06:53:22.206Z",
+            "updatedAt": "2025-06-02T06:53:22.206Z",
+            "module": "workWeekAndShifts",
+            "label": "Delete Work Week and Shift",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364a1",
+            "name": "designations.update",
+            "createdAt": "2025-06-02T06:53:22.077Z",
+            "updatedAt": "2025-06-02T06:53:22.077Z",
+            "module": "designations",
+            "label": "Update Designation",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae73648d",
+            "name": "ratingValues.search",
+            "createdAt": "2025-06-02T06:53:21.468Z",
+            "updatedAt": "2025-06-02T06:53:21.468Z",
+            "module": "ratingValues",
+            "label": "View Rating Values",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a61e9e132f1ae73648f",
+            "name": "ratingValues.update",
+            "createdAt": "2025-06-02T06:53:21.471Z",
+            "updatedAt": "2025-06-02T06:53:21.471Z",
+            "module": "ratingValues",
+            "label": "Update Rating Value",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736491",
+            "name": "ratingValues.delete",
+            "createdAt": "2025-06-02T06:53:21.474Z",
+            "updatedAt": "2025-06-02T06:53:21.474Z",
+            "module": "ratingValues",
+            "label": "Delete Rating Value",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736493",
+            "name": "ratingValues.get",
+            "createdAt": "2025-06-02T06:53:21.477Z",
+            "updatedAt": "2025-06-02T06:53:21.477Z",
+            "module": "ratingValues",
+            "label": "Get Rating Value",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736495",
+            "name": "departmentRatingFactors.create",
+            "createdAt": "2025-06-02T06:53:21.480Z",
+            "updatedAt": "2025-06-02T06:53:21.480Z",
+            "module": "departmentRatingFactors",
+            "label": "Create Department Rating Factor",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736497",
+            "name": "departmentRatingFactors.update",
+            "createdAt": "2025-06-02T06:53:21.486Z",
+            "updatedAt": "2025-06-02T06:53:21.486Z",
+            "module": "departmentRatingFactors",
+            "label": "Update Department Rating Factor",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae736499",
+            "name": "departmentRatingFactors.search",
+            "createdAt": "2025-06-02T06:53:21.492Z",
+            "updatedAt": "2025-06-02T06:53:21.492Z",
+            "module": "departmentRatingFactors",
+            "label": "View Department Rating Factors",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a61e9e132f1ae73649b",
+            "name": "departmentRatingFactors.delete",
+            "createdAt": "2025-06-02T06:53:21.498Z",
+            "updatedAt": "2025-06-02T06:53:21.498Z",
+            "module": "departmentRatingFactors",
+            "label": "Delete Department Rating Factor", 
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae73649d",
+            "name": "designations.get",
+            "createdAt": "2025-06-02T06:53:22.063Z",
+            "updatedAt": "2025-06-02T06:53:22.063Z",
+            "module": "designations",
+            "label": "Get Designation",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae73649f",
+            "name": "departmentRatingFactors.get",
+            "createdAt": "2025-06-02T06:53:22.070Z",
+            "updatedAt": "2025-06-02T06:53:22.070Z",
+            "module": "departmentRatingFactors",
+            "label": "Get Department Rating Factor",
+            "type": "both"
+        },
+        {
+            "id": "683d4a61e9e132f1ae73640f",
+            "name": "users.get",
+            "createdAt": "2025-06-02T06:53:21.149Z",
+            "updatedAt": "2025-06-02T06:53:21.149Z",
+            "module": "users",
+            "label": "Get User",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364a3",
+            "name": "designations.delete",
+            "createdAt": "2025-06-02T06:53:22.082Z",
+            "updatedAt": "2025-06-02T06:53:22.082Z",
+            "module": "designations",
+            "label": "Delete Designation",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364a5",
+            "name": "assignedRatings.search",
+            "createdAt": "2025-06-02T06:53:22.089Z",
+            "updatedAt": "2025-06-02T06:53:22.089Z",
+            "module": "assignedRatings",
+            "label": "View Assigned Ratings",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364a7",
+            "name": "departmentRatingFactors.getFactors",
+            "createdAt": "2025-06-02T06:53:22.095Z",
+            "updatedAt": "2025-06-02T06:53:22.095Z",
+            "module": "departmentRatingFactors",
+            "label": "Get Department Rating Factors List",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364a9",
+            "name": "designations.create",
+            "createdAt": "2025-06-02T06:53:22.098Z",
+            "updatedAt": "2025-06-02T06:53:22.098Z",
+            "module": "designations",
+            "label": "Create Designation", 
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364ab",
+            "name": "designations.search",
+            "createdAt": "2025-06-02T06:53:22.102Z",
+            "updatedAt": "2025-06-02T06:53:22.102Z",
+            "module": "designations",
+            "label": "View Designations",
+            "type": "ui"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364ad",
+            "name": "assignedRatings.create",
+            "createdAt": "2025-06-02T06:53:22.104Z",
+            "updatedAt": "2025-06-02T06:53:22.104Z",
+            "module": "assignedRatings",
+            "label": "Create Assigned Rating",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364af",
+            "name": "assignedRatings.update",
+            "createdAt": "2025-06-02T06:53:22.107Z",
+            "updatedAt": "2025-06-02T06:53:22.107Z",
+            "module": "assignedRatings",
+            "label": "Update Assigned Rating",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364b1",
+            "name": "assignedRatings.delete",
+            "createdAt": "2025-06-02T06:53:22.110Z",
+            "updatedAt": "2025-06-02T06:53:22.110Z",
+            "module": "assignedRatings",
+            "label": "Delete Assigned Rating",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364b3",
+            "name": "assignedRatings.get",
+            "createdAt": "2025-06-02T06:53:22.112Z",
+            "updatedAt": "2025-06-02T06:53:22.112Z",
+            "module": "assignedRatings",
+            "label": "Get Assigned Rating",
+            "type": "both"
+        },
+        {
+            "id": "683d4a62e9e132f1ae7364b5",
+            "name": "policies.get",
+            "createdAt": "2025-06-02T06:53:22.118Z",
+            "updatedAt": "2025-06-02T06:53:22.118Z",
+            "module": "policies",
+            "label": "Get Policy",
+            "type": "both"
+        }
+    ],
+    "total": 179
+}

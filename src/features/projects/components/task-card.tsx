@@ -18,6 +18,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 interface Task {
   id: string;
@@ -74,10 +75,14 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
   const { handleSubmit } = useForm<TaskDetailsInput>();
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(card.name);
+  const { hasPermission } = useUserPermissionsStore();
   // const [image, setImage] = useState<string | null>(null);
   const color = CARD_COLORS[card.colorIndex ?? 0 % CARD_COLORS.length];
 
   const handleSave = async () => {
+    if (!hasPermission('cardLists', 'update')) {
+      return;
+    }
     if (title.trim() && title !== card.name) {
       await update('cardLists', card.id, { name: title, projectId: id });
     }
@@ -108,13 +113,12 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
       return;
     }
     try {
+      // if (!hasPermission('projectTasks', 'dragAndDropTask')) {
+      //   return;
+      // }
       await create<DragAndDrop, any>(
         'projectTasks',
-        {
-          projectTaskId: taskId,
-          fromCardId: task?.cardList?.id,
-          toCardId: card.id,
-        },
+        { projectTaskId: taskId, fromCardId: task?.cardList?.id, toCardId: card.id },
         'dragAndDrop',
       );
       updateEntity(taskId, { cardList: card });
@@ -160,6 +164,9 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
     };
 
     try {
+      if (!hasPermission('projectTasks', 'create')) {
+        return;
+      }
       setLoading(true);
       await create<TaskDetailsInput, Task>('projectTasks', payload);
       setInputValue('');
@@ -197,26 +204,34 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
             className="text-sm p-1 rounded py-2 w-auto"
           />
         ) : (
-          <div className="flex justify-between border-b pb-3" onClick={() => setIsEditing(true)}>
+          <div
+            className="flex justify-between border-b pb-3"
+            onClick={() => {
+              if (hasPermission('cardLists', 'update')) {
+                setIsEditing(true);
+              }
+            }}
+          >
             <Typography variant="body-small" className="font-medium">
               {title}
             </Typography>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger className="focus:outline-none">
-                <img src="/images/options.svg" className="w-6 h-6 pt-1 pb-1" alt="" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="mr-4 bg-white shadow-lg p-1 rounded-md">
-                <DropdownMenuItem
-                  onClick={(e) => {
-                    onDialogChange('delete-card', true, { id: card.id });
-                    e.stopPropagation();
-                  }}
-                >
-                  <Typography variant="small">Delete</Typography>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {hasPermission('cardLists', 'delete') && (
+              <DropdownMenu>
+                <DropdownMenuTrigger className="focus:outline-none">
+                  <img src="/images/options.svg" className="w-6 h-6 pt-1 pb-1" alt="" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="mr-4 bg-white shadow-lg p-1 rounded-md">
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      onDialogChange('delete-card', true, { id: card.id });
+                      e.stopPropagation();
+                    }}
+                  >
+                    <Typography variant="small">Delete</Typography>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
 
             {/* 
             <Button
@@ -245,42 +260,38 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
                     #Client
                   </Typography>
 
-                  <DropdownMenu>
-                    <DropdownMenuTrigger className={`focus:outline-none border rounded-md ${color.border}`}>
-                      <img src="/images/options.svg" className="w-6 h-6 pt-1 pb-1" alt="" />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent className="mr-4 bg-white shadow-lg p-1 rounded-md">
-                      <DropdownMenuItem
-                        onClick={(e) => {
-                          onDialogChange('delete-task', true, task);
-                          e.stopPropagation();
-                        }}
-                      >
-                        <Typography variant="small">Delete</Typography>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  {hasPermission('projectTasks', 'delete') && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger className={`focus:outline-none border rounded-md ${color.border}`}>
+                        <img src="/images/options.svg" className="w-6 h-6 pt-1 pb-1" alt="" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent className="mr-4 bg-white shadow-lg p-1 rounded-md">
+                        <DropdownMenuItem
+                          onClick={(e) => {
+                            onDialogChange('delete-task', true, task);
+                            e.stopPropagation();
+                          }}
+                        >
+                          <Typography variant="small">Delete</Typography>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
                 </div>
 
                 <div
-                  className="flex items-center justify-between space-y-4 gap-2 w-52"
-                  onClick={() => onDialogChange('add-edit-task', true, task)}
+                  className="flex items-center justify-between space-y-4 gap-2"
+                  onClick={
+                     hasPermission('projectTasks', 'get')
+                    ? () => onDialogChange('add-edit-task', true, task)
+                    : undefined
+                  }
                 >
                   <Typography variant="body-small" className={`font-medium ${color.text}`}>
                     {task.name}
                   </Typography>
-                  <div className="flex gap-1">
+                  <div className="flex pb-1">
                     <FilePlus className={color.text} size={16} />
-                    {/* <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDialogChange('delete-task', true, task);
-                      }}
-                    >
-                      <Trash className={`mb-2 ${color.text}`} size={16} />
-                    </Button> */}
                   </div>
                 </div>
                 {/* <ProgressDots progress={task.progress ?? 0} colorIndex={card.colorIndex} /> */}
@@ -288,49 +299,49 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
             ))}
           </ul>
         )}
-
-        {showInputBox ? (
-          <div className="flex flex-col gap-2 w-full pt-4">
-            <input
-              type="text"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              placeholder="Enter task name"
-              className="border border-gray-300 rounded-md p-3 text-xs text-gray-800 focus:outline-none"
-              autoFocus
-            />
-            <div className="flex gap-2 pt-2">
-              <Button
-                size="sm"
-                variant="ghost"
-                className="flex-1 bg-gray-400 text-white h-9 rounded-md"
-                onClick={() => {
-                  setShowInputBox(false);
-                  setInputValue('');
-                }}
-              >
-                Cancel
-              </Button>
-              <Button
-                size="sm"
-                className="flex-1 bg-primary text-white h-9 rounded-md"
-                disabled={loading}
-                onClick={handleSubmit(onSubmit)}
-              >
-                Add Task
-              </Button>
+        {hasPermission('projectTasks', 'create') &&
+          (showInputBox ? (
+            <div className="flex flex-col gap-2 w-full pt-4">
+              <input
+                type="text"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                placeholder="Enter task name"
+                className="border border-gray-300 rounded-md p-3 text-xs text-gray-800 focus:outline-none"
+                autoFocus
+              />
+              <div className="flex gap-2 pt-2">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="flex-1 bg-gray-400 text-white h-9 rounded-md"
+                  onClick={() => {
+                    setShowInputBox(false);
+                    setInputValue('');
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  size="sm"
+                  className="flex-1 bg-primary text-white h-9 rounded-md"
+                  disabled={loading}
+                  onClick={handleSubmit(onSubmit)}
+                >
+                  Add Task
+                </Button>
+              </div>
             </div>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setShowInputBox(true)}
-            className="flex items-center gap-2 text-sm text-gray-00 hover:text-primary mt-4"
-          >
-            <FilePlus2 size={14} />
-            Add a Task
-          </button>
-        )}
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowInputBox(true)}
+              className="flex items-center gap-2 text-sm text-gray-00 hover:text-primary mt-4"
+            >
+              <FilePlus2 size={14} />
+              Add a Task
+            </button>
+          ))}
       </div>
     </Fragment>
   );

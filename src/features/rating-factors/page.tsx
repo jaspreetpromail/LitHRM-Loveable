@@ -15,13 +15,13 @@ import EditFactor from './components/edit-factor';
 import { Edit, Trash } from 'lucide-react';
 import SEO from '@/components/common/seo';
 import Loader from '@/components/common/loaders/loader';
-import { usePermissionService } from '@/services/permisions';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const RatingFactors = () => {
   const { onDialogChange } = useDialogStore();
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState<boolean>(false);
-  const { hasPermission } = usePermissionService('ratingFactors');
+  const { hasPermission } = useUserPermissionsStore();
 
   const {
     entities: items,
@@ -47,6 +47,9 @@ const RatingFactors = () => {
 
   const fetch = async () => {
     try {
+      if (!hasPermission('ratingFactors', 'search')) {
+        return;
+      }
       setLoading(true);
       const response = await search<IRatingFactor>('ratingFactors', {
         pageNo,
@@ -83,6 +86,8 @@ const RatingFactors = () => {
     return () => setFilters({});
   }, []);
 
+  const showActionColumn = hasPermission('ratingFactors', 'update') || hasPermission('ratingFactors', 'delete');
+
   return (
     <Fragment>
       <Header>
@@ -94,7 +99,7 @@ const RatingFactors = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-3 items-center ">
-          {hasPermission('create') && (
+          {hasPermission('ratingFactors', 'create') && (
             <Button variant="primary" className="w-max" onClick={addFactor}>
               + Add Factor
             </Button>
@@ -113,7 +118,7 @@ const RatingFactors = () => {
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
                 <th className="pl-10 font-thin">Factors</th>
-                <th className="font-thin text-end pr-10">Action</th>
+                {showActionColumn && <th className="font-thin text-end pr-10">Action</th>}
               </tr>
             </thead>
             <tbody className="w-max">
@@ -131,30 +136,32 @@ const RatingFactors = () => {
                     <td className="pl-10">
                       <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
                     </td>
-                    <td className="pr-8 p-2">
-                      <div className="flex gap-2 justify-end">
-                        {hasPermission('update') && (
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            onClick={() => editFactor(item)}
-                            className="border-primary"
-                          >
-                            <Edit size={16} />
-                          </Button>
-                        )}
-                        {hasPermission('delete') && (
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            className="border-red-500 text-red-500"
-                            onClick={() => deleteFactor(item.id)}
-                          >
-                            <Trash size={16} />
-                          </Button>
-                        )}
-                      </div>
-                    </td>
+                    {showActionColumn && (
+                      <td className="pr-8 p-2">
+                        <div className="flex gap-2 justify-end">
+                          {hasPermission('ratingFactors', 'update') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              onClick={() => editFactor(item)}
+                              className="border-primary"
+                            >
+                              <Edit size={16} />
+                            </Button>
+                          )}
+                          {hasPermission('ratingFactors', 'delete') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              className="border-red-500 text-red-500"
+                              onClick={() => deleteFactor(item.id)}
+                            >
+                              <Trash size={16} />
+                            </Button>
+                          )}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}
