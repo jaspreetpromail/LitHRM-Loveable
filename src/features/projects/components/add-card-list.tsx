@@ -1,10 +1,10 @@
 import { Button } from '@/components/ui/button';
-import { create, update } from '@/http/generic-api';
+import { create } from '@/http/generic-api';
 import { useDialogStore, useTaskStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FilePlus2 } from 'lucide-react';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { useParams } from 'react-router-dom';

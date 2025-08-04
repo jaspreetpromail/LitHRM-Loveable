@@ -15,7 +15,7 @@ const DeleteActivateDeactivate: React.FC<DeleteEmployeeProps> = ({ dialogKey, fe
   const { data, dialogs, onDialogChange } = useDialogStore();
   const [isLoading, setLoading] = useState(false);
   const { hasPermission } = useUserPermissionsStore();
-   const isDeleted = data?.status === 'deleted';
+  const isDeleted = data?.status === 'deleted';
   const action = isDeleted ? 'activate' : 'delete';
 
   const titleText = isDeleted ? 'Activate User' : 'Delete User';
@@ -26,13 +26,13 @@ const DeleteActivateDeactivate: React.FC<DeleteEmployeeProps> = ({ dialogKey, fe
   const handleStatusToggle = async () => {
     if (!hasPermission('users', 'activateUser')) return;
 
-    setLoading(true);
-
     try {
+      setLoading(true);
       const newStatus = isDeleted ? 'active' : 'deleted';
       await update<any, any>('users', `${data?.id}/activateUser`, { status: newStatus });
       toast.success(`User ${isDeleted ? 'activated' : 'deleted'} successfully`);
-      if (fetch) fetch();
+      onDialogChange(dialogKey, false);
+      fetch?.();
     } catch (error) {
       toast.error(`Failed to ${action} user`);
     } finally {
@@ -42,7 +42,7 @@ const DeleteActivateDeactivate: React.FC<DeleteEmployeeProps> = ({ dialogKey, fe
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(val) => onDialogChange(dialogKey, val)}>
-      <DialogContent className="md:max-w-[500px] max-w-[350px] rounded-md">
+      <DialogContent className="md:max-w-[471px] max-w-[350px] rounded-md">
         <DialogHeader>
           <DialogTitle>{titleText}</DialogTitle>
         </DialogHeader>

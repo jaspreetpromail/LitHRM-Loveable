@@ -77,9 +77,9 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
     });
 
     try {
-      if (!hasPermission('projectTasks', 'update')) {
-        return;
-      }
+      // if (!hasPermission('projectTasks', 'update')) {
+      //   return;
+      // }
       setLoading(true);
       if (isEdit) {
         await update<TaskDetailsInput, any>('projectTasks', data.id, payload);

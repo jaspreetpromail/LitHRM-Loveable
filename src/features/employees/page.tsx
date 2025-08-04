@@ -98,7 +98,7 @@ const Employees = () => {
   };
 
   const deleteEmployee = (id: string) => {
-    onDialogChange('deleteEmployee', true, id);
+    onDialogChange('deleteEmployee', true, {id});
   };
 
   const departmentOptions = [
@@ -331,7 +331,7 @@ const Employees = () => {
                             className="border-red-500 text-red-500"
                             onClick={(e) => {
                               e.stopPropagation();
-                              deleteEmployee(user.id);
+                              deleteEmployee(user.user!.id!);
                             }}
                           >
                             <Trash size={16} />
