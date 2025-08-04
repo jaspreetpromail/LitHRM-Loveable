@@ -24,7 +24,7 @@ const DeleteCard: React.FC<DeleteCardProps> = ({ dialogKey, fetch }) => {
        const response = await remove('cardLists', data?.id);
        if (response) {
          onDialogChange(dialogKey, false);
-         fetch?.();
+         fetch?.(); 
        }
      } catch (error) {
        console.error('Unable to delete card list', error);

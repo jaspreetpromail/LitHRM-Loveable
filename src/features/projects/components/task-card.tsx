@@ -80,6 +80,9 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
   const color = CARD_COLORS[card.colorIndex ?? 0 % CARD_COLORS.length];
 
   const handleSave = async () => {
+    if (!hasPermission('cardLists', 'update')) {
+      return;
+    }
     if (title.trim() && title !== card.name) {
       await update('cardLists', card.id, { name: title, projectId: id });
     }
@@ -110,9 +113,9 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
       return;
     }
     try {
-      if (!hasPermission('projectTasks', 'dragAndDropTask')) {
-        return;
-      }
+      // if (!hasPermission('projectTasks', 'dragAndDropTask')) {
+      //   return;
+      // }
       await create<DragAndDrop, any>(
         'projectTasks',
         { projectTaskId: taskId, fromCardId: task?.cardList?.id, toCardId: card.id },
@@ -201,26 +204,34 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
             className="text-sm p-1 rounded py-2 w-auto"
           />
         ) : (
-          <div className="flex justify-between border-b pb-3" onClick={() => setIsEditing(true)}>
+          <div
+            className="flex justify-between border-b pb-3"
+            onClick={() => {
+              if (hasPermission('cardLists', 'update')) {
+                setIsEditing(true);
+              }
+            }}
+          >
             <Typography variant="body-small" className="font-medium">
               {title}
             </Typography>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger className="focus:outline-none">
-                <img src="/images/options.svg" className="w-6 h-6 pt-1 pb-1" alt="" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="mr-4 bg-white shadow-lg p-1 rounded-md">
-                <DropdownMenuItem
-                  onClick={(e) => {
-                    onDialogChange('delete-card', true, { id: card.id });
-                    e.stopPropagation();
-                  }}
-                >
-                  <Typography variant="small">Delete</Typography>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {hasPermission('cardLists', 'delete') && (
+              <DropdownMenu>
+                <DropdownMenuTrigger className="focus:outline-none">
+                  <img src="/images/options.svg" className="w-6 h-6 pt-1 pb-1" alt="" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="mr-4 bg-white shadow-lg p-1 rounded-md">
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      onDialogChange('delete-card', true, { id: card.id });
+                      e.stopPropagation();
+                    }}
+                  >
+                    <Typography variant="small">Delete</Typography>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
 
             {/* 
             <Button
@@ -249,42 +260,38 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
                     #Client
                   </Typography>
 
-                  <DropdownMenu>
-                    <DropdownMenuTrigger className={`focus:outline-none border rounded-md ${color.border}`}>
-                      <img src="/images/options.svg" className="w-6 h-6 pt-1 pb-1" alt="" />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent className="mr-4 bg-white shadow-lg p-1 rounded-md">
-                      <DropdownMenuItem
-                        onClick={(e) => {
-                          onDialogChange('delete-task', true, task);
-                          e.stopPropagation();
-                        }}
-                      >
-                        <Typography variant="small">Delete</Typography>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  {hasPermission('projectTasks', 'delete') && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger className={`focus:outline-none border rounded-md ${color.border}`}>
+                        <img src="/images/options.svg" className="w-6 h-6 pt-1 pb-1" alt="" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent className="mr-4 bg-white shadow-lg p-1 rounded-md">
+                        <DropdownMenuItem
+                          onClick={(e) => {
+                            onDialogChange('delete-task', true, task);
+                            e.stopPropagation();
+                          }}
+                        >
+                          <Typography variant="small">Delete</Typography>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
                 </div>
 
                 <div
-                  className="flex items-center justify-between space-y-4 gap-2 w-52"
-                  onClick={() => onDialogChange('add-edit-task', true, task)}
+                  className="flex items-center justify-between space-y-4 gap-2"
+                  onClick={
+                     hasPermission('projectTasks', 'get')
+                    ? () => onDialogChange('add-edit-task', true, task)
+                    : undefined
+                  }
                 >
                   <Typography variant="body-small" className={`font-medium ${color.text}`}>
                     {task.name}
                   </Typography>
-                  <div className="flex gap-1">
+                  <div className="flex pb-1">
                     <FilePlus className={color.text} size={16} />
-                    {/* <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDialogChange('delete-task', true, task);
-                      }}
-                    >
-                      <Trash className={`mb-2 ${color.text}`} size={16} />
-                    </Button> */}
                   </div>
                 </div>
                 {/* <ProgressDots progress={task.progress ?? 0} colorIndex={card.colorIndex} /> */}
