@@ -25,7 +25,7 @@ const defaults = {
   primaryColor: '#f28e1c',
   sidebarColor: '#222431',
   tabsColor: '#393a46',
-  tabsTextColor: '#FFFFFF',
+  tabsTextColor: '#ffffff',
   buttonTextColor: '#FFFFFF',
   tabsHoverColor: '#ffffff',
   tabsTextHoverColor: '#222431',
@@ -69,6 +69,7 @@ export function SetCustomTheme({ organization }: { organization: string }) {
           --button-hover-color: ${buttonHoverColor};
           --button-text-hover-color: ${buttonTextHoverColor};
         }
+          
          .bg-primary {
            background-color: var(--primary-color);
            color: var(--button-text-color);
@@ -88,16 +89,26 @@ export function SetCustomTheme({ organization }: { organization: string }) {
         }
         .bg-sidebar-color {
           background-color: var(--sidebar-color);
+          menu-button {
+          background-color: var(--sidebar-color);
         }
+      }
         .bg-sidebar-tab-color {
           background-color: var(--tabs-color);
           color: var(--tabs-text-color);
+          svg {
+            color: var(--tabs-text-color);
+            fill: var(--tabs-text-color); 
+        }
           &:hover {
             background-color: var(--tabs-hover-color);
             color: var(--tabs-text-hover-color);
+          svg {
+            color: var(--tabs-text-hover-color);
+            fill: var(--tabs-text-hover-color); 
+        }
           }
         }
-          
       `;
   };
   const updateFavicon = (favicon: string) => {
@@ -129,20 +140,20 @@ export function SetCustomTheme({ organization }: { organization: string }) {
       updateFavicon('/favicon.ico');
     }
   };
- useEffect(() => {
-  if (user?.role?.code !== 'SUPER_ADMIN' && user?.organization?.id) {
-    fetchThemeCustomization();
-  } else {
-    updateFavicon(defaults.favicon);
-    updateGlobalStyles(defaults as BrandingConfig);
-    updateTheme({
-      ...defaults,
-      sideBarLogo: defaults.sideBarLogo,
-      loginPageLogo: defaults.loginPageLogo || '',
-      favicon: defaults.favicon,
-    });
-  }
-}, [user]);
+  useEffect(() => {
+    if (user?.role?.code !== 'SUPER_ADMIN' && user?.organization?.id) {
+      fetchThemeCustomization();
+    } else {
+      updateFavicon(defaults.favicon);
+      updateGlobalStyles(defaults as BrandingConfig);
+      updateTheme({
+        ...defaults,
+        sideBarLogo: defaults.sideBarLogo,
+        loginPageLogo: defaults.loginPageLogo || '',
+        favicon: defaults.favicon,
+      });
+    }
+  }, [user]);
 
   return null;
 }

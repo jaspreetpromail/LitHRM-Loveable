@@ -45,7 +45,7 @@ const Customization = () => {
   const [loading, setLoading] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const faviconRef = useRef<any>(null);
-  const { user } = useAuthStore();
+  const { user } = useAuthStore(); 
   const { hasPermission } = useUserPermissionsStore();
 
   const methods = useForm({
@@ -114,7 +114,7 @@ const Customization = () => {
           sidebarColor,
           tabsColor,
           tabsTextColor,
-          buttonTextColor,
+          buttonTextColor, 
           tabsHoverColor,
           tabsTextHoverColor,
           buttonHoverColor,
