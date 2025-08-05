@@ -25,7 +25,7 @@ const DomainNotFound = () => {
             please contact your administrator.
           </p>
           <button
-            onClick={() => window.location.replace('https://intelhrm.bcoder.online')}
+            onClick={() => window.location.replace('https://intelhrm.com')}
             className="bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-6 rounded-lg transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary"
           >
             Go to Main Site
