@@ -12,6 +12,37 @@ import { ChevronRight, Menu } from 'lucide-react';
 import { Fragment, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import './../shared.scss';
+import {
+  administratorIcon,
+  attendanceIcon,
+  calendarIcon,
+  clientsIcon,
+  customizationIcon,
+  dashboardIcon,
+  departmentIcon,
+  designationIcon,
+  employeeIcon,
+  leaveBalanceIcon,
+  leaveListIcon,
+  leaveRulesIcon,
+  leavesIcon,
+  leaveTypesIcon,
+  menuIcon,
+  noticeBoardIcon,
+  permissionIcon,
+  plansIcon,
+  policiesIcon,
+  projectsIcon,
+  ratingFactorsIcon,
+  ratingIcon,
+  ratingManagementIcon,
+  rolesIcon,
+  salaryIcon,
+  salaryStructureIcon,
+  timelinesIcon,
+  valuesIcon,
+  workShiftIcon,
+} from './sidebar-icons';
 
 const SIDEBAR_ITEMS = [
   {
@@ -21,6 +52,7 @@ const SIDEBAR_ITEMS = [
     default: true,
     options: [],
     name: 'leaves',
+    icon: dashboardIcon,
   },
   {
     path: Paths.EMPLOYEES,
@@ -29,6 +61,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     default: false,
     name: 'employees',
+    icon: employeeIcon,
   },
   {
     path: Paths.ATTENDANCE,
@@ -37,6 +70,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     default: false,
     name: 'attendances',
+    icon: attendanceIcon,
   },
 
   {
@@ -46,6 +80,7 @@ const SIDEBAR_ITEMS = [
     default: true,
     options: [],
     name: 'timeLines',
+    icon: timelinesIcon,
   },
 
   {
@@ -54,6 +89,7 @@ const SIDEBAR_ITEMS = [
     extras: true,
     name: 'leaves',
     default: false,
+    icon: leavesIcon,
     options: [
       {
         path: Paths.LEAVES_LIST,
@@ -61,6 +97,7 @@ const SIDEBAR_ITEMS = [
         extras: true,
         name: 'leaves',
         default: false,
+        icon: leaveListIcon,
       },
       {
         path: Paths.LEAVE_TYPES,
@@ -68,6 +105,7 @@ const SIDEBAR_ITEMS = [
         extras: true,
         name: 'leaveTypes',
         default: false,
+        icon: leaveTypesIcon,
       },
       {
         path: Paths.LEAVE_BALANCE,
@@ -76,6 +114,7 @@ const SIDEBAR_ITEMS = [
         options: [],
         name: 'leaveBalances',
         default: false,
+        icon: leaveBalanceIcon,
       },
       {
         path: Paths.LEAVE_NOTICE_RULE,
@@ -83,6 +122,7 @@ const SIDEBAR_ITEMS = [
         extras: true,
         name: 'leaveRules',
         defalut: false,
+        icon: leaveRulesIcon,
       },
     ],
   },
@@ -93,6 +133,7 @@ const SIDEBAR_ITEMS = [
     extras: false,
     options: [],
     name: 'assignedRatings',
+    icon: ratingIcon,
   },
   {
     path: Paths.SALARY,
@@ -101,6 +142,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'salaries',
     default: false,
+    icon: salaryIcon,
   },
 
   {
@@ -110,6 +152,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'noticeBoard',
     default: true,
+    icon: noticeBoardIcon,
   },
   {
     path: Paths.POLICIES,
@@ -118,6 +161,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'policies',
     default: false,
+    icon: policiesIcon,
   },
   {
     path: Paths.PROJECTS,
@@ -126,6 +170,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'projects',
     default: false,
+    icon: projectsIcon,
   },
   {
     path: Paths.CALENDAR,
@@ -134,6 +179,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'holidays',
     default: false,
+    icon: calendarIcon,
   },
 
   {
@@ -143,6 +189,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'workWeekAndShifts',
     default: false,
+    icon: workShiftIcon,
   },
 
   {
@@ -152,6 +199,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'roles',
     default: false,
+    icon: permissionIcon,
   },
   {
     path: Paths.ADMINISTRATOR,
@@ -159,6 +207,8 @@ const SIDEBAR_ITEMS = [
     extras: true,
     name: 'administrator',
     default: false,
+    icon: administratorIcon,
+
     options: [
       {
         path: Paths.DEPARTMENT,
@@ -166,6 +216,7 @@ const SIDEBAR_ITEMS = [
         extras: false,
         default: false,
         name: 'departments',
+        icon: departmentIcon,
       },
       {
         path: Paths.DESIGNATION,
@@ -173,6 +224,7 @@ const SIDEBAR_ITEMS = [
         extras: false,
         default: false,
         name: 'designations',
+        icon: designationIcon,
       },
       {
         path: Paths.RATING_FACTORS,
@@ -180,6 +232,7 @@ const SIDEBAR_ITEMS = [
         extras: false,
         default: false,
         name: 'ratingFactors',
+        icon: ratingFactorsIcon,
       },
       {
         path: Paths.VALUES,
@@ -187,6 +240,7 @@ const SIDEBAR_ITEMS = [
         extras: false,
         default: false,
         name: 'ratingValues',
+        icon: valuesIcon,
       },
       {
         path: Paths.RATING_MANAGEMENT,
@@ -194,6 +248,7 @@ const SIDEBAR_ITEMS = [
         extras: false,
         default: false,
         name: 'departmentRatingFactors',
+        icon: ratingManagementIcon,
       },
       {
         path: Paths.SALARY_STRUCTURE,
@@ -201,13 +256,15 @@ const SIDEBAR_ITEMS = [
         default: false,
         name: 'salaryStructureTypes',
         extras: false,
+        icon: salaryStructureIcon,
       },
       {
         path: Paths.CUSTOMIZATION,
         title: 'Customization',
         default: false,
-        extras: false,
         name: 'customizations',
+        extras: false,
+        icon: customizationIcon,
       },
     ],
   },
@@ -230,6 +287,7 @@ const SUPER_ADMIN_TABS = [
     options: [],
     name: 'clients',
     default: false,
+    icon: clientsIcon,
   },
   {
     path: Paths.PERMISSION,
@@ -238,6 +296,7 @@ const SUPER_ADMIN_TABS = [
     options: [],
     default: false,
     name: 'permission',
+    icon: permissionIcon,
   },
   {
     path: Paths.PLANS,
@@ -246,21 +305,19 @@ const SUPER_ADMIN_TABS = [
     options: [],
     default: false,
     name: 'plans',
+    icon: plansIcon,
   },
 ];
 
 const Sidebar = (): JSX.Element => {
   const { expanded, toggleExpanded, isSmallExpanded, expandedMenus, setExpandedMenus } = useSidebarStore();
-
   const { user } = useAuthStore();
   const { permissions } = useUserPermissionsStore();
   const { loading } = useRefetchPermissions();
-
   const role_type = user!.role?.code;
 
   const hasPermission = (tab: string): boolean => {
     if (!permissions) return false;
-
     const filteredPermissions = permissions.filter((item: any) => item.type === 'ui');
     const v = filteredPermissions.some((item: any) => item.module === tab);
     return v;
@@ -291,7 +348,7 @@ const Sidebar = (): JSX.Element => {
     .filter(Boolean);
 
   const isAboveMediumScreens = useMediaQuery('(max-width:768px)');
-  const { sideBarLogo } = useThemeStore();
+  const { sideBarLogo, tabsTextColor } = useThemeStore();
 
   useEffect(() => {
     if (isAboveMediumScreens) {
@@ -310,9 +367,12 @@ const Sidebar = (): JSX.Element => {
     >
       <button
         onClick={toggleExpanded}
-        className="md:block hidden px-2 py-2 absolute -right-4 top-10 border border-white rounded-2xl bg-theme-basic justify-center"
+        className="md:flex items-center hidden px-2 py-2 absolute -right-4 top-10 border border-white rounded-xl justify-center"
+        style={{
+          backgroundColor: 'var(--sidebar-color)',
+        }}
       >
-        <Menu />
+         {menuIcon(tabsTextColor || 'currentColor')} 
       </button>
       {loading ? (
         <SidebarNavItemSkeleton />
@@ -345,17 +405,9 @@ const Sidebar = (): JSX.Element => {
                         },
                       )}
                     >
-                      <div className="flex items-center gap-3.5">
-                        <img
-                          src={`/images/sidebar-inactive/${menu.title}.svg`}
-                          className="inactive block w-4 flex-shrink-0 group-hover:hidden"
-                          alt={menu.title}
-                        />
-                        <img
-                          src={`/images/sidebar-active/${menu.title}.svg`}
-                          className="active hidden w-4 flex-shrink-0 group-hover:block"
-                          alt={menu.title}
-                        />
+                      <div className="flex items-center gap-3.5" >
+                        <div className="h-5 w-5">{menu.icon}</div>
+
                         <h2
                           className={cn(
                             'text-sm whitespace-pre duration-500 transition-opacity group-hover:hidden',
@@ -377,7 +429,7 @@ const Sidebar = (): JSX.Element => {
                       <ChevronRight
                         color="white"
                         className={cn(
-                          'ml-4 inactive block w-4 h-4 flex-shrink-0 group-hover:hidden transition-all duration-100',
+                          'ml-4 inactive block w-5 h-5 flex-shrink-0 group-hover:hidden transition-all duration-100',
                           expandedMenus[index] && 'rotate-90',
                         )}
                       />
@@ -393,25 +445,14 @@ const Sidebar = (): JSX.Element => {
                     <NavLink
                       to={menu?.path || ''}
                       className={({ isActive }) =>
-                        cn(
-                          'group bg-sidebar-tab-color flex items-center gap-3.5 font-medium  py-3 px-4 rounded-md',
-                          {
-                            active: isActive,
-                            'border-transparent': !isActive,
-                          },
-                        )
+                        cn('group bg-sidebar-tab-color flex items-center gap-3.5 font-medium  py-3 px-4 rounded-md', {
+                          active: isActive,
+                          'border-transparent': !isActive,
+                        })
                       }
                     >
-                      <img
-                        src={`/images/sidebar-inactive/${menu?.title}.svg`}
-                        className="inactive block w-4 flex-shrink-0 group-hover:hidden"
-                        alt={menu?.title}
-                      />
-                      <img
-                        src={`/images/sidebar-active/${menu?.title}.svg`}
-                        className="active hidden w-4 flex-shrink-0 group-hover:block"
-                        alt={menu?.title}
-                      />
+                      <div className="h-5 w-5">{menu?.icon}</div>
+
                       <h2
                         className={cn(
                           'text-sm whitespace-pre duration-500 transition-opacity group-hover:hidden',
@@ -449,16 +490,8 @@ const Sidebar = (): JSX.Element => {
                           )
                         }
                       >
-                        <img
-                          src={`/images/sidebar-inactive/${option.title}.svg`}
-                          className="inactive block w-4 flex-shrink-0 group-hover:hidden"
-                          alt={option.title}
-                        />
-                        <img
-                          src={`/images/sidebar-active/${option.title}.svg`}
-                          className="active hidden w-4 flex-shrink-0 group-hover:block"
-                          alt={option.title}
-                        />
+                        <div className="h-5 w-5">{option.icon}</div>
+
                         <h2
                           className={cn(
                             'text-xs whitespace-pre duration-500 transition-opacity group-hover:hidden',

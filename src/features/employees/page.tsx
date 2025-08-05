@@ -26,6 +26,7 @@ import DeleteEmployee from './components/delete-employee';
 import UploadFile from './components/uploadFIle';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IPermission } from '@/types/permissions';
+import CommonSelect from '@/components/common/select-option';
 
 interface IAccess {
   userId?: string;
@@ -63,7 +64,7 @@ const Employees = () => {
       const response = await search<IEmployee>('profiles', {
         pageNo,
         pageSize,
-        query: { ...filters },
+        query: {status:'active', ...filters},
       });
       if (response) setEntities(response);
     } catch (error) {
@@ -73,24 +74,12 @@ const Employees = () => {
     }
   };
 
-  const onSearch = (value: string) => {
-    setFilters({ search: value });
-  };
-
   const onDepSelectChange = (value: string) => {
     if (value === 'all') {
-      setFilters({});
+      setFilters({ ...filters, departmentName: '' });
       return;
     }
     setFilters({ departmentName: value });
-  };
-
-  const onSelectChange = (value: string) => {
-    if (value === 'All') {
-      setFilters({});
-      return;
-    }
-    setFilters({ status: value });
   };
 
   const uploadFile = () => {
@@ -98,7 +87,7 @@ const Employees = () => {
   };
 
   const deleteEmployee = (id: string) => {
-    onDialogChange('deleteEmployee', true, {id});
+    onDialogChange('deleteEmployee', true, { id });
   };
 
   const departmentOptions = [
@@ -160,6 +149,12 @@ const Employees = () => {
     }
   };
 
+  const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
+      setFilters({ ...filters, [key]: value });
+    }
+  };
+
   useEffect(() => {
     if (hasPermission('profiles', 'search')) {
       fetch();
@@ -172,13 +167,13 @@ const Employees = () => {
     }
   }, []);
 
+  const hasAnyActionPermission = hasPermission('auths', 'accessEmployee');
+
   useEffect(() => {
     return () => {
       setFilters({});
     };
   }, []);
-
-  const hasAnyActionPermission = hasPermission('auths', 'accessEmployee');
 
   return (
     <Fragment>
@@ -188,7 +183,12 @@ const Employees = () => {
       </Header>
       <SEO title="Employees | Bteam" description="Employees page for Bteam" name="Bteam" type="webapp" />
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
+        <DebouncedSearchInput
+          className="w-full"
+          onSearch={(value: string) => handleFilterChange('search', value)}
+          value={filters?.search}
+          placeholder="Search..."
+        />
         <FilterSelect
           title="Departments"
           className="w-full mr-2"
@@ -196,12 +196,11 @@ const Employees = () => {
           options={departmentOptions}
           onChange={onDepSelectChange}
         />
-        <FilterSelect
-          title="Status"
-          className="w-full mr-3"
+        <CommonSelect
+          value={filters?.status || 'active'}
           placeholder="Filter By Status"
           options={STATUS}
-          onChange={onSelectChange}
+          onChange={(value: string) => handleFilterChange('status', value)}
         />
         <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-5 xl:col-span-1">
           {hasPermission('profiles', 'importEmployees') && (
