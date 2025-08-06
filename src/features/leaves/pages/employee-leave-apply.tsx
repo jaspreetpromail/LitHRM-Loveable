@@ -47,7 +47,7 @@ const EmployeeLeaves = () => {
   } = useLeaveStore();
 
   const onSearch = (value: string) => {
-    setFilters({ search: value });
+    setFilters({ ...filters, search: value });
   };
 
   const actionToggle = (value: string) => {
@@ -58,6 +58,10 @@ const EmployeeLeaves = () => {
   const handleStatusFilter = (value: string) => {
     setFilters({ status: value });
   };
+
+  // const handleFilterChange =(field:string, value:string) => {
+  //   setFilters({...filters, {[filed]:value}})
+  // }
 
   const fetch = async () => {
     try {
@@ -101,6 +105,7 @@ const EmployeeLeaves = () => {
 
   useEffect(() => {
     return () => {
+      setAction('pending');
       setFilters({});
       reset();
     };
@@ -288,7 +293,7 @@ const EmployeeLeaves = () => {
 
                 {entities.length === 0 && (
                   <tr>
-                   <td align="center" colSpan={hasAnyActionPermission ? 6 : 5}>
+                    <td align="center" colSpan={hasAnyActionPermission ? 6 : 5}>
                       <EntitiesNotFound name="Leaves" />
                     </td>
                   </tr>
