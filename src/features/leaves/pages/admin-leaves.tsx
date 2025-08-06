@@ -135,6 +135,7 @@ const AdminLeaves = () => {
 
   useEffect(() => {
     return () => {
+      setAction("pending");   
       setFilters({});
       reset();
     };
@@ -221,7 +222,7 @@ const AdminLeaves = () => {
                     </th>
                   )}
 
-                  <th className="pl-2 font-thin">Action</th>
+                  <th className="pr-6 font-thin text-end">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -324,7 +325,7 @@ const AdminLeaves = () => {
                     )}
 
                     {action === 'pending' && (
-                      <td className="p-2" align="left">
+                      <td className="p-2 pr-8" align="right">
                         <DropdownMenu>
                           <DropdownMenuTrigger className="focus:outline-none">
                             <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
@@ -375,7 +376,7 @@ const AdminLeaves = () => {
                     )}
 
                     {action === 'actioned' && (
-                      <td className="pr-2" align="left">
+                      <td className="pr-8" align="right">
                         <DropdownMenu>
                           <DropdownMenuTrigger className="focus:outline-none">
                             <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />

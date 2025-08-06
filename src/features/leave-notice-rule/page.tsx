@@ -41,7 +41,7 @@ const LeaveNoticeRule = () => {
   } = useLeaveRulesStore();
 
   const onSearch = (value: string) => {
-    setFilters({ name: value });
+    setFilters({ ...filters, name: value });
   };
 
   const actionToggle = (value: string) => {

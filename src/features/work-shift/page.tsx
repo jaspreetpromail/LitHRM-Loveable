@@ -2,7 +2,7 @@ import DebouncedSearchInput from '@/components/common/debounced-input';
 import SEO from '@/components/common/seo';
 import { Button } from '@/components/ui/button';
 import { search } from '@/http/generic-api';
-import { useDialogStore, useSidebarStore, useWorkShiftStore } from '@/stores';
+import { resetStore, useDialogStore, useSidebarStore, useWorkShiftStore } from '@/stores';
 import { IWorkShift, IWorkShiftDays } from '@/types/work-shift';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
@@ -37,9 +37,7 @@ const WorkShift = () => {
     isPrevDisabled,
   } = useWorkShiftStore();
 
-  const onSearch = (value: string) => {
-    setFilters({ search: value });
-  };
+  
 
   const fetch = async () => {
     try {
@@ -67,7 +65,10 @@ const WorkShift = () => {
   }, [pageNo, pageSize, filters]);
 
   useEffect(() => {
-    return () => setFilters({});
+    return () => {
+      setFilters({});
+      resetStore();
+    };
   }, []);
 
   const showActionColumn = hasPermission('workWeekAndShifts', 'update') || hasPermission('workWeekAndShifts', 'delete');
@@ -79,8 +80,8 @@ const WorkShift = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Work Shift | Bteam" description="Work Shift page for Bteam" name="Bteam" type="webapp" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center h-16  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+        <div></div>
         <div className="flex justify-end w-full sm:col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-3 items-center ">
           {hasPermission('workWeekAndShifts', 'create') && (
             <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-work-shift', true)}>
