@@ -45,7 +45,6 @@ const RatingFactors = () => {
 
   const fetch = async () => {
     try {
-      
       setLoading(true);
       const response = await search<Role>('roles', {
         pageNo,
@@ -82,7 +81,7 @@ const RatingFactors = () => {
         <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-3 items-center ">
           <Button variant="primary" className="w-max" onClick={() => goToRoute(Paths.PERMISSION_ADD)}>
-            + Add Role 
+            + Add Role
           </Button>
         </div>
       </div>
@@ -132,14 +131,16 @@ const RatingFactors = () => {
                         >
                           <Edit size={16} />
                         </Button>
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-red-500 text-red-500"
-                          onClick={() => onDialogChange('delete-work-shift', true, { id: item?.id })}
-                        >
-                          <Trash size={16} />
-                        </Button>
+                        {!item?.isDefault && (
+                          <Button
+                            size={'sm'}
+                            variant={'outline'}
+                            className="border-red-500 text-red-500"
+                            onClick={() => onDialogChange('delete-work-shift', true, { id: item?.id })}
+                          >
+                            <Trash size={16} />
+                          </Button>
+                        )}
                       </div>
                     </td>
                   </tr>
