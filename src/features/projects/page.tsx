@@ -41,10 +41,13 @@ const Projects = () => {
   } = useProjectsStore();
 
   const onSearch = (value: string) => {
-    if (value.trim() !== '') {
-      setFilters({ name: value });
-    } else {
-      setFilters({ name: undefined });
+      handleFilterChange( 'name', value );
+      handleFilterChange('name', undefined );
+  };
+
+   const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
+      setFilters({ ...filters, [key]: value });
     }
   };
 

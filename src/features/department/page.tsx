@@ -37,8 +37,10 @@ const Department = () => {
     isPrevDisabled,
   } = useDepartmentsStore();
 
-  const onSearch = (value: string) => {
-    setFilters({ search: value });
+  const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
+      setFilters({ ...filters, [key]: value });
+    }
   };
 
   const fetch = async () => {
@@ -98,7 +100,7 @@ const Department = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput
           className="w-full md:w-[120%] lg:w-[80%]"
-          onSearch={onSearch}
+          onSearch={(value) => handleFilterChange('search', value)}
           value={filters?.search}
           placeholder="Search..."
         />

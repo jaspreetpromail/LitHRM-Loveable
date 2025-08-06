@@ -37,11 +37,9 @@ const RatingFactors = () => {
     isPrevDisabled,
   } = useFactorStore();
 
-  const onSearch = (value: string) => {
-    if (value === 'All') {
-      setFilters({});
-    } else {
-      setFilters({ search: value });
+  const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
+      setFilters({ ...filters, [key]: value });
     }
   };
 
@@ -97,7 +95,12 @@ const RatingFactors = () => {
       </Header>
       <SEO title="Rating Factors | Bteam" description="Rating Factors page for Bteam" name="Bteam" type="webapp" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
+        <DebouncedSearchInput
+          className="w-full"
+          onSearch={(value) => handleFilterChange('search', value)}
+          value={filters?.search}
+          placeholder="Search..."
+        />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-3 items-center ">
           {hasPermission('ratingFactors', 'create') && (
             <Button variant="primary" className="w-max" onClick={addFactor}>
