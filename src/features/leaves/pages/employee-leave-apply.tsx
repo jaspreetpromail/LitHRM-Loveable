@@ -46,37 +46,17 @@ const EmployeeLeaves = () => {
     reset,
   } = useLeaveStore();
 
-  const onSearch = (value: string) => {
-    setFilters({ ...filters, search: value });
-  };
-
-  const actionToggle = (value: string) => {
-    setFilters({ status: value });
-    setAction(value);
-  };
-
-  const handleStatusFilter = (value: string) => {
-    setFilters({ status: value });
-  };
-
-  // const handleFilterChange =(field:string, value:string) => {
-  //   setFilters({...filters, {[filed]:value}})
-  // }
-
   const fetch = async () => {
     try {
       if (!hasPermission('leaves', 'search')) {
         return;
       }
       setLoadingLeaves(true);
-      const query = {
-        ...filters,
-        status: action === 'pending' ? 'pending' : filters.status || undefined,
-      };
+
       const response = await search<ILeave>('leaves', {
         pageNo,
         pageSize,
-        query,
+        query: { status: 'pending', ...filters },
       });
 
       if (response) setEntities(response);
@@ -85,6 +65,17 @@ const EmployeeLeaves = () => {
     } finally {
       setLoadingLeaves(false);
     }
+  };
+
+  const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
+      setFilters({ ...filters, [key]: value });
+    }
+  };
+
+  const actionToggle = (value: string) => {
+    setAction(value);
+    handleFilterChange('status', value);
   };
 
   const createLeave = () => {
@@ -101,13 +92,13 @@ const EmployeeLeaves = () => {
 
   useEffect(() => {
     fetch();
-  }, [pageNo, pageSize, filters]);
+  }, [pageNo, pageSize, filters, action]);
 
   useEffect(() => {
     return () => {
-      setAction('pending');
-      setFilters({});
       reset();
+      setFilters({});
+      setAction('pending');
     };
   }, []);
 
@@ -121,7 +112,12 @@ const EmployeeLeaves = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
+        <DebouncedSearchInput
+          className="w-full"
+          onSearch={(value) => handleFilterChange('search', value)}
+          value={filters?.search || ''}
+          placeholder="Search..."
+        />
 
         <div className="w-full h-10 flex bg-white gap-1 rounded-full relative p-1">
           <span
@@ -187,7 +183,7 @@ const EmployeeLeaves = () => {
                         className="w-24"
                         placeholder="Status"
                         options={STATUS_LEAVES}
-                        onChange={handleStatusFilter}
+                        onChange={(value) => handleFilterChange('status', value)}
                       />
                     </th>
                   )}

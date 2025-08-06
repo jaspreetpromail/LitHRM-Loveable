@@ -37,8 +37,10 @@ const LeaveTypes = () => {
     isPrevDisabled,
   } = useManageLeaveTypeStore();
 
-  const onSearch = (value: string) => {
-    setFilters({ name: value });
+  const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
+      setFilters({ ...filters, [key]: value });
+    }
   };
 
   const addLeaveType = () => {
@@ -94,7 +96,12 @@ const LeaveTypes = () => {
       </Header>
       <SEO title="Leave Types | Bteam" description="Leave Types page for Bteam" name="Bteam" type="webapp" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
+        <DebouncedSearchInput
+          className="w-full"
+          onSearch={(value) => handleFilterChange('name', value)}
+          value={filters?.search}
+          placeholder="Search..."
+        />
 
         <div className="flex  justify-end w-full col-span-1 sm:col-span-1 lg:col-span-3 items-end">
           {hasPermission('leaveTypes', 'create') && (

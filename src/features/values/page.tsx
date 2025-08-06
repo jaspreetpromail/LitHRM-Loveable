@@ -37,11 +37,9 @@ const Values = () => {
     isPrevDisabled,
   } = useValuesStore();
 
-  const onSearch = (value: string) => {
-    if (value === 'All') {
-      setFilters({});
-    } else {
-      setFilters({ name: value });
+   const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
+      setFilters({ ...filters, [key]: value });
     }
   };
 
@@ -96,7 +94,12 @@ const Values = () => {
       </Header>
       <SEO title="Values | Bteam" description="Values page for Bteam" name="Bteam" type="webapp" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.name} placeholder="Search..." />
+        <DebouncedSearchInput
+          className="w-full"
+          onSearch={(value) => handleFilterChange('name', value)}
+          value={filters?.name}
+          placeholder="Search..."
+        />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-3 items-center ">
           {hasPermission('ratingValues', 'create') && (
             <Button variant="primary" className="w-max" onClick={addValue}>

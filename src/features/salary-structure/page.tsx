@@ -41,8 +41,10 @@ const SalaryStructure = () => {
   const navigate = useNavigate();
   const { hasPermission } = useUserPermissionsStore();
 
-  const onSearch = (value: string) => {
-    setFilters({ search: value });
+  const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
+      setFilters({ ...filters, [key]: value });
+    }
   };
 
   const fetch = async () => {
@@ -94,7 +96,7 @@ const SalaryStructure = () => {
       <div className="flex flex-col md:flex-row justify-between justify-items-center gap-2 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput
           className="w-full md:w-[70%] lg:w-[35%]"
-          onSearch={onSearch}
+          onSearch={(value) => handleFilterChange('search', value)}
           value={filters?.search}
           placeholder="Search..."
         />

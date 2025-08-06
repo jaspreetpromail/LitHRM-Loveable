@@ -64,7 +64,7 @@ const Employees = () => {
       const response = await search<IEmployee>('profiles', {
         pageNo,
         pageSize,
-        query: {status:'active', ...filters},
+        query: { status: 'active', ...filters },
       });
       if (response) setEntities(response);
     } catch (error) {
@@ -72,14 +72,6 @@ const Employees = () => {
     } finally {
       setLoadingEmployees(false);
     }
-  };
-
-  const onDepSelectChange = (value: string) => {
-    if (value === 'all') {
-      setFilters({ ...filters, departmentName: '' });
-      return;
-    }
-    setFilters({ departmentName: value });
   };
 
   const uploadFile = () => {
@@ -151,7 +143,11 @@ const Employees = () => {
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
-      setFilters({ ...filters, [key]: value });
+      if (value === 'all') {
+        setFilters({ ...filters });
+      } else {
+        setFilters({ ...filters, [key]: value });
+      }
     }
   };
 
@@ -194,7 +190,7 @@ const Employees = () => {
           className="w-full mr-2"
           placeholder="Filter By Department"
           options={departmentOptions}
-          onChange={onDepSelectChange}
+          onChange={(value) => handleFilterChange('departmentName', value)}
         />
         <CommonSelect
           value={filters?.status || 'active'}

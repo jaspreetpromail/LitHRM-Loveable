@@ -104,33 +104,18 @@ const AdminAttendance = () => {
     }
   };
 
-  const onEmpSelectChange = (value: string) => {
-    if (value === 'all') {
-      setFilters({ ...filters, employeeId: '' });
-      return;
-    }
-    setFilters({ ...filters, employeeId: value });
-  };
-
-  const filterStatus = (value: string) => {
-    if (value === 'all') {
-      setFilters({ ...filters, status: '' });
-      return;
-    }
-    setFilters({ ...filters, status: value });
-  };
-
-  const onDateChange = (value?: Date) => {
-    const date = dateUtil(value).format('yyyy-MM-dd');
-    if (value) {
-      setFilters({ ...filters, date: date });
-    } else {
-      setFilters({ ...filters, date: '' });
+  const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
+      if (value === 'all') {
+        setFilters({ ...filters, [key]: '' });
+      } else {
+        setFilters({ ...filters, [key]: [key].toString() === 'date' ? dateUtil(value).format('yyyy-MM-dd') : value });
+      }
     }
   };
 
   useEffect(() => {
-      fetch();
+    fetch();
   }, [pageNo, pageSize, filters]);
 
   useEffect(() => {
@@ -161,17 +146,17 @@ const AdminAttendance = () => {
           className="w-full"
           placeholder="Filter By Status"
           options={STATUS_ATTENDANCE}
-          onChange={filterStatus}
+          onChange={(value) => handleFilterChange('status', value)}
         />
 
         <FilterSelect
           className="w-full"
           placeholder="Filter By Employees"
           options={empOptions}
-          onChange={onEmpSelectChange}
+          onChange={(value) => handleFilterChange('employeeId', value)}
         />
         <div className={cn('flex items-center justify-between lg:justify-end xl:justify-start w-full gap-2 ')}>
-          <Datepicker callback={(data) => onDateChange(data)} />
+          <Datepicker callback={(data) => handleFilterChange('date', data)} />
         </div>
         <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-3 xl:col-span-1">
           {hasPermission('attendances', 'importAttendance') && (

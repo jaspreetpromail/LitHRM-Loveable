@@ -18,226 +18,222 @@ import { useUserPermissionsStore } from '@/stores/user-permissions';
 import DeleteLeaveBalance from './component/delete-leave-balance';
 import AddEditLeaveBalanceForm from './component/add-edit-leavebalance-form';
 
-// interface Props {
-//   accessType?: string;
-// }
+const AdminLeaveBalance = () => {
+  const { expanded } = useSidebarStore();
+  const [requestLoading, setRequestLoading] = useState<boolean>(false);
+  const { onDialogChange } = useDialogStore();
+  const { entities: leaveType, setEntities: setLeaveType } = useLeaveTypeStore();
+  const { hasPermission } = useUserPermissionsStore();
+  const user = useAuthStore((store) => store.user);
+  const role = user?.role?.code;
 
-const AdminLeaveBalance = () =>
-  // { accessType }: Props
-  {
-    const { expanded } = useSidebarStore();
-    const [requestLoading, setRequestLoading] = useState<boolean>(false);
-    const { onDialogChange } = useDialogStore();
-    const { entities: leaveType, setEntities: setLeaveType } = useLeaveTypeStore();
-    const { hasPermission } = useUserPermissionsStore();
-    const user = useAuthStore((store) => store.user);
-    const role = user?.role?.code;
+  const {
+    entities: items,
+    pageNo,
+    pageSize,
+    filters,
+    setFilters,
+    setEntities,
+    totalRecords,
+    setPageNumber,
+    setPageSize,
+    isNextDisabled,
+    isPrevDisabled,
+  } = useLeaveBalanceStore();
 
-    const {
-      entities: items,
-      pageNo,
-      pageSize,
-      filters,
-      setFilters,
-      setEntities,
-      totalRecords,
-      setPageNumber,
-      setPageSize,
-      isNextDisabled,
-      isPrevDisabled,
-    } = useLeaveBalanceStore();
+  const leaveTypeOptions = [
+    ...(leaveType?.map((item) => ({ value: item?.id, label: item?.name })) || []),
+    { value: 'all', label: 'All' },
+  ];
 
-    const onSearch = (value: string) => {
-      setFilters({ employeeName: value });
-    };
+  const leaveBalanceAdd = () => {
+    onDialogChange('addEditBalance', true);
+  };
 
-    const leaveTypeOptions = [
-      ...(leaveType?.map((item) => ({ value: item?.id, label: item?.name })) || []),
-      { value: 'all', label: 'All' },
-    ];
+  const leaveBalanceEdit = (leaveBalanceItem: ILeaveBalance) => {
+    onDialogChange('addEditBalance', true, leaveBalanceItem);
+  };
 
-    const leaveBalanceAdd = () => {
-      onDialogChange('addEditBalance', true);
-    };
+  const leaveBalanceDelete = (id: string) => {
+    onDialogChange('deleteBalance', true, id);
+  };
 
-    const leaveBalanceEdit = (leaveBalanceItem: ILeaveBalance) => {
-      onDialogChange('addEditBalance', true, leaveBalanceItem);
-    };
-
-    const leaveBalanceDelete = (id: string) => {
-      onDialogChange('deleteBalance', true, id);
-    };
-
-    const onSelectChange = (value: string) => {
+  const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
       if (value === 'all') {
-        setFilters({});
+        setFilters({ ...filters, [key]: '' });
+      } else {
+        setFilters({ ...filters, [key]: value });
+      }
+    }
+  };
+
+  const fetchLeaveType = async () => {
+    try {
+      if (!hasPermission('leaveTypes', 'search')) {
         return;
       }
-
-      setFilters({ ...filters, leaveTypeId: value });
-    };
-
-    const fetchLeaveType = async () => {
-      try {
-        if (!hasPermission('leaveTypes', 'search')) {
-          return;
-        }
-        setRequestLoading(true);
-        const response = await search<ILeaveType>('leaveTypes', {
-          serverPaging: false,
-        });
-        if (response) {
-          setLeaveType(response);
-        }
-      } catch (error) {
-        console.log('error', error);
-      } finally {
-        setRequestLoading(false);
+      setRequestLoading(true);
+      const response = await search<ILeaveType>('leaveTypes', {
+        serverPaging: false,
+      });
+      if (response) {
+        setLeaveType(response);
       }
-    };
+    } catch (error) {
+      console.log('error', error);
+    } finally {
+      setRequestLoading(false);
+    }
+  };
 
-    const fetch = async () => {
-      if (!hasPermission('leaveBalances', 'search')) {
-        return;
+  const fetch = async () => {
+    if (!hasPermission('leaveBalances', 'search')) {
+      return;
+    }
+    try {
+      setRequestLoading(true);
+      const response = await search<ILeaveBalance>('leaveBalances', {
+        pageNo,
+        pageSize,
+        query: { ...filters },
+      });
+      if (response) {
+        setEntities(response);
       }
-      try {
-        setRequestLoading(true);
-        const response = await search<ILeaveBalance>('leaveBalances', {
-          pageNo,
-          pageSize,
-          query: { ...filters },
-        });
-        if (response) {
-          setEntities(response);
-        }
-      } catch (error) {
-        console.log('error', error);
-      } finally {
-        setRequestLoading(false);
-      }
+    } catch (error) {
+      console.log('error', error);
+    } finally {
+      setRequestLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchLeaveType();
+  }, []);
+
+  useEffect(() => {
+    fetch();
+  }, [pageNo, pageSize, filters]);
+
+  useEffect(() => {
+    return () => {
+      setFilters({});
     };
+  }, []);
 
-    useEffect(() => {
-      fetchLeaveType();
-    }, []);
+  const hasAnyActionPermission = hasPermission('leaveBalances', 'update') || hasPermission('leaveBalances', 'delete');
 
-    useEffect(() => {
-      fetch();
-    }, [pageNo, pageSize, filters]);
-
-    useEffect(() => {
-      return () => {
-        setFilters({});
-      };
-    }, []);
-
-    const hasAnyActionPermission = hasPermission('leaveBalances', 'update') || hasPermission('leaveBalances', 'delete');
-
-    return (
-      <Fragment>
-        <Header>
-          <HeaderPageTitle>Leave Balance</HeaderPageTitle>
-          <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
-        </Header>
-        <SEO title="Leave Balance | Bteam" description="Leave Balance page for Bteam" name="Bteam" type="webapp" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          <DebouncedSearchInput
-            className="w-full"
-            onSearch={onSearch}
-            value={filters.employeeName}
-            placeholder="Search..."
-          />
-          <FilterSelect className="w-full" placeholder="Filter" options={leaveTypeOptions} onChange={onSelectChange} />
-          {/* {role !== 'EMPLOYEE' && ( */}
-          <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-            {hasPermission('leaveBalances', 'create') && (
-              <Button variant="primary" className="w-max gap-2" onClick={leaveBalanceAdd}>
-                +Add Leave Balance
-              </Button>
-            )}
-          </div>
-          {/* // )} */}
+  return (
+    <Fragment>
+      <Header>
+        <HeaderPageTitle>Leave Balance</HeaderPageTitle>
+        <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
+      </Header>
+      <SEO title="Leave Balance | Bteam" description="Leave Balance page for Bteam" name="Bteam" type="webapp" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+        <DebouncedSearchInput
+          className="w-full"
+          onSearch={(value) => handleFilterChange('employeeName', value)}
+          value={filters?.employeeName}
+          placeholder="Search..."
+        />
+        <FilterSelect
+          className="w-full"
+          placeholder="Filter"
+          options={leaveTypeOptions}
+          onChange={(value) => handleFilterChange('leaveTypeId', value)}
+        />
+        {/* {role !== 'EMPLOYEE' && ( */}
+        <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+          {hasPermission('leaveBalances', 'create') && (
+            <Button variant="primary" className="w-max gap-2" onClick={leaveBalanceAdd}>
+              +Add Leave Balance
+            </Button>
+          )}
         </div>
+        {/* // )} */}
+      </div>
 
-        {!requestLoading ? (
-          <Fragment>
-            <div
-              className={cn(
-                'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-183px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-                expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-              )}
-            >
-              <table className="md:w-full text-left w-max">
-                <thead className="text-[#a9abac] text-xs">
-                  <tr className="h-12 border-b">
-                    <th className="pl-5 font-thin">Name</th>
-                    <th className="p-2 font-thin">Employee Type</th>
-                    <th className="p-2 font-thin">Leave Type</th>
-                    <th className="p-2 text-center font-thin">Total Leave</th>
-                    <th className="p-2 text-center font-thin">Remaning Leave</th>
-                    <th className="p-2 font-thin">Valid From</th>
-                    <th className="p-2 font-thin">Valid To</th>
-                    {hasAnyActionPermission && (
-                      <th align="right" className="pr-5 font-thin">
-                        Actions
-                      </th>
-                    )}
-                  </tr>
-                </thead>
-                <tbody>
-                  {items?.map((item) => (
-                    <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                      <td className="pl-5 p-2">
-                        <div className="flex gap-3 items-center">
-                          <Avatar className="border border-theme-border">
-                            <AvatarImage className="object-cover object-top" src={item?.employee?.imgUrl} />
-                            <AvatarFallback>
-                              <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex flex-col">
-                            <Typography variant="small" className=" font-bold">
-                              {item?.employee?.employeeId}
-                            </Typography>
-                            <Typography variant="table">{item?.employee?.fullName || 'N/A'}</Typography>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td className="p-2">
-                        <Typography variant="table">{item?.employee?.employeeType || 'N/a'}</Typography>
-                      </td>
-                      <td className="p-2 w-28">
-                        <Typography variant="table">{item?.leaveType?.name || 'N/a'}</Typography>
-                      </td>
-                      <td className="p-2 text-center">
-                        <Typography variant="table">{item?.total}</Typography>
-                      </td>
-                      <td className="p-2 text-center">
-                        <Typography variant="table">{item?.remaining}</Typography>
-                      </td>
-
-                      <td className="p-2">
-                        <div className="flex gap-2">
-                          <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                          <Typography variant="table" className="w-max">
-                            {dateUtil(dateUtil(item.validFrom).utcDate(item.validFrom)).format('dd-MM-yyyy') || 'N/a'}
+      {!requestLoading ? (
+        <Fragment>
+          <div
+            className={cn(
+              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-183px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
+            )}
+          >
+            <table className="md:w-full text-left w-max">
+              <thead className="text-[#a9abac] text-xs">
+                <tr className="h-12 border-b">
+                  <th className="pl-5 font-thin">Name</th>
+                  <th className="p-2 font-thin">Employee Type</th>
+                  <th className="p-2 font-thin">Leave Type</th>
+                  <th className="p-2 text-center font-thin">Total Leave</th>
+                  <th className="p-2 text-center font-thin">Remaning Leave</th>
+                  <th className="p-2 font-thin">Valid From</th>
+                  <th className="p-2 font-thin">Valid To</th>
+                  {hasAnyActionPermission && (
+                    <th align="right" className="pr-5 font-thin">
+                      Actions
+                    </th>
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {items?.map((item) => (
+                  <tr key={item.id} className="hover:bg-[#F2F2F2]">
+                    <td className="pl-5 p-2">
+                      <div className="flex gap-3 items-center">
+                        <Avatar className="border border-theme-border">
+                          <AvatarImage className="object-cover object-top" src={item?.employee?.imgUrl} />
+                          <AvatarFallback>
+                            <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex flex-col">
+                          <Typography variant="small" className=" font-bold">
+                            {item?.employee?.employeeId}
                           </Typography>
+                          <Typography variant="table">{item?.employee?.fullName || 'N/A'}</Typography>
                         </div>
-                      </td>
+                      </div>
+                    </td>
 
-                      <td className="p-2 w-max">
-                        <div className="flex gap-2">
-                          <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                    <td className="p-2">
+                      <Typography variant="table">{item?.employee?.employeeType || 'N/a'}</Typography>
+                    </td>
+                    <td className="p-2 w-28">
+                      <Typography variant="table">{item?.leaveType?.name || 'N/a'}</Typography>
+                    </td>
+                    <td className="p-2 text-center">
+                      <Typography variant="table">{item?.total}</Typography>
+                    </td>
+                    <td className="p-2 text-center">
+                      <Typography variant="table">{item?.remaining}</Typography>
+                    </td>
+
+                    <td className="p-2">
+                      <div className="flex gap-2">
+                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                        <Typography variant="table" className="w-max">
+                          {dateUtil(dateUtil(item.validFrom).utcDate(item.validFrom)).format('dd-MM-yyyy') || 'N/a'}
+                        </Typography>
+                      </div>
+                    </td>
+
+                    <td className="p-2 w-max">
+                      <div className="flex gap-2">
+                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                        <Typography variant="table" className="w-max">
                           <Typography variant="table" className="w-max">
                             <Typography variant="table" className="w-max">
-                              <Typography variant="table" className="w-max">
-                                {dateUtil(item.validTo).format('dd-MM-yyyy') || 'N/a'}
-                              </Typography>
+                              {dateUtil(item.validTo).format('dd-MM-yyyy') || 'N/a'}
                             </Typography>
                           </Typography>
-                        </div>
-                      </td>
+                        </Typography>
+                      </div>
+                    </td>
 
                     {hasAnyActionPermission && (
                       <td align="center" className="p-2 text-end">
@@ -272,37 +268,37 @@ const AdminLeaveBalance = () =>
                         </div>
                         {/* // )} */}
                       </td>
-                        )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Fragment>
-        ) : (
-          <Loader />
-        )}
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Fragment>
+      ) : (
+        <Loader />
+      )}
 
-        {!requestLoading && (
-          <Pagination
-            pageNo={pageNo}
-            pageSize={pageSize}
-            totalRecords={totalRecords}
-            isNextDisabled={isNextDisabled}
-            isPrevDisabled={isPrevDisabled}
-            setPageNumber={setPageNumber}
-            setPageSize={setPageSize}
-          />
-        )}
+      {!requestLoading && (
+        <Pagination
+          pageNo={pageNo}
+          pageSize={pageSize}
+          totalRecords={totalRecords}
+          isNextDisabled={isNextDisabled}
+          isPrevDisabled={isPrevDisabled}
+          setPageNumber={setPageNumber}
+          setPageSize={setPageSize}
+        />
+      )}
 
-        {/* {accessType === 'orgnization' && ( */}
-        <>
-          <DeleteLeaveBalance dialogKey="deleteBalance" refetch={fetch} />
-          <AddEditLeaveBalanceForm dialogKey="addEditBalance" disableEmployeeFetch={true} />
-        </>
-        {/* )} */}
-      </Fragment>
-    );
-  };
+      {/* {accessType === 'orgnization' && ( */}
+      <>
+        <DeleteLeaveBalance dialogKey="deleteBalance" refetch={fetch} />
+        <AddEditLeaveBalanceForm dialogKey="addEditBalance" disableEmployeeFetch={true} />
+      </>
+      {/* )} */}
+    </Fragment>
+  );
+};
 
 export default AdminLeaveBalance;

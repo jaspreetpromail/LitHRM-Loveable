@@ -37,8 +37,8 @@ const AdminLeaves = () => {
   const { action, setAction } = useActionStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
-  const { hasPermission} = useUserPermissionsStore();
-  
+  const { hasPermission } = useUserPermissionsStore();
+
   const {
     entities,
     pageNo,
@@ -54,35 +54,33 @@ const AdminLeaves = () => {
     reset,
   } = useLeaveStore();
 
-  const onSearch = (value: string) => {
-    setFilters({ ...filters, search: value });
-  };
-
-  const actionToggle = (value: string) => {
-    setFilters({ status: value });
-    setAction(value);
-  };
-
-  const handleStatusFilter = (value: string) => {
-    setFilters({ status: value });
-  };
-
   const fetch = async () => {
     try {
-       if (!hasPermission('leaves', 'search')) {
+      if (!hasPermission('leaves', 'search')) {
         return;
       }
       setLoadingLeaves(true);
       const response = await search<ILeave>('leaves', {
         pageNo,
         pageSize,
-        query: { status: 'pending', organization: user?.organization?.id, ...filters },
+        query: { organization: user?.organization?.id, status: 'pending', ...filters },
       });
       if (response) setEntities(response);
     } catch (error) {
       toast.error('Error getting Leaves');
     } finally {
       setLoadingLeaves(false);
+    }
+  };
+
+  const actionToggle = (value: string) => {
+    handleFilterChange('status', value);
+    setAction(value); 
+  };
+
+  const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
+      setFilters({ ...filters, [key]: value });
     }
   };
 
@@ -95,10 +93,6 @@ const AdminLeaves = () => {
   //   await remove<ILeave>('leaves', leaveId );
   //   fetch();
   // };
-
-  useEffect(() => {
-    fetch();
-  }, [pageNo, pageSize, filters]);
 
   const getStatusBasedActions = (status: string) => {
     switch (status) {
@@ -134,10 +128,14 @@ const AdminLeaves = () => {
   };
 
   useEffect(() => {
+    fetch();
+  }, [pageNo, pageSize, filters, action]);
+
+  useEffect(() => {
     return () => {
-      setAction("pending");   
-      setFilters({});
       reset();
+      setFilters({});
+      setAction('pending');
     };
   }, []);
 
@@ -149,7 +147,12 @@ const AdminLeaves = () => {
       </Header>
       <SEO title="Leaves | Bteam" description="Leaves page for Bteam" name="Bteam" type="webapp" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
+        <DebouncedSearchInput
+          className="w-full"
+          onSearch={(value) => handleFilterChange('search', value)}
+          value={filters?.search}
+          placeholder="Search..."
+        />
 
         <div className="w-full h-10 flex bg-white gap-1 rounded-full relative p-1">
           <span
@@ -186,7 +189,7 @@ const AdminLeaves = () => {
         </div>
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          {hasPermission('leaves','createLeaveByAdmin') && (
+          {hasPermission('leaves', 'createLeaveByAdmin') && (
             <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-leave', true)}>
               Add Leave
             </Button>
@@ -217,7 +220,7 @@ const AdminLeaves = () => {
                         className="w-24"
                         placeholder="Status"
                         options={STATUS_LEAVES}
-                        onChange={handleStatusFilter}
+                        onChange={(value) => handleFilterChange('status', value)}
                       />
                     </th>
                   )}
@@ -331,7 +334,7 @@ const AdminLeaves = () => {
                             <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                            {hasPermission( 'leaves','rejectLeave') && (
+                            {hasPermission('leaves', 'rejectLeave') && (
                               <DropdownMenuItem
                                 onClick={(e) => {
                                   onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id }),

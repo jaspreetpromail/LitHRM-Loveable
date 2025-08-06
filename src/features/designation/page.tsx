@@ -39,8 +39,23 @@ const Designation = () => {
   } = useDesignationStore();
 
   const { entities: department, setEntities: setDepartments } = useDepartmentsStore();
-  const onSearch = (value: string) => {
-    setFilters({ search: value });
+
+  // const onDepSelectChange = (value: string) => {
+  //   if (value === 'all') {
+  //     setFilters({});
+  //     return;
+  //   }
+  //   setFilters({ departmentName: value });
+  // };
+
+  const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
+      if (value === 'all') {
+        setFilters({ ...filters, [key]: '' });
+      } else {
+        setFilters({ ...filters, [key]: value });
+      }
+    }
   };
 
   const fetch = async () => {
@@ -85,14 +100,6 @@ const Designation = () => {
     { value: 'all', label: 'All' },
   ];
 
-  const onDepSelectChange = (value: string) => {
-    if (value === 'all') {
-      setFilters({});
-      return;
-    }
-    setFilters({ departmentName: value });
-  };
-
   const addDesignation = () => {
     onDialogChange('addDesignation', true);
   };
@@ -131,13 +138,18 @@ const Designation = () => {
       </Header>
       <SEO title="Designation | Bteam" description="Designation page for Bteam" name="Bteam" type="webapp" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
+        <DebouncedSearchInput
+          className="w-full"
+          onSearch={(value) => handleFilterChange('search', value)}
+          value={filters?.search}
+          placeholder="Search..."
+        />
         <FilterSelect
           title="Department"
           className="w-full"
           placeholder="Filter By Department"
           options={departmentOptions}
-          onChange={onDepSelectChange}
+          onChange={(value: string)=> handleFilterChange('departmentName', value)}
         />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           {hasPermission('designations', 'create') && (
