@@ -140,32 +140,3 @@ const DocumentList = ({ id }: { id: string }) => {
 };
 
 export default DocumentList;
-
-//  const onSubmit: SubmitHandler<UploadDocumentsInput> = async (values) => {
-//     const formData = new FormData();
-
-//     files.forEach((file) => {
-//       formData.append('documents', file);
-//     });
-
-//     formData.append('employee', data?.employeeId);
-//     formData.append('name', values.name);
-//     try {
-//       setLoading(true);
-//       if (data?.id) {
-//         const response = await upload(`/documents/${data?.id}`, formData);
-//         console.log("update document response: ", response);
-//       } else {
-//         const response = await upload('/documents', formData);
-//         console.log("upload document response: ", response);
-//       }
-//       onDialogChange(dialogKey, false);
-//       form.reset();
-//       setFiles([]);
-//       refetch();
-//     } catch (error) {
-//       toast.error('Unable to upload documents');
-//     } finally {
-//       setLoading(false);
-//     }
-//   };

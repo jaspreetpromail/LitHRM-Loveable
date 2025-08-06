@@ -5,14 +5,6 @@ a.active {
 
   .inactive {
     display: none;
-  }      
-
-  h2 {
-    color: #222431 !important;
-  }
-
-  h2.collapsed {
-    color: #222431 !important;
   }
 }
 
@@ -20,17 +12,8 @@ span.active {
   .active {
     display: block;
   }
-
   .inactive {
     display: none;
-  }
-
-  h2 {
-    color: #222431 !important;
-  }
-
-  h2.collapsed {
-    color: #1f1f1f !important;
   }
 }
 

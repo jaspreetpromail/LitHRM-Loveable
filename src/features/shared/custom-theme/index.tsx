@@ -90,23 +90,23 @@ export function SetCustomTheme({ organization }: { organization: string }) {
         .bg-sidebar-color {
           background-color: var(--sidebar-color);
           menu-button {
-          background-color: var(--sidebar-color);
+            background-color: var(--sidebar-color);
+          }
         }
-      }
         .bg-sidebar-tab-color {
           background-color: var(--tabs-color);
           color: var(--tabs-text-color);
           svg {
             color: var(--tabs-text-color);
             fill: var(--tabs-text-color); 
-        }
-          &:hover {
+          }
+          &.active, &:hover {
             background-color: var(--tabs-hover-color);
             color: var(--tabs-text-hover-color);
-          svg {
-            color: var(--tabs-text-hover-color);
-            fill: var(--tabs-text-hover-color); 
-        }
+            svg {
+              color: var(--tabs-text-hover-color);
+              fill: var(--tabs-text-hover-color); 
+            }
           }
         }
       `;
