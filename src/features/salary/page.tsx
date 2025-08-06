@@ -29,7 +29,7 @@ import DeleteSalary from './components/delete';
 import SalaryDetail from './components/salary-detail';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 
-const SALARY_STATUS_NEW = [...SALARY_STATUS, { label: 'All', value: 'All' }];
+const SALARY_STATUS_NEW = [...SALARY_STATUS, { label: 'All', value: 'all' }];
 
 const Salary = () => {
   const navigate = useNavigate();
@@ -49,6 +49,16 @@ const Salary = () => {
       return;
     }
     setFilters({ ...filters, status: value });
+  };
+
+  const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
+      if (value === 'all') {
+        setFilters({ ...filters, [key]: '' });
+      } else {
+        setFilters({ ...filters, [key]: value });
+      }
+    }
   };
 
   const fetch = async () => {
@@ -91,8 +101,18 @@ const Salary = () => {
       </Header>
       <SEO title="Salary | Bteam" description="Salary page for Bteam" name="Bteam" type="webapp" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
-        <FilterSelect className="w-full" placeholder="Filter" options={SALARY_STATUS_NEW} onChange={onSelectChange} />
+        <DebouncedSearchInput
+          className="w-full"
+          onSearch={(value) => handleFilterChange('employeeName', value)}
+          value={filters?.search}
+          placeholder="Search..."
+        />
+        <FilterSelect
+          className="w-full"
+          placeholder="Filter"
+          options={SALARY_STATUS_NEW}
+          onChange={(value) => handleFilterChange('status', value)}
+        />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           {hasPermission('salaries', 'create') && (
             <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('add-edit-salary', true)}>
