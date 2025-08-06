@@ -39,22 +39,21 @@ const AdminMyRating = () => {
     isPrevDisabled,
   } = useMyRatingStore();
 
-  const onSearch = (value: string) => {
-    setFilters({ search: value });
+  const onSelectChange = (value?: string) => {
+    handleFilterChange('month', value);
   };
 
-  const onSelectChange = (value?: string) => {
-    if (value) {
-      setFilters({ ...filters, month: value });
-    } else {
-      setFilters({ ...filters, month: '' });
-    }
-  };
   const onYearChange = (value?: number) => {
-    if (value) {
-      setFilters({ ...filters, year: value });
-    } else {
-      setFilters({ ...filters, year: '' });
+      handleFilterChange('year', value);
+    }
+
+  const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
+      if (value === 'all') {
+        setFilters({ ...filters });
+      } else {
+        setFilters({ ...filters, [key]: value });
+      }
     }
   };
 
@@ -115,7 +114,7 @@ const AdminMyRating = () => {
         <div className="flex justify-between items-center gap-4 col-span-1 md:col-span-2 lg:col-span-2 xl:col-span-2 flex-col md:flex-row">
           <DebouncedSearchInput
             className="w-full md:max-w-96"
-            onSearch={onSearch}
+            onSearch={(value) => handleFilterChange('search', value)}
             value={filters?.search}
             placeholder="Search..."
           />
@@ -213,7 +212,7 @@ const AdminMyRating = () => {
                           : 'N/A'}
                       </Typography>
                     </td>
-                    
+
                     {hasAnyActionPermission && (
                       <td className="pr-8 p-2 flex justify-end items-end">
                         {hasPermission('assignedRatings', 'delete') && (

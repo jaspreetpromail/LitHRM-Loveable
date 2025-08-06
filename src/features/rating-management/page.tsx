@@ -57,7 +57,7 @@ const RatingManagement = () => {
     try {
       if (!hasPermission('designations', 'get')) {
         return;
-      } 
+      }
       setLoading(true);
       const response = await get<any>('designations', {
         serverPageInput: {
@@ -76,16 +76,21 @@ const RatingManagement = () => {
   };
 
   const onDepSelectChange = (value: string) => {
-    if (value === 'all') {
-      setFilters({});
-      return;
-    }
-
-    setFilters({ ...filters, departmentName: value });
+    handleFilterChange('departmentName', value);
 
     const selectedDep = department?.filter((item) => item?.name === value);
 
     fetchDesignation(selectedDep[0]?.id);
+  };
+
+  const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
+      if (value === 'all') {
+        setFilters({ ...filters });
+      } else {
+        setFilters({ ...filters, [key]: value });
+      }
+    }
   };
 
   const onDesSelectChange = (value: string) => {
@@ -163,7 +168,8 @@ const RatingManagement = () => {
     };
   }, []);
 
-  const showActionColumn = hasPermission('departmentRatingFactors', 'update') || hasPermission('departmentRatingFactors', 'delete');
+  const showActionColumn =
+    hasPermission('departmentRatingFactors', 'update') || hasPermission('departmentRatingFactors', 'delete');
 
   return (
     <Fragment>
@@ -173,12 +179,17 @@ const RatingManagement = () => {
       </Header>
       <SEO title="Management | Bteam" description="Management page for Bteam" name="Bteam" type="webapp" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput className="w-full" onSearch={onSearch} value={filters?.search} placeholder="Search..." />
+        <DebouncedSearchInput
+          className="w-full"
+          onSearch={(value) => handleFilterChange('search', value)}
+          value={filters?.search}
+          placeholder="Search..."
+        />
         <FilterSelect
           className="w-full"
           placeholder="Filter By Department"
           options={departmentOptions}
-          onChange={onDepSelectChange}
+          onChange={(value) => onDepSelectChange(value)}
         />
         {loading ? (
           <LoadingSkeleton />
@@ -188,7 +199,7 @@ const RatingManagement = () => {
             disabled={!filters['departmentName'] || filters['departmentName'] === 'all'}
             placeholder="Filter By Designation"
             options={designationOptions}
-            onChange={onDesSelectChange}
+            onChange={(value) => handleFilterChange('designationId', value)}
           />
         )}
 
