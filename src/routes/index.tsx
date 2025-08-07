@@ -1,43 +1,43 @@
-import { ReactElement, ReactNode } from 'react';
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import useNetwork from '@/hooks/useNetwork';
-import NoInternetConnection from '@/features/errors/no-internet-connection';
-import RouteGuard from '@/routes/guard';
-import { UserModel } from '@/types/auth';
-import { authRoutes } from '@/features/auth/auth.routing';
-import { dashboardRoutes } from '@/features/dashboard/dashboard.routing';
-import { useAuthStore } from '@/stores';
-import { lazyLoad } from '@/utils/loadable';
-import { employeeRoutes } from '@/features/employees/employee.routing';
-import { timelineRoutes } from '@/features/timelines/timelines.routing';
-import { calendarRoutes } from '@/features/calendar/calendar.routing';
-import { leavesRoutes } from '@/features/leaves/leaves.routing';
-import { ourRulesRoutes } from '@/features/our-rules/our-rules.routing';
-import { policiesRoutes } from '@/features/policies/policies.routing';
-import { salaryRoutes } from '@/features/salary/salary.routing';
-import { myRatingRoutes } from '@/features/my-rating/my-rating.routing';
-import { noticeBoardRoutes } from '@/features/notice-board/notice-board.routing';
-import { departmentRoutes } from '@/features/department/department.routing';
-import { ratingRoutes } from '@/features/rating-factors/rating.routing';
-import { valuesRoutes } from '@/features/values/values.routing';
-import { designationRoutes } from '@/features/designation/designation.routing';
-import { projectsRoutes } from '@/features/projects/projects.routing';
-import { ratingManagementRoutes } from '@/features/rating-management/rating-management.routing';
-import { attendanceRoutes } from '@/features/attendance/attendance.routing';
 import { Paths } from '@/constants';
-import { leaveTypesRoutes } from '@/features/leave-types/leave-types.routing';
+import { attendanceRoutes } from '@/features/attendance/attendance.routing';
+import { authRoutes } from '@/features/auth/auth.routing';
+import { calendarRoutes } from '@/features/calendar/calendar.routing';
+import { clientsRoutes } from '@/features/clients/clients.routing';
+import { customizationRoutes } from '@/features/customization/Customization.routing';
+import { dashboardRoutes } from '@/features/dashboard/dashboard.routing';
+import { departmentRoutes } from '@/features/department/department.routing';
+import { designationRoutes } from '@/features/designation/designation.routing';
+import { employeeRoutes } from '@/features/employees/employee.routing';
+import NoInternetConnection from '@/features/errors/no-internet-connection';
+import { jobsRoutes } from '@/features/jobs/jobs.routing';
 import { leaveBalenceRoutes } from '@/features/leave-balance/leave-balance.routing';
 import { leaveNoticeRuleRoutes } from '@/features/leave-notice-rule/leave-notice-rule.routing';
-import { workShiftRoutes } from '@/features/work-shift/work-shift.routing';
-import { salaryStructureRoutes } from '@/features/salary-structure/salary-structure.routing';
-import { customizationRoutes } from '@/features/Customization/Customization.routing';
-import { clientsRoutes } from '@/features/clients/clients.routing';
+import { leaveTypesRoutes } from '@/features/leave-types/leave-types.routing';
+import { leavesRoutes } from '@/features/leaves/leaves.routing';
+import { myRatingRoutes } from '@/features/my-rating/my-rating.routing';
+import { noticeBoardRoutes } from '@/features/notice-board/notice-board.routing';
+import { ourRulesRoutes } from '@/features/our-rules/our-rules.routing';
 import { permissionRoutes } from '@/features/permission/permission.routing';
 import { plansRoutes } from '@/features/plans/plans.routing';
+import { policiesRoutes } from '@/features/policies/policies.routing';
+import { projectsRoutes } from '@/features/projects/projects.routing';
+import { ratingRoutes } from '@/features/rating-factors/rating.routing';
+import { ratingManagementRoutes } from '@/features/rating-management/rating-management.routing';
+import { salaryStructureRoutes } from '@/features/salary-structure/salary-structure.routing';
+import { salaryRoutes } from '@/features/salary/salary.routing';
 import { SetCustomTheme } from '@/features/shared/custom-theme';
-import { useRefetchPermissions } from '@/hooks/permissions';
-import LoadingOverlay from '@/components/common/loaders/verfiying-loader';
 import PermissionsVerification from '@/features/shared/permission';
+import { timelineRoutes } from '@/features/timelines/timelines.routing';
+import { valuesRoutes } from '@/features/values/values.routing';
+import { workShiftRoutes } from '@/features/work-shift/work-shift.routing';
+import { useRefetchPermissions } from '@/hooks/permissions';
+import useNetwork from '@/hooks/useNetwork';
+import RouteGuard from '@/routes/guard';
+import { useAuthStore } from '@/stores';
+import { UserModel } from '@/types/auth';
+import { lazyLoad } from '@/utils/loadable';
+import { ReactElement, ReactNode } from 'react';
+import { Route, BrowserRouter as Router, Routes } from 'react-router-dom';
 
 const PageNotFound = lazyLoad(
   () => import('@/features/errors/not-found.page'),
@@ -85,7 +85,7 @@ const App = () => {
   return (
     <Router>
       <SetCustomTheme organization={user?.organization?.id || ''} />
-      <PermissionsVerification/>
+      <PermissionsVerification />
       <Routes>
         {renderRoutes(authRoutes, user!, isAuthenticated)}
         {renderRoutes(dashboardRoutes, user!, isAuthenticated)}
@@ -114,11 +114,11 @@ const App = () => {
         {renderRoutes(clientsRoutes, user!, isAuthenticated)}
         {renderRoutes(permissionRoutes, user!, isAuthenticated)}
         {renderRoutes(plansRoutes, user!, isAuthenticated)}
+        {renderRoutes(jobsRoutes, user!, isAuthenticated)}
 
         <Route path="*" element={<PageNotFound />} />
       </Routes>
       {!isOnline && <NoInternetConnection />}
-      
     </Router>
   );
 };

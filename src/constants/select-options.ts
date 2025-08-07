@@ -59,6 +59,7 @@ const PROJECT_STATUS = [
   { label: 'In Progress', value: 'inProgress' },
   { label: 'In Review', value: 'inReview' },
   { label: 'Completed', value: 'completed' },
+  { label: 'All', value: 'all' },
 ];
 
 const CARD_COLORS = [
@@ -68,9 +69,8 @@ const CARD_COLORS = [
   { bg: 'bg-pink-100', text: 'text-pink-500', border: 'border-pink-200' },
 ];
 
-
 const DOTS_COLOR = [
-  { bg: 'bg-blue-300', text: 'text-blue-500', },
+  { bg: 'bg-blue-300', text: 'text-blue-500' },
   { bg: 'bg-green-300', text: 'text-green-600' },
   { bg: 'bg-orange-300', text: 'text-orange-500' },
   { bg: 'bg-pink-300', text: 'text-pink-500' },
@@ -81,6 +81,7 @@ const PRIORITY = [
   { label: 'High (P1)', value: 'High' },
   { label: 'Medium (P2)', value: 'Medium' },
   { label: 'Low (P3)', value: 'Low' },
+  { label: 'All', value: 'all' },
 ];
 
 const CATEGORY = [
@@ -273,6 +274,18 @@ const SALARY_STATUS = [
   { label: 'Paid', value: 'paid' },
 ];
 
+const JOBS_STATUS = [
+  { label: 'Open', value: 'open' },
+  { label: 'Closed', value: 'closed' },
+  { label: 'Paused', value: 'paused' },
+];
+
+const JOBS_TYPES = [
+  { label: 'Full-time"', value: 'full-time' },
+  { label: 'Contract', value: 'contract' },
+  { label: 'Internship', value: 'internship' },
+];
+
 const CLIENT_STATUS = [
   { label: 'Active', value: 'active' },
   { label: 'Inactive', value: 'Inactive' },
@@ -280,7 +293,8 @@ const CLIENT_STATUS = [
 ];
 
 export {
-
+  JOBS_TYPES,
+  JOBS_STATUS,
   CLIENT_STATUS,
   COMPONENTS_TYPES,
   SALARY_STATUS,

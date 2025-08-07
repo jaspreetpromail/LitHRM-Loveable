@@ -520,3 +520,19 @@ export interface IDocuments {
   updatedAt?: string;
   employee?: Employee;
 }
+
+export interface IJobs {
+  title: string;
+  designation: string;
+  jobType: string;
+  skills: string;
+  qualification: string;
+  salaryRange: {
+    min: number;
+    max: number;
+  };
+  experienceRequired: string;
+  status: string;
+  description: string;
+}
+

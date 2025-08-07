@@ -30,7 +30,7 @@ const Designation = () => {
     pageSize,
     filters,
     setFilters,
-    setEntities,
+    setEntities, 
     totalRecords,
     setPageNumber,
     setPageSize,
