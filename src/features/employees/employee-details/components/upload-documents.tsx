@@ -3,7 +3,7 @@ import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import { update, upload } from '@/http/generic-api';
+import { upload } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X } from 'lucide-react';
@@ -78,7 +78,7 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
 
     try {
       setLoading(true);
-      const response = await upload('/documents', formData);
+      const resprrponse = await upload('/documents', formData);
       onDialogChange(dialogKey, false);
       form.reset();
       setFiles([]);

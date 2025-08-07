@@ -32,7 +32,7 @@ const defaults = {
   buttonHoverColor: '#ec8004',
   buttonTextHoverColor: '#FFFFFF',
   favicon: '/icons/favicon-32x32.svg',
-  sideBarLogo: 'src/assets/images/bCoderLogo2.png',
+  sideBarLogo: '/images/logo/logo.svg',
   loginPageLogo: '',
 };
 

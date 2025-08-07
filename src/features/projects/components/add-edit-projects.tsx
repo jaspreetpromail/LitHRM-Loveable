@@ -7,7 +7,7 @@ import MultiSelectTags from '@/components/form/tags-input/select-tag';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { create, search, update } from '@/http/generic-api';
-import { useCardsStore, useDialogStore, useEmployeeStore, useProjectsStore } from '@/stores';
+import { useDialogStore, useEmployeeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { Employee, IEmployee } from '@/types/employee';
 import { Project } from '@/types/project';
