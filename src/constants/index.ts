@@ -19,6 +19,7 @@ export const Paths = {
   LEAVES_LIST: '/leaves/leaves-list',
   LEAVE_TYPES: '/leaves/leave-types',
   LEAVE_BALANCE: '/leaves/leave-balance',
+  JOBS: '/jobs',
   LEAVE_NOTICE_RULE: '/leaves/leave-notice-rule',
   MY_RATING: '/rating',
   SALARY: '/salary',

@@ -1,21 +1,21 @@
 import ModuleLoader from '@/components/common/loaders/module-loader';
 import { Paths } from '@/constants';
+import { lazyLoad } from '@/utils/loadable';
 import MainLayout from '@/features/layouts/main-layout';
 import { UserModel } from '@/types/auth';
-import { lazyLoad } from '@/utils/loadable';
 
-const CustomizationPage = lazyLoad(
-  () => import('@/features/Customization/page'),
+const JobsPage = lazyLoad(
+  () => import('@/features/jobs/page'),
   (module) => module.default,
   {
     fallback: <ModuleLoader />,
   },
 );
 
-export const customizationRoutes = [
-  {
-    path: Paths.CUSTOMIZATION,
-    element: <CustomizationPage />,
+export const jobsRoutes = [  
+  { 
+    path: Paths.JOBS,
+    element: <JobsPage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
       isAuthenticated,

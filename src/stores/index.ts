@@ -57,7 +57,7 @@ const usePermissionsStore = createEntityStore<any>('permissions');
 const usePlansStore = createEntityStore<any>('plans');
 const useCardsStore = createEntityStore<any>('cards');
 const useProfileStore = createEntityStore<any>('profile');
-
+const useJobsStore = createEntityStore<any>('jobs');
 
 const resetStore = () => {
   useWeeklyAttendanceChartStore.getState().reset?.();
@@ -103,7 +103,8 @@ const resetStore = () => {
   useTaskStore.getState().reset?.();
   useCardsStore.getState().reset?.();
   useProfileStore.getState().reset?.();
-}
+  useJobsStore.getState().reset?.();
+};
 
 const resetStoreWithoutAuth = () => {
   useWeeklyAttendanceChartStore.getState().reset?.();
@@ -142,9 +143,11 @@ const resetStoreWithoutAuth = () => {
   useSalaryStore.getState().reset?.();
   useAssetsStore.getState().reset?.();
   useIncentivesStore.getState().reset?.();
+  useJobsStore.getState().reset?.();
 };
 
 export {
+  useJobsStore,
   useCardsStore,
   useTaskStore,
   usePlansStore,
@@ -190,5 +193,5 @@ export {
   useWeeklyAttendanceChartStore,
   useWorkShiftStore,
   usePermissionsStore,
-  useProfileStore
+  useProfileStore,
 };

@@ -1,0 +1,231 @@
+import DebouncedSearchInput from '@/components/common/debounced-input';
+import Loader from '@/components/common/loaders/loader';
+import SEO from '@/components/common/seo';
+import { Typography } from '@/components/common/typography';
+import { Button } from '@/components/ui/button';
+import Header, { HeaderPageTitle } from '@/features/shared/header';
+import Pagination from '@/features/shared/pagination';
+import { useDesignationStore, useDialogStore, useJobsStore, useSidebarStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import cn from '@/utils/cn';
+import { Edit, Trash } from 'lucide-react';
+import { Fragment, useEffect, useState } from 'react';
+import AddEditJobs from './component/add-edit-jobs';
+import { IJobs } from '@/types/employee';
+import { search } from '@/http/generic-api';
+import FilterSelect from '@/components/common/filter-select';
+import { IDesignation } from '@/types/leaves';
+import DeleteJobs from './component/delete-jobs';
+
+const Jobs = () => {
+  const { expanded } = useSidebarStore();
+  const { onDialogChange } = useDialogStore();
+  const { hasPermission } = useUserPermissionsStore();
+  const [requestLoading, setRequestLoading] = useState<boolean>(false);
+  const [loadingDesignations, setLoadingDesignations] = useState<boolean>(false);
+  const { entities: designation, setEntities: setDesignation } = useDesignationStore();
+  const {
+    entities: items,
+    pageNo,
+    pageSize,
+    filters,
+    setFilters,
+    setEntities,
+    totalRecords,
+    setPageNumber,
+    setPageSize,
+    isNextDisabled,
+    isPrevDisabled,
+  } = useJobsStore();
+
+  const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
+      if (value === 'all') {
+        setFilters({ ...filters, [key]: '' });
+      } else {
+        setFilters({ ...filters, [key]: value });
+      }
+    }
+  };
+
+  const fetch = async () => {
+    try {
+      setRequestLoading(true);
+      const response = await search<IJobs>('jobs', {
+        pageNo,
+        pageSize,
+        query: { ...filters },
+      });
+      if (response) {
+        setEntities(response);
+      }
+    } catch (error) {
+      console.log('error', error);
+    } finally {
+      setRequestLoading(false);
+    }
+  };
+
+  const fetchDesignation = async () => {
+    try {
+      setLoadingDesignations(true);
+      const response = await search<IDesignation>('designations', {
+        query: { ...filters },
+      });
+      if (response) {
+        setDesignation(response);
+        console.log(response);
+      }
+    } catch (error) {
+      console.error('Error', error);
+    } finally {
+      setLoadingDesignations(false);
+    }
+  };
+
+  const designationOptions = [
+    ...(designation?.map((item) => ({ value: item?.id, label: item?.name })) || []),
+    { value: 'all', label: 'All' },
+  ];
+
+   const jobsDelete = (id: string) => {
+    onDialogChange('delete-jobs', true, id);
+  };
+
+  useEffect(() => {
+    fetchDesignation();
+  }, []);
+
+  useEffect(() => {
+    fetch();
+  }, [pageNo, pageSize, filters]);
+
+  const hasAnyActionPermission = hasPermission('leaveBalances', 'update') || hasPermission('leaveBalances', 'delete');
+
+  return (
+    <Fragment>
+      <Header>
+        <HeaderPageTitle>Jobs</HeaderPageTitle>
+        <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
+      </Header>
+      <SEO title="Jobs | Bteam" description="Leave Balance page for Bteam" name="Bteam" type="webapp" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+        <DebouncedSearchInput className="w-full" onSearch={(value) => handleFilterChange('search', value)} value="" placeholder="Search..." />
+        <FilterSelect
+          className="w-full"
+          placeholder="Filter"
+          options={designationOptions}
+          onChange={(value) => handleFilterChange('designation', value)}
+        />
+
+        <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+          {hasPermission('leaveBalances', 'create') && (
+            <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('add-edit-jobs', true)}>
+              +Add Jobs
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {!requestLoading ? (
+        <Fragment>
+          <div
+            className={cn(
+              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-183px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
+            )}
+          >
+            <table className="md:w-full text-left w-max">
+              <thead className="text-[#a9abac] text-xs">
+                <tr className="h-12 border-b">
+                  <th className="pl-6 p-2 font-thin">Title</th>
+                  <th className="p-2 font-thin">Qualification</th>
+                  <th className="p-2 font-thin">skills</th>
+                  <th className="p-2 font-thin">designation</th>
+                  <th className="p-2 text-center font-thin">description</th>
+                  <th align="right" className="pr-6 p-2 font-thin">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {items?.map((item) => (
+                  <tr key={item.id} className="hover:bg-[#F2F2F2]">
+                    <td className="p-2 pl-6">
+                      <Typography variant="table">{item?.title || '--'}</Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">{item?.qualification || '--'}</Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">{item?.skills || '--'}</Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">{item?.designation?.name || '--'}</Typography>
+                    </td>
+                    <td className="p-2">
+                      <Typography variant="table">{item?.description || '--'}</Typography>
+                    </td>
+
+                    {hasAnyActionPermission && (
+                      <td align="right" className="p-2 pr-6 text-end">
+                        {/* {role !== 'EMPLOYEE' && ( */}
+                        <div className="flex gap-2 justify-end">
+                          {hasPermission('leaveBalances', 'update') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onDialogChange('add-edit-jobs', item);
+                              }}
+                              className="border-primary"
+                            >
+                              <Edit size={16} />
+                            </Button>
+                          )}
+                          {hasPermission('leaveBalances', 'delete') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              className="border-red-500 text-red-500"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                jobsDelete(item?.id);
+                              }}
+                            >
+                              <Trash size={16} />
+                            </Button>
+                          )}
+                        </div>
+                        {/* // )} */}
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Fragment>
+      ) : (
+        <Loader />
+      )}
+
+      {!requestLoading && (
+        <Pagination
+          pageNo={pageNo}
+          pageSize={pageSize}
+          totalRecords={totalRecords}
+          isNextDisabled={isNextDisabled}
+          isPrevDisabled={isPrevDisabled}
+          setPageNumber={setPageNumber}
+          setPageSize={setPageSize}
+        />
+      )}
+      <AddEditJobs refetch={fetch} dialogKey="add-edit-jobs" />
+      <DeleteJobs refetch={fetch} dialogKey='delete-jobs'/>
+    </Fragment>
+  );
+};
+
+export default Jobs;

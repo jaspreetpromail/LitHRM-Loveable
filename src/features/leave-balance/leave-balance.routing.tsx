@@ -12,7 +12,7 @@ const LeaveBalancePage = lazyLoad(
   },
 );
 
-export const leaveBalenceRoutes = [  
+export const leaveBalenceRoutes = [   
   {
     path: Paths.LEAVE_BALANCE,
     element: <LeaveBalancePage />,

@@ -274,6 +274,18 @@ const SALARY_STATUS = [
   { label: 'Paid', value: 'paid' },
 ];
 
+const JOBS_STATUS = [
+  { label: 'Open', value: 'open' },
+  { label: 'Closed', value: 'closed' },
+  { label: 'Paused', value: 'paused' },
+];
+
+const JOBS_TYPES = [
+  { label: 'Full-time"', value: 'full-time' },
+  { label: 'Contract', value: 'contract' },
+  { label: 'Internship', value: 'internship' },
+];
+
 const CLIENT_STATUS = [
   { label: 'Active', value: 'active' },
   { label: 'Inactive', value: 'Inactive' },
@@ -281,6 +293,8 @@ const CLIENT_STATUS = [
 ];
 
 export {
+  JOBS_TYPES,
+  JOBS_STATUS,
   CLIENT_STATUS,
   COMPONENTS_TYPES,
   SALARY_STATUS,
