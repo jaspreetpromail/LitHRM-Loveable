@@ -434,7 +434,7 @@ const Sidebar = (): JSX.Element => {
                         )}
                       />
                       <ChevronRight
-                        color="black"
+                        color="currentColor"
                         className={cn(
                           'ml-4 active hidden w-4 h-4 flex-shrink-0 group-hover:block transition-all duration-100',
                           expandedMenus[index] && 'rotate-90',
