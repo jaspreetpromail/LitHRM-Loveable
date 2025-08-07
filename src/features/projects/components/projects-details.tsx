@@ -1,32 +1,31 @@
 import FilterSelect from '@/components/common/filter-select';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
-import { PRIORITY, PROJECT_STATUS } from '@/constants/select-options';
-import Header, { HeaderPageTitle } from '@/features/shared/header';
-import { getById, search } from '@/http/generic-api';
-import { useCardsStore, useDialogStore, useSidebarStore, useTaskStore } from '@/stores';
-import { Project } from '@/types/project';
-import cn from '@/utils/cn';
-import { dateUtil } from '@/utils/date';
-import { Edit, Trash } from 'lucide-react';
-import { Fragment, useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
-import { useParams } from 'react-router-dom';
-import AddEditProjects from './add-edit-projects';
-import AddEditTask from './add-edit-task';
-import AddTaskList from './add-card-list';
-import DeleteCard from './delete-card';
-import DeleteProjects from './delete-projects';
-import DeleteTask from './delete-task';
-import TaskCard from './task-card';
-import { useActionStore } from './toggle-store';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { PRIORITY, PROJECT_STATUS } from '@/constants/select-options';
+import Header, { HeaderPageTitle } from '@/features/shared/header';
+import { getById, search } from '@/http/generic-api';
+import { useCardsStore, useDialogStore, useSidebarStore, useTaskStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { Project } from '@/types/project';
+import cn from '@/utils/cn';
+import { dateUtil } from '@/utils/date';
+import { Fragment, useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import { useParams } from 'react-router-dom';
+import AddTaskList from './add-card-list';
+import AddEditProjects from './add-edit-projects';
+import AddEditTask from './add-edit-task';
+import DeleteCard from './delete-card';
+import DeleteProjects from './delete-projects';
+import DeleteTask from './delete-task';
+import TaskCard from './task-card';
+import { useActionStore } from './toggle-store';
 
 const ProjectsDetails = () => {
   const {
@@ -61,20 +60,14 @@ const ProjectsDetails = () => {
     setAction(value);
   };
 
-  const onPrioritySelectChange = (value: string) => {
-    if (value === 'all') {
-      setFilters({});
-      return;
+  const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
+      if (value === 'all') {
+        setFilters({ ...filters, [key]: '' });
+      } else {
+        setFilters({ ...filters, [key]: value });
+      }
     }
-    setFilters({ priority: value });
-  };
-
-  const onSelectChange = (value: string) => {
-    if (value === 'All') {
-      setFilters({});
-      return;
-    }
-    setFilters({ status: value });
   };
 
   const cardList = [...(cards?.map((c) => ({ value: pickId(c), label: c.name })) ?? [])];
@@ -152,7 +145,7 @@ const ProjectsDetails = () => {
     return () => {
       reset();
       setFilters({});
-      setAction('project-details');
+      setAction('project-details'); 
     };
   }, []);
 
@@ -175,9 +168,15 @@ const ProjectsDetails = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5 2xl:grid-cols-5 justify-items-center gap-4 lg:gap-0 rounded-t-md px-4 p-3 bg-[#E3E5E7]">
+      <div
+        className={cn(
+          action === 'project-task'
+            ? 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-5 justify-items-center gap-3 md:gap-2 xl:gap-0 rounded-t-md px-4 p-3 bg-[#E3E5E7]'
+            : ' grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 w-full px-2 py-3 bg-[#E3E5E7]',
+        )}
+      >
         {/* {hasPermission('projectTasks', 'get') && ( */}
-        <div className="w-full h-10 flex bg-white gap-1 rounded-full relative p-1">
+        <div className="w-full h-10 flex bg-white gap- rounded-full relative p-1">
           <span
             className={cn(
               'h-8 z-10 absolute w-[48.5%] duration-300 bg-primary transition-all rounded-full',
@@ -185,7 +184,7 @@ const ProjectsDetails = () => {
             )}
           ></span>
 
-          <label className="flex z-20 text-sm w-full justify-center items-center">
+          <label className="flex z-20 text-sm w-full justify-center items-center sm:pl-4 lg:pl-0">
             <input
               onChange={() => actionToggle('project-details')}
               type="radio"
@@ -198,7 +197,7 @@ const ProjectsDetails = () => {
             </span>
           </label>
           {/* {hasPermission('projectTasks', 'get') && ( */}
-          <label className="flex text-sm z-20 w-full justify-center items-center">
+          <label className="flex text-sm z-20 w-full justify-center items-center sm:pl-6 lg:pl-0">
             <input
               onChange={() => actionToggle('project-task')}
               type="radio"
@@ -213,7 +212,6 @@ const ProjectsDetails = () => {
           {/* )} */}
         </div>
         {/* )} */}
-
         {action === 'project-task' && viewType === 'list' && (
           <>
             <FilterSelect
@@ -221,18 +219,17 @@ const ProjectsDetails = () => {
               className="w-[90%]"
               placeholder="Filter By Priority"
               options={PRIORITY}
-              onChange={onPrioritySelectChange}
+              onChange={(value) => handleFilterChange('priority', value)}
             />
             <FilterSelect
               title="Status"
               className="w-[90%]"
               placeholder="Filter By Status"
               options={PROJECT_STATUS}
-              onChange={onSelectChange}
+              onChange={(value) => handleFilterChange('status', value)}
             />
           </>
         )}
-
         <div className="flex justify-end w-[80%] items-end gap-3">
           {action === 'project-task' && (
             <>
@@ -272,7 +269,6 @@ const ProjectsDetails = () => {
             </>
           )}
         </div>
-
         <div className="flex justify-center items-center md:justify-end w-full md:items-end">
           {hasPermission('projectTasks', 'create') && action === 'project-task' && viewType === 'list' && (
             <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-task', true)}>

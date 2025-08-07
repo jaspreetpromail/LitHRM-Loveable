@@ -365,7 +365,7 @@ const Customization = () => {
       buttonHoverColor: '#ec8004',
       buttonTextHoverColor: '#FFFFFF',
       favicon: '',
-      sideBarLogo: 'src/assets/images/bCoderLogo2.png',
+      sideBarLogo: '',
       loginPageLogo: '',
       
     };
