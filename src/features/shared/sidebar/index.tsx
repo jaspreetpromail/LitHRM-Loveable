@@ -8,7 +8,7 @@ import { useSidebarStore } from '@/stores/sidebar';
 import { useThemeStore } from '@/stores/theme';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import cn from '@/utils/cn';
-import { ChevronRight, Menu } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { Fragment, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import './../shared.scss';
@@ -36,12 +36,11 @@ import {
   ratingFactorsIcon,
   ratingIcon,
   ratingManagementIcon,
-  rolesIcon,
   salaryIcon,
   salaryStructureIcon,
   timelinesIcon,
   valuesIcon,
-  workShiftIcon,
+  workShiftIcon
 } from './sidebar-icons';
 
 const SIDEBAR_ITEMS = [
@@ -188,6 +187,16 @@ const SIDEBAR_ITEMS = [
     extras: false,
     options: [],
     name: 'workWeekAndShifts',
+    default: false,
+    icon: workShiftIcon,
+  },
+
+  {
+    path: Paths.JOBS,
+    title: 'Jobs',
+    extras: false,
+    options: [],
+    name: 'jobs',
     default: false,
     icon: workShiftIcon,
   },
@@ -434,7 +443,7 @@ const Sidebar = (): JSX.Element => {
                         )}
                       />
                       <ChevronRight
-                        color="black"
+                        color="currentColor"
                         className={cn(
                           'ml-4 active hidden w-4 h-4 flex-shrink-0 group-hover:block transition-all duration-100',
                           expandedMenus[index] && 'rotate-90',
