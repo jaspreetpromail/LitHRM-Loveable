@@ -22,6 +22,7 @@ import {
   departmentIcon,
   designationIcon,
   employeeIcon,
+  jobsIcon,
   leaveBalanceIcon,
   leaveListIcon,
   leaveRulesIcon,
@@ -198,7 +199,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'jobs',
     default: false,
-    icon: workShiftIcon,
+    icon: jobsIcon,
   },
 
   {

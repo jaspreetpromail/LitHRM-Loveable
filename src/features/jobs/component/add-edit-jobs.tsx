@@ -1,6 +1,5 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
-import DateField from '@/components/form/date-field';
 import TextAreaField from '@/components/form/form-text-area';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
@@ -11,14 +10,11 @@ import {
   useAuthStore,
   useDesignationStore,
   useDialogStore,
-  useEmployeeStore,
-  useJobsStore,
-  useLeaveTypeStore,
+  useJobsStore
 } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IEmployee, IJobs } from '@/types/employee';
-import { ILeaveType, IRLeaveBalanceFrom } from '@/types/leave-management';
-import { IDepartment, IDesignation } from '@/types/leaves';
+import { IJobs } from '@/types/employee';
+import { IDesignation } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -111,7 +107,7 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
       });
       if (response) {
         setDesignation(response);
-        console.log(response)
+        console.log(response);
       }
     } catch (error) {
       console.error('Error', error);
@@ -122,7 +118,6 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
 
   const designationOptions = [
     ...(designation?.map((item) => ({ value: item?.id, label: item?.name })) || []),
-    { value: 'all', label: 'All' },
   ];
 
   useEffect(() => {
@@ -131,35 +126,32 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
 
   useEffect(() => {
     if (isEditTrue && data) {
-      const {
-        title,
-        designation,
-        jobType,
-        skills,
-        qualification,
-        salaryRange,
-        experienceRequired,
-        status,
-        description,
-      } = data;
-
       form.reset({
-        title: title ?? '',
-        designation: designation ?? '',
-        jobType: jobType ?? '',
-        skills: skills ?? '',
-        qualification: qualification ?? '',
-        salaryMin: salaryRange?.min ?? 0,
-        salaryMax: salaryRange?.max ?? 0,
-        experienceRequired: experienceRequired ?? '',
-        status: status ?? '',
-        description: description ?? '',
+        title: data.title ?? '',
+        designation: data.designation?.id ?? '',
+        jobType: data.jobType ?? '',
+        skills: data.skills ?? '',
+        qualification: data.qualification ?? '',
+        salaryMin: data.salaryRange?.min ?? 0,
+        salaryMax: data.salaryRange?.max ?? 0,
+        experienceRequired: data.experienceRequired ?? '',
+        status: data.status ?? '',
+        description: data.description ?? '',
+      });
+    } else {
+      form.reset({
+        title: '',
+        designation: '',
+        jobType: '',
+        skills: '',
+        qualification: '',
+        salaryMin: 0,
+        salaryMax: 0,
+        experienceRequired: '',
+        status: '',
+        description: '',
       });
     }
-
-    return () => {
-      form.reset();
-    };
   }, [dialogs[dialogKey]]);
 
   return (
@@ -181,7 +173,6 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
           />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
             <SelectField
-              disabled={isEditTrue}
               isMandatory={true}
               name="designation"
               control={form.control}
@@ -190,7 +181,6 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
               placeholder="Select Designation"
             />
             <SelectField
-              disabled={isEditTrue}
               isMandatory={true}
               name="jobType"
               control={form.control}
@@ -250,7 +240,6 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
             />
 
             <SelectField
-              disabled={isEditTrue}
               isMandatory={true}
               name="status"
               control={form.control}
