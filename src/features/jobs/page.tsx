@@ -88,8 +88,12 @@ const Jobs = () => {
     { value: 'all', label: 'All' },
   ];
 
-   const jobsDelete = (id: string) => {
+  const jobsDelete = (id: string) => {
     onDialogChange('delete-jobs', true, id);
+  };
+
+  const editJobs = (item: IJobs) => {
+    onDialogChange('add-edit-jobs', true, item);
   };
 
   useEffect(() => {
@@ -110,7 +114,12 @@ const Jobs = () => {
       </Header>
       <SEO title="Jobs | Bteam" description="Leave Balance page for Bteam" name="Bteam" type="webapp" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput className="w-full" onSearch={(value) => handleFilterChange('search', value)} value="" placeholder="Search..." />
+        <DebouncedSearchInput
+          className="w-full"
+          onSearch={(value) => handleFilterChange('search', value)}
+          value=""
+          placeholder="Search..."
+        />
         <FilterSelect
           className="w-full"
           placeholder="Filter"
@@ -120,7 +129,7 @@ const Jobs = () => {
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           {hasPermission('leaveBalances', 'create') && (
-            <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('add-edit-jobs', true)}>
+            <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('add-edit-jobs', true, {})}>
               +Add Jobs
             </Button>
           )}
@@ -169,22 +178,24 @@ const Jobs = () => {
 
                     {hasAnyActionPermission && (
                       <td align="right" className="p-2 pr-6 text-end">
-                        {/* {role !== 'EMPLOYEE' && ( */}
                         <div className="flex gap-2 justify-end">
-                          {hasPermission('leaveBalances', 'update') && (
+                          <Button size={'sm'}>
+                            View
+                          </Button>
+                          {hasPermission('jobs', 'update') && (
                             <Button
                               size={'sm'}
                               variant={'outline'}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                onDialogChange('add-edit-jobs', item);
+                                editJobs(item);
                               }}
                               className="border-primary"
                             >
                               <Edit size={16} />
                             </Button>
                           )}
-                          {hasPermission('leaveBalances', 'delete') && (
+                          {hasPermission('jobs', 'delete') && (
                             <Button
                               size={'sm'}
                               variant={'outline'}
@@ -223,7 +234,7 @@ const Jobs = () => {
         />
       )}
       <AddEditJobs refetch={fetch} dialogKey="add-edit-jobs" />
-      <DeleteJobs refetch={fetch} dialogKey='delete-jobs'/>
+      <DeleteJobs refetch={fetch} dialogKey="delete-jobs" />
     </Fragment>
   );
 };
