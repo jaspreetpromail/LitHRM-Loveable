@@ -144,7 +144,7 @@ const Employees = () => {
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
       if (value === 'all') {
-        setFilters({ ...filters });
+        setFilters({ ...filters, [key]: '' });
       } else {
         setFilters({ ...filters, [key]: value });
       }
@@ -192,12 +192,19 @@ const Employees = () => {
           options={departmentOptions}
           onChange={(value) => handleFilterChange('departmentName', value)}
         />
-        <CommonSelect
+         <FilterSelect
+          title="Status"
+          className="w-full mr-2"
+          placeholder="Filter By Status"
+          options={STATUS}
+          onChange={(value) => handleFilterChange('status', value)}
+        />
+        {/* <CommonSelect
           value={filters?.status || 'active'}
           placeholder="Filter By Status"
           options={STATUS}
           onChange={(value: string) => handleFilterChange('status', value)}
-        />
+        /> */}
         <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-5 xl:col-span-1">
           {hasPermission('profiles', 'importEmployees') && (
             <Button variant="primary" className="w-max" onClick={uploadFile}>

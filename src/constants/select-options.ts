@@ -52,6 +52,7 @@ const STATUS = [
   { label: 'Active', value: 'active' },
   { label: 'Inactive', value: 'inactive' },
   { label: 'Deleted', value: 'deleted' },
+  { label: 'All', value: 'all' },
 ];
 
 const PROJECT_STATUS = [
@@ -281,7 +282,7 @@ const JOBS_STATUS = [
 ];
 
 const JOBS_TYPES = [
-  { label: 'Full-time"', value: 'full-time' },
+  { label: 'Full-time', value: 'full-time' },
   { label: 'Contract', value: 'contract' },
   { label: 'Internship', value: 'internship' },
 ];
