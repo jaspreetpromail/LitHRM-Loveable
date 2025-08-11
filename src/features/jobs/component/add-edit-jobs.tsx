@@ -1,23 +1,21 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
+import { Typography } from '@/components/common/typography';
 import TextAreaField from '@/components/form/form-text-area';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
+import TextTagField from '@/components/form/text-tag-field';
 import { Form } from '@/components/ui/form';
 import { JOBS_STATUS, JOBS_TYPES } from '@/constants/select-options';
 import { create, search, update } from '@/http/generic-api';
-import {
-  useAuthStore,
-  useDesignationStore,
-  useDialogStore,
-  useJobsStore
-} from '@/stores';
+import { useAuthStore, useDesignationStore, useDialogStore, useJobsStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IJobs } from '@/types/employee';
 import { IDesignation } from '@/types/leaves';
+import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
-import { SubmitHandler, useForm } from 'react-hook-form';
+import { SubmitHandler, useForm, UseFormReturn } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
 
@@ -25,23 +23,24 @@ interface AddEditJobsProps {
   dialogKey: string;
   refetch?: () => void;
 }
+
 const Schema = z.object({
   title: z.string().min(1, 'Title is required'),
-  designation: z.string().min(1, 'Designation is required'),
-  jobType: z.string().min(1, 'Job Type is required'),
-  skills: z.string().min(1, 'Skills are required'),
-  qualification: z.string().min(1, 'Qualification is required'),
-  salaryMin: z.number().min(1, 'Minimum salary is required'),
-  salaryMax: z.number().min(1, 'Maximum salary is required'),
-  experienceRequired: z.string().min(1, 'Experience is required'),
-  status: z.string().min(1, 'Status is required'),
   description: z.string().min(1, 'Description is required'),
+  designation: z.string().optional(),
+  jobType: z.string().optional(),
+  skills: z.string().optional(),
+  qualification: z.string().optional(),
+  salaryMin: z.number().optional(),
+  salaryMax: z.number().optional(),
+  experienceRequired: z.string().optional(),
+  status: z.string().optional(),
 });
 
 type JobFormValues = z.infer<typeof Schema>;
 
 const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
-  const form = useForm({
+  const form = useForm<JobFormValues>({
     resolver: zodResolver(Schema),
     defaultValues: {
       title: '',
@@ -60,7 +59,6 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
   const user = useAuthStore((store) => store.user);
   const { data, dialogs, onDialogChange } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
-  // const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const [isLoading, setLoading] = useState(false);
   const { entities, setEntities } = useJobsStore();
   const { hasPermission } = useUserPermissionsStore();
@@ -83,12 +81,14 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
       description: value.description,
     };
 
+    const cleanedPayload = removeEmptyKeysValues(payload);
+
     try {
       setLoading(true);
       if (isEditTrue) {
-        await update<IJobs, IJobs>('jobs', data?.id, payload);
+        await update<IJobs, IJobs>('jobs', data?.id, cleanedPayload as IJobs);
       } else {
-        await create<IJobs, IJobs>('jobs', payload);
+        await create<IJobs, IJobs>('jobs', cleanedPayload as IJobs);
       }
       if (refetch) refetch();
       onDialogChange(dialogKey, false, {});
@@ -107,7 +107,6 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
       });
       if (response) {
         setDesignation(response);
-        console.log(response);
       }
     } catch (error) {
       console.error('Error', error);
@@ -115,10 +114,6 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
       setLoadingDesignations(false);
     }
   };
-
-  const designationOptions = [
-    ...(designation?.map((item) => ({ value: item?.id, label: item?.name })) || []),
-  ];
 
   useEffect(() => {
     fetchDesignation();
@@ -162,26 +157,17 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          <TextField
-            isMandatory={true}
-            formClass="w-full"
-            type="text"
-            name="title"
-            control={form.control}
-            label="Title"
-            placeholder="Title"
-          />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-            <SelectField
+            <TextField
               isMandatory={true}
-              name="designation"
+              formClass="w-full"
+              type="text"
+              name="title"
               control={form.control}
-              options={designationOptions}
-              label="Designation"
-              placeholder="Select Designation"
+              label="Title"
+              placeholder="Title"
             />
             <SelectField
-              isMandatory={true}
               name="jobType"
               control={form.control}
               options={JOBS_TYPES}
@@ -190,14 +176,20 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
             />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-            <TextField
-              formClass="w-full"
-              type="text"
-              name="skills"
-              control={form.control}
-              label="Skills"
-              placeholder="Skills"
-            />
+            <div>
+              <div className="text-xs text-black font-medium mt-2 mb-1">
+                Skill
+              </div>
+              <TextTagField
+                name="skills"
+                value={form.watch('skills') ?? ''} 
+                onChange={(value) => form.setValue('skills', value)}
+                placeholder="skills"
+                isMandatory={true}
+                error={form.formState.errors.skills?.message}
+                classname='text-xs'
+              />
+            </div>
             <TextField
               formClass="w-full"
               type="text"
@@ -217,9 +209,7 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
               label="Min Salary"
               placeholder="Enter min salary"
             />
-
             <TextField
-              isMandatory={true}
               formClass="w-full"
               type="number"
               name="salaryMax"
@@ -230,7 +220,6 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
             <TextField
-              isMandatory={true}
               formClass="w-full"
               type="text"
               name="experienceRequired"
@@ -238,9 +227,7 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
               label="Experience"
               placeholder="Experience"
             />
-
             <SelectField
-              isMandatory={true}
               name="status"
               control={form.control}
               options={JOBS_STATUS}
@@ -255,7 +242,6 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
             label="Description"
             placeholder="Description"
           />
-
           <div className="flex items-center justify-center mt-8">
             <LoadingButton
               isLoading={isLoading}

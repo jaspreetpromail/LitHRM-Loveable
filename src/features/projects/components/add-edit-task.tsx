@@ -25,7 +25,10 @@ interface AddTaskProps {
 }
 
 const Schema = z.object({
-  name: z.string().min(1, 'Task name is required'),
+ name: z.preprocess(
+    (val) => (typeof val === 'number' ? String(val) : val),
+    z.string().min(1, 'Task name is required').max(150, 'Task name must be at most 150 characters')
+  ),
   priority: z.string().optional(),
   status: z.string().optional(),
   cardList: z.string().optional(),
@@ -86,9 +89,9 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
         console.log(data);
         toast.success('Project task updated successfully');
       } else {
-         if (!hasPermission('projectTasks', 'create')) {
-        return;
-      }
+        if (!hasPermission('projectTasks', 'create')) {
+          return;
+        }
         await create<TaskDetailsInput, any>('projectTasks', payload);
         toast.success('Project task created successfully');
       }
@@ -204,6 +207,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                 placeholder="Task name"
                 label="Task Name"
                 className="w-full mt-4"
+                maxLength={150}
               />
               <SelectField
                 isMandatory={true}
@@ -281,7 +285,6 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
               </div>
             </div>
 
-      
             <div className="w-full">
               <TextAreaField
                 name="description"
@@ -291,7 +294,6 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                 placeholder="Description"
                 label="Description"
               />
-
             </div>
           </div>
           <div className=" flex justify-center ml-1 gap-3 mt-4">

@@ -66,27 +66,27 @@ const Jobs = () => {
     }
   };
 
-  const fetchDesignation = async () => {
-    try {
-      setLoadingDesignations(true);
-      const response = await search<IDesignation>('designations', {
-        query: { ...filters },
-      });
-      if (response) {
-        setDesignation(response);
-        console.log(response);
-      }
-    } catch (error) {
-      console.error('Error', error);
-    } finally {
-      setLoadingDesignations(false);
-    }
-  };
+  // const fetchDesignation = async () => {
+  //   try {
+  //     setLoadingDesignations(true);
+  //     const response = await search<IDesignation>('designations', {
+  //       query: { ...filters },
+  //     });
+  //     if (response) {
+  //       setDesignation(response);
+  //       console.log(response);
+  //     }
+  //   } catch (error) {
+  //     console.error('Error', error);
+  //   } finally {
+  //     setLoadingDesignations(false);
+  //   }
+  // };
 
-  const designationOptions = [
-    ...(designation?.map((item) => ({ value: item?.id, label: item?.name })) || []),
-    { value: 'all', label: 'All' },
-  ];
+  // const designationOptions = [
+  //   ...(designation?.map((item) => ({ value: item?.id, label: item?.name })) || []),
+  //   { value: 'all', label: 'All' },
+  // ];
 
   const jobsDelete = (id: string) => {
     onDialogChange('delete-jobs', true, id);
@@ -96,9 +96,9 @@ const Jobs = () => {
     onDialogChange('add-edit-jobs', true, item);
   };
 
-  useEffect(() => {
-    fetchDesignation();
-  }, []);
+  // useEffect(() => {
+  //   fetchDesignation();
+  // }, []);
 
   useEffect(() => {
     fetch();
@@ -120,12 +120,7 @@ const Jobs = () => {
           value=""
           placeholder="Search..."
         />
-        <FilterSelect
-          className="w-full"
-          placeholder="Filter"
-          options={designationOptions}
-          onChange={(value) => handleFilterChange('designation', value)}
-        />
+        <div></div>
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           {hasPermission('leaveBalances', 'create') && (
@@ -144,14 +139,13 @@ const Jobs = () => {
               expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
             )}
           >
-            <table className="md:w-full text-left w-max">
+            <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
                   <th className="pl-6 p-2 font-thin">Title</th>
                   <th className="p-2 font-thin">Qualification</th>
                   <th className="p-2 font-thin">skills</th>
-                  <th className="p-2 font-thin">designation</th>
-                  <th className="p-2 text-center font-thin">description</th>
+                  <th className="p-2 font-thin">description</th>
                   <th align="right" className="pr-6 p-2 font-thin">
                     Actions
                   </th>
@@ -163,25 +157,20 @@ const Jobs = () => {
                     <td className="p-2 pl-6">
                       <Typography variant="table">{item?.title || '--'}</Typography>
                     </td>
-                    <td className="p-2">
+                    <td className="p-2 w-48">
                       <Typography variant="table">{item?.qualification || '--'}</Typography>
                     </td>
-                    <td className="p-2">
+                    <td className="p-2 w-40">
                       <Typography variant="table">{item?.skills || '--'}</Typography>
                     </td>
-                    <td className="p-2">
-                      <Typography variant="table">{item?.designation?.name || '--'}</Typography>
-                    </td>
-                    <td className="p-2">
+                    <td className="p-2 w-1/10">
                       <Typography variant="table">{item?.description || '--'}</Typography>
                     </td>
 
                     {hasAnyActionPermission && (
                       <td align="right" className="p-2 pr-6 text-end">
                         <div className="flex gap-2 justify-end">
-                          <Button size={'sm'}>
-                            View
-                          </Button>
+                          <Button size={'sm'}>View</Button>
                           {hasPermission('jobs', 'update') && (
                             <Button
                               size={'sm'}

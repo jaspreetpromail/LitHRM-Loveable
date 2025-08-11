@@ -53,7 +53,7 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
 
   const handleUnselect = useCallback((value: string, field: ControllerRenderProps<TFieldValues, TFieldName>) => {
     const newValues = field.value?.filter((val: string) => val !== value) || [];
-    field.onChange(newValues);
+    field.onChange(newValues);  
   }, []);
 
   return (
