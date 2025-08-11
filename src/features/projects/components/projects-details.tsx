@@ -283,11 +283,11 @@ const ProjectsDetails = () => {
           'bg-white  overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
           expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
           action !== 'project-details'
-            ? 'shadow-lg h-[calc(100dvh-330px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-100px)] lg:h-[calc(100dvh-172px)]'
-            : 'shadow-lg h-[calc(100dvh-180px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-170px)] lg:h-[calc(100dvh-172px)]',
+            ? 'shadow-lg h-[calc(100dvh-220px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-150px)] lg:h-[calc(100dvh-160px)]'
+            : 'shadow-lg h-[calc(100dvh-160px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-160px)] lg:h-[calc(100dvh-160px)]',
         )}
       >
-        <div className="flex">
+        <div className="flex gap-14 md:gap-0">
           {action === 'project-task' &&
             viewType === 'card' &&
             cards?.map((card: { id: string; name: string; projectId: string }, index: number) => (

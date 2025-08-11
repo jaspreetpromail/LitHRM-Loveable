@@ -522,17 +522,17 @@ export interface IDocuments {
 }
 
 export interface IJobs {
-  title: string;
-  designation: string;
-  jobType: string;
-  skills: string;
-  qualification: string;
+  title?: string;
+  designation?: string;
+  jobType?: string;
+  skills?: string;
+  qualification?: string;
   salaryRange: {
-    min: number;
-    max: number;
+    min?: number;
+    max?: number;
   };
-  experienceRequired: string;
-  status: string;
-  description: string;
+  experienceRequired?: string;
+  status?: string;
+  description?: string;
 }
 

@@ -294,7 +294,7 @@ const AdminLeaveBalance = () => {
       {/* {accessType === 'orgnization' && ( */}
       <>
         <DeleteLeaveBalance dialogKey="deleteBalance" refetch={fetch} />
-        <AddEditLeaveBalanceForm dialogKey="addEditBalance" disableEmployeeFetch={true} />
+        <AddEditLeaveBalanceForm dialogKey="addEditBalance" disableEmployeeFetch={true} refetch={fetch} />
       </>
       {/* )} */}
     </Fragment>

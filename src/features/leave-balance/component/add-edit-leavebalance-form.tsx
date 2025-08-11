@@ -232,7 +232,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
             <LoadingButton
               // disabled={requestLoading}
               isLoading={isLoading}
-              className="bg-primary py-3 px-20 text-white font-bold rounded hover:bg-primary"
+              className="bg-primary py-3 px-12 text-white font-bold rounded hover:bg-primary"
             >
               {isEditTrue ? 'Update' : 'Submit'}
             </LoadingButton>
