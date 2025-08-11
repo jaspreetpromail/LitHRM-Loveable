@@ -10,7 +10,7 @@ import { JOBS_STATUS, JOBS_TYPES } from '@/constants/select-options';
 import { create, search, update } from '@/http/generic-api';
 import { useAuthStore, useDesignationStore, useDialogStore, useJobsStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IJobs } from '@/types/employee';
+import { IJobs } from '@/types/applications';
 import { IDesignation } from '@/types/leaves';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';

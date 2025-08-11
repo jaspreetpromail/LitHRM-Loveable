@@ -8,7 +8,8 @@ type State = {
   setExpanded: (value: boolean) => void;
   toggleExpanded: () => void;
   isSmallExpanded: () => void;
-  setExpandedMenus: (index: number) => void;
+  clearExpandedMenus: () => void;
+  setExpandedMenus: (index: number, value?: boolean) => void;
   reset: () => void;
 };
 
@@ -30,11 +31,15 @@ export const useSidebarStore = create(
         }),
 
       expandedMenus: {},
-      setExpandedMenus: (index) =>
+      setExpandedMenus: (index, val) =>
         set((state) => {
-          state.expandedMenus[index] = !state.expandedMenus[index];
+          state.expandedMenus[index] =  val ?? !state.expandedMenus[index];
         }),
-
+      
+      clearExpandedMenus: (index) =>
+        set((state) => {
+          state.expandedMenus = {};
+        }),
       reset: () => {
         set({
           expanded: true,

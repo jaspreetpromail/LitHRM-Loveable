@@ -1,3 +1,5 @@
+import { Label } from 'recharts';
+
 const DEPARTMENT = [
   { label: 'Web Development', value: 'Web Development' },
   { label: 'Mobile Development', value: 'mobile development' },
@@ -281,6 +283,13 @@ const JOBS_STATUS = [
   { label: 'Paused', value: 'paused' },
 ];
 
+const APP_STATUS = [
+  { label: 'Active', value: 'active' },
+  { label: 'Created', value: 'created' },
+  { label: 'Shortlisted', value: 'shortlisted' },
+  { Label: 'Rejected', value: 'rejected' },
+];
+
 const JOBS_TYPES = [
   { label: 'Full-time', value: 'full-time' },
   { label: 'Contract', value: 'contract' },
@@ -294,6 +303,7 @@ const CLIENT_STATUS = [
 ];
 
 export {
+  APP_STATUS,
   JOBS_TYPES,
   JOBS_STATUS,
   CLIENT_STATUS,
