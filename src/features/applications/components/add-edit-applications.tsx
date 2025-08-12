@@ -6,11 +6,11 @@ import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { APP_STATUS } from '@/constants/select-options';
-import { create, search, update, upload } from '@/http/generic-api';
+import { create, search, update, updateForm, upload } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useJobsStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ApplicationsType, IJobs } from '@/types/applications';
-import { removeEmptyKeysValues } from '@/utils/helpers';
+import { removeEmptyKeysValues, removeKey } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useRef, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -63,13 +63,14 @@ const AddEditApplications: React.FC<AddEditApplicationsProps> = ({ dialogKey, re
   const [files, setFiles] = useState<File | null>(null);
 
   const onSubmit: SubmitHandler<ApplicationFormValues> = async (value) => {
-    const payload = {
-      candidateName: value.candidateName,
-      email: value.email,
-      phone: value.phone ? Number(value.phone) : undefined,
-      job: value.job,
-      status: value.status,
-    };
+    let payload;
+
+    if (files) {
+      payload = removeKey(value, ['resumeUrl']);
+    } else {
+      payload = value;
+    }
+
     const cleanedPayload = removeEmptyKeysValues(payload);
 
     const formData = new FormData();
@@ -87,7 +88,7 @@ const AddEditApplications: React.FC<AddEditApplicationsProps> = ({ dialogKey, re
     try {
       setLoading(true);
       if (isEditTrue) {
-        await upload<ApplicationsType, ApplicationsType>(`applications/${data?.id}}`, formData as ApplicationsType);
+        await updateForm<ApplicationsType, ApplicationsType>('applications', formData as ApplicationsType,data?.id);
         toast.success('Application updated successfully');
       } else {
         await upload<ApplicationsType, ApplicationsType>('applications', formData as ApplicationsType);
@@ -134,34 +135,33 @@ const AddEditApplications: React.FC<AddEditApplicationsProps> = ({ dialogKey, re
     fetchJobs();
   }, [pageNo, pageSize, filters]);
 
-useEffect(() => {
-  console.log('Dialog data:', data);
+  useEffect(() => {
+    console.log('Dialog data:', data);
 
-  if (isEditTrue && data) {
-    form.reset({
-      candidateName: data.candidateName ?? '',
-      email: data.email ?? '',
-      phone: data.phone ?? '',
-      resumeUrl: data.resumeUrl ?? '',
-      referrerName: data.referrerName ?? '',
-      job: data.job?.id ?? '',
-      status: data.status ?? '',
-    });
-    setFiles(data.resumeUrl ? data.resumeUrl : null);
-  } else {
-    form.reset({
-      candidateName: '',
-      email: '',
-      phone: '',
-      resumeUrl: '',
-      referrerName: '',
-      job: '',
-      status: '',
-    });
-    setFiles(null);
-  }
-}, [dialogs[dialogKey]]);
-
+    if (isEditTrue && data) {
+      form.reset({
+        candidateName: data.candidateName ?? '',
+        email: data.email ?? '',
+        phone: data.phone ?? '',
+        resumeUrl: data.resumeUrl ?? '',
+        referrerName: data.referrerName ?? '',
+        job: data.job?.id ?? '',
+        status: data.status ?? '',
+      });
+      setFiles(null);
+    } else {
+      form.reset({
+        candidateName: '',
+        email: '',
+        phone: '',
+        resumeUrl: '',
+        referrerName: '',
+        job: '',
+        status: '',
+      });
+      setFiles(null);
+    }
+  }, [dialogs[dialogKey]]);
 
   return (
     <CustomDialog
@@ -214,10 +214,10 @@ useEffect(() => {
           </Typography>
 
           <div className="border border-gray-300 max-w-[450px] h-10 flex justify-between gap-16 items-center rounded-lg px-4">
-            {files ? (
+            {form.watch('resumeUrl') ? (
               <>
                 <Typography variant="small" className="text-gray-800 truncate ">
-                  {typeof files === 'string' ? files : files.name}
+                  {files?.name || form.watch('resumeUrl')}
                 </Typography>
                 <button
                   type="button"
