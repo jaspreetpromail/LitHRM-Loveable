@@ -12,10 +12,28 @@ const JobsPage = lazyLoad(
   },
 );
 
+const JobsDetails = lazyLoad(
+  () => import('@/features/jobs/component/jobs-details'),
+  (module) => module.default,
+  {
+    fallback: <ModuleLoader />, 
+  },
+);
+
+
 export const jobsRoutes = [  
   { 
     path: Paths.JOBS,
     element: <JobsPage />,
+    layout: MainLayout,
+    guard: (user: UserModel, isAuthenticated: boolean) =>
+      isAuthenticated,
+    redirectRoute: Paths.LOGIN,
+  },
+
+    {
+    path: Paths.JOBS_DETAILS, 
+    element: <JobsDetails />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
       isAuthenticated,

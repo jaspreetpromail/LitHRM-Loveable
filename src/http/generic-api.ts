@@ -63,6 +63,24 @@ export const create = async <TModel, RModel>(
   }
 };
 
+export const updateForm = async <TModel, RModel>(
+  key: string,
+  model: TModel,
+  path?: string,
+  axiosInstance: AxiosInstance = instance,
+): Promise<RModel> => {
+  try {
+    const url = buildUrl(key, { path });
+    const response: AxiosResponse<ServerDataModel<RModel>> = await axiosInstance.put(url, model, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return handleResponse(response);
+  } catch (error) {
+    return handleError(error);
+  }
+};
 export const upload = async <TModel, RModel>(
   key: string,
   model: TModel,

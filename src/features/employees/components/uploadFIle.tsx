@@ -43,7 +43,7 @@ const UploadFile: React.FC<UploadFileProps> = ({ dialogKey, refetch }) => {
   };
 
   const onSubmit: SubmitHandler<UploadFileInput> = async (values) => {
-    console.log('dd');
+    
     if (!files) {
       console.log('Please select a file to upload');
       return;
