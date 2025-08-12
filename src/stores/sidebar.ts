@@ -36,7 +36,7 @@ export const useSidebarStore = create(
           state.expandedMenus[index] =  val ?? !state.expandedMenus[index];
         }),
       
-      clearExpandedMenus: (index) =>
+      clearExpandedMenus: () =>
         set((state) => {
           state.expandedMenus = {};
         }),
