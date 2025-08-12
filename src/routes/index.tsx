@@ -1,4 +1,5 @@
 import { Paths } from '@/constants';
+import { applicationsRoutes } from '@/features/applications/applications.routing';
 import { attendanceRoutes } from '@/features/attendance/attendance.routing';
 import { authRoutes } from '@/features/auth/auth.routing';
 import { calendarRoutes } from '@/features/calendar/calendar.routing';
@@ -115,6 +116,7 @@ const App = () => {
         {renderRoutes(permissionRoutes, user!, isAuthenticated)}
         {renderRoutes(plansRoutes, user!, isAuthenticated)}
         {renderRoutes(jobsRoutes, user!, isAuthenticated)}
+        {renderRoutes(applicationsRoutes, user!, isAuthenticated)}
 
         <Route path="*" element={<PageNotFound />} />
       </Routes>

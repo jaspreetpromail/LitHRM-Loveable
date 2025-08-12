@@ -18,6 +18,7 @@ import { useDialogStore } from './dialog';
 import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
 import { Project } from '@/types/project';
+import { ApplicationsType, IJobs } from '@/types/applications';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');
@@ -57,7 +58,8 @@ const usePermissionsStore = createEntityStore<any>('permissions');
 const usePlansStore = createEntityStore<any>('plans');
 const useCardsStore = createEntityStore<any>('cards');
 const useProfileStore = createEntityStore<any>('profile');
-const useJobsStore = createEntityStore<any>('jobs');
+const useJobsStore = createEntityStore<IJobs>('jobs');
+const useApplicationsStore = createEntityStore<ApplicationsType>('applications');
 
 const resetStore = () => {
   useWeeklyAttendanceChartStore.getState().reset?.();
@@ -104,6 +106,7 @@ const resetStore = () => {
   useCardsStore.getState().reset?.();
   useProfileStore.getState().reset?.();
   useJobsStore.getState().reset?.();
+  useApplicationsStore.getState().reset?.();
 };
 
 const resetStoreWithoutAuth = () => {
@@ -144,9 +147,11 @@ const resetStoreWithoutAuth = () => {
   useAssetsStore.getState().reset?.();
   useIncentivesStore.getState().reset?.();
   useJobsStore.getState().reset?.();
+  useApplicationsStore.getState().reset?.();
 };
 
 export {
+  useApplicationsStore,
   useJobsStore,
   useCardsStore,
   useTaskStore,

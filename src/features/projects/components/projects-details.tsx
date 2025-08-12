@@ -56,10 +56,6 @@ const ProjectsDetails = () => {
     }
   };
 
-  const actionTask = (value: string) => {
-    setAction(value);
-  };
-
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
       if (value === 'all') {
@@ -69,8 +65,6 @@ const ProjectsDetails = () => {
       }
     }
   };
-
-  const cardList = [...(cards?.map((c) => ({ value: pickId(c), label: c.name })) ?? [])];
 
   const isPastDate = (date: string | Date) => {
     const today = new Date();

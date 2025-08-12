@@ -5,17 +5,17 @@ import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
+import { search } from '@/http/generic-api';
 import { useDesignationStore, useDialogStore, useJobsStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import AddEditJobs from './component/add-edit-jobs';
-import { IJobs } from '@/types/employee';
-import { search } from '@/http/generic-api';
-import FilterSelect from '@/components/common/filter-select';
-import { IDesignation } from '@/types/leaves';
 import DeleteJobs from './component/delete-jobs';
+import { useNavigate } from 'react-router-dom';
+import { Paths } from '@/constants';
+import { IJobs } from '@/types/applications';
 
 const Jobs = () => {
   const { expanded } = useSidebarStore();
@@ -24,6 +24,7 @@ const Jobs = () => {
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const [loadingDesignations, setLoadingDesignations] = useState<boolean>(false);
   const { entities: designation, setEntities: setDesignation } = useDesignationStore();
+  const navigate = useNavigate();
   const {
     entities: items,
     pageNo,
@@ -88,7 +89,7 @@ const Jobs = () => {
   //   { value: 'all', label: 'All' },
   // ];
 
-  const jobsDelete = (id: string) => {
+  const deleteJobs = (id?: string) => {
     onDialogChange('delete-jobs', true, id);
   };
 
@@ -124,7 +125,13 @@ const Jobs = () => {
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           {hasPermission('leaveBalances', 'create') && (
-            <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('add-edit-jobs', true, {})}>
+            <Button
+              variant="primary"
+              className="w-max gap-2"
+              onClick={() => {
+                onDialogChange('add-edit-jobs', true, {});
+              }}
+            >
               +Add Jobs
             </Button>
           )}
@@ -144,8 +151,8 @@ const Jobs = () => {
                 <tr className="h-12 border-b">
                   <th className="pl-6 p-2 font-thin">Title</th>
                   <th className="p-2 font-thin">Qualification</th>
-                  <th className="p-2 font-thin">skills</th>
-                  <th className="p-2 font-thin">description</th>
+                  <th className="p-2 font-thin">Skills</th>
+                  <th className="p-2 font-thin">Description</th>
                   <th align="right" className="pr-6 p-2 font-thin">
                     Actions
                   </th>
@@ -170,15 +177,16 @@ const Jobs = () => {
                     {hasAnyActionPermission && (
                       <td align="right" className="p-2 pr-6 text-end">
                         <div className="flex gap-2 justify-end">
-                          <Button size={'sm'}>View</Button>
+                          {hasPermission('projects', 'get') && (
+                            <Button onClick={() => navigate(Paths.JOBS + '/' + item?.id)} size={'sm'}>
+                              View
+                            </Button>
+                          )}{' '}
                           {hasPermission('jobs', 'update') && (
                             <Button
                               size={'sm'}
                               variant={'outline'}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                editJobs(item);
-                              }}
+                              onClick={() => onDialogChange('add-edit-jobs', true, item)}
                               className="border-primary"
                             >
                               <Edit size={16} />
@@ -189,16 +197,12 @@ const Jobs = () => {
                               size={'sm'}
                               variant={'outline'}
                               className="border-red-500 text-red-500"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                jobsDelete(item?.id);
-                              }}
+                              onClick={(e) => deleteJobs(item?.id)}
                             >
                               <Trash size={16} />
                             </Button>
                           )}
                         </div>
-                        {/* // )} */}
                       </td>
                     )}
                   </tr>

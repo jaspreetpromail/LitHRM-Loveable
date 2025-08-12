@@ -31,7 +31,7 @@ export const projectsRoutes = [
   },
 
   {
-    path: Paths.PROJECTS_DETAILS,
+    path: Paths.PROJECTS_DETAILS, 
     element: <ProjectsDetails />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>

@@ -123,7 +123,7 @@ const Projects = () => {
             </tr>
           </thead>
           <tbody className="w-max">
-            {loading ? (
+            {loading ? ( 
               <tr>
                 <td colSpan={5}>
                   <div className="h-96 flex justify-center items-center">
