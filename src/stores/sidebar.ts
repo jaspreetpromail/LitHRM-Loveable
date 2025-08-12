@@ -8,7 +8,7 @@ type State = {
   setExpanded: (value: boolean) => void;
   toggleExpanded: () => void;
   isSmallExpanded: () => void;
-  clearExpandedMenus: () => void;
+  clearExpandedMenus: (index:number) => void;
   setExpandedMenus: (index: number, value?: boolean) => void;
   reset: () => void;
 };
