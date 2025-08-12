@@ -24,7 +24,7 @@ const Jobs = () => {
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const [loadingDesignations, setLoadingDesignations] = useState<boolean>(false);
   const { entities: designation, setEntities: setDesignation } = useDesignationStore();
-    const navigate = useNavigate();
+  const navigate = useNavigate();
   const {
     entities: items,
     pageNo,
@@ -89,7 +89,7 @@ const Jobs = () => {
   //   { value: 'all', label: 'All' },
   // ];
 
-  const jobsDelete = (id: string) => {
+  const deleteJobs = (id?: string) => {
     onDialogChange('delete-jobs', true, id);
   };
 
@@ -125,7 +125,13 @@ const Jobs = () => {
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           {hasPermission('leaveBalances', 'create') && (
-            <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('add-edit-jobs', true, {})}>
+            <Button
+              variant="primary"
+              className="w-max gap-2"
+              onClick={() => {
+                onDialogChange('add-edit-jobs', true, {});
+              }}
+            >
               +Add Jobs
             </Button>
           )}
@@ -180,10 +186,7 @@ const Jobs = () => {
                             <Button
                               size={'sm'}
                               variant={'outline'}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                editJobs(item);
-                              }}
+                              onClick={() => onDialogChange('add-edit-jobs', true, item)}
                               className="border-primary"
                             >
                               <Edit size={16} />
@@ -194,16 +197,12 @@ const Jobs = () => {
                               size={'sm'}
                               variant={'outline'}
                               className="border-red-500 text-red-500"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                jobsDelete(item?.id);
-                              }}
+                              onClick={(e) => deleteJobs(item?.id)}
                             >
                               <Trash size={16} />
                             </Button>
                           )}
                         </div>
-                        {/* // )} */}
                       </td>
                     )}
                   </tr>

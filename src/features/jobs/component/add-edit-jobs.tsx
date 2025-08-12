@@ -27,7 +27,6 @@ interface AddEditJobsProps {
 const Schema = z.object({
   title: z.string().min(1, 'Title is required'),
   description: z.string().min(1, 'Description is required'),
-  designation: z.string().optional(),
   jobType: z.string().optional(),
   skills: z.string().optional(),
   qualification: z.string().optional(),
@@ -44,7 +43,6 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
     resolver: zodResolver(Schema),
     defaultValues: {
       title: '',
-      designation: '',
       jobType: '',
       skills: '',
       qualification: '',
@@ -68,7 +66,6 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
   const onSubmit: SubmitHandler<JobFormValues> = async (value) => {
     const payload: IJobs = {
       title: value.title,
-      designation: value.designation,
       jobType: value.jobType,
       skills: value.skills,
       qualification: value.qualification,
@@ -123,7 +120,6 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
     if (isEditTrue && data) {
       form.reset({
         title: data.title ?? '',
-        designation: data.designation?.id ?? '',
         jobType: data.jobType ?? '',
         skills: data.skills ?? '',
         qualification: data.qualification ?? '',
@@ -136,7 +132,6 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
     } else {
       form.reset({
         title: '',
-        designation: '',
         jobType: '',
         skills: '',
         qualification: '',

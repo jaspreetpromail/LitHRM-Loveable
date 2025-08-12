@@ -14,6 +14,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import './../shared.scss';
 import {
   administratorIcon,
+  ApplicationsIcon,
   attendanceIcon,
   calendarIcon,
   clientsIcon,
@@ -208,7 +209,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'applications',
     default: false,
-    icon: jobsIcon,
+    icon: ApplicationsIcon,
   },
   {
     path: Paths.PERMISSION,

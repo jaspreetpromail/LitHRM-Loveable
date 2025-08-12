@@ -14,6 +14,8 @@ import { Edit, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import AddEditApplications from './components/add-edit-applications';
 import DeleteApplications from './components/delete-applications';
+import { dateUtil } from '@/utils/date';
+import { Paperclip } from 'lucide-react';
 
 const Applications = () => {
   const { expanded } = useSidebarStore();
@@ -52,6 +54,7 @@ const Applications = () => {
         pageSize,
         query: { ...filters },
       });
+      console.log(items);
       if (response) {
         setEntities(response);
       }
@@ -93,7 +96,7 @@ const Applications = () => {
         <div></div>
 
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          {hasPermission('leaveBalances', 'create') && (
+          {hasPermission('applications', 'create') && (
             <Button
               variant="primary"
               className="w-max gap-2"
@@ -137,10 +140,11 @@ const Applications = () => {
                       <Typography variant="table">{item?.email || '--'}</Typography>
                     </td>
                     <td className="p-2 w-40">
-                      <Typography variant="table">{item?.job || '--'}</Typography>
+                      <Typography variant="table">{item?.job?.title || '--'}</Typography>
                     </td>
                     <td className="p-2 w-1/10">
-                      <Typography variant="table">{item?.createdAt || '--'}</Typography>
+                      <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                      <Typography variant="table">{dateUtil(item?.createdAt).format('dd-MM-yyyy')}</Typography>
                     </td>
                     <td className="p-2">
                       {item?.resumeUrl ? (
@@ -148,16 +152,18 @@ const Applications = () => {
                           href={item.resumeUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-blue-500 underline"
+                          className="flex items-center gap-1 text-primary text-xs underline"
                         >
+                          <Paperclip size={14} />
                           View Resume
                         </a>
                       ) : (
                         '--'
                       )}
                     </td>
-                    <td className="p-2">{item?.status || '--'}</td>
-
+                    <td className="p-2">
+                      <Typography variant="table"> {item?.status || '--'}</Typography>
+                    </td>
                     {hasAnyActionPermission && (
                       <td align="right" className="p-2 pr-6 text-end">
                         <div className="flex gap-2 justify-end">
@@ -207,8 +213,8 @@ const Applications = () => {
           setPageSize={setPageSize}
         />
       )}
-      <AddEditApplications refetch={fetch} dialogKey='add-edit-applications'/>
-      <DeleteApplications refetch={fetch} dialogKey='delete-applications'/>
+      <AddEditApplications refetch={fetch} dialogKey="add-edit-applications" />
+      <DeleteApplications refetch={fetch} dialogKey="delete-applications" />
     </Fragment>
   );
 };

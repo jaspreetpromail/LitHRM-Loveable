@@ -1,16 +1,18 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
+import { Typography } from '@/components/common/typography';
+import ImgVidUploader from '@/components/common/uploader';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import { APP_STATUS, JOBS_TYPES } from '@/constants/select-options';
-import { create, search, update } from '@/http/generic-api';
-import { useAuthStore, useDesignationStore, useDialogStore, useJobsStore } from '@/stores';
+import { APP_STATUS } from '@/constants/select-options';
+import { create, search, update, upload } from '@/http/generic-api';
+import { useAuthStore, useDialogStore, useJobsStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ApplicationsType, IJobs } from '@/types/applications';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
@@ -21,7 +23,7 @@ interface AddEditApplicationsProps {
 }
 
 const Schema = z.object({
-  candidateName: z.string().min(1, 'Candidate name is required'),
+  candidateName: z.string().min(1, 'Candidate name is required').optional(),
   email: z.string().email('Invalid email'),
   phone: z.union([
     z.string().length(10, 'Phone number must be exactly 10 digits'),
@@ -29,18 +31,11 @@ const Schema = z.object({
       message: 'Phone number must be exactly 10 digits',
     }),
   ]),
-  resumeUrl: z.string().url('Invalid URL').optional(),
+  resumeUrl: z.string().optional(),
   referrerName: z.string().optional(),
   job: z.string().optional(),
   status: z.string().optional(),
 });
-
-// export const APP_STATUS = [
-//   { label: 'Active', value: 'active' },
-//   { label: 'Created', value: 'created' },
-//   { label: 'Shortlisted', value: 'shortlisted' },
-//   { label: 'Rejected', value: 'rejected' },
-// ]
 
 type ApplicationFormValues = z.infer<typeof Schema>;
 
@@ -50,7 +45,7 @@ const AddEditApplications: React.FC<AddEditApplicationsProps> = ({ dialogKey, re
     defaultValues: {
       candidateName: '',
       email: '',
-      phone: '',
+      phone: undefined,
       resumeUrl: '',
       referrerName: '',
       job: '',
@@ -62,31 +57,41 @@ const AddEditApplications: React.FC<AddEditApplicationsProps> = ({ dialogKey, re
   const { data, dialogs, onDialogChange } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
   const [isLoading, setLoading] = useState(false);
-  const { entities, setEntities } = useJobsStore();
   const { hasPermission } = useUserPermissionsStore();
-  const [loadingDesignations, setLoadingDesignations] = useState<boolean>(false);
   const { entities: jobs, pageNo, pageSize, filters, setEntities: setJobs } = useJobsStore();
-  const [requestLoading, setRequestLoading] = useState<boolean>(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [files, setFiles] = useState<File | null>(null);
 
   const onSubmit: SubmitHandler<ApplicationFormValues> = async (value) => {
-    const payload: ApplicationsType = {
+    const payload = {
       candidateName: value.candidateName,
       email: value.email,
       phone: value.phone ? Number(value.phone) : undefined,
-      resumeUrl: value.resumeUrl,
-      referrerName: value.referrerName,
       job: value.job,
       status: value.status,
     };
-
     const cleanedPayload = removeEmptyKeysValues(payload);
+
+    const formData = new FormData();
+
+    if (files) {
+      formData.append('resumeUrl', files);
+    }
+
+    Object.keys(cleanedPayload).forEach((key) => {
+      const value = cleanedPayload[key as keyof typeof cleanedPayload];
+
+      formData.append(key, value);
+    });
 
     try {
       setLoading(true);
       if (isEditTrue) {
-        await update<ApplicationsType, ApplicationsType>('applications', data?.id, cleanedPayload);
+        await upload<ApplicationsType, ApplicationsType>(`applications/${data?.id}}`, formData as ApplicationsType);
+        toast.success('Application updated successfully');
       } else {
-        await create<ApplicationsType, ApplicationsType>('applications', cleanedPayload);
+        await upload<ApplicationsType, ApplicationsType>('applications', formData as ApplicationsType);
+        toast.success('Application created successfully');
       }
       if (refetch) refetch();
       onDialogChange(dialogKey, false, {});
@@ -96,6 +101,18 @@ const AddEditApplications: React.FC<AddEditApplicationsProps> = ({ dialogKey, re
       setLoading(false);
     }
   };
+
+  const jobsOptions = jobs
+    .filter((item) => item?.id)
+    .map((item) => ({
+      value: item.id as string,
+      label: item.title || 'Untitled Job',
+    }));
+
+  const AppStatus = APP_STATUS.map((opt) => ({
+    label: opt.label ?? opt.Label,
+    value: opt.value,
+  }));
 
   const fetchJobs = async () => {
     try {
@@ -117,48 +134,43 @@ const AddEditApplications: React.FC<AddEditApplicationsProps> = ({ dialogKey, re
     fetchJobs();
   }, [pageNo, pageSize, filters]);
 
-  const jobsOptions = jobs.map((item) => ({
-    value: item?.id,
-    label: item?.title || 'Untitled Job',
-  }));
-  
-  const AppStatus = APP_STATUS.map((opt) => ({
-    label: opt.label ?? opt.Label,
-    value: opt.value,
-  }));
+useEffect(() => {
+  console.log('Dialog data:', data);
 
-  useEffect(() => {
-    if (isEditTrue && data) {
-      form.reset({
-        candidateName: data.candidateName ?? '',
-        email: data.email ?? '',
-        phone: data.phone ?? '',
-        resumeUrl: data.resumeUrl ?? '',
-        referrerName: data.referrerName ?? '',
-        job: data.job ?? '',
-        status: data.status ?? '',
-      });
-    } else {
-      form.reset({
-        candidateName: '',
-        email: '',
-        phone: '',
-        resumeUrl: '',
-        referrerName: '',
-        job: '',
-        status: '',
-      });
-    }
-  }, [dialogs[dialogKey]]);
+  if (isEditTrue && data) {
+    form.reset({
+      candidateName: data.candidateName ?? '',
+      email: data.email ?? '',
+      phone: data.phone ?? '',
+      resumeUrl: data.resumeUrl ?? '',
+      referrerName: data.referrerName ?? '',
+      job: data.job?.id ?? '',
+      status: data.status ?? '',
+    });
+    setFiles(data.resumeUrl ? data.resumeUrl : null);
+  } else {
+    form.reset({
+      candidateName: '',
+      email: '',
+      phone: '',
+      resumeUrl: '',
+      referrerName: '',
+      job: '',
+      status: '',
+    });
+    setFiles(null);
+  }
+}, [dialogs[dialogKey]]);
+
 
   return (
     <CustomDialog
-      title={isEditTrue ? 'Edit Jobs' : 'Add Jobs'}
+      title={isEditTrue ? 'Edit Application' : 'Add Application'}
       className="max-h-[520px] md:max-h-[100%] max-w-[500px] overflow-auto no-scrollbar"
       dialogKey={dialogKey}
     >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
+        <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
           <TextField
             isMandatory={true}
             formClass="w-full"
@@ -197,6 +209,43 @@ const AddEditApplications: React.FC<AddEditApplicationsProps> = ({ dialogKey, re
             placeholder="Referrer Name"
           />
           <SelectField name="job" control={form.control} options={jobsOptions} label="Job" placeholder="Job" />
+          <Typography variant="table" className="text-gray-900 mt-4 font-medium">
+            Resume URL
+          </Typography>
+
+          <div className="border border-gray-300 max-w-[450px] h-10 flex justify-between gap-16 items-center rounded-lg px-4">
+            {files ? (
+              <>
+                <Typography variant="small" className="text-gray-800 truncate ">
+                  {typeof files === 'string' ? files : files.name}
+                </Typography>
+                <button
+                  type="button"
+                  className="text-primary underline text-xs font-medium"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  Change
+                </button>
+              </>
+            ) : (
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                className="flex-1 flex justify-start items-center cursor-pointer"
+              >
+                <Typography variant="small" className="text-gray-800">
+                  Click to select a file
+                </Typography>
+              </div>
+            )}
+
+            <input
+              className="hidden"
+              type="file"
+              ref={fileInputRef}
+              onChange={(e) => setFiles(e.target.files && e.target.files[0])}
+            />
+          </div>
+
           <SelectField name="status" control={form.control} options={AppStatus} label="Status" placeholder="Status" />
 
           <div className="flex items-center justify-center mt-8">

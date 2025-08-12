@@ -1,7 +1,7 @@
+import { strings } from './../utils/helpers';
 export interface IJobs {
-   id: string;
+  id?: string;
   title?: string;
-  designation?: string;
   jobType?: string;
   skills?: string;
   qualification?: string;
@@ -23,11 +23,14 @@ export interface ApplicationsType {
   stages?: any[];
   resumeUrl?: string;
   referrerName?: string;
-  job?: string;
-  status?: string
+  job?: {
+    title?: string;
+  };
+  status?: string;
   createdAt?: string;
   updatedAt?: string;
   organization?: {
     id?: string;
   };
 }
+
