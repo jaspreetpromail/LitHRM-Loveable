@@ -284,10 +284,13 @@ const JOBS_STATUS = [
 ];
 
 const APP_STATUS = [
-  { label: 'Active', value: 'active' },
-  { label: 'Created', value: 'created' },
-  { label: 'Shortlisted', value: 'shortlisted' },
-  { Label: 'Rejected', value: 'rejected' },
+  { label: 'Created', value: 'Created' },
+  { Label: 'Initial screening', value: 'Initial Screening' },
+  { Label: 'Interview Round 1', value: 'Interview Round 1' },
+  { Label: 'Interview Round 2', value: 'Interview Round 2' },
+  { Label: 'HR Round', value: 'HR Round' },
+  { label: 'Short Listed', value: 'Short Listed' },
+  { Label: 'Rejected', value: 'Rejected' },
 ];
 
 const JOBS_TYPES = [
