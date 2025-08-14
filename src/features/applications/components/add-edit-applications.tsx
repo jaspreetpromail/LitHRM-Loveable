@@ -1,12 +1,11 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
-import ImgVidUploader from '@/components/common/uploader';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { APP_STATUS } from '@/constants/select-options';
-import { create, search, update, updateForm, upload } from '@/http/generic-api';
+import { search, updateForm, upload } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useJobsStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ApplicationsType, IJobs } from '@/types/applications';
@@ -214,7 +213,7 @@ const AddEditApplications: React.FC<AddEditApplicationsProps> = ({ dialogKey, re
           </Typography>
 
           <div className="border border-gray-300 max-w-[450px] h-10 flex justify-between gap-16 items-center rounded-lg px-4">
-            {form.watch('resumeUrl') ? (
+            {files?.name || form.watch('resumeUrl') ? (
               <>
                 <Typography variant="small" className="text-gray-800 truncate ">
                   {files?.name || form.watch('resumeUrl')}
