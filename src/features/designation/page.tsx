@@ -17,6 +17,9 @@ import EntitiesNotFound from '../shared/entities-not-found';
 import { Edit, Trash } from 'lucide-react';
 import SEO from '@/components/common/seo';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import useMultiSelect from '@/hooks/useMultiSelect';
+import toast from 'react-hot-toast';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const Designation = () => {
   const { expanded } = useSidebarStore();
@@ -30,13 +33,24 @@ const Designation = () => {
     pageSize,
     filters,
     setFilters,
-    setEntities, 
+    setEntities,
     totalRecords,
     setPageNumber,
     setPageSize,
     isNextDisabled,
     isPrevDisabled,
   } = useDesignationStore();
+  const multiSelect = useMultiSelect(items);
+
+  const deleteSelectedItems = () => {
+    if (!multiSelect.selectedCount) {
+      toast.error('No Item selected');
+      return;
+    }
+
+    const Ids = multiSelect.getSelectedData().map((item) => item.id);
+    multiSelect.clearSelection();
+  };
 
   const { entities: department, setEntities: setDepartments } = useDepartmentsStore();
 
@@ -137,29 +151,37 @@ const Designation = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Designation | Bteam" description="Designation page for Bteam" name="Bteam" type="webapp" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput
-          className="w-full"
-          onSearch={(value) => handleFilterChange('search', value)}
-          value={filters?.search}
-          placeholder="Search..."
-        />
-        <FilterSelect
-          title="Department"
-          className="w-full"
-          placeholder="Filter By Department"
-          options={departmentOptions}
-          onChange={(value: string)=> handleFilterChange('departmentName', value)}
-        />
-        <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          {hasPermission('designations', 'create') && (
-            <Button variant="primary" className="w-max" onClick={addDesignation}>
-              + Add Designation
-            </Button>
-          )}
+      {multiSelect.selectedCount === 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+          <DebouncedSearchInput
+            className="w-full"
+            onSearch={(value) => handleFilterChange('search', value)}
+            value={filters?.search}
+            placeholder="Search..."
+          />
+          <FilterSelect
+            title="Department"
+            className="w-full"
+            placeholder="Filter By Department"
+            options={departmentOptions}
+            onChange={(value: string) => handleFilterChange('departmentName', value)}
+          />
+          <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+            {hasPermission('designations', 'create') && (
+              <Button variant="primary" className="w-max" onClick={addDesignation}>
+                + Add Designation
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
-
+      )}
+      {multiSelect.selectedCount > 0 && hasPermission('designations', 'delete') && (
+        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+            Delete Selected Items ({multiSelect.selectedCount})
+          </Button>
+        </div>
+      )}
       <Fragment>
         <div
           className={cn(
@@ -170,6 +192,13 @@ const Designation = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b w-max">
+                <th className="pl-5 font-thin">
+                  <MultiSelectCheckbox
+                    checked={multiSelect.isAllSelected}
+                    onCheckedChange={multiSelect.toggleAll}
+                    disabled={!hasPermission('designations', 'delete')}
+                  />
+                </th>
                 <th className="pl-10 font-thin">Designation</th>
                 <th className="font-thin">Department Name</th>
                 {showActionColumn && <th className="text-end font-thin pr-10">Action</th>}
@@ -186,6 +215,13 @@ const Designation = () => {
                 <>
                   {items.map((item) => (
                     <tr key={item.id} className="hover:bg-[#F2F2F2] ">
+                      <td className="pl-5 p-2">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isSelected(item)}
+                          onCheckedChange={() => multiSelect.toggleItem(item)}
+                          disabled={!hasPermission('designations', 'delete')}
+                        />
+                      </td>
                       <td>
                         <span className="pl-10 text-[#4a4949] w-max text-xs">{item?.name}</span>
                       </td>

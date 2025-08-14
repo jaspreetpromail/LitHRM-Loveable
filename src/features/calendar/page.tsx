@@ -16,6 +16,9 @@ import Loader from '@/components/common/loaders/loader';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import AddEditEvent from './components/add-edit-event';
 import DeleteEvent from './components/delete-event';
+import useMultiSelect from '@/hooks/useMultiSelect';
+import toast from 'react-hot-toast';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const AdminCalendar = () => {
   const { expanded } = useSidebarStore();
@@ -35,6 +38,17 @@ const AdminCalendar = () => {
     isNextDisabled,
     isPrevDisabled,
   } = useHolidaysStore();
+  const multiSelect = useMultiSelect(items);
+
+  const deleteSelectedItems = () => {
+    if (!multiSelect.selectedCount) {
+      toast.error('No Item selected');
+      return;
+    }
+
+    const Ids = multiSelect.getSelectedData().map((item) => item.id);
+    multiSelect.clearSelection();
+  };
 
   const fetch = async () => {
     try {
@@ -70,14 +84,22 @@ const AdminCalendar = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Calendar | Bteam" description="Calendar page for Bteam" name="Bteam" type="webapp" />
-      <div className="flex justify-end items-center gap-4 rounded-t-md px-4 h-16 bg-[#E3E5E7]">
-        {hasPermission('holidays', 'create') && (
-          <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-event', true)}>
-            + Add Event
+      {multiSelect.selectedCount === 0 && (
+        <div className="flex justify-end items-center gap-4 rounded-t-md px-4 h-16 bg-[#E3E5E7]">
+          {hasPermission('holidays', 'create') && (
+            <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-event', true)}>
+              + Add Event
+            </Button>
+          )}
+        </div>
+      )}
+      {multiSelect.selectedCount > 0 && hasPermission('holidays', 'delete') && (
+        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+            Delete Selected Items ({multiSelect.selectedCount})
           </Button>
-        )}
-      </div>
-
+        </div>
+      )}
       <Fragment>
         <div
           className={cn(
@@ -88,6 +110,13 @@ const AdminCalendar = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
+                <th className="pl-5 font-thin">
+                  <MultiSelectCheckbox
+                    checked={multiSelect.isAllSelected}
+                    onCheckedChange={multiSelect.toggleAll}
+                    disabled={!hasPermission('holidays', 'delete')}
+                  />
+                </th>
                 <th className="pl-6 font-thin">On Date</th>
                 <th className="p-2 font-thin">Day</th>
                 <th className="p-2 font-thin">Reason</th>
@@ -107,6 +136,13 @@ const AdminCalendar = () => {
               ) : (
                 items.map((item) => (
                   <tr key={item.id} className=" hover:bg-[#F2F2F2]">
+                    <td className="pl-5 p-2">
+                      <MultiSelectCheckbox
+                        checked={multiSelect.isSelected(item)}
+                        onCheckedChange={() => multiSelect.toggleItem(item)}
+                        disabled={!hasPermission('holidays', 'delete')}
+                      />
+                    </td>
                     <td className="p-2 pl-6 text-[#4a4949] text-xs">{dateUtil(item?.date).format('MMM-dd-yyyy')}</td>
 
                     <td className="p-2">

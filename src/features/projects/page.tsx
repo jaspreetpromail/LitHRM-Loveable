@@ -19,6 +19,8 @@ import AddEditProjects from './components/add-edit-projects';
 import DeleteProjects from './components/delete-projects';
 import { Project } from '@/types/project';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import useMultiSelect from '@/hooks/useMultiSelect';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const Projects = () => {
   const { expanded } = useSidebarStore();
@@ -40,12 +42,24 @@ const Projects = () => {
     isPrevDisabled,
   } = useProjectsStore();
 
-  const onSearch = (value: string) => {
-      handleFilterChange( 'name', value );
-      handleFilterChange('name', undefined );
+  const multiSelect = useMultiSelect(entities);
+
+  const deleteSelectedItems = () => {
+    if (!multiSelect.selectedCount) {
+      toast.error('No Project selected');
+      return;
+    }
+
+    const Ids = multiSelect.getSelectedData().map((item) => item.id);
+    multiSelect.clearSelection();
   };
 
-   const handleFilterChange = (key: keyof typeof filters, value: any) => {
+  const onSearch = (value: string) => {
+    handleFilterChange('name', value);
+    handleFilterChange('name', undefined);
+  };
+
+  const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
       setFilters({ ...filters, [key]: value });
     }
@@ -90,22 +104,30 @@ const Projects = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Projects | Bteam" description="Projects page for Bteam" name="Bteam" type="webapp" />
-      <div className="flex flex-col md:flex-row justify-between justify-items-center gap-2 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput
-          className="w-full md:w-[70%] lg:w-[35%]"
-          onSearch={onSearch}
-          value={filters?.search}
-          placeholder="Search..."
-        />
-        <div className="flex justify-end w-full items-end">
-          {hasPermission('projects', 'create') && (
-            <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-projects', true)}>
-              + Add Project
-            </Button>
-          )}
+      {multiSelect.selectedCount === 0 && (
+        <div className="flex flex-col md:flex-row justify-between justify-items-center gap-2 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+          <DebouncedSearchInput
+            className="w-full md:w-[70%] lg:w-[35%]"
+            onSearch={onSearch}
+            value={filters?.search}
+            placeholder="Search..."
+          />
+          <div className="flex justify-end w-full items-end">
+            {hasPermission('projects', 'create') && (
+              <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-projects', true)}>
+                + Add Project
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
-
+      )}
+      {multiSelect.selectedCount > 0 && hasPermission('leaves', 'delete') && (
+        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+            Delete Selected Projects ({multiSelect.selectedCount})
+          </Button>
+        </div>
+      )}
       <div
         className={cn(
           'bg-white shadow-lg h-[calc(100dvh-210px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-170px)] lg:h-[calc(100dvh-172px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
@@ -115,6 +137,13 @@ const Projects = () => {
         <table className="md:w-full w-max text-left">
           <thead className="text-[#a9abac] text-xs">
             <tr className="h-12 border-b w-max">
+              <th className="pl-5 font-thin">
+                <MultiSelectCheckbox
+                  checked={multiSelect.isAllSelected}
+                  onCheckedChange={multiSelect.toggleAll}
+                  disabled={!hasPermission('projects', 'delete')}
+                />
+              </th>
               <th className="pl-5 p-2 font-thin">Project Code</th>
               <th className="p-2 font-thin">Project Name</th>
               <th className="p-2 font-thin">Status</th>
@@ -123,7 +152,7 @@ const Projects = () => {
             </tr>
           </thead>
           <tbody className="w-max">
-            {loading ? ( 
+            {loading ? (
               <tr>
                 <td colSpan={5}>
                   <div className="h-96 flex justify-center items-center">
@@ -134,6 +163,13 @@ const Projects = () => {
             ) : (
               entities.map((item, index) => (
                 <tr key={index} className="hover:bg-[#F2F2F2] ">
+                  <td className="pl-5 p-2">
+                    <MultiSelectCheckbox
+                      checked={multiSelect.isSelected(item)}
+                      onCheckedChange={() => multiSelect.toggleItem(item)}
+                      disabled={!hasPermission('projects', 'delete')}
+                    />
+                  </td>
                   <td className="pl-5 p-2">
                     <Typography variant="table">{item?.code}</Typography>
                   </td>

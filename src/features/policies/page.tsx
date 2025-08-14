@@ -18,6 +18,8 @@ import { useNavigate } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import DeletePolicy from './components/delete-policy';
+import useMultiSelect from '@/hooks/useMultiSelect';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const AdminPolicies: React.FC = () => {
   const { expanded } = useSidebarStore();
@@ -38,6 +40,18 @@ const AdminPolicies: React.FC = () => {
     isPrevDisabled,
     entities,
   } = usePoliciesStore();
+
+  const multiSelect = useMultiSelect(entities);
+
+  const deleteSelectedItems = () => {
+    if (!multiSelect.selectedCount) {
+      toast.error('No Policy selected');
+      return;
+    }
+    const Ids = multiSelect.getSelectedData().map((item) => item.id);
+
+    multiSelect.clearSelection();
+  };
 
   const navigate = useNavigate();
 
@@ -77,16 +91,22 @@ const AdminPolicies: React.FC = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Policies | Bteam" description="Policies page for Bteam" name="Bteam" type="webapp" />
-      {/* {role !== 'EMPLOYEE' && (  */}
-      <div className="flex justify-end items-center gap-4 rounded-t-md px-4 h-16 bg-[#E3E5E7]">
-        {hasPermission('policies', 'create') && (
-          <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_POLICY)}>
-            + Add Policy
+      {multiSelect.selectedCount === 0 && (
+        <div className="flex justify-end items-center gap-4 rounded-t-md px-4 h-16 bg-[#E3E5E7]">
+          {hasPermission('policies', 'create') && (
+            <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_POLICY)}>
+              + Add Policy
+            </Button>
+          )}
+        </div>
+      )}
+      {multiSelect.selectedCount > 0 && hasPermission('policies', 'delete') && (
+        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+            Delete Policy Leaves ({multiSelect.selectedCount})
           </Button>
-        )}
-      </div>
-      {/* )} */}
-
+        </div>
+      )}
       <Fragment>
         <div
           className={cn(
@@ -100,6 +120,13 @@ const AdminPolicies: React.FC = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-basic text-xs">
               <tr className="h-12 border-b">
+                <th className="pl-5 font-thin">
+                    <MultiSelectCheckbox
+                      checked={multiSelect.isAllSelected}
+                      onCheckedChange={multiSelect.toggleAll}
+                      disabled={!hasPermission('policies', 'delete')}
+                    />
+                  </th>
                 <th className="pl-10 font-thin w-2/6">Name</th>
                 <th className="px-2 font-thin">Created At</th>
                 <th className="px-2 font-thin">Updated At</th>
@@ -118,6 +145,13 @@ const AdminPolicies: React.FC = () => {
               ) : (
                 entities.map((item) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2]">
+                    <td className="pl-5 p-2">
+                      <MultiSelectCheckbox
+                        checked={multiSelect.isSelected(item)}
+                        onCheckedChange={() => multiSelect.toggleItem(item)}
+                        disabled={!hasPermission('leaves', 'delete')}
+                      />
+                    </td>
                     <td className="pl-10 p-2 w-2/6">
                       <Typography variant="table">{item.name}</Typography>
                     </td>

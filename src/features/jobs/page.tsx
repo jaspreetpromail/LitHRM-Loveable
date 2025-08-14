@@ -18,6 +18,9 @@ import { Paths } from '@/constants';
 import { IJobs } from '@/types/applications';
 import FilterSelect from '@/components/common/filter-select';
 import { JOBS_STATUS } from '@/constants/select-options';
+import useMultiSelect from '@/hooks/useMultiSelect';
+import toast from 'react-hot-toast';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const Jobs = () => {
   const { expanded } = useSidebarStore();
@@ -40,6 +43,18 @@ const Jobs = () => {
     isNextDisabled,
     isPrevDisabled,
   } = useJobsStore();
+
+  const multiSelect = useMultiSelect(items);
+
+  const deleteSelectedItems = () => {
+    if (!multiSelect.selectedCount) {
+      toast.error('No Item selected');
+      return;
+    }
+
+    const Ids = multiSelect.getSelectedData().map((item) => item.id);
+    multiSelect.clearSelection();
+  };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -107,7 +122,7 @@ const Jobs = () => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
-  const hasAnyActionPermission = hasPermission('leaveBalances', 'update') || hasPermission('leaveBalances', 'delete');
+  const hasAnyActionPermission = hasPermission('jobs', 'update') || hasPermission('jobs', 'delete');
 
   return (
     <Fragment>
@@ -116,34 +131,42 @@ const Jobs = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Jobs | Bteam" description="Leave Balance page for Bteam" name="Bteam" type="webapp" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput
-          className="w-full"
-          onSearch={(value) => handleFilterChange('search', value)}
-          value=""
-          placeholder="Search..."
-        />
-        <FilterSelect
-          className="w-full"
-          placeholder="Filter"
-          options={JOBS_STATUS}
-          onChange={(value) => handleFilterChange('status', value)}
-        />
-        <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          {hasPermission('leaveBalances', 'create') && (
-            <Button
-              variant="primary"
-              className="w-max gap-2"
-              onClick={() => {
-                onDialogChange('add-edit-jobs', true, {});
-              }}
-            >
-              +Add Jobs
-            </Button>
-          )}
+      {multiSelect.selectedCount === 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+          <DebouncedSearchInput
+            className="w-full"
+            onSearch={(value) => handleFilterChange('search', value)}
+            value=""
+            placeholder="Search..."
+          />
+          <FilterSelect
+            className="w-full"
+            placeholder="Filter"
+            options={JOBS_STATUS}
+            onChange={(value) => handleFilterChange('status', value)}
+          />
+          <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+            {hasPermission('leaveBalances', 'create') && (
+              <Button
+                variant="primary"
+                className="w-max gap-2"
+                onClick={() => {
+                  onDialogChange('add-edit-jobs', true, {});
+                }}
+              >
+                +Add Jobs
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
-
+      )}
+      {multiSelect.selectedCount > 0 && hasPermission('jobs', 'delete') && (
+        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+            Delete Selected Items ({multiSelect.selectedCount})
+          </Button>
+        </div>
+      )}
       {!requestLoading ? (
         <Fragment>
           <div
@@ -155,6 +178,13 @@ const Jobs = () => {
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
+                  <th className="pl-5 font-thin">
+                    <MultiSelectCheckbox
+                      checked={multiSelect.isAllSelected}
+                      onCheckedChange={multiSelect.toggleAll}
+                      disabled={!hasPermission('jobs', 'delete')}
+                    />
+                  </th>
                   <th className="pl-6 p-2 font-thin">Title</th>
                   <th className="p-2 font-thin">Qualification</th>
                   <th className="p-2 font-thin">Skills</th>
@@ -168,6 +198,13 @@ const Jobs = () => {
               <tbody>
                 {items?.map((item) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2]">
+                    <td className="pl-5 p-2">
+                      <MultiSelectCheckbox
+                        checked={multiSelect.isSelected(item)}
+                        onCheckedChange={() => multiSelect.toggleItem(item)}
+                        disabled={!hasPermission('jobs', 'delete')}
+                      />
+                    </td>
                     <td className="p-2 pl-6">
                       <Typography variant="table">{item?.title || '--'}</Typography>
                     </td>

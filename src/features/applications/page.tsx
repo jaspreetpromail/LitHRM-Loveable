@@ -16,6 +16,9 @@ import AddEditApplications from './components/add-edit-applications';
 import DeleteApplications from './components/delete-applications';
 import { dateUtil } from '@/utils/date';
 import { Paperclip } from 'lucide-react';
+import useMultiSelect from '@/hooks/useMultiSelect';
+import toast from 'react-hot-toast';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const Applications = () => {
   const { expanded } = useSidebarStore();
@@ -35,6 +38,18 @@ const Applications = () => {
     isNextDisabled,
     isPrevDisabled,
   } = useApplicationsStore();
+
+  const multiSelect = useMultiSelect(items);
+
+  const deleteSelectedItems = () => {
+    if (!multiSelect.selectedCount) {
+      toast.error('No Item selected');
+      return;
+    }
+
+    const Ids = multiSelect.getSelectedData().map((item) => item.id);
+    multiSelect.clearSelection();
+  };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -77,7 +92,7 @@ const Applications = () => {
     fetch();
   }, [pageNo, pageSize, filters]);
 
-  const hasAnyActionPermission = hasPermission('leaveBalances', 'update') || hasPermission('leaveBalances', 'delete');
+  const hasAnyActionPermission = hasPermission('applications', 'update') || hasPermission('applications', 'delete');
 
   return (
     <Fragment>
@@ -86,28 +101,36 @@ const Applications = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Applications | Bteam" description="Leave Balance page for Bteam" name="Bteam" type="webapp" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput
-          className="w-full"
-          onSearch={(value) => handleFilterChange('search', value)}
-          value=""
-          placeholder="Search..."
-        />
-        <div></div>
+      {multiSelect.selectedCount === 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+          <DebouncedSearchInput
+            className="w-full"
+            onSearch={(value) => handleFilterChange('search', value)}
+            value=""
+            placeholder="Search..."
+          />
+          <div></div>
 
-        <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          {hasPermission('applications', 'create') && (
-            <Button
-              variant="primary"
-              className="w-max gap-2"
-              onClick={() => onDialogChange('add-edit-applications', true, {})}
-            >
-              +Add Applications
-            </Button>
-          )}
+          <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+            {hasPermission('applications', 'create') && (
+              <Button
+                variant="primary"
+                className="w-max gap-2"
+                onClick={() => onDialogChange('add-edit-applications', true, {})}
+              >
+                +Add Applications
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
-
+      )}
+      {multiSelect.selectedCount > 0 && hasPermission('applications', 'delete') && (
+        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+            Delete Selected Items ({multiSelect.selectedCount})
+          </Button>
+        </div>
+      )}
       {!requestLoading ? (
         <Fragment>
           <div
@@ -119,6 +142,13 @@ const Applications = () => {
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
+                  <th className="pl-5 font-thin">
+                    <MultiSelectCheckbox
+                      checked={multiSelect.isAllSelected}
+                      onCheckedChange={multiSelect.toggleAll}
+                      disabled={!hasPermission('applications', 'delete')}
+                    />
+                  </th>
                   <th className="pl-6 p-2 font-thin">Name</th>
                   <th className="p-2 font-thin">Email</th>
                   <th className="p-2 font-thin">Job Name</th>
@@ -133,6 +163,13 @@ const Applications = () => {
               <tbody>
                 {items?.map((item) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2]">
+                    <td className="pl-5 p-2">
+                      <MultiSelectCheckbox
+                        checked={multiSelect.isSelected(item)}
+                        onCheckedChange={() => multiSelect.toggleItem(item)}
+                        disabled={!hasPermission('applications', 'delete')}
+                      />
+                    </td>
                     <td className="p-2 pl-6">
                       <Typography variant="table">{item?.candidateName || '--'}</Typography>
                     </td>
@@ -142,9 +179,11 @@ const Applications = () => {
                     <td className="p-2 w-40">
                       <Typography variant="table">{item?.job?.title || '--'}</Typography>
                     </td>
-                    <td className="p-2 w-1/10">
+                    <td className="flex items-center gap-4 p-2 w-1/10">
                       <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                      <Typography variant="table">{dateUtil(item?.createdAt).format('dd-MM-yyyy')}</Typography>
+                      <Typography variant="table" className="pt-1">
+                        {dateUtil(item?.createdAt).format('dd-MM-yyyy')}
+                      </Typography>
                     </td>
                     <td className="p-2">
                       {item?.resumeUrl ? (

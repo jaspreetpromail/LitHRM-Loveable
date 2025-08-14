@@ -1,21 +1,23 @@
-import DebouncedSearchInput from '@/components/common/debounced-input';
+import Loader from '@/components/common/loaders/loader';
 import SEO from '@/components/common/seo';
+import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
+import useMultiSelect from '@/hooks/useMultiSelect';
 import { search } from '@/http/generic-api';
 import { resetStore, useDialogStore, useSidebarStore, useWorkShiftStore } from '@/stores';
-import { IWorkShift, IWorkShiftDays } from '@/types/work-shift';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IWorkShift } from '@/types/work-shift';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
+import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEditWorkShift from './components/add-edit-workShift';
 import DeleteWorkShift from './components/delete-work-shift';
-import { Typography } from '@/components/common/typography';
-import Loader from '@/components/common/loaders/loader';
-import EntitiesNotFound from '../shared/entities-not-found';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const WorkShift = () => {
   const { onDialogChange } = useDialogStore();
@@ -36,8 +38,17 @@ const WorkShift = () => {
     isNextDisabled,
     isPrevDisabled,
   } = useWorkShiftStore();
+  const multiSelect = useMultiSelect(entities);
 
-  
+  const deleteSelectedItems = () => {
+    if (!multiSelect.selectedCount) {
+      toast.error('No Item selected');
+      return;
+    }
+
+    const Ids = multiSelect.getSelectedData().map((item) => item.id);
+    multiSelect.clearSelection();
+  };
 
   const fetch = async () => {
     try {
@@ -80,17 +91,26 @@ const WorkShift = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Work Shift | Bteam" description="Work Shift page for Bteam" name="Bteam" type="webapp" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center h-16  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <div></div>
-        <div className="flex justify-end w-full sm:col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-3 items-center ">
-          {hasPermission('workWeekAndShifts', 'create') && (
-            <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-work-shift', true)}>
-              + Add Work Shift
-            </Button>
-          )}
+      {multiSelect.selectedCount === 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center h-16  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+          <div></div>
+          <div className="flex justify-end w-full sm:col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-3 items-center ">
+            {hasPermission('workWeekAndShifts', 'create') && (
+              <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-work-shift', true)}>
+                + Add Work Shift
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
+      {multiSelect.selectedCount > 0 && hasPermission('workWeekAndShifts', 'delete') && (
+        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+            Delete Selected Items ({multiSelect.selectedCount})
+          </Button>
+        </div>
+      )}
       <Fragment>
         <div
           className={cn(
@@ -101,6 +121,13 @@ const WorkShift = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
+                <th className="pl-5 font-thin">
+                  <MultiSelectCheckbox
+                    checked={multiSelect.isAllSelected}
+                    onCheckedChange={multiSelect.toggleAll}
+                    disabled={!hasPermission('workWeekAndShifts', 'delete')}
+                  />
+                </th>
                 <th className="pl-5 p-2 font-thin">Department</th>
                 <th className="p-2 font-thin">Start Time</th>
                 <th className="p-2 font-thin">End Time</th>
@@ -126,6 +153,13 @@ const WorkShift = () => {
               ) : (
                 entities?.map((item: IWorkShift) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2]">
+                    <td className="pl-5 p-2">
+                      <MultiSelectCheckbox
+                        checked={multiSelect.isSelected(item)}
+                        onCheckedChange={() => multiSelect.toggleItem(item)}
+                        disabled={!hasPermission('workWeekAndShifts', 'delete')}
+                      />
+                    </td>
                     <td className="pl-5 p-2">
                       <Typography variant="table"> {item.isDefault ? 'All' : item.department?.name}</Typography>
                     </td>

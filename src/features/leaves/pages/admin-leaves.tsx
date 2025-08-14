@@ -1,6 +1,7 @@
 import CustomSelect from '@/components/common/custom-select';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -11,6 +12,7 @@ import { STATUS_LEAVES } from '@/constants/select-options';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
+import useMultiSelect from '@/hooks/useMultiSelect';
 import { search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useLeaveStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
@@ -38,7 +40,6 @@ const AdminLeaves = () => {
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
   const { onDialogChange } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();
-
   const {
     entities,
     pageNo,
@@ -53,6 +54,18 @@ const AdminLeaves = () => {
     setFilters,
     reset,
   } = useLeaveStore();
+
+  const multiSelect = useMultiSelect(entities);
+
+  const deleteSelectedItems = () => {
+    if (!multiSelect.selectedCount) {
+      toast.error('No leaves selected');
+      return;
+    }
+
+    const Ids = multiSelect.getSelectedData().map((item) => item.id);
+    multiSelect.clearSelection();
+  };
 
   const fetch = async () => {
     try {
@@ -75,7 +88,7 @@ const AdminLeaves = () => {
 
   const actionToggle = (value: string) => {
     handleFilterChange('status', value);
-    setAction(value); 
+    setAction(value);
   };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
@@ -146,56 +159,65 @@ const AdminLeaves = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Leaves | Bteam" description="Leaves page for Bteam" name="Bteam" type="webapp" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput
-          className="w-full"
-          onSearch={(value) => handleFilterChange('search', value)}
-          value={filters?.search}
-          placeholder="Search..."
-        />
+      {multiSelect.selectedCount === 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+          <DebouncedSearchInput
+            className="w-full"
+            onSearch={(value) => handleFilterChange('search', value)}
+            value={filters?.search}
+            placeholder="Search..."
+          />
 
-        <div className="w-full h-10 flex bg-white gap-1 rounded-full relative p-1">
-          <span
-            className={cn(
-              'h-8 z-10 absolute w-[48.5%] duration-300 bg-primary transition-all rounded-full',
-              action !== 'actioned' ? '' : 'translate-x-full',
+          <div className="w-full h-10 flex bg-white gap-1 rounded-full relative p-1">
+            <span
+              className={cn(
+                'h-8 z-10 absolute w-[48.5%] duration-300 bg-primary transition-all rounded-full',
+                action !== 'actioned' ? '' : 'translate-x-full',
+              )}
+            ></span>
+
+            <label className="flex z-20 text-sm w-full justify-center items-center">
+              <input
+                onChange={() => actionToggle('pending')}
+                type="radio"
+                name="status"
+                className="hidden peer"
+                defaultChecked={action === 'pending'}
+              />
+              <span className={cn('transition-colors', action === 'pending' ? 'text-white' : 'text-gray-400')}>
+                Pending
+              </span>
+            </label>
+            <label className="flex text-sm z-20 w-full justify-center items-center">
+              <input
+                onChange={() => actionToggle('actioned')}
+                type="radio"
+                name="status"
+                className="hidden peer"
+                defaultChecked={action === 'actioned'}
+              />
+              <span className={cn(action === 'actioned' ? 'text-white' : 'text-gray-400', 'transition-colors')}>
+                Actioned
+              </span>
+            </label>
+          </div>
+
+          <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+            {hasPermission('leaves', 'createLeaveByAdmin') && (
+              <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-leave', true)}>
+                Add Leave
+              </Button>
             )}
-          ></span>
-
-          <label className="flex z-20 text-sm w-full justify-center items-center">
-            <input
-              onChange={() => actionToggle('pending')}
-              type="radio"
-              name="status"
-              className="hidden peer"
-              defaultChecked={action === 'pending'}
-            />
-            <span className={cn('transition-colors', action === 'pending' ? 'text-white' : 'text-gray-400')}>
-              Pending
-            </span>
-          </label>
-          <label className="flex text-sm z-20 w-full justify-center items-center">
-            <input
-              onChange={() => actionToggle('actioned')}
-              type="radio"
-              name="status"
-              className="hidden peer"
-              defaultChecked={action === 'actioned'}
-            />
-            <span className={cn(action === 'actioned' ? 'text-white' : 'text-gray-400', 'transition-colors')}>
-              Actioned
-            </span>
-          </label>
+          </div>
         </div>
-
-        <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          {hasPermission('leaves', 'createLeaveByAdmin') && (
-            <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-leave', true)}>
-              Add Leave
-            </Button>
-          )}
+      )}
+      {multiSelect.selectedCount > 0 && hasPermission('leaves', 'delete') && (
+        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+            Delete Selected Leaves ({multiSelect.selectedCount})
+          </Button>
         </div>
-      </div>
+      )}
 
       {!loadingLeaves ? (
         <Fragment>
@@ -208,6 +230,13 @@ const AdminLeaves = () => {
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
+                  <th className="pl-5 font-thin">
+                    <MultiSelectCheckbox
+                      checked={multiSelect.isAllSelected}
+                      onCheckedChange={multiSelect.toggleAll}
+                      disabled={!hasPermission('leaves', 'delete')}
+                    />
+                  </th>
                   <th className="pl-6 font-thin">Employee details</th>
                   <th className="p-2 font-thin">Duration</th>
                   <th className="p-2 font-thin">Type</th>
@@ -231,6 +260,13 @@ const AdminLeaves = () => {
               <tbody>
                 {entities.map((leave) => (
                   <tr onClick={() => openLeave(leave)} key={leave.id} className="hover:bg-[#F2F2F2]">
+                    <td className="pl-5 p-2">
+                      <MultiSelectCheckbox
+                        checked={multiSelect.isSelected(leave)}
+                        onCheckedChange={() => multiSelect.toggleItem(leave)}
+                        disabled={!hasPermission('leaves', 'delete')}
+                      />
+                    </td>
                     <td className="p-2 pl-6">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-primary">
