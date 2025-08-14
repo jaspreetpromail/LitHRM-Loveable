@@ -7,16 +7,19 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
+import useMultiSelect from '@/hooks/useMultiSelect';
 import { search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useLeaveBalanceStore, useLeaveTypeStore, useSidebarStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ILeaveBalance, ILeaveType } from '@/types/leave-management';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { Edit, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
-import DeleteLeaveBalance from './component/delete-leave-balance';
+import toast from 'react-hot-toast';
 import AddEditLeaveBalanceForm from './component/add-edit-leavebalance-form';
+import DeleteLeaveBalance from './component/delete-leave-balance';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const AdminLeaveBalance = () => {
   const { expanded } = useSidebarStore();
@@ -40,6 +43,18 @@ const AdminLeaveBalance = () => {
     isNextDisabled,
     isPrevDisabled,
   } = useLeaveBalanceStore();
+
+  const multiSelect = useMultiSelect(items);
+
+  const deleteSelectedItems = () => {
+    if (!multiSelect.selectedCount) {
+      toast.error('No leave Balance selected');
+      return;
+    }
+
+    const Ids = multiSelect.getSelectedData().map((item) => item.id);
+    multiSelect.clearSelection();
+  };
 
   const leaveTypeOptions = [
     ...(leaveType?.map((item) => ({ value: item?.id, label: item?.name })) || []),
@@ -131,30 +146,38 @@ const AdminLeaveBalance = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Leave Balance | Bteam" description="Leave Balance page for Bteam" name="Bteam" type="webapp" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput
-          className="w-full"
-          onSearch={(value) => handleFilterChange('employeeName', value)}
-          value={filters?.employeeName}
-          placeholder="Search..."
-        />
-        <FilterSelect
-          className="w-full"
-          placeholder="Filter"
-          options={leaveTypeOptions}
-          onChange={(value) => handleFilterChange('leaveTypeId', value)}
-        />
-        {/* {role !== 'EMPLOYEE' && ( */}
-        <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          {hasPermission('leaveBalances', 'create') && (
-            <Button variant="primary" className="w-max gap-2" onClick={leaveBalanceAdd}>
-              +Add Leave Balance
-            </Button>
-          )}
+      {multiSelect.selectedCount === 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+          <DebouncedSearchInput
+            className="w-full"
+            onSearch={(value) => handleFilterChange('employeeName', value)}
+            value={filters?.employeeName}
+            placeholder="Search..."
+          />
+          <FilterSelect
+            className="w-full"
+            placeholder="Filter"
+            options={leaveTypeOptions}
+            onChange={(value) => handleFilterChange('leaveTypeId', value)}
+          />
+          {/* {role !== 'EMPLOYEE' && ( */}
+          <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+            {hasPermission('leaveBalances', 'create') && (
+              <Button variant="primary" className="w-max gap-2" onClick={leaveBalanceAdd}>
+                +Add Leave Balance
+              </Button>
+            )}
+          </div>
+          {/* // )} */}
         </div>
-        {/* // )} */}
-      </div>
-
+      )}
+      {multiSelect.selectedCount > 0 && hasPermission('leaves', 'delete') && (
+        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+            Delete Selected Leave Balance ({multiSelect.selectedCount})
+          </Button>
+        </div>
+      )}
       {!requestLoading ? (
         <Fragment>
           <div
@@ -166,6 +189,13 @@ const AdminLeaveBalance = () => {
             <table className="md:w-full text-left w-max">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
+                  <th className="pl-5 font-thin">
+                    <MultiSelectCheckbox
+                      checked={multiSelect.isAllSelected}
+                      onCheckedChange={multiSelect.toggleAll}
+                      disabled={!hasPermission('leaveBalances', 'delete')}
+                    />
+                  </th>
                   <th className="pl-5 font-thin">Name</th>
                   <th className="p-2 font-thin">Employee Type</th>
                   <th className="p-2 font-thin">Leave Type</th>
@@ -183,6 +213,13 @@ const AdminLeaveBalance = () => {
               <tbody>
                 {items?.map((item) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2]">
+                    <td className="pl-5 p-2">
+                      <MultiSelectCheckbox
+                        checked={multiSelect.isSelected(item)}
+                        onCheckedChange={() => multiSelect.toggleItem(item)}
+                        disabled={!hasPermission('leaveBalances', 'delete')}
+                      />
+                    </td>
                     <td className="pl-5 p-2">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-theme-border">
