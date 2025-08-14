@@ -16,6 +16,8 @@ import DeleteJobs from './component/delete-jobs';
 import { useNavigate } from 'react-router-dom';
 import { Paths } from '@/constants';
 import { IJobs } from '@/types/applications';
+import FilterSelect from '@/components/common/filter-select';
+import { JOBS_STATUS } from '@/constants/select-options';
 
 const Jobs = () => {
   const { expanded } = useSidebarStore();
@@ -121,8 +123,12 @@ const Jobs = () => {
           value=""
           placeholder="Search..."
         />
-        <div></div>
-
+        <FilterSelect
+          className="w-full"
+          placeholder="Filter"
+          options={JOBS_STATUS}
+          onChange={(value) => handleFilterChange('status', value)}
+        />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
           {hasPermission('leaveBalances', 'create') && (
             <Button
@@ -153,6 +159,7 @@ const Jobs = () => {
                   <th className="p-2 font-thin">Qualification</th>
                   <th className="p-2 font-thin">Skills</th>
                   <th className="p-2 font-thin">Description</th>
+                  <th className="p-2 font-thin">Status</th>
                   <th align="right" className="pr-6 p-2 font-thin">
                     Actions
                   </th>
@@ -172,6 +179,22 @@ const Jobs = () => {
                     </td>
                     <td className="p-2 w-1/10">
                       <Typography variant="table">{item?.description || '--'}</Typography>
+                    </td>
+                    <td className="p-2 w-40">
+                      <Typography
+                        variant="table"
+                        className={`py-1 rounded-full px-3 text-center ${
+                          item?.status === 'open'
+                            ? 'bg-green-100 text-green-600'
+                            : item?.status === 'closed'
+                              ? 'bg-red-100 text-red-500'
+                              : item?.status === 'paused'
+                                ? 'bg-yellow-100 text-yellow-600'
+                                : 'bg-gray-100 text-gray-500'
+                        }`}
+                      >
+                        {item?.status || '--'}
+                      </Typography>
                     </td>
 
                     {hasAnyActionPermission && (
