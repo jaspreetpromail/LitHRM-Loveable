@@ -11,7 +11,7 @@ import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
 import useMultiSelect from '@/hooks/useMultiSelect';
-import { search } from '@/http/generic-api';
+import { removeBulk, search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useLeaveStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ILeave } from '@/types/leaves';
@@ -46,18 +46,46 @@ const EmployeeLeaves = () => {
     setFilters,
     reset,
   } = useLeaveStore();
-
   const multiSelect = useMultiSelect(entities);
+  const [isLoading, setLoading] = useState<boolean>(false);
 
-  const deleteSelectedItems = () => {
+  const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
       toast.error('No leaves selected');
       return;
     }
 
-    const Ids = multiSelect.getSelectedData().map((item) => item.id);
-    multiSelect.clearSelection();
+    const Ids = multiSelect.getSelectedKeys() as string[];
+
+    try {
+      if (!hasPermission('leaves', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('leaves/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected leaves deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete leaves');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No leaves selected');
+  //     return;
+  //   }
+
+  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
+  //   multiSelect.clearSelection();
+  // };
 
   const fetch = async () => {
     try {
@@ -175,7 +203,7 @@ const EmployeeLeaves = () => {
           </div>
         </div>
       )}
-      {multiSelect.selectedCount > 0 && hasPermission('leaves', 'delete') && (
+      {multiSelect.selectedCount > 0 && hasPermission('leaves', 'bulkDelete') && (
         <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
           <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
             Delete Selected Leaves ({multiSelect.selectedCount})
@@ -193,13 +221,14 @@ const EmployeeLeaves = () => {
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
-                  <th className="pl-5 font-thin">
-                    <MultiSelectCheckbox
-                      checked={multiSelect.isAllSelected}
-                      onCheckedChange={multiSelect.toggleAll}
-                      disabled={!hasPermission('leaves', 'delete')}
-                    />
-                  </th>
+                  {hasPermission('leaves', 'bulkDelete') && (
+                    <th className="pl-5 font-thin">
+                      <MultiSelectCheckbox
+                        checked={multiSelect.isAllSelected}
+                        onCheckedChange={multiSelect.toggleAll}
+                      />
+                    </th>
+                  )}
                   <th className="pl-6 font-thin">Applied Date</th>
                   <th className="pl-2 font-thin">Duration</th>
                   <th className="pl-2 font-thin">Type</th>
@@ -222,13 +251,14 @@ const EmployeeLeaves = () => {
               <tbody>
                 {entities?.map((leave) => (
                   <tr key={leave.id} className="hover:bg-[#F2F2F2]">
-                    <td className="pl-5 p-2">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isSelected(leave)}
-                        onCheckedChange={() => multiSelect.toggleItem(leave)}
-                        disabled={!hasPermission('leaves', 'delete')}
-                      />
-                    </td>
+                    {hasPermission('leaves', 'bulkDelete') && (
+                      <td className="pl-5 p-2">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isSelected(leave)}
+                          onCheckedChange={() => multiSelect.toggleItem(leave)}
+                        />
+                      </td>
+                    )}
                     <td className="p-2 pl-6">
                       <Typography variant="table">{dateUtil(leave?.createdAt).format('dd MMM yyyy (cccc)')}</Typography>
                     </td>

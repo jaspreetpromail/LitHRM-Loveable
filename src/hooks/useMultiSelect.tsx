@@ -1,60 +1,72 @@
-
 import { useState, useCallback, useMemo } from 'react';
 
-// Generic hook for multi-select functionality
-const useMultiSelect = (items:any[] = [], keyField = 'id') => {
-  const [selectedItems, setSelectedItems] = useState(new Set());
+function useMultiSelect<T extends Record<string, any>>(
+  items: T[] = [],
+  keyField: keyof T = 'id'
+) {
+  const [selectedKeys, setSelectedKeys] = useState<Set<T[keyof T]>>(new Set());
 
-  const toggleItem = useCallback((item: any) => {
-    const key = item[keyField];
-    setSelectedItems(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(key)) {
-        newSet.delete(key);
-      } else {
-        newSet.add(key);
-      }
-      return newSet;
-    });
-  }, [keyField]);
+  const toggleItem = useCallback(
+    (item: T) => {
+      const key = item[keyField];
+      setSelectedKeys(prev => {
+        const newSet = new Set(prev);
+        if (newSet.has(key)) {
+          newSet.delete(key);
+        } else {
+          newSet.add(key);
+        }
+        return newSet;
+      });
+    },
+    [keyField]
+  );
 
   const toggleAll = useCallback(() => {
-    if (selectedItems.size === items.length) {
-      setSelectedItems(new Set());
+    if (selectedKeys.size === items.length) {
+      setSelectedKeys(new Set());
     } else {
-      setSelectedItems(new Set(items.map(item => item[keyField])));
+      setSelectedKeys(new Set(items.map(item => item[keyField])));
     }
-  }, [items, selectedItems.size, keyField]);
+  }, [items, selectedKeys.size, keyField]);
 
   const clearSelection = useCallback(() => {
-    setSelectedItems(new Set());
+    setSelectedKeys(new Set());
   }, []);
 
-  const isSelected = useCallback((item:any) => {
-    return selectedItems.has(item[keyField]);
-  }, [selectedItems, keyField]);
+  const isSelected = useCallback(
+    (item: T) => selectedKeys.has(item[keyField]),
+    [selectedKeys, keyField]
+  );
 
-  const getSelectedData = useCallback(() => {
-    return items.filter(item => selectedItems.has(item[keyField]));
-  }, [items, selectedItems, keyField]);
+  const getSelectedData = useCallback(
+    () => items.filter(item => selectedKeys.has(item[keyField])),
+    [items, selectedKeys, keyField]
+  );
+
+  const getSelectedKeys = useCallback(
+    () => Array.from(selectedKeys),
+    [selectedKeys]
+  );
 
   const selectionState = useMemo(() => {
-    if (selectedItems.size === 0) return 'none';
-    if (selectedItems.size === items.length) return 'all';
+    if (selectedKeys.size === 0) return 'none';
+    if (selectedKeys.size === items.length) return 'all';
     return 'partial';
-  }, [selectedItems.size, items.length]);
+  }, [selectedKeys.size, items.length]);
 
   return {
-    selectedItems,
-    selectedCount: selectedItems.size,
+    selectedItems: selectedKeys,
+    selectedCount: selectedKeys.size,
     toggleItem,
     toggleAll,
     clearSelection,
     isSelected,
     getSelectedData,
+    getSelectedKeys,
     selectionState,
-    isAllSelected: selectedItems.size === items.length,
+    isAllSelected: selectedKeys.size === items.length,
   };
-};
+}
 
 export default useMultiSelect;

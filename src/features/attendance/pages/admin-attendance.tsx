@@ -10,7 +10,7 @@ import { STATUS_ATTENDANCE } from '@/constants/select-options';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
 import useMultiSelect from '@/hooks/useMultiSelect';
-import { search } from '@/http/generic-api';
+import { removeBulk, search } from '@/http/generic-api';
 import { useAttendanceStore, useAuthStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IAttendance, IEmployee } from '@/types/employee';
@@ -48,14 +48,42 @@ const AdminAttendance = () => {
   const { hasPermission } = useUserPermissionsStore();
   const multiSelect = useMultiSelect(items);
 
-  const deleteSelectedItems = () => {
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No attendances selected');
+  //     return;
+  //   }
+
+  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
+  //   multiSelect.clearSelection();
+  // };
+
+  const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
-      toast.error('No attendances selected');
+      toast.error('No attendance selected');
       return;
     }
 
-    const Ids = multiSelect.getSelectedData().map((item) => item.id);
-    multiSelect.clearSelection();
+    const Ids = multiSelect.getSelectedKeys() as string[];
+
+    try {
+      if (!hasPermission('attendances', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('attendances/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected attendance deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete attendance');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const addAttendance = () => {
@@ -186,7 +214,7 @@ const AdminAttendance = () => {
         </div>
       )}
 
-      {multiSelect.selectedCount > 0 && hasPermission('attendances', 'delete') && (
+      {multiSelect.selectedCount > 0 && hasPermission('attendances', 'bulkDelete') && (
         <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
           <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
             Delete Selected Attendances ({multiSelect.selectedCount})
@@ -205,13 +233,14 @@ const AdminAttendance = () => {
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
-                  <th className="pl-5 font-thin">
-                    <MultiSelectCheckbox
-                      checked={multiSelect.isAllSelected}
-                      onCheckedChange={multiSelect.toggleAll}
-                      disabled={!hasPermission('attendances', 'delete')}
-                    />
-                  </th>
+                  {hasPermission('attendances', 'bulkDelete') && (
+                    <th className="pl-5 font-thin">
+                      <MultiSelectCheckbox
+                        checked={multiSelect.isAllSelected}
+                        onCheckedChange={multiSelect.toggleAll}
+                      />
+                    </th>
+                  )}
                   <th className="pl-6 font-thin">Details</th>
                   <th className="p-2 font-thin">Date</th>
                   <th className="p-2 font-thin">Check-In</th>
@@ -224,13 +253,14 @@ const AdminAttendance = () => {
               <tbody>
                 {items.map((item, index) => (
                   <tr key={index} className="hover:bg-[#F2F2F2]">
-                    <td className="pl-5 p-2">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isSelected(item)}
-                        onCheckedChange={() => multiSelect.toggleItem(item)}
-                        disabled={!hasPermission('attendances', 'delete')}
-                      />
-                    </td>
+                    {hasPermission('attendances', 'bulkDelete') && (
+                      <td className="pl-5 p-2">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isSelected(item)}
+                          onCheckedChange={() => multiSelect.toggleItem(item)}
+                        />
+                      </td>
+                    )}
                     <td className="pl-6 p-2">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-theme-border">
