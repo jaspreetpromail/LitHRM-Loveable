@@ -183,7 +183,6 @@ const ProjectsDetails = () => {
               : ' grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 w-full px-2 py-3 bg-[#E3E5E7]',
           )}
         >
-          {/* {hasPermission('projectTasks', 'get') && ( */}
           <div className="w-full h-10 flex bg-white gap- rounded-full relative p-1">
             <span
               className={cn(
@@ -204,7 +203,6 @@ const ProjectsDetails = () => {
                 Project Details
               </span>
             </label>
-            {/* {hasPermission('projectTasks', 'get') && ( */}
             <label className="flex text-sm z-20 w-full justify-center items-center sm:pl-6 lg:pl-0">
               <input
                 onChange={() => actionToggle('project-task')}
@@ -286,10 +284,10 @@ const ProjectsDetails = () => {
           </div>
         </div>
       )}
-      {multiSelect.selectedCount > 0 && hasPermission('projectTasks', 'delete') && (
+      {multiSelect.selectedCount > 0 && hasPermission('projectTasks', 'bulkDelete') && (
         <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
           <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Items ({multiSelect.selectedCount})
+            Delete Selected Project Task ({multiSelect.selectedCount})
           </Button>
         </div>
       )}
@@ -327,13 +325,15 @@ const ProjectsDetails = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b w-max">
-                <th className="pl-5 font-thin">
-                  <MultiSelectCheckbox
-                    checked={multiSelect.isAllSelected}
-                    onCheckedChange={multiSelect.toggleAll}
-                    disabled={!hasPermission('projectTasks', 'delete')}
-                  />
-                </th>
+                {hasPermission('projectTasks', 'bulkDelete') && (
+                  <th className="pl-5 font-thin">
+                    <MultiSelectCheckbox
+                      checked={multiSelect.isAllSelected}
+                      onCheckedChange={multiSelect.toggleAll}
+                      disabled={!hasPermission('projectTasks', 'delete')}
+                    />
+                  </th>
+                )}
                 <th className="pl-5 px-6 font-thin">Task Name</th>
                 <th className="p-2 font-thin">Priority</th>
                 <th className="p-2 font-thin">Status</th>
@@ -347,13 +347,15 @@ const ProjectsDetails = () => {
               {projectTasks?.length > 0 &&
                 projectTasks?.map((task) => (
                   <tr key={task.id} className="hover:bg-[#F2F2F2] ">
-                    <td className="pl-5 p-2">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isSelected(task)}
-                        onCheckedChange={() => multiSelect.toggleItem(task)}
-                        disabled={!hasPermission('projectTasks', 'delete')}
-                      />
-                    </td>
+                    {hasPermission('projectTasks', 'bulkDelete') && (
+                      <td className="pl-5 p-2">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isSelected(task)}
+                          onCheckedChange={() => multiSelect.toggleItem(task)}
+                          disabled={!hasPermission('projectTasks', 'delete')}
+                        />
+                      </td>
+                    )}
                     <td className="pl-5 px-6 py-2 w-[40%]">
                       <Typography variant="table">{task?.name || '--'}</Typography>
                     </td>

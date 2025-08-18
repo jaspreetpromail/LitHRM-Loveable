@@ -181,6 +181,24 @@ export const remove = async <RModel>(
   }
 };
 
+// selectAll delete function
+export const removeBulk = async <RModel>(
+  key: string,
+  body: { ids: string[] },
+  axiosInstance: AxiosInstance = instance,
+): Promise<RModel> => {
+  try {
+    const url = buildUrl(key,);
+    const response: AxiosResponse<ServerDataModel<RModel>> = await axiosInstance.delete(url, {
+      data: body, 
+    });
+    return handleResponse(response);
+  } catch (error) {
+    return handleError(error);
+  }
+};
+
+
 export const uploadImages = async <TModel, RModel>(
   key: string,
   model: TModel,

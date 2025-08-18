@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { search } from '@/http/generic-api';
+import { removeBulk, search } from '@/http/generic-api';
 import { useDepartmentsStore, useDialogStore, useSidebarStore } from '@/stores';
 import { IDepartment } from '@/types/leaves';
 import cn from '@/utils/cn';
@@ -41,16 +41,44 @@ const Department = () => {
   } = useDepartmentsStore();
 
   const multiSelect = useMultiSelect(items);
+  const [isLoading, setLoading] = useState<boolean>(false);
 
-  const deleteSelectedItems = () => {
+  const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
-      toast.error('No Item selected');
+      toast.error('No department selected');
       return;
     }
+    const Ids = multiSelect.getSelectedKeys() as string[];
 
-    const Ids = multiSelect.getSelectedData().map((item) => item.id);
-    multiSelect.clearSelection();
+    try {
+      if (!hasPermission('departments', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('departments/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected department deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete department');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No Item selected');
+  //     return;
+  //   }
+
+  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
+  //   multiSelect.clearSelection();
+  // };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -129,10 +157,10 @@ const Department = () => {
           </div>
         </div>
       )}
-      {multiSelect.selectedCount > 0 && hasPermission('departments', 'delete') && (
+      {multiSelect.selectedCount > 0 && hasPermission('departments', 'bulkDelete') && (
         <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
           <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Items ({multiSelect.selectedCount})
+            Delete Selected Departments ({multiSelect.selectedCount})
           </Button>
         </div>
       )}
@@ -146,13 +174,11 @@ const Department = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
-                <th className="pl-5 font-thin">
-                  <MultiSelectCheckbox
-                    checked={multiSelect.isAllSelected}
-                    onCheckedChange={multiSelect.toggleAll}
-                    disabled={!hasPermission('departments', 'delete')}
-                  />
-                </th>
+                {hasPermission('departments', 'bulkDelete') && (
+                  <th className="pl-5 font-thin">
+                    <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
+                  </th>
+                )}
                 <th className="pl-10 font-thin">Department Name</th>
                 {showActionColumn && <th className="text-end font-thin pr-10">Action</th>}
               </tr>
@@ -168,13 +194,14 @@ const Department = () => {
                 <>
                   {items.map((item) => (
                     <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                      <td className="pl-5 p-2">
-                        <MultiSelectCheckbox
-                          checked={multiSelect.isSelected(item)}
-                          onCheckedChange={() => multiSelect.toggleItem(item)}
-                          disabled={!hasPermission('departments', 'delete')}
-                        />
-                      </td>
+                      {hasPermission('departments', 'bulkDelete') && (
+                        <td className="pl-5 p-2">
+                          <MultiSelectCheckbox
+                            checked={multiSelect.isSelected(item)}
+                            onCheckedChange={() => multiSelect.toggleItem(item)}
+                          />
+                        </td>
+                      )}
                       <td>
                         <span className="pl-10 text-[#4a4949] text-xs">{item?.name}</span>
                       </td>

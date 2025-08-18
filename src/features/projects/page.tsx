@@ -4,7 +4,7 @@ import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
-import { search } from '@/http/generic-api';
+import { removeBulk, search } from '@/http/generic-api';
 import { useDialogStore, useProjectsStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
@@ -44,15 +44,42 @@ const Projects = () => {
 
   const multiSelect = useMultiSelect(entities);
 
-  const deleteSelectedItems = () => {
+  const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
-      toast.error('No Project selected');
+      toast.error('No projects selected');
       return;
     }
+    const Ids = multiSelect.getSelectedKeys() as string[];
 
-    const Ids = multiSelect.getSelectedData().map((item) => item.id);
-    multiSelect.clearSelection();
+    try {
+      if (!hasPermission('projects', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('projects/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected projects deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to projects rating');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No Project selected');
+  //     return;
+  //   }
+
+  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
+  //   multiSelect.clearSelection();
+  // };
 
   const onSearch = (value: string) => {
     handleFilterChange('name', value);
@@ -65,7 +92,7 @@ const Projects = () => {
     }
   };
 
-  const fetchProject = async () => {
+  const fetch = async () => {
     try {
       if (!hasPermission('projects', 'search')) {
         return;
@@ -85,7 +112,7 @@ const Projects = () => {
   };
 
   useEffect(() => {
-    fetchProject();
+    fetch();
   }, [pageNo, pageSize, filters]);
 
   useEffect(() => {
@@ -121,7 +148,7 @@ const Projects = () => {
           </div>
         </div>
       )}
-      {multiSelect.selectedCount > 0 && hasPermission('leaves', 'delete') && (
+      {multiSelect.selectedCount > 0 && hasPermission('projects', 'bulkDelete') && (
         <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
           <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
             Delete Selected Projects ({multiSelect.selectedCount})
@@ -137,13 +164,14 @@ const Projects = () => {
         <table className="md:w-full w-max text-left">
           <thead className="text-[#a9abac] text-xs">
             <tr className="h-12 border-b w-max">
-              <th className="pl-5 font-thin">
-                <MultiSelectCheckbox
-                  checked={multiSelect.isAllSelected}
-                  onCheckedChange={multiSelect.toggleAll}
-                  disabled={!hasPermission('projects', 'delete')}
-                />
-              </th>
+              {hasPermission('projects', 'bulkDelete') && (
+                <th className="pl-5 font-thin">
+                  <MultiSelectCheckbox
+                    checked={multiSelect.isAllSelected}
+                    onCheckedChange={multiSelect.toggleAll}
+                  />
+                </th>
+              )}
               <th className="pl-5 p-2 font-thin">Project Code</th>
               <th className="p-2 font-thin">Project Name</th>
               <th className="p-2 font-thin">Status</th>
@@ -163,13 +191,14 @@ const Projects = () => {
             ) : (
               entities.map((item, index) => (
                 <tr key={index} className="hover:bg-[#F2F2F2] ">
-                  <td className="pl-5 p-2">
-                    <MultiSelectCheckbox
-                      checked={multiSelect.isSelected(item)}
-                      onCheckedChange={() => multiSelect.toggleItem(item)}
-                      disabled={!hasPermission('projects', 'delete')}
-                    />
-                  </td>
+                  {hasPermission('projects', 'bulkDelete') && (
+                    <td className="pl-5 p-2">
+                      <MultiSelectCheckbox
+                        checked={multiSelect.isSelected(item)}
+                        onCheckedChange={() => multiSelect.toggleItem(item)}
+                      />
+                    </td>
+                  )}
                   <td className="pl-5 p-2">
                     <Typography variant="table">{item?.code}</Typography>
                   </td>
@@ -241,8 +270,8 @@ const Projects = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <AddEditProjects fetchAgain={fetchProject} dialogKey="add-edit-projects" />
-      <DeleteProjects fetchAgain={fetchProject} dialogKey="delete-projects" />
+      <AddEditProjects fetchAgain={fetch} dialogKey="add-edit-projects" />
+      <DeleteProjects fetchAgain={fetch} dialogKey="delete-projects" />
     </Fragment>
   );
 };

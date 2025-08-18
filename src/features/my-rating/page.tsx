@@ -10,7 +10,7 @@ import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
 import useMultiSelect from '@/hooks/useMultiSelect';
-import { search } from '@/http/generic-api';
+import { removeBulk, search } from '@/http/generic-api';
 import { useDialogStore, useMyRatingStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IRMyRating } from '@/types/my-rating';
@@ -43,16 +43,44 @@ const AdminMyRating = () => {
   } = useMyRatingStore();
 
   const multiSelect = useMultiSelect(items);
+  const [isLoading, setLoading] = useState<boolean>(false);
 
-  const deleteSelectedItems = () => {
+  const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
-      toast.error('No Rating selected');
+      toast.error('No rating selected');
       return;
     }
-    const Ids = multiSelect.getSelectedData().map((item) => item.id);
+    const Ids = multiSelect.getSelectedKeys() as string[];
 
-    multiSelect.clearSelection();
+    try {
+      if (!hasPermission('assignedRatings', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('assignedRatings/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected rating deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete rating');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No Rating selected');
+  //     return;
+  //   }
+  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
+
+  //   multiSelect.clearSelection();
+  // };
 
   const onSelectChange = (value?: string) => {
     handleFilterChange('month', value);
@@ -159,7 +187,7 @@ const AdminMyRating = () => {
           </div>
         </div>
       )}
-      {multiSelect.selectedCount > 0 && hasPermission('assignedRatings', 'delete') && (
+      {multiSelect.selectedCount > 0 && hasPermission('assignedRatings', 'bulkDelete') && (
         <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
           <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
             Delete Selected Rating ({multiSelect.selectedCount})
@@ -177,13 +205,14 @@ const AdminMyRating = () => {
             <table className="md:w-full text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
-                  <th className="pl-5 font-thin">
-                    <MultiSelectCheckbox
-                      checked={multiSelect.isAllSelected}
-                      onCheckedChange={multiSelect.toggleAll}
-                      disabled={!hasPermission('assignedRatings', 'delete')}
-                    />
-                  </th>
+                  {hasPermission('assignedRatings', 'bulkDelete') && (
+                    <th className="pl-5 font-thin">
+                      <MultiSelectCheckbox
+                        checked={multiSelect.isAllSelected}
+                        onCheckedChange={multiSelect.toggleAll}
+                      />
+                    </th>
+                  )}
                   <th className="pl-6 font-thin">Employee</th>
                   <th className="px-2 font-thin">Designation</th>
                   <th className="px-2 font-thin">Current Rating</th>
@@ -198,13 +227,14 @@ const AdminMyRating = () => {
                     key={item.id}
                     className="hover:bg-[#F2F2F2]"
                   >
-                    <td className="pl-5 p-2">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isSelected(item)}
-                        onCheckedChange={() => multiSelect.toggleItem(item)}
-                        disabled={!hasPermission('assignedRatings', 'delete')}
-                      />
-                    </td>
+                    {hasPermission('assignedRatings', 'bulkDelete') && (
+                      <td className="pl-5 p-2">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isSelected(item)}
+                          onCheckedChange={() => multiSelect.toggleItem(item)}
+                        />
+                      </td>
+                    )}
                     <td className="pl-6 p-2">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-primary">

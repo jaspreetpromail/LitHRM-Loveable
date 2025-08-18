@@ -3,7 +3,7 @@ import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import useMultiSelect from '@/hooks/useMultiSelect';
-import { search } from '@/http/generic-api';
+import { removeBulk, search } from '@/http/generic-api';
 import { resetStore, useDialogStore, useSidebarStore, useWorkShiftStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IWorkShift } from '@/types/work-shift';
@@ -40,15 +40,42 @@ const WorkShift = () => {
   } = useWorkShiftStore();
   const multiSelect = useMultiSelect(entities);
 
-  const deleteSelectedItems = () => {
+  const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
-      toast.error('No Item selected');
+      toast.error('No work shift selected');
       return;
     }
+    const Ids = multiSelect.getSelectedKeys() as string[];
 
-    const Ids = multiSelect.getSelectedData().map((item) => item.id);
-    multiSelect.clearSelection();
+    try {
+      if (!hasPermission('workWeekAndShifts', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('workWeekAndShifts/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected work shift deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete work shift');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No Item selected');
+  //     return;
+  //   }
+
+  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
+  //   multiSelect.clearSelection();
+  // };
 
   const fetch = async () => {
     try {
@@ -104,10 +131,10 @@ const WorkShift = () => {
         </div>
       )}
 
-      {multiSelect.selectedCount > 0 && hasPermission('workWeekAndShifts', 'delete') && (
+      {multiSelect.selectedCount > 0 && hasPermission('workWeekAndShifts', 'bulkDelete') && (
         <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
           <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Items ({multiSelect.selectedCount})
+            Delete Selected Work Shift ({multiSelect.selectedCount})
           </Button>
         </div>
       )}
@@ -121,13 +148,14 @@ const WorkShift = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
-                <th className="pl-5 font-thin">
-                  <MultiSelectCheckbox
-                    checked={multiSelect.isAllSelected}
-                    onCheckedChange={multiSelect.toggleAll}
-                    disabled={!hasPermission('workWeekAndShifts', 'delete')}
-                  />
-                </th>
+                {hasPermission('workWeekAndShifts', 'bulkDelete') && (
+                  <th className="pl-5 font-thin">
+                    <MultiSelectCheckbox
+                      checked={multiSelect.isAllSelected}
+                      onCheckedChange={multiSelect.toggleAll}
+                    />
+                  </th>
+                )}
                 <th className="pl-5 p-2 font-thin">Department</th>
                 <th className="p-2 font-thin">Start Time</th>
                 <th className="p-2 font-thin">End Time</th>
@@ -153,13 +181,14 @@ const WorkShift = () => {
               ) : (
                 entities?.map((item: IWorkShift) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                    <td className="pl-5 p-2">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isSelected(item)}
-                        onCheckedChange={() => multiSelect.toggleItem(item)}
-                        disabled={!hasPermission('workWeekAndShifts', 'delete')}
-                      />
-                    </td>
+                    {hasPermission('workWeekAndShifts', 'bulkDelete') && (
+                      <td className="pl-5 p-2">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isSelected(item)}
+                          onCheckedChange={() => multiSelect.toggleItem(item)}
+                        />
+                      </td>
+                    )}
                     <td className="pl-5 p-2">
                       <Typography variant="table"> {item.isDefault ? 'All' : item.department?.name}</Typography>
                     </td>

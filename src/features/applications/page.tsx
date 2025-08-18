@@ -5,7 +5,7 @@ import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
-import { search } from '@/http/generic-api';
+import { removeBulk, search } from '@/http/generic-api';
 import { useApplicationsStore, useDialogStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ApplicationsType } from '@/types/applications';
@@ -40,16 +40,44 @@ const Applications = () => {
   } = useApplicationsStore();
 
   const multiSelect = useMultiSelect(items);
+  const [isLoading, setLoading] = useState<boolean>(false);
 
-  const deleteSelectedItems = () => {
+  const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
-      toast.error('No Item selected');
+      toast.error('No applications selected');
       return;
     }
+    const Ids = multiSelect.getSelectedKeys() as string[];
 
-    const Ids = multiSelect.getSelectedData().map((item) => item.id);
-    multiSelect.clearSelection();
+    try {
+      if (!hasPermission('applications', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('applications/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected applications deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete applications');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No Item selected');
+  //     return;
+  //   }
+
+  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
+  //   multiSelect.clearSelection();
+  // };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -63,6 +91,9 @@ const Applications = () => {
 
   const fetch = async () => {
     try {
+      if (!hasPermission('applications', 'search')) {
+        return;
+      }
       setRequestLoading(true);
       const response = await search<ApplicationsType>('applications', {
         pageNo,
@@ -124,10 +155,10 @@ const Applications = () => {
           </div>
         </div>
       )}
-      {multiSelect.selectedCount > 0 && hasPermission('applications', 'delete') && (
+      {multiSelect.selectedCount > 0 && hasPermission('applications', 'bulkDelete') && (
         <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
           <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Items ({multiSelect.selectedCount})
+            Delete Selected Applications ({multiSelect.selectedCount})
           </Button>
         </div>
       )}
@@ -142,13 +173,14 @@ const Applications = () => {
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
-                  <th className="pl-5 font-thin">
-                    <MultiSelectCheckbox
-                      checked={multiSelect.isAllSelected}
-                      onCheckedChange={multiSelect.toggleAll}
-                      disabled={!hasPermission('applications', 'delete')}
-                    />
-                  </th>
+                  {hasPermission('applications', 'bulkDelete') && (
+                    <th className="pl-5 font-thin">
+                      <MultiSelectCheckbox
+                        checked={multiSelect.isAllSelected}
+                        onCheckedChange={multiSelect.toggleAll}
+                      />
+                    </th>
+                  )}
                   <th className="pl-6 p-2 font-thin">Name</th>
                   <th className="p-2 font-thin">Email</th>
                   <th className="p-2 font-thin">Job Name</th>
@@ -163,13 +195,14 @@ const Applications = () => {
               <tbody>
                 {items?.map((item) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                    <td className="pl-5 p-2">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isSelected(item)}
-                        onCheckedChange={() => multiSelect.toggleItem(item)}
-                        disabled={!hasPermission('applications', 'delete')}
-                      />
-                    </td>
+                    {hasPermission('applications', 'bulkDelete') && (
+                      <td className="pl-5 p-2">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isSelected(item)}
+                          onCheckedChange={() => multiSelect.toggleItem(item)}
+                        />
+                      </td>
+                    )}
                     <td className="p-2 pl-6">
                       <Typography variant="table">{item?.candidateName || '--'}</Typography>
                     </td>
@@ -206,7 +239,7 @@ const Applications = () => {
                     {hasAnyActionPermission && (
                       <td align="right" className="p-2 pr-6 text-end">
                         <div className="flex gap-2 justify-end">
-                          {hasPermission('projects', 'get') && <Button size={'sm'}>View</Button>}
+                          {hasPermission('applications', 'get') && <Button size={'sm'}>View</Button>}
                           {hasPermission('applications', 'update') && (
                             <Button
                               size={'sm'}

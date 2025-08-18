@@ -1,12 +1,12 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Checkbox2 } from '@/components/ui/checkbox2';
 import useMultiSelect from '@/hooks/useMultiSelect';
-import { search } from '@/http/generic-api';
+import { removeBulk, search } from '@/http/generic-api';
 import { useDialogStore, useManageLeaveTypeStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ILeaveType } from '@/types/leave-management';
@@ -19,7 +19,6 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEditLeaveTypesForm from './components/add-edit-leavetypes.form';
 import DeleteLeaveType from './components/delete-leave-type';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const LeaveTypes = () => {
   const { expanded } = useSidebarStore();
@@ -39,17 +38,45 @@ const LeaveTypes = () => {
     isNextDisabled,
     isPrevDisabled,
   } = useManageLeaveTypeStore();
-
+  const [isLoading, setLoading] = useState<boolean>(false);
   const multiSelect = useMultiSelect(items);
 
-  const deleteSelectedItems = () => {
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No leave types selected');
+  //     return;
+  //   }
+
+  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
+  //   multiSelect.clearSelection();
+  // };
+
+  const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
-      toast.error('No leave types selected');
+      toast.error('No leaveTypes selected');
       return;
     }
 
-    const Ids = multiSelect.getSelectedData().map((item) => item.id);
-    multiSelect.clearSelection();
+    const Ids = multiSelect.getSelectedKeys() as string[];
+
+    try {
+      if (!hasPermission('leaveTypes', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('leaveTypes/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected leaveTypes deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete leaveTypes');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
@@ -128,7 +155,7 @@ const LeaveTypes = () => {
           </div>
         </div>
       )}
-      {multiSelect.selectedCount > 0 && (
+      {multiSelect.selectedCount > 0 && hasPermission('leaveTypes', 'bulkDelete') && (
         <div className="grid grid-cols-1 justify-items-end gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
           <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
             Delete Selected Leave Types ({multiSelect.selectedCount})
@@ -146,13 +173,14 @@ const LeaveTypes = () => {
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
-                  <th className="p-2 pl-5">
-                    <MultiSelectCheckbox
-                      checked={multiSelect.isAllSelected}
-                      onCheckedChange={multiSelect.toggleAll}
-                      disabled={!hasPermission('leaveTypes', 'delete')}
-                    />
-                  </th>
+                  {hasPermission('leaveTypes', 'bulkDelete') && (
+                    <th className="p-2 pl-5">
+                      <MultiSelectCheckbox
+                        checked={multiSelect.isAllSelected}
+                        onCheckedChange={multiSelect.toggleAll}
+                      />
+                    </th>
+                  )}
                   <th className="pl-5 font-thin">Name</th>
                   <th className="px-2 text-start font-thin">Options</th>
                   <th className="px-2 font-thin text-center">Salry Deduction</th>
@@ -172,13 +200,14 @@ const LeaveTypes = () => {
               <tbody>
                 {items?.map((item) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                    <td className="p-2 pl-5 text-center">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isSelected(item)}
-                        onCheckedChange={() => multiSelect.toggleItem(item)}
-                        disabled={!hasPermission('leaves', 'delete')}
-                      />
-                    </td>
+                    {hasPermission('leaveTypes', 'bulkDelete') && (
+                      <td className="p-2 pl-5 text-center">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isSelected(item)}
+                          onCheckedChange={() => multiSelect.toggleItem(item)}
+                        />
+                      </td>
+                    )}
                     <td className="pl-5 p-2">
                       <Typography variant="table">{item?.name || 'N/a'}</Typography>
                     </td>

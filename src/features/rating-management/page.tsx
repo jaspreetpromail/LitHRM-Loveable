@@ -2,7 +2,7 @@ import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
-import { get, search } from '@/http/generic-api';
+import { get, removeBulk, search } from '@/http/generic-api';
 import {
   useDepartmentsStore,
   useDesignationOptionsStore,
@@ -46,15 +46,42 @@ const RatingManagement = () => {
   } = useRatingManagementStore();
   const multiSelect = useMultiSelect(items);
 
-  const deleteSelectedItems = () => {
+  const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
-      toast.error('No Item selected');
+      toast.error('No rating management selected');
       return;
     }
+    const Ids = multiSelect.getSelectedKeys() as string[];
 
-    const Ids = multiSelect.getSelectedData().map((item) => item.id);
-    multiSelect.clearSelection();
+    try {
+      if (!hasPermission('departmentRatingFactors', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('departmentRatingFactors/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected rating management deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete rating management');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No Item selected');
+  //     return;
+  //   }
+
+  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
+  //   multiSelect.clearSelection();
+  // };
 
   const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
   const { entities: designation, setEntities: setDesignation } = useDesignationOptionsStore();
@@ -105,14 +132,6 @@ const RatingManagement = () => {
         setFilters({ ...filters, [key]: value });
       }
     }
-  };
-
-  const onDesSelectChange = (value: string) => {
-    setFilters({ ...filters, designationId: value });
-  };
-
-  const onSearch = (value: string) => {
-    setFilters({ ...filters, search: value });
   };
 
   const addRatings = () => {
@@ -227,10 +246,10 @@ const RatingManagement = () => {
           </div>
         </div>
       )}
-      {multiSelect.selectedCount > 0 && hasPermission('departmentRatingFactors', 'delete') && (
+      {multiSelect.selectedCount > 0 && hasPermission('departmentRatingFactors', 'bulkDelete') && (
         <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
           <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Items ({multiSelect.selectedCount})
+            Delete Selected Rating Management ({multiSelect.selectedCount})
           </Button>
         </div>
       )}
@@ -244,13 +263,14 @@ const RatingManagement = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-basic text-xs">
               <tr className="h-12 border-b">
-                <th className="pl-5 font-thin">
-                  <MultiSelectCheckbox
-                    checked={multiSelect.isAllSelected}
-                    onCheckedChange={multiSelect.toggleAll}
-                    disabled={!hasPermission('departmentRatingFactors', 'delete')}
-                  />
-                </th>
+                {hasPermission('departmentRatingFactors', 'bulkDelete') && (
+                  <th className="pl-5 font-thin">
+                    <MultiSelectCheckbox
+                      checked={multiSelect.isAllSelected}
+                      onCheckedChange={multiSelect.toggleAll}
+                    />
+                  </th>
+                )}
                 <th className="pl-10 font-thin">Factors</th>
                 <th className="p-3 font-thin">Values</th>
                 <th className="p-3 font-thin">Department</th>
@@ -270,13 +290,14 @@ const RatingManagement = () => {
               ) : (
                 items.map((item) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                    <td className="pl-5 p-2">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isSelected(item)}
-                        onCheckedChange={() => multiSelect.toggleItem(item)}
-                        disabled={!hasPermission('departmentRatingFactors', 'delete')}
-                      />
-                    </td>
+                    {hasPermission('departmentRatingFactors', 'bulkDelete') && (
+                      <td className="pl-5 p-2">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isSelected(item)}
+                          onCheckedChange={() => multiSelect.toggleItem(item)}
+                        />
+                      </td>
+                    )}
                     {
                       <>
                         <td className="pl-10 p-3">
