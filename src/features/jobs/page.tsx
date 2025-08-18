@@ -5,7 +5,7 @@ import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
-import { search } from '@/http/generic-api';
+import { removeBulk, search } from '@/http/generic-api';
 import { useDesignationStore, useDialogStore, useJobsStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import cn from '@/utils/cn';
@@ -45,16 +45,44 @@ const Jobs = () => {
   } = useJobsStore();
 
   const multiSelect = useMultiSelect(items);
+  const [isLoading, setLoading] = useState<boolean>(false);
 
-  const deleteSelectedItems = () => {
+  const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
-      toast.error('No Item selected');
+      toast.error('No jobs selected');
       return;
     }
+    const Ids = multiSelect.getSelectedKeys() as string[];
 
-    const Ids = multiSelect.getSelectedData().map((item) => item.id);
-    multiSelect.clearSelection();
+    try {
+      if (!hasPermission('jobs', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('jobs/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected jobs deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete jobs');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No Item selected');
+  //     return;
+  //   }
+
+  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
+  //   multiSelect.clearSelection();
+  // };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -68,6 +96,9 @@ const Jobs = () => {
 
   const fetch = async () => {
     try {
+      if (!hasPermission('jobs', 'search')) {
+        return;
+      }
       setRequestLoading(true);
       const response = await search<IJobs>('jobs', {
         pageNo,
@@ -146,7 +177,7 @@ const Jobs = () => {
             onChange={(value) => handleFilterChange('status', value)}
           />
           <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-            {hasPermission('leaveBalances', 'create') && (
+            {hasPermission('jobs', 'create') && (
               <Button
                 variant="primary"
                 className="w-max gap-2"
@@ -160,10 +191,10 @@ const Jobs = () => {
           </div>
         </div>
       )}
-      {multiSelect.selectedCount > 0 && hasPermission('jobs', 'delete') && (
+      {multiSelect.selectedCount > 0 && hasPermission('jobs', 'bulkDelete') && (
         <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
           <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Items ({multiSelect.selectedCount})
+            Delete Selected Jobs ({multiSelect.selectedCount})
           </Button>
         </div>
       )}
@@ -178,13 +209,14 @@ const Jobs = () => {
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
-                  <th className="pl-5 font-thin">
-                    <MultiSelectCheckbox
-                      checked={multiSelect.isAllSelected}
-                      onCheckedChange={multiSelect.toggleAll}
-                      disabled={!hasPermission('jobs', 'delete')}
-                    />
-                  </th>
+                  {hasPermission('jobs', 'bulkDelete') && (
+                    <th className="pl-5 font-thin">
+                      <MultiSelectCheckbox
+                        checked={multiSelect.isAllSelected}
+                        onCheckedChange={multiSelect.toggleAll}
+                      />
+                    </th>
+                  )}
                   <th className="pl-6 p-2 font-thin">Title</th>
                   <th className="p-2 font-thin">Qualification</th>
                   <th className="p-2 font-thin">Skills</th>
@@ -198,13 +230,14 @@ const Jobs = () => {
               <tbody>
                 {items?.map((item) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                    <td className="pl-5 p-2">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isSelected(item)}
-                        onCheckedChange={() => multiSelect.toggleItem(item)}
-                        disabled={!hasPermission('jobs', 'delete')}
-                      />
-                    </td>
+                    {hasPermission('jobs', 'bulkDelete') && (
+                      <td className="pl-5 p-2">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isSelected(item)}
+                          onCheckedChange={() => multiSelect.toggleItem(item)}
+                        />
+                      </td>
+                    )}
                     <td className="p-2 pl-6">
                       <Typography variant="table">{item?.title || '--'}</Typography>
                     </td>
@@ -237,7 +270,7 @@ const Jobs = () => {
                     {hasAnyActionPermission && (
                       <td align="right" className="p-2 pr-6 text-end">
                         <div className="flex gap-2 justify-end">
-                          {hasPermission('projects', 'get') && (
+                          {hasPermission('jobs', 'get') && (
                             <Button onClick={() => navigate(Paths.JOBS + '/' + item?.id)} size={'sm'}>
                               View
                             </Button>

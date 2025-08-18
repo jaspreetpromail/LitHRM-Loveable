@@ -81,10 +81,16 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
     const cleanedPayload = removeEmptyKeysValues(payload);
 
     try {
+      if (!hasPermission('jobs', 'update')) {
+        return;
+      }
       setLoading(true);
       if (isEditTrue) {
         await update<IJobs, IJobs>('jobs', data?.id, cleanedPayload as IJobs);
       } else {
+        if (!hasPermission('jobs', 'create')) {
+          return;
+        }
         await create<IJobs, IJobs>('jobs', cleanedPayload as IJobs);
       }
       if (refetch) refetch();
@@ -172,17 +178,15 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
             <div>
-              <div className="text-xs text-black font-medium mt-2 mb-1">
-                Skill
-              </div>
+              <div className="text-xs text-black font-medium mt-2 mb-1">Skill</div>
               <TextTagField
                 name="skills"
-                value={form.watch('skills') ?? ''} 
+                value={form.watch('skills') ?? ''}
                 onChange={(value) => form.setValue('skills', value)}
                 placeholder="skills"
                 isMandatory={true}
                 error={form.formState.errors.skills?.message}
-                classname='text-xs'
+                classname="text-xs"
               />
             </div>
             <TextField

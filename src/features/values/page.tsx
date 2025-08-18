@@ -4,7 +4,7 @@ import DebouncedSearchInput from '@/components/common/debounced-input';
 import { Button } from '@/components/ui/button';
 import Pagination from '../shared/pagination';
 import { useDialogStore, useSidebarStore, useValuesStore } from '@/stores';
-import { search } from '@/http/generic-api';
+import { removeBulk, search } from '@/http/generic-api';
 import { useEffect, useState } from 'react';
 import cn from '@/utils/cn';
 import AddValue from './components/add-value';
@@ -41,15 +41,42 @@ const Values = () => {
   } = useValuesStore();
   const multiSelect = useMultiSelect(items);
 
-  const deleteSelectedItems = () => {
+  const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
-      toast.error('No Item selected');
+      toast.error('No values selected');
       return;
     }
+    const Ids = multiSelect.getSelectedKeys() as string[];
 
-    const Ids = multiSelect.getSelectedData().map((item) => item.id);
-    multiSelect.clearSelection();
+    try {
+      if (!hasPermission('ratingValues', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('ratingValues/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected values deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete values');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No Item selected');
+  //     return;
+  //   }
+
+  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
+  //   multiSelect.clearSelection();
+  // };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -124,10 +151,10 @@ const Values = () => {
           </div>
         </div>
       )}
-      {multiSelect.selectedCount > 0 && hasPermission('ratingValues', 'delete') && (
+      {multiSelect.selectedCount > 0 && hasPermission('ratingValues', 'bulkDelete') && (
         <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
           <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Items ({multiSelect.selectedCount})
+            Delete Selected Values ({multiSelect.selectedCount})
           </Button>
         </div>
       )}
@@ -142,13 +169,14 @@ const Values = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
-                <th className="pl-5 font-thin">
+                {hasPermission('ratingValues', 'bulkDelete') && (
+                  <th className="pl-5 font-thin">
                     <MultiSelectCheckbox
                       checked={multiSelect.isAllSelected}
                       onCheckedChange={multiSelect.toggleAll}
-                      disabled={!hasPermission('ratingValues', 'delete')}
                     />
                   </th>
+                )}
                 <th className="pl-10 font-thin">Name</th>
                 <th className="p-3 font-thin">Value</th>
                 {showActionColumn && <th className="font-thin text-end pr-10">Action</th>}
@@ -166,13 +194,14 @@ const Values = () => {
               ) : (
                 items.map((item, index) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2] w-max">
-                    <td className="pl-5 p-2">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isSelected(item)}
-                        onCheckedChange={() => multiSelect.toggleItem(item)}
-                        disabled={!hasPermission('ratingValues', 'delete')}
-                      />
-                    </td>
+                    {hasPermission('ratingValues', 'bulkDelete') && (
+                      <td className="pl-5 p-2">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isSelected(item)}
+                          onCheckedChange={() => multiSelect.toggleItem(item)}
+                        />
+                      </td>
+                    )}
                     <td className="pl-10">
                       <span className="text-[#4a4949] text-xs">{item.ratingName}</span>
                     </td>

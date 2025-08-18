@@ -2,7 +2,7 @@ import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
-import { search } from '@/http/generic-api';
+import { removeBulk, search } from '@/http/generic-api';
 import { useDialogStore, useLeaveRulesStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
@@ -27,7 +27,6 @@ const LeaveNoticeRule = () => {
   const { onDialogChange } = useDialogStore();
   const { action, setAction } = useActionStore();
   const { hasPermission } = useUserPermissionsStore();
-
   const {
     entities,
     pageNo,
@@ -43,20 +42,44 @@ const LeaveNoticeRule = () => {
   } = useLeaveRulesStore();
 
   const multiSelect = useMultiSelect(entities);
+  const [isLoading, setLoading] = useState<boolean>(false);
 
-  const deleteSelectedItems = () => {
+  const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
-      toast.error('No leaves rules selected');
+      toast.error('No leaveRules selected');
       return;
     }
+    const Ids = multiSelect.getSelectedKeys() as string[];
 
-    const Ids = multiSelect.getSelectedData().map((item) => item.id);
-    multiSelect.clearSelection();
+    try {
+      if (!hasPermission('leaveRules', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('leaveRules/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected leaveRules deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete leaveRules');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const onSearch = (value: string) => {
-    setFilters({ ...filters, name: value });
-  };
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No leaves rules selected');
+  //     return;
+  //   }
+
+  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
+  //   multiSelect.clearSelection();
+  // };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -171,13 +194,14 @@ const LeaveNoticeRule = () => {
         </div>
       )}
 
-      {multiSelect.selectedCount > 0 && hasPermission('leaveRules', 'delete') && (
+      {multiSelect.selectedCount > 0 && hasPermission('leaveRules', 'bulkDelete') && (
         <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
           <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Leaves ({multiSelect.selectedCount})
+            Delete Selected Leave rules ({multiSelect.selectedCount})
           </Button>
         </div>
       )}
+
       {!requestLoading ? (
         <Fragment>
           <div
@@ -190,13 +214,14 @@ const LeaveNoticeRule = () => {
               <table className="md:w-full w-max">
                 <thead className="text-[#a9abac] text-xs">
                   <tr className="h-12 border-b">
-                    <th className="pl-5 font-thin">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isAllSelected}
-                        onCheckedChange={multiSelect.toggleAll}
-                        disabled={!hasPermission('leaveRules', 'delete')}
-                      />
-                    </th>
+                    {hasPermission('leaveRules', 'bulkDelete') && (
+                      <th className="pl-5 font-thin">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isAllSelected}
+                          onCheckedChange={multiSelect.toggleAll}
+                        />
+                      </th>
+                    )}
                     <th align="left" className="pl-5 p-2 font-thin">
                       Name
                     </th>
@@ -228,13 +253,14 @@ const LeaveNoticeRule = () => {
                 <tbody>
                   {entities?.map((item) => (
                     <tr key={item?.id} className="hover:bg-[#F2F2F2]">
-                      <td className="pl-5 p-2">
-                        <MultiSelectCheckbox
-                          checked={multiSelect.isSelected(item)}
-                          onCheckedChange={() => multiSelect.toggleItem(item)}
-                          disabled={!hasPermission('leaveRules', 'delete')}
-                        />
-                      </td>
+                      {hasPermission('leaveRules', 'bulkDelete') && (
+                        <td className="pl-5 p-2">
+                          <MultiSelectCheckbox
+                            checked={multiSelect.isSelected(item)}
+                            onCheckedChange={() => multiSelect.toggleItem(item)}
+                          />
+                        </td>
+                      )}
                       <td align="left" className="p-2 pl-5">
                         <Typography variant="table">{item?.name}</Typography>
                       </td>
@@ -303,13 +329,14 @@ const LeaveNoticeRule = () => {
               <table className="md:w-full w-max text-left">
                 <thead className="text-[#a9abac] text-xs">
                   <tr className="h-12 border-b">
-                    <th className="pl-5 font-thin">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isAllSelected}
-                        onCheckedChange={multiSelect.toggleAll}
-                        disabled={!hasPermission('leaveRules', 'delete')}
-                      />
-                    </th>
+                    {hasPermission('leaveRules', 'bulkDelete') && (
+                      <th className="pl-5 font-thin">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isAllSelected}
+                          onCheckedChange={multiSelect.toggleAll}
+                        />
+                      </th>
+                    )}
                     <th align="left" className="pl-5 p-2 font-thin">
                       Name
                     </th>
@@ -354,13 +381,14 @@ const LeaveNoticeRule = () => {
                   ) : (
                     entities?.map((item) => (
                       <tr key={item?.id} className="hover:bg-[#F2F2F2]">
-                        <td className="pl-5 p-2">
-                          <MultiSelectCheckbox
-                            checked={multiSelect.isSelected(item)}
-                            onCheckedChange={() => multiSelect.toggleItem(item)}
-                            disabled={!hasPermission('leaveRules', 'delete')}
-                          />
-                        </td>
+                        {hasPermission('leaveRules', 'bulkDelete') && (
+                          <td className="pl-5 p-2">
+                            <MultiSelectCheckbox
+                              checked={multiSelect.isSelected(item)}
+                              onCheckedChange={() => multiSelect.toggleItem(item)}
+                            />
+                          </td>
+                        )}
                         <td align="left" className="pl-5 p-2">
                           <Typography variant="table">{item?.name}</Typography>
                         </td>

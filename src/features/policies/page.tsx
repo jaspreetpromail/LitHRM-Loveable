@@ -6,7 +6,7 @@ import { Paths } from '@/constants';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
-import { search } from '@/http/generic-api';
+import { removeBulk, search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, usePoliciesStore, useSidebarStore } from '@/stores';
 import { Policy } from '@/types/policies';
 import cn from '@/utils/cn';
@@ -43,19 +43,46 @@ const AdminPolicies: React.FC = () => {
 
   const multiSelect = useMultiSelect(entities);
 
-  const deleteSelectedItems = () => {
+  const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
-      toast.error('No Policy selected');
+      toast.error('No policies selected');
       return;
     }
-    const Ids = multiSelect.getSelectedData().map((item) => item.id);
+    const Ids = multiSelect.getSelectedKeys() as string[];
 
-    multiSelect.clearSelection();
+    try {
+      if (!hasPermission('policies', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('policies/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected policies deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete policies');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No Policy selected');
+  //     return;
+  //   }
+  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
+
+  //   multiSelect.clearSelection();
+  // };
 
   const navigate = useNavigate();
 
-  const fetchPolicy = async () => {
+  const fetch = async () => {
     try {
       if (!hasPermission('policies', 'search')) {
         return;
@@ -78,7 +105,7 @@ const AdminPolicies: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchPolicy();
+    fetch();
   }, [pageNo, pageSize]);
 
   const showActionColumn =
@@ -100,10 +127,10 @@ const AdminPolicies: React.FC = () => {
           )}
         </div>
       )}
-      {multiSelect.selectedCount > 0 && hasPermission('policies', 'delete') && (
+      {multiSelect.selectedCount > 0 && hasPermission('policies', 'bulkDelete') && (
         <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
           <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Policy Leaves ({multiSelect.selectedCount})
+            Delete Selected Policies ({multiSelect.selectedCount})
           </Button>
         </div>
       )}
@@ -120,13 +147,14 @@ const AdminPolicies: React.FC = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-basic text-xs">
               <tr className="h-12 border-b">
-                <th className="pl-5 font-thin">
+                {hasPermission('policies', 'bulkDelete') && (
+                  <th className="pl-5 font-thin">
                     <MultiSelectCheckbox
                       checked={multiSelect.isAllSelected}
                       onCheckedChange={multiSelect.toggleAll}
-                      disabled={!hasPermission('policies', 'delete')}
                     />
                   </th>
+                )}
                 <th className="pl-10 font-thin w-2/6">Name</th>
                 <th className="px-2 font-thin">Created At</th>
                 <th className="px-2 font-thin">Updated At</th>
@@ -145,13 +173,14 @@ const AdminPolicies: React.FC = () => {
               ) : (
                 entities.map((item) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                    <td className="pl-5 p-2">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isSelected(item)}
-                        onCheckedChange={() => multiSelect.toggleItem(item)}
-                        disabled={!hasPermission('leaves', 'delete')}
-                      />
-                    </td>
+                    {hasPermission('policies', 'bulkDelete') && (
+                      <td className="pl-5 p-2">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isSelected(item)}
+                          onCheckedChange={() => multiSelect.toggleItem(item)}
+                        />
+                      </td>
+                    )}
                     <td className="pl-10 p-2 w-2/6">
                       <Typography variant="table">{item.name}</Typography>
                     </td>
@@ -225,7 +254,7 @@ const AdminPolicies: React.FC = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <DeletePolicy fetchAgain={fetchPolicy} dialogKey="deletePolicy" />
+      <DeletePolicy fetchAgain={fetch} dialogKey="deletePolicy" />
     </Fragment>
   );
 };

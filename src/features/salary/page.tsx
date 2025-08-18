@@ -14,7 +14,7 @@ import {
 import { Paths } from '@/constants';
 import { SALARY_STATUS } from '@/constants/select-options';
 import useMultiSelect from '@/hooks/useMultiSelect';
-import { search } from '@/http/generic-api';
+import { removeBulk, search } from '@/http/generic-api';
 import { useDialogStore, useSalaryStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ISalary } from '@/types/salary';
@@ -41,22 +41,44 @@ const Salary = () => {
   const [isLoading, setLoading] = useState<boolean>(false);
   const { filters, setFilters, setEntities, entities, pageNo, pageSize, reset } = useSalaryStore();
   const { hasPermission } = useUserPermissionsStore();
-
   const multiSelect = useMultiSelect(entities);
 
-  const deleteSelectedItems = () => {
+  const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
-      toast.error('No salary selected'); 
+      toast.error('No salary selected');
       return;
     }
+    const Ids = multiSelect.getSelectedKeys() as string[];
 
-    const Ids = multiSelect.getSelectedData().map((item) => item.id);
-    multiSelect.clearSelection();
+    try {
+      if (!hasPermission('salaries', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('salaries/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected salary deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete salary');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const onSearch = (value: string) => {
-    setFilters({ employeeName: value });
-  };
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No salary selected');
+  //     return;
+  //   }
+
+  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
+  //   multiSelect.clearSelection();
+  // };
 
   const onSelectChange = (value: string) => {
     if (value === 'All') {
@@ -138,7 +160,7 @@ const Salary = () => {
           </div>
         </div>
       )}
-      {multiSelect.selectedCount > 0 && hasPermission('salaries', 'delete') && (
+      {multiSelect.selectedCount > 0 && hasPermission('salaries', 'bulkDelete') && (
         <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
           <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
             Delete Selected Salary ({multiSelect.selectedCount})
@@ -156,13 +178,14 @@ const Salary = () => {
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
-                  <th className="pl-5 font-thin">
-                    <MultiSelectCheckbox
-                      checked={multiSelect.isAllSelected}
-                      onCheckedChange={multiSelect.toggleAll}
-                      disabled={!hasPermission('salaries', 'delete')}
-                    />
-                  </th>
+                  {hasPermission('salaries', 'bulkDelete') && (
+                    <th className="pl-5 font-thin">
+                      <MultiSelectCheckbox
+                        checked={multiSelect.isAllSelected}
+                        onCheckedChange={multiSelect.toggleAll}
+                      />
+                    </th>
+                  )}
                   <th className="pl-6 font-thin">Employee</th>
                   <th className="p-2 font-thin">Duration</th>
                   <th className="p-2 font-thin">Deduction Amount</th>
@@ -175,13 +198,14 @@ const Salary = () => {
                 {entities.length > 0 ? (
                   entities?.map((salary: ISalary) => (
                     <tr onClick={() => salaryDetail(salary)} key={salary.id} className="hover:bg-[#F2F2F2]">
-                      <td className="pl-5 p-2">
-                        <MultiSelectCheckbox
-                          checked={multiSelect.isSelected(salary)}
-                          onCheckedChange={() => multiSelect.toggleItem(salary)}
-                          disabled={!hasPermission('salaries', 'delete')}
-                        />
-                      </td>
+                      {hasPermission('salaries', 'bulkDelete') && (
+                        <td className="pl-5 p-2">
+                          <MultiSelectCheckbox
+                            checked={multiSelect.isSelected(salary)}
+                            onCheckedChange={() => multiSelect.toggleItem(salary)}
+                          />
+                        </td>
+                      )}
                       <td className="p-2 px-4">
                         <div className="flex gap-3 items-center">
                           <Avatar className="border border-theme-border">

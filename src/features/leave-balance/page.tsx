@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
 import useMultiSelect from '@/hooks/useMultiSelect';
-import { search } from '@/http/generic-api';
+import { removeBulk, search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useLeaveBalanceStore, useLeaveTypeStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ILeaveBalance, ILeaveType } from '@/types/leave-management';
@@ -29,6 +29,7 @@ const AdminLeaveBalance = () => {
   const { hasPermission } = useUserPermissionsStore();
   const user = useAuthStore((store) => store.user);
   const role = user?.role?.code;
+  const [isLoading, setLoading] = useState<boolean>(false);
 
   const {
     entities: items,
@@ -46,14 +47,42 @@ const AdminLeaveBalance = () => {
 
   const multiSelect = useMultiSelect(items);
 
-  const deleteSelectedItems = () => {
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No leave Balance selected');
+  //     return;
+  //   }
+
+  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
+  //   multiSelect.clearSelection();
+  // };
+
+  const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
-      toast.error('No leave Balance selected');
+      toast.error('No leaveBalance selected');
       return;
     }
 
-    const Ids = multiSelect.getSelectedData().map((item) => item.id);
-    multiSelect.clearSelection();
+    const Ids = multiSelect.getSelectedKeys() as string[];
+
+    try {
+      if (!hasPermission('leaveBalances', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('leaveBalances/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected leaveBalance deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete leaveBalance');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const leaveTypeOptions = [
@@ -171,7 +200,7 @@ const AdminLeaveBalance = () => {
           {/* // )} */}
         </div>
       )}
-      {multiSelect.selectedCount > 0 && hasPermission('leaves', 'delete') && (
+      {multiSelect.selectedCount > 0 && hasPermission('leaveBalances', 'bulkDelete') && (
         <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
           <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
             Delete Selected Leave Balance ({multiSelect.selectedCount})
@@ -189,13 +218,14 @@ const AdminLeaveBalance = () => {
             <table className="md:w-full text-left w-max">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
-                  <th className="pl-5 font-thin">
-                    <MultiSelectCheckbox
-                      checked={multiSelect.isAllSelected}
-                      onCheckedChange={multiSelect.toggleAll}
-                      disabled={!hasPermission('leaveBalances', 'delete')}
-                    />
-                  </th>
+                  {hasPermission('leaveBalances', 'bulkDelete') && (
+                    <th className="pl-5 font-thin">
+                      <MultiSelectCheckbox
+                        checked={multiSelect.isAllSelected}
+                        onCheckedChange={multiSelect.toggleAll}
+                      />
+                    </th>
+                  )}
                   <th className="pl-5 font-thin">Name</th>
                   <th className="p-2 font-thin">Employee Type</th>
                   <th className="p-2 font-thin">Leave Type</th>
@@ -213,13 +243,14 @@ const AdminLeaveBalance = () => {
               <tbody>
                 {items?.map((item) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                    <td className="pl-5 p-2">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isSelected(item)}
-                        onCheckedChange={() => multiSelect.toggleItem(item)}
-                        disabled={!hasPermission('leaveBalances', 'delete')}
-                      />
-                    </td>
+                    {hasPermission('leaveBalances', 'bulkDelete') && (
+                      <td className="pl-5 p-2">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isSelected(item)}
+                          onCheckedChange={() => multiSelect.toggleItem(item)}
+                        />
+                      </td>
+                    )}
                     <td className="pl-5 p-2">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-theme-border">

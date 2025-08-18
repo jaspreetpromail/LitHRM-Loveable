@@ -85,11 +85,17 @@ const AddEditApplications: React.FC<AddEditApplicationsProps> = ({ dialogKey, re
     });
 
     try {
+      if (!hasPermission('applications', 'update')) {
+        return;
+      }
       setLoading(true);
       if (isEditTrue) {
-        await updateForm<ApplicationsType, ApplicationsType>('applications', formData as ApplicationsType,data?.id);
+        await updateForm<ApplicationsType, ApplicationsType>('applications', formData as ApplicationsType, data?.id);
         toast.success('Application updated successfully');
       } else {
+        if (!hasPermission('applications', 'create')) {
+          return;
+        }
         await upload<ApplicationsType, ApplicationsType>('applications', formData as ApplicationsType);
         toast.success('Application created successfully');
       }

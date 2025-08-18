@@ -2,6 +2,7 @@ import LoadingButton from '@/components/common/loading-button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { useState } from 'react';
 
 interface DeleteApplicationsProps {
@@ -12,8 +13,12 @@ interface DeleteApplicationsProps {
 const DeleteApplications: React.FC<DeleteApplicationsProps> = ({ dialogKey, refetch }) => {
   const { data, dialogs, onDialogChange } = useDialogStore();
   const [isLoading, setLoading] = useState(false);
+  const { hasPermission } = useUserPermissionsStore();
 
   const DeleteApplications = async () => {
+    if (!hasPermission('applications', 'delete')) {
+      return;
+    }
     setLoading(true);
     await remove('applications', data);
     setLoading(false);
