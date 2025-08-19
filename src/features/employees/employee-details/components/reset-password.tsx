@@ -3,7 +3,7 @@ import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
 import PasswordField from '@/components/form/password-field';
 import { Form } from '@/components/ui/form';
-import { create, update } from '@/http/generic-api';
+import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { removeKey } from '@/utils/helpers';

@@ -19,12 +19,15 @@ import { Paperclip } from 'lucide-react';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import toast from 'react-hot-toast';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
+import { useNavigate } from 'react-router-dom';
+import { Paths } from '@/constants';
 
 const Applications = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
+  const navigate = useNavigate();
   const {
     entities: items,
     pageNo,
@@ -187,9 +190,11 @@ const Applications = () => {
                   <th className="p-2 font-thin">Applied Date</th>
                   <th className="p-2 font-thin">Resume</th>
                   <th className="p-2 font-thin">Status</th>
-                  <th align="right" className="pr-6 p-2 font-thin">
-                    Actions
-                  </th>
+                  {hasAnyActionPermission && (
+                    <th align="right" className="pr-6 p-2 font-thin">
+                      Actions
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -206,13 +211,13 @@ const Applications = () => {
                     <td className="p-2 pl-6">
                       <Typography variant="table">{item?.candidateName || '--'}</Typography>
                     </td>
-                    <td className="p-2 w-48">
+                    <td className="p-2">
                       <Typography variant="table">{item?.email || '--'}</Typography>
                     </td>
-                    <td className="p-2 w-40">
+                    <td className="p-2">
                       <Typography variant="table">{item?.job?.title || '--'}</Typography>
                     </td>
-                    <td className="flex items-center gap-4 p-2 w-1/10">
+                    <td className="flex items-center gap-2 p-2">
                       <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                       <Typography variant="table" className="pt-1">
                         {dateUtil(item?.createdAt).format('dd-MM-yyyy')}
@@ -239,7 +244,14 @@ const Applications = () => {
                     {hasAnyActionPermission && (
                       <td align="right" className="p-2 pr-6 text-end">
                         <div className="flex gap-2 justify-end">
-                          {hasPermission('applications', 'get') && <Button size={'sm'}>View</Button>}
+                          {hasPermission('applications', 'get') && (
+                            <Button
+                              size={'sm'}
+                              onClick={() => navigate(Paths.APPLICATIONS + '/' + item?.id)}
+                            >
+                              View
+                            </Button>
+                          )}
                           {hasPermission('applications', 'update') && (
                             <Button
                               size={'sm'}

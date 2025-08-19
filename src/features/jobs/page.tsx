@@ -1,34 +1,32 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
+import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
+import { Paths } from '@/constants';
+import { JOBS_STATUS } from '@/constants/select-options';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
+import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useDesignationStore, useDialogStore, useJobsStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useJobsStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IJobs } from '@/types/applications';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 import AddEditJobs from './component/add-edit-jobs';
 import DeleteJobs from './component/delete-jobs';
-import { useNavigate } from 'react-router-dom';
-import { Paths } from '@/constants';
-import { IJobs } from '@/types/applications';
-import FilterSelect from '@/components/common/filter-select';
-import { JOBS_STATUS } from '@/constants/select-options';
-import useMultiSelect from '@/hooks/useMultiSelect';
-import toast from 'react-hot-toast';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const Jobs = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
-  const [loadingDesignations, setLoadingDesignations] = useState<boolean>(false);
-  const { entities: designation, setEntities: setDesignation } = useDesignationStore();
   const navigate = useNavigate();
   const {
     entities: items,
@@ -115,39 +113,9 @@ const Jobs = () => {
     }
   };
 
-  // const fetchDesignation = async () => {
-  //   try {
-  //     setLoadingDesignations(true);
-  //     const response = await search<IDesignation>('designations', {
-  //       query: { ...filters },
-  //     });
-  //     if (response) {
-  //       setDesignation(response);
-  //       console.log(response);
-  //     }
-  //   } catch (error) {
-  //     console.error('Error', error);
-  //   } finally {
-  //     setLoadingDesignations(false);
-  //   }
-  // };
-
-  // const designationOptions = [
-  //   ...(designation?.map((item) => ({ value: item?.id, label: item?.name })) || []),
-  //   { value: 'all', label: 'All' },
-  // ];
-
   const deleteJobs = (id?: string) => {
     onDialogChange('delete-jobs', true, id);
   };
-
-  const editJobs = (item: IJobs) => {
-    onDialogChange('add-edit-jobs', true, item);
-  };
-
-  // useEffect(() => {
-  //   fetchDesignation();
-  // }, []);
 
   useEffect(() => {
     fetch();
@@ -222,9 +190,11 @@ const Jobs = () => {
                   <th className="p-2 font-thin">Skills</th>
                   <th className="p-2 font-thin">Description</th>
                   <th className="p-2 font-thin">Status</th>
-                  <th align="right" className="pr-6 p-2 font-thin">
-                    Actions
-                  </th>
+                  {hasAnyActionPermission && (
+                    <th align="right" className="pr-6 p-2 font-thin">
+                      Actions
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody>

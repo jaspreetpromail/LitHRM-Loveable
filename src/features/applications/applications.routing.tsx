@@ -11,14 +11,27 @@ const ApplicationsPage = lazyLoad(
     fallback: <ModuleLoader />,
   },
 );
+const ApplicationDetails = lazyLoad(
+  () => import('@/features/applications/components/application-details'),
+  (module) => module.default,
+  {
+    fallback: <ModuleLoader />,
+  },
+);
 
-export const applicationsRoutes = [ 
-  { 
+export const applicationsRoutes = [
+  {
     path: Paths.APPLICATIONS,
     element: <ApplicationsPage />,
     layout: MainLayout,
-    guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated,
+    guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated,
+    redirectRoute: Paths.LOGIN,
+  },
+  {
+    path: Paths.APPLICATIONS_DETAILS,
+    element: <ApplicationDetails />,
+    layout: MainLayout,
+    guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated,
     redirectRoute: Paths.LOGIN,
   },
 ];

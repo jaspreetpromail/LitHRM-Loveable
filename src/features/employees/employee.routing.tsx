@@ -1,8 +1,8 @@
-import { lazyLoad } from '@/utils/loadable';
-import { Paths } from '@/constants';
 import ModuleLoader from '@/components/common/loaders/module-loader';
-import { UserModel } from '@/types/auth';
+import { Paths } from '@/constants';
 import MainLayout from '@/features/layouts/main-layout';
+import { UserModel } from '@/types/auth';
+import { lazyLoad } from '@/utils/loadable';
 
 const EmployeesPage = lazyLoad(
   () => import('@/features/employees/page'),
@@ -52,7 +52,7 @@ export const employeeRoutes = [
     redirectRoute: Paths.LOGIN,
   },
   {
-    path: Paths.EMPLOYEE_DETAILS,
+    path: Paths.EMPLOYEE_DETAILS, 
     element: <EmployeeDetails />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
