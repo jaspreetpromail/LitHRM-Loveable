@@ -18,7 +18,7 @@ import { useDialogStore } from './dialog';
 import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
 import { Project } from '@/types/project';
-import { ApplicationsType, IJobs, InterviewRoundsResponse,  } from '@/types/applications';
+import { ApplicationsType, IJobs, InterviewRounds,  } from '@/types/applications';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');
@@ -60,7 +60,7 @@ const useCardsStore = createEntityStore<any>('cards');
 const useProfileStore = createEntityStore<any>('profile');
 const useJobsStore = createEntityStore<IJobs>('jobs');
 const useApplicationsStore = createEntityStore<ApplicationsType>('applications');
-const useRoundStore = createEntityStore<InterviewRoundsResponse>('applications-rounds');
+const useRoundStore = createEntityStore<InterviewRounds>('applications-rounds');
 
 
 const resetStore = () => {
