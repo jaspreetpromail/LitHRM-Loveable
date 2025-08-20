@@ -1,6 +1,5 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Fragment, useMemo, useState } from 'react';
-
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import Rounds from './interview-rounds';
 
@@ -12,12 +11,13 @@ const ApplicationsTabs = ({ id }: { id: string }) => {
       {
         key: 'interviewRound',
         label: ' Interview Rounds',
-        component: <Rounds id={id}/>,
-        visible: hasPermission('assetDetails', 'search'),
+        component: <Rounds id={id} />,
+        // visible: hasPermission('applicationsDetails', 'search'),
       },
       
-    ].filter((tab) => tab.visible);
-  }, [id, hasPermission]);
+    ]
+    // .filter((tab) => tab.visible);
+  }, [id, ]);
 
   const [activeTab, setActiveTab] = useState(tabConfig[0]?.key ?? '');
 

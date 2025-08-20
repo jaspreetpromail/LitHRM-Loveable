@@ -5,6 +5,7 @@ import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+import { useParams } from 'react-router-dom';
 
 interface DeleteRoundsProps {
   dialogKey: string;
@@ -14,11 +15,13 @@ interface DeleteRoundsProps {
 const DeleteRounds: React.FC<DeleteRoundsProps> = ({ dialogKey, refetch }) => {
   const { onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState(false);
+  const { id } = useParams();
 
   const deleteRounds = async () => {
     try {
       setLoading(true);
-      const response = await remove('applications/bulk/delete', data?.id);
+      const applicationId = id as string;
+      const response = await remove(`applications/${applicationId}`, data?.id);
       if (response) {
         onDialogChange(dialogKey, false);
         if (refetch) refetch();
@@ -31,7 +34,7 @@ const DeleteRounds: React.FC<DeleteRoundsProps> = ({ dialogKey, refetch }) => {
   };
 
   return (
-    <CustomDialog dialogKey={dialogKey} title="Delete Rounds" className='md:max-w-[400px] max-w-[350px] rounded-md'>
+    <CustomDialog dialogKey={dialogKey} title="Delete Rounds" className="md:max-w-[400px] max-w-[350px] rounded-md">
       <div className="flex items-center gap-2">
         <Typography variant="table">Are you sure you really wanna Delete Rounds ?</Typography>
         <LoadingButton isLoading={loading} onClick={() => deleteRounds()}>
@@ -43,4 +46,3 @@ const DeleteRounds: React.FC<DeleteRoundsProps> = ({ dialogKey, refetch }) => {
 };
 
 export default DeleteRounds;
-

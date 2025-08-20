@@ -41,16 +41,7 @@ export interface InterviewRound {
   scheduledAt: string;
 }
 
-export interface InterviewRound {
-  id: string;
-  roundName: string;
-  type: string;
-  scheduledAt: string;
-  status: string;
-  employeeId: string;
-}
-
-export interface InterviewRoundsResponse {
+export interface InterviewRounds {
   id: string;
   roundName: string;
   type: string;
@@ -60,8 +51,9 @@ export interface InterviewRoundsResponse {
   isSuccess: boolean;
   code: number;
   message: string;
+  rating: number;
+  markDone: boolean
   interviewer: {
     fullName: string;
   }
-  // data: InterviewRound[];
 }

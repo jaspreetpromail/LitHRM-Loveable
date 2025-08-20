@@ -60,7 +60,7 @@ const AddEditRounds: React.FC<AddEditRoundsProps> = ({ dialogKey, refetch }) => 
       type: '',
       interviewer: '',
       scheduledAt: '',
-      status: '',
+      status: 'completed',
     },
   });
 
@@ -78,18 +78,13 @@ const AddEditRounds: React.FC<AddEditRoundsProps> = ({ dialogKey, refetch }) => 
       setLoading(true);
       const applicationId = id as string;
       if (isEditTrue && data?.id) {
-        await update<InterviewRoundsResponse, InterviewRoundsResponse>(
-          `applications/${applicationId}/${data.id}`,
-          data.id,
-          cleanedPayload as InterviewRoundsResponse,
+        await update<InterviewRoundsResponse, InterviewRoundsResponse>(`applications/${applicationId}`, data.id, cleanedPayload as InterviewRoundsResponse,
         );
       } else {
         if (!hasPermission('applications', 'create')) {
           return;
         }
-        await create<InterviewRoundsResponse, InterviewRoundsResponse>(
-          `applications/${applicationId}/createRound`,
-          cleanedPayload as InterviewRoundsResponse,
+        await create<InterviewRoundsResponse, InterviewRoundsResponse>(`applications/${applicationId}/createRound`, cleanedPayload as InterviewRoundsResponse,
         );
       }
 
@@ -138,9 +133,9 @@ const AddEditRounds: React.FC<AddEditRoundsProps> = ({ dialogKey, refetch }) => 
       form.reset({
         roundName: data.roundName ?? '',
         type: data.type ?? '',
-        interviewer: data.interviewer ?? '',
+        interviewer: data.interviewer?.id ?? '',
         scheduledAt: data.scheduledAt ?? '',
-        status: data.status ?? '',
+        status: data.status ?? 'completed',
       });
       setFiles(null);
     } else {
@@ -149,7 +144,7 @@ const AddEditRounds: React.FC<AddEditRoundsProps> = ({ dialogKey, refetch }) => 
         type: '',
         interviewer: '',
         scheduledAt: '',
-        status: '',
+        status: 'completed',
       });
       setFiles(null);
     }

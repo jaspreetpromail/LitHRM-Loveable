@@ -16,6 +16,7 @@ import { Fragment } from 'react/jsx-runtime';
 import { useActionStore } from './application-store';
 import { Paperclip } from 'lucide-react';
 import ApplicationsTabs from './applications-tabs';
+import Rounds from './interview-rounds';
 
 const ApplicationDetails = () => {
   const { id } = useParams();

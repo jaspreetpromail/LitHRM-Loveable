@@ -14,7 +14,7 @@ const EmployeeManagementTabs = ({ id }: { id: string }) => {
         key: 'assets',
         label: 'Assets',
         component: <Assets id={id} />,
-        visible: hasPermission('assetDetails', 'search'),
+        visible: hasPermission('assetDetails', 'search'), 
       },
       {
         key: 'documents',
