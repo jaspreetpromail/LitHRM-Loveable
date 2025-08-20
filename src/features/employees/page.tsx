@@ -33,10 +33,6 @@ interface IAccess {
   userId?: string;
 }
 
-// const isValidUserId = (id: string | undefined | null): boolean => {
-//   return typeof id === 'string' && id.trim().length > 0;
-// };
-
 const Employees = () => {
   const navigate = useNavigate();
   const { user, admin_user } = useAuthStore();
@@ -214,8 +210,6 @@ const Employees = () => {
   useEffect(() => {
     return () => {
       setFilters({});
-      // setSelectedEmployees([]);
-      // setSelectAll(false);
     };
   }, []);
 
@@ -248,12 +242,6 @@ const Employees = () => {
             options={STATUS}
             onChange={(value) => handleFilterChange('status', value)}
           />
-          {/* <CommonSelect
-          value={filters?.status || 'active'}
-          placeholder="Filter By Status"
-          options={STATUS}
-          onChange={(value: string) => handleFilterChange('status', value)}
-        /> */}
           <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-5 xl:col-span-1">
             {hasPermission('profiles', 'importEmployees') && (
               <Button variant="primary" className="w-max" onClick={uploadFile}>
@@ -294,7 +282,6 @@ const Employees = () => {
                       />
                     </th>
                   )}
-                  {/* <th className="pl-5 font-thin"></th> */}
                   <th className="pl-6 p-2 font-thin">Details</th>
                   <th className="p-2 font-thin">Designation</th>
                   <th className="p-2 font-thin">Contact Details</th>

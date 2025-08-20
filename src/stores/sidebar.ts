@@ -7,7 +7,7 @@ type State = {
   expandedMenus: Record<number, boolean>;
   setExpanded: (value: boolean) => void;
   toggleExpanded: () => void;
-  isSmallExpanded: () => void;
+  isSmallExpanded: () => boolean; 
   clearExpandedMenus: () => void;
   setExpandedMenus: (index: number, value?: boolean) => void;
   reset: () => void;
@@ -15,8 +15,9 @@ type State = {
 
 export const useSidebarStore = create(
   devtools(
-    immer<State>((set) => ({
+    immer<State>((set, get) => ({
       expanded: true,
+      expandedMenus: {},
       setExpanded: (value) =>
         set((state) => {
           state.expanded = value;
@@ -25,27 +26,22 @@ export const useSidebarStore = create(
         set((state) => {
           state.expanded = !state.expanded;
         }),
-      isSmallExpanded: () =>
-        set((state) => {
-          state.expanded = false
-        }),
-
-      expandedMenus: {},
+      isSmallExpanded: () => {
+        return get().expanded; 
+      },
       setExpandedMenus: (index, val) =>
         set((state) => {
-          state.expandedMenus[index] =  val ?? !state.expandedMenus[index];
+          state.expandedMenus[index] = val ?? !state.expandedMenus[index];
         }),
-      
       clearExpandedMenus: () =>
         set((state) => {
           state.expandedMenus = {};
         }),
-      reset: () => {
+      reset: () =>
         set({
           expanded: true,
           expandedMenus: {},
-        });
-      },
+        }),
     })),
     { name: 'sidebar' },
   ),

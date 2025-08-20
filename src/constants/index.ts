@@ -21,6 +21,7 @@ export const Paths = {
   LEAVE_BALANCE: '/leaves/leave-balance',
   JOBS: '/jobs',
   APPLICATIONS: '/applications',
+  APPLICATIONS_DETAILS: '/applications/:id',
   JOBS_DETAILS: '/jobs/:id',
   LEAVE_NOTICE_RULE: '/leaves/leave-notice-rule',
   MY_RATING: '/rating',
