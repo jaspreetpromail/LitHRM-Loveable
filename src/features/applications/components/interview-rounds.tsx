@@ -149,7 +149,7 @@ const Rounds = ({ id }: { id: string }) => {
                       <TableCell className="text-right py-3 flex justify-end gap-2 items-center">
                         <Button
                           size={'sm'}
-                          onClick={() => onDialogChange('add-edit-feedback', true, { ...item, readOnly: false })}
+                          onClick={() => onDialogChange('add-edit-feedback', true, item)}
                         >
                           Feedback
                         </Button>
