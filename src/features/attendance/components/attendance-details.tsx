@@ -1,7 +1,7 @@
 import CustomDialog from '@/components/common/dialog';
 import { Typography } from '@/components/common/typography';
 import { useDialogStore } from '@/stores';
-import { dateUtil, get12hoursFormat } from '@/utils/date';
+import { get12hoursFormat } from '@/utils/date';
 
 interface AttendanceDetailsProps {
   dialogKey: string;

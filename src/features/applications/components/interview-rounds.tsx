@@ -31,7 +31,6 @@ const Rounds = ({ id }: { id: string }) => {
       const response = await search<InterviewRounds>(`applications/${id}/rounds`, {
         pageNo,
         pageSize,
-        // query: { applicationId: id },
       });
       if (response) setEntities(response);
     } catch (error) {
@@ -154,7 +153,7 @@ const Rounds = ({ id }: { id: string }) => {
                           Feedback
                         </Button>
                         {item.status !== 'true' && (
-                          <Button size="sm" onClick={() => handleMarkDone(item.id, item)} disabled={requestLoading}>
+                          <Button size="sm" onClick={() => handleMarkDone(item.id, item)}>
                             Mark Done
                           </Button>
                         )}

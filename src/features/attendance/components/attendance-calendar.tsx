@@ -78,8 +78,8 @@ const AttendanceCalendar = () => {
     const year = parseFloat(dateUtil(new Date()).format('yyyy'));
     const month = parseFloat(dateUtil(new Date()).format('M'));
 
-    const startOfMonth = new Date(year, month - 1, 1, 0, 0, 0, 0); // Month - 1 because dateUtil gives 1-based month
-    const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999); // Correctly gets the last day of the previous month (i.e., desired month)
+    const startOfMonth = new Date(year, month - 1, 1, 0, 0, 0, 0);
+    const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999); 
 
     try {
        if (!hasPermission('leaves', 'search')) {
