@@ -1,0 +1,1 @@
+import{r as s}from"./index-355dbbeb.js";function r(t){const[a,e]=s.useState(!!t),o=s.useCallback(()=>{e(c=>!c)},[]);return[a,o,e]}const u="/assets/eye-off-29a218c9.svg",f="/assets/ic_eye-b646c84a.svg";export{u as a,f as e,r as u};
