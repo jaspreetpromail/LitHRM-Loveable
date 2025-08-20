@@ -48,9 +48,9 @@ const AddEditFeedback: React.FC<AddEditFeedbackProps> = ({ dialogKey, refetch })
   });
 
   const onSubmit: SubmitHandler<FeedbackFormValues> = async (value) => {
-    if (isMarkedDone) return;
     const payload = {
       ...value,
+      markDone: true,
     };
     const cleanedPayload = removeEmptyKeysValues(payload);
     try {
@@ -60,10 +60,11 @@ const AddEditFeedback: React.FC<AddEditFeedbackProps> = ({ dialogKey, refetch })
       setLoading(true);
       const applicationId = id as string;
       if (isEditTrue && data?.id) {
-        await update<InterviewRounds, InterviewRounds>(`applications/${applicationId}`, data.id, {
-          ...cleanedPayload,
-          markDone: true,
-        } as InterviewRounds);
+        await update<InterviewRounds, InterviewRounds>(
+          `applications/${applicationId}`,
+          data.id,
+          cleanedPayload as InterviewRounds,
+        );
       }
 
       if (refetch) refetch();
@@ -95,31 +96,44 @@ const AddEditFeedback: React.FC<AddEditFeedbackProps> = ({ dialogKey, refetch })
 
   return (
     <CustomDialog
-      title={isEditTrue ? ' Feedback' : ' Feedback'}
+      title={isEditTrue ? 'Feedback' : 'Feedback'}
       className="max-h-[520px] md:max-h-[100%] max-w-[500px] overflow-auto no-scrollbar"
       dialogKey={dialogKey}
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
-          <div>
-            <div className="space-y-4">
-              <div className="space-y-1 pt-2">
-                <Typography variant="table" className="font-medium text-black">
-                  Rating
-                </Typography>
-                <FeedbackRating control={form.control} name="rating" />
-              </div>
-              <TextAreaField name="feedback" control={form.control} rows={5} label="Feedback" placeholder="Feedback" />
+          <div className="space-y-4">
+            <div className="space-y-1 pt-2">
+              <Typography variant="table" className="font-medium text-black">
+                Rating
+              </Typography>
+              <FeedbackRating
+                control={form.control}
+                name="rating"
+                readOnly={isMarkedDone}
+                value={form.watch('rating')}
+              />
             </div>
+            <TextAreaField
+              name="feedback"
+              control={form.control}
+              rows={5}
+              label="Feedback"
+              placeholder="Feedback"
+              disabled={isMarkedDone}
+              className={isMarkedDone ? 'cursor-not-allowed' : ''}
+            />
           </div>
 
           <div className="flex items-center justify-center mt-4">
-            <LoadingButton
-              isLoading={isLoading}
-              className="bg-primary py-3 px-12 text-white font-bold rounded hover:bg-primary"
-            >
-              {isEditTrue ? 'Update' : 'Submit'}
-            </LoadingButton>
+            {!isMarkedDone && (
+              <LoadingButton
+                isLoading={isLoading}
+                className="bg-primary py-3 px-12 text-white font-bold rounded hover:bg-primary"
+              >
+                {isEditTrue ? 'Update' : 'Submit'}
+              </LoadingButton>
+            )}
           </div>
         </form>
       </Form>
