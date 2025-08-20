@@ -8,7 +8,7 @@ import { ROUND_STATUS } from '@/constants/select-options';
 import { create, search, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useEmployeeStore, useRoundStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { InterviewRoundsResponse } from '@/types/applications';
+import { InterviewRounds } from '@/types/applications';
 import { IEmployee } from '@/types/employee';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -78,13 +78,13 @@ const AddEditRounds: React.FC<AddEditRoundsProps> = ({ dialogKey, refetch }) => 
       setLoading(true);
       const applicationId = id as string;
       if (isEditTrue && data?.id) {
-        await update<InterviewRoundsResponse, InterviewRoundsResponse>(`applications/${applicationId}`, data.id, cleanedPayload as InterviewRoundsResponse,
+        await update<InterviewRounds, InterviewRounds>(`applications/${applicationId}`, data.id, cleanedPayload as InterviewRounds,
         );
       } else {
         if (!hasPermission('applications', 'create')) {
           return;
         }
-        await create<InterviewRoundsResponse, InterviewRoundsResponse>(`applications/${applicationId}/createRound`, cleanedPayload as InterviewRoundsResponse,
+        await create<InterviewRounds, InterviewRounds>(`applications/${applicationId}/createRound`, cleanedPayload as InterviewRounds,
         );
       }
 
