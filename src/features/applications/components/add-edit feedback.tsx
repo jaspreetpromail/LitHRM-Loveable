@@ -50,6 +50,7 @@ const AddEditFeedback: React.FC<AddEditFeedbackProps> = ({ dialogKey, refetch })
   const onSubmit: SubmitHandler<FeedbackFormValues> = async (value) => {
     const payload = {
       ...value,
+      status: 'completed',
     };
     const cleanedPayload = removeEmptyKeysValues(payload);
 
