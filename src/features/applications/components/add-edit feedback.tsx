@@ -4,17 +4,18 @@ import { Typography } from '@/components/common/typography';
 import TextAreaField from '@/components/form/form-text-area';
 import { Form } from '@/components/ui/form';
 import { update } from '@/http/generic-api';
-import { useAuthStore, useDialogStore, useRoundStore } from '@/stores';
+import { useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { InterviewRounds } from '@/types/applications';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
-import { SubmitHandler, useForm } from 'react-hook-form';
+import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 import FeedbackRating from './feedback-rating';
+import { Checkbox } from '@/components/ui/checkbox';
 
 interface AddEditFeedbackProps {
   dialogKey: string;
@@ -23,46 +24,46 @@ interface AddEditFeedbackProps {
 
 const Schema = z.object({
   feedback: z.string().optional(),
-  rating: z.number().min(1, 'is required'),
+  rating: z.number().min(1, { message: 'Rating is required' }),
+  markDone: z.boolean().default(false),
 });
 
 type FeedbackFormValues = z.infer<typeof Schema>;
 
 const AddEditFeedback: React.FC<AddEditFeedbackProps> = ({ dialogKey, refetch }) => {
-  const user = useAuthStore((store) => store.user);
   const { data, dialogs, onDialogChange } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
   const [isLoading, setLoading] = useState(false);
   const { hasPermission } = useUserPermissionsStore();
-  const { entities: rounds, pageNo, pageSize, filters, setEntities: setrounds } = useRoundStore();
-  const [files, setFiles] = useState<File | null>(null);
   const { id } = useParams();
-  const isMarkedDone = data?.markDone === true;
+  const isMarkedDone = data?.markDone || false;
 
   const form = useForm<FeedbackFormValues>({
     resolver: zodResolver(Schema),
     defaultValues: {
       feedback: '',
       rating: 0,
+      markDone: false,
     },
   });
 
   const onSubmit: SubmitHandler<FeedbackFormValues> = async (value) => {
     const payload = {
       ...value,
-      markDone: true,
     };
     const cleanedPayload = removeEmptyKeysValues(payload);
+
     try {
-      if (!hasPermission('applications', 'update')) {
+      if (!hasPermission('applications', 'giveFeedbackOfRound')) {
         return;
       }
       setLoading(true);
       const applicationId = id as string;
+
       if (isEditTrue && data?.id) {
         await update<InterviewRounds, InterviewRounds>(
-          `applications/${applicationId}`,
-          data.id,
+          'applications',
+          `${applicationId}/giveFeedback/${data.id}`,
           cleanedPayload as InterviewRounds,
         );
       }
@@ -77,26 +78,24 @@ const AddEditFeedback: React.FC<AddEditFeedbackProps> = ({ dialogKey, refetch })
   };
 
   useEffect(() => {
-    console.log('Dialog data:', data);
-
     if (isEditTrue && data) {
       form.reset({
         feedback: data.feedback ?? '',
         rating: data.rating ?? 0,
+        markDone: data.markDone ?? false,
       });
-      setFiles(null);
     } else {
       form.reset({
         feedback: '',
         rating: 0,
+        markDone: false,
       });
-      setFiles(null);
     }
   }, [dialogs[dialogKey]]);
 
   return (
     <CustomDialog
-      title={isEditTrue ? 'Feedback' : 'Feedback'}
+      title={'Feedback'}
       className="max-h-[520px] md:max-h-[100%] max-w-[500px] overflow-auto no-scrollbar"
       dialogKey={dialogKey}
     >
@@ -123,6 +122,24 @@ const AddEditFeedback: React.FC<AddEditFeedbackProps> = ({ dialogKey, refetch })
               disabled={isMarkedDone}
               className={isMarkedDone ? 'cursor-not-allowed' : ''}
             />
+
+            <Controller
+              name="markDone"
+              control={form.control}
+              render={({ field }) => (
+                <div className="flex items-center space-x-2 pt-2">
+                  <Checkbox
+                    id="markDone"
+                    checked={field.value}
+                    onCheckedChange={(checked) => field.onChange(checked)}
+                    disabled={isMarkedDone}
+                  />
+                  <label htmlFor="markDone" className={`text-sm font-medium ${isMarkedDone ? 'text-gray-400' : ''}`}>
+                    Mark Done
+                  </label>
+                </div>
+              )}
+            />
           </div>
 
           <div className="flex items-center justify-center mt-4">
@@ -131,7 +148,7 @@ const AddEditFeedback: React.FC<AddEditFeedbackProps> = ({ dialogKey, refetch })
                 isLoading={isLoading}
                 className="bg-primary py-3 px-12 text-white font-bold rounded hover:bg-primary"
               >
-                {isEditTrue ? 'Update' : 'Submit'}
+                Save
               </LoadingButton>
             )}
           </div>

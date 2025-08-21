@@ -6,7 +6,7 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { APP_STATUS } from '@/constants/select-options';
 import { search, updateForm, upload } from '@/http/generic-api';
-import { useAuthStore, useDialogStore, useJobsStore } from '@/stores';
+import { useDialogStore, useJobsStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ApplicationsType, IJobs } from '@/types/applications';
 import { removeEmptyKeysValues, removeKey } from '@/utils/helpers';
@@ -52,7 +52,6 @@ const AddEditApplications: React.FC<AddEditApplicationsProps> = ({ dialogKey, re
     },
   });
 
-  const user = useAuthStore((store) => store.user);
   const { data, dialogs, onDialogChange } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
   const [isLoading, setLoading] = useState(false);

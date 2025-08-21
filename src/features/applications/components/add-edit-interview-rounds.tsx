@@ -41,13 +41,10 @@ const Schema = z.object({
 type RoundsFormValues = z.infer<typeof Schema>;
 
 const AddEditRounds: React.FC<AddEditRoundsProps> = ({ dialogKey, refetch }) => {
-  const user = useAuthStore((store) => store.user);
   const { data, dialogs, onDialogChange } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
   const [isLoading, setLoading] = useState(false);
   const { hasPermission } = useUserPermissionsStore();
-  const { entities: rounds, pageNo, pageSize, filters, setEntities: setrounds } = useRoundStore();
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [files, setFiles] = useState<File | null>(null);
   const { id } = useParams();
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
@@ -72,7 +69,7 @@ const AddEditRounds: React.FC<AddEditRoundsProps> = ({ dialogKey, refetch }) => 
     const cleanedPayload = removeEmptyKeysValues(payload);
 
     try {
-      if (!hasPermission('applications', 'update')) {
+      if (!hasPermission('applications', 'updateInterviewRound')) {
         return;
       }
       setLoading(true);
@@ -81,7 +78,7 @@ const AddEditRounds: React.FC<AddEditRoundsProps> = ({ dialogKey, refetch }) => 
         await update<InterviewRounds, InterviewRounds>(`applications/${applicationId}`, data.id, cleanedPayload as InterviewRounds,
         );
       } else {
-        if (!hasPermission('applications', 'create')) {
+        if (!hasPermission('applications', 'createInterviewRound')) {
           return;
         }
         await create<InterviewRounds, InterviewRounds>(`applications/${applicationId}/createRound`, cleanedPayload as InterviewRounds,
