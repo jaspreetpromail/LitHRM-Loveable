@@ -57,7 +57,7 @@ const AddEditRounds: React.FC<AddEditRoundsProps> = ({ dialogKey, refetch }) => 
       type: '',
       interviewer: '',
       scheduledAt: '',
-      status: 'completed',
+      status: 'pending',
     },
   });
 
@@ -132,7 +132,7 @@ const AddEditRounds: React.FC<AddEditRoundsProps> = ({ dialogKey, refetch }) => 
         type: data.type ?? '',
         interviewer: data.interviewer?.id ?? '',
         scheduledAt: data.scheduledAt ?? '',
-        status: data.status ?? 'completed',
+        status: data.status ?? 'pending',
       });
       setFiles(null);
     } else {
@@ -141,7 +141,7 @@ const AddEditRounds: React.FC<AddEditRoundsProps> = ({ dialogKey, refetch }) => 
         type: '',
         interviewer: '',
         scheduledAt: '',
-        status: 'completed',
+        status: 'pending',
       });
       setFiles(null);
     }
