@@ -1,26 +1,25 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
+import { Paths } from '@/constants';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
+import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
 import { useApplicationsStore, useDialogStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ApplicationsType } from '@/types/applications';
 import cn from '@/utils/cn';
-import { Edit, Trash } from 'lucide-react';
+import { dateUtil } from '@/utils/date';
+import { Edit, Paperclip, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 import AddEditApplications from './components/add-edit-applications';
 import DeleteApplications from './components/delete-applications';
-import { dateUtil } from '@/utils/date';
-import { Paperclip } from 'lucide-react';
-import useMultiSelect from '@/hooks/useMultiSelect';
-import toast from 'react-hot-toast';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
-import { useNavigate } from 'react-router-dom';
-import { Paths } from '@/constants';
 
 const Applications = () => {
   const { expanded } = useSidebarStore();
@@ -71,16 +70,6 @@ const Applications = () => {
       setLoading(false);
     }
   };
-
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No Item selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -273,7 +262,6 @@ const Applications = () => {
                             </Button>
                           )}
                         </div>
-                        {/* // )} */}
                       </td>
                     )}
                   </tr>

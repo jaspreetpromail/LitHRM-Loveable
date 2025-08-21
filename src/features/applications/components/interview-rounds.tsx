@@ -2,8 +2,8 @@ import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
-import { search, update } from '@/http/generic-api';
-import { useDialogStore, useRoundStore, useSidebarStore } from '@/stores';
+import { search } from '@/http/generic-api';
+import { useDialogStore, useRoundStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { InterviewRounds } from '@/types/applications';
 import cn from '@/utils/cn';
@@ -19,15 +19,45 @@ import FeedbackRating from './feedback-rating';
 const Rounds = ({ id }: { id: string }) => {
   const { onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
-  const { entities, setEntities, pageNo, pageSize } = useRoundStore();
+  const { entities: items, setEntities, pageNo, pageSize } = useRoundStore();
   const { hasPermission } = useUserPermissionsStore();
-  const [requestLoading, setRequestLoading] = useState<boolean>(false);
-  const { expanded } = useSidebarStore();
+
+  // const [requestLoading, setRequestLoading] = useState<boolean>(false);
+  // const multiSelect = useMultiSelect(items);
+
+  // const deleteSelectedItems = async () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No applications selected');
+  //     return;
+  //   }
+  //   const Ids = multiSelect.getSelectedKeys() as string[];
+
+  //   try {
+  //     if (!hasPermission('applications', 'bulkDelete')) {
+  //       return;
+  //     }
+  //     setLoading(true);
+  //     const response = await removeBulk('applications/bulk/delete', { ids: Ids });
+
+  //     if (response) {
+  //       toast.success('Selected applications deleted successfully');
+  //       multiSelect.clearSelection();
+  //       fetch();
+  //     }
+  //   } catch (error) {
+  //     toast.error('Failed to delete applications');
+  //     console.error(error);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
   const fetch = async () => {
     try {
+      if (!hasPermission('applications', 'roundsList')) {
+        return;
+      }
       setLoading(true);
-
       const response = await search<InterviewRounds>(`applications/${id}/rounds`, {
         pageNo,
         pageSize,
@@ -40,18 +70,21 @@ const Rounds = ({ id }: { id: string }) => {
     }
   };
 
-  const handleMarkDone = async (roundId: string, item: InterviewRounds) => {
-    try {
-      setRequestLoading(true);
-      await update('applications', `${id}/${roundId}`, { markDone: "true" });
-      toast.success('Round marked as completed');
-      fetch();
-    } catch (error) {
-      toast.error('Failed to mark round as completed');
-    } finally {
-      setRequestLoading(false);
-    }
-  };
+  // const handleMarkDone = async (roundId: string, item: InterviewRounds) => {
+  //   try {
+  //     if (!hasPermission('applications', 'updateInterviewRound')) {
+  //       return;
+  //     }
+  //     setRequestLoading(true);
+  //     await update('applications', `${id}/${roundId}`, { markDone: true });
+  //     toast.success('Round marked as completed');
+  //     fetch();
+  //   } catch (error) {
+  //     toast.error('Failed to mark round as completed');
+  //   } finally {
+  //     setRequestLoading(false);
+  //   }
+  // };
 
   useEffect(() => {
     if (id) {
@@ -59,7 +92,10 @@ const Rounds = ({ id }: { id: string }) => {
     }
   }, []);
 
-  const hasAnyActionPermission = hasPermission('applications', 'update') || hasPermission('applications', 'delete');
+  const hasAnyActionPermission =
+    hasPermission('applications', 'updateInterviewRound') ||
+    hasPermission('applications', 'deleteInterviewRound') ||
+    hasPermission('applications', 'giveFeedbackOfRound');
 
   return (
     <Fragment>
@@ -73,11 +109,11 @@ const Rounds = ({ id }: { id: string }) => {
             Interview Rounds
           </Typography>
         </div>
-        {/* {hasPermission('assetDetails', 'create') && ( */}
-        <Button className="rounded-md mb-2" onClick={() => onDialogChange('add-edit-Rounds', true)}>
-          Add Rounds
-        </Button>
-        {/* )} */}
+        {hasPermission('applications', 'createInterviewRound') && (
+          <Button className="rounded-md mb-2" onClick={() => onDialogChange('add-edit-Rounds', true)}>
+            Add Rounds
+          </Button>
+        )}
       </div>
 
       <div className="bg-white rounded-xl px-3">
@@ -87,24 +123,37 @@ const Rounds = ({ id }: { id: string }) => {
               <Loader />
             </TableCell>
           </TableRow>
-        ) : entities && entities.length > 0 ? (
-          <Table className={cn('w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
+        ) : items && items.length > 0 ? (
+          <Table className={cn('w-full', loading && 'w-full', items?.length <= 0 && 'w-full')}>
             <TableHeader>
               <TableRow>
+                {/* {hasPermission('applications', 'bulkDelete') && (
+                  <TableHead className="pl-5 font-thin">
+                    <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
+                  </TableHead>
+                )} */}
                 <TableHead>Round Name</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Interviewer</TableHead>
                 <TableHead>Scheduled At</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Rating</TableHead>
-                <TableHead className="text-end pr-4">Actions</TableHead>
+                {hasAnyActionPermission && <TableHead className="text-end pr-4">Actions</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
-              {entities.length > 0 &&
-                entities.map((item) => (
+              {items.length > 0 &&
+                items.map((item) => (
                   <>
                     <TableRow key={item?.id}>
+                      {/* {hasPermission('applications', 'bulkDelete') && (
+                        <TableCell className="pl-5 p-2">
+                          <MultiSelectCheckbox
+                            checked={multiSelect.isSelected(item)}
+                            onCheckedChange={() => multiSelect.toggleItem(item)}
+                          />
+                        </TableCell>
+                      )} */}
                       <TableCell className="text-xs py-3">
                         <Typography variant="table">{item?.roundName}</Typography>
                       </TableCell>
@@ -144,35 +193,39 @@ const Rounds = ({ id }: { id: string }) => {
                           '-'
                         )}
                       </TableCell>
-
-                      <TableCell className="text-right py-3 flex justify-end gap-2 items-center">
-                        <Button
-                          size={'sm'}
-                          onClick={() => onDialogChange('add-edit-feedback', true, item)}
-                        >
-                          Feedback
-                        </Button>
-                        {item.status !== 'true' && (
-                          <Button size="sm" onClick={() => handleMarkDone(item.id, item)}>
-                            Mark Done
-                          </Button>
-                        )}
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          onClick={() => onDialogChange('add-edit-Rounds', true, item)}
-                        >
-                          <Edit size={16} />
-                        </Button>
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-red-500 text-red-500"
-                          onClick={() => onDialogChange('delete-rounds', true, { id: item.id })}
-                        >
-                          <Trash size={16} />
-                        </Button>
-                      </TableCell>
+                      {hasAnyActionPermission && (
+                        <TableCell className="text-right py-3 flex justify-end gap-2 items-center">
+                          {hasPermission('applications', 'giveFeedbackOfRound') && (
+                            <Button size={'sm'} onClick={() => onDialogChange('add-edit-feedback', true, item)}>
+                              Feedback
+                            </Button>
+                          )}
+                          {/* {hasPermission('applications', 'updateInterviewRound') && item.status !== 'true' && (
+                            <Button size="sm" onClick={() => handleMarkDone(item.id, item)}>
+                              Mark Done
+                            </Button>
+                          )} */}
+                          {hasPermission('applications', 'updateInterviewRound') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              onClick={() => onDialogChange('add-edit-Rounds', true, item)}
+                            >
+                              <Edit size={16} />
+                            </Button>
+                          )}
+                          {hasPermission('applications', 'deleteInterviewRound') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              className="border-red-500 text-red-500"
+                              onClick={() => onDialogChange('delete-rounds', true, { id: item.id })}
+                            >
+                              <Trash size={16} />
+                            </Button>
+                          )}
+                        </TableCell>
+                      )}
                     </TableRow>
                   </>
                 ))}
@@ -180,7 +233,7 @@ const Rounds = ({ id }: { id: string }) => {
           </Table>
         ) : (
           <div className="flex justify-center items-center h-16">
-            <EntitiesNotFound name="Assets" />
+            <EntitiesNotFound name="Interview Rounds" />
           </div>
         )}
       </div>

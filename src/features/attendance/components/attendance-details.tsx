@@ -8,7 +8,7 @@ interface AttendanceDetailsProps {
 }
 
 const AttendanceDetails: React.FC<AttendanceDetailsProps> = ({ dialogKey }) => {
-  const { dialogs, data } = useDialogStore();
+  const { data } = useDialogStore();
 
   return (
     <CustomDialog className="max-w-[500px] " dialogKey={dialogKey} title="Attendance Detail">

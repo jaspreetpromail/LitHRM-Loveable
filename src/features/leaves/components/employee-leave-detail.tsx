@@ -8,7 +8,7 @@ interface EmployeeLeaveDetailsProps {
 }
 
 const EmployeeLeaveDetails: React.FC<EmployeeLeaveDetailsProps> = ({ dialogKey }) => {
-  const { dialogs, data } = useDialogStore();
+  const { data } = useDialogStore();
 
   return (
     <CustomDialog className="max-w-[500px] " dialogKey={dialogKey} title="Leave Detail">

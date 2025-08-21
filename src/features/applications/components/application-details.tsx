@@ -1,7 +1,6 @@
 import Loader from '@/components/common/loaders/loader';
 import { Typography } from '@/components/common/typography';
 import { Separator } from '@/components/ui/separator';
-import EmployeeManagementTabs from '@/features/employees/employee-details/components/employee-management-tabs';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { getById } from '@/http/generic-api';
 import { useDialogStore, useSidebarStore } from '@/stores';
@@ -14,18 +13,13 @@ import toast from 'react-hot-toast';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import { useActionStore } from './application-store';
-import { Paperclip } from 'lucide-react';
 import ApplicationsTabs from './applications-tabs';
-import Rounds from './interview-rounds';
 
 const ApplicationDetails = () => {
   const { id } = useParams();
-  const navigate = useNavigate();
   const { expanded } = useSidebarStore();
-  const { onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
-  const hasViewPermission = hasPermission('profiles', 'get');
   const [application, setApplication] = useState<ApplicationsType | null>(null);
   const { action, setAction } = useActionStore();
 

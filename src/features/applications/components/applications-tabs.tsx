@@ -12,11 +12,11 @@ const ApplicationsTabs = ({ id }: { id: string }) => {
         key: 'interviewRound',
         label: ' Interview Rounds',
         component: <Rounds id={id} />,
-        // visible: hasPermission('applicationsDetails', 'search'),
+        visible: hasPermission('applications', 'roundsList'),
       },
       
     ]
-    // .filter((tab) => tab.visible);
+    .filter((tab) => tab.visible);
   }, [id, ]);
 
   const [activeTab, setActiveTab] = useState(tabConfig[0]?.key ?? '');

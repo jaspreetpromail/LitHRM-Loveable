@@ -77,16 +77,6 @@ const EmployeeLeaves = () => {
     }
   };
 
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No leaves selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
-
   const fetch = async () => {
     try {
       if (!hasPermission('leaves', 'search')) {

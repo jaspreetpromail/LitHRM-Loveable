@@ -1,15 +1,15 @@
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { get, search } from '@/http/generic-api';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IWeeklyData } from '@/types/attandance';
 import { IEmployee } from '@/types/employee';
+import { dateUtil } from '@/utils/date';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useAttendanceCalendarStore } from './attendance-store';
-import { dateUtil } from '@/utils/date';
-import { IWeeklyData } from '@/types/attandance';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const WeeklyWorkChart = () => {
   const [isLoading, setLoading] = useState<boolean>(false);
