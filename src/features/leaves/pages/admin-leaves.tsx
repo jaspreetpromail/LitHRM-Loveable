@@ -57,17 +57,7 @@ const AdminLeaves = () => {
   } = useLeaveStore();
 
   const multiSelect = useMultiSelect(entities);
-
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No leaves selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
-
+  
   const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
       toast.error('No leaves selected');
@@ -126,16 +116,6 @@ const AdminLeaves = () => {
     }
   };
 
-  // const approveRejectLeave = async (path: string, leaveId: string) => {
-  //   await create<ILeaveStatus, ILeave>('leaves', { leaveId }, path);
-  //   fetch();
-  // };
-
-  // const deleteLeaves = async (leaveId: string) => {
-  //   await remove<ILeave>('leaves', leaveId );
-  //   fetch();
-  // };
-
   const getStatusBasedActions = (status: string) => {
     switch (status) {
       case 'approved':
@@ -143,7 +123,6 @@ const AdminLeaves = () => {
           { label: 'Reject', action: 'reject' },
           { label: 'Cancel', action: 'cancel' },
           { label: 'Delete', action: 'delete' },
-          // { label: 'edit', action: 'edit' },
         ];
       case 'cancelled':
         return [

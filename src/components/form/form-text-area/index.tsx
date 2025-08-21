@@ -39,6 +39,7 @@ type TextFieldProps<TFieldValues extends FieldValues, TFieldName extends FieldPa
   rows?: number;
   minRows?: number;
   maxRows?: number;
+  className?: string;
 };
 
 /**
@@ -51,7 +52,7 @@ const TextAreaField = <TFieldValues extends FieldValues, TFieldName extends Fiel
   control,
   label,
   placeholder,
-
+  className,
   disabled,
   iconPath,
   formClass,
@@ -74,6 +75,7 @@ const TextAreaField = <TFieldValues extends FieldValues, TFieldName extends Fiel
               {...field}
               placeholder={placeholder}
               disabled={disabled}
+              
             />
           </FormControl>
 

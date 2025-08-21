@@ -1,30 +1,32 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
+import { Paths } from '@/constants';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
+import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
 import { useApplicationsStore, useDialogStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ApplicationsType } from '@/types/applications';
 import cn from '@/utils/cn';
-import { Edit, Trash } from 'lucide-react';
+import { dateUtil } from '@/utils/date';
+import { Edit, Paperclip, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 import AddEditApplications from './components/add-edit-applications';
 import DeleteApplications from './components/delete-applications';
-import { dateUtil } from '@/utils/date';
-import { Paperclip } from 'lucide-react';
-import useMultiSelect from '@/hooks/useMultiSelect';
-import toast from 'react-hot-toast';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const Applications = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
+  const navigate = useNavigate();
   const {
     entities: items,
     pageNo,
@@ -68,16 +70,6 @@ const Applications = () => {
       setLoading(false);
     }
   };
-
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No Item selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -187,9 +179,11 @@ const Applications = () => {
                   <th className="p-2 font-thin">Applied Date</th>
                   <th className="p-2 font-thin">Resume</th>
                   <th className="p-2 font-thin">Status</th>
-                  <th align="right" className="pr-6 p-2 font-thin">
-                    Actions
-                  </th>
+                  {hasAnyActionPermission && (
+                    <th align="right" className="pr-6 p-2 font-thin">
+                      Actions
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -206,13 +200,13 @@ const Applications = () => {
                     <td className="p-2 pl-6">
                       <Typography variant="table">{item?.candidateName || '--'}</Typography>
                     </td>
-                    <td className="p-2 w-48">
+                    <td className="p-2">
                       <Typography variant="table">{item?.email || '--'}</Typography>
                     </td>
-                    <td className="p-2 w-40">
+                    <td className="p-2">
                       <Typography variant="table">{item?.job?.title || '--'}</Typography>
                     </td>
-                    <td className="flex items-center gap-4 p-2 w-1/10">
+                    <td className="flex items-center gap-2 p-2">
                       <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                       <Typography variant="table" className="pt-1">
                         {dateUtil(item?.createdAt).format('dd-MM-yyyy')}
@@ -239,7 +233,14 @@ const Applications = () => {
                     {hasAnyActionPermission && (
                       <td align="right" className="p-2 pr-6 text-end">
                         <div className="flex gap-2 justify-end">
-                          {hasPermission('applications', 'get') && <Button size={'sm'}>View</Button>}
+                          {hasPermission('applications', 'get') && (
+                            <Button
+                              size={'sm'}
+                              onClick={() => navigate(Paths.APPLICATIONS + '/' + item?.id)}
+                            >
+                              View
+                            </Button>
+                          )}
                           {hasPermission('applications', 'update') && (
                             <Button
                               size={'sm'}
@@ -261,7 +262,6 @@ const Applications = () => {
                             </Button>
                           )}
                         </div>
-                        {/* // )} */}
                       </td>
                     )}
                   </tr>

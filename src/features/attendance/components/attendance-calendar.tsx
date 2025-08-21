@@ -1,17 +1,17 @@
 import { Typography } from '@/components/common/typography';
 import { Calendar } from '@/components/ui/calendar';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { get, search } from '@/http/generic-api';
 import { useAttendanceStore, useDialogStore, useHolidaysStore, useLeaveStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IAttendance, IEmployee } from '@/types/employee';
+import { IHoliday, ILeave } from '@/types/leaves';
 import { dateUtil, get12hoursFormat } from '@/utils/date';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
 import { ResponsiveContainer } from 'recharts';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import AttendanceDetails from './attendance-details';
-import { IHoliday, ILeave } from '@/types/leaves';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const LegendItem = ({ color, label }: { color: string; label: string }) => (
   <div className="flex items-center gap-1">
@@ -78,8 +78,8 @@ const AttendanceCalendar = () => {
     const year = parseFloat(dateUtil(new Date()).format('yyyy'));
     const month = parseFloat(dateUtil(new Date()).format('M'));
 
-    const startOfMonth = new Date(year, month - 1, 1, 0, 0, 0, 0); // Month - 1 because dateUtil gives 1-based month
-    const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999); // Correctly gets the last day of the previous month (i.e., desired month)
+    const startOfMonth = new Date(year, month - 1, 1, 0, 0, 0, 0);
+    const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999); 
 
     try {
        if (!hasPermission('leaves', 'search')) {

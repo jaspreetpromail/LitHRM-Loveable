@@ -305,7 +305,14 @@ const CLIENT_STATUS = [
   { label: 'Pending', value: 'Pending' },
 ];
 
+const ROUND_STATUS = [
+  { label: 'Pending', value: 'pending' },
+  { label: 'Completed', value: 'completed' },
+  { label: 'Skipped', value: 'skipped' },
+];
+
 export {
+  ROUND_STATUS,
   APP_STATUS,
   JOBS_TYPES,
   JOBS_STATUS,

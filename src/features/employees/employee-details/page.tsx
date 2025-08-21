@@ -5,6 +5,7 @@ import { Separator } from '@/components/ui/separator';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { get } from '@/http/generic-api';
 import { useDialogStore, useSidebarStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IEmployee } from '@/types/employee';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
@@ -13,14 +14,12 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
+import DeleteActivateDeactivate from './components/activate-deactivate-user';
+import AssignRole from './components/assign-role';
 import EmployeeManagementTabs from './components/employee-management-tabs';
 import { useEmployeeStore } from './components/employee-store';
 import ChangePassword from './components/reset-password';
 import SalaryStructure from './components/salary-structure';
-import AssignRole from './components/assign-role';
-import DeleteEmployee from './components/activate-deactivate-user';
-import DeleteActivateDeactivate from './components/activate-deactivate-user';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const EmployeeDetails = () => {
   const { id } = useParams();

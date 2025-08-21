@@ -34,3 +34,26 @@ export interface ApplicationsType {
   };
 }
 
+export interface InterviewRound {
+  roundName: string;
+  type: string;
+  interviewer: string;
+  scheduledAt: string;
+}
+
+export interface InterviewRounds {
+  id: string;
+  roundName: string;
+  type: string;
+  scheduledAt: string;
+  status: string;
+  employeeId: string;
+  isSuccess: boolean;
+  code: number;
+  message: string;
+  rating: number;
+  markDone: boolean
+  interviewer: {
+    fullName: string;
+  }
+}

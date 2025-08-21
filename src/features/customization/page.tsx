@@ -3,7 +3,8 @@ import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Form } from '@/components/ui/form';
 import { upload } from '@/http/generic-api';
-import { useAuthStore, useSidebarStore } from '@/stores';
+import { useSidebarStore } from '@/stores';
+import { useThemeStore } from '@/stores/theme';
 import cn from '@/utils/cn';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
@@ -12,8 +13,6 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Favicon from './components/favicon';
 import LoginPageLogo from './components/login-page-logo';
 import SidebarLogo from './components/sidebar-logo';
-import { useThemeStore } from '@/stores/theme';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 interface CustomizationResponse {
   primaryColor: string;
@@ -45,8 +44,6 @@ const Customization = () => {
   const [loading, setLoading] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const faviconRef = useRef<any>(null);
-  const { user } = useAuthStore(); 
-  const { hasPermission } = useUserPermissionsStore();
 
   const methods = useForm({
     defaultValues: {
@@ -317,9 +314,7 @@ const Customization = () => {
           buttonTextHoverColor: newButtonTextHover,
           favicon: response.favicon,
         });
-
-        // console.log('Theme Updated:', { tabsTextColor: newTabsText });
-
+        
         reset({
           primaryColor: newPrimary,
           sidebarColor: newSidebar,
