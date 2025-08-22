@@ -60,9 +60,9 @@ jobs:
           # Move files into the final deployment directory
           sshpass -p "$EC2_PASS" ssh -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << 'EOF'
             sudo mkdir -p /var/www/html/bteam-react/
-            sudo rm -rf /var/www/html/bteam-react/*  # Optional: Clean up old files
-            sudo mv /home/$EC2_USER/temp-bteam-react/dist/* /var/www/html/bteam-react/     
+            sudo rm -rf /var/www/html/bteam-react/*   # clean old files
+            sudo mv /home/$EC2_USER/temp-bteam-react/* /var/www/html/bteam-react/   
             sudo chown -R www-data:www-data /var/www/html/bteam-react/
             sudo chmod -R 755 /var/www/html/bteam-react/
-            rm -rf /tmp/temp-bteam-react/
+            rm -rf /home/ubuntu/temp-bteam-react/
           EOF
