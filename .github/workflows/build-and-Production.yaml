@@ -46,28 +46,28 @@ jobs:
         working-directory: ./
         run: |
           npm run build:staging
+      
+      - name: Install sshpass
+        run: sudo apt-get update && sudo apt-get install -y sshpass
 
-      - name: Set up SSH
-        run: |
-          echo "${{ secrets.DEV_KEY }}" | base64 --decode > server_key.pem
-          chmod 400 server_key.pem
 
       - name: Copy build on server
         env:
           EC2_HOST: ${{ secrets.DEV_HOST }}
           EC2_USER: ${{ secrets.DEV_USER }}
+          EC2_PASS: ${{ secrets.DEV_PASS }} 
         run: |
-          rsync -avz --delete -e "ssh -i server_key.pem -o StrictHostKeyChecking=no" \
-          ./dist/ $EC2_USER@$EC2_HOST:/home/$EC2_USER/temp-bteam-react/
+          # Upload build to a temporary directory on the server
+          sshpass -p "$EC2_PASS" rsync -avz --delete -e "ssh -o StrictHostKeyChecking=no" \
+            ./dist/ $EC2_USER@$EC2_HOST:/tmp/temp-bteam-react/
 
-          ssh -i server_key.pem -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << 'EOF'
-            sudo mkdir -p /var/www/html/bteam-production/bteam-react/
-            sudo rm -rf /var/www/html/bteam-production/bteam-react/*  # Optional: Clean up old files
-            sudo mv /home/ubuntu/temp-bteam-react/* /var/www/html/bteam-production/bteam-react/
-            sudo chown -R www-data:www-data /var/www/html/bteam-production/bteam-react/
-            sudo chmod -R 755 /var/www/html/bteam-production/bteam-react/
+          # Move files into the final deployment directory
+          sshpass -p "$EC2_PASS" ssh -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << 'EOF'
+            sudo mkdir -p /var/www/html/bteam-staging/bteam-react/
+            sudo rm -rf /var/www/html/bteam-staging/bteam-react/*  # Optional: Clean up old files
+            sudo mv /home/ubuntu/temp-bteam-react/* /var/www/html/bteam-staging/bteam-react/
+            sudo chown -R www-data:www-data /var/www/html/bteam-staging/bteam-react/
+            sudo chmod -R 755 /var/www/html/bteam-staging/bteam-react/
             rm -rf /home/ubuntu/temp-bteam-react/
           EOF
-
-      - name: Clean up
-        run: rm server_key.pem
+      
