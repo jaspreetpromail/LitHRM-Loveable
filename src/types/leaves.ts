@@ -9,7 +9,7 @@ export interface ILeave {
   duration: string; // e.g., 'full'
   createdAt: string; // ISO date string
   updatedAt: string; // ISO date string
-  createdBy: CreatedBy;
+  profile: CreatedBy;
   dates?: {
     date: string;
     dayType: string;

@@ -1,6 +1,7 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -19,7 +20,6 @@ import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import AddEditLeaveBalanceForm from './component/add-edit-leavebalance-form';
 import DeleteLeaveBalance from './component/delete-leave-balance';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const AdminLeaveBalance = () => {
   const { expanded } = useSidebarStore();
@@ -27,8 +27,6 @@ const AdminLeaveBalance = () => {
   const { onDialogChange } = useDialogStore();
   const { entities: leaveType, setEntities: setLeaveType } = useLeaveTypeStore();
   const { hasPermission } = useUserPermissionsStore();
-  const user = useAuthStore((store) => store.user);
-  const role = user?.role?.code;
   const [isLoading, setLoading] = useState<boolean>(false);
 
   const {
@@ -46,16 +44,6 @@ const AdminLeaveBalance = () => {
   } = useLeaveBalanceStore();
 
   const multiSelect = useMultiSelect(items);
-
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No leave Balance selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
 
   const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
