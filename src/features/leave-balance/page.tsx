@@ -10,7 +10,7 @@ import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useAuthStore, useDialogStore, useLeaveBalanceStore, useLeaveTypeStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useLeaveBalanceStore, useLeaveTypeStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ILeaveBalance, ILeaveType } from '@/types/leave-management';
 import cn from '@/utils/cn';
@@ -20,6 +20,7 @@ import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import AddEditLeaveBalanceForm from './component/add-edit-leavebalance-form';
 import DeleteLeaveBalance from './component/delete-leave-balance';
+import LeaveBalanceDetail from './component/leave-balance-detail';
 
 const AdminLeaveBalance = () => {
   const { expanded } = useSidebarStore();
@@ -139,6 +140,10 @@ const AdminLeaveBalance = () => {
       setRequestLoading(false);
     }
   };
+  const leaveBalanceDetail = (item: ILeaveBalance) => {
+      onDialogChange('leave_balance-detail', true, item);
+    };
+
 
   useEffect(() => {
     fetchLeaveType();
@@ -229,8 +234,8 @@ const AdminLeaveBalance = () => {
                 </tr>
               </thead>
               <tbody>
-                {items?.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#F2F2F2]">
+                {items?.map((item) => ( 
+                  <tr onClick={() => leaveBalanceDetail(item)} key={item.id} className="hover:bg-[#F2F2F2]">
                     {hasPermission('leaveBalances', 'bulkDelete') && (
                       <td className="pl-5 p-2">
                         <MultiSelectCheckbox
@@ -351,6 +356,7 @@ const AdminLeaveBalance = () => {
       <>
         <DeleteLeaveBalance dialogKey="deleteBalance" refetch={fetch} />
         <AddEditLeaveBalanceForm dialogKey="addEditBalance" disableEmployeeFetch={true} refetch={fetch} />
+        <LeaveBalanceDetail dialogKey='leave_balance-detail' />
       </>
       {/* )} */}
     </Fragment>
