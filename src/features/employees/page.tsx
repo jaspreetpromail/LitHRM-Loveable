@@ -352,7 +352,7 @@ const Employees = () => {
                     <td align="center" className="p-2">
                       <span
                         className={cn('px-4 py-2 text-xs rounded-2xl capitalize transition-colors', {
-                          'bg-red-100 text-red-500 hover:bg-red-200 box-shadow': user?.user?.status === 'deleted',
+                          'bg-red-100 text-red-500 hover:bg-red-200 box-shadow': user?.user?.status === 'inactive',
                           'bg-green-100 text-green-500 hover:bg-green-200 box-shadow': user?.user?.status === 'active',
                         })}
                       >
@@ -367,11 +367,11 @@ const Employees = () => {
                             handleAccessEmployee(user?.user?.id || '');
                             e.stopPropagation();
                           }}
-                          disabled={user?.user?.status === 'deleted' || admin_user?.role?.code === 'SUPER_ADMIN'}
+                          disabled={user?.user?.status === 'inactive' || admin_user?.role?.code === 'SUPER_ADMIN'}
                           variant="default"
                           className={cn(
                             'text-xs w-auto rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center',
-                            user?.user?.status === 'deleted'
+                            user?.user?.status === 'inactive'
                               ? 'text-gray-500 bg-gray-100 cursor-not-allowed box-shadow'
                               : 'text-green-500 bg-green-100 hover:bg-green-200 box-shadow',
                             admin_user?.role?.code === 'SUPER_ADMIN' && '',
@@ -387,7 +387,7 @@ const Employees = () => {
 
                     <td className="pr-5 p-2 text-end">
                       <div className="flex gap-2">
-                        {hasPermission('users', 'activateUser') && (
+                        {hasPermission('users', 'activateUser') && user?.user?.status !== 'inactive' && (
                           <Button
                             size="sm"
                             variant="outline"

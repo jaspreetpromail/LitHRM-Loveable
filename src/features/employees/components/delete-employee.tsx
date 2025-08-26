@@ -25,7 +25,7 @@ const DeleteEmployee: React.FC<DeleteEmployeeProps> = ({ dialogKey, fetch }) => 
       if (data?.status === 'active') {
         return;
       }
-      await update('users', `${data?.id}/activateUser`, { status: 'deleted' });
+      await update('users', `${data?.id}/activateUser`, { status: 'inactive' });
       toast.success('User deleted successfully');
       onDialogChange(dialogKey, false);
       if (fetch) fetch();

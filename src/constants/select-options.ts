@@ -53,7 +53,6 @@ const DESIGNATION = [
 const STATUS = [
   { label: 'Active', value: 'active' },
   { label: 'Inactive', value: 'inactive' },
-  { label: 'Deleted', value: 'deleted' },
   { label: 'All', value: 'all' },
 ];
 
