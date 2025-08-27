@@ -11,8 +11,9 @@ import DeleteLeave from '@/features/leaves/components/delete-leave';
 import LeaveAction from '@/features/leaves/components/leave-action';
 import { useActionStore } from '@/features/leaves/components/toggle-store';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
-import { create, search } from '@/http/generic-api';
+import { search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useLeavePendigsStore, useLeaveStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
@@ -21,7 +22,6 @@ import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import CheckInOut from '../components/check-in-out';
 import NotificationsList from '../components/notifications-list';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 interface IRequestStatus {
   leaveId: string;
@@ -191,15 +191,15 @@ const EmployeeDashboard = () => {
                         <td align="left" className="p-2 pl-4 w-2/6">
                           <div className="flex gap-3 items-center ">
                             <Avatar className="border border-primary">
-                              <AvatarImage className="object-cover object-top" src={leave?.createdBy?.imgUrl} />
+                              <AvatarImage className="object-cover object-top" src={leave?.profile?.imgUrl} />
                               <AvatarFallback>
                                 <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
                               </AvatarFallback>
                             </Avatar>
                             <div className="flex flex-col">
-                              <span className="text-xs font-bold w-max">{leave?.createdBy?.employeeId}</span>
+                              <span className="text-xs font-bold w-max">{leave?.profile?.employeeId}</span>
                               <span className="text-xs text-[#5c5b5b] w-max">
-                                {leave?.createdBy?.fullName || 'N/A'}
+                                {leave?.profile?.fullName || 'N/A'}
                               </span>
                             </div>
                           </div>
@@ -269,15 +269,15 @@ const EmployeeDashboard = () => {
                         <td align="left" className="p-2 pl-4 w-2/6">
                           <div className="flex gap-3 items-center ">
                             <Avatar className="border border-primary">
-                              <AvatarImage className="object-cover object-top" src={leave?.createdBy?.imgUrl} />
+                              <AvatarImage className="object-cover object-top" src={leave?.profile?.imgUrl} />
                               <AvatarFallback>
                                 <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
                               </AvatarFallback>
                             </Avatar>
                             <div className="flex flex-col">
-                              <span className="text-xs font-bold w-max">{leave?.createdBy?.employeeId}</span>
+                              <span className="text-xs font-bold w-max">{leave?.profile?.employeeId}</span>
                               <span className="text-xs text-[#5c5b5b] w-max">
-                                {leave?.createdBy?.fullName || 'N/A'}
+                                {leave?.profile?.fullName || 'N/A'}
                               </span>
                             </div>
                           </div>
