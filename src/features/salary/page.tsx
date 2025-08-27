@@ -35,7 +35,7 @@ import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 const SALARY_STATUS_NEW = [...SALARY_STATUS, { label: 'All', value: 'all' }];
 
 const Salary = () => {
-  const navigate = useNavigate();
+  const navigate = useNavigate(); 
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
   const [isLoading, setLoading] = useState<boolean>(false);
@@ -195,6 +195,7 @@ const Salary = () => {
                 </tr>
               </thead>
               <tbody>
+              
                 {entities.length > 0 ? (
                   entities?.map((salary: ISalary) => (
                     <tr onClick={() => salaryDetail(salary)} key={salary.id} className="hover:bg-[#F2F2F2]">

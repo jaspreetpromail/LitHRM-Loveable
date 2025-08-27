@@ -182,17 +182,6 @@ const Employees = () => {
     }
   };
 
-  // const deleteSelectedEmployees = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No employees selected');
-  //     return;
-  //   }
-  //   const userIds = multiSelect.getSelectedData().map((item) => item.user?.id).filter(Boolean);
-
-  //   multiSelect.clearSelection();
-
-  // };
-
   useEffect(() => {
     if (hasPermission('profiles', 'search')) {
       fetch();
