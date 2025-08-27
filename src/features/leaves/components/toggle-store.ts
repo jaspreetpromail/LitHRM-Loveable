@@ -14,8 +14,8 @@ export const useActionStore = create(
       setAction: (action) =>
         set((state) => {
           state.action = action;
-        }),
-    })),
+        }), 
+    })), 
     { name: 'action Store' },
   ),
 );

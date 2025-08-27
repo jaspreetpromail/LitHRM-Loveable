@@ -1,3 +1,5 @@
+import { Label } from 'recharts';
+
 const DEPARTMENT = [
   { label: 'Web Development', value: 'Web Development' },
   { label: 'Mobile Development', value: 'mobile development' },
@@ -51,7 +53,7 @@ const DESIGNATION = [
 const STATUS = [
   { label: 'Active', value: 'active' },
   { label: 'Inactive', value: 'inactive' },
-  { label: 'Deleted', value: 'deleted' },
+  { label: 'All', value: 'all' },
 ];
 
 const PROJECT_STATUS = [
@@ -59,6 +61,7 @@ const PROJECT_STATUS = [
   { label: 'In Progress', value: 'inProgress' },
   { label: 'In Review', value: 'inReview' },
   { label: 'Completed', value: 'completed' },
+  { label: 'All', value: 'all' },
 ];
 
 const CARD_COLORS = [
@@ -68,9 +71,8 @@ const CARD_COLORS = [
   { bg: 'bg-pink-100', text: 'text-pink-500', border: 'border-pink-200' },
 ];
 
-
 const DOTS_COLOR = [
-  { bg: 'bg-blue-300', text: 'text-blue-500', },
+  { bg: 'bg-blue-300', text: 'text-blue-500' },
   { bg: 'bg-green-300', text: 'text-green-600' },
   { bg: 'bg-orange-300', text: 'text-orange-500' },
   { bg: 'bg-pink-300', text: 'text-pink-500' },
@@ -81,6 +83,7 @@ const PRIORITY = [
   { label: 'High (P1)', value: 'High' },
   { label: 'Medium (P2)', value: 'Medium' },
   { label: 'Low (P3)', value: 'Low' },
+  { label: 'All', value: 'all' },
 ];
 
 const CATEGORY = [
@@ -273,14 +276,45 @@ const SALARY_STATUS = [
   { label: 'Paid', value: 'paid' },
 ];
 
+const JOBS_STATUS = [
+  { label: 'Open', value: 'open' },
+  { label: 'Closed', value: 'closed' },
+  { label: 'Paused', value: 'paused' },
+];
+
+const APP_STATUS = [
+  { label: 'Created', value: 'Created' },
+  { Label: 'Initial screening', value: 'Initial Screening' },
+  { Label: 'Interview Round 1', value: 'Interview Round 1' },
+  { Label: 'Interview Round 2', value: 'Interview Round 2' },
+  { Label: 'HR Round', value: 'HR Round' },
+  { label: 'Short Listed', value: 'Short Listed' },
+  { Label: 'Rejected', value: 'Rejected' },
+];
+
+const JOBS_TYPES = [
+  { label: 'Full-time', value: 'full-time' },
+  { label: 'Contract', value: 'contract' },
+  { label: 'Internship', value: 'internship' },
+];
+
 const CLIENT_STATUS = [
   { label: 'Active', value: 'active' },
   { label: 'Inactive', value: 'Inactive' },
   { label: 'Pending', value: 'Pending' },
 ];
 
-export {
+const ROUND_STATUS = [
+  { label: 'Pending', value: 'pending' },
+  { label: 'Completed', value: 'completed' },
+  { label: 'Skipped', value: 'skipped' },
+];
 
+export {
+  ROUND_STATUS,
+  APP_STATUS,
+  JOBS_TYPES,
+  JOBS_STATUS,
   CLIENT_STATUS,
   COMPONENTS_TYPES,
   SALARY_STATUS,

@@ -8,12 +8,13 @@ import { useSidebarStore } from '@/stores/sidebar';
 import { useThemeStore } from '@/stores/theme';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import cn from '@/utils/cn';
-import { ChevronRight, Menu } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { Fragment, useEffect } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import './../shared.scss';
 import {
   administratorIcon,
+  applicationsIcon,
   attendanceIcon,
   calendarIcon,
   clientsIcon,
@@ -22,6 +23,7 @@ import {
   departmentIcon,
   designationIcon,
   employeeIcon,
+  jobsIcon,
   leaveBalanceIcon,
   leaveListIcon,
   leaveRulesIcon,
@@ -36,12 +38,11 @@ import {
   ratingFactorsIcon,
   ratingIcon,
   ratingManagementIcon,
-  rolesIcon,
   salaryIcon,
   salaryStructureIcon,
   timelinesIcon,
   valuesIcon,
-  workShiftIcon,
+  workShiftIcon
 } from './sidebar-icons';
 
 const SIDEBAR_ITEMS = [
@@ -193,6 +194,24 @@ const SIDEBAR_ITEMS = [
   },
 
   {
+    path: Paths.JOBS,
+    title: 'Jobs',
+    extras: false,
+    options: [],
+    name: 'jobs',
+    default: false,
+    icon: jobsIcon,
+  },
+  {
+    path: Paths.APPLICATIONS,
+    title: 'Applications',
+    extras: false,
+    options: [],
+    name: 'applications',
+    default: false,
+    icon: applicationsIcon,
+  },
+  {
     path: Paths.PERMISSION,
     title: 'Roles',
     extras: false,
@@ -310,11 +329,13 @@ const SUPER_ADMIN_TABS = [
 ];
 
 const Sidebar = (): JSX.Element => {
-  const { expanded, toggleExpanded, isSmallExpanded, expandedMenus, setExpandedMenus } = useSidebarStore();
+  const { expanded, toggleExpanded, isSmallExpanded, expandedMenus, setExpandedMenus, clearExpandedMenus } =
+    useSidebarStore();
   const { user } = useAuthStore();
   const { permissions } = useUserPermissionsStore();
   const { loading } = useRefetchPermissions();
   const role_type = user!.role?.code;
+  const location = useLocation();
 
   const hasPermission = (tab: string): boolean => {
     if (!permissions) return false;
@@ -356,6 +377,15 @@ const Sidebar = (): JSX.Element => {
     }
   }, [isAboveMediumScreens]);
 
+  useEffect(() => {
+    const activeIndex = tabs.findIndex((item) => item?.options?.some((i) => location.pathname.includes(i.path)));
+    if (activeIndex > -1) {
+      setExpandedMenus(activeIndex, true);
+    } else {
+      clearExpandedMenus();
+    }
+  }, [location.pathname]);
+
   const sidebar_tabs = role_type === 'SUPER_ADMIN' ? SUPER_ADMIN_TABS : tabs;
 
   return (
@@ -372,7 +402,7 @@ const Sidebar = (): JSX.Element => {
           backgroundColor: 'var(--sidebar-color)',
         }}
       >
-         {menuIcon(tabsTextColor || 'currentColor')} 
+        {menuIcon(tabsTextColor || 'currentColor')}
       </button>
       {loading ? (
         <SidebarNavItemSkeleton />
@@ -405,7 +435,7 @@ const Sidebar = (): JSX.Element => {
                         },
                       )}
                     >
-                      <div className="flex items-center gap-3.5" >
+                      <div className="flex items-center gap-3.5">
                         <div className="h-5 w-5">{menu.icon}</div>
 
                         <h2
@@ -434,7 +464,7 @@ const Sidebar = (): JSX.Element => {
                         )}
                       />
                       <ChevronRight
-                        color="black"
+                        color="currentColor"
                         className={cn(
                           'ml-4 active hidden w-4 h-4 flex-shrink-0 group-hover:block transition-all duration-100',
                           expandedMenus[index] && 'rotate-90',

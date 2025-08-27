@@ -12,13 +12,27 @@ const LeaveBalancePage = lazyLoad(
   },
 );
 
-export const leaveBalenceRoutes = [  
+const LeaveBalanceDetail = lazyLoad(
+  () => import('@/features/leave-balance/component/leave-balance-detail'),
+  (module) => module.default,
+  {
+    fallback: <ModuleLoader />,
+  },
+);
+
+export const leaveBalenceRoutes = [
   {
     path: Paths.LEAVE_BALANCE,
     element: <LeaveBalancePage />,
     layout: MainLayout,
-    guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated,
+    guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated,
+    redirectRoute: Paths.LOGIN,
+  },
+  {
+    path: Paths.LEAVE_BALANCE_DETAIL,
+    element: <LeaveBalanceDetail />,
+    layout: MainLayout,
+    guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated,
     redirectRoute: Paths.LOGIN,
   },
 ];

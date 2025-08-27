@@ -1,6 +1,7 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -8,11 +9,14 @@ import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
 import { STATUS } from '@/constants/select-options';
 import { useRouteNavigator } from '@/hooks';
-import { create, search } from '@/http/generic-api';
+import useMultiSelect from '@/hooks/useMultiSelect';
+import { create, removeBulk, search } from '@/http/generic-api';
 import { useAuthStore, useDepartmentsStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { AuthModel } from '@/types/auth';
 import { IEmployee } from '@/types/employee';
 import { IDepartment } from '@/types/leaves';
+import { IPermission } from '@/types/permissions';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { Trash } from 'lucide-react';
@@ -24,9 +28,6 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import DeleteEmployee from './components/delete-employee';
 import UploadFile from './components/uploadFIle';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IPermission } from '@/types/permissions';
-import CommonSelect from '@/components/common/select-option';
 
 interface IAccess {
   userId?: string;
@@ -54,6 +55,36 @@ const Employees = () => {
   const { expanded } = useSidebarStore();
   const { goToRoute } = useRouteNavigator();
   const { hasPermission, setPermissions } = useUserPermissionsStore();
+  const multiSelect = useMultiSelect(entities);
+  const [isLoading, setLoading] = useState<boolean>(false);
+
+  const deleteSelectedItems = async () => {
+    if (!multiSelect.selectedCount) {
+      toast.error('No employees selected');
+      return;
+    }
+
+    const Ids = multiSelect.getSelectedKeys() as string[];
+
+    try {
+      if (!hasPermission('profiles', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('profiles/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected employees deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete employees');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const fetch = async () => {
     try {
@@ -144,7 +175,7 @@ const Employees = () => {
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
       if (value === 'all') {
-        setFilters({ ...filters });
+        setFilters({ ...filters, [key]: '' });
       } else {
         setFilters({ ...filters, [key]: value });
       }
@@ -178,39 +209,49 @@ const Employees = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Employees | Bteam" description="Employees page for Bteam" name="Bteam" type="webapp" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput
-          className="w-full"
-          onSearch={(value: string) => handleFilterChange('search', value)}
-          value={filters?.search}
-          placeholder="Search..."
-        />
-        <FilterSelect
-          title="Departments"
-          className="w-full mr-2"
-          placeholder="Filter By Department"
-          options={departmentOptions}
-          onChange={(value) => handleFilterChange('departmentName', value)}
-        />
-        <CommonSelect
-          value={filters?.status || 'active'}
-          placeholder="Filter By Status"
-          options={STATUS}
-          onChange={(value: string) => handleFilterChange('status', value)}
-        />
-        <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-5 xl:col-span-1">
-          {hasPermission('profiles', 'importEmployees') && (
-            <Button variant="primary" className="w-max" onClick={uploadFile}>
-              Import
-            </Button>
-          )}
-          {hasPermission('users', 'create') && (
-            <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
-              + Add Employee
-            </Button>
-          )}
+      {multiSelect.selectedCount === 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+          <DebouncedSearchInput
+            className="w-full"
+            onSearch={(value: string) => handleFilterChange('search', value)}
+            value={filters?.search}
+            placeholder="Search..."
+          />
+          <FilterSelect
+            title="Departments"
+            className="w-full mr-2"
+            placeholder="Filter By Department"
+            options={departmentOptions}
+            onChange={(value) => handleFilterChange('departmentName', value)}
+          />
+          <FilterSelect
+            title="Status"
+            className="w-full mr-2"
+            placeholder="Filter By Status"
+            options={STATUS}
+            onChange={(value) => handleFilterChange('status', value)}
+          />
+          <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-5 xl:col-span-1">
+            {hasPermission('profiles', 'importEmployees') && (
+              <Button variant="primary" className="w-max" onClick={uploadFile}>
+                Import
+              </Button>
+            )}
+            {hasPermission('users', 'create') && (
+              <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
+                + Add Employee
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
+      {multiSelect.selectedCount > 0 && hasPermission('profiles', 'bulkDelete') && (
+        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+            Delete Selected Employees ({multiSelect.selectedCount})
+          </Button>
+        </div>
+      )}
       {!loadingEmployees ? (
         <Fragment>
           <div
@@ -222,7 +263,15 @@ const Employees = () => {
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
-                  <th className="pl-5 font-thin">Details</th>
+                  {hasPermission('profiles', 'bulkDelete') && (
+                    <th className="pl-5 font-thin">
+                      <MultiSelectCheckbox
+                        checked={multiSelect.isAllSelected}
+                        onCheckedChange={multiSelect.toggleAll}
+                      />
+                    </th>
+                  )}
+                  <th className="pl-6 p-2 font-thin">Details</th>
                   <th className="p-2 font-thin">Designation</th>
                   <th className="p-2 font-thin">Contact Details</th>
                   <th className="p-2 font-thin">Joined on</th>
@@ -248,6 +297,14 @@ const Employees = () => {
                     }
                     className={`hover:bg-[#F2F2F2] ${hasPermission('profiles', 'get') ? 'cursor-pointer' : ''}`}
                   >
+                    {hasPermission('profiles', 'bulkDelete') && (
+                      <td className="pl-5 p-2">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isSelected(user)}
+                          onCheckedChange={() => multiSelect.toggleItem(user)}
+                        />
+                      </td>
+                    )}
                     <td className="pl-5 p-2">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-theme-border">
@@ -284,7 +341,7 @@ const Employees = () => {
                     <td align="center" className="p-2">
                       <span
                         className={cn('px-4 py-2 text-xs rounded-2xl capitalize transition-colors', {
-                          'bg-red-100 text-red-500 hover:bg-red-200 box-shadow': user?.user?.status === 'deleted',
+                          'bg-red-100 text-red-500 hover:bg-red-200 box-shadow': user?.user?.status === 'inactive',
                           'bg-green-100 text-green-500 hover:bg-green-200 box-shadow': user?.user?.status === 'active',
                         })}
                       >
@@ -293,20 +350,20 @@ const Employees = () => {
                     </td>
 
                     <td align="center" className="p-2">
-                      {hasPermission('auths', 'accessEmployee') && (
+                      {hasAnyActionPermission && (
                         <Button
                           onClick={(e) => {
                             handleAccessEmployee(user?.user?.id || '');
                             e.stopPropagation();
                           }}
-                          disabled={user?.user?.status === 'deleted' || admin_user?.role?.code === 'SUPER_ADMIN'}
+                          disabled={user?.user?.status === 'inactive' || admin_user?.role?.code === 'SUPER_ADMIN'}
                           variant="default"
                           className={cn(
                             'text-xs w-auto rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center',
-                            user?.user?.status === 'deleted'
+                            user?.user?.status === 'inactive'
                               ? 'text-gray-500 bg-gray-100 cursor-not-allowed box-shadow'
                               : 'text-green-500 bg-green-100 hover:bg-green-200 box-shadow',
-                            admin_user?.role?.code === 'SUPER_ADMIN' && 'hidden',
+                            admin_user?.role?.code === 'SUPER_ADMIN' && '',
                           )}
                         >
                           Access
@@ -319,7 +376,7 @@ const Employees = () => {
 
                     <td className="pr-5 p-2 text-end">
                       <div className="flex gap-2">
-                        {hasPermission('users', 'activateUser') && (
+                        {hasPermission('users', 'activateUser') && user?.user?.status !== 'inactive' && (
                           <Button
                             size="sm"
                             variant="outline"

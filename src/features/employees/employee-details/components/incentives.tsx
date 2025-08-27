@@ -1,19 +1,18 @@
+import Loader from '@/components/common/loaders/loader';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
-import { useDialogStore, useIncentivesStore } from '@/stores';
-import cn from '@/utils/cn';
-import { Trash } from 'lucide-react';
-import { Fragment, useEffect, useState } from 'react';
-import AddEditIncentive from './add-edit-incentive';
-import { Edit } from 'lucide-react';
-import DeleteIncentive from './delete-incentive';
 import { search } from '@/http/generic-api';
-import toast from 'react-hot-toast';
-import { dateUtil } from '@/utils/date';
-import Loader from '@/components/common/loaders/loader';
+import { useDialogStore, useIncentivesStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import cn from '@/utils/cn';
+import { dateUtil } from '@/utils/date';
+import { Edit, Trash } from 'lucide-react';
+import { Fragment, useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import AddEditIncentive from './add-edit-incentive';
+import DeleteIncentive from './delete-incentive';
 
 export interface IAssets {
   id: string;

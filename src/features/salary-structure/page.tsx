@@ -4,7 +4,7 @@ import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
-import { search } from '@/http/generic-api';
+import { removeBulk, search } from '@/http/generic-api';
 import { useDialogStore, useSalaryStructureStore, useSidebarStore } from '@/stores';
 import { ISalaryStructure } from '@/types/leaves';
 import cn from '@/utils/cn';
@@ -18,6 +18,9 @@ import Pagination from '../shared/pagination';
 import AddEditSalaryStructure from './components/add-edit-salary-structure';
 import DeleteSalaryStructure from './components/delete-salary-structure';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import useMultiSelect from '@/hooks/useMultiSelect';
+import toast from 'react-hot-toast';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const SalaryStructure = () => {
   const {
@@ -34,6 +37,44 @@ const SalaryStructure = () => {
     isPrevDisabled,
     reset,
   } = useSalaryStructureStore();
+  const multiSelect = useMultiSelect(items);
+
+  const deleteSelectedItems = async () => {
+    if (!multiSelect.selectedCount) {
+      toast.error('No salary structure selected');
+      return;
+    }
+    const Ids = multiSelect.getSelectedKeys() as string[];
+
+    try {
+      if (!hasPermission('salaryStructureTypes', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('salaryStructureTypes/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected salary structure deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete salary structure');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No Item selected');
+  //     return;
+  //   }
+
+  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
+  //   multiSelect.clearSelection();
+  // };
 
   const { expanded } = useSidebarStore();
   const { onDialogChange } = useDialogStore();
@@ -93,26 +134,34 @@ const SalaryStructure = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Salary Structure | Bteam" description="Salary page for Bteam" name="Bteam" type="webapp" />
-      <div className="flex flex-col md:flex-row justify-between justify-items-center gap-2 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput
-          className="w-full md:w-[70%] lg:w-[35%]"
-          onSearch={(value) => handleFilterChange('search', value)}
-          value={filters?.search}
-          placeholder="Search..."
-        />
-        <div className="flex justify-end w-full items-end">
-          {hasPermission('salaryStructureTypes', 'create') && (
-            <Button
-              variant="primary"
-              className="w-max"
-              onClick={() => onDialogChange('add-edit-salary-structure', true)}
-            >
-              + Add
-            </Button>
-          )}
+      {multiSelect.selectedCount === 0 && (
+        <div className="flex flex-col md:flex-row justify-between justify-items-center gap-2 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+          <DebouncedSearchInput
+            className="w-full md:w-[70%] lg:w-[35%]"
+            onSearch={(value) => handleFilterChange('search', value)}
+            value={filters?.search}
+            placeholder="Search..."
+          />
+          <div className="flex justify-end w-full items-end">
+            {hasPermission('salaryStructureTypes', 'create') && (
+              <Button
+                variant="primary"
+                className="w-max"
+                onClick={() => onDialogChange('add-edit-salary-structure', true)}
+              >
+                + Add
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
-
+      )}
+      {multiSelect.selectedCount > 0 && hasPermission('salaryStructureTypes', 'bulkDelete') && (
+        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+            Delete Selected Salary Structure ({multiSelect.selectedCount})
+          </Button>
+        </div>
+      )}
       <div
         className={cn(
           'bg-white shadow-lg h-[calc(100dvh-210px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-170px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
@@ -122,6 +171,14 @@ const SalaryStructure = () => {
         <table className="md:w-full w-max text-left">
           <thead className="text-[#a9abac] text-xs">
             <tr className="h-12 border-b">
+              {hasPermission('salaryStructureTypes', 'bulkDelete') && (
+                <th className="pl-5 font-thin">
+                  <MultiSelectCheckbox
+                    checked={multiSelect.isAllSelected}
+                    onCheckedChange={multiSelect.toggleAll}
+                  />
+                </th>
+              )}
               <th className="pl-5 font-thin">Name</th>
               <th className="pl-2 font-thin">Payment Cycle</th>
               {showActionColumn && <th className="pr-6 font-thin text-end">Action</th>}
@@ -147,6 +204,14 @@ const SalaryStructure = () => {
                   }
                   className="hover:bg-[#F2F2F2]"
                 >
+                  {hasPermission('departmentRatingFactors', 'bulkDelete') && (
+                    <td className="pl-5 p-2">
+                      <MultiSelectCheckbox
+                        checked={multiSelect.isSelected(item)}
+                        onCheckedChange={() => multiSelect.toggleItem(item)}
+                      />
+                    </td>
+                  )}
                   <td className="p-2 pl-5">
                     <Typography variant="table">{item.name}</Typography>
                   </td>

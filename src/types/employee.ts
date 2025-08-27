@@ -520,3 +520,9 @@ export interface IDocuments {
   updatedAt?: string;
   employee?: Employee;
 }
+
+
+
+
+
+

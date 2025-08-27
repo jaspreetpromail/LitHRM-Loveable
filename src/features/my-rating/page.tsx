@@ -9,15 +9,18 @@ import { Button } from '@/components/ui/button';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
-import { search } from '@/http/generic-api';
+import useMultiSelect from '@/hooks/useMultiSelect';
+import { removeBulk, search } from '@/http/generic-api';
 import { useDialogStore, useMyRatingStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IRMyRating } from '@/types/my-rating';
 import cn from '@/utils/cn';
 import { Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import AddEmployeeRating from './components/add-employee-rating';
 import DeleteRating from './components/delete-rating';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const AdminMyRating = () => {
   const { expanded } = useSidebarStore();
@@ -39,13 +42,53 @@ const AdminMyRating = () => {
     isPrevDisabled,
   } = useMyRatingStore();
 
+  const multiSelect = useMultiSelect(items);
+  const [isLoading, setLoading] = useState<boolean>(false);
+
+  const deleteSelectedItems = async () => {
+    if (!multiSelect.selectedCount) {
+      toast.error('No rating selected');
+      return;
+    }
+    const Ids = multiSelect.getSelectedKeys() as string[];
+
+    try {
+      if (!hasPermission('assignedRatings', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('assignedRatings/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected rating deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete rating');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No Rating selected');
+  //     return;
+  //   }
+  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
+
+  //   multiSelect.clearSelection();
+  // };
+
   const onSelectChange = (value?: string) => {
     handleFilterChange('month', value);
   };
 
   const onYearChange = (value?: number) => {
-      handleFilterChange('year', value);
-    }
+    handleFilterChange('year', value);
+  };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -109,40 +152,48 @@ const AdminMyRating = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Rating | Bteam" description="Rating page for Bteam" name="Bteam" type="webapp" />
-      <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        {/* Search + Month/Year - span 2 columns */}
-        <div className="flex justify-between items-center gap-4 col-span-1 md:col-span-2 lg:col-span-2 xl:col-span-2 flex-col md:flex-row">
-          <DebouncedSearchInput
-            className="w-full md:max-w-96"
-            onSearch={(value) => handleFilterChange('search', value)}
-            value={filters?.search}
-            placeholder="Search..."
-          />
-          <div className="flex gap-4 w-full flex-col sm:flex-row">
-            <MonthPicker
-              className="lg:w-max w-full"
-              full
-              resetFields={() => onSelectChange('')}
-              onSelect={(data) => onSelectChange(data)}
+      {multiSelect.selectedCount === 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+          {/* Search + Month/Year - span 2 columns */}
+          <div className="flex justify-between items-center gap-4 col-span-1 md:col-span-2 lg:col-span-2 xl:col-span-2 flex-col md:flex-row">
+            <DebouncedSearchInput
+              className="w-full md:max-w-96"
+              onSearch={(value) => handleFilterChange('search', value)}
+              value={filters?.search}
+              placeholder="Search..."
             />
-            <YearPickerCustom
-              className="lg:w-max w-full justify-between"
-              resetTrigger={() => onYearChange(undefined)}
-              callback={(data) => onYearChange(data)}
-            />
+            <div className="flex gap-4 w-full flex-col sm:flex-row">
+              <MonthPicker
+                className="lg:w-max w-full"
+                full
+                resetFields={() => onSelectChange('')}
+                onSelect={(data) => onSelectChange(data)}
+              />
+              <YearPickerCustom
+                className="lg:w-max w-full justify-between"
+                resetTrigger={() => onYearChange(undefined)}
+                callback={(data) => onYearChange(data)}
+              />
+            </div>
+          </div>
+
+          {/* Button in last column aligned right */}
+          <div className="flex justify-end items-center col-span-1 md:col-span-2 lg:col-span-1 ">
+            {hasPermission('assignedRatings', 'create') && (
+              <Button variant="primary" className="w-max" onClick={addEmployeeRating}>
+                + Rate Employee
+              </Button>
+            )}
           </div>
         </div>
-
-        {/* Button in last column aligned right */}
-        <div className="flex justify-end items-center col-span-1 md:col-span-2 lg:col-span-1 ">
-          {hasPermission('assignedRatings', 'create') && (
-            <Button variant="primary" className="w-max" onClick={addEmployeeRating}>
-              + Rate Employee
-            </Button>
-          )}
+      )}
+      {multiSelect.selectedCount > 0 && hasPermission('assignedRatings', 'bulkDelete') && (
+        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+            Delete Selected Rating ({multiSelect.selectedCount})
+          </Button>
         </div>
-      </div>
-
+      )}
       {!requestLoading ? (
         <Fragment>
           <div
@@ -154,6 +205,14 @@ const AdminMyRating = () => {
             <table className="md:w-full text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
+                  {hasPermission('assignedRatings', 'bulkDelete') && (
+                    <th className="pl-5 font-thin">
+                      <MultiSelectCheckbox
+                        checked={multiSelect.isAllSelected}
+                        onCheckedChange={multiSelect.toggleAll}
+                      />
+                    </th>
+                  )}
                   <th className="pl-6 font-thin">Employee</th>
                   <th className="px-2 font-thin">Designation</th>
                   <th className="px-2 font-thin">Current Rating</th>
@@ -168,6 +227,14 @@ const AdminMyRating = () => {
                     key={item.id}
                     className="hover:bg-[#F2F2F2]"
                   >
+                    {hasPermission('assignedRatings', 'bulkDelete') && (
+                      <td className="pl-5 p-2">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isSelected(item)}
+                          onCheckedChange={() => multiSelect.toggleItem(item)}
+                        />
+                      </td>
+                    )}
                     <td className="pl-6 p-2">
                       <div className="flex gap-3 items-center">
                         <Avatar className="border border-primary">

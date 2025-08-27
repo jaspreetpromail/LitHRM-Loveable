@@ -27,7 +27,7 @@ const UploadFile: React.FC<UploadFileProps> = ({ dialogKey, refetch }) => {
   const [loading, setLoading] = useState<boolean>(false);
   const [files, setFiles] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-      const { hasPermission } = useUserPermissionsStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm<UploadFileInput>({
     resolver: zodResolver(UploadFileSchema),

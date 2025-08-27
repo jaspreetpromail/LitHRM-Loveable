@@ -9,12 +9,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useRouteNavigator } from '@/hooks';
 import { useRefetchPermissions } from '@/hooks/permissions';
 import { resetStoreWithoutAuth } from '@/stores';
 import { useAuthStore } from '@/stores/auth';
 import { useDialogStore } from '@/stores/dialog';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ReactNode } from 'react';
 import EmployeeChangePassword from './components/employee-change-password';
 import Profile from './components/profile';
@@ -25,9 +23,7 @@ interface CommonProps {
 }
 
 const Header: React.FC<CommonProps> = ({ children }) => {
-  const { goToRoute } = useRouteNavigator();
   const { onDialogChange } = useDialogStore();
-  const { setPermissions } = useUserPermissionsStore();
   const { refetchPermissions } = useRefetchPermissions();
 
   const { user, admin_session, access_exit } = useAuthStore();
@@ -78,7 +74,10 @@ const Header: React.FC<CommonProps> = ({ children }) => {
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => onDialogChange('profile', true)}>
+                <DropdownMenuItem
+                 onClick={() => onDialogChange('profile', true)}
+                  // onClick={()=>Navigate()}
+                  >
                   <Typography variant="small">Profile</Typography>
                 </DropdownMenuItem>
                 {user?.role?.code !== 'SUPER_ADMIN' && (

@@ -1,14 +1,14 @@
 import CustomDialog from '@/components/common/dialog';
 import { Typography } from '@/components/common/typography';
 import { useDialogStore } from '@/stores';
-import { dateUtil, get12hoursFormat } from '@/utils/date';
+import { get12hoursFormat } from '@/utils/date';
 
 interface AttendanceDetailsProps {
   dialogKey: string;
 }
 
 const AttendanceDetails: React.FC<AttendanceDetailsProps> = ({ dialogKey }) => {
-  const { dialogs, data } = useDialogStore();
+  const { data } = useDialogStore();
 
   return (
     <CustomDialog className="max-w-[500px] " dialogKey={dialogKey} title="Attendance Detail">

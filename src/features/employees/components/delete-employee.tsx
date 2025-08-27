@@ -11,6 +11,7 @@ interface DeleteEmployeeProps {
   fetch?: () => void;
 }
 
+
 const DeleteEmployee: React.FC<DeleteEmployeeProps> = ({ dialogKey, fetch }) => {
   const { data, dialogs, onDialogChange } = useDialogStore();
   const [isLoading, setLoading] = useState(false);
@@ -24,9 +25,9 @@ const DeleteEmployee: React.FC<DeleteEmployeeProps> = ({ dialogKey, fetch }) => 
       if (data?.status === 'active') {
         return;
       }
-      await update('users', `${data?.id}/activateUser`, { status: 'deleted' });
+      await update('users', `${data?.id}/activateUser`, { status: 'inactive' });
       toast.success('User deleted successfully');
-      onDialogChange('deleteUser', false);
+      onDialogChange(dialogKey, false);
       if (fetch) fetch();
     } catch (err) {
       toast.error('Failed to delete user');

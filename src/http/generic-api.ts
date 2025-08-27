@@ -63,6 +63,24 @@ export const create = async <TModel, RModel>(
   }
 };
 
+export const updateForm = async <TModel, RModel>(
+  key: string,
+  model: TModel,
+  path?: string,
+  axiosInstance: AxiosInstance = instance,
+): Promise<RModel> => {
+  try {
+    const url = buildUrl(key, { path });
+    const response: AxiosResponse<ServerDataModel<RModel>> = await axiosInstance.put(url, model, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return handleResponse(response);
+  } catch (error) {
+    return handleError(error);
+  }
+};
 export const upload = async <TModel, RModel>(
   key: string,
   model: TModel,
@@ -162,6 +180,24 @@ export const remove = async <RModel>(
     return handleError(error);
   }
 };
+
+// selectAll delete function
+export const removeBulk = async <RModel>(
+  key: string,
+  body: { ids: string[] },
+  axiosInstance: AxiosInstance = instance,
+): Promise<RModel> => {
+  try {
+    const url = buildUrl(key,);
+    const response: AxiosResponse<ServerDataModel<RModel>> = await axiosInstance.delete(url, {
+      data: body, 
+    });
+    return handleResponse(response);
+  } catch (error) {
+    return handleError(error);
+  }
+};
+
 
 export const uploadImages = async <TModel, RModel>(
   key: string,

@@ -2,6 +2,7 @@ import CustomDialog from '@/components/common/dialog';
 import { Typography } from '@/components/common/typography';
 import { get } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useProfileStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -38,6 +39,7 @@ const Profile: React.FC<ProfileProps> = ({ dialogKey }) => {
   const { setFilters } = useProfileStore();
   const { user } = useAuthStore();
   const organizationId = user?.organization?.id;
+  const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm<ProfileInput>({
     resolver: zodResolver(ProfileSchema),
@@ -46,6 +48,9 @@ const Profile: React.FC<ProfileProps> = ({ dialogKey }) => {
 
   const fetchOrganization = async () => {
     try {
+      // if (!hasPermission('organizations', 'get')) {
+      //   return;
+      // }
       setLoading(true);
       if (!organizationId) {
         // toast.error('Organization ID not found');

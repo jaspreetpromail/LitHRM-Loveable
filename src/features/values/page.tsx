@@ -4,7 +4,7 @@ import DebouncedSearchInput from '@/components/common/debounced-input';
 import { Button } from '@/components/ui/button';
 import Pagination from '../shared/pagination';
 import { useDialogStore, useSidebarStore, useValuesStore } from '@/stores';
-import { search } from '@/http/generic-api';
+import { removeBulk, search } from '@/http/generic-api';
 import { useEffect, useState } from 'react';
 import cn from '@/utils/cn';
 import AddValue from './components/add-value';
@@ -16,6 +16,9 @@ import { Edit, Trash } from 'lucide-react';
 import SEO from '@/components/common/seo';
 import Loader from '@/components/common/loaders/loader';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import useMultiSelect from '@/hooks/useMultiSelect';
+import toast from 'react-hot-toast';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const Values = () => {
   const { onDialogChange } = useDialogStore();
@@ -36,8 +39,46 @@ const Values = () => {
     isNextDisabled,
     isPrevDisabled,
   } = useValuesStore();
+  const multiSelect = useMultiSelect(items);
 
-   const handleFilterChange = (key: keyof typeof filters, value: any) => {
+  const deleteSelectedItems = async () => {
+    if (!multiSelect.selectedCount) {
+      toast.error('No values selected');
+      return;
+    }
+    const Ids = multiSelect.getSelectedKeys() as string[];
+
+    try {
+      if (!hasPermission('ratingValues', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('ratingValues/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected values deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete values');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No Item selected');
+  //     return;
+  //   }
+
+  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
+  //   multiSelect.clearSelection();
+  // };
+
+  const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
       setFilters({ ...filters, [key]: value });
     }
@@ -93,21 +134,30 @@ const Values = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Values | Bteam" description="Values page for Bteam" name="Bteam" type="webapp" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput
-          className="w-full"
-          onSearch={(value) => handleFilterChange('name', value)}
-          value={filters?.name}
-          placeholder="Search..."
-        />
-        <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-3 items-center ">
-          {hasPermission('ratingValues', 'create') && (
-            <Button variant="primary" className="w-max" onClick={addValue}>
-              + Add Value
-            </Button>
-          )}
+      {multiSelect.selectedCount === 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+          <DebouncedSearchInput
+            className="w-full"
+            onSearch={(value) => handleFilterChange('name', value)}
+            value={filters?.name}
+            placeholder="Search..."
+          />
+          <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-3 items-center ">
+            {hasPermission('ratingValues', 'create') && (
+              <Button variant="primary" className="w-max" onClick={addValue}>
+                + Add Value
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
+      {multiSelect.selectedCount > 0 && hasPermission('ratingValues', 'bulkDelete') && (
+        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+            Delete Selected Values ({multiSelect.selectedCount})
+          </Button>
+        </div>
+      )}
 
       <Fragment>
         <div
@@ -119,6 +169,14 @@ const Values = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
+                {hasPermission('ratingValues', 'bulkDelete') && (
+                  <th className="pl-5 font-thin">
+                    <MultiSelectCheckbox
+                      checked={multiSelect.isAllSelected}
+                      onCheckedChange={multiSelect.toggleAll}
+                    />
+                  </th>
+                )}
                 <th className="pl-10 font-thin">Name</th>
                 <th className="p-3 font-thin">Value</th>
                 {showActionColumn && <th className="font-thin text-end pr-10">Action</th>}
@@ -136,6 +194,14 @@ const Values = () => {
               ) : (
                 items.map((item, index) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2] w-max">
+                    {hasPermission('ratingValues', 'bulkDelete') && (
+                      <td className="pl-5 p-2">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isSelected(item)}
+                          onCheckedChange={() => multiSelect.toggleItem(item)}
+                        />
+                      </td>
+                    )}
                     <td className="pl-10">
                       <span className="text-[#4a4949] text-xs">{item.ratingName}</span>
                     </td>

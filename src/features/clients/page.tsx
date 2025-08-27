@@ -150,7 +150,7 @@ const Clients = () => {
                         <div
                           className={cn(
                             'capitalize w-max px-4 py-1 h-8 flex justify-center items-center rounded-2xl text-xs',
-                            client.status === 'deleted' && 'bg-red-100 text-[#F35162]',
+                            client.status === 'inactive' && 'bg-red-100 text-[#F35162]',
                             client.status === 'active' && 'bg-green-100 text-green-500',
                             client.status === 'pending' && 'bg-[#F1F2F2] text-[#52575D]',
                           )}
@@ -163,11 +163,11 @@ const Clients = () => {
                           onClick={(e) => {
                             handleAccessOrganization(client.id || ''), e.stopPropagation();
                           }}
-                          disabled={client.status === 'deleted'}
+                          disabled={client.status === 'inactive'}
                           variant="default"
                           className={cn(
                             'text-xs w-auto rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center',
-                            client.status === 'deleted'
+                            client.status === 'inactive'
                               ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
                               : 'text-green-500 bg-green-100 hover:bg-green-200',
                           )}
@@ -185,7 +185,7 @@ const Clients = () => {
                               <img src="/images/options.svg" className="w-5 h-5" alt="" />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                              {client.status !== 'deleted' && (
+                              {client.status !== 'inactive' && (
                                 <DropdownMenuItem
                                   onClick={(e) => {
                                     changePassword(client?.user?._id);
@@ -195,7 +195,7 @@ const Clients = () => {
                                   <Typography variant="small">Reset Password</Typography>
                                 </DropdownMenuItem>
                               )}
-                              {client.status !== 'deleted' && (
+                              {client.status !== 'inactive' && (
                                 <DropdownMenuItem
                                   onClick={(e) => {
                                     onDialogChange('add-edit-client', true, client);
@@ -205,7 +205,7 @@ const Clients = () => {
                                   <Typography variant="small">Edit</Typography>
                                 </DropdownMenuItem>
                               )}
-                              {client.status === 'deleted' ? (
+                              {client.status === 'inactive' ? (
                                 <DropdownMenuItem
                                   onClick={(e) => {
                                     onDialogChange('Active-client', true, { id: client?.id });

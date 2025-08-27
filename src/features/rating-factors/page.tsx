@@ -1,10 +1,16 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
+import Loader from '@/components/common/loaders/loader';
+import SEO from '@/components/common/seo';
 import { Button } from '@/components/ui/button';
-import { search } from '@/http/generic-api';
+import useMultiSelect from '@/hooks/useMultiSelect';
+import { removeBulk, search } from '@/http/generic-api';
 import { useDialogStore, useFactorStore, useSidebarStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IRatingFactor } from '@/types/leaves';
 import cn from '@/utils/cn';
+import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
@@ -12,10 +18,7 @@ import Pagination from '../shared/pagination';
 import AddFactor from './components/add-factor';
 import DeleteFactor from './components/delete-factor';
 import EditFactor from './components/edit-factor';
-import { Edit, Trash } from 'lucide-react';
-import SEO from '@/components/common/seo';
-import Loader from '@/components/common/loaders/loader';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const RatingFactors = () => {
   const { onDialogChange } = useDialogStore();
@@ -36,6 +39,44 @@ const RatingFactors = () => {
     isNextDisabled,
     isPrevDisabled,
   } = useFactorStore();
+  const multiSelect = useMultiSelect(items);
+
+  const deleteSelectedItems = async () => {
+    if (!multiSelect.selectedCount) {
+      toast.error('No rating factor selected');
+      return;
+    }
+    const Ids = multiSelect.getSelectedKeys() as string[];
+
+    try {
+      if (!hasPermission('ratingFactors', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('ratingFactors/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected rating factor deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete rating factor');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No Item selected');
+  //     return;
+  //   }
+
+  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
+  //   multiSelect.clearSelection();
+  // };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -94,22 +135,30 @@ const RatingFactors = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Rating Factors | Bteam" description="Rating Factors page for Bteam" name="Bteam" type="webapp" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput
-          className="w-full"
-          onSearch={(value) => handleFilterChange('search', value)}
-          value={filters?.search}
-          placeholder="Search..."
-        />
-        <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-3 items-center ">
-          {hasPermission('ratingFactors', 'create') && (
-            <Button variant="primary" className="w-max" onClick={addFactor}>
-              + Add Factor
-            </Button>
-          )}
+      {multiSelect.selectedCount === 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+          <DebouncedSearchInput
+            className="w-full"
+            onSearch={(value) => handleFilterChange('search', value)}
+            value={filters?.search}
+            placeholder="Search..."
+          />
+          <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-3 items-center ">
+            {hasPermission('ratingFactors', 'create') && (
+              <Button variant="primary" className="w-max" onClick={addFactor}>
+                + Add Factor
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
-
+      )}
+      {multiSelect.selectedCount > 0 && hasPermission('ratingFactors', 'bulkDelete') && (
+        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+            Delete Selected Rating Factors ({multiSelect.selectedCount})
+          </Button>
+        </div>
+      )}
       <Fragment>
         <div
           className={cn(
@@ -120,6 +169,14 @@ const RatingFactors = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
+                {hasPermission('ratingFactors', 'bulkDelete') && (
+                  <th className="pl-5 font-thin">
+                    <MultiSelectCheckbox
+                      checked={multiSelect.isAllSelected}
+                      onCheckedChange={multiSelect.toggleAll}
+                    />
+                  </th>
+                )}
                 <th className="pl-10 font-thin">Factors</th>
                 {showActionColumn && <th className="font-thin text-end pr-10">Action</th>}
               </tr>
@@ -136,6 +193,14 @@ const RatingFactors = () => {
               ) : (
                 items?.map((item) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2] ">
+                    {hasPermission('ratingFactors', 'bulkDelete') && (
+                      <td className="pl-5 p-2">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isSelected(item)}
+                          onCheckedChange={() => multiSelect.toggleItem(item)}
+                        />
+                      </td>
+                    )}
                     <td className="pl-10">
                       <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
                     </td>

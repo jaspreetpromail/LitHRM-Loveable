@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { search } from '@/http/generic-api';
+import { removeBulk, search } from '@/http/generic-api';
 import { useDepartmentsStore, useDialogStore, useSidebarStore } from '@/stores';
 import { IDepartment } from '@/types/leaves';
 import cn from '@/utils/cn';
@@ -16,6 +16,9 @@ import EntitiesNotFound from '../shared/entities-not-found';
 import { Edit, Trash } from 'lucide-react';
 import SEO from '@/components/common/seo';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import useMultiSelect from '@/hooks/useMultiSelect';
+import toast from 'react-hot-toast';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const Department = () => {
   const { onDialogChange } = useDialogStore();
@@ -36,6 +39,46 @@ const Department = () => {
     isNextDisabled,
     isPrevDisabled,
   } = useDepartmentsStore();
+
+  const multiSelect = useMultiSelect(items);
+  const [isLoading, setLoading] = useState<boolean>(false);
+
+  const deleteSelectedItems = async () => {
+    if (!multiSelect.selectedCount) {
+      toast.error('No department selected');
+      return;
+    }
+    const Ids = multiSelect.getSelectedKeys() as string[];
+
+    try {
+      if (!hasPermission('departments', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('departments/bulk/delete', { ids: Ids });
+
+      if (response) {
+        toast.success('Selected department deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete department');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) {
+  //     toast.error('No Item selected');
+  //     return;
+  //   }
+
+  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
+  //   multiSelect.clearSelection();
+  // };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -97,22 +140,30 @@ const Department = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Department | Bteam" description="Department page for Bteam" name="Bteam" type="webapp" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput
-          className="w-full md:w-[120%] lg:w-[80%]"
-          onSearch={(value) => handleFilterChange('search', value)}
-          value={filters?.search}
-          placeholder="Search..."
-        />
-        <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          {hasPermission('departments', 'create') && (
-            <Button variant="primary" className="w-max" onClick={addDepartment}>
-              + Add Department
-            </Button>
-          )}
+      {multiSelect.selectedCount === 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+          <DebouncedSearchInput
+            className="w-full md:w-[120%] lg:w-[80%]"
+            onSearch={(value) => handleFilterChange('search', value)}
+            value={filters?.search}
+            placeholder="Search..."
+          />
+          <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+            {hasPermission('departments', 'create') && (
+              <Button variant="primary" className="w-max" onClick={addDepartment}>
+                + Add Department
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
-
+      )}
+      {multiSelect.selectedCount > 0 && hasPermission('departments', 'bulkDelete') && (
+        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+            Delete Selected Departments ({multiSelect.selectedCount})
+          </Button>
+        </div>
+      )}
       <Fragment>
         <div
           className={cn(
@@ -123,6 +174,11 @@ const Department = () => {
           <table className="md:w-full w-max text-left">
             <thead className="text-[#a9abac] text-xs">
               <tr className="h-12 border-b">
+                {hasPermission('departments', 'bulkDelete') && (
+                  <th className="pl-5 font-thin">
+                    <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
+                  </th>
+                )}
                 <th className="pl-10 font-thin">Department Name</th>
                 {showActionColumn && <th className="text-end font-thin pr-10">Action</th>}
               </tr>
@@ -138,6 +194,14 @@ const Department = () => {
                 <>
                   {items.map((item) => (
                     <tr key={item.id} className="hover:bg-[#F2F2F2]">
+                      {hasPermission('departments', 'bulkDelete') && (
+                        <td className="pl-5 p-2">
+                          <MultiSelectCheckbox
+                            checked={multiSelect.isSelected(item)}
+                            onCheckedChange={() => multiSelect.toggleItem(item)}
+                          />
+                        </td>
+                      )}
                       <td>
                         <span className="pl-10 text-[#4a4949] text-xs">{item?.name}</span>
                       </td>

@@ -4,6 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import { search } from '@/http/generic-api';
 import { useDialogStore, useDocumentsStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IDocuments } from '@/types/employee';
 import cn from '@/utils/cn';
 import { Edit, Loader, Trash } from 'lucide-react';
@@ -12,7 +13,6 @@ import toast from 'react-hot-toast';
 import DeleteDocument from './components/delete-document';
 import DocumentsDetails from './components/documents-detials';
 import UploadDocuments from './components/upload-documents';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const DocumentList = ({ id }: { id: string }) => {
   const { onDialogChange } = useDialogStore();

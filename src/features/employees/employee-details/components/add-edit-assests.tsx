@@ -3,7 +3,6 @@ import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
-
 import { Form } from '@/components/ui/form';
 import { DESCRIPTION_TYPE } from '@/constants/select-options';
 import { create, update } from '@/http/generic-api';

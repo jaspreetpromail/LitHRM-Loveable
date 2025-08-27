@@ -97,13 +97,19 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
     }
 
     if (lettersOnly && type === 'text') {
-      if (!/^[A-Za-z\s]*$/.test(newValue)) {
-        return;
-      }
+    if (!/^[A-Za-z\s]*$/.test(newValue)) {
+      return;
     }
+  }
 
-    fieldChange(type === 'number' ? (newValue ? parseFloat(newValue) : '') : newValue);
-  };
+  if (type === 'text' && maxLength) {
+    if (newValue.length > maxLength) {
+      newValue = newValue.slice(0, maxLength);
+    }
+  }
+
+  fieldChange(type === 'number' ? (newValue ? parseFloat(newValue) : '') : newValue);
+};
 
   return (
     <FormField
