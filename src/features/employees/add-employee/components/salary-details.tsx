@@ -45,8 +45,8 @@ const SalaryDetails = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { entities, filters, setEntities } = useSalaryStructureStore();
-  const [additionComponent, setComponent] = useState<ISalaryComponent[] | null>(null);
-  const [deductionComponent, setComponentDeductions] = useState<ISalaryComponent[] | null>(null);
+  const [additionComponent, setComponent] = useState<ISalaryComponent[]>([]);
+  const [deductionComponent, setComponentDeductions] = useState<ISalaryComponent[]>([]);
   const user = useAuthStore((store) => store.user);
   const { hasPermission } = useUserPermissionsStore();
 
@@ -72,10 +72,19 @@ const SalaryDetails = () => {
   });
 
   const onSubmit: SubmitHandler<SalaryDetailsInput> = async (values) => {
+    
+    const salaryInformation = {
+      ...salary,
+      ...values,
+      components: [
+        ...additionComponent,
+        ...deductionComponent!
+      ],
+    };
+    
     setFormData({
       salary: {
-        ...values,
-        components: values.components,
+        ...salaryInformation,
       },
       currentStep: id ? EmployeeFormSteps.SalaryDetails : EmployeeFormSteps.SetPassword,
     });
@@ -89,8 +98,7 @@ const SalaryDetails = () => {
       phone: String(personalInfo?.phone),
       emergencyContactNumber: String(personalInfo?.emergencyContactNumber),
       salaryInformation: {
-        ...removeEmptyKeysValues(values),
-        components: values.components,
+        ...salaryInformation,
       },
       organization: user?.organization?.id as string,
     };
@@ -167,7 +175,7 @@ const SalaryDetails = () => {
       amount: Math.round((Number(item.value) / 100) * salary * 100) / 100,
     }));
 
-    setComponent(addition || null);
+    setComponent(addition || []);
   };
 
   const deductions = (salary: number) => {
@@ -189,7 +197,7 @@ const SalaryDetails = () => {
           ? Math.round((Number(item.value) / 100) * salary * 100) / 100
           : Number(item.value),
     }));
-    setComponentDeductions(deduction || null);
+    setComponentDeductions(deduction || []);
   };
 
   const calculate = () => {
