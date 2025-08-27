@@ -1,6 +1,7 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -9,7 +10,7 @@ import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useAuthStore, useDialogStore, useLeaveBalanceStore, useLeaveTypeStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useLeaveBalanceStore, useLeaveTypeStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ILeaveBalance, ILeaveType } from '@/types/leave-management';
 import cn from '@/utils/cn';
@@ -19,7 +20,7 @@ import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import AddEditLeaveBalanceForm from './component/add-edit-leavebalance-form';
 import DeleteLeaveBalance from './component/delete-leave-balance';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
+import LeaveBalanceDetail from './component/leave-balance-detail';
 
 const AdminLeaveBalance = () => {
   const { expanded } = useSidebarStore();
@@ -27,8 +28,6 @@ const AdminLeaveBalance = () => {
   const { onDialogChange } = useDialogStore();
   const { entities: leaveType, setEntities: setLeaveType } = useLeaveTypeStore();
   const { hasPermission } = useUserPermissionsStore();
-  const user = useAuthStore((store) => store.user);
-  const role = user?.role?.code;
   const [isLoading, setLoading] = useState<boolean>(false);
 
   const {
@@ -46,16 +45,6 @@ const AdminLeaveBalance = () => {
   } = useLeaveBalanceStore();
 
   const multiSelect = useMultiSelect(items);
-
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No leave Balance selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
 
   const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
@@ -151,6 +140,10 @@ const AdminLeaveBalance = () => {
       setRequestLoading(false);
     }
   };
+  const leaveBalanceDetail = (item: ILeaveBalance) => {
+      onDialogChange('leave_balance-detail', true, item);
+    };
+
 
   useEffect(() => {
     fetchLeaveType();
@@ -241,8 +234,8 @@ const AdminLeaveBalance = () => {
                 </tr>
               </thead>
               <tbody>
-                {items?.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#F2F2F2]">
+                {items?.map((item) => ( 
+                  <tr onClick={() => leaveBalanceDetail(item)} key={item.id} className="hover:bg-[#F2F2F2]">
                     {hasPermission('leaveBalances', 'bulkDelete') && (
                       <td className="pl-5 p-2">
                         <MultiSelectCheckbox
@@ -363,6 +356,7 @@ const AdminLeaveBalance = () => {
       <>
         <DeleteLeaveBalance dialogKey="deleteBalance" refetch={fetch} />
         <AddEditLeaveBalanceForm dialogKey="addEditBalance" disableEmployeeFetch={true} refetch={fetch} />
+        <LeaveBalanceDetail dialogKey='leave_balance-detail' />
       </>
       {/* )} */}
     </Fragment>
