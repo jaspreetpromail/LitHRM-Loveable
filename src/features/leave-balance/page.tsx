@@ -182,7 +182,6 @@ const AdminLeaveBalance = () => {
             options={leaveTypeOptions}
             onChange={(value) => handleFilterChange('leaveTypeId', value)}
           />
-          {/* {role !== 'EMPLOYEE' && ( */}
           <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
             {hasPermission('leaveBalances', 'create') && (
               <Button variant="primary" className="w-max gap-2" onClick={leaveBalanceAdd}>
@@ -190,7 +189,6 @@ const AdminLeaveBalance = () => {
               </Button>
             )}
           </div>
-          {/* // )} */}
         </div>
       )}
       {multiSelect.selectedCount > 0 && hasPermission('leaveBalances', 'bulkDelete') && (
@@ -298,7 +296,6 @@ const AdminLeaveBalance = () => {
 
                     {hasAnyActionPermission && (
                       <td align="center" className="p-2 text-end">
-                        {/* {role !== 'EMPLOYEE' && ( */}
                         <div className="flex gap-2 justify-end pr-3">
                           {hasPermission('leaveBalances', 'update') && (
                             <Button
@@ -327,7 +324,6 @@ const AdminLeaveBalance = () => {
                             </Button>
                           )}
                         </div>
-                        {/* // )} */}
                       </td>
                     )}
                   </tr>
@@ -352,13 +348,9 @@ const AdminLeaveBalance = () => {
         />
       )}
 
-      {/* {accessType === 'orgnization' && ( */}
-      <>
         <DeleteLeaveBalance dialogKey="deleteBalance" refetch={fetch} />
         <AddEditLeaveBalanceForm dialogKey="addEditBalance" disableEmployeeFetch={true} refetch={fetch} />
         <LeaveBalanceDetail dialogKey='leave_balance-detail' />
-      </>
-      {/* )} */}
     </Fragment>
   );
 };

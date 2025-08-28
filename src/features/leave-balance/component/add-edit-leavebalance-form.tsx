@@ -47,7 +47,6 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
   const user = useAuthStore((store) => store.user);
   const { data, dialogs, onDialogChange } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
-  // const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const [isLoading, setLoading] = useState(false);
   const { entities, setEntities } = useEmployeeStore();
   const { entities: leaveType, setEntities: setLeaveType } = useLeaveTypeStore();
@@ -228,10 +227,8 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
             </div>
           </div>
 
-          {/* submit button */}
           <div className="flex items-center justify-center mt-8">
             <LoadingButton
-              // disabled={requestLoading}
               isLoading={isLoading}
               className="bg-primary py-3 px-12 text-white font-bold rounded hover:bg-primary"
             >
