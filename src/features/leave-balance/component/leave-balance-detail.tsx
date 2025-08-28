@@ -77,7 +77,11 @@ const LeaveBalanceDetail: React.FC<LeaveBalanceDetailsProps> = ({ dialogKey = 'l
         {loading ? (
           <Loader />
         ) : leaveLogs.length === 0 ? (
-          <Typography variant="body">No leave logs found.</Typography>
+          <div className='flex items-center justify-center'>
+            <Typography variant="body" className="text-gray-500">
+              No leave logs
+            </Typography>
+          </div>
         ) : (
           leaveLogs.map((log) => (
             <div key={log.id} className="space-y-4 border rounded-lg py-4">
