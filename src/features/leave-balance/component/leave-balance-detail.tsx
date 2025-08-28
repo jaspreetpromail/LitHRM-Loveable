@@ -117,7 +117,7 @@ const LeaveBalanceDetail: React.FC<LeaveBalanceDetailsProps> = ({ dialogKey = 'l
               </div>
 
               {/* Leave Type */}
-              <div className="flex items-center justify-between px-6">
+              <div className="flex items-center justify-between gap-4 px-6">
                 <Typography variant="body-small" className="font-medium">
                   Leave Type
                 </Typography>
@@ -125,11 +125,15 @@ const LeaveBalanceDetail: React.FC<LeaveBalanceDetailsProps> = ({ dialogKey = 'l
               </div>
 
               {/* Leave Dates */}
-              <div className="flex items-center justify-between border-t pt-4 px-6">
-                <Typography variant="body-small" className="font-medium">
-                  {log.leave.map((l, index) => `Day ${index + 1} — ${l.date}`).join(', ')}
-                </Typography>
-                <Typography variant="table">{log.leave.map((l) => l.dayType).join(', ')}</Typography>
+              <div className="border-t pt-4 px-6">
+                {log.leave.map((l, index) => (
+                  <div key={index} className="flex justify-between py-1">
+                    <Typography variant="body-small" className="font-medium">
+                      Day {index + 1} — {l.date}
+                    </Typography>
+                    <Typography variant="table">{l.dayType}</Typography>
+                  </div>
+                ))}
               </div>
             </div>
           ))

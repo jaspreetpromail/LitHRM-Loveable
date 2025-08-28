@@ -77,6 +77,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
       setLoading(true);
       if (isEditTrue) {
         await update<ValidSchemaFrom, IRLeaveBalanceFrom>('leaveBalances', data?.id, payload);
+        onDialogChange(dialogKey, false);
       } else {
         await create<ValidSchemaFrom, IRLeaveBalanceFrom>('leaveBalances', payload);
       }

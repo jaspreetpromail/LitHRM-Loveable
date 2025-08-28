@@ -99,7 +99,7 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
       if (data) {
         const response = await update<IEditRules, INoticeRule>('leaveRules', data.id, payload);
         if (response) {
-          onDialogChange(dialogKey, false);
+          onDialogChange(dialogKey, false); 
           fetchAgain();
           toast.success('Notice Rule updated successfully');
           form.reset();
