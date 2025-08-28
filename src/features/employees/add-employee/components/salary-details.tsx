@@ -284,7 +284,7 @@ const SalaryDetails = () => {
               ))}
 
               <div className="flex justify-between">
-                <Typography variant="body">Net Amount</Typography>
+                <Typography variant="h5">Net Amount</Typography>
                 <Typography variant="body">₹ {netSalary()}</Typography>
               </div>
             </>
