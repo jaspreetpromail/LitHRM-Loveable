@@ -10,7 +10,7 @@ import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRouteNavigator } from '@/hooks';
 import { create, getById, search, update } from '@/http/generic-api';
-import { useRolesStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IRole } from '@/types/roles';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fragment, useEffect, useState } from 'react';
@@ -18,8 +18,6 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 import Header, { HeaderPageTitle } from '../../shared/header';
-import { IPermission } from '@/types/permissions';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 interface Permission {
   id: string;
@@ -91,7 +89,7 @@ const Permission = () => {
       description: values.description,
       permissions: Array.from(selectedPermissions),
     };
-
+//  
     try {
       const perId = id as string;
       setLoading(true);
@@ -108,17 +106,6 @@ const Permission = () => {
       setLoading(false);
     }
   };
-
-  // const getPermissions = async () => {
-  //   try {
-  //     const response = await search<IPermission>('permissions', {
-  //       serverPaging: false,
-  //     });
-  //     if (response) setUserPermissions(response.items);
-  //   } catch (error) {
-  //     console.error(error);
-  //   }
-  // };
 
   const fetchPermissions = async () => {
     try {
