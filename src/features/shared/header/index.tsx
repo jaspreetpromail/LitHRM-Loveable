@@ -41,21 +41,21 @@ const Header: React.FC<CommonProps> = ({ children }) => {
     refetchPermissions('/employees');
   };
 
-  const UpdateView = async () => {
-    try {
-      setLoading(true);
-      if (!user?.id) return;
+  // const UpdateView = async () => {
+  //   try {
+  //     setLoading(true);
+  //     if (!user?.id) return;
 
-      const payload = { isAdminView: !isAdminView };
-      await update<any, any>(`users/${user.id}/updateView`);
+  //     const payload = { isAdminView: !isAdminView };
+  //     await update<any, any>(`users/${user.id}/updateView`);
 
-      setIsAdminView(!isAdminView);
-    } catch (error) {
-      console.error('Failed to update view:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  //     setIsAdminView(!isAdminView);
+  //   } catch (error) {
+  //     console.error('Failed to update view:', error);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
   return (
     <>
