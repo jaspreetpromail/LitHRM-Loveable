@@ -98,7 +98,9 @@ const Header: React.FC<CommonProps> = ({ children }) => {
                 </DropdownMenuItem>
 
                 {user?.role?.code !== 'EMPLOYEE' && (
-                  <DropdownMenuItem onClick={UpdateView}>
+                  <DropdownMenuItem
+                  //  onClick={UpdateView}
+                   >
                     <Typography variant="small">
                       {isAdminView ? 'Switch to Employee View' : 'Switch to Admin View'}
                     </Typography>
