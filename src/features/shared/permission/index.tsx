@@ -1,12 +1,10 @@
-import LoadingOverlay from '@/components/common/loaders/verfiying-loader';
 import { Typography } from '@/components/common/typography';
-import MainLayout from '@/features/layouts/main-layout';
 import { search } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IPermission } from '@/types/permissions';
 import { Loader2, ShieldCheck } from 'lucide-react';
-import React, { ReactNode, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const PermissionsVerification = () => {
   const { setPermissions } = useUserPermissionsStore();
@@ -66,13 +64,3 @@ const CheckingPermissions = () => {
 };
 
 export default PermissionsVerification;
-
-// const PermissionsVerificationGuardLayout = ({ children }: { children: ReactNode }) => {
-//   return (
-//     <PermissionsVerification>
-//       <MainLayout>{children}</MainLayout>
-//     </PermissionsVerification>
-//   );
-// };
-
-// export { PermissionsVerificationGuardLayout };
