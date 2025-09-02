@@ -19,6 +19,7 @@ import Profile from './components/profile';
 import Logout from './logout';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { update } from '@/http/generic-api';
+import ViewChanger from './components/view-changer';
 
 interface CommonProps {
   children: ReactNode;
@@ -41,21 +42,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
     refetchPermissions('/employees');
   };
 
-  // const UpdateView = async () => {
-  //   try {
-  //     setLoading(true);
-  //     if (!user?.id) return;
 
-  //     const payload = { isAdminView: !isAdminView };
-  //     await update<any, any>(`users/${user.id}/updateView`);
-
-  //     setIsAdminView(!isAdminView);
-  //   } catch (error) {
-  //     console.error('Failed to update view:', error);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
 
   return (
     <>
@@ -98,13 +85,11 @@ const Header: React.FC<CommonProps> = ({ children }) => {
                 </DropdownMenuItem>
 
                 {user?.role?.code !== 'EMPLOYEE' && (
-                  <DropdownMenuItem
-                  //  onClick={UpdateView}
-                   >
-                    <Typography variant="small">
-                      {isAdminView ? 'Switch to Employee View' : 'Switch to Admin View'}
-                    </Typography>
-                  </DropdownMenuItem>
+                 
+                   
+                 
+                 <ViewChanger/>
+                 
                 )}
 
                 {user?.role?.code !== 'SUPER_ADMIN' && (
