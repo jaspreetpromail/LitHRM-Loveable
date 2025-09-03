@@ -38,6 +38,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
 
   const handleExit = () => {
     resetStoreWithoutAuth();
+    setIsAdminView(true)
     access_exit();
     refetchPermissions('/employees');
   };
