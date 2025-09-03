@@ -349,7 +349,7 @@ const AdminLeaveBalance = () => {
       )}
 
         <DeleteLeaveBalance dialogKey="deleteBalance" refetch={fetch} />
-        <AddEditLeaveBalanceForm dialogKey="addEditBalance" disableEmployeeFetch={true} refetch={fetch} />
+        <AddEditLeaveBalanceForm dialogKey="addEditBalance" disableEmployeeFetch={false} refetch={fetch} />
         <LeaveBalanceDetail dialogKey='leave_balance-detail' />
     </Fragment>
   );
