@@ -84,7 +84,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
                   <Typography variant="small">Profile</Typography>
                 </DropdownMenuItem>
 
-                {user?.role?.code !== 'EMPLOYEE' && (
+                {(user?.role?.code !== 'EMPLOYEE' && user?.role.viewAsAdmin) && (
                  
                    
                  

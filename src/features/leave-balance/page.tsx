@@ -25,7 +25,7 @@ import LeaveBalanceDetail from './component/leave-balance-detail';
 const AdminLeaveBalance = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange,dialogs } = useDialogStore();
   const { entities: leaveType, setEntities: setLeaveType } = useLeaveTypeStore();
   const { hasPermission } = useUserPermissionsStore();
   const [isLoading, setLoading] = useState<boolean>(false);
@@ -349,7 +349,7 @@ const AdminLeaveBalance = () => {
       )}
 
         <DeleteLeaveBalance dialogKey="deleteBalance" refetch={fetch} />
-        <AddEditLeaveBalanceForm dialogKey="addEditBalance" disableEmployeeFetch={false} refetch={fetch} />
+     {dialogs["addEditBalance"] &&  <AddEditLeaveBalanceForm dialogKey="addEditBalance" disableEmployeeFetch={false} refetch={fetch} />}
         <LeaveBalanceDetail dialogKey='leave_balance-detail' />
     </Fragment>
   );
