@@ -242,6 +242,9 @@ export const exportFile = async (
     const url = buildUrl(key, { path });
     const response = await axiosInstance.get(url, {
       responseType: 'blob', // Expecting file response
+       headers: {
+        'Content-Type': 'application/json',
+      },
     });
 
     const blob = response.data;

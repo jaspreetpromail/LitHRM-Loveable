@@ -62,7 +62,9 @@ const renderRoutes = (routesArray: RouteConfig[], user: UserModel, isAuthenticat
         ? redirectRoute
         : user && user.role && redirectRoute?.[user.role.code]
           ? redirectRoute[user.role.code]
-          : Paths.LOGIN;
+          : redirectRoute['OTHER']
+            ? Paths.DASHBOARD
+            : Paths.LOGIN;
 
     return (
       <Route
@@ -81,7 +83,6 @@ const renderRoutes = (routesArray: RouteConfig[], user: UserModel, isAuthenticat
 const App = () => {
   const isOnline = useNetwork();
   const { isAuthenticated, user } = useAuthStore();
-  const { loading } = useRefetchPermissions();
 
   return (
     <Router>

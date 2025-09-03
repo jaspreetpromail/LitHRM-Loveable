@@ -6,6 +6,7 @@ import { create } from '@/http/generic-api';
 import { User } from '@/types/employee';
 import { useState } from 'react';
 import LoadingButton from '@/components/common/loading-button';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 interface LogoutProps {
   dialogKey: string;
@@ -15,12 +16,14 @@ const Logout: React.FC<LogoutProps> = ({ dialogKey }) => {
   const store = useAuthStore();
   const { dialogs, onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState(false);
+  const { reset } = useUserPermissionsStore();
 
   const logout = async () => {
     try {
       setLoading(true);
       await create<any, User>('auths/logout', {});
       store.logout();
+      reset();
       onDialogChange(dialogKey, false);
     } catch (error) {
       console.log(error);

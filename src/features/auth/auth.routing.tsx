@@ -35,6 +35,8 @@ export const authRoutes = [
       SUPER_ADMIN: Paths.CLIENTS,
       ORGANIZATION: Paths.DASHBOARD,
       EMPLOYEE: Paths.DASHBOARD,
+      OTHER:Paths.DASHBOARD
+     
     },
   },
   {

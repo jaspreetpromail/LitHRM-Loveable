@@ -1,9 +1,14 @@
 import { resetStore, useAuthStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { decrypt, encrypt } from '@/utils/crypto';
 import { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
 const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
-  request.headers['x-access-Token'] = useAuthStore.getState().session?.accessToken;
+  const state = useAuthStore.getState();
+  request.headers['x-access-Token'] = state.session?.accessToken;
+  const isAdminView = useUserPermissionsStore.getState().isAdminView;
+
+  request.headers['view'] = state.user?.role.code === 'EMPLOYEE' ? 'EMPLOYEE' : isAdminView ? 'ADMIN' : 'EMPLOYEE';
 
   // console.log(import.meta.env.MODE);
 
@@ -16,19 +21,17 @@ const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestCon
   //   }
 
   //   request.headers['x-encrypted'] = 'true';
-     
+
   //   const encrypted = encrypt(JSON.stringify(request.data));
-   
+
   //   request.data = {
   //     data: encrypted.data,
   //     iv: encrypted.iv,
   //   };
 
- 
-
   //   return request;
   // }
- 
+
   return request;
 };
 
@@ -46,10 +49,10 @@ const onResponse = (response: AxiosResponse): AxiosResponse => {
   //       console.error('Decryption failed:', e);
   //     }
   //   }
-    
+
   //   return response;
   // }
- 
+
   return response;
 };
 

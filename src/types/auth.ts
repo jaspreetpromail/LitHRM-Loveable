@@ -2,6 +2,7 @@ interface RoleModel {
   name: string;
   code: string;
   id: string;
+  viewAsAdmin: boolean;
 }
 
 export interface SessionModel {

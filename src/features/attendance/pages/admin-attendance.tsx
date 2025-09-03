@@ -48,16 +48,6 @@ const AdminAttendance = () => {
   const { hasPermission } = useUserPermissionsStore();
   const multiSelect = useMultiSelect(items);
 
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No attendances selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
-
   const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
       toast.error('No attendance selected');

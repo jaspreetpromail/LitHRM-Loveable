@@ -1,17 +1,15 @@
 import CustomDialog from '@/components/common/dialog';
 import Loader from '@/components/common/loaders/loader';
 import { Typography } from '@/components/common/typography';
-import { get, search } from '@/http/generic-api';
-import { useDialogStore } from '@/stores';
+import { get } from '@/http/generic-api';
+import { useDialogStore, useLeaveBalanceStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { useLeaveBalanceStore } from '@/stores';
 import { useEffect, useState } from 'react';
 
 interface LeaveBalanceDetailsProps {
   dialogKey?: string;
 }
 
-// Log interface
 export interface ILeaveBalanceLog {
   id: string;
   leave: {
@@ -27,7 +25,6 @@ export interface ILeaveBalanceLog {
   newBalance: number;
 }
 
-// Paginated API response
 interface ServerPageModel<T> {
   items: T;
   totalRecords: number;
@@ -77,7 +74,11 @@ const LeaveBalanceDetail: React.FC<LeaveBalanceDetailsProps> = ({ dialogKey = 'l
         {loading ? (
           <Loader />
         ) : leaveLogs.length === 0 ? (
-          <Typography variant="body">No leave logs found.</Typography>
+          <div className='flex items-center justify-center'>
+            <Typography variant="body" className="text-gray-500">
+              No leave logs
+            </Typography>
+          </div>
         ) : (
           leaveLogs.map((log) => (
             <div key={log.id} className="space-y-4 border rounded-lg py-4">

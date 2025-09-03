@@ -59,14 +59,6 @@ const EmployeeDetails = () => {
 
   const hasViewPermission = hasPermission('profiles', 'get');
 
-  //   if (!hasViewPermission) {
-  //   return (
-  //     <div className="flex items-center justify-center h-[calc(100dvh-80px)]">
-  //       <Typography variant="body">You do not have permission to view this page.</Typography>
-  //     </div>
-  //   );
-  // }
-
   return (
     <Fragment>
       <Header>
@@ -138,7 +130,7 @@ const EmployeeDetails = () => {
                       onClick={(e) => {
                         e.stopPropagation();
                         deleteActivateDeactivate(
-                          employee?.status === 'deleted'
+                          employee?.status === 'inactive'
                             ? {
                                 id: employee?.user?.id,
                                 status: employee?.user?.status,
@@ -151,7 +143,7 @@ const EmployeeDetails = () => {
                       }}
                     >
                       <Typography variant="small">
-                        {employee?.status === 'deleted' ? 'Activate User' : 'Deactivate User'}
+                        {employee?.status === 'inactive' ? 'Activate User' : 'Deactivate User'}
                       </Typography>
                     </DropdownMenuItem>
                   )}

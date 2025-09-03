@@ -7,6 +7,6 @@ export interface IPermission {
   module: string;
   key: string;
   label: string;
-  type: string;
+  type: string; 
   default: boolean;
 }
