@@ -23,7 +23,7 @@ import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 const AdminCalendar = () => {
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState<boolean>(false);
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();
 
   const {
@@ -142,10 +142,7 @@ const AdminCalendar = () => {
               <tr className="h-12 border-b">
                 {hasPermission('holidays', 'bulkDelete') && (
                   <th className="pl-5 font-thin">
-                    <MultiSelectCheckbox
-                      checked={multiSelect.isAllSelected}
-                      onCheckedChange={multiSelect.toggleAll}
-                    />
+                    <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </th>
                 )}
                 <th className="pl-6 font-thin">On Date</th>
@@ -246,8 +243,8 @@ const AdminCalendar = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <AddEditEvent fetchAgain={fetch} dialogKey="add-edit-event" />
-      <DeleteEvent fetchAgain={fetch} dialogKey="delete-event" />
+      {dialogs['add-edit-event'] && <AddEditEvent fetchAgain={fetch} dialogKey="add-edit-event" />}
+      {dialogs['delete-event'] && <DeleteEvent fetchAgain={fetch} dialogKey="delete-event" />}
     </Fragment>
   );
 };
