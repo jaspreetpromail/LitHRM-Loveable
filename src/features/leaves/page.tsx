@@ -5,7 +5,6 @@ import { useUserPermissionsStore } from '@/stores/user-permissions';
 const LeavePage = () => {
   const { hasPermission, isAdminView } = useUserPermissionsStore();
 
-console.log( hasPermission('leaves', 'create'))
 
 const renderPages = () => {
     if (isAdminView) {

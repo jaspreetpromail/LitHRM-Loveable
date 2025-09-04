@@ -24,7 +24,7 @@ import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 const LeaveNoticeRule = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { action, setAction } = useActionStore();
   const { hasPermission } = useUserPermissionsStore();
   const {
@@ -478,9 +478,9 @@ const LeaveNoticeRule = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <AddEditMaxRule fetchAgain={fetch} dialogKey="add-edit-max-rule" />
-      <AddEditNoticeRule fetchAgain={fetch} dialogKey="add-edit-notice-rule" />
-      <DeleteRule fetchAgain={fetch} dialogKey="delete-rule" />
+      {dialogs['add-edit-max-rule'] && <AddEditMaxRule fetchAgain={fetch} dialogKey="add-edit-max-rule" />}
+      {dialogs['add-edit-notice-rule'] && <AddEditNoticeRule fetchAgain={fetch} dialogKey="add-edit-notice-rule" />}
+      {dialogs['delete-rule'] && <DeleteRule fetchAgain={fetch} dialogKey="delete-rule" />}
     </Fragment>
   );
 };

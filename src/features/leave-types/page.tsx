@@ -23,7 +23,7 @@ import DeleteLeaveType from './components/delete-leave-type';
 const LeaveTypes = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();
   const {
     entities: items,
@@ -295,8 +295,8 @@ const LeaveTypes = () => {
         />
       )}
 
-      <DeleteLeaveType dialogKey="deleteLeave" refetch={fetch} />
-      <AddEditLeaveTypesForm dialogKey="addEditLeave" refetch={fetch} />
+      {dialogs['deleteLeave'] && <DeleteLeaveType dialogKey="deleteLeave" refetch={fetch} />}
+      {dialogs['addEditLeave'] && <AddEditLeaveTypesForm dialogKey="addEditLeave" refetch={fetch} />}
     </Fragment>
   );
 };
