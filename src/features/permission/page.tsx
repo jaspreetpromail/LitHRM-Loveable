@@ -19,7 +19,7 @@ import Pagination from '../shared/pagination';
 import DeletePermission from './components/delete-permission';
 
 const RatingFactors = () => {
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { goToRoute } = useRouteNavigator();
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState<boolean>(false);
@@ -202,7 +202,7 @@ const RatingFactors = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <DeletePermission refetch={fetch} dialogKey="delete-work-shift" />
+      {dialogs['delete-work-shift'] && <DeletePermission refetch={fetch} dialogKey="delete-work-shift" />}
     </Fragment>
   );
 };
