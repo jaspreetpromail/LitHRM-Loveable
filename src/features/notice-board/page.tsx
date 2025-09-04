@@ -17,7 +17,7 @@ import AddNotice from './components/add-notice';
 const AdminNoticeBoard = () => {
   const { filters, setFilters } = useEmployeeStore();
   const { expanded } = useSidebarStore();
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -129,7 +129,7 @@ const AdminNoticeBoard = () => {
           </div>
         ))}
       </div>
-      <AddNotice dialogKey='addNotice'/>
+      {dialogs['addNotice'] && <AddNotice dialogKey="addNotice" />}
     </Fragment>
   );
 };

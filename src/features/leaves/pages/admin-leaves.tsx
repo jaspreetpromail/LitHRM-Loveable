@@ -38,7 +38,7 @@ const AdminLeaves = () => {
   const { expanded } = useSidebarStore();
   const { action, setAction } = useActionStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();
   const [isLoading, setLoading] = useState<boolean>(false);
   const {
@@ -57,7 +57,7 @@ const AdminLeaves = () => {
   } = useLeaveStore();
 
   const multiSelect = useMultiSelect(entities);
-  
+
   const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
       toast.error('No leaves selected');
@@ -474,10 +474,10 @@ const AdminLeaves = () => {
       ) : (
         <Loader />
       )}
-      <EmployeeLeaveDetails dialogKey="detailLeaves" />
-      <AddLeave refetch={fetch} dialogKey="add-leave" />
-      <DeleteLeave fetchAgain={fetch} dialogKey="deleteLeave" />
-      <LeaveAction fetchAgain={fetch} dialogKey="leaveAction" />
+      {dialogs['detailLeaves'] && <EmployeeLeaveDetails dialogKey="detailLeaves" />}
+      {dialogs['add-leave'] && <AddLeave refetch={fetch} dialogKey="add-leave" />}
+      {dialogs['deleteLeave'] && <DeleteLeave fetchAgain={fetch} dialogKey="deleteLeave" />}
+      {dialogs['leaveAction'] && <LeaveAction fetchAgain={fetch} dialogKey="leaveAction" />}
     </Fragment>
   );
 };

@@ -25,7 +25,7 @@ const AdminPolicies: React.FC = () => {
   const { expanded } = useSidebarStore();
   const user = useAuthStore((store) => store.user);
   const role = user?.role?.code;
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
 
@@ -149,10 +149,7 @@ const AdminPolicies: React.FC = () => {
               <tr className="h-12 border-b">
                 {hasPermission('policies', 'bulkDelete') && (
                   <th className="pl-5 font-thin">
-                    <MultiSelectCheckbox
-                      checked={multiSelect.isAllSelected}
-                      onCheckedChange={multiSelect.toggleAll}
-                    />
+                    <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </th>
                 )}
                 <th className="pl-10 font-thin w-2/6">Name</th>
@@ -254,7 +251,7 @@ const AdminPolicies: React.FC = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <DeletePolicy fetchAgain={fetch} dialogKey="deletePolicy" />
+      {dialogs['deletePolicy'] && <DeletePolicy fetchAgain={fetch} dialogKey="deletePolicy" />}
     </Fragment>
   );
 };

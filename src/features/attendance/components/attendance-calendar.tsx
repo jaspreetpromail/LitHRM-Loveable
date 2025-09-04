@@ -31,7 +31,7 @@ const AttendanceCalendar = () => {
   const { entities: holidays, setEntities: setHolidays } = useHolidaysStore();
   const [isLoading, setLoading] = useState<boolean>(false);
   const [employeeId, setEmployeeId] = useState<string>('');
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();
 
   const fetchEmployee = async () => {
@@ -56,7 +56,7 @@ const AttendanceCalendar = () => {
 
   const fetch = async (id: string) => {
     try {
-       if (!hasPermission('attendances', 'search')) {
+      if (!hasPermission('attendances', 'search')) {
         return;
       }
       setLoading(true);
@@ -79,10 +79,10 @@ const AttendanceCalendar = () => {
     const month = parseFloat(dateUtil(new Date()).format('M'));
 
     const startOfMonth = new Date(year, month - 1, 1, 0, 0, 0, 0);
-    const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999); 
+    const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999);
 
     try {
-       if (!hasPermission('leaves', 'search')) {
+      if (!hasPermission('leaves', 'search')) {
         return;
       }
       setLoading(true);
@@ -374,7 +374,7 @@ const AttendanceCalendar = () => {
           <LegendItem color="bg-blue-300" label="Holidays" />
         </div>
       </div>
-      <AttendanceDetails dialogKey="attendance-details" />
+      {dialogs['attendance-details'] && <AttendanceDetails dialogKey="attendance-details" />}
     </Fragment>
   );
 };

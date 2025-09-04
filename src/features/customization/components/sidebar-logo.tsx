@@ -2,7 +2,6 @@ import { Typography } from '@/components/common/typography';
 import { useThemeStore } from '@/stores/theme';
 import { Upload, X } from 'lucide-react';
 import { useEffect, useRef, useState, Fragment } from 'react';
-import toast from 'react-hot-toast';
 
 interface SidebarLogoProps {
   onFilesChange: (files: File[]) => void;

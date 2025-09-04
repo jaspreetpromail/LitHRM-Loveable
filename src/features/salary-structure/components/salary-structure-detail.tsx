@@ -17,7 +17,7 @@ import { useUserPermissionsStore } from '@/stores/user-permissions';
 const SalaryStructureDetail = () => {
   const { id } = useParams();
   const { expanded } = useSidebarStore();
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const [salaryStructureTypes, setSalaryStructureTypes] = useState<ISalaryStructure | null>(null);
   const { hasPermission } = useUserPermissionsStore();
@@ -169,8 +169,10 @@ const SalaryStructureDetail = () => {
           </table>
         </div>
       )}
-      <AddEditComponents refetch={fetch} dialogKey="add-edit-components" />
-      <DeleteComponents fetchAgain={fetch} dialogKey="delete-salary-structure" />
+      {dialogs['add-edit-components'] && <AddEditComponents refetch={fetch} dialogKey="add-edit-components" />}
+      {dialogs['delete-salary-structure'] && (
+        <DeleteComponents fetchAgain={fetch} dialogKey="delete-salary-structure" />
+      )}
     </Fragment>
   );
 };

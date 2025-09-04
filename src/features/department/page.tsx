@@ -21,7 +21,7 @@ import toast from 'react-hot-toast';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const Department = () => {
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { expanded } = useSidebarStore();
   const [loadingDepartments, setLoadingDepartments] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
@@ -256,9 +256,9 @@ const Department = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <EditDepartment fetchAgain={fetchAgain} dialogKey="editDepartment" />
-      <DeleteDepartment fetchAgain={fetchAgain} dialogKey="deleteDepartment" />
-      <AddDepartment fetchAgain={fetchAgain} dialogKey="addDepartment" />
+      {dialogs['editDepartment'] && <EditDepartment fetchAgain={fetchAgain} dialogKey="editDepartment" />}
+      {dialogs['deleteDepartment'] && <DeleteDepartment fetchAgain={fetchAgain} dialogKey="deleteDepartment" />}
+      {dialogs['addDepartment'] && <AddDepartment fetchAgain={fetchAgain} dialogKey="addDepartment" />}
     </Fragment>
   );
 };

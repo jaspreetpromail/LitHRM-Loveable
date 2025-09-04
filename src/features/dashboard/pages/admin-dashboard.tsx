@@ -12,7 +12,6 @@ import LeaveAction from '@/features/leaves/components/leave-action';
 import { useActionStore } from '@/features/leaves/components/toggle-store';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { search } from '@/http/generic-api';
-
 import { useAuthStore, useDialogStore, useLeavePendigsStore, useLeaveStore } from '@/stores';
 import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
@@ -65,7 +64,7 @@ const AdminDashboard = () => {
   const { entities: leaves, setEntities, reset } = useLeaveStore();
   const { entities, setEntities: setPendingEntities, reset: restPending } = useLeavePendigsStore();
   const { action, setAction } = useActionStore();
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
 
@@ -203,9 +202,7 @@ const AdminDashboard = () => {
                             </Avatar>
                             <div className="flex flex-col">
                               <span className="text-xs font-bold w-max">{leave?.profile?.employeeId}</span>
-                              <span className="text-xs text-[#5c5b5b] w-max">
-                                {leave?.profile?.fullName || 'N/A'}
-                              </span>
+                              <span className="text-xs text-[#5c5b5b] w-max">{leave?.profile?.fullName || 'N/A'}</span>
                             </div>
                           </div>
                         </td>
@@ -281,9 +278,7 @@ const AdminDashboard = () => {
                             </Avatar>
                             <div className="flex flex-col">
                               <span className="text-xs font-bold w-max">{leave?.profile?.employeeId}</span>
-                              <span className="text-xs text-[#5c5b5b] w-max">
-                                {leave?.profile?.fullName || 'N/A'}
-                              </span>
+                              <span className="text-xs text-[#5c5b5b] w-max">{leave?.profile?.fullName || 'N/A'}</span>
                             </div>
                           </div>
                         </td>
@@ -430,10 +425,10 @@ const AdminDashboard = () => {
           </div> */}
         </div>
       </div>
-      <CheckInOut dialogKey="checkInOut" />
-      <NotificationsList dialogKey="notificationsList" />
-      <DeleteLeave fetchAgain={fetchAgain} dialogKey="deleteLeave" />
-      <LeaveAction fetchAgain={fetchAgain} dialogKey="leaveAction" />
+      {dialogs['checkInOut'] && <CheckInOut dialogKey="checkInOut" />}
+      {dialogs['notificationsList'] && <NotificationsList dialogKey="notificationsList" />}
+      {dialogs['deleteLeave'] && <DeleteLeave fetchAgain={fetchAgain} dialogKey="deleteLeave" />}
+      {dialogs['leaveAction'] && <LeaveAction fetchAgain={fetchAgain} dialogKey="leaveAction" />}
     </Fragment>
   );
 };

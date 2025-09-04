@@ -1,6 +1,5 @@
 import LoadingButton from '@/components/common/loading-button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useRouteNavigator } from '@/hooks';
 import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
 import { useState } from 'react';
@@ -28,7 +27,6 @@ const DeletePlan: React.FC<DeletePlanProps> = ({ dialogKey, refetch }) => {
       setLoading(false);
     }
   };
-
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>

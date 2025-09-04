@@ -11,7 +11,6 @@ import toast from 'react-hot-toast';
 import { useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import { z } from 'zod';
-import ProgressDots from './progress-dots';
 import {
   DropdownMenu,
   DropdownMenuContent,

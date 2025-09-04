@@ -28,7 +28,7 @@ import EmployeeLeaveDetails from '../components/employee-leave-detail';
 const EmployeeLeaves = () => {
   const { expanded } = useSidebarStore();
   const { action, setAction } = useActionStore();
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
   const store = useAuthStore();
   const { hasPermission } = useUserPermissionsStore();
@@ -365,9 +365,9 @@ const EmployeeLeaves = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <EmployeeLeaveDetails dialogKey="detailLeave" />
-      <EmployeeCreateLeave dialogKey="createLeave" refetch={fetch} />
-      <EmployeeDeleteLeave dialogKey="deleteLeave" fetchAgain={fetch} />
+      {dialogs["detailLeave"]&&<EmployeeLeaveDetails dialogKey="detailLeave" />}
+      {dialogs["createLeave"] && <EmployeeCreateLeave dialogKey="createLeave" refetch={fetch} />}
+      {dialogs["deleteLeave"]&&<EmployeeDeleteLeave dialogKey="deleteLeave" fetchAgain={fetch} />}
     </Fragment>
   );
 };

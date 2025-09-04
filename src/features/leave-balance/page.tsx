@@ -25,7 +25,7 @@ import LeaveBalanceDetail from './component/leave-balance-detail';
 const AdminLeaveBalance = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
-  const { onDialogChange,dialogs } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { entities: leaveType, setEntities: setLeaveType } = useLeaveTypeStore();
   const { hasPermission } = useUserPermissionsStore();
   const [isLoading, setLoading] = useState<boolean>(false);
@@ -141,9 +141,8 @@ const AdminLeaveBalance = () => {
     }
   };
   const leaveBalanceDetail = (item: ILeaveBalance) => {
-      onDialogChange('leave_balance-detail', true, item);
-    };
-
+    onDialogChange('leave_balance-detail', true, item);
+  };
 
   useEffect(() => {
     fetchLeaveType();
@@ -232,7 +231,7 @@ const AdminLeaveBalance = () => {
                 </tr>
               </thead>
               <tbody>
-                {items?.map((item) => ( 
+                {items?.map((item) => (
                   <tr onClick={() => leaveBalanceDetail(item)} key={item.id} className="hover:bg-[#F2F2F2]">
                     {hasPermission('leaveBalances', 'bulkDelete') && (
                       <td className="pl-5 p-2">
@@ -348,9 +347,11 @@ const AdminLeaveBalance = () => {
         />
       )}
 
-        <DeleteLeaveBalance dialogKey="deleteBalance" refetch={fetch} />
-     {dialogs["addEditBalance"] &&  <AddEditLeaveBalanceForm dialogKey="addEditBalance" disableEmployeeFetch={false} refetch={fetch} />}
-        <LeaveBalanceDetail dialogKey='leave_balance-detail' />
+      {dialogs['deleteBalance'] && <DeleteLeaveBalance dialogKey="deleteBalance" refetch={fetch} />}
+      {dialogs['addEditBalance'] && (
+        <AddEditLeaveBalanceForm dialogKey="addEditBalance" disableEmployeeFetch={false} refetch={fetch} />
+      )}
+      {dialogs['leave_balance-detail'] && <LeaveBalanceDetail dialogKey="leave_balance-detail" />}
     </Fragment>
   );
 };

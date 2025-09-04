@@ -37,7 +37,7 @@ const SALARY_STATUS_NEW = [...SALARY_STATUS, { label: 'All', value: 'all' }];
 const Salary = () => {
   const navigate = useNavigate();
   const { expanded } = useSidebarStore();
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const [isLoading, setLoading] = useState<boolean>(false);
   const { filters, setFilters, setEntities, entities, pageNo, pageSize, reset } = useSalaryStore();
   const { hasPermission } = useUserPermissionsStore();
@@ -319,9 +319,9 @@ const Salary = () => {
       ) : (
         <Loader />
       )}
-      <SalaryDetail dialogKey="salary-detail" />
-      <AddEditSalary refetch={fetch} dialogKey="add-edit-salary" />
-      <DeleteSalary fetchAgain={fetch} dialogKey="delete-salary" />
+      {dialogs['salary-detail'] && <SalaryDetail dialogKey="salary-detail" />}
+      {dialogs['add-edit-salary'] && <AddEditSalary refetch={fetch} dialogKey="add-edit-salary" />}
+      {dialogs['delete-salary'] && <DeleteSalary fetchAgain={fetch} dialogKey="delete-salary" />}
     </Fragment>
   );
 };
