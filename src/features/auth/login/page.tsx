@@ -8,7 +8,6 @@ import { Paths } from '@/constants';
 import { useRefetchPermissions } from '@/hooks/permissions';
 import { create } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
-import { useThemeStore } from '@/stores/theme';
 import { AuthModel } from '@/types/auth';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fragment, useState } from 'react';
