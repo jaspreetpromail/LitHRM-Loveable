@@ -33,7 +33,7 @@ const Clients = () => {
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const { expanded } = useSidebarStore();
   const { entities, filters, setFilters, setEntities, pageNo, pageSize } = useClientsStore();
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { access_login, user } = useAuthStore();
   const { goToRoute } = useRouteNavigator();
   const onSearch = (value: string) => {
@@ -244,10 +244,10 @@ const Clients = () => {
       ) : (
         <Loader />
       )}
-      <ActiveClient fetch={fetch} dialogKey="Active-client" />
-      <AddEditClient fetchAgain={fetch} dialogKey="add-edit-client" />
-      <DeleteClient fetch={fetch} dialogKey="delete-client" />
-      <ResetPassword dialogKey="change-password" />
+      {dialogs['Active-client'] && <ActiveClient fetch={fetch} dialogKey="Active-client" />}
+      {dialogs['add-edit-client'] && <AddEditClient fetchAgain={fetch} dialogKey="add-edit-client" />}
+      {dialogs['delete-client'] && <DeleteClient fetch={fetch} dialogKey="delete-client" />}
+      {dialogs['change-password'] && <ResetPassword dialogKey="change-password" />}
     </Fragment>
   );
 };
