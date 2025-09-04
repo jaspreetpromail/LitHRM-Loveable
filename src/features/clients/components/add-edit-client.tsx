@@ -39,7 +39,7 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
     defaultValues: {
       fullName: '',
       companyName: '',
-      hostName:'',
+      hostName: '',
       email: '',
       plan: '',
       password: '',
@@ -58,7 +58,7 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
         const response = await update<any, any>('organizations', data?.id, payload);
         if (response) {
           toast.success('Organization updated successfully');
-          onDialogChange(dialogKey, false); 
+          onDialogChange(dialogKey, false);
           form.reset();
           fetchAgain();
         }

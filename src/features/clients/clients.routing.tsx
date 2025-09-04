@@ -17,8 +17,7 @@ export const clientsRoutes = [
     path: Paths.CLIENTS,
     element: <ClientsPage />,
     layout: MainLayout,
-    guard: (user: UserModel, isAuthenticated: boolean) =>
-      isAuthenticated,
+    guard: (user: UserModel, isAuthenticated: boolean) => isAuthenticated,
     redirectRoute: Paths.LOGIN,
   },
 ];
