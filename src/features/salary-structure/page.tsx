@@ -77,7 +77,7 @@ const SalaryStructure = () => {
   // };
 
   const { expanded } = useSidebarStore();
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const navigate = useNavigate();
   const { hasPermission } = useUserPermissionsStore();
@@ -173,10 +173,7 @@ const SalaryStructure = () => {
             <tr className="h-12 border-b">
               {hasPermission('salaryStructureTypes', 'bulkDelete') && (
                 <th className="pl-5 font-thin">
-                  <MultiSelectCheckbox
-                    checked={multiSelect.isAllSelected}
-                    onCheckedChange={multiSelect.toggleAll}
-                  />
+                  <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                 </th>
               )}
               <th className="pl-5 font-thin">Name</th>
@@ -275,8 +272,12 @@ const SalaryStructure = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <AddEditSalaryStructure refetch={fetch} dialogKey="add-edit-salary-structure" />
-      <DeleteSalaryStructure fetchAgain={fetchAgain} dialogKey="delete-salary-structure" />
+      {dialogs['add-edit-salary-structure'] && (
+        <AddEditSalaryStructure refetch={fetch} dialogKey="add-edit-salary-structure" />
+      )}
+      {dialogs['delete-salary-structure'] && (
+        <DeleteSalaryStructure fetchAgain={fetchAgain} dialogKey="delete-salary-structure" />
+      )}
     </Fragment>
   );
 };
