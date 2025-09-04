@@ -62,7 +62,7 @@ const EmployeeDashboard = () => {
   const { entities: leaves, setEntities, reset } = useLeaveStore();
   const { entities, setEntities: setPendingEntities, reset: resetPending } = useLeavePendigsStore();
   const { action, setAction } = useActionStore();
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
   const user = useAuthStore((store) => store.user);
@@ -148,7 +148,6 @@ const EmployeeDashboard = () => {
           <img onClick={notificationsList} src="/images/ic_notify.svg" className="h-4 w-4 mr-2" />
         </div>
       </Header>
-
       <div className="lg:flex  bg-white overflow-y-scroll no-scrollbar">
         <div className="flex-[1.3]">
           <div className="flex flex-col md:flex-row p-2 justify-between items-center bg-gradient-to-b from-primary-light to-primary text-white px-5 rounded-3xl mb-4">
@@ -198,9 +197,7 @@ const EmployeeDashboard = () => {
                             </Avatar>
                             <div className="flex flex-col">
                               <span className="text-xs font-bold w-max">{leave?.profile?.employeeId}</span>
-                              <span className="text-xs text-[#5c5b5b] w-max">
-                                {leave?.profile?.fullName || 'N/A'}
-                              </span>
+                              <span className="text-xs text-[#5c5b5b] w-max">{leave?.profile?.fullName || 'N/A'}</span>
                             </div>
                           </div>
                         </td>
@@ -276,9 +273,7 @@ const EmployeeDashboard = () => {
                             </Avatar>
                             <div className="flex flex-col">
                               <span className="text-xs font-bold w-max">{leave?.profile?.employeeId}</span>
-                              <span className="text-xs text-[#5c5b5b] w-max">
-                                {leave?.profile?.fullName || 'N/A'}
-                              </span>
+                              <span className="text-xs text-[#5c5b5b] w-max">{leave?.profile?.fullName || 'N/A'}</span>
                             </div>
                           </div>
                         </td>
@@ -425,10 +420,10 @@ const EmployeeDashboard = () => {
           </div> */}
         </div>
       </div>
-      <CheckInOut dialogKey="checkInOut" />
-      <NotificationsList dialogKey="notificationsList" />
-      <DeleteLeave fetchAgain={fetchAgain} dialogKey="deleteLeave" />
-      <LeaveAction fetchAgain={fetchAgain} dialogKey="leaveAction" />
+      {dialogs["checkInOut"]&& <CheckInOut dialogKey="checkInOut" />}
+      {dialogs["notificationsList"]&& <NotificationsList dialogKey="notificationsList" />}
+      {dialogs["deleteLeave"]&& <DeleteLeave fetchAgain={fetchAgain} dialogKey="deleteLeave" />}
+      {dialogs["leaveAction"]&& <LeaveAction fetchAgain={fetchAgain} dialogKey="leaveAction" />}
     </Fragment>
   );
 };
