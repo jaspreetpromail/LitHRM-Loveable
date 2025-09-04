@@ -28,7 +28,7 @@ const Timelines = () => {
   } = useTimelinesStore();
   const { expanded } = useSidebarStore();
   const { requestLoading: isLoading } = useLoadingStore();
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
 
   const onSearch = (value: string) => {
     setFilters({ search: value });
@@ -129,18 +129,10 @@ const Timelines = () => {
 
                     <td className="p-2 text-end">
                       <div className="flex gap-4">
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-primary"
-                        >
+                        <Button size={'sm'} variant={'outline'} className="border-primary">
                           <Edit size={16} />
                         </Button>
-                        <Button
-                          size={'sm'}
-                          variant={'outline'}
-                          className="border-red-500 text-red-500"
-                        >
+                        <Button size={'sm'} variant={'outline'} className="border-red-500 text-red-500">
                           <Trash size={16} />
                         </Button>
                       </div>
@@ -163,7 +155,7 @@ const Timelines = () => {
       ) : (
         <Loader />
       )}
-      <SelectProject dialogKey="selectProject" />
+      {dialogs['selectProject'] && <SelectProject dialogKey="selectProject" />}
     </Fragment>
   );
 };
