@@ -1,7 +1,7 @@
 import { Typography } from '@/components/common/typography';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { getById } from '@/http/generic-api';
-import { useCardsStore, useDialogStore, useSidebarStore, useTaskStore } from '@/stores';
+import {  useSidebarStore, useTaskStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import cn from '@/utils/cn';
 import { Fragment, useEffect, useState } from 'react';

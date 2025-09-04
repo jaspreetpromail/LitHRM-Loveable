@@ -24,7 +24,7 @@ import DeleteJobs from './component/delete-jobs';
 
 const Jobs = () => {
   const { expanded } = useSidebarStore();
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const navigate = useNavigate();
@@ -289,8 +289,8 @@ const Jobs = () => {
           setPageSize={setPageSize}
         />
       )}
-      <AddEditJobs refetch={fetch} dialogKey="add-edit-jobs" />
-      <DeleteJobs refetch={fetch} dialogKey="delete-jobs" />
+      {dialogs['add-edit-jobs'] && <AddEditJobs refetch={fetch} dialogKey="add-edit-jobs" />}
+      {dialogs['delete-jobs'] && <DeleteJobs refetch={fetch} dialogKey="delete-jobs" />}
     </Fragment>
   );
 };
