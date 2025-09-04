@@ -25,7 +25,7 @@ const EmployeeDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { expanded } = useSidebarStore();
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { employee, setEmployee } = useEmployeeStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
@@ -125,7 +125,7 @@ const EmployeeDetails = () => {
                       <Typography variant="small">Edit Profile</Typography>
                     </DropdownMenuItem>
                   )}
-                  {(hasPermission('users', 'activateUser')) && (
+                  {hasPermission('users', 'activateUser') && (
                     <DropdownMenuItem
                       onClick={(e) => {
                         e.stopPropagation();
@@ -238,10 +238,10 @@ const EmployeeDetails = () => {
           <EmployeeManagementTabs id={id || ''} />
         </div>
       )}
-      <SalaryStructure refetch={fetch} dialogKey="salary-structure" />
-      <ChangePassword dialogKey="changePassword" />
-      <AssignRole refetch={fetch} dialogKey="assign-role" />
-      <DeleteActivateDeactivate dialogKey="deleteEmployee" fetch={fetch} />
+      {dialogs['salary-structure'] && <SalaryStructure refetch={fetch} dialogKey="salary-structure" />}
+      {dialogs['changePassword'] && <ChangePassword dialogKey="changePassword" />}
+      {dialogs['assign-role'] && <AssignRole refetch={fetch} dialogKey="assign-role" />}
+      {dialogs['deleteEmployee'] && <DeleteActivateDeactivate dialogKey="deleteEmployee" fetch={fetch} />}
     </Fragment>
   );
 };

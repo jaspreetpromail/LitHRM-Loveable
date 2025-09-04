@@ -49,7 +49,7 @@ const Employees = () => {
     isPrevDisabled,
     setFilters,
   } = useEmployeeStore();
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
   const [loadingEmployees, setLoadingEmployees] = useState<boolean>(false);
   const { expanded } = useSidebarStore();
@@ -418,8 +418,8 @@ const Employees = () => {
           setPageSize={setPageSize}
         />
       )}
-      <UploadFile refetch={fetch} dialogKey="upload-file" />
-      <DeleteEmployee dialogKey="deleteEmployee" fetch={fetch} />
+      {dialogs['upload-file'] && <UploadFile refetch={fetch} dialogKey="upload-file" />}
+      {dialogs['deleteEmployee'] && <DeleteEmployee dialogKey="deleteEmployee" fetch={fetch} />}
     </Fragment>
   );
 };

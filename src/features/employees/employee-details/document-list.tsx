@@ -15,7 +15,7 @@ import DocumentsDetails from './components/documents-detials';
 import UploadDocuments from './components/upload-documents';
 
 const DocumentList = ({ id }: { id: string }) => {
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { entities, setEntities, pageNo, pageSize } = useDocumentsStore();
   const { hasPermission } = useUserPermissionsStore();
@@ -132,9 +132,9 @@ const DocumentList = ({ id }: { id: string }) => {
         )}
       </div>
 
-      <UploadDocuments refetch={fetch} dialogKey="upload-documents" />
-      <DocumentsDetails refetch={fetch} dialogKey="doc-details" />
-      <DeleteDocument refetch={fetch} dialogKey="doc-delete" />
+      {dialogs['upload-documents'] && <UploadDocuments refetch={fetch} dialogKey="upload-documents" />}
+      {dialogs['doc-details'] && <DocumentsDetails refetch={fetch} dialogKey="doc-details" />}
+      {dialogs['doc-delete'] && <DeleteDocument refetch={fetch} dialogKey="doc-delete" />}
     </Fragment>
   );
 };

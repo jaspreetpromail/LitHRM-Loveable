@@ -1,7 +1,5 @@
-import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { useDialogStore } from '@/stores';
-import { useState } from 'react';
 
 interface NotificationsListProps {
   dialogKey: string; 
