@@ -17,7 +17,7 @@ import DeleteRounds from './delete-interview-rounds';
 import FeedbackRating from './feedback-rating';
 
 const Rounds = ({ id }: { id: string }) => {
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { entities: items, setEntities, pageNo, pageSize } = useRoundStore();
   const { hasPermission } = useUserPermissionsStore();
@@ -237,9 +237,9 @@ const Rounds = ({ id }: { id: string }) => {
           </div>
         )}
       </div>
-      <AddEditFeedback refetch={fetch} dialogKey="add-edit-feedback" />
-      <DeleteRounds refetch={fetch} dialogKey="delete-rounds" />
-      <AddEditRounds refetch={fetch} dialogKey="add-edit-Rounds" />
+      {dialogs['add-edit-feedback'] && <AddEditFeedback refetch={fetch} dialogKey="add-edit-feedback" />}
+      {dialogs['delete-rounds'] && <DeleteRounds refetch={fetch} dialogKey="delete-rounds" />}
+      {dialogs['add-edit-Rounds'] && <AddEditRounds refetch={fetch} dialogKey="add-edit-Rounds" />}
     </Fragment>
   );
 };

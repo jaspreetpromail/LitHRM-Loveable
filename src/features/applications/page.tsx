@@ -283,7 +283,7 @@ const Applications = () => {
         />
       )}
       {dialogs['add-edit-applications'] && <AddEditApplications refetch={fetch} dialogKey="add-edit-applications" />}
-      <DeleteApplications refetch={fetch} dialogKey="delete-applications" />
+   {dialogs['delete-applications'] &&    <DeleteApplications refetch={fetch} dialogKey="delete-applications" />}
     </Fragment>
   );
 };
