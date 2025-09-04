@@ -20,7 +20,7 @@ import DeleteWorkShift from './components/delete-work-shift';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const WorkShift = () => {
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
@@ -150,10 +150,7 @@ const WorkShift = () => {
               <tr className="h-12 border-b">
                 {hasPermission('workWeekAndShifts', 'bulkDelete') && (
                   <th className="pl-5 font-thin">
-                    <MultiSelectCheckbox
-                      checked={multiSelect.isAllSelected}
-                      onCheckedChange={multiSelect.toggleAll}
-                    />
+                    <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </th>
                 )}
                 <th className="pl-5 p-2 font-thin">Department</th>
@@ -275,8 +272,8 @@ const WorkShift = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <AddEditWorkShift fetchAgain={fetch} dialogKey="add-edit-work-shift" />
-      <DeleteWorkShift fetchAgain={fetch} dialogKey="delete-work-shift" />
+      {dialogs['add-edit-work-shift'] && <AddEditWorkShift fetchAgain={fetch} dialogKey="add-edit-work-shift" />}
+      {dialogs['delete-work-shift'] && <DeleteWorkShift fetchAgain={fetch} dialogKey="delete-work-shift" />}
     </Fragment>
   );
 };
