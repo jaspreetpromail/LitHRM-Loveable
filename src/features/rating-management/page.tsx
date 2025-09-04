@@ -29,7 +29,7 @@ import toast from 'react-hot-toast';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const RatingManagement = () => {
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { expanded } = useSidebarStore();
   const {
     entities: items,
@@ -265,10 +265,7 @@ const RatingManagement = () => {
               <tr className="h-12 border-b">
                 {hasPermission('departmentRatingFactors', 'bulkDelete') && (
                   <th className="pl-5 font-thin">
-                    <MultiSelectCheckbox
-                      checked={multiSelect.isAllSelected}
-                      onCheckedChange={multiSelect.toggleAll}
-                    />
+                    <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </th>
                 )}
                 <th className="pl-10 font-thin">Factors</th>
@@ -370,9 +367,9 @@ const RatingManagement = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <AddRatings fetchAgain={fetch} dialogKey="addRatings" />
-      <DeleteRatings fetchAgain={fetch} dialogKey="deleteRatings" />
-      <EditRatings fetchAgain={fetch} dialogKey="editRatings" />
+      {dialogs['addRatings'] && <AddRatings fetchAgain={fetch} dialogKey="addRatings" />}
+      {dialogs['deleteRatings'] && <DeleteRatings fetchAgain={fetch} dialogKey="deleteRatings" />}
+      {dialogs['editRatings'] && <EditRatings fetchAgain={fetch} dialogKey="editRatings" />}
     </Fragment>
   );
 };
