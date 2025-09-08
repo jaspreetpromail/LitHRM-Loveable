@@ -25,7 +25,7 @@ import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 const AdminMyRating = () => {
   const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();
 
   const {
@@ -325,9 +325,9 @@ const AdminMyRating = () => {
           setPageSize={setPageSize}
         />
       )}
-      <AddEmployeeRating dialogKey="addEmployeeRating" refetch={fetch} />
-      <DeleteRating refetch={fetch} dialogKey="deleteRating" />
-      {/* <EmployeeMyRating dialogKey="e-rating-details" /> */}
+      {dialogs['addEmployeeRating'] && <AddEmployeeRating dialogKey="addEmployeeRating" refetch={fetch} />}
+      {dialogs['deleteRating'] && <DeleteRating refetch={fetch} dialogKey="deleteRating" />}
+      {/*dialogs['e-rating-details'] && <EmployeeMyRating dialogKey="e-rating-details" /> */}
     </Fragment>
   );
 };

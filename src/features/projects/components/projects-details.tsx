@@ -44,7 +44,7 @@ const ProjectsDetails = () => {
   const [loading, setLoading] = useState(false);
   const { id } = useParams();
   const [project, setProject] = useState<Project | null>(null);
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange ,dialogs} = useDialogStore();
   const { action, setAction } = useActionStore();
   const projectId = useParams<{ id: string }>().id!;
   const [viewType, setViewType] = useState<'list' | 'card'>('list');
@@ -532,11 +532,11 @@ const ProjectsDetails = () => {
         )}
       </div>
 
-      <AddEditProjects dialogKey="add-edit-projects" fetchAgain={fetchProjects} />
-      <AddEditTask dialogKey="add-edit-task" fetchAgain={fetchTask} />
-      <DeleteTask dialogKey="delete-task" fetch={fetchTask} />
-      <DeleteProjects dialogKey="deleteProjects" fetchAgain={fetchProjects} />
-      <DeleteCard dialogKey="delete-card" fetch={fetchCards} />
+    { dialogs["add-edit-projects"]&& <AddEditProjects dialogKey="add-edit-projects" fetchAgain={fetchProjects} />}
+  { dialogs["add-edit-task"]&&   <AddEditTask dialogKey="add-edit-task" fetchAgain={fetchTask} />}
+     {dialogs["delete-task"]&& <DeleteTask dialogKey="delete-task" fetch={fetchTask} />}
+      {dialogs["deleteProjects"]&&<DeleteProjects dialogKey="deleteProjects" fetchAgain={fetchProjects} />}
+  {  dialogs["delete-card"]&&  <DeleteCard dialogKey="delete-card" fetch={fetchCards} />}
     </Fragment>
   );
 };

@@ -13,10 +13,13 @@ import { useRefetchPermissions } from '@/hooks/permissions';
 import { resetStoreWithoutAuth } from '@/stores';
 import { useAuthStore } from '@/stores/auth';
 import { useDialogStore } from '@/stores/dialog';
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 import EmployeeChangePassword from './components/employee-change-password';
 import Profile from './components/profile';
 import Logout from './logout';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { update } from '@/http/generic-api';
+import ViewChanger from './components/view-changer';
 
 interface CommonProps {
   children: ReactNode;
@@ -25,8 +28,9 @@ interface CommonProps {
 const Header: React.FC<CommonProps> = ({ children }) => {
   const { onDialogChange } = useDialogStore();
   const { refetchPermissions } = useRefetchPermissions();
-
+  const { isAdminView, setIsAdminView } = useUserPermissionsStore();
   const { user, admin_session, access_exit } = useAuthStore();
+  const [loading, setLoading] = useState(false);
 
   const handleLogoutClick = () => {
     onDialogChange('logout', true);
@@ -34,9 +38,12 @@ const Header: React.FC<CommonProps> = ({ children }) => {
 
   const handleExit = () => {
     resetStoreWithoutAuth();
+    setIsAdminView(true)
     access_exit();
     refetchPermissions('/employees');
   };
+
+
 
   return (
     <>
@@ -74,12 +81,18 @@ const Header: React.FC<CommonProps> = ({ children }) => {
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem
-                 onClick={() => onDialogChange('profile', true)}
-                  // onClick={()=>Navigate()}
-                  >
+                <DropdownMenuItem onClick={() => onDialogChange('profile', true)}>
                   <Typography variant="small">Profile</Typography>
                 </DropdownMenuItem>
+
+                {(user?.role?.code !== 'EMPLOYEE' && user?.role.viewAsAdmin) && (
+                 
+                   
+                 
+                 <ViewChanger/>
+                 
+                )}
+
                 {user?.role?.code !== 'SUPER_ADMIN' && (
                   <DropdownMenuItem onClick={() => onDialogChange('emp-change-password', true, { id: user?.id })}>
                     <Typography variant="small">Change Password</Typography>

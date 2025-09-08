@@ -24,7 +24,7 @@ import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const Projects = () => {
   const { expanded } = useSidebarStore();
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const navigate = useNavigate();
   const { hasPermission } = useUserPermissionsStore();
   const [loading, setLoading] = useState<boolean>(false);
@@ -166,10 +166,7 @@ const Projects = () => {
             <tr className="h-12 border-b w-max">
               {hasPermission('projects', 'bulkDelete') && (
                 <th className="pl-5 font-thin">
-                  <MultiSelectCheckbox
-                    checked={multiSelect.isAllSelected}
-                    onCheckedChange={multiSelect.toggleAll}
-                  />
+                  <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                 </th>
               )}
               <th className="pl-5 p-2 font-thin">Project Code</th>
@@ -270,8 +267,8 @@ const Projects = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <AddEditProjects fetchAgain={fetch} dialogKey="add-edit-projects" />
-      <DeleteProjects fetchAgain={fetch} dialogKey="delete-projects" />
+      {dialogs['add-edit-projects'] && <AddEditProjects fetchAgain={fetch} dialogKey="add-edit-projects" />}
+      {dialogs['delete-projects'] && <DeleteProjects fetchAgain={fetch} dialogKey="delete-projects" />}
     </Fragment>
   );
 };

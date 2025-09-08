@@ -1,25 +1,20 @@
-import { useAuthStore } from '@/stores';
 import AdminLeaves from './pages/admin-leaves';
-import EmployeeLeaveApply from './pages/employee-leave-apply';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import EmployeeLeaves from './pages/employee-leave-apply';
+import { useAuthStore } from '@/stores';
 
 const LeavePage = () => {
-  const { hasPermission } = useUserPermissionsStore();
+  const { hasPermission, isAdminView } = useUserPermissionsStore();
+  const { user}=useAuthStore()
 
-console.log( hasPermission('leaves', 'create'))
+  const renderPages = () => {
+    if (isAdminView && user?.role.code!=="EMPLOYEE") {
+      return <AdminLeaves />;
+    } else {
+      return hasPermission('leaves', 'create') ? <EmployeeLeaves /> : <div>NO ACCESS</div>;
+    }
+  };
 
-const renderPages = () => {
-  switch (true) {
-    case hasPermission('leaves', 'create') && hasPermission('leaves', 'createLeaveByAdmin'):
-      return <AdminLeaves />;
-      case hasPermission('leaves', 'create'):
-      return <EmployeeLeaveApply />;
-    case hasPermission('leaves', 'createLeaveByAdmin'):
-      return <AdminLeaves />;
-    default:
-      return <div>NO ACCESS</div>;
-  }
-};
 
 
   return <>{renderPages()}</>;

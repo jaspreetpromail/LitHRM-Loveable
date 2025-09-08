@@ -23,7 +23,7 @@ export interface IAssets {
 }
 
 const Assets = ({ id }: { id: string }) => {
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { entities, setEntities, pageNo, pageSize } = useAssetsStore();
   const { hasPermission } = useUserPermissionsStore();
@@ -142,8 +142,8 @@ const Assets = ({ id }: { id: string }) => {
           </div>
         )}
       </div>
-      <DeleteAssets refetch={fetch} dialogKey="delete-assets" />
-      <AddEditAssetAllocation dialogKey="add-assets" refetch={fetch} />
+      {dialogs['delete-assets'] && <DeleteAssets refetch={fetch} dialogKey="delete-assets" />}
+      {dialogs['add-assets'] && <AddEditAssetAllocation dialogKey="add-assets" refetch={fetch} />}
     </Fragment>
   );
 };

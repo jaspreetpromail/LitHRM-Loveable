@@ -21,7 +21,7 @@ import toast from 'react-hot-toast';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const Values = () => {
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
@@ -171,10 +171,7 @@ const Values = () => {
               <tr className="h-12 border-b">
                 {hasPermission('ratingValues', 'bulkDelete') && (
                   <th className="pl-5 font-thin">
-                    <MultiSelectCheckbox
-                      checked={multiSelect.isAllSelected}
-                      onCheckedChange={multiSelect.toggleAll}
-                    />
+                    <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </th>
                 )}
                 <th className="pl-10 font-thin">Name</th>
@@ -258,9 +255,9 @@ const Values = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <EditValue fetchAgain={fetch} dialogKey="editValue" />
-      <AddValue fetchAgain={fetch} dialogKey="addValue" />
-      <DeleteValue fetchAgain={fetch} dialogKey="deleteValue" />
+      {dialogs['editValue'] && <EditValue fetchAgain={fetch} dialogKey="editValue" />}
+      {dialogs['addValue'] && <AddValue fetchAgain={fetch} dialogKey="addValue" />}
+      {dialogs['deleteValue'] && <DeleteValue fetchAgain={fetch} dialogKey="deleteValue" />}
     </Fragment>
   );
 };

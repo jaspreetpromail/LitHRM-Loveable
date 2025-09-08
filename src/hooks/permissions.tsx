@@ -8,7 +8,7 @@ export const useRefetchPermissions = () => {
   const [loading, setLoading] = useState(false);
 
   const refetchPermissions = async (redirectRoute?: string) => {
-    try {
+    try { 
       setLoading(true);
 
       const response = await search<IPermission>('permissions', {

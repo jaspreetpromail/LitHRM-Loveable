@@ -30,7 +30,7 @@ const plans = () => {
   } = usePlansStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { expanded } = useSidebarStore();
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange,dialogs } = useDialogStore();
   const { goToRoute } = useRouteNavigator();
 
   const onSearch = (value: string) => {
@@ -141,8 +141,8 @@ const plans = () => {
           </table>
         </div>
       </Fragment>
-      <AddEditPlan fetchAgain={fetch} dialogKey="add-edit-plan" />
-      <DeletePlan refetch={fetch} dialogKey='delete-plan'/>
+    {dialogs["add-edit-plan"] && <AddEditPlan fetchAgain={fetch} dialogKey="add-edit-plan" />}
+   { dialogs["delete-plan"] &&   <DeletePlan refetch={fetch} dialogKey='delete-plan'/>}
     </Fragment>
   );
 };

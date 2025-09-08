@@ -23,7 +23,7 @@ export interface IAssets {
 }
 
 const Incentives = ({ id }: { id: string }) => {
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { entities, setEntities, pageNo, pageSize } = useIncentivesStore();
   const { hasPermission } = useUserPermissionsStore();
@@ -128,8 +128,8 @@ const Incentives = ({ id }: { id: string }) => {
           </div>
         )}
       </div>
-      <DeleteIncentive refetch={fetch} dialogKey="delete-incentive" />
-      <AddEditIncentive refetch={fetch} dialogKey="add-edit-incentive" />
+      {dialogs['delete-incentive'] && <DeleteIncentive refetch={fetch} dialogKey="delete-incentive" />}
+      {dialogs['add-edit-incentive'] && <AddEditIncentive refetch={fetch} dialogKey="add-edit-incentive" />}
     </Fragment>
   );
 };

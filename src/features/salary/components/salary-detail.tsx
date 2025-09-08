@@ -16,7 +16,7 @@ interface salaryDetailsProps {
 
 const SalaryDetail: React.FC<salaryDetailsProps> = ({ dialogKey }) => {
   const { dialogs, data } = useDialogStore();
-    const { hasPermission } = useUserPermissionsStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const [loading, setLoading] = useState<boolean>(false);
   const [salaryData, setSalaryData] = useState<ISalary | null>(null);

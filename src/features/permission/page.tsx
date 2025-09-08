@@ -1,10 +1,12 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
 import SEO from '@/components/common/seo';
+import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { Paths } from '@/constants';
 import { useRouteNavigator } from '@/hooks';
-import { search } from '@/http/generic-api';
+import { search, update } from '@/http/generic-api';
 import { useDialogStore, usePermissionsStore, useSidebarStore } from '@/stores';
 import { Role } from '@/types/employee';
 import cn from '@/utils/cn';
@@ -17,10 +19,11 @@ import Pagination from '../shared/pagination';
 import DeletePermission from './components/delete-permission';
 
 const RatingFactors = () => {
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { goToRoute } = useRouteNavigator();
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState<boolean>(false);
+  const [isAdminView, setIsAdminView] = useState<string[] | null>(null);
   const {
     entities: items,
     pageNo,
@@ -51,11 +54,23 @@ const RatingFactors = () => {
       });
       if (response) {
         setEntities(response);
+
+        const roleIds = response.items.filter((item) => item.viewAsAdmin).map((item) => item.id);
+
+        setIsAdminView(roleIds);
       }
     } catch (error) {
       console.error('Error', error);
     } finally {
       setLoading(false);
+    }
+  };
+  const handleTogglePermissions = async (roleId: string, value: boolean) => {
+    try {
+      await update<any, any>('roles', roleId, { viewAsAdmin: value });
+      fetch();
+    } catch (err) {
+      console.error(err);
     }
   };
 
@@ -76,7 +91,12 @@ const RatingFactors = () => {
       <SEO title="Roles | Bteam" description="Roles page for Bteam" name="Bteam" type="webapp" />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput className="w-full" onSearch={(value)=>handleFilterChange('search', value)} value={filters?.search} placeholder="Search..." />
+        <DebouncedSearchInput
+          className="w-full"
+          onSearch={(value) => handleFilterChange('search', value)}
+          value={filters?.search}
+          placeholder="Search..."
+        />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-3 items-center ">
           <Button variant="primary" className="w-max" onClick={() => goToRoute(Paths.PERMISSION_ADD)}>
             + Add Role
@@ -102,7 +122,7 @@ const RatingFactors = () => {
             <tbody className="w-max">
               {loading ? (
                 <tr>
-                  <td colSpan={2}>
+                  <td colSpan={3}>
                     <div className="h-96 flex justify-center items-center">
                       <Loader />
                     </div>
@@ -120,7 +140,24 @@ const RatingFactors = () => {
                     </td>
 
                     <td className="pr-8 p-2">
-                      <div className="flex gap-2 justify-end">
+                      <div className="flex gap-2 justify-end items-center">
+                        <div className="flex gap-4 items-center">
+                          <Typography variant="table">View As Admin</Typography>
+                          <Switch
+                            checked={isAdminView?.includes(item.id)}
+                            onCheckedChange={() => {
+                              if (isAdminView?.includes(item.id)) {
+                                // Remove from array if currently included
+                                setIsAdminView(isAdminView.filter((id) => id !== item.id));
+                                handleTogglePermissions(item.id, false);
+                              } else {
+                                // Add to array if not included
+                                setIsAdminView([...(isAdminView || []), item.id]);
+                                handleTogglePermissions(item.id, true);
+                              }
+                            }}
+                          />
+                        </div>
                         <Button
                           size={'sm'}
                           variant={'outline'}
@@ -147,7 +184,7 @@ const RatingFactors = () => {
 
               {items.length === 0 && (
                 <tr>
-                  <td align="center" colSpan={4}>
+                  <td align="center" colSpan={3}>
                     <EntitiesNotFound name="Permissions" />
                   </td>
                 </tr>
@@ -165,7 +202,7 @@ const RatingFactors = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <DeletePermission refetch={fetch} dialogKey="delete-work-shift" />
+      {dialogs['delete-work-shift'] && <DeletePermission refetch={fetch} dialogKey="delete-work-shift" />}
     </Fragment>
   );
 };

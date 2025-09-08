@@ -55,12 +55,22 @@ const useRouteNavigator = () => {
     navigate(`${location.pathname}?${currentParams.toString()}`, { replace: true });
   };
 
+
+    /**
+   * Reload the current route.
+   */
+  const reloadRoute = () => {
+    navigate(0); // React Router v6.4+ supports this
+  };
+
+
   return {
     goToRoute,
     goToPreviousRoute,
     navigateWithState,
     goToRouteWithQueryParams,
     addQueryParams,
+    reloadRoute
   };
 };
 

@@ -23,7 +23,7 @@ import DeleteApplications from './components/delete-applications';
 
 const Applications = () => {
   const { expanded } = useSidebarStore();
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const navigate = useNavigate();
@@ -234,10 +234,7 @@ const Applications = () => {
                       <td align="right" className="p-2 pr-6 text-end">
                         <div className="flex gap-2 justify-end">
                           {hasPermission('applications', 'get') && (
-                            <Button
-                              size={'sm'}
-                              onClick={() => navigate(Paths.APPLICATIONS + '/' + item?.id)}
-                            >
+                            <Button size={'sm'} onClick={() => navigate(Paths.APPLICATIONS + '/' + item?.id)}>
                               View
                             </Button>
                           )}
@@ -285,8 +282,8 @@ const Applications = () => {
           setPageSize={setPageSize}
         />
       )}
-      <AddEditApplications refetch={fetch} dialogKey="add-edit-applications" />
-      <DeleteApplications refetch={fetch} dialogKey="delete-applications" />
+      {dialogs['add-edit-applications'] && <AddEditApplications refetch={fetch} dialogKey="add-edit-applications" />}
+   {dialogs['delete-applications'] &&    <DeleteApplications refetch={fetch} dialogKey="delete-applications" />}
     </Fragment>
   );
 };

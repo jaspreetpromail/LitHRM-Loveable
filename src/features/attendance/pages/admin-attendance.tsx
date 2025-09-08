@@ -42,21 +42,11 @@ const AdminAttendance = () => {
   } = useAttendanceStore();
   const user = useAuthStore((store) => store.user);
   const { expanded } = useSidebarStore();
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const [isLoading, setLoading] = useState<boolean>(false);
   const { entities: employee, setEntities: setEmployee } = useEmployeeStore();
   const { hasPermission } = useUserPermissionsStore();
   const multiSelect = useMultiSelect(items);
-
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No attendances selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
 
   const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
@@ -347,10 +337,10 @@ const AdminAttendance = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <UploadFile refetch={fetch} dialogKey="upload-file" />
-      <AddAttendance fetchAgain={fetch} dialogKey="addAttendance" />
-      <DeleteAttendance fetchAgain={fetch} dialogKey="deleteAttendance" />
-      <EditAttendance fetchAgain={fetch} dialogKey="editAttendance" />
+      {dialogs['upload-file'] && <UploadFile refetch={fetch} dialogKey="upload-file" />}
+      {dialogs['addAttendance'] && <AddAttendance fetchAgain={fetch} dialogKey="addAttendance" />}
+      {dialogs['deleteAttendance'] && <DeleteAttendance fetchAgain={fetch} dialogKey="deleteAttendance" />}
+      {dialogs['editAttendance'] && <EditAttendance fetchAgain={fetch} dialogKey="editAttendance" />}
     </Fragment>
   );
 };

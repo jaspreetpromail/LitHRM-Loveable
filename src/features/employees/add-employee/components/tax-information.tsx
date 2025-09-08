@@ -2,16 +2,9 @@ import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import { Paths } from '@/constants';
-import { create } from '@/http/generic-api';
-import { IEmployee, IUpdate } from '@/types/employee';
-import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AxiosError } from 'axios';
 import { useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 
@@ -25,11 +18,10 @@ const schema = z.object({
 export type TaxInformationInput = z.TypeOf<typeof schema>;
 
 const TaxInformation = () => {
-  const [serachParams] = useSearchParams();
+
   const { taxInfo, setFormData, completeStep } = useAddEmployeeFormStore();
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
-
+ 
   const form = useForm<TaxInformationInput>({
     resolver: zodResolver(schema),
     defaultValues: {

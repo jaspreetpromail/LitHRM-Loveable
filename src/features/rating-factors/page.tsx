@@ -21,7 +21,7 @@ import EditFactor from './components/edit-factor';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const RatingFactors = () => {
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
@@ -171,10 +171,7 @@ const RatingFactors = () => {
               <tr className="h-12 border-b">
                 {hasPermission('ratingFactors', 'bulkDelete') && (
                   <th className="pl-5 font-thin">
-                    <MultiSelectCheckbox
-                      checked={multiSelect.isAllSelected}
-                      onCheckedChange={multiSelect.toggleAll}
-                    />
+                    <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </th>
                 )}
                 <th className="pl-10 font-thin">Factors</th>
@@ -254,9 +251,9 @@ const RatingFactors = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <DeleteFactor fetchAgain={fetch} dialogKey="deleteFactor" />
-      <EditFactor fetchAgain={fetch} dialogKey="editFactor" />
-      <AddFactor fetchAgian={fetch} dialogKey="addFactor" />
+      {dialogs['deleteFactor'] && <DeleteFactor fetchAgain={fetch} dialogKey="deleteFactor" />}
+      {dialogs['editFactor'] && <EditFactor fetchAgain={fetch} dialogKey="editFactor" />}
+      {dialogs['addFactor'] && <AddFactor fetchAgian={fetch} dialogKey="addFactor" />}
     </Fragment>
   );
 };

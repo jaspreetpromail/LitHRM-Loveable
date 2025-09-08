@@ -15,22 +15,22 @@ const DeleteActivateDeactivate: React.FC<DeleteEmployeeProps> = ({ dialogKey, fe
   const { data, dialogs, onDialogChange } = useDialogStore();
   const [isLoading, setLoading] = useState(false);
   const { hasPermission } = useUserPermissionsStore();
-  const isDeleted = data?.status === 'deleted';
-  const action = isDeleted ? 'activate' : 'delete';
+  const isinactive = data?.status === 'inactive';
+  const action = isinactive ? 'activate' : 'inactive';
 
-  const titleText = isDeleted ? 'Activate User' : 'Delete User';
-  const confirmText = isDeleted
+  const titleText = isinactive ? 'Activate User' : 'Inactive User';
+  const confirmText = isinactive
     ? 'Are you sure you want to activate this employee?'
-    : 'Are you sure you want to delete this employee?';
+    : 'Are you sure you want to deactivate this employee?';
 
   const handleStatusToggle = async () => {
     if (!hasPermission('users', 'activateUser')) return;
 
     try {
       setLoading(true);
-      const newStatus = isDeleted ? 'active' : 'deleted';
+      const newStatus = isinactive ? 'active' : 'inactive';
       await update<any, any>('users', `${data?.id}/activateUser`, { status: newStatus });
-      toast.success(`User ${isDeleted ? 'activated' : 'deleted'} successfully`);
+      toast.success(`User ${isinactive ? 'activated' : 'inactive'} successfully`);
       onDialogChange(dialogKey, false);
       fetch?.();
     } catch (error) {

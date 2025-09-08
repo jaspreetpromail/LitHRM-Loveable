@@ -1,6 +1,7 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -14,7 +15,7 @@ import {
 import { Paths } from '@/constants';
 import { SALARY_STATUS } from '@/constants/select-options';
 import useMultiSelect from '@/hooks/useMultiSelect';
-import { removeBulk, search } from '@/http/generic-api';
+import { exportFile, get, removeBulk, search } from '@/http/generic-api';
 import { useDialogStore, useSalaryStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ISalary } from '@/types/salary';
@@ -30,14 +31,13 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import AddEditSalary from './components/add-edit-salary';
 import DeleteSalary from './components/delete';
 import SalaryDetail from './components/salary-detail';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const SALARY_STATUS_NEW = [...SALARY_STATUS, { label: 'All', value: 'all' }];
 
 const Salary = () => {
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
   const { expanded } = useSidebarStore();
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const [isLoading, setLoading] = useState<boolean>(false);
   const { filters, setFilters, setEntities, entities, pageNo, pageSize, reset } = useSalaryStore();
   const { hasPermission } = useUserPermissionsStore();
@@ -70,24 +70,6 @@ const Salary = () => {
     }
   };
 
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No salary selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
-
-  const onSelectChange = (value: string) => {
-    if (value === 'All') {
-      setFilters({ ...filters, status: undefined });
-      return;
-    }
-    setFilters({ ...filters, status: value });
-  };
-
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
       if (value === 'all') {
@@ -115,6 +97,20 @@ const Salary = () => {
 
   const salaryDetail = (item: ISalary) => {
     onDialogChange('salary-detail', true, item);
+  };
+
+  const downloadSlip = async (salaryId: string) => {
+    try {
+      if (!hasPermission('salaries', 'get')) return;
+
+      setLoading(true);
+      await exportFile(`salaries/${salaryId}/downloadSlip`, undefined, `salary-slip-${salaryId}.pdf`);
+    } catch (error) {
+      console.error(error);
+      toast.error('Failed to open salary slip');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -195,7 +191,6 @@ const Salary = () => {
                 </tr>
               </thead>
               <tbody>
-              
                 {entities.length > 0 ? (
                   entities?.map((salary: ISalary) => (
                     <tr onClick={() => salaryDetail(salary)} key={salary.id} className="hover:bg-[#F2F2F2]">
@@ -250,7 +245,7 @@ const Salary = () => {
                       <td>
                         <div
                           className={cn(
-                            ' capitalize w-max px-3 py-1 rounded-xl text-xs',
+                            'capitalize w-max px-3 py-1 rounded-xl text-xs',
                             salary.status === 'draft' && 'bg-[#e3e4e4] text-[#52575D]',
                             salary.status === 'reviewed' && 'bg-[#fdcfd4] text-[#F35162]',
                             salary.status === 'paid' && 'bg-green-200 text-green-500',
@@ -281,9 +276,19 @@ const Salary = () => {
                               <img src="/images/options.svg" className="w-4 h-5" alt="action" />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="mr-6 bg-white shadow-lg rounded-lg">
-                              <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
-                                <Typography variant="small">Download Slip</Typography>
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (salary?.id) {
+                                    downloadSlip(salary.id);
+                                  } else {
+                                    toast.error('Invalid salary ID');
+                                  }
+                                }}
+                              >
+                                <Typography variant="small">Downlode Slip</Typography>
                               </DropdownMenuItem>
+
                               {hasPermission('salaries', 'delete') && (
                                 <DropdownMenuItem
                                   onClick={(e) => {
@@ -314,9 +319,9 @@ const Salary = () => {
       ) : (
         <Loader />
       )}
-      <SalaryDetail dialogKey="salary-detail" />
-      <AddEditSalary refetch={fetch} dialogKey="add-edit-salary" />
-      <DeleteSalary fetchAgain={fetch} dialogKey="delete-salary" />
+      {dialogs['salary-detail'] && <SalaryDetail dialogKey="salary-detail" />}
+      {dialogs['add-edit-salary'] && <AddEditSalary refetch={fetch} dialogKey="add-edit-salary" />}
+      {dialogs['delete-salary'] && <DeleteSalary fetchAgain={fetch} dialogKey="delete-salary" />}
     </Fragment>
   );
 };

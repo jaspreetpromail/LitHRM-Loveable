@@ -23,7 +23,7 @@ import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const Designation = () => {
   const { expanded } = useSidebarStore();
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const [loadingDesignations, setLoadingDesignations] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
 
@@ -308,9 +308,9 @@ const Designation = () => {
           setPageSize={setPageSize}
         />
       )}
-      <EditDesignation fetchAgain={fetchAgain} dialogKey="editDesignation" />
-      <DeleteDesignation fetchAgain={fetchAgain} dialogKey="deleteDesignation" />
-      <AddDesignation fetchAgain={fetchAgain} dialogKey="addDesignation" />
+      {dialogs['editDesignation'] && <EditDesignation fetchAgain={fetchAgain} dialogKey="editDesignation" />}
+      {dialogs['deleteDesignation'] && <DeleteDesignation fetchAgain={fetchAgain} dialogKey="deleteDesignation" />}
+      {dialogs['addDesignation'] && <AddDesignation fetchAgain={fetchAgain} dialogKey="addDesignation" />}
     </Fragment>
   );
 };
