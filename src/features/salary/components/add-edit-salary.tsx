@@ -12,6 +12,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
+import { MAX_VALUE_REG } from 'recharts/types/util/ChartUtils';
 import { z } from 'zod';
 
 interface AddEditSalaryProps {
@@ -97,7 +98,9 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
   };
 
   useEffect(() => {
-    if (hasPermission('profile', 'search')) {
+   
+    if (hasPermission('profiles', 'search')) {
+      
       fetchEmployee();
     }
   }, []);
