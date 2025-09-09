@@ -159,7 +159,7 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
   }, [dialogs[dialogKey]]);
 
   useEffect(() => {
-    if (hasPermission('profile', 'search')) {
+    if (hasPermission('profiles', 'search')) {
       fetchEmployee();
     }
   }, []);

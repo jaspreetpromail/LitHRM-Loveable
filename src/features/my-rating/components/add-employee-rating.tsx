@@ -154,7 +154,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
   };
 
   useEffect(() => {
-    if (hasPermission('profile', 'search')) {
+    if (hasPermission('profiles', 'search')) {
       fetchEmployee();
     }
   }, []);
