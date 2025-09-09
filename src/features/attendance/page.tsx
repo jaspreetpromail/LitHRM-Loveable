@@ -8,7 +8,7 @@ const AttendancePage = () => {
   const { hasPermission, isAdminView } = useUserPermissionsStore();
 
   const renderPages = () => {
-    if (isAdminView) {
+    if (isAdminView && user?.role.code!=="EMPLOYEE") {
       return <AdminAttendance />;
     } else {
       return hasPermission('attendances', 'employeeAttendance') ? (
