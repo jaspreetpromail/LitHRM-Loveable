@@ -31,6 +31,7 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import AddEditSalary from './components/add-edit-salary';
 import DeleteSalary from './components/delete';
 import SalaryDetail from './components/salary-detail';
+import Pagination from '../shared/pagination';
 
 const SALARY_STATUS_NEW = [...SALARY_STATUS, { label: 'All', value: 'all' }];
 
@@ -39,7 +40,20 @@ const Salary = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange, dialogs } = useDialogStore();
   const [isLoading, setLoading] = useState<boolean>(false);
-  const { filters, setFilters, setEntities, entities, pageNo, pageSize, reset } = useSalaryStore();
+  const {
+    filters,
+    setFilters,
+    setEntities,
+    entities,
+    pageNo,
+    pageSize,
+    reset,
+    totalRecords,
+    setPageNumber,
+    setPageSize,
+    isNextDisabled,
+    isPrevDisabled,
+  } = useSalaryStore();
   const { hasPermission } = useUserPermissionsStore();
   const multiSelect = useMultiSelect(entities);
 
@@ -319,6 +333,15 @@ const Salary = () => {
       ) : (
         <Loader />
       )}
+      <Pagination
+        pageNo={pageNo}
+        pageSize={pageSize}
+        totalRecords={totalRecords}
+        isNextDisabled={isNextDisabled}
+        isPrevDisabled={isPrevDisabled}
+        setPageNumber={setPageNumber}
+        setPageSize={setPageSize}
+      />
       {dialogs['salary-detail'] && <SalaryDetail dialogKey="salary-detail" />}
       {dialogs['add-edit-salary'] && <AddEditSalary refetch={fetch} dialogKey="add-edit-salary" />}
       {dialogs['delete-salary'] && <DeleteSalary fetchAgain={fetch} dialogKey="delete-salary" />}
