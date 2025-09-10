@@ -198,6 +198,23 @@ export const removeBulk = async <RModel>(
   }
 };
 
+// selectAll update function
+export const updateBulk = async <RModel>(
+  key: string,
+  body: Record<string,any>,
+  axiosInstance: AxiosInstance = instance,
+): Promise<RModel> => {
+  try {
+    const url = buildUrl(key,);
+    const response: AxiosResponse<ServerDataModel<RModel>> = await axiosInstance.put(url, {
+     ...body,
+    });
+    return handleResponse(response);
+  } catch (error) {
+    return handleError(error);
+  }
+};
+
 
 export const uploadImages = async <TModel, RModel>(
   key: string,

@@ -30,10 +30,21 @@ const DebouncedSearchInput: React.FC<DebouncedSearchInputProps> = ({
     [onSearch],
   );
 
+  // Allowed: letters, numbers, @ . + - _
+  const allowedPattern = /^[a-zA-Z0-9@.\-_]*$/;
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { value } = e.target;
-    setInput(value);
-    debouncedSearch(value);
+    if (allowedPattern.test(value)) {
+      setInput(value);
+      debouncedSearch(value);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === ' ') {
+      e.preventDefault();
+    }
   };
 
   return (
@@ -43,6 +54,7 @@ const DebouncedSearchInput: React.FC<DebouncedSearchInputProps> = ({
         type={type}
         placeholder={placeholder}
         value={input}
+        onKeyDown={handleKeyDown}
         onChange={handleChange}
         className="h-10 w-full rounded-xl border-none pl-4 placeholder:text-basic"
       />

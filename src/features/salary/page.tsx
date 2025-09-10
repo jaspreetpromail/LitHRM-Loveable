@@ -31,6 +31,9 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import AddEditSalary from './components/add-edit-salary';
 import DeleteSalary from './components/delete';
 import SalaryDetail from './components/salary-detail';
+import Pagination from '../shared/pagination';
+import BulkDeleteSalary from './components/bulk-delete';
+import BulkUpdateSalary from './components/bulk-edit';
 
 const SALARY_STATUS_NEW = [...SALARY_STATUS, { label: 'All', value: 'all' }];
 
@@ -39,7 +42,20 @@ const Salary = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange, dialogs } = useDialogStore();
   const [isLoading, setLoading] = useState<boolean>(false);
-  const { filters, setFilters, setEntities, entities, pageNo, pageSize, reset } = useSalaryStore();
+  const {
+    filters,
+    setFilters,
+    setEntities,
+    entities,
+    pageNo,
+    pageSize,
+    reset,
+    totalRecords,
+    setPageNumber,
+    setPageSize,
+    isNextDisabled,
+    isPrevDisabled,
+  } = useSalaryStore();
   const { hasPermission } = useUserPermissionsStore();
   const multiSelect = useMultiSelect(entities);
 
@@ -50,25 +66,18 @@ const Salary = () => {
     }
     const Ids = multiSelect.getSelectedKeys() as string[];
 
-    try {
-      if (!hasPermission('salaries', 'bulkDelete')) {
-        return;
-      }
-      setLoading(true);
-      const response = await removeBulk('salaries/bulk/delete', { ids: Ids });
-
-      if (response) {
-        toast.success('Selected salary deleted successfully');
-        multiSelect.clearSelection();
-        fetch();
-      }
-    } catch (error) {
-      toast.error('Failed to delete salary');
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
+    onDialogChange('delete-salaries', true, { Ids });
   };
+
+  const updateSelectedItems =()=>{
+     if (!multiSelect.selectedCount) {
+      toast.error('No salary selected');
+      return;
+    }
+    const Ids = multiSelect.getSelectedKeys() as string[];
+
+    onDialogChange('update-salaries', true, { Ids });
+  }
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -156,11 +165,18 @@ const Salary = () => {
           </div>
         </div>
       )}
-      {multiSelect.selectedCount > 0 && hasPermission('salaries', 'bulkDelete') && (
-        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Salary ({multiSelect.selectedCount})
-          </Button>
+      {multiSelect.selectedCount > 0 && (
+        <div className="flex gap-5 items-center justify-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+          {hasPermission('salaries', 'updateStatus') && (
+            <Button variant="primary" className="w-max text-sm" onClick={updateSelectedItems}>
+              Update Status ({multiSelect.selectedCount})
+            </Button>
+          )}
+          {hasPermission('salaries', 'bulkDelete') && (
+            <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+              Delete Selected Salary ({multiSelect.selectedCount})
+            </Button>
+          )}
         </div>
       )}
       {!isLoading ? (
@@ -319,9 +335,20 @@ const Salary = () => {
       ) : (
         <Loader />
       )}
+      <Pagination
+        pageNo={pageNo}
+        pageSize={pageSize}
+        totalRecords={totalRecords}
+        isNextDisabled={isNextDisabled}
+        isPrevDisabled={isPrevDisabled}
+        setPageNumber={setPageNumber}
+        setPageSize={setPageSize}
+      />
       {dialogs['salary-detail'] && <SalaryDetail dialogKey="salary-detail" />}
       {dialogs['add-edit-salary'] && <AddEditSalary refetch={fetch} dialogKey="add-edit-salary" />}
       {dialogs['delete-salary'] && <DeleteSalary fetchAgain={fetch} dialogKey="delete-salary" />}
+      {dialogs['delete-salaries'] && <BulkDeleteSalary clear={multiSelect.clearSelection} fetchAgain={fetch} dialogKey="delete-salaries" />}
+        {dialogs['update-salaries'] && <BulkUpdateSalary clear={multiSelect.clearSelection} refetch={fetch} dialogKey="update-salaries" />}
     </Fragment>
   );
 };
