@@ -160,7 +160,7 @@ const ATTENDANCE_STATUS = [
 ];
 
 const STATUS_ATTENDANCE = [
-  { value: 'checkedIn', label: 'Checked In' },
+  // { value: 'checkedIn', label: 'Checked In' },
   { value: 'checkedOut', label: 'Checked Out' },
   { value: 'missedSwipe', label: 'Missed Swipe' },
 
