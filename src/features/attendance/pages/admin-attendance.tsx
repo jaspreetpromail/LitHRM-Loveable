@@ -1,4 +1,3 @@
-import Datepicker from '@/components/common/date-picker';
 import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
@@ -24,7 +23,12 @@ import AddAttendance from '../components/add-attendance';
 import DeleteAttendance from '../components/delete-attendance';
 import EditAttendance from '../components/edit-attendance';
 import UploadFile from '../components/upload-file';
+import Datepicker from '@/components/common/from-to-date-picker.tsx';
 
+interface RangeValue {
+  from: Date | undefined;
+  to: Date | undefined;
+}
 const AdminAttendance = () => {
   const {
     entities: items,
@@ -122,7 +126,7 @@ const AdminAttendance = () => {
       setLoading(true);
       const response = await search<IEmployee>('profiles', {
         serverPaging: false,
-        query: { status: 'active' },
+        query: { ...filters, fromDate: filters.fromDate || '', toDate: filters.toDate || '' },
       });
       if (response) {
         setEmployee(response);
@@ -139,9 +143,30 @@ const AdminAttendance = () => {
       if (value === 'all') {
         setFilters({ ...filters, [key]: '' });
       } else {
-        setFilters({ ...filters, [key]: [key].toString() === 'date' ? dateUtil(value).format('yyyy-MM-dd') : value });
+        setFilters({
+          ...filters,
+          [key]: key === 'date' ? dateUtil(value).format('yyyy-MM-dd') : value,
+        });
       }
     }
+  };
+
+  const handleDateRangeChange = (date?: Date | any) => {
+    let fromDate = '';
+    let toDate = '';
+
+    if (date instanceof Date) {
+      fromDate = dateUtil(date).format('yyyy-MM-dd');
+    } else if (date && 'from' in date) {
+      fromDate = date.from ? dateUtil(date.from).format('yyyy-MM-dd') : '';
+      toDate = date.to ? dateUtil(date.to).format('yyyy-MM-dd') : '';
+    }
+
+    setFilters({
+      ...filters,
+      fromDate,
+      toDate,
+    });
   };
 
   useEffect(() => {
@@ -170,9 +195,15 @@ const AdminAttendance = () => {
       {multiSelect.selectedCount === 0 && (
         <div
           className={cn(
-            'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center md:justify-items-start gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]',
+            'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]',
           )}
         >
+          <FilterSelect
+            className="w-full"
+            placeholder="Filter By Employees"
+            options={empOptions}
+            onChange={(value) => handleFilterChange('employeeId', value)}
+          />
           <FilterSelect
             className="w-full"
             placeholder="Filter By Status"
@@ -180,23 +211,17 @@ const AdminAttendance = () => {
             onChange={(value) => handleFilterChange('status', value)}
           />
 
-          <FilterSelect
-            className="w-full"
-            placeholder="Filter By Employees"
-            options={empOptions}
-            onChange={(value) => handleFilterChange('employeeId', value)}
-          />
-          <div className={cn('flex items-center justify-between lg:justify-end xl:justify-start w-full gap-2 ')}>
-            <Datepicker callback={(data) => handleFilterChange('date', data)} />
-          </div>
-          <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-3 xl:col-span-1">
+          <Datepicker placeholder="Select Date Range" mode="range" callback={handleDateRangeChange} />
+
+          {/* Actions */}
+          <div className="sm:col-span-2 lg:col-span-4 xl:col-span-1 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-2 gap-2 justify-end md:justify-end">
             {hasPermission('attendances', 'importAttendance') && (
-              <Button variant="primary" className="w-max" onClick={uploadFile}>
+              <Button variant="primary" className="w-full sm:w-auto" onClick={uploadFile}>
                 Import
               </Button>
             )}
             {hasPermission('attendances', 'create') && (
-              <Button variant="primary" className="w-max" onClick={addAttendance}>
+              <Button variant="primary" className="w-full sm:w-auto" onClick={addAttendance}>
                 + Add Attendance
               </Button>
             )}
