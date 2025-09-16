@@ -23,7 +23,6 @@ import AddAttendance from '../components/add-attendance';
 import DeleteAttendance from '../components/delete-attendance';
 import EditAttendance from '../components/edit-attendance';
 import UploadFile from '../components/upload-file';
-import Datepicker from '@/components/common/from-to-date-picker.tsx';
 
 interface RangeValue {
   from: Date | undefined;
@@ -210,18 +209,18 @@ const AdminAttendance = () => {
             options={STATUS_ATTENDANCE}
             onChange={(value) => handleFilterChange('status', value)}
           />
-
-          <Datepicker placeholder="Select Date Range" mode="range" callback={handleDateRangeChange} />
-
+          <div className='w-[70%]'>
+            {/* <Datepicker placeholder="Select Date Range" mode="range" callback={handleDateRangeChange} /> */}
+          </div>
           {/* Actions */}
-          <div className="sm:col-span-2 lg:col-span-4 xl:col-span-1 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-2 gap-2 justify-end md:justify-end">
+          <div className="items-left sm:col-span-2 lg:col-span-4 xl:col-span-1 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-2 gap-2 justify-end md:justify-end">
             {hasPermission('attendances', 'importAttendance') && (
-              <Button variant="primary" className="w-full sm:w-auto" onClick={uploadFile}>
+              <Button variant="primary" className="w-full" onClick={uploadFile}>
                 Import
               </Button>
             )}
             {hasPermission('attendances', 'create') && (
-              <Button variant="primary" className="w-full sm:w-auto" onClick={addAttendance}>
+              <Button variant="primary" className="max-w-[300%] sm:w-auto" onClick={addAttendance}>
                 + Add Attendance
               </Button>
             )}

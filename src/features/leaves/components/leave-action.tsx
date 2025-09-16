@@ -6,13 +6,14 @@ import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
 import { ILeave } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 interface LeaveActionProps {
   dialogKey: string;
   fetchAgain: () => void;
+   clearSelection?: () => void;
 }
 interface ILeaveStatus {
   leaveId: string;
@@ -25,7 +26,7 @@ const schema = z.object({
 
 export type LeaveActionInput = z.TypeOf<typeof schema>;
 
-const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain }) => {
+const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain, clearSelection}) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -40,13 +41,19 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain }) => {
   const onSubmit: SubmitHandler<LeaveActionInput> = async (values) => {
     try {
       setLoading(true);
+      const leaveIds: string[] = data?.leaveIds?.length ? data.leaveIds : data?.leaveId ? [data.leaveId] : [];
+      if (leaveIds.length === 0) {
+        console.log('No leaveIds provided to LeaveAction dialog');
+        return;
+      }
       const payload = {
-        leaveId: data?.leaveId,
+        leaveIds,
         approvalType: values.approvalType,
       };
-      const res = await create<ILeaveStatus, ILeave>('leaves', payload, data?.path);
+      const res = await create<any, any>('leaves', payload, data?.path);
       if (res) {
         onDialogChange(dialogKey, false);
+        clearSelection?.();
         fetchAgain();
       }
     } catch (error) {
@@ -145,3 +152,30 @@ export default LeaveAction;
                 />
               )} */
 }
+
+// const fetchMultiselectedLeaves = async (values: any) => {
+//     try {
+//       setLoading(true);
+//       const payload = {
+//         leaveIds: values.leaveIds,
+//         approvalType: values.approvalType,
+//       };
+//       const res = await create<any, any>('leaves/multi', payload);
+//       if (res) {
+//         fetch();
+//       }
+//     } catch (error) {
+//       console.error('error', error);
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+//   useEffect(() => {
+//     if (data?.leaveIds?.length) {
+//       fetchMultiselectedLeaves({
+//         leaveIds: data.leaveIds,
+//         approvalType: 'auto',
+//       });
+//     }
+//   }, [data?.leaveIds]);

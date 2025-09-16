@@ -29,10 +29,6 @@ import EmployeeLeaveDetails from '../components/employee-leave-detail';
 import LeaveAction from '../components/leave-action';
 import { useActionStore } from '../components/toggle-store';
 
-// interface ILeaveStatus {
-//   leaveId: string;
-// }
-
 const AdminLeaves = () => {
   const user = useAuthStore((store) => store.user);
   const { expanded } = useSidebarStore();
@@ -219,11 +215,72 @@ const AdminLeaves = () => {
           </div>
         </div>
       )}
-      {multiSelect.selectedCount > 0 && hasPermission('leaves', 'bulkDelete') && (
+      {/* {multiSelect.selectedCount > 0 && hasPermission('leaves', 'bulkDelete') && (
         <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Leaves ({multiSelect.selectedCount})
+          <Button variant="destructive" className="w-max text-sm rounded-md" onClick={deleteSelectedItems}>
+            Delete Leaves ({multiSelect.selectedCount})
           </Button>
+        </div>
+      )} */}
+
+      {multiSelect.selectedCount > 0 && (
+        <div className="grid grid-cols-1 rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+          <div className="flex gap-2 justify-end">
+            {(() => {
+              const ids = multiSelect.getSelectedKeys().map(String);
+              const selectedStatuses = [...new Set(entities.filter((l) => ids.includes(l.id)).map((l) => l.status))];
+
+              const leaveIdPayload = ids;
+              const showDelete = hasPermission('leaves', 'bulkDelete');
+
+              let buttonsToShow: { key: string; label: string; path: string }[] = [];
+
+              if (selectedStatuses.length === 1) {
+                const status = selectedStatuses[0];
+                if (status !== 'approved' && hasPermission('leaves', 'approveLeave'))
+                  buttonsToShow.push({ key: 'approve', label: 'Approve', path: 'approve' });
+                if (status !== 'rejected' && hasPermission('leaves', 'rejectLeave'))
+                  buttonsToShow.push({ key: 'reject', label: 'Reject', path: 'reject' });
+                if (status !== 'cancelled' && hasPermission('leaves', 'cancelLeave'))
+                  buttonsToShow.push({ key: 'cancel', label: 'Cancel', path: 'cancel' });
+              } else if (selectedStatuses.length === 2) {
+                if (selectedStatuses.includes('rejected') && selectedStatuses.includes('approved')) {
+                  if (hasPermission('leaves', 'cancelLeave'))
+                    buttonsToShow.push({ key: 'cancel', label: 'Cancel', path: 'cancel' });
+                } else if (selectedStatuses.includes('cancelled') && selectedStatuses.includes('approved')) {
+                  if (hasPermission('leaves', 'rejectLeave'))
+                    buttonsToShow.push({ key: 'reject', label: 'Reject', path: 'reject' });
+                } else if (selectedStatuses.includes('rejected') && selectedStatuses.includes('cancelled')) {
+                  if (hasPermission('leaves', 'approveLeave'))
+                    buttonsToShow.push({ key: 'approve', label: 'Approve', path: 'approve' });
+                }
+              } else if (selectedStatuses.length === 3) {
+                buttonsToShow = [];
+              }
+
+              return (
+                <>
+                  {buttonsToShow.map((action) => (
+                    <Button
+                      key={action.key}
+                      className={`w-max text-sm ${action.key === 'approve' ? 'bg-green-600 rounded-md' : 'rounded-md'}`}
+                      variant={action.key === 'cancel' ? 'primary' : undefined}
+                      onClick={() =>
+                        onDialogChange('leaveAction', true, { path: action.path, leaveIds: leaveIdPayload })
+                      }
+                    >
+                      {action.label} ({multiSelect.selectedCount})
+                    </Button>
+                  ))}
+                  {showDelete && (
+                    <Button variant="destructive" className="w-max text-sm rounded-md" onClick={deleteSelectedItems}>
+                      Delete ({multiSelect.selectedCount})
+                    </Button>
+                  )}
+                </>
+              );
+            })()}
+          </div>
         </div>
       )}
 
@@ -477,7 +534,9 @@ const AdminLeaves = () => {
       {dialogs['detailLeaves'] && <EmployeeLeaveDetails dialogKey="detailLeaves" />}
       {dialogs['add-leave'] && <AddLeave refetch={fetch} dialogKey="add-leave" />}
       {dialogs['deleteLeave'] && <DeleteLeave fetchAgain={fetch} dialogKey="deleteLeave" />}
-      {dialogs['leaveAction'] && <LeaveAction fetchAgain={fetch} dialogKey="leaveAction" />}
+      {dialogs['leaveAction'] && (
+        <LeaveAction fetchAgain={fetch} dialogKey="leaveAction" clearSelection={multiSelect.clearSelection} />
+      )}
     </Fragment>
   );
 };
