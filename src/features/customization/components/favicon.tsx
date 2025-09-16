@@ -1,99 +1,142 @@
 import { Typography } from '@/components/common/typography';
 import { useThemeStore } from '@/stores/theme';
 import { Upload, X } from 'lucide-react';
-import { Fragment, forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import toast from 'react-hot-toast';
+import React, { Fragment, forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 
 interface FaviconProps {
   onFilesChange: (files: File[]) => void;
 }
 
-const Favicon = forwardRef(({ onFilesChange }: FaviconProps, ref) => {
+const Favicon = forwardRef<any, FaviconProps>(({ onFilesChange }, ref) => {
   const [files, setFiles] = useState<File[]>([]);
+  const [tempFavicon, setTempFavicon] = useState<string | null>(null); // selected but not submitted
+  const [committedFavicon, setCommittedFavicon] = useState<string | null>(null); // last submitted
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const { favicon, updateTheme } = useThemeStore();
+  const { favicon: storeFavicon, updateTheme } = useThemeStore();
 
-  const setMediaFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files) return;
+  // Initialize committed favicon from the store
+  useEffect(() => {
+    if (storeFavicon) {
+      setCommittedFavicon(storeFavicon);
+    }
+  }, []);
 
-    const selected = Array.from(e.target.files).slice(0, 1);
-    const validFiles: File[] = []; 
-
-    const checkDimensions = (file: File): Promise<boolean> => {
-      return new Promise((resolve) => {
-        if (file.type.includes('image')) {
-          const img = new Image();
-          const objectURL = URL.createObjectURL(file);
-          img.onload = () => {
-            URL.revokeObjectURL(objectURL);
-            resolve(true);
-          };
-          img.onerror = () => {
-            URL.revokeObjectURL(objectURL);
-            resolve(false);
-          };
-          img.src = objectURL;
-        } else {
-          resolve(false);
-        }
-      });
-    };
-
-    Promise.all(selected.map(checkDimensions)).then((results) => {
-      selected.forEach((file, index) => {
-        if (results[index]) validFiles.push(file);
-      });
-
-      if (validFiles[0]) {
-        const objectURL = URL.createObjectURL(validFiles[0]);
-
-        // Save favicon in store + localStorage
-        updateTheme({ favicon: objectURL });
-
-        // Apply favicon immediately
-        document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
-        const link = document.createElement('link');
-        link.rel = 'icon';
-        link.href = objectURL;
-        document.head.appendChild(link);
+  // Clean up any created temp object URLs
+  useEffect(() => {
+    return () => {
+      if (tempFavicon && tempFavicon.startsWith('blob:')) {
+        try {
+          URL.revokeObjectURL(tempFavicon);
+        } catch {}
       }
+    };
+  }, [tempFavicon]);
 
-      setFiles(validFiles);
-      onFilesChange(validFiles);
-      e.target.value = '';
+  const checkDimensions = (file: File): Promise<boolean> => {
+    return new Promise((resolve) => {
+      if (!file.type.includes('image')) return resolve(false);
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(true);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve(false);
+      };
+      img.src = url;
     });
   };
 
-  const removeMedia = () => {
-    setFiles([]);
-    onFilesChange([]);
-    updateTheme({ favicon: null });
+  const setMediaFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || e.target.files.length === 0) return;
+    const file = e.target.files[0];
+
+    const ok = await checkDimensions(file);
+    if (!ok) {
+      e.currentTarget.value = '';
+      return;
+    }
+
+    const objectURL = URL.createObjectURL(file);
+
+    // Set temp preview
+    setTempFavicon(objectURL);
+    setFiles([file]);
+    onFilesChange([file]);
+
+    // Immediately update the page favicon
     document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
+    const link = document.createElement('link');
+    link.rel = 'icon';
+    link.href = objectURL;
+    document.head.appendChild(link);
+
+    e.currentTarget.value = '';
+  };
+
+  const removeMedia = () => {
+    if (tempFavicon) {
+      // Revoke temp favicon
+      if (tempFavicon.startsWith('blob:')) {
+        try {
+          URL.revokeObjectURL(tempFavicon);
+        } catch {}
+      }
+      setTempFavicon(null);
+      setFiles([]);
+      onFilesChange([]);
+
+      // Revert to last submitted favicon
+      if (committedFavicon) {
+        document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
+        const link = document.createElement('link');
+        link.rel = 'icon';
+        link.href = committedFavicon;
+        document.head.appendChild(link);
+        updateTheme({ favicon: committedFavicon });
+      }
+    } else if (committedFavicon) {
+      // Remove committed favicon entirely
+      if (committedFavicon.startsWith('blob:')) {
+        try {
+          URL.revokeObjectURL(committedFavicon);
+        } catch {}
+      }
+      setCommittedFavicon(null);
+      setFiles([]);
+      onFilesChange([]);
+      updateTheme({ favicon: null });
+      document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
+    }
   };
 
   const triggerFileInput = () => {
     fileInputRef.current?.click();
   };
 
-  useEffect(() => {
-    return () => {
-      files.forEach((file) => URL.revokeObjectURL(file as any));
-      if (favicon?.startsWith('blob:')) URL.revokeObjectURL(favicon);
-    };
-  }, [files, favicon]);
-
   useImperativeHandle(ref, () => ({
     commitFavicon: () => {
-      if (favicon) {
-        document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
-        const link = document.createElement('link');
-        link.rel = 'icon';
-        link.href = favicon;
-        document.head.appendChild(link);
-        // toast.success('Favicon updated!');
-      }
+      const toCommit = tempFavicon ?? committedFavicon;
+      if (!toCommit) return;
+
+      // Commit temp favicon
+      updateTheme({ favicon: toCommit });
+      setCommittedFavicon(toCommit);
+
+      document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
+      const link = document.createElement('link');
+      link.rel = 'icon';
+      link.href = toCommit;
+      document.head.appendChild(link);
+
+      // Clear temp
+      if (tempFavicon) setTempFavicon(null);
     },
   }));
+
+  const previewSrc = tempFavicon ?? committedFavicon ?? '';
 
   return (
     <Fragment>
@@ -101,7 +144,7 @@ const Favicon = forwardRef(({ onFilesChange }: FaviconProps, ref) => {
         <Typography variant="body-small">Change Favicon</Typography>
 
         <div
-          className="w-[68px] h-[68px] flex items-center justify-center border-2 border-dashed rounded-lg relative"
+          className="w-[68px] h-[68px] flex items-center justify-center border-2 border-dashed rounded-lg relative cursor-pointer"
           onClick={triggerFileInput}
         >
           <input
@@ -110,13 +153,12 @@ const Favicon = forwardRef(({ onFilesChange }: FaviconProps, ref) => {
             ref={fileInputRef}
             onClick={(e) => (e.currentTarget.value = '')}
             onChange={setMediaFile}
-            multiple={false}
             accept=".png,.jpeg,.jpg,.ico,.webp"
           />
 
-          {favicon ? (
+          {previewSrc ? (
             <div className="relative w-[68px] h-[68px] bg-gray-100 rounded-lg border">
-              <img src={favicon} alt="favicon" className="w-[68px] h-[68px] object-contain" />
+              <img src={previewSrc} alt="favicon" className="w-[68px] h-[68px] object-contain" />
               <div className="absolute right-[-36px] top-1 flex flex-col gap-2">
                 <div
                   onClick={(e) => {
@@ -127,10 +169,11 @@ const Favicon = forwardRef(({ onFilesChange }: FaviconProps, ref) => {
                 >
                   <X size={16} />
                 </div>
+
                 <div
                   onClick={(e) => {
-                    triggerFileInput();
                     e.stopPropagation();
+                    triggerFileInput();
                   }}
                   className="h-6 w-6 flex items-center rounded-full bg-gray-300 justify-center"
                 >
