@@ -147,11 +147,9 @@ const RatingFactors = () => {
                             checked={isAdminView?.includes(item.id)}
                             onCheckedChange={() => {
                               if (isAdminView?.includes(item.id)) {
-                                // Remove from array if currently included
                                 setIsAdminView(isAdminView.filter((id) => id !== item.id));
                                 handleTogglePermissions(item.id, false);
                               } else {
-                                // Add to array if not included
                                 setIsAdminView([...(isAdminView || []), item.id]);
                                 handleTogglePermissions(item.id, true);
                               }
