@@ -87,6 +87,9 @@ export function SetCustomTheme({ organization }: { organization: string }) {
         .border-primary {
           border-color: var(--primary-color);
         }
+        .fill-primary {
+          fill: var(--primary-color);
+        }
         .bg-sidebar-color {
           background-color: var(--sidebar-color);
           menu-button {
