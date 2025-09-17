@@ -220,7 +220,7 @@ const Salary = () => {
                       )}
                       <td className="p-2 px-4">
                         <div className="flex gap-3 items-center">
-                          <Avatar className="border border-theme-border">
+                          <Avatar className="border border-primary">
                             <AvatarImage className="object-cover object-top" src={salary?.employee?.imgUrl} />
                             <AvatarFallback>
                               <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />

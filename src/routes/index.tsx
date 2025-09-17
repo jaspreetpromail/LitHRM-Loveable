@@ -26,12 +26,12 @@ import { ratingRoutes } from '@/features/rating-factors/rating.routing';
 import { ratingManagementRoutes } from '@/features/rating-management/rating-management.routing';
 import { salaryStructureRoutes } from '@/features/salary-structure/salary-structure.routing';
 import { salaryRoutes } from '@/features/salary/salary.routing';
+import { settingsRoutes } from '@/features/Settings/setting.routing';
 import { SetCustomTheme } from '@/features/shared/custom-theme';
 import PermissionsVerification from '@/features/shared/permission';
 import { timelineRoutes } from '@/features/timelines/timelines.routing';
 import { valuesRoutes } from '@/features/values/values.routing';
 import { workShiftRoutes } from '@/features/work-shift/work-shift.routing';
-import { useRefetchPermissions } from '@/hooks/permissions';
 import useNetwork from '@/hooks/useNetwork';
 import RouteGuard from '@/routes/guard';
 import { useAuthStore } from '@/stores';
@@ -118,6 +118,7 @@ const App = () => {
         {renderRoutes(plansRoutes, user!, isAuthenticated)}
         {renderRoutes(jobsRoutes, user!, isAuthenticated)}
         {renderRoutes(applicationsRoutes, user!, isAuthenticated)}
+        {renderRoutes(settingsRoutes, user!, isAuthenticated)}
 
         <Route path="*" element={<PageNotFound />} />
       </Routes>

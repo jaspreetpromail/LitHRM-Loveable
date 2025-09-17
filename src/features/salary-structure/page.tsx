@@ -23,7 +23,7 @@ import toast from 'react-hot-toast';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const SalaryStructure = () => {
-  const {
+  const { 
     entities: items,
     pageNo,
     pageSize,

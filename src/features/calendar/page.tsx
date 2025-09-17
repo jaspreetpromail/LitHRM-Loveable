@@ -1,24 +1,24 @@
+import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
+import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
+import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
+import Pagination from '@/features/shared/pagination';
+import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
 import { useDialogStore, useHolidaysStore, useSidebarStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IHoliday } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
-import { useEffect, useState } from 'react';
-import { Fragment } from 'react/jsx-runtime';
 import { Edit, Trash } from 'lucide-react';
-import Pagination from '@/features/shared/pagination';
-import EntitiesNotFound from '@/features/shared/entities-not-found';
-import Loader from '@/components/common/loaders/loader';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import { Fragment } from 'react/jsx-runtime';
 import AddEditEvent from './components/add-edit-event';
 import DeleteEvent from './components/delete-event';
-import useMultiSelect from '@/hooks/useMultiSelect';
-import toast from 'react-hot-toast';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const AdminCalendar = () => {
   const { expanded } = useSidebarStore();
@@ -166,20 +166,27 @@ const AdminCalendar = () => {
                   <tr key={item.id} className=" hover:bg-[#F2F2F2]">
                     {hasPermission('holidays', 'bulkDelete') && (
                       <td className="pl-5 p-2">
-                        <MultiSelectCheckbox
+                        <MultiSelectCheckbox 
                           checked={multiSelect.isSelected(item)}
                           onCheckedChange={() => multiSelect.toggleItem(item)}
                         />
                       </td>
                     )}
-                    <td className="p-2 pl-6 text-[#4a4949] text-xs">{dateUtil(item?.date).format('MMM-dd-yyyy')}</td>
+                    <td className="p-2 pl-6 text-[#4a4949] text-xs">
+                      <div className="flex gap-2">
+                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                        <Typography variant="table"> {dateUtil(item?.date).format('MMM-dd-yyyy')}</Typography>
+                      </div>
+                    </td>
 
                     <td className="p-2">
-                      <span className="text-[#4a4949] text-xs w-max">{dateUtil(item.date).format('EEEE')}</span>
+                      <Typography variant="table" className="w-max">
+                        {dateUtil(item.date).format('EEEE')}
+                      </Typography>
                     </td>
 
                     <td className="p-2 w-3/12">
-                      <span className="text-[#4a4949] text-xs">{item.reason}</span>
+                      <Typography variant='table'>{item.reason}</Typography>
                     </td>
 
                     <td>

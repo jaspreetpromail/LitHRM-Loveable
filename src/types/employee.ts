@@ -11,6 +11,7 @@ export interface IEmployee {
   bloodGroup?: string;
   address?: string;
   employeeId?: string;
+  status?: string;
   employeeType?: string;
   designation?: Designaiton;
   department?: IDepartment;

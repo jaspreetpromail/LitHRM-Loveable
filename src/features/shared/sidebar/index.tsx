@@ -83,7 +83,6 @@ const SIDEBAR_ITEMS = [
     name: 'timeLines',
     icon: timelinesIcon,
   },
-
   {
     path: Paths.LEAVES_LIST,
     title: 'Leaves',
@@ -221,6 +220,15 @@ const SIDEBAR_ITEMS = [
     icon: permissionIcon,
   },
   {
+    path: Paths.SETTINGS,
+    title: 'Settings',
+    extras: false,
+    options: [],
+    name: 'settings',
+    default: true,
+    icon: jobsIcon,
+  },
+  {
     path: Paths.ADMINISTRATOR,
     title: 'Administrator',
     extras: true,
@@ -287,16 +295,8 @@ const SIDEBAR_ITEMS = [
       },
     ],
   },
-
-  {
-    path: Paths.EMPLOYEE_RATING,
-    title: 'Rating',
-    extras: false,
-    options: [],
-    name: 'rating',
-    default: false,
-  },
 ];
+
 
 const SUPER_ADMIN_TABS = [
   {
