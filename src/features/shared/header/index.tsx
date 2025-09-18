@@ -19,7 +19,6 @@ import EmployeeChangePassword from './components/employee-change-password';
 import Profile from './components/profile';
 import ViewChanger from './components/view-changer';
 import Logout from './logout';
-import { useNavigate } from 'react-router-dom';
 
 interface CommonProps {
   children: ReactNode;
@@ -31,6 +30,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
   const { isAdminView, setIsAdminView } = useUserPermissionsStore();
   const { user, admin_session, access_exit } = useAuthStore();
   const [loading, setLoading] = useState(false);
+  const { hasPermission } = useUserPermissionsStore();
 
   const handleLogoutClick = () => {
     onDialogChange('logout', true);
@@ -87,7 +87,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
 
                 {user?.role?.code !== 'EMPLOYEE' && user?.role.viewAsAdmin && <ViewChanger />}
 
-                {user?.role?.code !== 'SUPER_ADMIN' && (
+                {user?.role?.code !== 'SUPER_ADMIN' && hasPermission('users', 'resetPassword') && (
                   <DropdownMenuItem onClick={() => onDialogChange('emp-change-password', true, { id: user?.id })}>
                     <Typography variant="small">Change Password</Typography>
                   </DropdownMenuItem>

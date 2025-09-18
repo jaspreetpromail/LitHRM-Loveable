@@ -1,14 +1,40 @@
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
-import { useSidebarStore } from '@/stores';
+import { Input } from '@/components/ui/input';
+import { create, get } from '@/http/generic-api';
+import { useAuthStore, useSidebarStore } from '@/stores';
+import { IEmployee, IUpdate } from '@/types/employee';
 import cn from '@/utils/cn';
-import { Pencil, Menu, X } from 'lucide-react';
-import { Fragment, useEffect, useState } from 'react';
-import Header, { HeaderPageTitle } from '../shared/header';
-import { get, update } from '@/http/generic-api';
-import { IEmployee } from '@/types/employee';
-import toast from 'react-hot-toast';
 import { dateUtil } from '@/utils/date';
+import { removeEmptyKeysValues } from '@/utils/helpers';
+import { AxiosError } from 'axios';
+import { Pencil, X } from 'lucide-react';
+import { Fragment, useEffect, useState } from 'react';
+import { Controller, SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import Header, { HeaderPageTitle } from '../shared/header';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+
+type EmployeeDetailsValues = {
+  fullName: string;
+  email: string;
+  employeeId: string;
+  bloodGroup?: string;
+  dob?: string;
+  highestEducation?: string;
+  address?: string;
+  permanentAddress?: string;
+  employeeType?: string;
+  dateOfJoining?: string;
+  maritalStatus?: string;
+  emergencyContactNumber?: string | number | undefined;
+  emergencyContactName?: string;
+  aadharNumber?: string;
+  panNumber?: string;
+  esiAccount?: string;
+  pfAccount?: string;
+};
 
 const SettingsPage = () => {
   const [avatar, setAvatar] = useState('');
@@ -17,16 +43,20 @@ const SettingsPage = () => {
   const [employee, setEmployee] = useState<IEmployee | null>(null);
   const [sidebarOpen, setsidebarOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [searchParams] = useSearchParams();
+  const user = useAuthStore((store) => store.user);
+  const { hasPermission } = useUserPermissionsStore();
 
   const fetch = async () => {
     try {
       setLoading(true);
       const response = await get<IEmployee>('profiles/me');
-      if (response) {
-        setEmployee(response);
-      }
+      response.email = response.user?.email || '';
+      response.dob = response.dob ? dateUtil(response.dob).format('yyyy-MM-dd') : '';
+      response.dateOfJoining = response.dateOfJoining ? dateUtil(response.dateOfJoining).format('yyyy-MM-dd') : '';
+      if (response) setEmployee(response);
     } catch (error) {
-      toast.error('Error getting Employees');
+      toast.error('Error getting employee data');
     } finally {
       setLoading(false);
     }
@@ -36,6 +66,27 @@ const SettingsPage = () => {
     fetch();
   }, []);
 
+  const form = useForm<EmployeeDetailsValues>({
+    defaultValues: {
+      fullName: '',
+      email: '',
+      employeeId: '',
+      bloodGroup: '',
+      dob: '',
+      highestEducation: '',
+      address: '',
+      permanentAddress: '',
+      employeeType: '',
+      dateOfJoining: '',
+      maritalStatus: '',
+      emergencyContactNumber: undefined,
+      emergencyContactName: '',
+      aadharNumber: '',
+      panNumber: '',
+      esiAccount: '',
+      pfAccount: '',
+    },
+  });
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files?.[0]) {
       const url = URL.createObjectURL(e.target.files[0]);
@@ -43,34 +94,89 @@ const SettingsPage = () => {
     }
   };
 
+  const onSubmit: SubmitHandler<EmployeeDetailsValues> = async (values) => {
+    const payload = {
+      userId: searchParams.get('userId') || '',
+      ...values,
+      organization: user?.organization?.id || '',
+    };
+
+    const filteredPayload = removeEmptyKeysValues(payload);
+
+    try {
+      if (!hasPermission('profiles', 'createAndUpdate')) {
+        return;
+      }
+      setLoading(true);
+      await create<IUpdate, IEmployee>('profiles/createAndUpdate', filteredPayload);
+      await fetch();
+      setIsEditing(false);
+      toast.success('Employee updated successfully');
+    } catch (error) {
+      const errorMessage =
+        error instanceof AxiosError
+          ? error.response?.data?.message || 'Unable to update Employee'
+          : typeof error === 'string'
+            ? error
+            : 'Something went wrong';
+      toast.error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetch();
+  }, []);
+
+  useEffect(() => {
+    if (employee) {
+      form.reset({
+        fullName: employee.fullName || '',
+        email: employee.user?.email || '',
+        employeeId: employee.employeeId || '',
+        bloodGroup: employee.bloodGroup || '',
+        dob: employee.dob ? dateUtil(employee.dob).format('yyyy-MM-dd') : '',
+        highestEducation: employee.highestEducation || '',
+        address: employee.address || '',
+        permanentAddress: employee.permanentAddress || '',
+        employeeType: employee.employeeType || '',
+        dateOfJoining: employee.dateOfJoining ? dateUtil(employee.dateOfJoining).format('yyyy-MM-dd') : '',
+        maritalStatus: employee.maritalStatus || '',
+        emergencyContactNumber: employee.emergencyContactNumber!,
+        emergencyContactName: employee.emergencyContactName || '',
+        aadharNumber: employee.aadharNumber || '',
+        panNumber: employee.panNumber || '',
+        esiAccount: employee.esiAccount || '',
+        pfAccount: employee.pfAccount || '',
+      });
+    }
+  }, [employee]);
+
   const sidebarItems = [
     { icon: '/images/profile.svg', label: 'My Profile', active: true },
     { icon: '/images/notificatiions.svg', label: 'Notifications', active: false },
     { icon: '/images/security.svg', label: 'Security', active: false },
   ];
 
-  const employeeFields = [
-    { label: 'Full Name', value: employee?.fullName },
-    { label: 'email', value: employee?.user?.email },
-    { label: 'Employee ID', value: employee?.employeeId },
-    { label: 'Blood Group', value: employee?.bloodGroup },
-    { label: 'Date of Birth', value: employee?.dob ? dateUtil(employee.dob).format('dd MMM yyyy') : null },
-    { label: 'Highest Education', value: employee?.highestEducation },
-    { label: 'Address', value: employee?.address },
-    { label: 'Permanent Address', value: employee?.permanentAddress },
-    { label: 'Employee Type', value: employee?.employeeType },
-    { label: 'Status', value: employee?.status },
-    {
-      label: 'Date of Joining',
-      value: employee?.dateOfJoining ? dateUtil(employee.dateOfJoining).format('dd MMM yyyy') : null,
-    },
-    { label: 'Marital Status', value: employee?.maritalStatus },
-    { label: 'Emergency Contact Number', value: employee?.emergencyContactNumber },
-    { label: 'Emergency Contact Name', value: employee?.emergencyContactName },
-    { label: 'Aadhar Number', value: employee?.aadharNumber },
-    { label: 'PAN Number', value: employee?.panNumber },
-    { label: 'ESI Account', value: employee?.esiAccount },
-    { label: 'PF Account', value: employee?.pfAccount },
+  const employeeFields: { name: keyof EmployeeDetailsValues; label: String }[] = [
+    { name: 'fullName', label: 'Full Name' },
+    { name: 'email', label: 'Email' },
+    { name: 'employeeId', label: 'Employee ID' },
+    { name: 'bloodGroup', label: 'Blood Group' },
+    { name: 'dob', label: 'Date of Birth' },
+    { name: 'highestEducation', label: 'Highest Education' },
+    { name: 'address', label: 'Address' },
+    { name: 'permanentAddress', label: 'Permanent Address' },
+    { name: 'employeeType', label: 'Employee Type' },
+    { name: 'dateOfJoining', label: 'Date of Joining' },
+    { name: 'maritalStatus', label: 'Marital Status' },
+    { name: 'emergencyContactNumber', label: 'Emergency Contact Number' },
+    { name: 'emergencyContactName', label: 'Emergency Contact Name' },
+    { name: 'aadharNumber', label: 'Aadhar Number' },
+    { name: 'panNumber', label: 'PAN Number' },
+    { name: 'esiAccount', label: 'ESI Account' },
+    { name: 'pfAccount', label: 'PF Account' },
   ];
 
   return (
@@ -79,6 +185,7 @@ const SettingsPage = () => {
         <HeaderPageTitle>Employee Profile</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4" alt="Notifications" />
       </Header>
+
       <SEO title="Employee Profile | Bteam" description="Employee Profile page for Bteam" name="Bteam" type="webapp" />
 
       <div
@@ -101,7 +208,6 @@ const SettingsPage = () => {
           )}
         >
           <div className="p-4 md:p-6 space-y-4 h-full overflow-y-auto no-scrollbar">
-            {/* Mobile header */}
             <div className="flex justify-between items-center md:hidden mb-4">
               <Typography variant="h5" className="font-medium">
                 Settings
@@ -133,6 +239,7 @@ const SettingsPage = () => {
 
         <div className="flex-1 overflow-y-auto">
           <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6">
+            {/* Avatar Section */}
             <div className="bg-white p-4 sm:p-6 rounded-xl shadow space-y-4">
               <Typography variant="h5" className="font-medium">
                 Profile Avatar
@@ -146,7 +253,7 @@ const SettingsPage = () => {
                 <div className="flex flex-col sm:flex-row gap-2 justify-center sm:justify-start">
                   <label className="px-4 py-2 bg-primary text-sm text-white rounded-md cursor-pointer text-center hover:bg-primary/90 transition-colors">
                     Change
-                    <input type="file" className="hidden" onChange={handleAvatarChange} accept="image/*" />
+                    <input type="file" className="hidden" onChange={(e) => handleAvatarChange(e)} accept="image/*" />
                   </label>
                   <button
                     onClick={() => setAvatar('')}
@@ -158,48 +265,76 @@ const SettingsPage = () => {
               </div>
             </div>
 
-            <div className="bg-white p-4 sm:p-6 rounded-xl shadow">
-              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 sm:mb-6 gap-2">
-                <Typography variant="h5" className="font-medium">
-                  Personal Information
-                </Typography>
-                <button
-                  onClick={() => setIsEditing(!isEditing)}
-                  className="flex items-center justify-center gap-2 px-3 py-2 border text-sm box-shadow rounded-md hover:bg-gray-100 transition-colors"
-                >
-                  <Pencil className="text-primary" size={16} />
-                  <span>{isEditing ? 'Cancel' : 'Edit'}</span>
-                </button>
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 sm:mb-6 gap-2">
+              <Typography variant="h5" className="font-medium">
+                Personal Information
+              </Typography>
+              <div className="flex items-center gap-2">
+                {!isEditing ? (
+                  hasPermission('profiles', 'createAndUpdate') && (
+                    <button
+                      type="button"
+                      onClick={() => setIsEditing(true)}
+                      className="flex items-center justify-center gap-2 px-3 py-2 bg-gray-200 text-gray-700 text-sm rounded-md hover:bg-gray-300 transition-colors"
+                    >
+                      <Pencil className="w-4 h-4" />
+                      Edit
+                    </button>
+                  )
+                ) : (
+                  <>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="flex gap-4 bg-white p-4 sm:p-6 rounded-xl">
+                      <button
+                        type="submit"
+                        disabled={isLoading}
+                        className="flex items-center justify-center gap-2 px-3 py-2 bg-primary text-white text-sm rounded-md hover:bg-primary/90 transition-colors"
+                      >
+                        {isLoading ? 'Saving...' : 'Submit'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsEditing(false)}
+                        className="flex items-center justify-center gap-2 px-3 py-2 bg-gray-200 text-gray-700 text-sm rounded-md hover:bg-gray-300 transition-colors"
+                      >
+                        Cancel
+                      </button>
+                    </form>
+                  </>
+                )}
               </div>
-
-              {isLoading ? (
-                <div className="flex justify-center items-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-1 gap-4 text-sm">
-                  {employeeFields.map((field, index) => (
-                    <div key={index} className="space-y-1 lg:flex lg:justify-between xl:w-1/2 2xl:w-1/2">
-                      <Typography variant="body-small" className="text-gray-500 font-medium">
-                        {field.label}
-                      </Typography>
-
-                      {isEditing ? (
-                        <input
-                          type="text"
-                          defaultValue={field.value || ''}
-                          className="border rounded-md px-2 py-1 text-sm w-full lg:w-2/3"
-                        />
-                      ) : (
-                        <Typography variant="small" className="text-gray-900 break-words">
-                          {field.value || '--'}
-                        </Typography>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
+
+            {isLoading ? (
+              <div className="flex justify-center items-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-1 gap-4 text-sm">
+                {employeeFields.map((field) => (
+                  <div key={field.name} className="space-y-2 lg:flex lg:justify-between lg:gap-10 2xl:w-2/3 ">
+                    <Typography variant="body-small" className="text-gray-500 font-medium">
+                      {field.label}
+                    </Typography>
+                    {isEditing ? (
+                      <Controller
+                        name={field.name}
+                        control={form.control}
+                        render={({ field: controllerField }) => (
+                          <Input
+                            {...controllerField}
+                            className="border rounded-md px-2 py-1 h-8 sm:h-4 md:h-8 text-sm w-full lg:w-2/3"
+                          />
+                        )}
+                      />
+                    ) : (
+                      <Typography variant="body" className="text-gray-700 font-normal lg:w-2/3">
+                        {employee?.[field.name] || '--'}
+                      </Typography>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

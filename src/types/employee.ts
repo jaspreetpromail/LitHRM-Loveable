@@ -1,3 +1,30 @@
+export interface ApiResponse<T> {
+  isSuccess: boolean;
+  code: number;
+  message: string;
+  data: T;
+}
+
+  // const employeeFields = [
+  //   { name: 'fullName', label: 'Full Name' },
+  //   { name: 'email', label: 'Email' },
+  //   { name: 'employeeId', label: 'Employee ID' },
+  //   { name: 'bloodGroup', label: 'Blood Group' },
+  //   { name: 'dob', label: 'Date of Birth' },
+  //   { name: 'highestEducation', label: 'Highest Education' },
+  //   { name: 'address', label: 'Address' },
+  //   { name: 'permanentAddress', label: 'Permanent Address' },
+  //   { name: 'employeeType', label: 'Employee Type' },
+  //   { name: 'dateOfJoining', label: 'Date of Joining' },
+  //   { name: 'maritalStatus', label: 'Marital Status' },
+  //   { name: 'emergencyContactNumber', label: 'Emergency Contact Number' },
+  //   { name: 'emergencyContactName', label: 'Emergency Contact Name' },
+  //   { name: 'aadharNumber', label: 'Aadhar Number' },
+  //   { name: 'panNumber', label: 'PAN Number' },
+  //   { name: 'esiAccount', label: 'ESI Account' },
+  //   { name: 'pfAccount', label: 'PF Account' },
+  // ];
+
 export interface IEmployee {
   userId: string;
   id: string;
@@ -32,6 +59,8 @@ export interface IEmployee {
   permanentAddress?: string;
   organization?: string;
   salaryStructure?: any;
+  email?: string;
+  esiNumber?: string;
 }
 export interface IUpdate {
   userId?: string;

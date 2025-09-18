@@ -263,7 +263,11 @@ const AdminLeaves = () => {
                   {buttonsToShow.map((action) => (
                     <Button
                       key={action.key}
-                      className={`w-max text-sm ${action.key === 'approve' ? 'bg-green-600 rounded-md' : 'rounded-md'}`}
+                      className={cn(
+                        'w-max text-sm rounded-md',
+                        action.key === 'approve' && 'bg-green-600',
+                        action.key === 'reject' && 'bg-gray-500 text-white',
+                      )}
                       variant={action.key === 'cancel' ? 'primary' : undefined}
                       onClick={() =>
                         onDialogChange('leaveAction', true, { path: action.path, leaveIds: leaveIdPayload })

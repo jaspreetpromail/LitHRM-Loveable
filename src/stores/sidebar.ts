@@ -1,4 +1,3 @@
-
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
@@ -8,8 +7,8 @@ type State = {
   expandedMenus: Record<number, boolean>;
   setExpanded: (value: boolean) => void;
   toggleExpanded: () => void;
-  isSmallExpanded: () => boolean;
-  clearExpandedMenus: () => void; 
+  isSmallExpanded: () => void;
+  clearExpandedMenus: () => void;
   setExpandedMenus: (index: number, value?: boolean) => void;
   reset: () => void;
 };
@@ -27,9 +26,10 @@ export const useSidebarStore = create(
         set((state) => {
           state.expanded = !state.expanded;
         }),
-      isSmallExpanded: () => {
-        return get().expanded; 
-      },
+      isSmallExpanded: () =>
+        set((state) => {
+          state.expanded = false;
+        }),
       setExpandedMenus: (index, val) =>
         set((state) => {
           state.expandedMenus[index] = val ?? !state.expandedMenus[index];
@@ -47,7 +47,6 @@ export const useSidebarStore = create(
     { name: 'sidebar' },
   ),
 );
-
 
 // import { create } from 'zustand';
 // import { devtools } from 'zustand/middleware';
@@ -86,7 +85,7 @@ export const useSidebarStore = create(
 //         set((state) => {
 //           state.expandedMenus[index] =  val ?? !state.expandedMenus[index];
 //         }),
-      
+
 //       clearExpandedMenus: (index) =>
 //         set((state) => {
 //           state.expandedMenus = {};
@@ -101,5 +100,3 @@ export const useSidebarStore = create(
 //     { name: 'sidebar' },
 //   ),
 // );
-
-

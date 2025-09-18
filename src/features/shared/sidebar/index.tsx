@@ -42,7 +42,7 @@ import {
   salaryStructureIcon,
   timelinesIcon,
   valuesIcon,
-  workShiftIcon
+  workShiftIcon,
 } from './sidebar-icons';
 
 const SIDEBAR_ITEMS = [
@@ -297,7 +297,6 @@ const SIDEBAR_ITEMS = [
   },
 ];
 
-
 const SUPER_ADMIN_TABS = [
   {
     path: Paths.CLIENTS,
@@ -386,6 +385,17 @@ const Sidebar = (): JSX.Element => {
     }
   }, [location.pathname]);
 
+  const { setExpanded } = useSidebarStore();
+  const isSmallScreen = useMediaQuery('(max-width: 768px)');
+
+  useEffect(() => {
+    if (isSmallScreen) {
+      isSmallExpanded();
+    } else {
+      setExpanded(true);
+    }
+  }, [isSmallScreen, isSmallExpanded, setExpanded]);
+
   const sidebar_tabs = role_type === 'SUPER_ADMIN' ? SUPER_ADMIN_TABS : tabs;
 
   return (
@@ -395,7 +405,7 @@ const Sidebar = (): JSX.Element => {
         expanded ? 'w-64 min-w-64' : 'min-w-20 w-20',
       )}
     >
-      <button
+      {/* <button
         onClick={toggleExpanded}
         className="md:flex items-center hidden px-2 py-2 absolute -right-4 top-10 border border-white rounded-xl justify-center"
         style={{
@@ -403,7 +413,16 @@ const Sidebar = (): JSX.Element => {
         }}
       >
         {menuIcon(tabsTextColor || 'currentColor')}
+      </button> */}
+
+      <button
+        onClick={toggleExpanded}
+        className="flex items-center px-2 py-2 absolute -right-4 top-10 border border-white rounded-xl justify-center"
+        style={{ backgroundColor: 'var(--sidebar-color)' }}
+      >
+        {menuIcon(tabsTextColor || 'currentColor')}
       </button>
+
       {loading ? (
         <SidebarNavItemSkeleton />
       ) : (
