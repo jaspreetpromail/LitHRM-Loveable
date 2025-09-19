@@ -15,10 +15,6 @@ import { IWeeklyData } from '@/types/attandance';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 
-
-
-
-
 const EmployeeAttendance = () => { 
   const [loading, setLoading] = useState<boolean>(false);
   const { expanded } = useSidebarStore();
