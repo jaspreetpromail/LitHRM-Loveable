@@ -3,6 +3,7 @@ import { Typography } from '@/components/common/typography';
 import { Input } from '@/components/ui/input';
 import { create, get } from '@/http/generic-api';
 import { useAuthStore, useSidebarStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IEmployee, IUpdate } from '@/types/employee';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
@@ -12,9 +13,8 @@ import { Pencil, X } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import Header, { HeaderPageTitle } from '../shared/header';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 type EmployeeDetailsValues = {
   fullName: string;
@@ -46,9 +46,13 @@ const SettingsPage = () => {
   const [searchParams] = useSearchParams();
   const user = useAuthStore((store) => store.user);
   const { hasPermission } = useUserPermissionsStore();
+  const [activeTab, setActiveTab] = useState('My Profile');
 
   const fetch = async () => {
     try {
+      if (!hasPermission('profiles', 'getMyProfile')) {
+        return;
+      }
       setLoading(true);
       const response = await get<IEmployee>('profiles/me');
       response.email = response.user?.email || '';
@@ -154,9 +158,24 @@ const SettingsPage = () => {
   }, [employee]);
 
   const sidebarItems = [
-    { icon: '/images/profile.svg', label: 'My Profile', active: true },
-    { icon: '/images/notificatiions.svg', label: 'Notifications', active: false },
-    { icon: '/images/security.svg', label: 'Security', active: false },
+    {
+      label: 'My Profile',
+      darkIcon: '/images/profile-dark-icon.svg',
+      lightIcon: '/images/profile-light-icon.svg',
+      permission: { resource: 'profiles', action: 'getMyProfile' },
+    },
+    {
+      label: 'Notifications',
+      darkIcon: '/images/notificatiions.svg',
+      lightIcon: '/images/notification-light-icon.svg',
+      permission: null,
+    },
+    {
+      label: 'Security',
+      darkIcon: '/images/security.svg',
+      lightIcon: '/images/security-light-icon.svg',
+      permission: null,
+    },
   ];
 
   const employeeFields: { name: keyof EmployeeDetailsValues; label: String }[] = [
@@ -196,7 +215,10 @@ const SettingsPage = () => {
         )}
       >
         {sidebarOpen && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden" onClick={() => setsidebarOpen(false)} />
+          <div
+            className="fixed inset-0 bg-primary bg-opacity-50 z-40 md:hidden"
+            onClick={() => setsidebarOpen(false)}
+          />
         )}
 
         <div
@@ -218,121 +240,154 @@ const SettingsPage = () => {
             </div>
 
             <div className="space-y-2">
-              {sidebarItems.map((item, index) => (
-                <button
-                  key={index}
-                  className={cn(
-                    'w-full flex items-center gap-2 px-3 py-2 rounded-md font-medium text-sm transition-colors',
-                    item.active ? 'bg-primary text-white' : 'hover:bg-gray-100 text-gray-700',
-                  )}
-                  onClick={() => setsidebarOpen(false)}
-                >
-                  <img src={item.icon} className="h-5 w-5 flex-shrink-0" alt="" />
-                  <Typography variant="body" className="truncate">
-                    {item.label}
-                  </Typography>
-                </button>
-              ))}
+              {sidebarItems
+                .filter((item) =>
+                  item.permission ? hasPermission(item.permission.resource, item.permission.action) : true,
+                )
+                .map((item, index) => (
+                  <button
+                    key={index}
+                    className={cn(
+                      'w-full flex items-center gap-2 px-3 py-2 rounded-md font-medium text-sm transition-colors',
+                      activeTab === item.label ? 'bg-primary text-white' : 'hover:bg-gray-100 text-gray-700',
+                    )}
+                    onClick={() => {
+                      setActiveTab(item.label);
+                      setsidebarOpen(false);
+                    }}
+                  >
+                    <img
+                      src={activeTab === item.label ? item.lightIcon : item.darkIcon}
+                      className="h-5 w-5 flex-shrink-0"
+                      alt=""
+                    />
+                    <Typography variant="body" className="truncate">
+                      {item.label}
+                    </Typography>
+                  </button>
+                ))}
             </div>
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto">
           <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6">
-            {/* Avatar Section */}
-            <div className="bg-white p-4 sm:p-6 rounded-xl shadow space-y-4">
-              <Typography variant="h5" className="font-medium">
-                Profile Avatar
-              </Typography>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                <img
-                  src={avatar || '/images/default-avatar.png'}
-                  alt="avatar"
-                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border mx-auto sm:mx-0"
-                />
-                <div className="flex flex-col sm:flex-row gap-2 justify-center sm:justify-start">
-                  <label className="px-4 py-2 bg-primary text-sm text-white rounded-md cursor-pointer text-center hover:bg-primary/90 transition-colors">
-                    Change
-                    <input type="file" className="hidden" onChange={(e) => handleAvatarChange(e)} accept="image/*" />
-                  </label>
-                  <button
-                    onClick={() => setAvatar('')}
-                    className="px-4 py-2 bg-gray-300 text-gray-800 text-sm rounded-md hover:bg-gray-400 transition-colors"
-                  >
-                    Remove
-                  </button>
+            {activeTab === 'My Profile' && hasPermission('profiles', 'getMyProfile') && (
+              <>
+                <div className="bg-white p-4 sm:p-6 rounded-xl shadow space-y-4">
+                  <Typography variant="h5" className="font-medium">
+                    Profile Avatar
+                  </Typography>
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                    <img
+                      src={avatar || '/images/default-avatar.png'}
+                      alt="avatar"
+                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border mx-auto sm:mx-0"
+                    />
+                    <div className="flex flex-col sm:flex-row gap-2 justify-center sm:justify-start">
+                      <label className="px-4 py-2 bg-primary text-sm text-white rounded-md cursor-pointer text-center hover:bg-primary/90 transition-colors">
+                        Change
+                        <input
+                          type="file"
+                          className="hidden"
+                          onChange={(e) => handleAvatarChange(e)}
+                          accept="image/*"
+                        />
+                      </label>
+                      <button
+                        onClick={() => setAvatar('')}
+                        className="px-4 py-2 bg-gray-300 text-gray-800 text-sm rounded-md hover:bg-gray-400 transition-colors"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
 
-            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 sm:mb-6 gap-2">
-              <Typography variant="h5" className="font-medium">
-                Personal Information
-              </Typography>
-              <div className="flex items-center gap-2">
-                {!isEditing ? (
-                  hasPermission('profiles', 'createAndUpdate') && (
-                    <button
-                      type="button"
-                      onClick={() => setIsEditing(true)}
-                      className="flex items-center justify-center gap-2 px-3 py-2 bg-gray-200 text-gray-700 text-sm rounded-md hover:bg-gray-300 transition-colors"
-                    >
-                      <Pencil className="w-4 h-4" />
-                      Edit
-                    </button>
-                  )
-                ) : (
-                  <>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="flex gap-4 bg-white p-4 sm:p-6 rounded-xl">
-                      <button
-                        type="submit"
-                        disabled={isLoading}
-                        className="flex items-center justify-center gap-2 px-3 py-2 bg-primary text-white text-sm rounded-md hover:bg-primary/90 transition-colors"
-                      >
-                        {isLoading ? 'Saving...' : 'Submit'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setIsEditing(false)}
-                        className="flex items-center justify-center gap-2 px-3 py-2 bg-gray-200 text-gray-700 text-sm rounded-md hover:bg-gray-300 transition-colors"
-                      >
-                        Cancel
-                      </button>
-                    </form>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {isLoading ? (
-              <div className="flex justify-center items-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-1 gap-4 text-sm">
-                {employeeFields.map((field) => (
-                  <div key={field.name} className="space-y-2 lg:flex lg:justify-between lg:gap-10 2xl:w-2/3 ">
-                    <Typography variant="body-small" className="text-gray-500 font-medium">
-                      {field.label}
-                    </Typography>
-                    {isEditing ? (
-                      <Controller
-                        name={field.name}
-                        control={form.control}
-                        render={({ field: controllerField }) => (
-                          <Input
-                            {...controllerField}
-                            className="border rounded-md px-2 py-1 h-8 sm:h-4 md:h-8 text-sm w-full lg:w-2/3"
-                          />
-                        )}
-                      />
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 sm:mb-6 gap-2">
+                  <Typography variant="h5" className="font-medium">
+                    Personal Information
+                  </Typography>
+                  <div className="flex items-center gap-2">
+                    {!isEditing ? (
+                      hasPermission('profiles', 'createAndUpdate') && (
+                        <button
+                          type="button"
+                          onClick={() => setIsEditing(true)}
+                          className="flex items-center justify-center gap-2 px-3 py-2 bg-gray-200 text-gray-700 text-sm rounded-md hover:bg-gray-300 transition-colors"
+                        >
+                          <Pencil className="w-4 h-4" />
+                          Edit
+                        </button>
+                      )
                     ) : (
-                      <Typography variant="body" className="text-gray-700 font-normal lg:w-2/3">
-                        {employee?.[field.name] || '--'}
-                      </Typography>
+                      <form
+                        onSubmit={form.handleSubmit(onSubmit)}
+                        className="flex gap-4 bg-white p-4 sm:p-6 rounded-xl"
+                      >
+                        <button
+                          type="submit"
+                          disabled={isLoading}
+                          className="flex items-center justify-center gap-2 px-3 py-2 bg-primary text-white text-sm rounded-md hover:bg-primary/90 transition-colors"
+                        >
+                          {isLoading ? 'Saving...' : 'Submit'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setIsEditing(false)}
+                          className="flex items-center justify-center gap-2 px-3 py-2 bg-gray-200 text-gray-700 text-sm rounded-md hover:bg-gray-300 transition-colors"
+                        >
+                          Cancel
+                        </button>
+                      </form>
                     )}
                   </div>
-                ))}
+                </div>
+
+                {isLoading ? (
+                  <div className="flex justify-center items-center py-8">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-1 gap-4 text-sm">
+                    {employeeFields.map((field) => (
+                      <div key={field.name} className="space-y-2 lg:flex lg:justify-between lg:gap-10 2xl:w-2/3 ">
+                        <Typography variant="body-small" className="text-gray-500 font-medium">
+                          {field.label}
+                        </Typography>
+                        {isEditing ? (
+                          <Controller
+                            name={field.name}
+                            control={form.control}
+                            render={({ field: controllerField }) => (
+                              <Input
+                                {...controllerField}
+                                className="border rounded-md px-2 py-1 h-8 sm:h-4 md:h-8 text-sm w-full lg:w-2/3"
+                              />
+                            )}
+                          />
+                        ) : (
+                          <Typography variant="body" className="text-gray-700 font-normal lg:w-2/3">
+                            {employee?.[field.name] || '--'}
+                          </Typography>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+
+
+            {activeTab === 'Notifications' && (
+              <div className="bg-white p-6 rounded-xl shadow">
+                <Typography variant="h5">Notifications Settings</Typography>
+              </div>
+            )}
+
+            {activeTab === 'Security' && (
+              <div className="bg-white p-6 rounded-xl shadow">
+                <Typography variant="h5">Security Settings</Typography>
               </div>
             )}
           </div>

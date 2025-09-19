@@ -14,7 +14,7 @@ import { resetStoreWithoutAuth } from '@/stores';
 import { useAuthStore } from '@/stores/auth';
 import { useDialogStore } from '@/stores/dialog';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { ReactNode, useState } from 'react';
+import { ReactNode } from 'react';
 import EmployeeChangePassword from './components/employee-change-password';
 import Profile from './components/profile';
 import ViewChanger from './components/view-changer';
@@ -29,7 +29,6 @@ const Header: React.FC<CommonProps> = ({ children }) => {
   const { refetchPermissions } = useRefetchPermissions();
   const { isAdminView, setIsAdminView } = useUserPermissionsStore();
   const { user, admin_session, access_exit } = useAuthStore();
-  const [loading, setLoading] = useState(false);
   const { hasPermission } = useUserPermissionsStore();
 
   const handleLogoutClick = () => {
