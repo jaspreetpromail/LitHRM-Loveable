@@ -61,6 +61,7 @@ export interface IEmployee {
   salaryStructure?: any;
   email?: string;
   esiNumber?: string;
+  img?: string;
 }
 export interface IUpdate {
   userId?: string;

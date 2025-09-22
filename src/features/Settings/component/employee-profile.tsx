@@ -31,6 +31,7 @@ type EmployeeDetailsValues = {
   panNumber?: string;
   esiAccount?: string;
   pfAccount?: string;
+  img?: string;
 };
 
 const EmployeeProfileTab = () => {
@@ -126,14 +127,17 @@ const EmployeeProfileTab = () => {
         panNumber: employee.panNumber || '',
         esiAccount: employee.esiAccount || '',
         pfAccount: employee.pfAccount || '',
+        img: employee?.img || '',
       });
     }
   }, [employee, form]);
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files?.[0]) {
-      const url = URL.createObjectURL(e.target.files[0]);
+      const file = e.target.files[0];
+      const url = URL.createObjectURL(file);
       setAvatar(url);
+      form.setValue('img', url);
     }
   };
 
@@ -182,9 +186,9 @@ const EmployeeProfileTab = () => {
           Profile Avatar
         </Typography>
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-          {avatar ? (
+          {avatar || employee?.img ? (
             <img
-              src={avatar}
+              src={avatar || employee?.img}
               alt="avatar"
               className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border mx-auto sm:mx-0"
             />
