@@ -40,6 +40,7 @@ import {
   ratingManagementIcon,
   salaryIcon,
   salaryStructureIcon,
+  settingsIcon,
   timelinesIcon,
   valuesIcon,
   workShiftIcon,
@@ -226,7 +227,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'settings',
     default: true,
-    icon: jobsIcon,
+    icon: settingsIcon,
   },
   {
     path: Paths.ADMINISTRATOR,
