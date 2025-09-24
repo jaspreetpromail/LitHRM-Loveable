@@ -84,7 +84,7 @@ const AdminLeaves = () => {
 
   const fetch = async () => {
     try {
-      if (!hasPermission('leaves', 'search')) {
+      if (!hasPermission('leaves', 'search')) { 
         return;
       }
       setLoadingLeaves(true);

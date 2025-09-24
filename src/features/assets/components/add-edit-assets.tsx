@@ -1,0 +1,284 @@
+import CustomDialog from '@/components/common/dialog';
+import LoadingButton from '@/components/common/loading-button';
+import { Typography } from '@/components/common/typography';
+import SelectField from '@/components/form/select-field';
+import TextField from '@/components/form/text-field';
+import { Form } from '@/components/ui/form';
+import { Switch } from '@/components/ui/switch';
+import { DESCRIPTION_TYPE } from '@/constants/select-options';
+import { create, search, update } from '@/http/generic-api';
+import { useDialogStore, useEmployeeStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IRAssets } from '@/types/assets-access';
+import { IEmployee } from '@/types/employee';
+import { removeKey } from '@/utils/helpers';
+import { zodResolver } from '@hookform/resolvers/zod';
+import JoditEditor from 'jodit-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
+import { useParams } from 'react-router-dom';
+import { z } from 'zod';
+
+interface AddEditAssetsProps {
+  dialogKey: string;
+  refetch: () => void;
+}
+
+const Schema = z.object({
+  employee: z.string().optional(),
+  serialNumber: z.string().optional(),
+  title: z.string().min(1, 'title is required'),
+  descriptionType: z.string().min(1, 'Type is required'),
+  needRepair: z.object({
+    isRequired: z.boolean(),
+    comments: z.string().optional(),
+  }),
+});
+
+export type AssetsInput = z.TypeOf<typeof Schema>;
+
+const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => {
+  const { id } = useParams();
+  const editor = useRef(null);
+  const [content, setContent] = useState('');
+  const [loading, setLoading] = useState(false);
+  const { dialogs, onDialogChange, data } = useDialogStore();
+  const isEditTrue = Object.keys(data || {}).length > 0;
+  const { hasPermission } = useUserPermissionsStore();
+  const placeholder = isEditTrue ? '' : 'add Assets/access Details';
+  const [employeesLoading, setEmployeesLoading] = useState<boolean>(false);
+  const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
+
+  const config = useMemo(
+    () => ({
+      placeholder: placeholder,
+      readonly: false,
+      statusbar: false,
+      addNewLine: false,
+      toolbarAdaptive: false,
+      buttons: ['undo', 'redo', 'bold', 'ul', 'ol', 'paragraph', 'hr'],
+      controls: {
+        paragraph: {
+          list: {
+            p: 'Paragraph',
+            h1: 'Heading Large',
+            h2: 'Heading Medium',
+            h3: 'Heading Normal',
+            h4: 'Heading Small',
+            small: 'Small Text',
+          },
+          command: 'formatBlock',
+        },
+      },
+    }),
+    [],
+  );
+
+  const form = useForm<AssetsInput>({
+    resolver: zodResolver(Schema),
+    defaultValues: {
+      serialNumber: '',
+      title: '',
+      descriptionType: '',
+      employee: '',
+      needRepair: {
+        isRequired: false,
+        comments: '',
+      },
+    },
+  });
+
+  const submitHandler: SubmitHandler<AssetsInput> = async (values) => {
+    const assetId = data?.id;
+
+    const filtered = form.watch('descriptionType') === 'access' ? removeKey(values, ['serialNumber']) : values;
+
+    const payload = {
+      ...filtered,
+      description: content,
+      employee: values.employee || undefined,
+    };
+
+    try {
+      setLoading(true);
+
+      if (data) {
+        const response = await update<AssetsInput, IRAssets>('assetDetails', assetId, payload);
+        if (response) {
+          onDialogChange(dialogKey, false);
+          form.reset();
+          refetch();
+        }
+      } else {
+        const response = await create<AssetsInput, IRAssets>('assetDetails', payload);
+        if (response) {
+          onDialogChange(dialogKey, false);
+          form.reset();
+          refetch();
+        }
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const empOptions = employeeEntities.map((user) => ({
+    value: user.id,
+    label: user?.fullName!,
+  }));
+
+  const fetchEmployee = async () => {
+    try {
+      if (!hasPermission('profiles', 'search')) {
+        return;
+      }
+      setEmployeesLoading(true);
+      const response = await search<IEmployee>('profiles', {
+        serverPaging: false,
+        query: { status: 'active' },
+      });
+      if (response) {
+        setEmployeeEntities(response);
+      }
+    } catch (error) {
+      toast.error('Error fetching employees');
+    } finally {
+      setEmployeesLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchEmployee();
+  }, []);
+
+  const fillForm = (data?: any) => {
+    form.reset({
+      employee: data?.employee?.id,
+      serialNumber: data.serialNumber ? data.serialNumber : '',
+      title: data.title || '',
+      descriptionType: data.descriptionType || '',
+      needRepair: {
+        isRequired: data?.needRepair?.isRequired || false,
+        comments: data?.needRepair?.comments || '',
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (data) {
+      fillForm(data);
+      setContent(data.description || '');
+    }
+  }, [data]);
+
+  useEffect(() => {
+    return () => {
+      form.reset();
+      setContent('');
+      fillForm({});
+    };
+  }, [dialogs[dialogKey]]);
+
+  return (
+    <CustomDialog
+      title={isEditTrue ? 'Edit Assets Allocation' : 'Add Assets Allocation'}
+      className="max-w-[800px] rounded-lg md:max-w-[800px]"
+      dialogKey={dialogKey}
+    >
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(submitHandler)}>
+          <div className="space-y-2 mb-4 mt-4">
+            <div className="mt-4 w-full">
+              <SelectField
+                isMandatory={true}
+                name="employee"
+                control={form.control}
+                options={empOptions}
+                label="Employee"
+                placeholder="Select an employee"
+              />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <TextField
+                name="title"
+                control={form.control}
+                label="Title"
+                placeholder="e.g. Monitor - SN12345, CPU - SN54321"
+              />
+              <SelectField
+                label="Description Type"
+                options={DESCRIPTION_TYPE}
+                name="descriptionType"
+                control={form.control}
+                placeholder="select Type"
+              />
+            </div>
+            {form.watch('descriptionType') === 'assets' && (
+              <TextField
+                name="serialNumber"
+                control={form.control}
+                label="Serial Number"
+                placeholder="e.g. Monitor - SN12345, CPU - SN54321"
+              />
+            )}
+
+            <Typography variant="small" className="font-medium">
+              Description
+            </Typography>
+            <div className="bg-white box-shadow rounded-xl w-full jodit-assets">
+              <JoditEditor
+                ref={editor}
+                value={content}
+                config={config}
+                tabIndex={1}
+                // onBlur={(newContent) => setContent(newContent)} // preferred to use only this option to update the content for performance reasons
+                onChange={(newContent) => {
+                  setContent(newContent);
+                }}
+              />
+            </div>
+            {form.watch('descriptionType') !== 'access' && (
+              <div className="space-y-4 mt-4">
+                {/* Toggle */}
+                <div className="flex items-center gap-2">
+                  <Typography variant="table" className="text-black font-medium">
+                    Repair Required?
+                  </Typography>
+                  <Switch
+                    checked={form.watch('needRepair.isRequired')}
+                    onCheckedChange={(checked) => form.setValue('needRepair.isRequired', checked)}
+                    className="h-5 w-10 rounded-full"
+                  />
+                </div>
+
+                {/* Conditional comments field */}
+                {form.watch('needRepair.isRequired') && (
+                  <TextField
+                    name="needRepair.comments"
+                    control={form.control}
+                    label="Comments"
+                    placeholder="Add comments about repair"
+                  />
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="flex justify-center ml-1 gap-3 mt-4">
+            <LoadingButton
+              isLoading={loading}
+              className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
+            >
+              Save
+            </LoadingButton>
+          </div>
+        </form>
+      </Form>
+    </CustomDialog>
+  );
+};
+
+export default AddEditAssets;

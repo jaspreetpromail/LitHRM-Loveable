@@ -221,6 +221,15 @@ const SIDEBAR_ITEMS = [
     icon: permissionIcon,
   },
   {
+    path: Paths.ASSETS,
+    title: 'Assets',
+    extras: false,
+    options: [],
+    name: 'assets',
+    default: true,
+    icon: settingsIcon,
+  },
+  {
     path: Paths.SETTINGS,
     title: 'Settings',
     extras: false,
