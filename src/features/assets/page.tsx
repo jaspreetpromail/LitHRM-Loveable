@@ -75,7 +75,6 @@ const Assets = () => {
       setLoading(true);
       const response = await search<IEmployee>('profiles', {
         serverPaging: false,
-        query: { ...filters, fromDate: filters.fromDate || '', toDate: filters.toDate || '' },
       });
       if (response) {
         setEmployee(response);
@@ -128,6 +127,7 @@ const Assets = () => {
       const response = await search<IRAssets>('assetDetails', {
         pageNo,
         pageSize,
+        query: filters
       });
       if (response) setEntities(response);
       localStorage.setItem('assetsData', JSON.stringify(response));
@@ -140,7 +140,7 @@ const Assets = () => {
 
   useEffect(() => {
     fetch();
-  }, []);
+  }, [filters]);
 
   useEffect(() => {
     return () => {
@@ -167,7 +167,7 @@ const Assets = () => {
                   <DebouncedSearchInput
                     className="w-full"
                     onSearch={(value: string) => handleFilterChange('employeeName', value)}
-                    value={filters?.search}
+                    value={filters?.employeeName}
                     placeholder="Search..."
                   />
                 </div>
@@ -188,9 +188,9 @@ const Assets = () => {
 
                 <FilterSelect
                   className="w-full"
-                  placeholder="Need Repair"
+                  placeholder="IS Assigned"
                   options={REPAIR_OPTIONS}
-                  onChange={(value) => handleFilterChange('needRepair', value)}
+                  onChange={(value) => handleFilterChange('isAssigned', value)}
                 />
               </div>
             </div>

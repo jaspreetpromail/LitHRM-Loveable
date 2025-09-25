@@ -248,8 +248,8 @@ const HOLIDAYS = [
 ];
 
 const REPAIR_OPTIONS = [
-  { label: 'True', value: 'True' },
-  { label: 'False', value: 'False' },
+  { label: 'True', value: 'true' },
+  { label: 'False', value: 'false' },
 ];
 
 const PAYMENT_CYCLE = [
