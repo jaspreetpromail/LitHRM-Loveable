@@ -88,17 +88,14 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
     setIsEditing(false);
   };
 
-  // Handle drag start
   const handleDragStart = (event: React.DragEvent<HTMLLIElement>, taskId: string) => {
     event.dataTransfer.setData('text/plain', taskId);
   };
 
-  // Allow drop by preventing default
   const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
   };
 
-  // Handle drop
   const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     const taskId = event.dataTransfer.getData('text/plain');
@@ -192,7 +189,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
       <div
         onDragOver={handleDragOver}
         onDrop={handleDrop}
-        className="rounded-xl box-shadow shadow-md p-4 min-w-[270px] w-[270px] gap-4 overflow-auto no-scrollbar"
+        className="rounded-xl box-shadow shadow-md p-4 min-w-[310px] w-[310px] gap-4 overflow-auto no-scrollbar"
       >
         {isEditing ? (
           <input

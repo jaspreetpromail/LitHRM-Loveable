@@ -41,9 +41,7 @@ const AdminAttendance = () => {
     setPageSize,
     isNextDisabled,
     isPrevDisabled,
-    reset,
   } = useAttendanceStore();
-  const user = useAuthStore((store) => store.user);
   const { expanded } = useSidebarStore();
   const { onDialogChange, dialogs } = useDialogStore();
   const [isLoading, setLoading] = useState<boolean>(false);
@@ -192,40 +190,49 @@ const AdminAttendance = () => {
       </Header>
       <SEO title="Attendance | Bteam" description="Attendance page for Bteam" name="Bteam" type="webapp" />
       {multiSelect.selectedCount === 0 && (
-        <div
-          className={cn(
-            'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]',
-          )}
+       <div className="rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+  {/* Combined Responsive Layout */}
+  <div className="flex flex-col gap-4 lg:flex-row lg:justify-between lg:items-center">
+    
+    {/* Filters Section */}
+    <div className="flex flex-col gap-4 sm:flex-row lg:gap-4">
+      <FilterSelect
+        className="w-full sm:flex-1 lg:w-48"
+        placeholder="Filter By Employees"
+        options={empOptions}
+        onChange={(value) => handleFilterChange('employeeId', value)}
+      />
+      <FilterSelect
+        className="w-full sm:flex-1 lg:w-48"
+        placeholder="Filter By Status"
+        options={STATUS_ATTENDANCE}
+        onChange={(value) => handleFilterChange('status', value)}
+      />
+    </div>
+
+    <div className="flex flex-col gap-3 sm:flex-row sm:gap-4 sm:justify-end">
+      {hasPermission('attendances', 'importAttendance') && (
+        <Button 
+          variant="primary" 
+          className="w-full sm:w-auto sm:px-6 lg:flex-shrink-0" 
+          onClick={uploadFile}
         >
-          <FilterSelect
-            className="w-full"
-            placeholder="Filter By Employees"
-            options={empOptions}
-            onChange={(value) => handleFilterChange('employeeId', value)}
-          />
-          <FilterSelect
-            className="w-full"
-            placeholder="Filter By Status"
-            options={STATUS_ATTENDANCE}
-            onChange={(value) => handleFilterChange('status', value)}
-          />
-          <div className='w-[70%]'>
-            {/* <Datepicker placeholder="Select Date Range" mode="range" callback={handleDateRangeChange} /> */}
-          </div>
-          {/* Actions */}
-          <div className="items-left sm:col-span-2 lg:col-span-4 xl:col-span-1 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-2 gap-2 justify-end md:justify-end">
-            {hasPermission('attendances', 'importAttendance') && (
-              <Button variant="primary" className="w-full" onClick={uploadFile}>
-                Import
-              </Button>
-            )}
-            {hasPermission('attendances', 'create') && (
-              <Button variant="primary" className="max-w-[300%] sm:w-auto" onClick={addAttendance}>
-                + Add Attendance
-              </Button>
-            )}
-          </div>
-        </div>
+          Import
+        </Button>
+      )}
+      {hasPermission('attendances', 'create') && (
+        <Button 
+          variant="primary" 
+          className="w-full sm:w-auto sm:px-6 lg:whitespace-nowrap" 
+          onClick={addAttendance}
+        >
+          + Add Attendance
+        </Button>
+      )}
+    </div>
+    
+  </div>
+</div>
       )}
 
       {multiSelect.selectedCount > 0 && hasPermission('attendances', 'bulkDelete') && (
@@ -240,7 +247,7 @@ const AdminAttendance = () => {
         <Fragment>
           <div
             className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-390px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-240px)] lg:h-[calc(100dvh-240px)] xl:h-[calc(100dvh-180px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
+              'bg-white shadow-lg h-[calc(100dvh-343px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-240px)] lg:h-[calc(100dvh-180px)] xl:h-[calc(100dvh-180px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
               expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
             )}
           >
@@ -277,7 +284,7 @@ const AdminAttendance = () => {
                     )}
                     <td className="pl-6 p-2">
                       <div className="flex gap-3 items-center">
-                        <Avatar className="border border-theme-border">
+                        <Avatar className="border border-primary">
                           <AvatarImage className="object-cover object-top" src={item?.imgUrl} />
                           <AvatarFallback>
                             <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />

@@ -1,17 +1,15 @@
 import { Typography } from '@/components/common/typography';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { useRouteNavigator } from '@/hooks';
 import { search } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IPermission } from '@/types/permissions';
 import { useState } from 'react';
-import instance from '@/http/api/instance';
 import toast from 'react-hot-toast';
-import { useRouteNavigator } from '@/hooks';
 
 const ViewChanger = () => {
   const { isAdminView, setIsAdminView, setPermissions } = useUserPermissionsStore();
-  const { user, admin_session, access_exit } = useAuthStore();
   const [loading, setLoading] = useState(false);
   const {reloadRoute}= useRouteNavigator()
 

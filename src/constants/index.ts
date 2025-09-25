@@ -7,6 +7,8 @@ export const Constants = {
 export const Paths = {
   LOGIN: '/',
   REGISTER: '/register',
+  SETTINGS: '/settings',
+  ASSETS: '/assets',
   FORGOT_PASSWORD: '/forgot-password',
   OTP: '/verify',
   RESET_PASSWORD: '/reset-password',
@@ -64,7 +66,6 @@ export const Paths = {
   LEAVE_APPLY: '/leaves-apply',
   EMPLOYEE_DASHBOARD: '/e-dashboard',
   EMPLOYEE_RATING: '/rating',
-
   CHANGE_PASSWORD: '/change-password',
   NOT_FOUND: '*',
 };

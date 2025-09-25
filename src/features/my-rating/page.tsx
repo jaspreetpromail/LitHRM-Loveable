@@ -177,7 +177,6 @@ const AdminMyRating = () => {
             </div>
           </div>
 
-          {/* Button in last column aligned right */}
           <div className="flex justify-end items-center col-span-1 md:col-span-2 lg:col-span-1 ">
             {hasPermission('assignedRatings', 'create') && (
               <Button variant="primary" className="w-max" onClick={addEmployeeRating}>
@@ -258,16 +257,19 @@ const AdminMyRating = () => {
                       </Typography>
                     </td>
 
-                    <td className="flex flex-col gap-1 p-2">
+                    <td className="flex flex-col gap-2 p-2">
                       <div className="flex gap-3">
                         <img src="/images/ic_star.svg" alt="star" className="pt-2" />
                         <Typography variant="small" className="font-semibold pt-3">
                           {item?.averageRating ? item.averageRating.toFixed(1) : 'N/A'}
                         </Typography>
                       </div>
-                      <Typography variant="table">
-                        {item.month}, {item.year}
-                      </Typography>
+                      <div className="flex gap-4">
+                        <img className="w-4 h-4 ml-1" src="/images/sidebar-inactive/Calendar.svg" />
+                        <Typography variant="table">
+                          {item.month}, {item.year}
+                        </Typography>
+                      </div>
                     </td>
 
                     <td className="text-[#131313] p-2">
@@ -333,26 +335,3 @@ const AdminMyRating = () => {
 };
 
 export default AdminMyRating;
-
-// import { useAuthStore } from '@/stores';
-// import AdminMyRating from './pages/admin-my-rating';
-// import EmployeeMyRating from './pages/employee-my-rating';
-
-// const MyRatingPage = () => {
-//   const user = useAuthStore((store) => store.user);
-
-//   const renderPages = () => {
-//     switch (user?.role?.code) {
-//       case 'ORGANIZATION':
-//         return <AdminMyRating />;
-//       case 'EMPLOYEE':
-//         return <EmployeeMyRating />;
-//       default:
-//         return <div>Unauthorized Access</div>;
-//     }
-//   };
-
-//   return <>{renderPages()}</>;
-// };
-
-// export default MyRatingPage;

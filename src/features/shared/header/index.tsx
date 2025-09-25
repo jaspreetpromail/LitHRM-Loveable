@@ -13,13 +13,12 @@ import { useRefetchPermissions } from '@/hooks/permissions';
 import { resetStoreWithoutAuth } from '@/stores';
 import { useAuthStore } from '@/stores/auth';
 import { useDialogStore } from '@/stores/dialog';
-import { ReactNode, useState } from 'react';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { ReactNode } from 'react';
 import EmployeeChangePassword from './components/employee-change-password';
 import Profile from './components/profile';
-import Logout from './logout';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { update } from '@/http/generic-api';
 import ViewChanger from './components/view-changer';
+import Logout from './logout';
 
 interface CommonProps {
   children: ReactNode;
@@ -30,7 +29,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
   const { refetchPermissions } = useRefetchPermissions();
   const { isAdminView, setIsAdminView } = useUserPermissionsStore();
   const { user, admin_session, access_exit } = useAuthStore();
-  const [loading, setLoading] = useState(false);
+  const { hasPermission } = useUserPermissionsStore();
 
   const handleLogoutClick = () => {
     onDialogChange('logout', true);
@@ -38,12 +37,10 @@ const Header: React.FC<CommonProps> = ({ children }) => {
 
   const handleExit = () => {
     resetStoreWithoutAuth();
-    setIsAdminView(true)
+    setIsAdminView(true);
     access_exit();
     refetchPermissions('/employees');
   };
-
-
 
   return (
     <>
@@ -58,7 +55,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
 
             <DropdownMenu>
               <DropdownMenuTrigger className="focus:outline-none">
-                <Avatar className="border border-theme-border">
+                <Avatar className="border border-primary">
                   <AvatarImage src={user?.imgUrl} />
                   <AvatarFallback>
                     <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
@@ -81,19 +78,15 @@ const Header: React.FC<CommonProps> = ({ children }) => {
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => onDialogChange('profile', true)}>
-                  <Typography variant="small">Profile</Typography>
-                </DropdownMenuItem>
-
-                {(user?.role?.code !== 'EMPLOYEE' && user?.role.viewAsAdmin) && (
-                 
-                   
-                 
-                 <ViewChanger/>
-                 
+                {user?.role?.code !== 'EMPLOYEE' && (
+                  <DropdownMenuItem onClick={() => onDialogChange('profile', true)}>
+                    <Typography variant="small">Profile</Typography>
+                  </DropdownMenuItem>
                 )}
 
-                {user?.role?.code !== 'SUPER_ADMIN' && (
+                {user?.role?.code !== 'EMPLOYEE' && user?.role.viewAsAdmin && <ViewChanger />}
+
+                {user?.role?.code !== 'SUPER_ADMIN' && hasPermission('users', 'resetPassword') && (
                   <DropdownMenuItem onClick={() => onDialogChange('emp-change-password', true, { id: user?.id })}>
                     <Typography variant="small">Change Password</Typography>
                   </DropdownMenuItem>

@@ -243,7 +243,7 @@ const AdminLeaveBalance = () => {
                     )}
                     <td className="pl-5 p-2">
                       <div className="flex gap-3 items-center">
-                        <Avatar className="border border-theme-border">
+                        <Avatar className="border border-primary">
                           <AvatarImage className="object-cover object-top" src={item?.employee?.imgUrl} />
                           <AvatarFallback>
                             <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />

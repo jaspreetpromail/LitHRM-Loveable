@@ -167,6 +167,12 @@ const STATUS_ATTENDANCE = [
   { value: 'all', label: 'All' },
 ];
 
+const Type = [
+  { value: 'Assets', label: 'Assets' },
+  { value: 'Access', label: 'Access' },
+  { value: 'all', label: 'All' },
+];
+
 const PRESENT_TYPES = [
   { label: 'WFH', value: 'wfh' },
   { label: 'Half', value: 'half' },
@@ -241,6 +247,11 @@ const HOLIDAYS = [
   { label: 'Office Celebration', value: 'officeCelebration' },
 ];
 
+const REPAIR_OPTIONS = [
+  { label: 'True', value: 'true' },
+  { label: 'False', value: 'false' },
+];
+
 const PAYMENT_CYCLE = [
   { label: 'Monthly', value: 'monthly' },
   { label: 'Yearly', value: 'yearly' },
@@ -311,6 +322,7 @@ const ROUND_STATUS = [
 ];
 
 export {
+  REPAIR_OPTIONS,
   ROUND_STATUS,
   APP_STATUS,
   JOBS_TYPES,

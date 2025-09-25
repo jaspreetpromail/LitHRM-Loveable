@@ -6,4 +6,5 @@ export interface IRAssets {
   title: string;
   createdAt: string;
   updatedAt: string;
+  employee?: { id: string; fullName: string } | string; 
 }
