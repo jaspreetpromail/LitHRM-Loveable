@@ -85,11 +85,6 @@ const Assets = () => {
       setLoading(false);
     }
   };
-  useEffect(() => {
-    //   if (hasPermission('attendances', 'search')) {
-    fetchEmployees();
-    //   }
-  }, []);
 
   const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
@@ -140,7 +135,13 @@ const Assets = () => {
 
   useEffect(() => {
     fetch();
-  }, [filters, pageNo, pageSize,]);
+  }, [filters, pageNo, pageSize]);
+
+  useEffect(() => {
+    //   if (hasPermission('attendances', 'search')) {
+    fetchEmployees();
+    //   }
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -263,11 +264,11 @@ const Assets = () => {
                       </td>
                     )} */}
                     {/* {filters?.isAssigned !== 'false' && ( */}
-                      <td className="pl-5 p-2">
-                        <Typography variant="table">
-                          {typeof item.employee === 'object' ? item.employee.fullName : (item.employee ?? '--')}
-                        </Typography>
-                      </td>
+                    <td className="pl-5 p-2">
+                      <Typography variant="table">
+                        {typeof item.employee === 'object' ? item.employee.fullName : (item.employee ?? '--')}
+                      </Typography>
+                    </td>
                     {/* )} */}
                     <td className="pl-5 flex p-2">
                       {/* {item.serialNumber && ( */}
