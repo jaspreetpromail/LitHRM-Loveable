@@ -127,7 +127,7 @@ const Assets = () => {
       const response = await search<IRAssets>('assetDetails', {
         pageNo,
         pageSize,
-        query: filters
+        query: filters,
       });
       if (response) setEntities(response);
       localStorage.setItem('assetsData', JSON.stringify(response));
@@ -140,7 +140,7 @@ const Assets = () => {
 
   useEffect(() => {
     fetch();
-  }, [filters]);
+  }, [filters, pageNo, pageSize,]);
 
   useEffect(() => {
     return () => {
@@ -172,12 +172,12 @@ const Assets = () => {
                   />
                 </div>
 
-                <FilterSelect
+                {/* <FilterSelect
                   className="w-full"
                   placeholder="Filter By Employees"
                   options={empOptions}
                   onChange={(value) => handleFilterChange('employeeId', value)}
-                />
+                /> */}
 
                 <FilterSelect
                   className="w-full"
@@ -233,10 +233,12 @@ const Assets = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </th>
                 )} */}
-                <th className="p-2 font-thin">name</th>
+                {/* {filters?.isAssigned !== 'false' &&  */}
+                <th className="pl-5 p-2 font-thin">Name</th>
+                {/* // } */}
                 <th className="pl-5 p-2 font-thin">Title</th>
                 <th className="p-2 font-thin">Description</th>
-                <th className="p-2 font-thin">Assigned At</th>
+                <th className="p-2 font-thin">Created At</th>
                 {showActionColumn && <th className="text-end font-thin pr-5 p-2">Actions</th>}
               </tr>
             </thead>
@@ -260,12 +262,14 @@ const Assets = () => {
                         />
                       </td>
                     )} */}
-                    <td className="pl-5 p-2">
-                      <Typography variant="table">
-                        {typeof item.employee === 'object' ? item.employee.fullName : (item.employee ?? 'N/a')}
-                      </Typography>
-                    </td>
-                    <td className="flex p-2">
+                    {/* {filters?.isAssigned !== 'false' && ( */}
+                      <td className="pl-5 p-2">
+                        <Typography variant="table">
+                          {typeof item.employee === 'object' ? item.employee.fullName : (item.employee ?? '--')}
+                        </Typography>
+                      </td>
+                    {/* )} */}
+                    <td className="pl-5 flex p-2">
                       {/* {item.serialNumber && ( */}
                       <Typography variant="table" className="font-semibold">
                         {item.serialNumber || 'N/a'}
