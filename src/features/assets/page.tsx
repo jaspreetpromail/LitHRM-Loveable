@@ -20,6 +20,7 @@ import DebouncedSearchInput from '@/components/common/debounced-input';
 import { IEmployee } from '@/types/employee';
 import FilterSelect from '@/components/common/filter-select';
 import { DESCRIPTION_TYPE, REPAIR_OPTIONS } from '@/constants/select-options';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 export interface IAssets {
   id: string;
@@ -234,11 +235,9 @@ const Assets = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </th>
                 )} */}
-                {/* {filters?.isAssigned !== 'false' &&  */}
                 <th className="pl-5 p-2 font-thin">Name</th>
-                {/* // } */}
-                <th className="pl-5 p-2 font-thin">Title</th>
-                <th className="p-2 font-thin">Description</th>
+                <th className="p-2 font-thin">Title</th>
+                <th className="p-2 w-24 font-thin">Description</th>
                 <th className="p-2 font-thin">Created At</th>
                 {showActionColumn && <th className="text-end font-thin pr-5 p-2">Actions</th>}
               </tr>
@@ -263,14 +262,12 @@ const Assets = () => {
                         />
                       </td>
                     )} */}
-                    {/* {filters?.isAssigned !== 'false' && ( */}
                     <td className="pl-5 p-2">
                       <Typography variant="table">
                         {typeof item.employee === 'object' ? item.employee.fullName : (item.employee ?? '--')}
                       </Typography>
                     </td>
-                    {/* )} */}
-                    <td className="pl-5 flex p-2">
+                    <td className=" flex p-2">
                       {/* {item.serialNumber && ( */}
                       <Typography variant="table" className="font-semibold">
                         {item.serialNumber || 'N/a'}
@@ -278,12 +275,34 @@ const Assets = () => {
                       {/* )} */}
                       <Typography variant="table"> {item.title || 'N/a'}</Typography>{' '}
                     </td>
-                    <td className="text-xs py-3 text-gray-700 p-2">
-                      <div
-                        className="container-policies"
-                        dangerouslySetInnerHTML={{ __html: item?.description || '' }}
-                      />
+                    <td className="text-xs py-3  text-gray-700 p-2 pr-48">
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <div className="truncate w-40 cursor-pointer">
+                              {item?.description ? (
+                                <span dangerouslySetInnerHTML={{ __html: item.description }} />
+                              ) : (
+                                'N/A'
+                              )}
+                            </div>
+                          </TooltipTrigger>
+                          <TooltipContent className="bg-gray-100 shadow-md max-w-xs break-words">
+                            {item?.description ? (
+                              <div
+                                className="text-gray-700 text-sm"
+                                dangerouslySetInnerHTML={{ __html: item.description }}
+                              />
+                            ) : (
+                              <Typography variant="small" className="text-gray-700">
+                                N/A
+                              </Typography>
+                            )}
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
                     </td>
+
                     <td className="p-2">
                       <Typography variant="table">
                         {item.createdAt ? dateUtil(item.createdAt).format('dd-MM-yyyy') : 'N/a'}
