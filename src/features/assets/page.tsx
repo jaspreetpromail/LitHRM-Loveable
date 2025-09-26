@@ -275,7 +275,9 @@ const Assets = () => {
                       {/* )} */}
                       <Typography variant="table"> {item.title || 'N/a'}</Typography>{' '}
                     </td>
-                    <td className="text-xs py-3  text-gray-700 p-2 pr-48">
+                    <td
+                      className="text-xs py-3  text-gray-700 p-2 pr-48"
+                    >
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
