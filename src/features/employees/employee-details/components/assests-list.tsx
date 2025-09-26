@@ -13,6 +13,7 @@ import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import AddEditAssetAllocation from './add-edit-assests';
 import DeleteAssets from './delete-assets';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 export interface IAssets {
   id: string;
@@ -83,7 +84,7 @@ const Assets = ({ id }: { id: string }) => {
             <TableHeader>
               <TableRow>
                 <TableHead>Title</TableHead>
-                <TableHead>Description</TableHead>
+                <TableHead className="items-center justify-center">Description</TableHead>
                 <TableHead>Assigned At</TableHead>
                 <TableHead></TableHead>
               </TableRow>
@@ -102,11 +103,33 @@ const Assets = ({ id }: { id: string }) => {
                         <Typography variant="small"> {item.title || 'N/a'}</Typography>
                       </TableCell>
                       <TableCell className="text-xs py-3">
-                        <div
-                          className="container-policies"
-                          dangerouslySetInnerHTML={{ __html: item?.description || '' }}
-                        />
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <div className="truncate w-40 cursor-pointer">
+                                {item?.description ? (
+                                  <span dangerouslySetInnerHTML={{ __html: item.description }} />
+                                ) : (
+                                  'N/A'
+                                )}
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent className="bg-gray-100 shadow-md max-w-xs break-words">
+                              {item?.description ? (
+                                <div
+                                  className="text-gray-700 text-sm"
+                                  dangerouslySetInnerHTML={{ __html: item.description }}
+                                />
+                              ) : (
+                                <Typography variant="small" className="text-gray-700">
+                                  N/A
+                                </Typography>
+                              )}
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
                       </TableCell>
+
                       <TableCell className="text-xs py-3">
                         {item.createdAt ? dateUtil(item.createdAt).format('dd-MM-yyyy') : 'N/a'}
                       </TableCell>
