@@ -161,10 +161,10 @@ const Assets = () => {
       </Header>
       <SEO title="Assets | Bteam" description="Assets page for Bteam" name="Bteam" type="webapp" />
       {multiSelect.selectedCount === 0 && (
-        <div className="bg-[#E3E5E7] rounded-t-md px-4 py-3">
-          <div className="flex flex-col lg:flex-row gap-3">
-            <div className="flex-1">
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+        <div className="bg-[#E3E5E7] rounded-t-md px-3 sm:px-4 py-3">
+          <div className="flex flex-col gap-3">
+            <div className="w-full">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-3">
                 <div className="w-full">
                   <DebouncedSearchInput
                     className="w-full"
@@ -197,12 +197,12 @@ const Assets = () => {
               </div>
             </div>
 
-            {/* Button Section - Always at the end */}
-            <div className="flex justify-center lg:justify-end lg:items-end">
+            {/* Button Section */}
+            <div className="flex justify-stretch sm:justify-end">
               {hasPermission('workWeekAndShifts', 'create') && (
                 <Button
                   variant="primary"
-                  className="w-full sm:w-auto lg:w-auto whitespace-nowrap px-6"
+                  className="w-full sm:w-auto whitespace-nowrap px-4 sm:px-6"
                   onClick={() => onDialogChange('add-assets', true)}
                 >
                   + Add Assets
@@ -223,25 +223,26 @@ const Assets = () => {
       <Fragment>
         <div
           className={cn(
-            'bg-white shadow-lg h-[calc(100dvh-200px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-190px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-            expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
+            'bg-white shadow-lg overflow-y-auto overflow-x-auto duration-500 transition-all no-scrollbar',
+            'h-[calc(100dvh-220px)] xs:h-[calc(100dvh-210px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-200px)] lg:h-[calc(100dvh-182px)]',
+            expanded ? 'w-full lg:w-[calc(100dvw-304px)]' : 'w-full lg:w-[calc(100dvw-129px)]',
           )}
         >
-          <table className="md:w-full w-max text-left">
-            <thead className="text-[#a9abac] text-xs">
+          <table className="w-full min-w-[900px] text-left">
+            <thead className="text-[#a9abac] text-xs sticky top-0 bg-white z-10">
               <tr className="h-12 border-b">
                 {/* {hasPermission('assetDetails', 'bulkDelete') && (
                   <th className="pl-5 font-thin">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </th>
                 )} */}
-                <th className="pl-5 p-2 font-thin">Title</th>
-                <th className="p-2  font-thin">Type</th>
-                <th className="p-2 pl-40  font-thin">Description</th>
-                <th className="p-2  pr-40 font-thin">Is Assigned</th>
-                <th className="p-2 font-thin">Created At</th>
-                <th className="p-2 font-thin">Comments</th>
-                {showActionColumn && <th className="text-end font-thin pr-5 p-2">Actions</th>}
+                <th className="pl-3 sm:pl-5 p-2 font-thin w-[180px] min-w-[150px]">Title</th>
+                <th className="p-2 font-thin w-[120px] min-w-[100px]">Type</th>
+                <th className="p-2 font-thin w-[200px] min-w-[180px]">Description</th>
+                <th className="p-2 font-thin w-[150px] min-w-[130px]">Is Assigned</th>
+                <th className="p-2 font-thin w-[130px] min-w-[110px]">Created At</th>
+                <th className="p-2 font-thin w-[180px] min-w-[150px]">Comments</th>
+                {showActionColumn && <th className="text-end font-thin pr-3 sm:pr-5 p-2 w-[120px] min-w-[100px]">Actions</th>}
               </tr>
             </thead>
             <tbody>
@@ -265,11 +266,11 @@ const Assets = () => {
                       </td>
                     )} */}
 
-                    <td className="pl-5 flex p-2">
+                    <td className="pl-3 sm:pl-5 p-2">
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <div className="truncate w-40 cursor-pointer flex items-center gap-1">
+                            <div className="truncate max-w-[160px] cursor-pointer flex items-center gap-1">
                               <Typography variant="table" className="font-semibold">
                                 {item.title || 'N/A'}
                               </Typography>
@@ -286,14 +287,15 @@ const Assets = () => {
                       </TooltipProvider>
                     </td>
 
-                    <td className="p-2 ">
+                    <td className="p-2">
                       <Typography variant="table">{item.descriptionType || 'N/a'}</Typography>
                     </td>
-                    <td className="text-xs py-3 pl-40 text-gray-700 p-2 pr-48">
+                    
+                    <td className="p-2">
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <div className="truncate w-40 cursor-pointer">
+                            <div className="truncate max-w-[180px] cursor-pointer text-xs text-gray-700">
                               {item?.description ? (
                                 <span dangerouslySetInnerHTML={{ __html: item.description }} />
                               ) : (
@@ -316,13 +318,14 @@ const Assets = () => {
                         </Tooltip>
                       </TooltipProvider>
                     </td>
-                    <td className="p-2 pr-40">
+                    
+                    <td className="p-2">
                       <Typography variant="table">
                         {typeof item.employee === 'object' ? item.employee.fullName : (item.employee ?? '--')}
                       </Typography>
                     </td>
 
-                    <td className="p-2 pr-20">
+                    <td className="p-2">
                       <Typography variant="table">
                         {item.createdAt ? dateUtil(item.createdAt).format('dd-MM-yyyy') : '--'}
                       </Typography>
@@ -332,7 +335,7 @@ const Assets = () => {
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <div className="truncate w-40 cursor-pointer">
+                            <div className="truncate max-w-[160px] cursor-pointer">
                               <Typography variant="table">{item?.needRepair?.comments || '--'}</Typography>
                             </div>
                           </TooltipTrigger>
@@ -344,9 +347,10 @@ const Assets = () => {
                         </Tooltip>
                       </TooltipProvider>
                     </td>
+                    
                     {showActionColumn && (
-                      <td className="pr-5 p-2 text-end">
-                        <div className="flex justify-end gap-2">
+                      <td className="pr-3 sm:pr-5 p-2 text-end">
+                        <div className="flex justify-end gap-1 sm:gap-2">
                           {hasPermission('assetDetails', 'update') && (
                             <Button
                               size={'sm'}
