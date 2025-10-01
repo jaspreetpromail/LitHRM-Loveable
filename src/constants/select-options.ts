@@ -260,6 +260,7 @@ const PAYMENT_CYCLE = [
 const DESCRIPTION_TYPE = [
   { label: 'Assets', value: 'assets' },
   { label: 'Access', value: 'access' },
+  { value: 'all', label: 'All' },
 ];
 
 const LEAVE_COUNT_OPTIONS = [

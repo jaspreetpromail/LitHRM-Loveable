@@ -56,7 +56,7 @@ const Assets = () => {
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
       if (value === 'all') {
-        setFilters({ ...filters });
+        setFilters({ ...filters, [key]: '' });
       } else {
         setFilters({ ...filters, [key]: value });
       }
@@ -197,7 +197,6 @@ const Assets = () => {
               </div>
             </div>
 
-            {/* Button Section - Always at the end */}
             <div className="flex justify-center lg:justify-end lg:items-end">
               {hasPermission('workWeekAndShifts', 'create') && (
                 <Button
@@ -237,7 +236,7 @@ const Assets = () => {
                   </th>
                 )} */}
                 <th className="pl-3 sm:pl-5 p-2 font-thin w-[180px] min-w-[150px]">Title</th>
-                <th className="p-2 font-thin w-[120px] min-w-[100px]">Type</th>
+                <th className="p-2 pl-6 font-thin w-[120px] min-w-[100px]">Type</th>
                 <th className="p-2 font-thin w-[200px] min-w-[180px]">Description</th>
                 <th className="p-2 font-thin w-[150px] min-w-[130px]">Is Assigned</th>
                 <th className="p-2 font-thin w-[130px] min-w-[110px]">Created At</th>
@@ -290,7 +289,17 @@ const Assets = () => {
                     </td>
 
                     <td className="p-2">
-                      <Typography variant="table">{item.descriptionType || 'N/a'}</Typography>
+                      <Typography
+                        variant="table"
+                        className={cn('px-3 py-1 m-3 text-xs items-center justify-center rounded-2xl capitalize transition-colors', {
+                          'bg-gray-200 text-gray-500 hover:bg-gray-200 box-shadow': item?.descriptionType === 'assets',
+                          'bg-blue-100 text-blue-400 hover:bg-blue-200 box-shadow': item?.descriptionType === 'access',
+                        })}
+                      >
+                        {item.descriptionType
+                          ? item.descriptionType.charAt(0).toUpperCase() + item.descriptionType.slice(1)
+                          : 'N/a'}
+                      </Typography>
                     </td>
 
                     <td className="p-2">
