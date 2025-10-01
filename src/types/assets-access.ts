@@ -6,5 +6,6 @@ export interface IRAssets {
   title: string;
   createdAt: string;
   updatedAt: string;
-  employee?: { id: string; fullName: string } | string; 
+  employee?: { id: string; fullName: string } | string;
+  needRepair?: {isRequired: boolean; comments: string}
 }

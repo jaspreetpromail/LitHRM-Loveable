@@ -235,10 +235,12 @@ const Assets = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </th>
                 )} */}
-                <th className="pl-5 p-2 font-thin">Name</th>
-                <th className="p-2 font-thin">Title</th>
-                <th className="p-2 w-24 font-thin">Description</th>
+                <th className="pl-5 p-2 font-thin">Title</th>
+                <th className="p-2  font-thin">Type</th>
+                <th className="p-2 pl-40  font-thin">Description</th>
+                <th className="p-2  pr-40 font-thin">Is Assigned</th>
                 <th className="p-2 font-thin">Created At</th>
+                <th className="p-2 font-thin">Comments</th>
                 {showActionColumn && <th className="text-end font-thin pr-5 p-2">Actions</th>}
               </tr>
             </thead>
@@ -262,22 +264,32 @@ const Assets = () => {
                         />
                       </td>
                     )} */}
-                    <td className="pl-5 p-2">
-                      <Typography variant="table">
-                        {typeof item.employee === 'object' ? item.employee.fullName : (item.employee ?? '--')}
-                      </Typography>
+
+                    <td className="pl-5 flex p-2">
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <div className="truncate w-40 cursor-pointer flex items-center gap-1">
+                              <Typography variant="table" className="font-semibold">
+                                {item.title || 'N/A'}
+                              </Typography>
+                              <Typography variant="table">/</Typography>
+                              <Typography variant="table">{item.serialNumber ? item.serialNumber : '--'}</Typography>
+                            </div>
+                          </TooltipTrigger>
+                          <TooltipContent className="bg-gray-100 shadow-md max-w-xs break-words">
+                            <Typography variant="small" className="text-gray-700">
+                              {item.title || 'N/A'} / {item.serialNumber ? item.serialNumber : '--'}
+                            </Typography>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
                     </td>
-                    <td className=" flex p-2">
-                      {/* {item.serialNumber && ( */}
-                      <Typography variant="table" className="font-semibold">
-                        {item.serialNumber || 'N/a'}
-                      </Typography>
-                      {/* )} */}
-                      <Typography variant="table"> {item.title || 'N/a'}</Typography>{' '}
+
+                    <td className="p-2 ">
+                      <Typography variant="table">{item.descriptionType || 'N/a'}</Typography>
                     </td>
-                    <td
-                      className="text-xs py-3  text-gray-700 p-2 pr-48"
-                    >
+                    <td className="text-xs py-3 pl-40 text-gray-700 p-2 pr-48">
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -304,13 +316,34 @@ const Assets = () => {
                         </Tooltip>
                       </TooltipProvider>
                     </td>
-
-                    <td className="p-2">
+                    <td className="p-2 pr-40">
                       <Typography variant="table">
-                        {item.createdAt ? dateUtil(item.createdAt).format('dd-MM-yyyy') : 'N/a'}
+                        {typeof item.employee === 'object' ? item.employee.fullName : (item.employee ?? '--')}
                       </Typography>
                     </td>
 
+                    <td className="p-2 pr-20">
+                      <Typography variant="table">
+                        {item.createdAt ? dateUtil(item.createdAt).format('dd-MM-yyyy') : '--'}
+                      </Typography>
+                    </td>
+
+                    <td className="p-2">
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <div className="truncate w-40 cursor-pointer">
+                              <Typography variant="table">{item?.needRepair?.comments || '--'}</Typography>
+                            </div>
+                          </TooltipTrigger>
+                          <TooltipContent className="bg-gray-100 shadow-md max-w-xs break-words">
+                            <Typography variant="small" className="text-gray-700">
+                              {item?.needRepair?.comments || '--'}
+                            </Typography>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </td>
                     {showActionColumn && (
                       <td className="pr-5 p-2 text-end">
                         <div className="flex justify-end gap-2">

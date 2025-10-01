@@ -25,17 +25,31 @@ interface AddEditAssetsProps {
   refetch: () => void;
 }
 
-const Schema = z.object({
-  employee: z.string().optional(),
-  serialNumber: z.string().optional(),
-  title: z.string().min(1, 'title is required'),
-  descriptionType: z.string().min(1, 'Type is required'),
-  needRepair: z.object({
-    isRequired: z.boolean(),
-    comments: z.string().optional(),
-  }),
-});
+const Schema = z
+  .object({
+    employee: z.string().optional(),
+    serialNumber: z.string().optional(),
+    title: z.string().min(1, 'title is required'),
+    descriptionType: z.string().min(1, 'Type is required'),
+    needRepair: z.object({
+      isRequired: z.boolean(),
+      comments: z.string().optional(),
+    }),
+  })
+  .refine(
+    (data) => {
+      if (data.descriptionType === 'assets') {
+        return !!data.serialNumber?.trim();
+      }
+      return true;
+    },
+    {
+      message: '"serialNumber" is required for assets',
+      path: ['serialNumber'],
+    },
+  );
 
+  
 export type AssetsInput = z.TypeOf<typeof Schema>;
 
 const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => {
@@ -192,17 +206,6 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(submitHandler)}>
             <div className="space-y-4 mb-4 mt-4 px-1">
-              <div className="w-full">
-                <SelectField
-                  isMandatory={true}
-                  name="employee"
-                  control={form.control}
-                  options={empOptions}
-                  label="Employee"
-                  placeholder="Select an employee"
-                />
-              </div>
-              
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="w-full">
                   <TextField
@@ -222,7 +225,7 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
                   />
                 </div>
               </div>
-              
+
               {form.watch('descriptionType') === 'assets' && (
                 <div className="w-full">
                   <TextField
@@ -253,7 +256,7 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
                   </div>
                 </div>
               </div>
-              
+
               {form.watch('descriptionType') !== 'access' && (
                 <div className="space-y-4">
                   {/* Toggle */}
@@ -281,9 +284,18 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
                   )}
                 </div>
               )}
+              <div className="w-full">
+                <SelectField
+                  name="employee"
+                  control={form.control}
+                  options={empOptions}
+                  label="Employee (optional)"
+                  placeholder="Select an employee"
+                />
+              </div>
             </div>
 
-            <div className="flex justify-center ml-1 gap-3 mt-4">
+            <div className="flex justify-center ml-1 gap-3 mt-8">
               <LoadingButton
                 isLoading={loading}
                 className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
