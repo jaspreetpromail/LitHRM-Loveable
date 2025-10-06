@@ -168,7 +168,7 @@ const Assets = () => {
                 <div className="w-full">
                   <DebouncedSearchInput
                     className="w-full"
-                    onSearch={(value: string) => handleFilterChange('employeeName', value)}
+                    onSearch={(value: string) => handleFilterChange('search', value)}
                     value={filters?.employeeName}
                     placeholder="Search..."
                   />
@@ -306,7 +306,7 @@ const Assets = () => {
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <div className="truncate max-w-[180px] cursor-pointer text-xs text-gray-700">
+                            <div className="truncate max-w-[280px] max-h-[200px] cursor-pointer text-xs text-gray-700">
                               {item?.description ? (
                                 <span dangerouslySetInnerHTML={{ __html: item.description }} />
                               ) : (
