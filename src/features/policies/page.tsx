@@ -183,11 +183,17 @@ const AdminPolicies: React.FC = () => {
                     </td>
 
                     <td className="p-2">
-                      <Typography variant="table">{dateUtil(item?.createdAt).format('dd-MM-yyyy')}</Typography>
+                      <div className="flex gap-2">
+                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                        <Typography variant="table">{dateUtil(item?.createdAt).format('dd-MM-yyyy')}</Typography>
+                      </div>
                     </td>
 
                     <td className="p-2">
-                      <Typography variant="table">{dateUtil(item?.updatedAt).format('dd-MM-yyyy')}</Typography>
+                      <div className="flex gap-2">
+                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                        <Typography variant="table">{dateUtil(item?.updatedAt).format('dd-MM-yyyy')}</Typography>
+                      </div>
                     </td>
 
                     {showActionColumn && (

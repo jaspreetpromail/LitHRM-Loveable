@@ -9,7 +9,7 @@ import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IWorkShift } from '@/types/work-shift';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react'; 
 import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
 import EntitiesNotFound from '../shared/entities-not-found';
@@ -163,7 +163,7 @@ const WorkShift = () => {
                 <th className="p-2 font-thin">Fri</th>
                 <th className="p-2 font-thin">Sat</th>
                 <th className="p-2 font-thin">Sun</th>
-                {showActionColumn && <th className="text-end font-thin pr-5 p-2">Action</th>}
+                {showActionColumn && <th className="text-end font-thin pr-5 p-2">Actions</th>}
               </tr>
             </thead>
             <tbody>

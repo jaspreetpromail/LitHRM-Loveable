@@ -74,7 +74,7 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
 
   return (
     <div className="px-6 pt-6">
-      <div className="box-shadow px-4 py-4 rounded-xl shadow-lg flex flex-col items-center gap-2 w-full space-y-2 min-w-[270px]">
+      <div className="box-shadow px-4 py-4 rounded-xl shadow-lg flex flex-col items-center gap-2 w-full space-y-2 min-w-[300px]">
         <div className="w-32 h-4 flex items-center justify-center">
           <button
             onClick={() => setShowInputBox((s) => !s)}

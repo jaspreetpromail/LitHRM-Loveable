@@ -40,9 +40,10 @@ import {
   ratingManagementIcon,
   salaryIcon,
   salaryStructureIcon,
+  settingsIcon,
   timelinesIcon,
   valuesIcon,
-  workShiftIcon
+  workShiftIcon,
 } from './sidebar-icons';
 
 const SIDEBAR_ITEMS = [
@@ -83,7 +84,6 @@ const SIDEBAR_ITEMS = [
     name: 'timeLines',
     icon: timelinesIcon,
   },
-
   {
     path: Paths.LEAVES_LIST,
     title: 'Leaves',
@@ -221,6 +221,24 @@ const SIDEBAR_ITEMS = [
     icon: permissionIcon,
   },
   {
+    path: Paths.ASSETS,
+    title: 'Assets',
+    extras: false,
+    options: [],
+    name: 'assets',
+    default: true,
+    icon: settingsIcon,
+  },
+  {
+    path: Paths.SETTINGS,
+    title: 'Settings',
+    extras: false,
+    options: [],
+    name: 'settings',
+    default: true,
+    icon: settingsIcon,
+  },
+  {
     path: Paths.ADMINISTRATOR,
     title: 'Administrator',
     extras: true,
@@ -287,15 +305,6 @@ const SIDEBAR_ITEMS = [
       },
     ],
   },
-
-  {
-    path: Paths.EMPLOYEE_RATING,
-    title: 'Rating',
-    extras: false,
-    options: [],
-    name: 'rating',
-    default: false,
-  },
 ];
 
 const SUPER_ADMIN_TABS = [
@@ -345,6 +354,10 @@ const Sidebar = (): JSX.Element => {
   };
 
   const tabs = SIDEBAR_ITEMS.filter((tab) => {
+   if (tab.name === 'settings' && role_type === 'ORGANIZATION') {
+    return false;
+  }
+
     if (tab.extras) return true;
     if (tab.default) return true;
 
@@ -386,6 +399,17 @@ const Sidebar = (): JSX.Element => {
     }
   }, [location.pathname]);
 
+  const { setExpanded } = useSidebarStore();
+  const isSmallScreen = useMediaQuery('(max-width: 768px)');
+
+  useEffect(() => {
+    if (isSmallScreen) {
+      isSmallExpanded();
+    } else {
+      setExpanded(true);
+    }
+  }, [isSmallScreen, isSmallExpanded, setExpanded]);
+
   const sidebar_tabs = role_type === 'SUPER_ADMIN' ? SUPER_ADMIN_TABS : tabs;
 
   return (
@@ -395,7 +419,7 @@ const Sidebar = (): JSX.Element => {
         expanded ? 'w-64 min-w-64' : 'min-w-20 w-20',
       )}
     >
-      <button
+      {/* <button
         onClick={toggleExpanded}
         className="md:flex items-center hidden px-2 py-2 absolute -right-4 top-10 border border-white rounded-xl justify-center"
         style={{
@@ -403,7 +427,16 @@ const Sidebar = (): JSX.Element => {
         }}
       >
         {menuIcon(tabsTextColor || 'currentColor')}
+      </button> */}
+
+      <button
+        onClick={toggleExpanded}
+        className="flex items-center px-2 py-2 absolute -right-4 top-10 border border-white rounded-xl justify-center"
+        style={{ backgroundColor: 'var(--sidebar-color)' }}
+      >
+        {menuIcon(tabsTextColor || 'currentColor')}
       </button>
+
       {loading ? (
         <SidebarNavItemSkeleton />
       ) : (

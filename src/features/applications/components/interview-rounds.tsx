@@ -164,7 +164,12 @@ const Rounds = ({ id }: { id: string }) => {
                         <Typography variant="table">{item?.interviewer?.fullName}</Typography>
                       </TableCell>
                       <TableCell className="text-xs py-3">
-                        {item.scheduledAt ? dateUtil(item.scheduledAt).format('dd-MM-yyyy') : 'N/a'}
+                        <div className="flex gap-2">
+                          <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                          <Typography variant="table">
+                            {item.scheduledAt ? dateUtil(item.scheduledAt).format('dd-MM-yyyy') : 'N/a'}
+                          </Typography>
+                        </div>
                       </TableCell>
                       <TableCell className="text-xs py-3">
                         <Typography

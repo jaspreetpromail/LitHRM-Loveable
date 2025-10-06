@@ -1,4 +1,4 @@
 const EmployeeProfile = () => {
-  return <div>EmployeeProfile</div>;
+  return <div>Employee Profile</div>;
 };
 export default EmployeeProfile;

@@ -44,7 +44,7 @@ const ProjectsDetails = () => {
   const [loading, setLoading] = useState(false);
   const { id } = useParams();
   const [project, setProject] = useState<Project | null>(null);
-  const { onDialogChange ,dialogs} = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { action, setAction } = useActionStore();
   const projectId = useParams<{ id: string }>().id!;
   const [viewType, setViewType] = useState<'list' | 'card'>('list');
@@ -179,8 +179,8 @@ const ProjectsDetails = () => {
         <div
           className={cn(
             action === 'project-task'
-              ? 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-5 justify-items-center gap-3 md:gap-2 xl:gap-0 rounded-t-md px-4 p-3 bg-[#E3E5E7]'
-              : ' grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 w-full px-2 py-3 bg-[#E3E5E7]',
+              ? 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 2xl:grid-cols-5 justify-items-center gap-3 md:gap-2 xl:gap-0 rounded-t-md px-4 p-3 bg-[#E3E5E7]'
+              : 'grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 w-full px-2 py-3 bg-[#E3E5E7]',
           )}
         >
           <div className="w-full h-10 flex bg-white gap- rounded-full relative p-1">
@@ -337,8 +337,8 @@ const ProjectsDetails = () => {
                 <th className="pl-5 px-6 font-thin">Task Name</th>
                 <th className="p-2 font-thin">Priority</th>
                 <th className="p-2 font-thin">Status</th>
-                <th className="p-2 font-thin">Created On</th>
                 <th className="p-2 font-thin">Category</th>
+                <th className="p-2 font-thin">Created On</th>
                 <th className="p-2 font-thin">Due Date</th>
                 {showActionColumn && <th className="p-2 pr-5 text-end font-thin">Action</th>}
               </tr>
@@ -366,23 +366,29 @@ const ProjectsDetails = () => {
                       <Typography variant="table">{task?.status || '--'}</Typography>
                     </td>
                     <td className="p-2">
-                      <Typography variant="table">
-                        {task?.createdOn ? dateUtil(task?.createdOn).format('dd-MM-yyyy') : '--'}
-                      </Typography>
-                    </td>
-                    <td className="p-2">
                       <Typography variant="table">{task?.category || '--'}</Typography>
                     </td>
+                    <td className="p-2">
+                      <div className="flex gap-2">
+                        {task?.createdOn && <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />}
+                        <Typography variant="table">
+                          {task?.createdOn ? dateUtil(task?.createdOn).format('dd-MM-yyyy') : '--'}
+                        </Typography>
+                      </div>
+                    </td>
 
-                    <td className="p-2 w-28">
+                    <td className="p-2 w-max">
                       <div
                         className={`pl-2 py-1 rounded-lg ${
                           isPastDate(task?.dueDate) ? 'bg-red-200' : 'border-transparent'
                         }`}
                       >
-                        <Typography variant="table" className={isPastDate(task?.dueDate) ? 'text-red-600' : ''}>
-                          {task?.dueDate ? dateUtil(task.dueDate).format('dd-MM-yyyy') : '--'}
-                        </Typography>
+                        <div className="flex gap-2">
+                          {task?.dueDate && <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />}
+                          <Typography variant="table" className={isPastDate(task?.dueDate) ? 'text-red-600' : ''}>
+                            {task?.dueDate ? dateUtil(task.dueDate).format('dd-MM-yyyy') : '--'}
+                          </Typography>
+                        </div>
                       </div>
                     </td>
                     {showActionColumn && (
@@ -454,20 +460,26 @@ const ProjectsDetails = () => {
                 <Typography variant="small">{project?.clientName || '--'}</Typography>
               </div>
               <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                <Typography variant="body-small" className="text-[#8a8a8b] mb-3">
                   Start Date
                 </Typography>
-                <Typography variant="small">
-                  {project?.startDate ? dateUtil(project?.startDate).format('dd-MM-yyyy') : '--'}
-                </Typography>
+                <div className="flex gap-2">
+                  <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                  <Typography variant="small">
+                    {project?.startDate ? dateUtil(project?.startDate).format('dd-MM-yyyy') : '--'}
+                  </Typography>
+                </div>
               </div>
               <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                <Typography variant="body-small" className="text-[#8a8a8b] mb-3">
                   Last Updated
                 </Typography>
-                <Typography variant="small">
-                  {project?.endDate ? dateUtil(project?.endDate).format('dd-MM-yyyy') : '--'}
-                </Typography>
+                <div className="flex gap-2">
+                  <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                  <Typography variant="small">
+                    {project?.endDate ? dateUtil(project?.endDate).format('dd-MM-yyyy') : '--'}
+                  </Typography>
+                </div>
               </div>
               <div>
                 <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
@@ -532,11 +544,11 @@ const ProjectsDetails = () => {
         )}
       </div>
 
-    { dialogs["add-edit-projects"]&& <AddEditProjects dialogKey="add-edit-projects" fetchAgain={fetchProjects} />}
-  { dialogs["add-edit-task"]&&   <AddEditTask dialogKey="add-edit-task" fetchAgain={fetchTask} />}
-     {dialogs["delete-task"]&& <DeleteTask dialogKey="delete-task" fetch={fetchTask} />}
-      {dialogs["deleteProjects"]&&<DeleteProjects dialogKey="deleteProjects" fetchAgain={fetchProjects} />}
-  {  dialogs["delete-card"]&&  <DeleteCard dialogKey="delete-card" fetch={fetchCards} />}
+      {dialogs['add-edit-projects'] && <AddEditProjects dialogKey="add-edit-projects" fetchAgain={fetchProjects} />}
+      {dialogs['add-edit-task'] && <AddEditTask dialogKey="add-edit-task" fetchAgain={fetchTask} />}
+      {dialogs['delete-task'] && <DeleteTask dialogKey="delete-task" fetch={fetchTask} />}
+      {dialogs['deleteProjects'] && <DeleteProjects dialogKey="deleteProjects" fetchAgain={fetchProjects} />}
+      {dialogs['delete-card'] && <DeleteCard dialogKey="delete-card" fetch={fetchCards} />}
     </Fragment>
   );
 };

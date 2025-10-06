@@ -13,6 +13,15 @@ const DashboardPage = lazyLoad(
   },
 );
 
+// const EmployeeProfilePage = lazyLoad(
+//   () => import('@/features/shared/header/components/employee-profile'),
+//   (module) => module.default,
+//   {
+//     fallback: <ModuleLoader />,
+//   },
+// );
+
+
 export const dashboardRoutes = [
   {
     path: Paths.DASHBOARD,
@@ -21,6 +30,13 @@ export const dashboardRoutes = [
     guard: (_: UserModel, isAuthenticated: boolean) => isAuthenticated,
     redirectRoute: Paths.LOGIN,
   },
+  //  {
+  //   path: Paths.EMPLOYEE_PROFILE,
+  //   element: <EmployeeProfilePage />,
+  //   layout: MainLayout,
+  //   guard: (_: UserModel, isAuthenticated: boolean) => isAuthenticated,
+  //   redirectRoute: Paths.LOGIN,
+  // },
   // {
   //   path: Paths.DASHBOARD,
   //   element: <DashboardPage />,

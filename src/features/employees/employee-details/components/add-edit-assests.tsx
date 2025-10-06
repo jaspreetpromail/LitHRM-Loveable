@@ -4,6 +4,7 @@ import { Typography } from '@/components/common/typography';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
+import { Switch } from '@/components/ui/switch';
 import { DESCRIPTION_TYPE } from '@/constants/select-options';
 import { create, update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
@@ -26,6 +27,10 @@ const Schema = z.object({
   serialNumber: z.string().optional(),
   title: z.string().min(1, 'title is required'),
   descriptionType: z.string().min(1, 'Type is required'),
+  needRepair: z.object({
+    isRequired: z.boolean(),
+    comments: z.string().optional(),
+  }),
 });
 
 export type AssetsInput = z.TypeOf<typeof Schema>;
@@ -37,7 +42,7 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
   const [loading, setLoading] = useState(false);
   const { dialogs, onDialogChange, data } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0;
-      const { hasPermission } = useUserPermissionsStore();
+  const { hasPermission } = useUserPermissionsStore();
   const placeholder = isEditTrue ? '' : 'add Assets/access Details';
 
   const config = useMemo(
@@ -71,6 +76,10 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
       serialNumber: '',
       title: '',
       descriptionType: '',
+      needRepair: {
+        isRequired: false,
+        comments: '',
+      },
     },
   });
 
@@ -97,9 +106,9 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
           refetch();
         }
       } else {
-         if (!hasPermission('assetDetails', 'create')) {
-        return;
-      }
+        if (!hasPermission('assetDetails', 'create')) {
+          return;
+        }
         const response = await create<AssetsInput, IRAssets>('assetDetails', payload);
         if (response) {
           onDialogChange(dialogKey, false);
@@ -119,6 +128,10 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
       serialNumber: data.serialNumber ? data.serialNumber : '',
       title: data.title || '',
       descriptionType: data.descriptionType || '',
+      needRepair: {
+        isRequired: data?.needRepair?.isRequired || false,
+        comments: data?.needRepair?.comments || '',
+      },
     });
   };
 
@@ -140,63 +153,105 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
   return (
     <CustomDialog
       title={isEditTrue ? 'Edit Assets Allocation' : 'Add Assets Allocation'}
-      className="max-w-[800px] rounded-lg md:max-w-[800px]"
+      className="w-[95vw] max-w-[400px] sm:max-w-[500px] md:max-w-[600px] lg:max-w-[700px] xl:max-w-[800px] rounded-lg"
       dialogKey={dialogKey}
     >
+            <div className="max-h-[80vh] overflow-y-auto">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(submitHandler)}>
           <div className="space-y-2 mb-4 mt-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-              <TextField
-                name="title"
-                control={form.control}
-                label="Title"
-                placeholder="e.g. Monitor - SN12345, CPU - SN54321"
-              />
-              <SelectField
-                label="Description Type"
-                options={DESCRIPTION_TYPE}
-                name="descriptionType"
-                control={form.control}
-                placeholder="select Type"
-              />
-            </div>
-            {form.watch('descriptionType') === 'assets' && (
-              <TextField
-                name="serialNumber"
-                control={form.control}
-                label="Serial Number"
-                placeholder="e.g. Monitor - SN12345, CPU - SN54321"
-              />
-            )}
+             
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="w-full">
+                  <TextField
+                    name="title"
+                    control={form.control}
+                    label="Title"
+                    placeholder="e.g. Monitor - SN12345, CPU - SN54321"
+                  />
+                </div>
+                <div className="w-full">
+                  <SelectField
+                    label="Description Type"
+                    options={DESCRIPTION_TYPE}
+                    name="descriptionType"
+                    control={form.control}
+                    placeholder="select Type"
+                  />
+                </div>
+              </div>
+              
+              {form.watch('descriptionType') === 'assets' && (
+                <div className="w-full">
+                  <TextField
+                    name="serialNumber"
+                    control={form.control}
+                    label="Serial Number"
+                    placeholder="e.g. Monitor - SN12345, CPU - SN54321"
+                  />
+                </div>
+              )}
 
-            <Typography variant="small" className="font-medium">
-              Description
-            </Typography>
-            <div className="bg-white box-shadow rounded-xl w-full jodit-assets">
-              <JoditEditor
-                ref={editor}
-                value={content}
-                config={config}
-                tabIndex={1}
-                // onBlur={(newContent) => setContent(newContent)} // preferred to use only this option to update the content for performance reasons
-                onChange={(newContent) => {
-                  setContent(newContent);
-                }}
-              />
-            </div>
-          </div>
+              <div className="space-y-2">
+                <Typography variant="small" className="font-medium">
+                  Description
+                </Typography>
+                <div className="bg-white box-shadow rounded-xl w-full jodit-assets">
+                  <div className="overflow-hidden rounded-xl">
+                    <JoditEditor
+                      ref={editor}
+                      value={content}
+                      config={config}
+                      tabIndex={1}
+                      // onBlur={(newContent) => setContent(newContent)} // preferred to use only this option to update the content for performance reasons
+                      onChange={(newContent) => {
+                        setContent(newContent);
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+              
+              {form.watch('descriptionType') !== 'access' && (
+                <div className="space-y-4">
+                  {/* Toggle */}
+                  <div className="flex items-center gap-2">
+                    <Typography variant="table" className="text-black font-medium">
+                      Repair Required?
+                    </Typography>
+                    <Switch
+                      checked={form.watch('needRepair.isRequired')}
+                      onCheckedChange={(checked) => form.setValue('needRepair.isRequired', checked)}
+                      className="h-5 w-10 rounded-full"
+                    />
+                  </div>
 
-          <div className="flex justify-center ml-1 gap-3">
-            <LoadingButton
-              isLoading={loading}
-              className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
-            >
-              Save
-            </LoadingButton>
-          </div>
-        </form>
-      </Form>
+                  {/* Conditional comments field */}
+                  {form.watch('needRepair.isRequired') && (
+                    <div className="w-full">
+                      <TextField
+                        name="needRepair.comments"
+                        control={form.control}
+                        label="Comments"
+                        placeholder="Add comments about repair"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-center ml-1 gap-3 mt-4">
+              <LoadingButton
+                isLoading={loading}
+                className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
+              >
+                Save
+              </LoadingButton>
+            </div>
+          </form>
+        </Form>
+        </div>
     </CustomDialog>
   );
 };
