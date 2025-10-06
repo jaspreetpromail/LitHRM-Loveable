@@ -263,6 +263,11 @@ const DESCRIPTION_TYPE = [
   { value: 'all', label: 'All' },
 ];
 
+const DESCRIPTION_TYPES = [
+  { label: 'Assets', value: 'assets' },
+  { label: 'Access', value: 'access' },
+];
+
 const LEAVE_COUNT_OPTIONS = [
   { label: 'Not Applicable', value: '-1' },
   { label: '0.5', value: '0.5' },
@@ -323,6 +328,7 @@ const ROUND_STATUS = [
 ];
 
 export {
+  DESCRIPTION_TYPES,
   REPAIR_OPTIONS,
   ROUND_STATUS,
   APP_STATUS,

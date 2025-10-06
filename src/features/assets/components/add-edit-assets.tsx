@@ -5,7 +5,7 @@ import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { Switch } from '@/components/ui/switch';
-import { DESCRIPTION_TYPE } from '@/constants/select-options';
+import { DESCRIPTION_TYPES } from '@/constants/select-options';
 import { create, search, update } from '@/http/generic-api';
 import { useDialogStore, useEmployeeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
@@ -218,7 +218,7 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
                 <div className="w-full">
                   <SelectField
                     label="Description Type"
-                    options={DESCRIPTION_TYPE}
+                    options={DESCRIPTION_TYPES}
                     name="descriptionType"
                     control={form.control}
                     placeholder="select Type"
