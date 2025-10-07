@@ -291,10 +291,15 @@ const Assets = () => {
                     <td className="p-2">
                       <Typography
                         variant="table"
-                        className={cn('px-3 py-1 m-3 text-xs items-center justify-center rounded-2xl capitalize transition-colors', {
-                          'bg-gray-200 text-gray-500 hover:bg-gray-200 box-shadow': item?.descriptionType === 'assets',
-                          'bg-blue-100 text-blue-400 hover:bg-blue-200 box-shadow': item?.descriptionType === 'access',
-                        })}
+                        className={cn(
+                          'px-3 py-1 m-3 text-xs items-center justify-center rounded-2xl capitalize transition-colors',
+                          {
+                            'bg-gray-200 text-gray-500 hover:bg-gray-200 box-shadow':
+                              item?.descriptionType === 'assets',
+                            'bg-blue-100 text-blue-400 hover:bg-blue-200 box-shadow':
+                              item?.descriptionType === 'access',
+                          },
+                        )}
                       >
                         {item.descriptionType
                           ? item.descriptionType.charAt(0).toUpperCase() + item.descriptionType.slice(1)
@@ -330,11 +335,15 @@ const Assets = () => {
                       </TooltipProvider>
                     </td>
 
-                    <td className="p-2">
-                      <Typography variant="table">
-                        {typeof item.employee === 'object' ? item.employee.fullName : (item.employee ?? '--')}
-                      </Typography>
-                    </td>
+                    {item.employee && (
+                      <td className="p-2 w-20">
+                        <Typography variant="table">
+                          {Array.isArray(item.employee) && item.employee.length > 0
+                            ? item.employee.map((emp) => emp.fullName).join(', ')
+                            : '--'}
+                        </Typography>
+                      </td>
+                    )}
 
                     <td className="p-2">
                       <Typography variant="table">
