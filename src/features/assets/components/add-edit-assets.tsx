@@ -1,6 +1,7 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
+import MultiSelect from '@/components/form/multi-select';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
@@ -27,7 +28,7 @@ interface AddEditAssetsProps {
 
 const Schema = z
   .object({
-    employee: z.string().optional(),
+    employee: z.string().array().optional(),
     serialNumber: z.string().optional(),
     title: z.string().min(1, 'title is required'),
     descriptionType: z.string().min(1, 'Type is required'),
@@ -49,7 +50,6 @@ const Schema = z
     },
   );
 
-  
 export type AssetsInput = z.TypeOf<typeof Schema>;
 
 const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => {
@@ -63,6 +63,7 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
   const placeholder = isEditTrue ? '' : 'add Assets/access Details';
   const [employeesLoading, setEmployeesLoading] = useState<boolean>(false);
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
+  const [isAssigned, setIsAssigned] = useState<boolean>(!!data?.employee);
 
   const config = useMemo(
     () => ({
@@ -95,7 +96,7 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
       serialNumber: '',
       title: '',
       descriptionType: '',
-      employee: '',
+      employee: [],
       needRepair: {
         isRequired: false,
         comments: '',
@@ -106,12 +107,17 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
   const submitHandler: SubmitHandler<AssetsInput> = async (values) => {
     const assetId = data?.id;
 
-    const filtered = form.watch('descriptionType') === 'access' ? removeKey(values, ['serialNumber']) : values;
+    let filtered = form.watch('descriptionType') === 'access' ? removeKey(values, ['serialNumber']) : { ...values };
+
+    // let filtered = { ...values };
+
+    if (!isAssigned) {
+      filtered.employee = [];
+    }
 
     const payload = {
       ...filtered,
       description: content,
-      employee: values.employee || undefined,
     };
 
     try {
@@ -170,7 +176,11 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
 
   const fillForm = (data?: any) => {
     form.reset({
-      employee: data?.employee?.id,
+      employee: data?.employee
+        ? Array.isArray(data.employee)
+          ? data.employee.map((emp: any) => emp.id)
+          : [data.employee.id]
+        : [],
       serialNumber: data.serialNumber ? data.serialNumber : '',
       title: data.title || '',
       descriptionType: data.descriptionType || '',
@@ -180,6 +190,16 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
       },
     });
   };
+
+  const employeeValue = form.watch('employee');
+
+  useEffect(() => {
+    if (!employeeValue || employeeValue.length === 0) {
+      setIsAssigned(false);
+    } else {
+      setIsAssigned(true);
+    }
+  }, [employeeValue]);
 
   useEffect(() => {
     if (data) {
@@ -284,14 +304,35 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
                   )}
                 </div>
               )}
-              <div className="w-full">
-                <SelectField
-                  name="employee"
-                  control={form.control}
-                  options={empOptions}
-                  label="Employee (optional)"
-                  placeholder="Select an employee"
-                />
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Typography variant="table" className="text-black font-medium">
+                    Assign to Employee?
+                  </Typography>
+
+                  <Switch
+                    checked={isAssigned}
+                    onCheckedChange={(checked) => {
+                      setIsAssigned(checked);
+                      if (!checked) {
+                        form.setValue('employee', []); 
+                      }
+                    }}
+                    className="h-5 w-10 rounded-full"
+                  />
+                </div>
+
+                {isAssigned && (
+                  <div className="w-full">
+                    <MultiSelect
+                      name="employee"
+                      control={form.control}
+                      items={empOptions}
+                      label="Employee"
+                      placeholder="Select an employee"
+                    />
+                  </div>
+                )}
               </div>
             </div>
 

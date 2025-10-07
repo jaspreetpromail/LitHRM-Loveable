@@ -5,7 +5,7 @@ import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { Switch } from '@/components/ui/switch';
-import { DESCRIPTION_TYPE } from '@/constants/select-options';
+import { DESCRIPTION_TYPE, DESCRIPTION_TYPES } from '@/constants/select-options';
 import { create, update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
@@ -91,7 +91,7 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
     const payload = {
       ...filtered,
       description: content,
-      employee: id,
+      employee: id ? [id] : [],
     };
     try {
       if (!hasPermission('assetDetails', 'update')) {
@@ -156,11 +156,10 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
       className="w-[95vw] max-w-[400px] sm:max-w-[500px] md:max-w-[600px] lg:max-w-[700px] xl:max-w-[800px] rounded-lg"
       dialogKey={dialogKey}
     >
-            <div className="max-h-[80vh] overflow-y-auto">
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(submitHandler)}>
-          <div className="space-y-2 mb-4 mt-4">
-             
+      <div className="max-h-[80vh] overflow-y-auto">
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(submitHandler)}>
+            <div className="space-y-2 mb-4 mt-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="w-full">
                   <TextField
@@ -173,14 +172,14 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
                 <div className="w-full">
                   <SelectField
                     label="Description Type"
-                    options={DESCRIPTION_TYPE}
+                    options={DESCRIPTION_TYPES}
                     name="descriptionType"
                     control={form.control}
                     placeholder="select Type"
                   />
                 </div>
               </div>
-              
+
               {form.watch('descriptionType') === 'assets' && (
                 <div className="w-full">
                   <TextField
@@ -211,7 +210,7 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
                   </div>
                 </div>
               </div>
-              
+
               {form.watch('descriptionType') !== 'access' && (
                 <div className="space-y-4">
                   {/* Toggle */}
@@ -251,7 +250,7 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
             </div>
           </form>
         </Form>
-        </div>
+      </div>
     </CustomDialog>
   );
 };
