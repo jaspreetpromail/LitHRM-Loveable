@@ -56,7 +56,7 @@ const Assets = ({ id }: { id: string }) => {
 
   return (
     <Fragment>
-      <div className="flex flex-col md:flex-row gap-4 px-5 justify-between items-center">
+        <div className="flex flex-col md:flex-row gap-4 px-5 justify-between items-center">
         <div className="flex items-center">
           <div className="flex items-center">
             <div className="bg-primary h-2 w-2 rounded-full" />
@@ -84,6 +84,7 @@ const Assets = ({ id }: { id: string }) => {
             <TableHeader>
               <TableRow>
                 <TableHead>Title</TableHead>
+                <TableHead className='pl-6'>Type</TableHead>
                 <TableHead className="items-center justify-center">Description</TableHead>
                 <TableHead>Assigned At</TableHead>
                 <TableHead></TableHead>
@@ -94,14 +95,46 @@ const Assets = ({ id }: { id: string }) => {
                 entities.map((item) => (
                   <>
                     <TableRow key={item?.id}>
-                      <TableCell className="text-xs py-3 flex flex-col gap-0">
-                        {item.serialNumber && (
-                          <Typography variant="small" className="font-semibold">
-                            {item.serialNumber || 'N/a'}
-                          </Typography>
-                        )}
-                        <Typography variant="small"> {item.title || 'N/a'}</Typography>
+                      <TableCell className="ttruncate max-w-[160px] cursor-pointer flex items-center gap-1">
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <div className="truncate max-w-[160px] cursor-pointer flex items-center gap-1">
+                                <Typography variant="table" className="font-semibold">
+                                  {item.title || 'N/A'}
+                                </Typography>
+                                <Typography variant="table">/</Typography>
+                                <Typography variant="table">{item.serialNumber ? item.serialNumber : '--'}</Typography>
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent className="bg-gray-100 shadow-md max-w-xs break-words">
+                              <Typography variant="small" className="text-gray-700">
+                                {item.title || 'N/A'} / {item.serialNumber ? item.serialNumber : '--'}
+                              </Typography>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
                       </TableCell>
+
+                      <TableCell className="text-xs py-3">
+                        <Typography
+                          variant="table"
+                          className={cn(
+                            'px-3 py-1 m-3 text-xs items-center justify-center rounded-2xl capitalize transition-colors',
+                            {
+                              'bg-gray-200 text-gray-500 hover:bg-gray-200 box-shadow':
+                                item?.descriptionType === 'assets',
+                              'bg-blue-100 text-blue-400 hover:bg-blue-200 box-shadow':
+                                item?.descriptionType === 'access',
+                            },
+                          )}
+                        >
+                          {item.descriptionType
+                            ? item.descriptionType.charAt(0).toUpperCase() + item.descriptionType.slice(1)
+                            : 'N/a'}
+                        </Typography>
+                      </TableCell>
+
                       <TableCell className="text-xs py-3">
                         <TooltipProvider>
                           <Tooltip>
