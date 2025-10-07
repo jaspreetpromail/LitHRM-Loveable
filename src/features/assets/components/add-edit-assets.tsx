@@ -3,6 +3,7 @@ import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
 import MultiSelect from '@/components/form/multi-select';
 import SelectField from '@/components/form/select-field';
+import MultiSelectTags from '@/components/form/tags-input/select-tag';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { Switch } from '@/components/ui/switch';
@@ -324,7 +325,7 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
 
                 {isAssigned && (
                   <div className="w-full">
-                    <MultiSelect
+                    <MultiSelectTags
                       name="employee"
                       control={form.control}
                       items={empOptions}
