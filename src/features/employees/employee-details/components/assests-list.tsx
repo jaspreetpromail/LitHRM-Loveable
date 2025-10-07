@@ -176,12 +176,12 @@ const Assets = ({ id }: { id: string }) => {
                             <Edit size={16} />
                           </Button>
                         )}
-                        {hasPermission('assetDetails', 'delete') && (
+                        {hasPermission('assetDetails', 'removeEmployeeFromAsset') && (
                           <Button
                             size={'sm'}
                             variant={'outline'}
                             className="border-red-500 text-red-500"
-                            onClick={() => onDialogChange('delete-assets', true, { id: item.id })}
+                            onClick={() => onDialogChange('delete-assets', true, { id: item.id, employeeId:id })}
                           >
                             <Trash size={16} />
                           </Button>
