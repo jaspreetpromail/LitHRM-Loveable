@@ -17,12 +17,12 @@ import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
-import { Check, Info, X } from 'lucide-react';
+import { Check, Edit, Info, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
 import EmployeeDeleteLeave from '../components/employee-cancel-leave';
-import EmployeeCreateLeave from '../components/employee-create-leave';
+import EmployeeCreateLeave from '../components/employee-create-update-leave';
 import EmployeeLeaveDetails from '../components/employee-leave-detail';
 
 const EmployeeLeaves = () => {
@@ -98,6 +98,16 @@ const EmployeeLeaves = () => {
     }
   };
 
+const isPastLeave = (leave: ILeave) => {
+  if (!leave?.toDate) return false;
+  const leaveEnd = new Date(leave.toDate);
+  const today = new Date();
+  leaveEnd.setHours(0, 0, 0, 0);
+  today.setHours(0, 0, 0, 0);
+  return leaveEnd < today;
+};
+
+
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
       setFilters({ ...filters, [key]: value });
@@ -134,7 +144,7 @@ const EmployeeLeaves = () => {
   }, []);
 
   const hasAnyActionPermission =
-    hasPermission('leaves', 'detail') || (action === 'pending' && hasPermission('leaves', 'delete'));
+    hasPermission('leaves', 'update') || (action === 'pending' && hasPermission('leaves', 'delete'));
 
   return (
     <Fragment>
@@ -240,7 +250,7 @@ const EmployeeLeaves = () => {
               </thead>
               <tbody>
                 {entities?.map((leave) => (
-                  <tr key={leave.id} className="hover:bg-[#F2F2F2]">
+                  <tr onClick={() => openLeave(leave)} key={leave.id} className="hover:bg-[#F2F2F2]">
                     {hasPermission('leaves', 'bulkDelete') && (
                       <td className="pl-5 p-2">
                         <MultiSelectCheckbox
@@ -325,14 +335,34 @@ const EmployeeLeaves = () => {
 
                     {hasAnyActionPermission && (
                       <td className="pr-6 p-3 items-end">
-                        <div className="flex justify-end items-end gap-2">
-                          {hasPermission('leaves', 'detail') && (
+                        <div className="flex justify-end items-center gap-2">
+                          {hasPermission('leaves', 'update') && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="border-primary"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onDialogChange('createLeave', true, leave);
+                              }}
+                            >
+                              <Edit size={16} />
+                            </Button>
+                          )}
+                          {/* {hasPermission('leaves', 'get') && (
                             <Button onClick={() => openLeave(leave)} className="rounded-lg px-4">
                               View
                             </Button>
-                          )}
+                          )} */}
+
                           {action === 'pending' && hasPermission('leaves', 'delete') && (
-                            <Button onClick={() => deleteLeave(leave.id)} className="rounded-lg px-4">
+                            <Button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                deleteLeave(leave.id);
+                              }}
+                              className="rounded-lg px-4"
+                            >
                               Cancel
                             </Button>
                           )}
@@ -365,9 +395,9 @@ const EmployeeLeaves = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      {dialogs["detailLeave"]&&<EmployeeLeaveDetails dialogKey="detailLeave" />}
-      {dialogs["createLeave"] && <EmployeeCreateLeave dialogKey="createLeave" refetch={fetch} />}
-      {dialogs["deleteLeave"]&&<EmployeeDeleteLeave dialogKey="deleteLeave" fetchAgain={fetch} />}
+      {dialogs['detailLeave'] && <EmployeeLeaveDetails dialogKey="detailLeave" />}
+      {dialogs['createLeave'] && <EmployeeCreateLeave dialogKey="createLeave" refetch={fetch} />}
+      {dialogs['deleteLeave'] && <EmployeeDeleteLeave dialogKey="deleteLeave" fetchAgain={fetch} />}
     </Fragment>
   );
 };

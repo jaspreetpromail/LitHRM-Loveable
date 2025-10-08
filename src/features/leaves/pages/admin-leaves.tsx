@@ -23,7 +23,7 @@ import { DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
 import { Check, Info, X } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import AddLeave from '../components/add-leave';
+import AddLeave from '../components/add-edit-leave';
 import DeleteLeave from '../components/delete-leave';
 import EmployeeLeaveDetails from '../components/employee-leave-detail';
 import LeaveAction from '../components/leave-action';
@@ -84,7 +84,7 @@ const AdminLeaves = () => {
 
   const fetch = async () => {
     try {
-      if (!hasPermission('leaves', 'search')) { 
+      if (!hasPermission('leaves', 'search')) {
         return;
       }
       setLoadingLeaves(true);
@@ -140,6 +140,7 @@ const AdminLeaves = () => {
   const deleteLeave = (id: string) => {
     onDialogChange('deleteLeave', true, id);
   };
+
   const openLeave = (item: ILeave) => {
     onDialogChange('detailLeaves', true, item);
   };
@@ -469,6 +470,16 @@ const AdminLeaves = () => {
                                 }}
                               >
                                 <Typography variant="small">Cancel</Typography>
+                              </DropdownMenuItem>
+                            )}
+                            {hasPermission('leaves', 'update') && (
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onDialogChange('add-leave', true, leave);
+                                }}
+                              >
+                                <Typography variant="small">Edit</Typography>
                               </DropdownMenuItem>
                             )}
                             {hasPermission('leaves', 'delete') && (
