@@ -14,6 +14,7 @@ import toast from 'react-hot-toast';
 import AddEditAssetAllocation from './add-edit-assests';
 import DeleteAssets from './delete-assets';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import UnassignedAssets from './delete-assets';
 
 export interface IAssets {
   id: string;
@@ -56,7 +57,7 @@ const Assets = ({ id }: { id: string }) => {
 
   return (
     <Fragment>
-        <div className="flex flex-col md:flex-row gap-4 px-5 justify-between items-center">
+      <div className="flex flex-col md:flex-row gap-4 px-5 justify-between items-center">
         <div className="flex items-center">
           <div className="flex items-center">
             <div className="bg-primary h-2 w-2 rounded-full" />
@@ -84,9 +85,10 @@ const Assets = ({ id }: { id: string }) => {
             <TableHeader>
               <TableRow>
                 <TableHead>Title</TableHead>
-                <TableHead className='pl-6'>Type</TableHead>
+                <TableHead className="pl-6">Type</TableHead>
                 <TableHead className="items-center justify-center">Description</TableHead>
                 <TableHead>Assigned At</TableHead>
+                <TableHead className="pl-6"></TableHead>
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
@@ -166,6 +168,23 @@ const Assets = ({ id }: { id: string }) => {
                       <TableCell className="text-xs py-3">
                         {item.createdAt ? dateUtil(item.createdAt).format('dd-MM-yyyy') : 'N/a'}
                       </TableCell>
+
+                      <TableCell className="text-xs py-3">
+                        {hasPermission('assetDetails', 'removeEmployeeFromAsset') && (
+                          <div
+                            onClick={() => onDialogChange('delete-assets', true, { id: item.id, employeeId: id })}
+                            className="flex items-center justify-center"
+                          >
+                            <Typography
+                              variant="table"
+                              className="bg-red-100 text-red-500 py-2 px-3 box-shadow rounded-full items-center justify-center"
+                            >
+                              Unassigned
+                            </Typography>
+                          </div>
+                        )}
+                      </TableCell>
+
                       <TableCell className="text-right py-3 flex justify-end gap-2 items-center">
                         {hasPermission('assetDetails', 'update') && (
                           <Button
@@ -176,16 +195,16 @@ const Assets = ({ id }: { id: string }) => {
                             <Edit size={16} />
                           </Button>
                         )}
-                        {hasPermission('assetDetails', 'removeEmployeeFromAsset') && (
+                        {/* {hasPermission('assetDetails', 'removeEmployeeFromAsset') && (
                           <Button
                             size={'sm'}
                             variant={'outline'}
                             className="border-red-500 text-red-500"
-                            onClick={() => onDialogChange('delete-assets', true, { id: item.id, employeeId:id })}
+                            onClick={() => onDialogChange('delete-assets', true, { id: item.id, employeeId: id })}
                           >
                             <Trash size={16} />
                           </Button>
-                        )}
+                        )} */}
                       </TableCell>
                     </TableRow>
                   </>
@@ -198,7 +217,7 @@ const Assets = ({ id }: { id: string }) => {
           </div>
         )}
       </div>
-      {dialogs['delete-assets'] && <DeleteAssets refetch={fetch} dialogKey="delete-assets" />}
+      {dialogs['delete-assets'] && <UnassignedAssets refetch={fetch} dialogKey="delete-assets" />}
       {dialogs['add-assets'] && <AddEditAssetAllocation dialogKey="add-assets" refetch={fetch} />}
     </Fragment>
   );
