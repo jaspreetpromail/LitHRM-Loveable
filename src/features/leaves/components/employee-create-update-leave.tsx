@@ -5,7 +5,7 @@ import DateField from '@/components/form/date-field';
 import TextAreaField from '@/components/form/form-text-area';
 import { Form, FormLabel } from '@/components/ui/form';
 import { GroupButton } from '@/components/ui/group-button';
-import { create, search } from '@/http/generic-api';
+import { create, search, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useLeaveTypeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ICreateLeave, ILeave } from '@/types/employee';
@@ -55,12 +55,13 @@ const Schema = z
 export type CreateLeaveInput = z.TypeOf<typeof Schema>;
 
 const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch }) => {
-  const { dialogs, onDialogChange } = useDialogStore();
+  const { dialogs, onDialogChange, data } = useDialogStore();
   const [daysCount, setDaysCount] = useState<number>(0);
   const [leaveDayType, setLeaveDayType] = useState<string>('');
   const { entities, setEntities } = useLeaveTypeStore();
   const [isLoading, setLoading] = useState(false);
-    const { hasPermission } = useUserPermissionsStore();
+  const { hasPermission } = useUserPermissionsStore();
+  const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
 
   const store = useAuthStore();
 
@@ -92,6 +93,19 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     return entities.find((item) => item?.id === leaveType) || null;
   }, [leaveType, entities]);
 
+  // const today = useMemo(() => {
+  //   const t = new Date();
+  //   t.setHours(0, 0, 0, 0);
+  //   return t;
+  // }, []);
+
+  // const isPastLeave = useMemo(() => {
+  //   if (!fromDate || !isEditTrue) return false;
+  //   const leaveStart = new Date(fromDate);
+  //   leaveStart.setHours(0, 0, 0, 0);
+  //   return leaveStart < today;
+  // }, [fromDate, isEditTrue, today]);
+
   const onSubmit: SubmitHandler<CreateLeaveInput> = async (values) => {
     const payload = {
       ...values,
@@ -102,13 +116,24 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     setLoading(true);
 
     try {
-       if (!hasPermission('leaves', 'create')) {
+      if (!hasPermission('leaves', 'update')) {
         return;
       }
-      await create<ICreateLeave, ILeave>('leaves', payload);
-      onDialogChange(dialogKey, false);
-      form.reset();
-      if (refetch) refetch();
+      if (isEditTrue) {
+        const res = await update<ICreateLeave, ILeave>('leaves', data?.id, payload);
+        if (res) {
+          if (refetch) refetch();
+          onDialogChange(dialogKey, false);
+        }
+      } else {
+        if (!hasPermission('leaves', 'create')) {
+          return;
+        }
+        await create<ICreateLeave, ILeave>('leaves', payload);
+        onDialogChange(dialogKey, false);
+        form.reset();
+        if (refetch) refetch();
+      }
     } catch (error) {
       console.error('Failed to create leave:', error);
     } finally {
@@ -123,7 +148,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
 
   const fetchLeaveTypes = async () => {
     try {
-       if (!hasPermission('leaveTypes', 'search')) {
+      if (!hasPermission('leaveTypes', 'search')) {
         return;
       }
       const response = await search<ILeaveType>('leaveTypes', {
@@ -206,11 +231,39 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     return () => form.reset();
   }, [dialogs[dialogKey]]);
 
+  const fillForm = (data: any) => {
+    form.reset({
+      fromDate: data?.fromDate || '',
+      toDate: data?.toDate || '',
+      leaveType: data?.leaveType ?.id,
+      description: data?.description || '',
+      dates:
+        data?.dates?.map((d: any) => ({
+          date: d.date || '',
+          dayType: d.dayType || '',
+          timeOfDay: d.timeOfDay || '',
+        })) || [],
+    });
+  };
+
+  useEffect(() => {
+    if (data && isEditTrue) {
+      fillForm(data);
+    }
+  }, [data]);
+
+  useEffect(() => {
+    return () => {
+      form.reset();
+      fillForm([]);
+    };
+  }, [dialogs[dialogKey]]);
+
   return (
     <CustomDialog
       className="md:max-w-[650px] max-w-[350px] rounded-md overflow-y-scroll no-scrollbar space-y-2"
       dialogKey={dialogKey}
-      title="Create Leave"
+      title={isEditTrue ? 'Update Leave' : 'Create Leave'}
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
@@ -230,6 +283,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                 isMandatory={true}
                 disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                 formClass="w-full"
+                // disabled={isPastLeave}
                 name="fromDate"
                 control={form.control}
                 label="From"
@@ -239,6 +293,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                 disabled={typeOfLeave?.name == 'Short leave' ? true : false}
                 disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                 formClass="w-full"
+                // disabled={isPastLeave}
                 name="toDate"
                 control={form.control}
                 label="To"
