@@ -234,7 +234,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
                 <MultiSelectTags
                   disabled={!form.watch('departmentId')}
                   name="ratingFactorId"
-                  control={form.control}
+                  control={form.control} 
                   items={factorsOptions}
                   placeholder="Rating Factor"
                 />
