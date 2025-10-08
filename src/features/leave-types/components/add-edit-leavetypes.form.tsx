@@ -68,7 +68,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
       options: value.options as [],
     };
 
-    try {
+    try { 
       setRequestLoading(true);
       if (isEditTrue) {
         const res = await update<ILeaveTypeForm, ILeaveType>('leaveTypes', data?.id, payload);

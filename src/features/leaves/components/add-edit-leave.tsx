@@ -6,7 +6,7 @@ import TextAreaField from '@/components/form/form-text-area';
 import SelectField from '@/components/form/select-field';
 import { Form, FormLabel } from '@/components/ui/form';
 import { GroupButton } from '@/components/ui/group-button';
-import { create, search } from '@/http/generic-api';
+import { create, search, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useEmployeeStore, useLeaveTypeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ICreateLeave, IEmployee, ILeave } from '@/types/employee';
@@ -31,7 +31,7 @@ const daySchema = z.object({
 
 const Schema = z
   .object({
-    profileId: z.string(),
+    profileId: z.string().optional(),
     fromDate: z.union([z.string().min(1, 'From date is required'), z.date()]),
     toDate: z.union([z.string().min(1, 'To date is required'), z.date()]),
     leaveType: z.string().min(1, 'Leave type is required'),
@@ -58,14 +58,15 @@ const Schema = z
 export type AddLeaveInput = z.TypeOf<typeof Schema>;
 
 const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
-  const { dialogs, onDialogChange } = useDialogStore();
+  const { dialogs, onDialogChange, data } = useDialogStore();
   const [employeesLoading, setEmployeesLoading] = useState<boolean>(false);
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
   const [loading, setLoading] = useState(false);
   const user = useAuthStore((store) => store.user);
   const [daysCount, setDaysCount] = useState<number>(0);
   const { entities, setEntities } = useLeaveTypeStore();
-  const { hasPermission} = useUserPermissionsStore();
+  const { hasPermission } = useUserPermissionsStore();
+  const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
 
   const form = useForm<AddLeaveInput>({
     resolver: zodResolver(Schema),
@@ -95,21 +96,29 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
     return entities.find((item) => item?.id === leaveType) || null;
   }, [leaveType, entities]);
 
- const onSubmit: SubmitHandler<AddLeaveInput> = async (values) => {
-  setLoading(true);
-  try {
-    const payload = { ...values, organization: user?.organization?.id };
-    await create<ICreateLeave, ILeave>('leaves/createByAdmin', payload);
-    onDialogChange(dialogKey, false);
-    form.reset();
-    if (refetch) refetch();
-  } catch (error) {
-    toast.error('Failed to submit leave request');
-    console.error('Submit Error:', error);
-  } finally {
-    setLoading(false);
-  }
-};
+  const onSubmit: SubmitHandler<AddLeaveInput> = async (values) => {
+    try {
+      setLoading(true);
+      const payload = { ...values, organization: user?.organization?.id };
+      if (isEditTrue) {
+        const res = await update<ICreateLeave, ILeave>('leaves', data?.id, payload);
+        if (res) {
+          if (refetch) refetch();
+          onDialogChange(dialogKey, false);
+        }
+      } else {
+        await create<ICreateLeave, ILeave>('leaves/createByAdmin', payload);
+        onDialogChange(dialogKey, false);
+        form.reset();
+        if (refetch) refetch();
+      }
+    } catch (error) {
+      toast.error('Failed to submit leave request');
+      console.error('Submit Error:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const leaveOptions = entities?.map((item) => ({
     value: item.id,
@@ -118,7 +127,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
 
   const fetchLeaveTypes = async () => {
     try {
-       if (!hasPermission('leaveTypes', 'search')) {
+      if (!hasPermission('leaveTypes', 'search')) {
         return;
       }
       const response = await search<ILeaveType>('leaveTypes', {
@@ -228,11 +237,40 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
     return () => form.reset();
   }, [dialogs[dialogKey]]);
 
+  const fillForm = (data: any) => {
+    form.reset({
+      profileId: data?.profile ?.id,
+      fromDate: data?.fromDate || '',
+      toDate: data?.toDate || '',
+      leaveType: data?.leaveType ?.id,
+      description: data?.description || '',
+      dates:
+        data?.dates?.map((d: any) => ({
+          date: d.date || '',
+          dayType: d.dayType || '',
+          timeOfDay: d.timeOfDay || '',
+        })) || [],
+    });
+  };
+
+  useEffect(() => {
+    if (data && isEditTrue) {
+      fillForm(data);
+    }
+  }, [data]);
+
+  useEffect(() => {
+    return () => {
+      form.reset();
+      fillForm([]);
+    };
+  }, [dialogs[dialogKey]]);
+
   return (
     <CustomDialog
       className="max-h-[520px] md:max-h-[90%] max-w-[500px] overflow-auto no-scrollbar"
       dialogKey={dialogKey}
-      title="Add Leave"
+      title={isEditTrue ? 'Edit Leave' : 'Add Leave'}
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
@@ -244,6 +282,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
                 control={form.control}
                 options={empOptions}
                 label="Employee"
+                disabled={isEditTrue}
                 placeholder="Select an employee"
               />
             </div>
