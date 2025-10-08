@@ -6,12 +6,12 @@ import { useDialogStore } from '@/stores/dialog';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 
-interface DeleteAssetsProps {
+interface UnassignedAssetsProps {
   dialogKey: string;
   refetch: () => void;
 }
 
-const DeleteAssets: React.FC<DeleteAssetsProps> = ({ dialogKey, refetch }) => {
+const UnassignedAssets: React.FC<UnassignedAssetsProps> = ({ dialogKey, refetch }) => {
   const { onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState(false);
 
@@ -33,9 +33,9 @@ const DeleteAssets: React.FC<DeleteAssetsProps> = ({ dialogKey, refetch }) => {
   };
 
   return (
-    <CustomDialog dialogKey={dialogKey} title="Delete Assets" className="md:max-w-[400px] max-w-[350px] rounded-md">
+    <CustomDialog dialogKey={dialogKey} title="Unassigned Assets" className="md:max-w-[410px] max-w-[350px] rounded-md">
       <div className="flex items-center gap-2">
-        <Typography variant="table">Are you sure you really wanna Delete Assets ?</Typography>
+        <Typography variant="table">Are you sure you want to unassign this Asset ?</Typography>
         <LoadingButton isLoading={loading} onClick={() => updateAssets()}>
           Yes
         </LoadingButton>
@@ -44,4 +44,4 @@ const DeleteAssets: React.FC<DeleteAssetsProps> = ({ dialogKey, refetch }) => {
   );
 };
 
-export default DeleteAssets;
+export default UnassignedAssets;
