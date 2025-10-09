@@ -225,8 +225,26 @@ const SIDEBAR_ITEMS = [
     title: 'Assets',
     extras: false,
     options: [],
-    name: 'assets',
-    default: true,
+    name: 'assetDetails',
+    default: false,
+    icon: settingsIcon,
+  },
+  {
+    path: Paths.REFERENCE_CODE,
+    title: 'Reference Code',
+    extras: false,
+    options: [],
+    name: 'referenceCodes',
+    default: false,
+    icon: settingsIcon,
+  },
+   {
+    path: Paths.EXPENSES,
+    title: 'Expenses',
+    extras: false,
+    options: [],
+    name: 'expenses',
+    default: false,
     icon: settingsIcon,
   },
   {
@@ -354,9 +372,9 @@ const Sidebar = (): JSX.Element => {
   };
 
   const tabs = SIDEBAR_ITEMS.filter((tab) => {
-   if (tab.name === 'settings' && role_type === 'ORGANIZATION') {
-    return false;
-  }
+    if (tab.name === 'settings' && role_type === 'ORGANIZATION') {
+      return false;
+    }
 
     if (tab.extras) return true;
     if (tab.default) return true;

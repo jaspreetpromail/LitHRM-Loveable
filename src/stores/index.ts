@@ -19,6 +19,8 @@ import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
 import { Project } from '@/types/project';
 import { ApplicationsType, IJobs, InterviewRounds,  } from '@/types/applications';
+import { IReferenceCode } from '@/types/referencec-code';
+import { IExpenses } from '@/types/expenses';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');
@@ -61,6 +63,8 @@ const useProfileStore = createEntityStore<any>('profile');
 const useJobsStore = createEntityStore<IJobs>('jobs');
 const useApplicationsStore = createEntityStore<ApplicationsType>('applications');
 const useRoundStore = createEntityStore<InterviewRounds>('applications-rounds');
+const useReferenceCodeStore = createEntityStore<IReferenceCode>('reference-code');
+const useExpensesStore = createEntityStore<IExpenses>('expenses');
 
 
 const resetStore = () => {
@@ -110,6 +114,8 @@ const resetStore = () => {
   useJobsStore.getState().reset?.();
   useApplicationsStore.getState().reset?.();
   useRoundStore.getState().reset?.();
+  useReferenceCodeStore.getState().reset?.();
+  useExpensesStore.getState().reset?.();
 };
 
 const resetStoreWithoutAuth = () => {
@@ -152,9 +158,13 @@ const resetStoreWithoutAuth = () => {
   useIncentivesStore.getState().reset?.();
   useJobsStore.getState().reset?.();
   useApplicationsStore.getState().reset?.();
+  useReferenceCodeStore.getState().reset?.();
+  useExpensesStore.getState().reset?.();
 };
 
 export {
+  useExpensesStore,
+  useReferenceCodeStore,
   useRoundStore,
   useApplicationsStore,
   useJobsStore,

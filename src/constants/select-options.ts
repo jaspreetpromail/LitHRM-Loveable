@@ -252,6 +252,20 @@ const REPAIR_OPTIONS = [
   { label: 'False', value: 'false' },
 ];
 
+const PURPOSE_OPTIONS = [
+  { label: 'Software Licenses', value: 'software_licenses' },
+  { label: 'Hardware Purchase', value: 'hardware_purchase' },
+  { label: 'Cloud Services', value: 'cloud_services' },
+  { label: 'Team Training / Courses', value: 'training_courses' },
+  { label: 'Conference / Event', value: 'conference_event' },
+  { label: 'Office Supplies', value: 'office_supplies' },
+  { label: 'Internet / Communication', value: 'internet_communication' },
+  { label: 'Client Meeting / Travel', value: 'client_meeting_travel' },
+  { label: 'Project Resources', value: 'project_resources' },
+  { label: 'Miscellaneous', value: 'miscellaneous' },
+  { label: 'Other', value: 'other' },
+];
+
 const PAYMENT_CYCLE = [
   { label: 'Monthly', value: 'monthly' },
   { label: 'Yearly', value: 'yearly' },
@@ -328,6 +342,7 @@ const ROUND_STATUS = [
 ];
 
 export {
+  PURPOSE_OPTIONS,
   DESCRIPTION_TYPES,
   REPAIR_OPTIONS,
   ROUND_STATUS,
