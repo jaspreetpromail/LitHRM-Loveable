@@ -11,6 +11,7 @@ import { departmentRoutes } from '@/features/department/department.routing';
 import { designationRoutes } from '@/features/designation/designation.routing';
 import { employeeRoutes } from '@/features/employees/employee.routing';
 import NoInternetConnection from '@/features/errors/no-internet-connection';
+import { expensesRoutes } from '@/features/expenses/expenses.routing';
 import { jobsRoutes } from '@/features/jobs/jobs.routing';
 import { leaveBalenceRoutes } from '@/features/leave-balance/leave-balance.routing';
 import { leaveNoticeRuleRoutes } from '@/features/leave-notice-rule/leave-notice-rule.routing';
@@ -25,6 +26,7 @@ import { policiesRoutes } from '@/features/policies/policies.routing';
 import { projectsRoutes } from '@/features/projects/projects.routing';
 import { ratingRoutes } from '@/features/rating-factors/rating.routing';
 import { ratingManagementRoutes } from '@/features/rating-management/rating-management.routing';
+import { referenceCodeRoutes } from '@/features/reference-code/reference-code.routing';
 import { salaryStructureRoutes } from '@/features/salary-structure/salary-structure.routing';
 import { salaryRoutes } from '@/features/salary/salary.routing';
 import { settingsRoutes } from '@/features/Settings/setting.routing';
@@ -121,6 +123,8 @@ const App = () => {
         {renderRoutes(applicationsRoutes, user!, isAuthenticated)}
         {renderRoutes(settingsRoutes, user!, isAuthenticated)}
         {renderRoutes(assetsRoutes, user!, isAuthenticated)}
+        {renderRoutes(referenceCodeRoutes, user!, isAuthenticated)}
+        {renderRoutes(expensesRoutes, user!, isAuthenticated)}
 
         <Route path="*" element={<PageNotFound />} />
       </Routes>

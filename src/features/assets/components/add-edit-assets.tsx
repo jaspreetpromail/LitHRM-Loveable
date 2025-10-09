@@ -54,7 +54,6 @@ const Schema = z
 export type AssetsInput = z.TypeOf<typeof Schema>;
 
 const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => {
-  const { id } = useParams();
   const editor = useRef(null);
   const [content, setContent] = useState('');
   const [loading, setLoading] = useState(false);
@@ -125,6 +124,9 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
       setLoading(true);
 
       if (data) {
+        if (!hasPermission('assetDetails', 'update')) {
+          return;
+        }
         const response = await update<AssetsInput, IRAssets>('assetDetails', assetId, payload);
         if (response) {
           onDialogChange(dialogKey, false);
@@ -132,6 +134,9 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
           refetch();
         }
       } else {
+        if (!hasPermission('assetDetails', 'create')) {
+          return;
+        }
         const response = await create<AssetsInput, IRAssets>('assetDetails', payload);
         if (response) {
           onDialogChange(dialogKey, false);
@@ -316,7 +321,7 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
                     onCheckedChange={(checked) => {
                       setIsAssigned(checked);
                       if (!checked) {
-                        form.setValue('employee', []); 
+                        form.setValue('employee', []);
                       }
                     }}
                     className="h-5 w-10 rounded-full"
