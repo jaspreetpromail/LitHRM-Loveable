@@ -41,7 +41,6 @@ const RatingDetail: React.FC<RatingDetailProps> = ({ dialogKey }) => {
     <CustomDialog className="max-w-[500px]" dialogKey={dialogKey} title="Employee Rating">
       {loading ? (
         <div className="h-96 flex justify-center items-center">
-          {' '}
           <Loader />{' '}
         </div>
       ) : (

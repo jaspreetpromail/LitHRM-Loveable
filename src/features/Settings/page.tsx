@@ -1,11 +1,10 @@
-import { Fragment, useState } from 'react';
-import { X } from 'lucide-react';
-import cn from '@/utils/cn';
-import { Typography } from '@/components/common/typography';
 import SEO from '@/components/common/seo';
-import Header, { HeaderPageTitle } from '../shared/header';
+import { Typography } from '@/components/common/typography';
 import { useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import cn from '@/utils/cn';
+import { Fragment, useState } from 'react';
+import Header, { HeaderPageTitle } from '../shared/header';
 import EmployeeProfileTab from './component/employee-profile';
 import NotificationSettingTab from './component/notification-setting';
 import SecurityTab from './component/security';

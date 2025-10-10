@@ -5,7 +5,6 @@ import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
-import { useRefetchPermissions } from '@/hooks/permissions';
 import { create } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
 import { AuthModel } from '@/types/auth';
@@ -28,7 +27,7 @@ const Login = () => {
   const { login } = useAuthStore();
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const { refetchPermissions, loading } = useRefetchPermissions();
+  // const { refetchPermissions, loading } = useRefetchPermissions();
 
   const form = useForm<LoginInput>({
     resolver: zodResolver(schema),

@@ -21,6 +21,7 @@ import toast from 'react-hot-toast';
 import AddEmployeeRating from './components/add-employee-rating';
 import DeleteRating from './components/delete-rating';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
+import RatingDetail from './components/rating-detail';
 
 const AdminMyRating = () => {
   const { expanded } = useSidebarStore();
@@ -329,7 +330,7 @@ const AdminMyRating = () => {
       )}
       {dialogs['addEmployeeRating'] && <AddEmployeeRating dialogKey="addEmployeeRating" refetch={fetch} />}
       {dialogs['deleteRating'] && <DeleteRating refetch={fetch} dialogKey="deleteRating" />}
-      {/*dialogs['e-rating-details'] && <EmployeeMyRating dialogKey="e-rating-details" /> */}
+      {dialogs['e-rating-details'] && <RatingDetail dialogKey="e-rating-details" />}
     </Fragment>
   );
 };
