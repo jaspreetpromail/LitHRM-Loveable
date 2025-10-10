@@ -107,7 +107,9 @@ const SecurityTab = () => {
                         variant="body-small"
                         className="font-medium flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2"
                       >
-                        <span className="truncate">'New sign-in detected'</span>
+                        <Typography variant="body" className="truncate">
+                          {`New sign-in on ${session.deviceType?.replace(/,\s*/g, ' ')}`}
+                        </Typography>
                         {isActive && (
                           <Typography
                             variant="table"
