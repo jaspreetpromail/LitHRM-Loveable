@@ -39,6 +39,8 @@ export const Paths = {
   OUR_RULES: '/our-rules',
   WORK_SHIFT: '/work-shift',
   CLIENTS: '/clients',
+  REFERENCE_CODE: '/reference-code',
+  EXPENSES: '/expenses',
   PERMISSION: '/permission',
   ORGANIZATON_PERMISSION: '/organization-permission',
   PLANS: '/plans',

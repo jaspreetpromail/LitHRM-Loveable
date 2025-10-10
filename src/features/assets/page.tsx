@@ -198,7 +198,7 @@ const Assets = () => {
             </div>
 
             <div className="flex justify-center lg:justify-end lg:items-end">
-              {hasPermission('workWeekAndShifts', 'create') && (
+              {hasPermission('assetDetails', 'create') && (
                 <Button
                   variant="primary"
                   className="w-full sm:w-auto lg:w-auto whitespace-nowrap px-6"
@@ -399,7 +399,7 @@ const Assets = () => {
               {entities.length === 0 && (
                 <tr>
                   <td align="center" colSpan={showActionColumn ? 11 : 10}>
-                    <EntitiesNotFound name="Work Shift" />
+                    <EntitiesNotFound name="Assets" />
                   </td>
                 </tr>
               )}
