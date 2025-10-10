@@ -39,6 +39,8 @@ const SalaryStructure = () => {
   } = useSalaryStructureStore();
   const multiSelect = useMultiSelect(items);
 
+  
+
   const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
       toast.error('No salary structure selected');
