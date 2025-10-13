@@ -21,6 +21,7 @@ import { IEmployee } from '@/types/employee';
 import FilterSelect from '@/components/common/filter-select';
 import { DESCRIPTION_TYPE, REPAIR_OPTIONS } from '@/constants/select-options';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 export interface IAssets {
   id: string;
@@ -89,7 +90,7 @@ const Assets = () => {
 
   const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
-      toast.error('No work shift selected');
+      toast.error('No assets selected');
       return;
     }
     const Ids = multiSelect.getSelectedKeys() as string[];
@@ -102,12 +103,12 @@ const Assets = () => {
       const response = await removeBulk('assetDetails/bulk/delete', { ids: Ids });
 
       if (response) {
-        toast.success('Selected work shift deleted successfully');
+        toast.success('Selected Assets deleted successfully');
         multiSelect.clearSelection();
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete work shift');
+      toast.error('Failed to delete Assets');
       console.error(error);
     } finally {
       setLoading(false);
@@ -211,13 +212,15 @@ const Assets = () => {
           </div>
         </div>
       )}
-      {/* {multiSelect.selectedCount > 0 && hasPermission('workWeekAndShifts', 'bulkDelete') && (
+      {multiSelect.selectedCount > 0 && 
+      // hasPermission('assetDetails', 'bulkDelete') && 
+      (
         <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
           <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Work Shift ({multiSelect.selectedCount})
+            Delete Selected Assets ({multiSelect.selectedCount})
           </Button>
         </div>
-      )} */}
+      )}
 
       <Fragment>
         <div
@@ -230,16 +233,16 @@ const Assets = () => {
           <table className="w-full min-w-[900px] text-left">
             <thead className="text-[#a9abac] text-xs sticky top-0 bg-white z-10">
               <tr className="h-12 border-b">
-                {/* {hasPermission('assetDetails', 'bulkDelete') && (
+                {/* {hasPermission('assetDetails', 'bulkDelete') && ( */}
                   <th className="pl-5 font-thin">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </th>
-                )} */}
-                <th className="pl-3 sm:pl-5 p-2 font-thin w-[180px] min-w-[150px]">Title</th>
-                <th className="p-2 pl-6 font-thin w-[120px] min-w-[100px]">Type</th>
+                {/* )} */}
+                <th className="pl-3 sm:pl-5 p-2 font-thin ">Title</th>
+                <th className="p-2 pl-6 font-thin ">Type</th>
                 <th className="p-2 font-thin w-[200px] min-w-[180px]">Description</th>
-                <th className="p-2 font-thin w-[150px] min-w-[130px]">Is Assigned</th>
-                <th className="p-2 font-thin w-[130px] min-w-[110px]">Created At</th>
+                <th className="p-2 font-thin w-[250px] min-w-[130px]">Is Assigned</th>
+                <th className="p-2 font-thin w-[150px] min-w-[110px]">Created At</th>
                 <th className="p-2 font-thin w-[180px] min-w-[150px]">Comments</th>
                 {showActionColumn && (
                   <th className="text-end font-thin pr-3 sm:pr-5 p-2 w-[120px] min-w-[100px]">Actions</th>
@@ -258,16 +261,16 @@ const Assets = () => {
               ) : (
                 entities?.map((item: IRAssets) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                    {/* {hasPermission('assetDetails', 'bulkDelete') && (
+                    {/* {hasPermission('assetDetails', 'bulkDelete') && ( */}
                       <td className="pl-5 p-2">
                         <MultiSelectCheckbox
                           checked={multiSelect.isSelected(item)}
                           onCheckedChange={() => multiSelect.toggleItem(item)}
                         />
                       </td>
-                    )} */}
+                     {/* )}  */}
 
-                    <td className="pl-3 sm:pl-5 p-2">
+                    <td className="pl-3 p-2">
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>

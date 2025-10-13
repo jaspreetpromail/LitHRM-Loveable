@@ -4,7 +4,7 @@ import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import useMultiSelect from '@/hooks/useMultiSelect';
-import { search } from '@/http/generic-api';
+import { removeBulk, search } from '@/http/generic-api';
 import { useDialogStore, useExpensesStore, useReferenceCodeStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import cn from '@/utils/cn';
@@ -20,6 +20,8 @@ import AddEditExpenses from './components/add-edit-expenses';
 import DeleteExpenses from './components/delete-expenses';
 import FilterSelect from '@/components/common/filter-select';
 import { EXPENSES_STATUS } from '@/constants/select-options';
+import toast from 'react-hot-toast';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const Expenses = () => {
   const { expanded } = useSidebarStore();
@@ -42,25 +44,32 @@ const Expenses = () => {
   const { hasPermission } = useUserPermissionsStore();
   const multiSelect = useMultiSelect(entities);
 
-  // const deleteSelectedItems = async () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No salary selected');
-  //     return;
-  //   }
-  //   const Ids = multiSelect.getSelectedKeys() as string[];
+  const deleteSelectedItems = async () => {
+    if (!multiSelect.selectedCount) {
+      toast.error('No expenses selected');
+      return;
+    }
+    const Ids = multiSelect.getSelectedKeys() as string[];
 
-  //   onDialogChange('delete-salaries', true, { Ids });
-  // };
+    try {
+      if (!hasPermission('expenses', 'bulkDelete')) {
+        return;
+      }
+      setLoading(true);
+      const response = await removeBulk('expenses/bulk/delete', { ids: Ids });
 
-  // const updateSelectedItems =()=>{
-  //    if (!multiSelect.selectedCount) {
-  //     toast.error('No salary selected');
-  //     return;
-  //   }
-  //   const Ids = multiSelect.getSelectedKeys() as string[];
-
-  //   onDialogChange('update-salaries', true, { Ids });
-  // }
+      if (response) {
+        toast.success('Selected expenses deleted successfully');
+        multiSelect.clearSelection();
+        fetch();
+      }
+    } catch (error) {
+      toast.error('Failed to delete expenses');
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -138,15 +147,15 @@ const Expenses = () => {
           </div>
         </div>
       )}
-      {/* {multiSelect.selectedCount > 0 && (
-        <div className=" rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          {hasPermission('expenses', 'bulkDelete') && (
-            <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-              Delete Reference Code ({multiSelect.selectedCount})
-            </Button>
-          )}
+      {multiSelect.selectedCount > 0 && (
+        // hasPermission('expenses', 'bulkDelete') &&
+        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+            Delete Selected expenses ({multiSelect.selectedCount})
+          </Button>
         </div>
-      )} */}
+      )}
+
       {!isLoading ? (
         <Fragment>
           <div
@@ -158,14 +167,11 @@ const Expenses = () => {
             <table className="md:w-full w-max text-left">
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
-                  {/* {hasPermission('expenses', 'bulkDelete') && (
-                    <th className="pl-5 font-thin">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isAllSelected}
-                        onCheckedChange={multiSelect.toggleAll}
-                      />
-                    </th>
-                  )} */}
+                  {/* {hasPermission('expenses', 'bulkDelete') && ( */}
+                  <th className="pl-5 font-thin">
+                    <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
+                  </th>
+                  {/* )} */}
                   <th className="pl-6 font-thin">Amount</th>
                   <th className="p-2 font-thin">Paid By</th>
                   <th className="p-2 font-thin">Purpose</th>
@@ -179,14 +185,14 @@ const Expenses = () => {
                 {entities?.length ? (
                   entities.map((item) => (
                     <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                      {/* {hasPermission('expenses', 'bulkDelete') && (
-                        <td className="pl-5 p-2">
-                          <MultiSelectCheckbox
-                            checked={multiSelect.isSelected(salary)}
-                            onCheckedChange={() => multiSelect.toggleItem(salary)}
-                          />
-                        </td>
-                      )} */}
+                      {/* {hasPermission('expenses', 'bulkDelete') && ( */}
+                      <td className="pl-5 p-2">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isSelected(item)}
+                          onCheckedChange={() => multiSelect.toggleItem(item)}
+                        />
+                      </td>
+                      {/* )}  */}
 
                       <td className="pl-5 p-2">
                         <Typography variant="table">{item?.ammount || '--'}</Typography>
