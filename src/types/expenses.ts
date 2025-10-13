@@ -7,14 +7,15 @@ export interface IExpenses {
   id: string;
   ammount: number;
   purpose: string;
-  date: string; 
+  date: string;
   comment: string;
   organization: string;
-  createdAt: string; 
-  updatedAt: string; 
+  createdAt: string;
+  updatedAt: string;
   paidBy: IPaidBy;
+  status?: string;
 }
 
 export type IExpensesPayload = Omit<IExpenses, 'id' | 'createdAt' | 'updatedAt' | 'paidBy'> & {
-  paidBy: string; 
+  paidBy: string;
 };

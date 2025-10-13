@@ -32,7 +32,7 @@ const AddEditReferenceCode: React.FC<AddReferenceCodeProps> = ({ dialogKey, refe
   const [loading, setLoading] = useState(false);
   const user = useAuthStore((store) => store.user);
   const isEdit = Boolean(data && Object.keys(data).length);
-    const { hasPermission } = useUserPermissionsStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm<AddReferenceCodeInput>({
     resolver: zodResolver(Schema),
@@ -73,8 +73,8 @@ const AddEditReferenceCode: React.FC<AddReferenceCodeProps> = ({ dialogKey, refe
 
       if (isEdit) {
         if (!hasPermission('referenceCodes', 'update')) {
-        return;
-      }
+          return;
+        }
         const res = await update<IReferenceCodePayload, IReferenceCode>('referenceCodes', data?.id, payload);
         if (res) {
           toast.success('Reference code updated successfully!');
@@ -83,8 +83,8 @@ const AddEditReferenceCode: React.FC<AddReferenceCodeProps> = ({ dialogKey, refe
         }
       } else {
         if (!hasPermission('referenceCodes', 'delete')) {
-        return;
-      }
+          return;
+        }
         await create<IReferenceCodePayload, IReferenceCode>('referenceCodes', payload);
         toast.success('Reference code created successfully!');
         form.reset();
@@ -112,6 +112,13 @@ const AddEditReferenceCode: React.FC<AddReferenceCodeProps> = ({ dialogKey, refe
     };
   }, [dialogs[dialogKey]]);
 
+  const handleUpperCase = (fieldName: keyof AddReferenceCodeInput, value: string) => {
+    form.setValue(fieldName, value.toUpperCase() as any, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+  };
+
   return (
     <CustomDialog
       className="max-h-[520px] md:max-h-[90%] max-w-[500px] overflow-auto no-scrollbar"
@@ -127,6 +134,7 @@ const AddEditReferenceCode: React.FC<AddReferenceCodeProps> = ({ dialogKey, refe
               type="text"
               label="Reference Number"
               placeholder="Enter reference number"
+              onChange={(e) => handleUpperCase('refNo', e.target.value)}
             />
             <TextField name="purpose" control={form.control} type="text" label="Purpose" placeholder="Enter purpose" />
 

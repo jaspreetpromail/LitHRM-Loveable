@@ -4,9 +4,10 @@ import { Typography } from '@/components/common/typography';
 import SelectCustomField from '@/components/form/custom-select';
 import DateField from '@/components/form/date-field';
 import TextAreaField from '@/components/form/form-text-area';
+import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import { PURPOSE_OPTIONS } from '@/constants/select-options';
+import { EXPENSES_OPTIONS, EXPENSES_STATUS, PURPOSE_OPTIONS } from '@/constants/select-options';
 import { create, search, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useEmployeeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
@@ -34,6 +35,7 @@ const Schema = z.object({
   purpose: z.string().min(1, 'Purpose is required'),
   date: z.union([z.string().min(1, 'date is required'), z.date()]),
   comment: z.string().optional(),
+  status: z.string().min(1, 'Status is required'),
 });
 
 export type AddExpensesInput = z.infer<typeof Schema>;
@@ -55,6 +57,7 @@ const AddEditExpenses: React.FC<AddExpensesProps> = ({ dialogKey, refetch }) => 
       purpose: '',
       date: '',
       comment: '',
+      status: '',
     },
   });
 
@@ -65,6 +68,7 @@ const AddEditExpenses: React.FC<AddExpensesProps> = ({ dialogKey, refetch }) => 
       purpose: data?.purpose ?? '',
       date: data?.date ?? '',
       comment: data?.comment ?? '',
+      status: data.status,
     });
   };
 
@@ -88,6 +92,7 @@ const AddEditExpenses: React.FC<AddExpensesProps> = ({ dialogKey, refetch }) => 
         purpose: values.purpose,
         date: values.date ? dateUtil(values.date).format('yyyy-MM-dd') : '',
         comment: values.comment || '',
+        status: values.status,
         organization: user?.organization?.id || '',
       };
 
@@ -183,6 +188,13 @@ const AddEditExpenses: React.FC<AddExpensesProps> = ({ dialogKey, refetch }) => 
               label="Purpose"
             />
             <DateField isMandatory={true} formClass="w-full" name="date" control={form.control} label="Date" />
+            <SelectField
+              name="status"
+              control={form.control}
+              options={EXPENSES_OPTIONS}
+              label="Status"
+              placeholder="Status"
+            />
             <TextAreaField
               rows={4}
               formClass="w-full"
