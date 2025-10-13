@@ -143,9 +143,8 @@ const ReferenceCode = () => {
           </div>
         </div>
       )}
-      {multiSelect.selectedCount > 0 && 
-      // hasPermission('referenceCodes', 'bulkDelete') && 
-      (
+      {multiSelect.selectedCount > 0 && (
+        // hasPermission('referenceCodes', 'bulkDelete') &&
         <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
           <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
             Delete Selected Reference Code ({multiSelect.selectedCount})
@@ -165,13 +164,10 @@ const ReferenceCode = () => {
               <thead className="text-[#a9abac] text-xs">
                 <tr className="h-12 border-b">
                   {/* {hasPermission('referenceCodes', 'bulkDelete') && ( */}
-                    <th className="pl-5 font-thin">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isAllSelected}
-                        onCheckedChange={multiSelect.toggleAll}
-                      />
-                    </th>
-                   {/* )} */}
+                  <th className="pl-5 font-thin">
+                    <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
+                  </th>
+                  {/* )} */}
                   <th className="pl-6 font-thin">RefNo</th>
                   <th className="p-2 font-thin">Purpose</th>
                   <th className="p-2 font-thin">Is Used</th>
@@ -271,8 +267,8 @@ const ReferenceCode = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <AddEditReferenceCode dialogKey="add-edit-reference-code" refetch={fetch} />
-      <DeleteReferenceCode dialogKey="delete-reference-code" refetch={fetch} />
+      {dialogs['add-edit-reference-code'] && <AddEditReferenceCode dialogKey="add-edit-reference-code" refetch={fetch} />}
+      {dialogs['delete-reference-code'] && <DeleteReferenceCode dialogKey="delete-reference-code" refetch={fetch} />}
     </Fragment>
   );
 };
