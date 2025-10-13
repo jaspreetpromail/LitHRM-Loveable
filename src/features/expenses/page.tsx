@@ -18,6 +18,8 @@ import Pagination from '../shared/pagination';
 import { IExpenses } from '@/types/expenses';
 import AddEditExpenses from './components/add-edit-expenses';
 import DeleteExpenses from './components/delete-expenses';
+import FilterSelect from '@/components/common/filter-select';
+import { EXPENSES_STATUS } from '@/constants/select-options';
 
 const Expenses = () => {
   const { expanded } = useSidebarStore();
@@ -73,7 +75,7 @@ const Expenses = () => {
   const fetch = async () => {
     try {
       if (!hasPermission('expenses', 'search')) {
-        console.log("not permission")
+        console.log('not permission');
         return;
       }
       setLoading(true);
@@ -116,13 +118,13 @@ const Expenses = () => {
             value={filters?.search}
             placeholder="Search..."
           />
-          <div></div>
-          {/* <FilterSelect
+          {/* <div></div> */}
+          <FilterSelect
             className="w-full"
             placeholder="Filter"
-            // options={SALARY_STATUS_NEW}
-            // onChange={(value) => handleFilterChange('status', value)}
-          /> */}
+            options={EXPENSES_STATUS}
+            onChange={(value) => handleFilterChange('status', value)}
+          />
           <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
             {hasPermission('expenses', 'create') && (
               <Button
@@ -169,6 +171,7 @@ const Expenses = () => {
                   <th className="p-2 font-thin">Purpose</th>
                   <th className="p-2 font-thin">Date</th>
                   <th className="p-2 font-thin">Comment</th>
+                  <th className="p-2 font-thin">Status</th>
                   {hasAnyActionPermission && <th className="pr-7 font-thin text-end">Actions</th>}
                 </tr>
               </thead>
@@ -206,6 +209,19 @@ const Expenses = () => {
                       </td>
                       <td className="p-2">
                         <Typography variant="table">{item?.comment || '--'}</Typography>
+                      </td>
+
+                      <td>
+                        <div
+                          className={cn(
+                            'capitalize w-max px-3 py-1 rounded-xl text-xs',
+                            item.status === 'draft' && 'bg-[#e3e4e4] text-[#52575D]',
+                            item.status === 'reviewed' && 'bg-[#fdcfd4] text-[#F35162]',
+                            item.status === 'paid' && 'bg-green-200 text-green-500',
+                          )}
+                        >
+                          {item?.status}
+                        </div>
                       </td>
 
                       {hasAnyActionPermission && (
