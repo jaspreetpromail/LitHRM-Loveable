@@ -25,6 +25,7 @@ import ActiveClient from './components/active-client';
 import AddEditClient from './components/add-edit-client';
 import DeleteClient from './components/delete-client';
 import ResetPassword from './components/reset-password';
+import Pagination from '../shared/pagination';
 interface IAccess {
   userId?: string;
 }
@@ -32,7 +33,19 @@ const Clients = () => {
   const [isLoading, setLoading] = useState<boolean>(false);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const { expanded } = useSidebarStore();
-  const { entities, filters, setFilters, setEntities, pageNo, pageSize } = useClientsStore();
+  const {
+    entities,
+    filters,
+    setFilters,
+    setEntities,
+    pageNo,
+    pageSize,
+    totalRecords,
+    setPageNumber,
+    setPageSize,
+    isNextDisabled,
+    isPrevDisabled,
+  } = useClientsStore();
   const { onDialogChange, dialogs } = useDialogStore();
   const { access_login, user } = useAuthStore();
   const { goToRoute } = useRouteNavigator();
@@ -244,6 +257,15 @@ const Clients = () => {
       ) : (
         <Loader />
       )}
+      <Pagination
+        pageNo={pageNo}
+        pageSize={pageSize}
+        totalRecords={totalRecords}
+        isNextDisabled={isNextDisabled}
+        isPrevDisabled={isPrevDisabled}
+        setPageNumber={setPageNumber}
+        setPageSize={setPageSize}
+      />
       {dialogs['Active-client'] && <ActiveClient fetch={fetch} dialogKey="Active-client" />}
       {dialogs['add-edit-client'] && <AddEditClient fetchAgain={fetch} dialogKey="add-edit-client" />}
       {dialogs['delete-client'] && <DeleteClient fetch={fetch} dialogKey="delete-client" />}
