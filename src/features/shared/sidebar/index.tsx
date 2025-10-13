@@ -15,6 +15,7 @@ import './../shared.scss';
 import {
   administratorIcon,
   applicationsIcon,
+  assetsIcon,
   attendanceIcon,
   calendarIcon,
   clientsIcon,
@@ -23,6 +24,7 @@ import {
   departmentIcon,
   designationIcon,
   employeeIcon,
+  expensesIcon,
   jobsIcon,
   leaveBalanceIcon,
   leaveListIcon,
@@ -38,6 +40,7 @@ import {
   ratingFactorsIcon,
   ratingIcon,
   ratingManagementIcon,
+  referenceCodeIcon,
   salaryIcon,
   salaryStructureIcon,
   settingsIcon,
@@ -227,7 +230,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'assetDetails',
     default: false,
-    icon: settingsIcon,
+    icon: assetsIcon,
   },
   {
     path: Paths.REFERENCE_CODE,
@@ -236,7 +239,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'referenceCodes',
     default: false,
-    icon: settingsIcon,
+    icon: referenceCodeIcon,
   },
    {
     path: Paths.EXPENSES,
@@ -245,7 +248,7 @@ const SIDEBAR_ITEMS = [
     options: [],
     name: 'expenses',
     default: false,
-    icon: settingsIcon,
+    icon: expensesIcon,
   },
   {
     path: Paths.SETTINGS,
