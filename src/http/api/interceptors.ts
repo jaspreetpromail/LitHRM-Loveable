@@ -71,7 +71,7 @@ const onResponse = (response: AxiosResponse): AxiosResponse => {
 
 const onResponseError = (error: AxiosError): Promise<AxiosError> => {
   if (error.response!.status === 401) {
-    // useAuthStore.getState().logout();
+    useAuthStore.getState().logout();
     resetStore();
   }
 

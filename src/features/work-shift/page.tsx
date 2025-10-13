@@ -4,7 +4,7 @@ import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { resetStore, useDialogStore, useSidebarStore, useWorkShiftStore } from '@/stores';
+import { useDialogStore, useSidebarStore, useWorkShiftStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IWorkShift } from '@/types/work-shift';
 import cn from '@/utils/cn';
@@ -37,6 +37,7 @@ const WorkShift = () => {
     setPageSize,
     isNextDisabled,
     isPrevDisabled,
+    reset
   } = useWorkShiftStore();
   const multiSelect = useMultiSelect(entities);
 
@@ -105,7 +106,7 @@ const WorkShift = () => {
   useEffect(() => {
     return () => {
       setFilters({});
-      resetStore();
+      reset();
     };
   }, []);
 

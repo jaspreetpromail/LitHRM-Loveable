@@ -25,7 +25,7 @@ interface CommonProps {
 }
 
 const Header: React.FC<CommonProps> = ({ children }) => {
-  const { onDialogChange } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { refetchPermissions } = useRefetchPermissions();
   const { isAdminView, setIsAdminView } = useUserPermissionsStore();
   const { user, admin_session, access_exit } = useAuthStore();
@@ -104,7 +104,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
             )}
           </div>
         </div>
-        <Profile dialogKey="profile" />
+        {dialogs['profile'] && <Profile dialogKey="profile" />}
         <Logout dialogKey="logout" />
         <EmployeeChangePassword dialogKey="emp-change-password" />
       </header>
