@@ -307,6 +307,19 @@ const SALARY_STATUS = [
   { label: 'Paid', value: 'paid' },
 ];
 
+const EXPENSES_STATUS = [
+  { label: 'Draft', value: 'draft' },
+  { label: 'Reviewed', value: 'reviewed' },
+  { label: 'Paid', value: 'paid' },
+  { label: 'All', value: 'all' },
+];
+
+const EXPENSES_OPTIONS = [
+  { label: 'Draft', value: 'draft' },
+  { label: 'Reviewed', value: 'reviewed' },
+  { label: 'Paid', value: 'paid' },
+];
+
 const JOBS_STATUS = [
   { label: 'Open', value: 'open' },
   { label: 'Closed', value: 'closed' },
@@ -342,6 +355,8 @@ const ROUND_STATUS = [
 ];
 
 export {
+  EXPENSES_OPTIONS,
+  EXPENSES_STATUS,
   PURPOSE_OPTIONS,
   DESCRIPTION_TYPES,
   REPAIR_OPTIONS,
