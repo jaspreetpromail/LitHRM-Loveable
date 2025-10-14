@@ -22,6 +22,7 @@ import FilterSelect from '@/components/common/filter-select';
 import { EXPENSES_STATUS } from '@/constants/select-options';
 import toast from 'react-hot-toast';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
+import BulkUpdateExpenses from './components/expenses-bulk-edit';
 
 const Expenses = () => {
   const { expanded } = useSidebarStore();
@@ -69,6 +70,16 @@ const Expenses = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const updateSelectedItems = () => {
+    if (!multiSelect.selectedCount) {
+      toast.error('No expenses selected');
+      return;
+    }
+    const Ids = multiSelect.getSelectedKeys() as string[];
+
+    onDialogChange('update-expenses', true, { Ids });
   };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
@@ -149,7 +160,12 @@ const Expenses = () => {
       )}
       {multiSelect.selectedCount > 0 && (
         // hasPermission('expenses', 'bulkDelete') &&
-        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+        <div className="flex gap-5 items-center justify-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+          {hasPermission('expenses', 'updateStatus') && (
+            <Button variant="primary" className="w-max text-sm" onClick={updateSelectedItems}>
+              Update Status ({multiSelect.selectedCount})
+            </Button>
+          )}
           <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
             Delete Selected expenses ({multiSelect.selectedCount})
           </Button>
@@ -281,8 +297,11 @@ const Expenses = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      <AddEditExpenses dialogKey="add-edit-expenses" refetch={fetch} />
-      <DeleteExpenses dialogKey="delete-expenses" refetch={fetch} />
+      {dialogs['update-expenses'] && (
+        <BulkUpdateExpenses clear={multiSelect.clearSelection} refetch={fetch} dialogKey="update-expenses" />
+      )}
+      {dialogs['add-edit-expenses'] && <AddEditExpenses dialogKey="add-edit-expenses" refetch={fetch} />}
+      {dialogs['delete-expenses'] && <DeleteExpenses dialogKey="delete-expenses" refetch={fetch} />}
     </Fragment>
   );
 };
