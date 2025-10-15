@@ -14,6 +14,7 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import AddEditPlan from './components/add-edit-plan';
 import { useRouteNavigator } from '@/hooks';
 import DeletePlan from './components/delete-plan';
+import Pagination from '../shared/pagination';
 const plans = () => {
   const {
     entities: items,
@@ -30,7 +31,7 @@ const plans = () => {
   } = usePlansStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { expanded } = useSidebarStore();
-  const { onDialogChange,dialogs } = useDialogStore();
+  const { onDialogChange, dialogs } = useDialogStore();
   const { goToRoute } = useRouteNavigator();
 
   const onSearch = (value: string) => {
@@ -44,7 +45,7 @@ const plans = () => {
   const fetch = async () => {
     try {
       setLoading(true);
-      const response = await search<Plans>('plans', { query: { ...filters } });
+      const response = await search<Plans>('plans', { pageNo, pageSize, query: { ...filters } });
       if (response) {
         setEntities(response);
       }
@@ -58,7 +59,6 @@ const plans = () => {
     fetch();
   }, [filters]);
 
-  
   return (
     <Fragment>
       <Header>
@@ -121,7 +121,7 @@ const plans = () => {
                           size={'sm'}
                           variant={'outline'}
                           className="border-red-500 text-red-500"
-                            onClick={() => onDialogChange('delete-plan', true, { id: item?.id })}
+                          onClick={() => onDialogChange('delete-plan', true, { id: item?.id })}
                         >
                           <Trash size={16} />
                         </Button>
@@ -141,8 +141,17 @@ const plans = () => {
           </table>
         </div>
       </Fragment>
-    {dialogs["add-edit-plan"] && <AddEditPlan fetchAgain={fetch} dialogKey="add-edit-plan" />}
-   { dialogs["delete-plan"] &&   <DeletePlan refetch={fetch} dialogKey='delete-plan'/>}
+      <Pagination
+        pageNo={pageNo}
+        pageSize={pageSize}
+        totalRecords={totalRecords}
+        isNextDisabled={isNextDisabled}
+        isPrevDisabled={isPrevDisabled}
+        setPageNumber={setPageNumber}
+        setPageSize={setPageSize}
+      />
+      {dialogs['add-edit-plan'] && <AddEditPlan fetchAgain={fetch} dialogKey="add-edit-plan" />}
+      {dialogs['delete-plan'] && <DeletePlan refetch={fetch} dialogKey="delete-plan" />}
     </Fragment>
   );
 };

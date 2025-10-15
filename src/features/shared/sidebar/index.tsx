@@ -15,6 +15,7 @@ import './../shared.scss';
 import {
   administratorIcon,
   applicationsIcon,
+  assetsIcon,
   attendanceIcon,
   calendarIcon,
   clientsIcon,
@@ -23,6 +24,7 @@ import {
   departmentIcon,
   designationIcon,
   employeeIcon,
+  expensesIcon,
   jobsIcon,
   leaveBalanceIcon,
   leaveListIcon,
@@ -38,6 +40,7 @@ import {
   ratingFactorsIcon,
   ratingIcon,
   ratingManagementIcon,
+  referenceCodeIcon,
   salaryIcon,
   salaryStructureIcon,
   settingsIcon,
@@ -225,9 +228,27 @@ const SIDEBAR_ITEMS = [
     title: 'Assets',
     extras: false,
     options: [],
-    name: 'assets',
-    default: true,
-    icon: settingsIcon,
+    name: 'assetDetails',
+    default: false,
+    icon: assetsIcon,
+  },
+  {
+    path: Paths.REFERENCE_CODE,
+    title: 'Reference Code',
+    extras: false,
+    options: [],
+    name: 'referenceCodes',
+    default: false,
+    icon: referenceCodeIcon,
+  },
+   {
+    path: Paths.EXPENSES,
+    title: 'Expenses',
+    extras: false,
+    options: [],
+    name: 'expenses',
+    default: false,
+    icon: expensesIcon,
   },
   {
     path: Paths.SETTINGS,
@@ -354,9 +375,9 @@ const Sidebar = (): JSX.Element => {
   };
 
   const tabs = SIDEBAR_ITEMS.filter((tab) => {
-   if (tab.name === 'settings' && role_type === 'ORGANIZATION') {
-    return false;
-  }
+    if (tab.name === 'settings' && role_type === 'ORGANIZATION') {
+      return false;
+    }
 
     if (tab.extras) return true;
     if (tab.default) return true;

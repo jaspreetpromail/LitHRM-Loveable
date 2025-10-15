@@ -29,9 +29,10 @@ const DebouncedSearchInput: React.FC<DebouncedSearchInputProps> = ({
     }, 500),
     [onSearch],
   );
-
+ 
   // Allowed: letters, numbers, @ . + - _
-  const allowedPattern = /^[a-zA-Z0-9@.\-_]*$/;
+  const allowedPattern = /^[a-zA-Z0-9@.\-_ ]*$/;
+  
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { value } = e.target;
@@ -41,11 +42,11 @@ const DebouncedSearchInput: React.FC<DebouncedSearchInputProps> = ({
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === ' ') {
-      e.preventDefault();
-    }
-  };
+  // const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  //   if (e.key === ' ') {
+  //     e.preventDefault();
+  //   }
+  // };
 
   return (
     <div className={cn('flex items-center bg-white rounded-xl', className)}>
@@ -54,7 +55,7 @@ const DebouncedSearchInput: React.FC<DebouncedSearchInputProps> = ({
         type={type}
         placeholder={placeholder}
         value={input}
-        onKeyDown={handleKeyDown}
+        // onKeyDown={handleKeyDown}
         onChange={handleChange}
         className="h-10 w-full rounded-xl border-none pl-4 placeholder:text-basic"
       />

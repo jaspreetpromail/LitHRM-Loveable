@@ -252,6 +252,20 @@ const REPAIR_OPTIONS = [
   { label: 'False', value: 'false' },
 ];
 
+const PURPOSE_OPTIONS = [
+  { label: 'Software Licenses', value: 'software_licenses' },
+  { label: 'Hardware Purchase', value: 'hardware_purchase' },
+  { label: 'Cloud Services', value: 'cloud_services' },
+  { label: 'Team Training / Courses', value: 'training_courses' },
+  { label: 'Conference / Event', value: 'conference_event' },
+  { label: 'Office Supplies', value: 'office_supplies' },
+  { label: 'Internet / Communication', value: 'internet_communication' },
+  { label: 'Client Meeting / Travel', value: 'client_meeting_travel' },
+  { label: 'Project Resources', value: 'project_resources' },
+  { label: 'Miscellaneous', value: 'miscellaneous' },
+  { label: 'Other', value: 'other' },
+];
+
 const PAYMENT_CYCLE = [
   { label: 'Monthly', value: 'monthly' },
   { label: 'Yearly', value: 'yearly' },
@@ -293,6 +307,19 @@ const SALARY_STATUS = [
   { label: 'Paid', value: 'paid' },
 ];
 
+const EXPENSES_STATUS = [
+  { label: 'Draft', value: 'draft' },
+  { label: 'Reviewed', value: 'reviewed' },
+  { label: 'Paid', value: 'paid' },
+  { label: 'All', value: 'all' },
+];
+
+const EXPENSES_OPTIONS = [
+  { label: 'Draft', value: 'draft' },
+  { label: 'Reviewed', value: 'reviewed' },
+  { label: 'Paid', value: 'paid' },
+];
+
 const JOBS_STATUS = [
   { label: 'Open', value: 'open' },
   { label: 'Closed', value: 'closed' },
@@ -328,6 +355,9 @@ const ROUND_STATUS = [
 ];
 
 export {
+  EXPENSES_OPTIONS,
+  EXPENSES_STATUS,
+  PURPOSE_OPTIONS,
   DESCRIPTION_TYPES,
   REPAIR_OPTIONS,
   ROUND_STATUS,

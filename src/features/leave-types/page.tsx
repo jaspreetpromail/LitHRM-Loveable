@@ -93,7 +93,7 @@ const LeaveTypes = () => {
     onDialogChange('addEditLeave', true, leavetypeItem);
   };
 
-  const deleteLeaveType = (id: string) => {
+  const deleteLeaveType = (id: string) => { 
     onDialogChange('deleteLeave', true, id);
   };
 
