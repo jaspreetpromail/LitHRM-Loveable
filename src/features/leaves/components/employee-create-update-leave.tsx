@@ -116,10 +116,10 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     setLoading(true);
 
     try {
-      if (!hasPermission('leaves', 'update')) {
-        return;
-      }
       if (isEditTrue) {
+        if (!hasPermission('leaves', 'update')) {
+          return;
+        }
         const res = await update<ICreateLeave, ILeave>('leaves', data?.id, payload);
         if (res) {
           if (refetch) refetch();
@@ -235,7 +235,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     form.reset({
       fromDate: data?.fromDate || '',
       toDate: data?.toDate || '',
-      leaveType: data?.leaveType ?.id,
+      leaveType: data?.leaveType?.id,
       description: data?.description || '',
       dates:
         data?.dates?.map((d: any) => ({
