@@ -23,6 +23,7 @@ import AddAttendance from '../components/add-attendance';
 import DeleteAttendance from '../components/delete-attendance';
 import EditAttendance from '../components/edit-attendance';
 import UploadFile from '../components/upload-file';
+import AppAvatar from '@/components/common/app-avatar';
 
 interface RangeValue {
   from: Date | undefined;
@@ -284,12 +285,13 @@ const AdminAttendance = () => {
                     )}
                     <td className="pl-6 p-2">
                       <div className="flex gap-3 items-center">
-                        <Avatar className="border border-primary">
+                        {/* <Avatar className="border border-primary">
                           <AvatarImage className="object-cover object-top" src={item?.imgUrl} />
                           <AvatarFallback>
                             <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
                           </AvatarFallback>
-                        </Avatar>
+                        </Avatar> */}
+                        <AppAvatar src={item?.employee?.imgUrl || item?.imgUrl} name={item?.employee?.fullName} />
                         <div className="flex flex-col">
                           <Typography variant="small" className=" font-bold">
                             {item?.employee?.employeeId}
