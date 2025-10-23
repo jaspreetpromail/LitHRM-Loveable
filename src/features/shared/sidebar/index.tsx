@@ -178,7 +178,7 @@ const SIDEBAR_ITEMS = [
   },
   {
     path: Paths.CALENDAR,
-    title: 'Calendar',
+    title: 'Holidays',
     extras: false,
     options: [],
     name: 'holidays',

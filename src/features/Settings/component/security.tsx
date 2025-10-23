@@ -1,18 +1,23 @@
 import { Typography } from '@/components/common/typography';
+import toast from 'react-hot-toast';
 import { ServerPageModel } from '@/http/contracts';
-import { get } from '@/http/generic-api';
-import { useAuthStore, useSecurityStore } from '@/stores';
+import { get, update } from '@/http/generic-api';
+import { useAuthStore, useDialogStore, useSecurityStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IUserSessionsResponse } from '@/types/security';
 import { format } from 'date-fns';
 import { Pencil } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import ChangePassword from './change-password';
 
 const SecurityTab = () => {
   const { entities, setFilters, setEntities, reset } = useSecurityStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
   const user = useAuthStore((store) => store.user);
+  const { dialogs, onDialogChange } = useDialogStore();
+  const [terminatingId, setTerminatingId] = useState<string | null>(null);
+  const [endedSessions, setEndedSessions] = useState<Record<string, boolean>>({});
 
   const fetch = async () => {
     try {
@@ -42,6 +47,23 @@ const SecurityTab = () => {
     };
   }, []);
 
+ const handleTerminateSession = async (id: string) => {
+  if (!id) return;
+  if (!hasPermission('sessions', 'terminateSession')) return;
+  try {
+    setTerminatingId(id);
+    await update<any, any>('sessions/terminate', id, {});
+    setEndedSessions((prev) => ({ ...prev, [id]: true }));
+    await fetch();
+    toast.success('Session terminated');
+  } catch (err: any) {
+    const msg = err?.response?.data?.message || err?.message || 'Failed to terminate session';
+    toast.error(msg);
+  } finally {
+    setTerminatingId(null);
+  }
+};
+
   return (
     <main className="px-4 sm:px-0">
       {/* Password Section */}
@@ -68,10 +90,15 @@ const SecurityTab = () => {
               </Typography>
             </div>
           </div>
-          <button className="flex items-center justify-center gap-2 px-3 py-2 border text-gray-700 text-sm rounded-lg hover:bg-gray-100 transition-colors w-full sm:w-auto lg:w-auto">
-            Change Password
-            <Pencil className="w-4 h-4" />
-          </button>
+          {hasPermission('users', 'resetPassword') && (
+            <button
+              onClick={() => onDialogChange('change-password', true, { id: user?.id })}
+              className="flex items-center justify-center gap-2 px-3 py-2 border text-gray-700 text-sm rounded-lg hover:bg-gray-100 transition-colors w-full sm:w-auto lg:w-auto"
+            >
+              Change Password
+              <Pencil className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -89,13 +116,15 @@ const SecurityTab = () => {
 
         {!loading && entities?.length > 0
           ? entities.map((session: any, i: number) => {
-              const isActive = session.status === 'active';
+              const sid = session.id || session._id || session.sessionId || '';
+              const status = (session.status || '').toString().toLowerCase();
+              const isActive = status === 'active' && !endedSessions[sid];
               const formattedTime = session.createdAt ? format(new Date(session.createdAt), 'hh:mm a') : '';
               const location = `${session.location.city || ''}${session.location.country ? `, ${session.location.country}` : ''}`;
 
               return (
                 <div
-                  key={session.id || i}
+                  key={sid || i}
                   className={`lg:flex lg:gap-4 sm:justify-between sm:items-center p-4 overflow-auto no-scrollbar rounded-lg mb-3 gap-3 sm:gap-0 ${
                     isActive ? 'border border-green-300' : 'bg-gray-50'
                   }`}
@@ -134,8 +163,16 @@ const SecurityTab = () => {
                     </div>
                   </div>
                   {isActive ? (
-                    <button className="flex items-center justify-center px-3 py-2 text-red-600 bg-red-100 rounded-lg text-sm hover:bg-red-200 w-full sm:w-auto flex-shrink-0">
-                      Terminate Session
+                    <button
+                      disabled={terminatingId === sid || !hasPermission('sessions', 'terminateSession')}
+                      onClick={() => handleTerminateSession(sid)}
+                      className={`flex items-center justify-center px-3 py-2 rounded-lg text-sm w-full sm:w-auto flex-shrink-0 ${
+                        terminatingId === sid
+                          ? 'bg-red-200 text-red-400 cursor-not-allowed'
+                          : 'text-red-600 bg-red-100 hover:bg-red-200'
+                      }`}
+                    >
+                      {terminatingId === sid ? 'Terminating...' : 'Terminate Session'}
                       <img src="/images/xmark.svg" alt="" className="h-4 w-4 ml-2" />
                     </button>
                   ) : (
@@ -152,6 +189,7 @@ const SecurityTab = () => {
               </Typography>
             )}
       </div>
+      {dialogs['change-password'] && <ChangePassword dialogKey="change-password" />}
     </main>
   );
 };

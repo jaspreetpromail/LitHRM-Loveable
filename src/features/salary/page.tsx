@@ -34,6 +34,7 @@ import SalaryDetail from './components/salary-detail';
 import Pagination from '../shared/pagination';
 import BulkDeleteSalary from './components/bulk-delete';
 import BulkUpdateSalary from './components/bulk-edit';
+import AppAvatar from '@/components/common/app-avatar';
 
 const SALARY_STATUS_NEW = [...SALARY_STATUS, { label: 'All', value: 'all' }];
 
@@ -220,12 +221,13 @@ const Salary = () => {
                       )}
                       <td className="p-2 px-4">
                         <div className="flex gap-3 items-center">
-                          <Avatar className="border border-primary">
+                          {/* <Avatar className="border border-primary">
                             <AvatarImage className="object-cover object-top" src={salary?.employee?.imgUrl} />
                             <AvatarFallback>
                               <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
                             </AvatarFallback>
-                          </Avatar>
+                          </Avatar> */}
+                          <AppAvatar src={salary?.employee?.imgUrl} name={salary?.employee?.fullName} />
                           <div className="flex flex-col">
                             <Typography variant="small" className="font-bold">
                               {salary?.employee?.employeeId}

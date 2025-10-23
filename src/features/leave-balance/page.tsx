@@ -21,6 +21,7 @@ import toast from 'react-hot-toast';
 import AddEditLeaveBalanceForm from './component/add-edit-leavebalance-form';
 import DeleteLeaveBalance from './component/delete-leave-balance';
 import LeaveBalanceDetail from './component/leave-balance-detail';
+import AppAvatar from '@/components/common/app-avatar';
 
 const AdminLeaveBalance = () => {
   const { expanded } = useSidebarStore();
@@ -243,15 +244,16 @@ const AdminLeaveBalance = () => {
                     )}
                     <td className="pl-5 p-2">
                       <div className="flex gap-3 items-center">
-                        <Avatar className="border border-primary">
+                        {/* <Avatar className="border border-primary">
                           <AvatarImage className="object-cover object-top" src={item?.employee?.imgUrl} />
                           <AvatarFallback>
                             <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
                           </AvatarFallback>
-                        </Avatar>
+                        </Avatar> */}
+                        <AppAvatar src={item?.employee?.imgUrl} name={item?.employee?.fullName} />
                         <div className="flex flex-col">
                           <Typography variant="small" className=" font-bold">
-                            {item?.employee?.employeeId}
+                            {item?.employee?.employeeId || 'N/A'}
                           </Typography>
                           <Typography variant="table">{item?.employee?.fullName || 'N/A'}</Typography>
                         </div>

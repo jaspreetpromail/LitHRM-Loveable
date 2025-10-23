@@ -28,6 +28,7 @@ import DeleteLeave from '../components/delete-leave';
 import EmployeeLeaveDetails from '../components/employee-leave-detail';
 import LeaveAction from '../components/leave-action';
 import { useActionStore } from '../components/toggle-store';
+import AppAvatar from '@/components/common/app-avatar';
 
 const AdminLeaves = () => {
   const user = useAuthStore((store) => store.user);
@@ -341,12 +342,13 @@ const AdminLeaves = () => {
                     )}
                     <td className="p-2 pl-6">
                       <div className="flex gap-3 items-center">
-                        <Avatar className="border border-primary">
+                        {/* <Avatar className="border border-primary">
                           <AvatarImage className="object-cover object-top" src={leave?.profile?.imgUrl} />
                           <AvatarFallback>
                             <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
                           </AvatarFallback>
-                        </Avatar>
+                        </Avatar> */}
+                        <AppAvatar src={leave?.profile?.imgUrl || leave?.imgUrl} name={leave?.profile?.fullName || leave?.fullName} />
                         <div className="flex flex-col">
                           <span className="text-xs font-bold w-max">{leave?.profile?.employeeId}</span>
                           <span className="text-xs text-[#5c5b5b] w-max">{leave?.profile?.fullName || 'N/A'}</span>

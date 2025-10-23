@@ -1,28 +1,22 @@
 import { useAuthStore } from '@/stores';
 import EmployeeDashboard from './pages/employee-dashboard';
 import AdminDashboard from './pages/admin-dashboard';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const DashboardPage = () => {
   const user = useAuthStore((store) => store.user);
+  const { isAdminView } = useUserPermissionsStore();
 
   const renderPages = () => {
-    // switch (user?.role?.code) {
-    //   case 'ORGANIZATION':
-    //     return <AdminDashboard />;
-    //   case 'EMPLOYEE':
-    //     return <EmployeeDashboard />;
-    //   default:
-    //   return <div>NO ACCESS</div>;
-    // }
+    // Prefer the explicit view toggle first
+    if (isAdminView) return <AdminDashboard />;
 
-    if (user?.role?.code === 'ORGANIZATION') {
-      return <AdminDashboard />;
-    } else {
-      return <EmployeeDashboard />;
-    }
+    // Fallback to role-based rendering when not in admin view
+    if (user?.role?.code === 'ORGANIZATION') return <AdminDashboard />;
+    return <EmployeeDashboard />;
   };
 
   return <>{renderPages()}</>;
 };
-
+ 
 export default DashboardPage;
