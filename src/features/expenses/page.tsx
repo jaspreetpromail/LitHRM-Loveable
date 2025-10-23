@@ -1,27 +1,27 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
+import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
+import { EXPENSES_STATUS } from '@/constants/select-options';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useDialogStore, useExpensesStore, useReferenceCodeStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useExpensesStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IExpenses } from '@/types/expenses';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
-import { IExpenses } from '@/types/expenses';
 import AddEditExpenses from './components/add-edit-expenses';
 import DeleteExpenses from './components/delete-expenses';
-import FilterSelect from '@/components/common/filter-select';
-import { EXPENSES_STATUS } from '@/constants/select-options';
-import toast from 'react-hot-toast';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import BulkUpdateExpenses from './components/expenses-bulk-edit';
 
 const Expenses = () => {
@@ -152,7 +152,7 @@ const Expenses = () => {
                 className="w-max gap-2"
                 onClick={() => onDialogChange('add-edit-expenses', true)}
               >
-                Add Reference Code
+                Add Expense
               </Button>
             )}
           </div>

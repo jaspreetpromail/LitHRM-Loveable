@@ -1,5 +1,5 @@
+import AppAvatar from '@/components/common/app-avatar';
 import { Typography } from '@/components/common/typography';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -15,7 +15,6 @@ import { useAuthStore } from '@/stores/auth';
 import { useDialogStore } from '@/stores/dialog';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ReactNode } from 'react';
-import EmployeeChangePassword from './components/employee-change-password';
 import Profile from './components/profile';
 import ViewChanger from './components/view-changer';
 import Logout from './logout';
@@ -55,22 +54,24 @@ const Header: React.FC<CommonProps> = ({ children }) => {
 
             <DropdownMenu>
               <DropdownMenuTrigger className="focus:outline-none">
-                <Avatar className="border border-primary">
+                {/* <Avatar className="border border-primary">
                   <AvatarImage src={user?.imgUrl} />
                   <AvatarFallback>
                     <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
                   </AvatarFallback>
-                </Avatar>
+                </Avatar> */}
+                <AppAvatar src={user?.imgUrl || user?.imgUrl} name={user?.fullName} />
               </DropdownMenuTrigger>
               <DropdownMenuContent className="mr-4">
                 <DropdownMenuLabel>
                   <div className="flex gap-2">
-                    <Avatar className="border border-theme-border">
+                    {/* <Avatar className="border border-theme-border">
                       <AvatarImage src={user?.imgUrl} />
                       <AvatarFallback>
                         <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
                       </AvatarFallback>
-                    </Avatar>
+                    </Avatar> */}
+                    <AppAvatar src={user?.imgUrl} name={user?.fullName} />
                     <div className="flex flex-col justify-center">
                       <Typography variant="small">{user?.fullName}</Typography>
                       <Typography variant="small">{user?.email}</Typography>
@@ -86,11 +87,11 @@ const Header: React.FC<CommonProps> = ({ children }) => {
 
                 {user?.role?.code !== 'EMPLOYEE' && user?.role.viewAsAdmin && <ViewChanger />}
 
-                {user?.role?.code !== 'SUPER_ADMIN' && hasPermission('users', 'resetPassword') && (
+                {/* {user?.role?.code !== 'SUPER_ADMIN' && hasPermission('users', 'resetPassword') && (
                   <DropdownMenuItem onClick={() => onDialogChange('emp-change-password', true, { id: user?.id })}>
                     <Typography variant="small">Change Password</Typography>
                   </DropdownMenuItem>
-                )}
+                )} */}
                 <DropdownMenuItem onClick={handleLogoutClick}>
                   <Typography variant="small">Logout</Typography>
                 </DropdownMenuItem>
@@ -106,7 +107,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
         </div>
         {dialogs['profile'] && <Profile dialogKey="profile" />}
         <Logout dialogKey="logout" />
-        <EmployeeChangePassword dialogKey="emp-change-password" />
+        {/* <EmployeeChangePassword dialogKey="emp-change-password" /> */}
       </header>
     </>
   );
