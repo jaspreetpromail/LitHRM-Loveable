@@ -308,12 +308,6 @@ const Employees = () => {
                     )}
                     <td className="pl-5 p-2">
                       <div className="flex gap-3 items-center">
-                        {/* <Avatar className="border border-primary">
-                          <AvatarImage className="object-cover object-top" src={user?.imgUrl} />
-                          <AvatarFallback>
-                            <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                          </AvatarFallback>
-                        </Avatar> */}
                         <AppAvatar src={user?.imgUrl} name={user?.user?.fullName} />
                         <div className="flex flex-col">
                           <Typography variant="small" className=" font-bold">

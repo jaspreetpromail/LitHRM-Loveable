@@ -1,3 +1,4 @@
+import LoadingButton from '@/components/common/loading-button';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { remove } from '@/http/generic-api';
@@ -13,7 +14,7 @@ interface DeleteFactorProps {
 const DeleteProjects: React.FC<DeleteFactorProps> = ({ dialogKey,fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
    const { hasPermission } = useUserPermissionsStore();
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
 
   const DeleteProjects = async () => {
     try {
@@ -42,7 +43,7 @@ const DeleteProjects: React.FC<DeleteFactorProps> = ({ dialogKey,fetchAgain }) =
         </DialogHeader>
         <div className="flex items-center gap-2">
           <DialogDescription>Are you sure you really wanna Delete Project ?</DialogDescription>
-          <Button onClick={DeleteProjects}>Yes</Button>
+          <LoadingButton isLoading={isLoading} onClick={DeleteProjects}>Yes</LoadingButton>
         </div>
       </DialogContent>
     </Dialog>

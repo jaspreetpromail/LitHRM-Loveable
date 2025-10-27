@@ -1,6 +1,6 @@
+import AppAvatar from '@/components/common/app-avatar';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,10 +9,10 @@ import {
 } from '@/components/ui/dropdown-menu';
 import DeleteLeave from '@/features/leaves/components/delete-leave';
 import LeaveAction from '@/features/leaves/components/leave-action';
-import { useActionStore } from '@/features/leaves/components/toggle-store';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useLeavePendigsStore, useLeaveStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
@@ -21,7 +21,6 @@ import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import CheckInOut from '../components/check-in-out';
 import NotificationsList from '../components/notifications-list';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 interface IRequestStatus {
   leaveId: string;
@@ -63,7 +62,6 @@ const AdminDashboard = () => {
   const user = useAuthStore((store) => store.user);
   const { entities: leaves, setEntities, reset } = useLeaveStore();
   const { entities, setEntities: setPendingEntities, reset: restPending } = useLeavePendigsStore();
-  const { action, setAction } = useActionStore();
   const { onDialogChange, dialogs } = useDialogStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
@@ -194,12 +192,7 @@ const AdminDashboard = () => {
                       <tr key={index}>
                         <td align="left" className="p-2 pl-4 w-2/6">
                           <div className="flex gap-3 items-center ">
-                            <Avatar className="border border-primary">
-                              <AvatarImage className="object-cover object-top" src={leave?.profile?.imgUrl} />
-                              <AvatarFallback>
-                                <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                              </AvatarFallback>
-                            </Avatar>
+                            <AppAvatar src={leave?.profile?.imgUrl} name={leave?.profile?.fullName} />
                             <div className="flex flex-col">
                               <span className="text-xs font-bold w-max">{leave?.profile?.employeeId}</span>
                               <span className="text-xs text-[#5c5b5b] w-max">{leave?.profile?.fullName || 'N/A'}</span>
@@ -270,12 +263,7 @@ const AdminDashboard = () => {
                       <tr key={index}>
                         <td align="left" className="p-2 pl-4 w-2/6">
                           <div className="flex gap-3 items-center ">
-                            <Avatar className="border border-primary">
-                              <AvatarImage className="object-cover object-top" src={leave?.profile?.imgUrl} />
-                              <AvatarFallback>
-                                <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                              </AvatarFallback>
-                            </Avatar>
+                            <AppAvatar src={leave?.profile?.imgUrl} name={leave?.profile?.fullName} />
                             <div className="flex flex-col">
                               <span className="text-xs font-bold w-max">{leave?.profile?.employeeId}</span>
                               <span className="text-xs text-[#5c5b5b] w-max">{leave?.profile?.fullName || 'N/A'}</span>

@@ -36,7 +36,7 @@ const DeleteReferenceCode: React.FC<DeleteReferenceProps> = ({ dialogKey, refetc
   };
 
   return (
-    <CustomDialog dialogKey={dialogKey} title="Delete Assets" className="md:max-w-[460px] max-w-[350px] rounded-md">
+    <CustomDialog dialogKey={dialogKey} title="Delete Reference Code" className="md:max-w-[460px] max-w-[350px] rounded-md">
       <div className="flex items-center gap-2">
         <Typography variant="table">Are you sure you really wanna Delete Reference Code ?</Typography>
         <LoadingButton isLoading={loading} onClick={() => deleteReferenceCode()}>
