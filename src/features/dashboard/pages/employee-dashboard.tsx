@@ -22,6 +22,7 @@ import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import CheckInOut from '../components/check-in-out';
 import NotificationsList from '../components/notifications-list';
+import AppAvatar from '@/components/common/app-avatar';
 
 interface IRequestStatus {
   leaveId: string;
@@ -117,10 +118,6 @@ const EmployeeDashboard = () => {
     onDialogChange('notificationsList', true);
   };
 
-  const deleteLeave = (id: string) => {
-    onDialogChange('deleteLeave', true, id);
-  };
-
   useEffect(() => {
     return () => {
       reset();
@@ -154,7 +151,7 @@ const EmployeeDashboard = () => {
             <div>
               <div className="flex gap-2 pb-4">
                 <img className="w-4 h-4" src="/images/sidebar-inactive/whiteCalendar.svg" />
-                <h3 className="text-xs">07 Oct, 2020 10:30 AM</h3>
+                <h3 className="text-xs">{dateUtil(new Date()).format('dd LLLL yyyy, hh:mm a')}</h3>
               </div>
               <h4 className="pb-2 text-xs">Hello, {user?.fullName || 'Not Available'}</h4>
               <p className="text-sm font-bold">Manage all task related activities</p>
@@ -189,12 +186,7 @@ const EmployeeDashboard = () => {
                       <tr key={index}>
                         <td align="left" className="p-2 pl-4 w-2/6">
                           <div className="flex gap-3 items-center ">
-                            <Avatar className="border border-primary">
-                              <AvatarImage className="object-cover object-top" src={leave?.profile?.imgUrl} />
-                              <AvatarFallback>
-                                <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                              </AvatarFallback>
-                            </Avatar>
+                            <AppAvatar src={leave?.profile?.imgUrl} name={leave?.profile?.fullName} />
                             <div className="flex flex-col">
                               <span className="text-xs font-bold w-max">{leave?.profile?.employeeId}</span>
                               <span className="text-xs text-[#5c5b5b] w-max">{leave?.profile?.fullName || 'N/A'}</span>
@@ -265,12 +257,13 @@ const EmployeeDashboard = () => {
                       <tr key={index}>
                         <td align="left" className="p-2 pl-4 w-2/6">
                           <div className="flex gap-3 items-center ">
-                            <Avatar className="border border-primary">
+                            {/* <Avatar className="border border-primary">
                               <AvatarImage className="object-cover object-top" src={leave?.profile?.imgUrl} />
                               <AvatarFallback>
                                 <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
                               </AvatarFallback>
-                            </Avatar>
+                            </Avatar> */}
+                            <AppAvatar src={leave?.profile?.imgUrl} name={leave?.profile?.fullName} />
                             <div className="flex flex-col">
                               <span className="text-xs font-bold w-max">{leave?.profile?.employeeId}</span>
                               <span className="text-xs text-[#5c5b5b] w-max">{leave?.profile?.fullName || 'N/A'}</span>
@@ -298,7 +291,14 @@ const EmployeeDashboard = () => {
 
                               {leave?.status || 'N/A'}
                             </span>
-                            <DropdownMenu>
+                            {/* <DropdownMenu>
+                              <DropdownMenuTrigger className="focus:outline-none">
+                                <img src="/images/options.svg" className="w-5 h-5" alt="" />
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
+                                {hasPermission('leaves', 'rejectLeave') && (
+                                  <DropdownMenuItem
+                                    onClick={(e) => {  <DropdownMenu>
                               <DropdownMenuTrigger className="focus:outline-none">
                                 <img src="/images/options.svg" className="w-5 h-5" alt="" />
                               </DropdownMenuTrigger>
@@ -336,17 +336,42 @@ const EmployeeDashboard = () => {
                                     <Typography variant="small">Cancel</Typography>
                                   </DropdownMenuItem>
                                 )}
-                                {hasPermission('leaves', 'delete') && (
-                                  <DropdownMenuItem
-                                    onClick={(e) => {
-                                      deleteLeave(leave?.id), e.stopPropagation();
-                                    }}
-                                  >
-                                    <Typography variant="small">Delete</Typography>
-                                  </DropdownMenuItem>
-                                )}
+                               
                               </DropdownMenuContent>
                             </DropdownMenu>
+                                      onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id }),
+                                        e.stopPropagation();
+                                    }}
+                                  >
+                                    <Typography variant="small">Reject</Typography>
+                                  </DropdownMenuItem>
+                                )}
+                                {hasPermission('leaves', 'approveLeave') && (
+                                  <DropdownMenuItem
+                                    onClick={(e) => {
+                                      onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id }),
+                                        e.stopPropagation();
+                                    }}
+                                  >
+                                    <Typography variant="small">Approve</Typography>
+                                  </DropdownMenuItem>
+                                )}
+                                {hasPermission('leaves', 'cancelLeave') && (
+                                  <DropdownMenuItem
+                                    onClick={(e) => {
+                                      onDialogChange('leaveAction', true, {
+                                        path: 'cancel',
+                                        leaveId: leave?.id,
+                                      }),
+                                        e.stopPropagation();
+                                    }}
+                                  >
+                                    <Typography variant="small">Cancel</Typography>
+                                  </DropdownMenuItem>
+                                )}
+                              
+                              </DropdownMenuContent>
+                            </DropdownMenu> */}
                           </div>
                         </td>
                       </tr>
@@ -421,9 +446,9 @@ const EmployeeDashboard = () => {
         </div>
       </div>
       {dialogs["checkInOut"]&& <CheckInOut dialogKey="checkInOut" />}
-      {dialogs["notificationsList"]&& <NotificationsList dialogKey="notificationsList" />}
+      {/* {dialogs["notificationsList"]&& <NotificationsList dialogKey="notificationsList" />}
       {dialogs["deleteLeave"]&& <DeleteLeave fetchAgain={fetchAgain} dialogKey="deleteLeave" />}
-      {dialogs["leaveAction"]&& <LeaveAction fetchAgain={fetchAgain} dialogKey="leaveAction" />}
+      {dialogs["leaveAction"]&& <LeaveAction fetchAgain={fetchAgain} dialogKey="leaveAction" />} */}
     </Fragment>
   );
 };

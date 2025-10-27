@@ -1,16 +1,16 @@
+import AppAvatar from '@/components/common/app-avatar';
 import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { STATUS_ATTENDANCE } from '@/constants/select-options';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useAttendanceStore, useAuthStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
+import { useAttendanceStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IAttendance, IEmployee } from '@/types/employee';
 import cn from '@/utils/cn';
@@ -23,12 +23,12 @@ import AddAttendance from '../components/add-attendance';
 import DeleteAttendance from '../components/delete-attendance';
 import EditAttendance from '../components/edit-attendance';
 import UploadFile from '../components/upload-file';
-import AppAvatar from '@/components/common/app-avatar';
 
-interface RangeValue {
-  from: Date | undefined;
-  to: Date | undefined;
-}
+// interface RangeValue {
+//   from: Date | undefined;
+//   to: Date | undefined;
+// }
+
 const AdminAttendance = () => {
   const {
     entities: items,
@@ -149,23 +149,23 @@ const AdminAttendance = () => {
     }
   };
 
-  const handleDateRangeChange = (date?: Date | any) => {
-    let fromDate = '';
-    let toDate = '';
+  // const handleDateRangeChange = (date?: Date | any) => {
+  //   let fromDate = '';
+  //   let toDate = '';
 
-    if (date instanceof Date) {
-      fromDate = dateUtil(date).format('yyyy-MM-dd');
-    } else if (date && 'from' in date) {
-      fromDate = date.from ? dateUtil(date.from).format('yyyy-MM-dd') : '';
-      toDate = date.to ? dateUtil(date.to).format('yyyy-MM-dd') : '';
-    }
+  //   if (date instanceof Date) {
+  //     fromDate = dateUtil(date).format('yyyy-MM-dd');
+  //   } else if (date && 'from' in date) {
+  //     fromDate = date.from ? dateUtil(date.from).format('yyyy-MM-dd') : '';
+  //     toDate = date.to ? dateUtil(date.to).format('yyyy-MM-dd') : '';
+  //   }
 
-    setFilters({
-      ...filters,
-      fromDate,
-      toDate,
-    });
-  };
+  //   setFilters({
+  //     ...filters,
+  //     fromDate,
+  //     toDate,
+  //   });
+  // };
 
   useEffect(() => {
     fetch();
@@ -192,10 +192,8 @@ const AdminAttendance = () => {
       <SEO title="Attendance | Bteam" description="Attendance page for Bteam" name="Bteam" type="webapp" />
       {multiSelect.selectedCount === 0 && (
        <div className="rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-  {/* Combined Responsive Layout */}
   <div className="flex flex-col gap-4 lg:flex-row lg:justify-between lg:items-center">
     
-    {/* Filters Section */}
     <div className="flex flex-col gap-4 sm:flex-row lg:gap-4">
       <FilterSelect
         className="w-full sm:flex-1 lg:w-48"

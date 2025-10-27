@@ -54,24 +54,12 @@ const Header: React.FC<CommonProps> = ({ children }) => {
 
             <DropdownMenu>
               <DropdownMenuTrigger className="focus:outline-none">
-                {/* <Avatar className="border border-primary">
-                  <AvatarImage src={user?.imgUrl} />
-                  <AvatarFallback>
-                    <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                  </AvatarFallback>
-                </Avatar> */}
-                <AppAvatar src={user?.imgUrl || user?.imgUrl} name={user?.fullName} />
+                <AppAvatar key={user?.imgUrl || 'empty'} src={user?.imgUrl} name={user?.fullName} />
               </DropdownMenuTrigger>
               <DropdownMenuContent className="mr-4">
                 <DropdownMenuLabel>
                   <div className="flex gap-2">
-                    {/* <Avatar className="border border-theme-border">
-                      <AvatarImage src={user?.imgUrl} />
-                      <AvatarFallback>
-                        <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                      </AvatarFallback>
-                    </Avatar> */}
-                    <AppAvatar src={user?.imgUrl} name={user?.fullName} />
+                    <AppAvatar key={`menu-${user?.imgUrl || 'empty'}`} src={user?.imgUrl} name={user?.fullName} />
                     <div className="flex flex-col justify-center">
                       <Typography variant="small">{user?.fullName}</Typography>
                       <Typography variant="small">{user?.email}</Typography>
