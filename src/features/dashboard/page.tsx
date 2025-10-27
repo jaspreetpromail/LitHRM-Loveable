@@ -8,10 +8,8 @@ const DashboardPage = () => {
   const { isAdminView } = useUserPermissionsStore();
 
   const renderPages = () => {
-    // Prefer the explicit view toggle first
     if (isAdminView) return <AdminDashboard />;
 
-    // Fallback to role-based rendering when not in admin view
     if (user?.role?.code === 'ORGANIZATION') return <AdminDashboard />;
     return <EmployeeDashboard />;
   };

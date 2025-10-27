@@ -120,7 +120,7 @@ const SecurityTab = () => {
               const status = (session.status || '').toString().toLowerCase();
               const isActive = status === 'active' && !endedSessions[sid];
               const formattedTime = session.createdAt ? format(new Date(session.createdAt), 'hh:mm a') : '';
-              const location = `${session.location.city || ''}${session.location.country ? `, ${session.location.country}` : ''}`;
+              // const location = `${session.location.city || ''}${session.location.country ? `, ${session.location.country}` : ''}`;
 
               return (
                 <div

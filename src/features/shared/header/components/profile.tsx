@@ -1,3 +1,4 @@
+import AppAvatar from '@/components/common/app-avatar';
 import CustomDialog from '@/components/common/dialog';
 import { Typography } from '@/components/common/typography';
 import { get } from '@/http/generic-api';
@@ -90,12 +91,8 @@ const Profile: React.FC<ProfileProps> = ({ dialogKey }) => {
         ) : (
           <div className="flex box-shadow shadow-xl bg-white rounded-xl">
             <div className="py-6 px-6">
-              <div className="border w-32 h-32 rounded-full overflow-hidden">
-                <img
-                  className="object-cover w-32 h-32 rounded-full object-top max-w-none"
-                  src={organization.image || '/images/sidebar-inactive/Employees.svg'}
-                  alt="Profile"
-                />
+              <div className="border w-28 h-28 rounded-full overflow-hidden">
+             <AppAvatar src={organization.image} className='h-28 w-28 text-4xl' name={organization.fullName} />
               </div>
             </div>
 
