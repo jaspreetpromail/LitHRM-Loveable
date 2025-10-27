@@ -291,6 +291,7 @@ const AdminDashboard = () => {
 
                               {leave?.status || 'N/A'}
                             </span>
+                            {user?.role?.code !== 'EMPLOYEE' && (
                             <DropdownMenu>
                               <DropdownMenuTrigger className="focus:outline-none">
                                 <img src="/images/options.svg" className="w-5 h-5" alt="" />
@@ -340,6 +341,7 @@ const AdminDashboard = () => {
                                 )}
                               </DropdownMenuContent>
                             </DropdownMenu>
+                            )}
                           </div>
                         </td>
                       </tr>
