@@ -3,6 +3,8 @@ export interface ILeave {
   fromDate: string; // ISO date string
   toDate: string; // ISO date string
   leaveDaysCount: number;
+    imgUrl: string;
+     fullName: string;
   description: string;
   leaveType: ILeaveType;
   status: string; // e.g., 'pending'

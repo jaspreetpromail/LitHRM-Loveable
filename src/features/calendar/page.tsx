@@ -110,7 +110,7 @@ const AdminCalendar = () => {
   return (
     <Fragment>
       <Header>
-        <HeaderPageTitle>Calendar</HeaderPageTitle>
+        <HeaderPageTitle>Holidays</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Calendar | Bteam" description="Calendar page for Bteam" name="Bteam" type="webapp" />

@@ -28,6 +28,7 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import DeleteEmployee from './components/delete-employee';
 import UploadFile from './components/uploadFIle';
+import AppAvatar from '@/components/common/app-avatar';
 
 interface IAccess {
   userId?: string;
@@ -307,12 +308,13 @@ const Employees = () => {
                     )}
                     <td className="pl-5 p-2">
                       <div className="flex gap-3 items-center">
-                        <Avatar className="border border-primary">
+                        {/* <Avatar className="border border-primary">
                           <AvatarImage className="object-cover object-top" src={user?.imgUrl} />
                           <AvatarFallback>
                             <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
                           </AvatarFallback>
-                        </Avatar>
+                        </Avatar> */}
+                        <AppAvatar src={user?.imgUrl} name={user?.user?.fullName} />
                         <div className="flex flex-col">
                           <Typography variant="small" className=" font-bold">
                             {user.employeeId}

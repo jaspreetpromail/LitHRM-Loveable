@@ -22,6 +22,7 @@ import AddEmployeeRating from './components/add-employee-rating';
 import DeleteRating from './components/delete-rating';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import RatingDetail from './components/rating-detail';
+import AppAvatar from '@/components/common/app-avatar';
 
 const AdminMyRating = () => {
   const { expanded } = useSidebarStore();
@@ -237,12 +238,13 @@ const AdminMyRating = () => {
                     )}
                     <td className="pl-6 p-2">
                       <div className="flex gap-3 items-center">
-                        <Avatar className="border border-primary">
+                        {/* <Avatar className="border border-primary">
                           <AvatarImage className="object-cover object-top" src={item?.ratingTo?.imgUrl} />
                           <AvatarFallback>
                             <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
                           </AvatarFallback>
-                        </Avatar>
+                        </Avatar> */}
+                        <AppAvatar src={item?.ratingTo?.imgUrl} name={item?.ratingTo?.fullName} />
                         <div className="flex flex-col w-max">
                           <Typography variant="small" className="font-bold">
                             {item?.ratingTo?.employeeId || 'N/A'}
