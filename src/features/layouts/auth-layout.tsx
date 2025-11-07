@@ -1,4 +1,3 @@
-import Logo from '@/components/common/logo';
 import image from '../../assets/images/img1.png';
 
 const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {

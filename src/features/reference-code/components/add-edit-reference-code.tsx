@@ -82,7 +82,7 @@ const AddEditReferenceCode: React.FC<AddReferenceCodeProps> = ({ dialogKey, refe
           onDialogChange(dialogKey, false);
         }
       } else {
-        if (!hasPermission('referenceCodes', 'delete')) {
+        if (!hasPermission('referenceCodes', 'create')) {
           return;
         }
         await create<IReferenceCodePayload, IReferenceCode>('referenceCodes', payload);
