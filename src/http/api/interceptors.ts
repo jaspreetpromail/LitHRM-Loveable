@@ -1,6 +1,5 @@
 import { resetStore, useAuthStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { decrypt, encrypt } from '@/utils/crypto';
 import { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
 let publicIp: string | null = null;

@@ -1,15 +1,12 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { Fragment, useMemo, useState } from 'react';
 import DocumentList from '../document-list';
 import Assets from './assests-list';
 import Incentives from './incentives';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { Button } from '@/components/ui/button';
-import { useDialogStore } from '@/stores';
 
 const EmployeeManagementTabs = ({ id }: { id: string }) => {
   const { hasPermission } = useUserPermissionsStore();
-  const { onDialogChange } = useDialogStore();
 
   const tabConfig = useMemo(() => {
     return [
@@ -31,6 +28,7 @@ const EmployeeManagementTabs = ({ id }: { id: string }) => {
         component: <Incentives id={id} />,
         visible: hasPermission('incentives', 'search'),
       },
+
     ].filter((tab) => tab.visible);
   }, [id, hasPermission]);
 

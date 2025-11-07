@@ -14,6 +14,7 @@ import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
 import { useSearchParams } from 'react-router-dom';
 import Cropper from '@/components/ui/cropper';
+import LoadingButton from '@/components/common/loading-button';
 
 type EmployeeDetailsValues = {
   fullName: string;
@@ -43,8 +44,8 @@ const EmployeeProfileTab = () => {
   const [isLoading, setLoading] = useState(false);
   const { hasPermission } = useUserPermissionsStore();
   const user = useAuthStore((store) => store.user);
+  const updateAuthUser = useAuthStore((store) => store.update);
   const [searchParams] = useSearchParams();
-    // const user = useAuthStore((store) => store.user);
 
   const form = useForm<EmployeeDetailsValues>({
     defaultValues: {
@@ -75,10 +76,10 @@ const EmployeeProfileTab = () => {
 
   const onCropComplete = (_: any, croppedAreaPixels: any) => setCropArea(croppedAreaPixels);
 
-  const onMediaLoaded = (media: { naturalWidth: number; naturalHeight: number }) => {
-    const size = Math.min(media.naturalWidth, media.naturalHeight);
-    setCropArea({ x: 0, y: 0, width: size, height: size });
-  };
+  // const onMediaLoaded = (media: { naturalWidth: number; naturalHeight: number }) => {
+  //   const size = Math.min(media.naturalWidth, media.naturalHeight);
+  //   setCropArea({ x: 0, y: 0, width: size, height: size });
+  // };
 
   const handleRemoveImage = async () => {
     try {
@@ -90,9 +91,10 @@ const EmployeeProfileTab = () => {
       await update<any, any>('/profiles/remove/image', user.id,{});
       setEmployee((prev) => (prev ? { ...prev, imgUrl: '', img: '' } as IEmployee : prev));
       setAvatar('');
-      setTimeout(() => {
-        fetch();
-      }, 100);
+      const updated = await fetch();
+      if (user) {
+        updateAuthUser({ ...(user as any), imgUrl: updated?.imgUrl || '' } as any);
+      }
       toast.success('Profile image removed');
     } catch (err: any) {
       const msg = err?.response?.data?.message || err?.message || 'Failed to remove profile image';
@@ -133,6 +135,7 @@ const EmployeeProfileTab = () => {
       response.dateOfJoining = response.dateOfJoining ? dateUtil(response.dateOfJoining).format('yyyy-MM-dd') : '';
 
       setEmployee(response);
+      return response;
     } catch {
       toast.error('Error getting employee data');
     } finally {
@@ -206,6 +209,7 @@ const EmployeeProfileTab = () => {
     canvas.toBlob(async (blob) => {
       if (!blob) return;
       try {
+        setLoading(true);
         const formData = new FormData();
         const userId = searchParams.get('userId') || user?.id || employee?.userId || '';
         if (!userId) {
@@ -216,12 +220,16 @@ const EmployeeProfileTab = () => {
         formData.append('userId', userId);
         if (user?.organization?.id) formData.append('organization', user.organization.id);
         await upload('/profiles/createAndUpdate', formData);
-        await fetch();
+        const updated = await fetch();
+        if (user && updated?.imgUrl !== undefined) {
+          updateAuthUser({ ...(user as any), imgUrl: updated.imgUrl } as any);
+        }
         setAvatar('');
         toast.success('Profile image updated');
       } catch {
         toast.error('Failed to update profile image');
       } finally {
+        setLoading(false);
         if (cropSrc) URL.revokeObjectURL(cropSrc);
         setCropSrc(null);
       }
@@ -260,13 +268,6 @@ const EmployeeProfileTab = () => {
     }
   };
 
-  const getInitials = (name: string = '') => {
-    if (!name) return '';
-    const parts = name.trim().split(' ');
-    if (parts.length === 1) return parts[0][0].toUpperCase();
-    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-  };
-
   return (
     <Fragment>
       {/* Avatar Section */}
@@ -281,17 +282,18 @@ const EmployeeProfileTab = () => {
             name={employee?.fullName}
             className="w-16 h-16 sm:w-20 sm:h-20 mx-auto sm:mx-0"
           />
-
-          
-
           <div className="flex flex-col sm:flex-row gap-2 justify-center sm:justify-start">
-            <label className="px-4 py-2 bg-primary text-sm text-white rounded-md cursor-pointer text-center hover:bg-primary/90 transition-colors">
+            <label
+              className={`px-4 py-2 bg-primary text-sm text-white rounded-md cursor-pointer text-center hover:bg-primary/90 transition-colors ${isLoading ? 'opacity-50 cursor-not-allowed pointer-events-none hover:bg-primary' : ''}`}
+              aria-disabled={isLoading}
+            >
               Change
-              <input type="file" className="hidden" onChange={handleAvatarChange} accept="image/*" />
+              <input type="file" className="hidden" onChange={handleAvatarChange} accept="image/*" disabled={isLoading} />
             </label>
             <button
               onClick={handleRemoveImage}
-              className="px-4 py-2 bg-gray-300 text-gray-800 text-sm rounded-md hover:bg-gray-400 transition-colors"
+              disabled={isLoading}
+              className={`px-4 py-2 bg-gray-300 text-gray-800 text-sm rounded-md transition-colors ${isLoading ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-400'}`}
             >
               Remove
             </button>
@@ -315,21 +317,20 @@ const EmployeeProfileTab = () => {
               />
             </div>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setCropSrc(null)}
+              <LoadingButton
+                onClick={async () => { setCropSrc(null); }}
+                isLoading={isLoading}
                 className="px-4 py-2 bg-gray-200 text-gray-700 text-sm rounded-md hover:bg-gray-300 transition-colors"
               >
                 Cancel
-              </button>
-              <button
-                type="button"
+              </LoadingButton>
+              <LoadingButton
                 onClick={getCroppedImage}
-                className="px-4 py-2 bg-primary text-white text-sm rounded-md hover:bg-primary/90 transition-colors"
+                isLoading={isLoading}
+                className={`px-4 py-2 bg-primary text-white text-sm rounded-md transition-colors ${isLoading ? 'opacity-50 cursor-not-allowed' : 'hover:bg-primary/90'}`}
               >
-                Save
-              </button>
-              
+                 Save
+              </LoadingButton>
             </div>
           </div>
         </div>

@@ -342,12 +342,6 @@ const AdminLeaves = () => {
                     )}
                     <td className="p-2 pl-6">
                       <div className="flex gap-3 items-center">
-                        {/* <Avatar className="border border-primary">
-                          <AvatarImage className="object-cover object-top" src={leave?.profile?.imgUrl} />
-                          <AvatarFallback>
-                            <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                          </AvatarFallback>
-                        </Avatar> */}
                         <AppAvatar src={leave?.profile?.imgUrl || leave?.imgUrl} name={leave?.profile?.fullName || leave?.fullName} />
                         <div className="flex flex-col">
                           <span className="text-xs font-bold w-max">{leave?.profile?.employeeId}</span>
