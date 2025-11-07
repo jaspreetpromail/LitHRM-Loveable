@@ -29,10 +29,10 @@ const AttendanceCalendar = () => {
     setFilters: setLeaveFilters,
   } = useLeaveStore();
   const { entities: holidays, setEntities: setHolidays } = useHolidaysStore();
-  const [isLoading, setLoading] = useState<boolean>(false);
   const [employeeId, setEmployeeId] = useState<string>('');
   const { onDialogChange, dialogs } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();
+  const [isLoading, setLoading] = useState<boolean>(false);
 
   const fetchEmployee = async () => {
     try {
