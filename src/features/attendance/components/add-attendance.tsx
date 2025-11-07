@@ -93,10 +93,12 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
     }
   };
 
-  const empOptions = employeeEntities.map((user) => ({
-    value: user.id,
-    label: user.fullName!,
-  }));
+  const empOptions = employeeEntities
+    .filter((user) => user.status === 'active')
+    .map((user) => ({
+      value: user.id,
+      label: user.fullName!,
+    }));
 
   const fetchEmployee = async () => {
     try {
