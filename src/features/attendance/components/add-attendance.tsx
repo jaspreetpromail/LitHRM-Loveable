@@ -44,7 +44,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
   const [loading, setLoading] = useState(false);
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
   const [employeesLoading, setEmployeesLoading] = useState<boolean>(false);
-    const { hasPermission } = useUserPermissionsStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -95,10 +95,8 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
 
   const empOptions = employeeEntities
     .filter((user) => user.status === 'active')
-    .map((user) => ({
-      value: user.id,
-      label: user.fullName!,
-    }));
+    .map((user) => ({ value: user.id, label: user.fullName! }));
+
 
   const fetchEmployee = async () => {
     try {
@@ -167,7 +165,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
             </div>
 
             <DateField
-              showOutSide={false} 
+              showOutSide={false}
               isMandatory={true}
               formClass="w-full"
               name="date"
