@@ -241,6 +241,14 @@ const ADD_DEPARTMENT = [
   { label: 'Sales', value: 'Sales' },
 ];
 
+const VALUE_OPTIONS = [
+  { label: '1', value: '1' },
+  { label: '2', value: '2' },
+  { label: '3', value: '3' },
+  { label: '4', value: '4' },
+  { label: '5', value: '5' },
+];
+
 const HOLIDAYS = [
   { label: 'Holiday', value: 'holiday' },
   { label: 'Early Leave', value: 'earlyLeave' },
@@ -355,6 +363,7 @@ const ROUND_STATUS = [
 ];
 
 export {
+  VALUE_OPTIONS,
   EXPENSES_OPTIONS,
   EXPENSES_STATUS,
   PURPOSE_OPTIONS,

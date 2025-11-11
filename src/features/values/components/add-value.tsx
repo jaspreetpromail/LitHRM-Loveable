@@ -1,8 +1,10 @@
 import LoadingButton from '@/components/common/loading-button';
+import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { Switch } from '@/components/ui/switch';
+import { VALUE_OPTIONS } from '@/constants/select-options';
 import { create } from '@/http/generic-api';
 import { useAuthStore, useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
@@ -53,7 +55,7 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
     };
 
     try {
-       if (!hasPermission('ratingValues', 'create')) {
+      if (!hasPermission('ratingValues', 'create')) {
         return;
       }
       setLoading(true);
@@ -88,8 +90,18 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
             <div className="space-y-4">
               <div className="flex flex-col md:flex-row gap-4 w-full">
-                {isEnabled && <TextField name="ratingName" control={form.control} type="text" placeholder="Name" />}
-                <TextField name="ratingValue" control={form.control} type="number" placeholder="Value" />
+                <div className="w-full">
+                {isEnabled && 
+                <TextField name="ratingName" control={form.control} type="text" placeholder="Name" />}
+                </div>
+                {/* <TextField name="ratingValue" control={form.control} type="number" placeholder="Value" /> */}
+                <SelectField
+                  isMandatory={true}
+                  name="ratingValue"
+                  control={form.control}
+                  options={VALUE_OPTIONS}
+                  placeholder="Value"
+                />
               </div>
             </div>
             <div className="flex justify-center ml-1 gap-3 mt-4">
