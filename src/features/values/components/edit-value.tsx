@@ -34,7 +34,7 @@ const EditValue: React.FC<EditValueProps> = ({ dialogKey, fetchAgain }) => {
     resolver: zodResolver(Schema),
     defaultValues: {
       ratingName: data?.ratingName || '',
-      ratingValue: data?.ratingValue || 0,
+      ratingValue: data?.ratingValue !== undefined && data?.ratingValue !== null ? String(data.ratingValue) : '',
     },
   });
 
@@ -66,7 +66,7 @@ const EditValue: React.FC<EditValueProps> = ({ dialogKey, fetchAgain }) => {
   useEffect(() => {
     if (data) {
       form.setValue('ratingName', data.ratingName);
-      form.setValue('ratingValue', data.ratingValue);
+      form.setValue('ratingValue', data.ratingValue !== undefined && data.ratingValue !== null ? String(data.ratingValue) : '');
     }
   }, [data]);
 
