@@ -19,6 +19,6 @@ export const valuesRoutes = [
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
       isAuthenticated,
-    redirectRoute: Paths.LOGIN,
+    redirectRoute: Paths.LOGIN, 
   },
 ];
