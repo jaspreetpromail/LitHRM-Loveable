@@ -8,6 +8,7 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import EmployeeProfileTab from './component/employee-profile';
 import NotificationSettingTab from './component/notification-setting';
 import SecurityTab from './component/security';
+import PaymentMethodTab from './component/payment-method';
 
 
 const SettingsPage = () => {
@@ -33,6 +34,12 @@ const SettingsPage = () => {
       label: 'Security',
       darkIcon: '/images/security.svg',
       lightIcon: '/images/security-light-icon.svg',
+      permission: null,
+    },
+    {
+      label: 'Payment Method',
+      darkIcon: '/images/payment-icon.svg',
+      lightIcon: '/images/payment-light-icon.svg',
       permission: null,
     },
   ];
@@ -116,6 +123,7 @@ const SettingsPage = () => {
             {activeTab === 'My Profile' && <EmployeeProfileTab />}
             {activeTab === 'Notifications' && <NotificationSettingTab />}
             {activeTab === 'Security' && <SecurityTab />}
+            {activeTab === 'Payment Method' && <PaymentMethodTab />}
           </div>
         </div>
       </div>

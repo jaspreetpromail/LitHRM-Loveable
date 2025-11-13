@@ -375,9 +375,9 @@ const Sidebar = (): JSX.Element => {
   };
 
   const tabs = SIDEBAR_ITEMS.filter((tab) => {
-    if (tab.name === 'settings' && role_type === 'ORGANIZATION') {
-      return false;
-    }
+    // if (tab.name === 'settings' && role_type === 'ORGANIZATION') {
+    //   return false;
+    // }
 
     if (tab.extras) return true;
     if (tab.default) return true;
