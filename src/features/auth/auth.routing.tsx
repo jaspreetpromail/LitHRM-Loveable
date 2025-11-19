@@ -1,8 +1,7 @@
-import { lazyLoad } from '@/utils/loadable';
 import { Paths } from '@/constants';
-import { UserModel } from '@/types/auth';
 import AuthLayout from '@/features/layouts/auth-layout';
-import { useAuthStore } from '@/stores';
+import { UserModel } from '@/types/auth';
+import { lazyLoad } from '@/utils/loadable';
 
 const RegisterPage = lazyLoad(
   () => import('@/features/auth/register/page'),

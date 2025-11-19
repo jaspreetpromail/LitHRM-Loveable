@@ -2,7 +2,7 @@ import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/cards';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/cards';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,9 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Icon } from '@radix-ui/react-select';
-import { Building2, HomeIcon, MailIcon } from 'lucide-react';
-import { Building, CalendarIcon, CheckCircle2, CreditCard, FileText, Plus, UserIcon } from 'lucide-react';
+import { Building2, CalendarIcon, CheckCircle2, CreditCard, FileText, HomeIcon, MailIcon, UserIcon } from 'lucide-react';
 
 const PaymentMethodTab = () => {
   const subscriptions = [

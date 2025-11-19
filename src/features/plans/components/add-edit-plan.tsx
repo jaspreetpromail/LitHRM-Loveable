@@ -1,5 +1,6 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
+import TagsInput from '@/components/form/tags-input';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { create, update } from '@/http/generic-api';
@@ -18,7 +19,19 @@ interface AddEditPlanProps {
 const Schema = z.object({
   id: z.string().optional(),
   name: z.string().min(1, 'Plan is required'),
-  employeeLength: z.number().gte(0, 'Employees is required'),
+  monthlyPrice: z.coerce
+    .number({ invalid_type_error: 'monthly price must be a number', required_error: 'monthly price is required' })
+    .gt(0, 'monthly price must be greater than 0'),
+  yearlyDiscountPercent: z.coerce
+    .number({ invalid_type_error: 'Yearly discount must be a number', required_error: 'Yearly discount is required' })
+    .min(0, 'Yearly discount must be at least 0')
+    .max(100, 'Yearly discount cannot exceed 100'),
+  employeeCount: z.coerce
+    .number({ invalid_type_error: 'Employee count must be a number', required_error: 'Employee count is required' })
+    .min(0, 'Employee count must be at least 0'),
+  features: z
+    .array(z.string().min(1, 'Feature cannot be empty'))
+    .min(1, 'At least one feature is required'),
 });
 export type PlansDetailsInput = z.infer<typeof Schema>;
 const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
@@ -29,43 +42,52 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
     resolver: zodResolver(Schema),
     defaultValues: {
       name: '',
-      employeeLength: 0,
+      monthlyPrice: 0,
+      yearlyDiscountPercent: 0,
+      employeeCount: 0,
+      features: [],
     },
   });
 
- const onSubmit: SubmitHandler<PlansDetailsInput> = async (values) => {
-  const payload: Plans = {
-    name: values.name || '',
-    employeeLength: values.employeeLength || 0,
-  };
-  
-  try {
-    setLoading(true);
-    if (data?.id) {
-      const response = await update<Plans, Plans>('plans', data.id, payload);
-      if (response) {
-        toast.success('Plan updated successfully');
+  const onSubmit: SubmitHandler<PlansDetailsInput> = async (values) => {
+    const payload: Plans = {
+      name: values.name,
+      monthlyPrice: values.monthlyPrice,
+      yearlyDiscountPercent: values.yearlyDiscountPercent,
+      employeeCount: values.employeeCount,
+      features: values.features.map((feature) => feature.trim()).filter(Boolean),
+    };
+    
+    try {
+      setLoading(true);
+      if (data?.id) {
+        const response = await update<Plans, Plans>('plans', data.id, payload);
+        if (response) {
+          toast.success('Plan updated successfully');
+        }
+      } else {
+        const response = await create<Plans, Plans>('plans', payload);
+        if (response) {
+          toast.success('Plan created successfully');
+        }
       }
-    } else {
-      const response = await create<Plans, Plans>('plans', payload);
-      if (response) {
-        toast.success('Plan created successfully');
-      }
+      form.reset();
+      fetchAgain();
+      onDialogChange(dialogKey, false);
+    } catch (error) {
+      console.error(error);
+      toast.error('Unable to save Plan');
+    } finally {
+      setLoading(false);
     }
-    form.reset();
-    fetchAgain();
-    onDialogChange(dialogKey, false);
-  } catch (error) {
-    console.error(error);
-    toast.error('Unable to save Plan');
-  } finally {
-    setLoading(false);
-  }
-};
+  };
    const fillForm = (data: any) => {
     form.reset({
       name: data.name ?? '',
-      employeeLength: data.employeeLength ?? 0,
+      monthlyPrice: data.monthlyPrice ?? 0,
+      yearlyDiscountPercent: data.yearlyDiscountPercent ?? 0,
+      employeeCount: data.employeeCount ?? 0,
+      features: data.features ?? [],
     });
   };
   useEffect(() => {
@@ -90,14 +112,37 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between gap-2" noValidate>
           <TextField name="name" label="Plan" placeholder="Enter plan" isMandatory control={form.control} type="text" />
           <TextField
-            name="employeeLength"
-            label="No. of Employees"
-            placeholder="Number of employees"
+            name="monthlyPrice"
+            label="Monthly Price"
+            placeholder="Enter Monthly price"
             isMandatory
             control={form.control}
             type="number"
-            maxLength={4}
+            min={0}
+            step="0.01"
           />
+          <TextField
+            name="yearlyDiscountPercent"
+            label="Yearly Discount (%)"
+            placeholder="Enter yearly discount"
+            isMandatory
+            control={form.control}
+            type="number"
+            min={0}
+            max={100}
+            step="0.01"
+          />
+          <TextField
+            name="employeeCount"
+            label="Employee Count"
+            placeholder="Enter employee count"
+            isMandatory
+            control={form.control}
+            type="number"
+            min={0}
+            step="1"
+          />
+          <TagsInput name="features" label="Features" placeholder="Add feature" control={form.control} />
           <div className="flex justify-center mt-4">
             <LoadingButton
               isLoading={loading}

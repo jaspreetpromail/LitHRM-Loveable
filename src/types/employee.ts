@@ -494,8 +494,14 @@ export interface Role {
 }
 
 export interface Plans {
+  id?: string;
   name: string;
-  employeeLength: number;
+  monthlyPrice: number;
+  employeeCount: number;
+  yearlyDiscountPercent: number;
+  features: string[];
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface User {
