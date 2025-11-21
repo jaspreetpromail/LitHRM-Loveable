@@ -87,7 +87,7 @@ const plans = () => {
                 <th className="pl-10 font-thin">Plan</th>
                 <th className="font-thin">Monthly Price</th>
                 <th className="font-thin">Yearly Price (%)</th>
-                                <th className="font-thin">Yearly Discount (%)</th>
+                <th className="font-thin">Yearly Discount (%)</th>
                 <th className="font-thin w-60">Features</th>
                 <th className="font-thin text-end pr-10">Actions</th>
               </tr>

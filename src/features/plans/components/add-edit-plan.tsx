@@ -19,19 +19,13 @@ interface AddEditPlanProps {
 const Schema = z.object({
   id: z.string().optional(),
   name: z.string().min(1, 'Plan is required'),
-  monthlyPrice: z.coerce
-    .number({ invalid_type_error: 'monthly price must be a number', required_error: 'monthly price is required' })
-    .gt(0, 'monthly price must be greater than 0'),
-  yearlyDiscountPercent: z.coerce
-    .number({ invalid_type_error: 'Yearly discount must be a number', required_error: 'Yearly discount is required' })
-    .min(0, 'Yearly discount must be at least 0')
-    .max(100, 'Yearly discount cannot exceed 100'),
-  employeeCount: z.coerce
-    .number({ invalid_type_error: 'Employee count must be a number', required_error: 'Employee count is required' })
-    .min(0, 'Employee count must be at least 0'),
-  features: z
-    .array(z.string().min(1, 'Feature cannot be empty'))
-    .min(1, 'At least one feature is required'),
+  monthlyPrice: z.number().gt(0, 'monthly price must be greater than 0'),
+  yearlyDiscountPercent: z.number().min(0, 'Yearly discount must be at least 0').max(100, 'Yearly discount cannot exceed 100'),
+  employeeCount: z.number().min(0, 'Employee count must be at least 0'),
+  gstTax: z.number().min(0, 'GST tax must be at least 0').max(100, 'GST tax cannot exceed 100'),
+  storageCapacityGB: z.number().min(0, 'Storage capacity must be at least 0'),
+  platformFee: z.number().min(0, 'Platform fee must be at least 0'),
+  features: z.array(z.string().min(1, 'Feature cannot be empty')).min(1, 'At least one feature is required'),
 });
 export type PlansDetailsInput = z.infer<typeof Schema>;
 const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
@@ -45,17 +39,43 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
       monthlyPrice: 0,
       yearlyDiscountPercent: 0,
       employeeCount: 0,
+      gstTax: 0,
+      storageCapacityGB: 0,
+      platformFee: 0,
       features: [],
     },
   });
 
   const onSubmit: SubmitHandler<PlansDetailsInput> = async (values) => {
+    const taxAmount = (values.monthlyPrice * values.gstTax) / 100;
+    const totalAmount = values.monthlyPrice + values.platformFee + taxAmount;
+
     const payload: Plans = {
       name: values.name,
       monthlyPrice: values.monthlyPrice,
       yearlyDiscountPercent: values.yearlyDiscountPercent,
       employeeCount: values.employeeCount,
+      period: 'monthly',
       features: values.features.map((feature) => feature.trim()).filter(Boolean),
+      userAccess: {
+        isUnlimited: true,
+        maxUsers: values.employeeCount
+      },
+      storage: {
+        capacityGB: values.storageCapacityGB,
+        planSummarySpaceGB: 10 
+      },
+      support: {
+        supportType: 'Priority email support',
+        responseTime: '24h response',
+      },
+      priceBreakdown: {
+        subtotal: values.monthlyPrice,
+        gstPercent: values.gstTax,
+        tax: taxAmount,
+        platformFee: values.platformFee,
+        totalAmount,
+      },
     };
     
     try {
@@ -81,12 +101,16 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
       setLoading(false);
     }
   };
+
    const fillForm = (data: any) => {
     form.reset({
       name: data.name ?? '',
       monthlyPrice: data.monthlyPrice ?? 0,
       yearlyDiscountPercent: data.yearlyDiscountPercent ?? 0,
       employeeCount: data.employeeCount ?? 0,
+      gstTax: data.priceBreakdown?.gstPercent ?? data.gstTax ?? 0,
+      storageCapacityGB: data.storage?.capacityGB ?? 0,
+      platformFee: data.priceBreakdown?.platformFee ?? 0,
       features: data.features ?? [],
     });
   };
@@ -142,6 +166,41 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
             min={0}
             step="1"
           />
+
+          <TextField
+          name="gstTax"
+          label="GST Tax"
+          placeholder="Enter GST tax"
+          isMandatory
+          control={form.control}
+          type="number"
+          min={0}
+          max={100}
+          step="0.01"
+          />
+
+          <TextField
+          name="storageCapacityGB"
+          label="Storage Capacity (GB)"
+          placeholder="Enter storage capacity"
+          isMandatory
+          control={form.control}
+          type="number"
+          min={0}
+          step="1"
+          />
+          
+          <TextField
+          name="platformFee"
+          label="Platform Fee"
+          placeholder="Enter platform fee"
+          isMandatory
+          control={form.control}
+          type="number"
+          min={0}
+          step="0.01"
+          />
+
           <TagsInput name="features" label="Features" placeholder="Add feature" control={form.control} />
           <div className="flex justify-center mt-4">
             <LoadingButton
