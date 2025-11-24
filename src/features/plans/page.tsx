@@ -85,7 +85,10 @@ const plans = () => {
             <thead className="text-[#A9ABAC] text-xs">
               <tr className="h-12 border-b">
                 <th className="pl-10 font-thin">Plan</th>
-                <th className="font-thin">No. of Employees</th>
+                <th className="font-thin">Monthly Price</th>
+                <th className="font-thin">Yearly Price (%)</th>
+                <th className="font-thin">Yearly Discount (%)</th>
+                <th className="font-thin w-60">Features</th>
                 <th className="font-thin text-end pr-10">Actions</th>
               </tr>
             </thead>
@@ -104,8 +107,19 @@ const plans = () => {
                     <td className="pl-10">
                       <span className="text-[#4A4949] w-max text-xs capitalize">{item?.name}</span>
                     </td>
-                    <td className=" ">
-                      <span className="text-[#4A4949] w-max text-xs capitalize">{item?.employeeLength}</span>
+                    <td>
+                      <span className="text-[#4A4949] w-max text-xs capitalize">₹{item?.monthlyPrice}</span>
+                    </td>
+                    <td>
+                      <span className="text-[#4A4949] w-max text-xs capitalize">{item?.yearlyPrice}%</span>
+                    </td>
+                    <td>
+                      <span className="text-[#4A4949] w-max text-xs capitalize">{item?.yearlyDiscountPercent}%</span>
+                    </td>
+                    <td>
+                      <span className="text-[#4A4949] w-60 text-xs capitalize">
+                        {item?.features?.length ? item.features.join(', ') : '-'}
+                      </span>
                     </td>
                     <td className="pr-8 p-2">
                       <div className="flex gap-2 justify-end">

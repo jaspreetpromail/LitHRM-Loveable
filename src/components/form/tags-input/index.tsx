@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import cn from '@/utils/cn';
 import toast from 'react-hot-toast';
+import { Typography } from '@/components/common/typography';
 
 type TagsInputProps<TFieldValues extends FieldValues, TFieldName extends FieldPath<TFieldValues>> = {
   /**
@@ -31,6 +32,7 @@ type TagsInputProps<TFieldValues extends FieldValues, TFieldName extends FieldPa
    * An optional flag to disable the input field, preventing user interactions when set to true.
    */
   disabled?: boolean;
+  isRequired?: boolean;
 };
 
 /**
@@ -49,17 +51,17 @@ const TagsInput = <TFieldValues extends FieldValues, TFieldName extends FieldPat
   label,
   placeholder,
   disabled,
+  isRequired,
 }: TagsInputProps<TFieldValues, TFieldName>): JSX.Element => {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [inputValue, setInputValue] = useState<string>(''); // Keep input state
+  const [inputValue, setInputValue] = useState<string>(''); 
 
-  // Handle unselecting a tag
   const handleUnselect = useCallback((value: string, field: ControllerRenderProps<TFieldValues, TFieldName>) => {
     const newValues = field.value.filter((val: string) => val !== value);
     field.onChange(newValues); // Update field value after removal
   }, []);
 
-  // Handle adding new tags with "Enter" key
+
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>, field: ControllerRenderProps<TFieldValues, TFieldName>) => {
       const input = inputRef.current;
@@ -85,7 +87,7 @@ const TagsInput = <TFieldValues extends FieldValues, TFieldName extends FieldPat
         }
       }
     },
-    [inputValue], // Depend on the current inputValue
+    [inputValue],
   );
 
   return (
@@ -93,22 +95,31 @@ const TagsInput = <TFieldValues extends FieldValues, TFieldName extends FieldPat
       control={control}
       name={name}
       render={({ field, fieldState }) => {
-        const values = field?.value || [];
+        const selectedValues = (Array.isArray(field.value) ? field.value : []) as string[];
+
         return (
           <FormItem>
-            {label && <FormLabel>{label}</FormLabel>}
+            {label && (
+              <FormLabel className='flex'>
+                <Typography variant="body" className="text-sm">
+                  {label}
+                </Typography>
+                {isRequired && <span className="text-red-500">*</span>}
+              </FormLabel>
+            )}
             <div
               className={cn(
-                'flex min-h-10 w-full items-center justify-between rounded-lg border border-input-border bg-white px-3 py-2 text-xs',
+                'flex min-h-10 w-full items-center justify-between rounded-lg border border-input-border bg-white px-3 py-2 text-md',
                 disabled && 'opacity-50',
               )}
             >
-              <div className="w-full flex items-center gap-1 flex-wrap">
+              <div className="w-full flex items-center gap-1 flex-wrap text-xs">
                 {/* Render selected tags as badges */}
-
-                {values?.map((selectedValue: string) => (
-                  <Badge key={selectedValue} variant="outline">
-                    {selectedValue}
+                {selectedValues.map((selectedValue: string) => (
+                  <Badge className="bg-slate-50" key={selectedValue} variant="outline">
+                    <Typography variant="small" className="font-normal">
+                      {selectedValue}
+                    </Typography>
                     <button
                       className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                       onKeyDown={(e) => {
@@ -127,13 +138,28 @@ const TagsInput = <TFieldValues extends FieldValues, TFieldName extends FieldPat
                   </Badge>
                 ))}
 
-                {/* Input for adding new tags */}
                 <FormControl>
                   <input
                     ref={inputRef}
                     value={inputValue}
-                    onChange={(e) => setInputValue(e.target.value)} // Update input state
-                    onKeyDown={(e) => handleKeyDown(e, field)} // Handle tag addition
+                    onChange={(e) => setInputValue(e.target.value)}
+                    onKeyDown={(e) => handleKeyDown(e, field)}
+                    onBlur={() => {
+                      const trimmedValue = inputValue.trim();
+
+                      if (!trimmedValue) {
+                        return;
+                      }
+
+                      if (selectedValues.includes(trimmedValue)) {
+                        toast.error(`The tag "${trimmedValue}" has already been added.`);
+                        setInputValue('');
+                        return;
+                      }
+
+                      field.onChange([...selectedValues, trimmedValue]);
+                      setInputValue('');
+                    }}
                     disabled={disabled}
                     placeholder={placeholder}
                     className={cn('w-full bg-transparent outline-none placeholder:text-muted-foreground flex-1')}
