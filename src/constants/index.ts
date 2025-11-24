@@ -43,7 +43,6 @@ export const Paths = {
   EXPENSES: '/expenses',
   PERMISSION: '/permission',
   ORGANIZATON_PERMISSION: '/organization-permission',
-  PLANS: '/plans',
   PERMISSION_ADD: '/permission-add',
   PERMISSION_EDIT: '/permission/:id',
   ADMINISTRATOR: '/administrator',
@@ -62,6 +61,10 @@ export const Paths = {
   SALARY_STRUCTURE: '/administrator/salary-structure',
   SALARY_STRUCTURE_DETAIL: '/administrator/salary-structure/:id',
   CUSTOMIZATION: '/administrator/Customization',
+  ORGANIZATION_SIGNUP: '/organization/signup',
+  VERIFY_ACCOUNT: '/organization/verify-account',
+  PLANS: '/organization/plans',
+  PLAN_DETAILS: '/organizations/plans-detail/:id',
 
   //employe rotes
 
