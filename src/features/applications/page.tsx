@@ -92,7 +92,6 @@ const Applications = () => {
         pageSize,
         query: { ...filters },
       });
-      console.log(items);
       if (response) {
         setEntities(response);
       }

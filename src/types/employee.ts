@@ -494,8 +494,44 @@ export interface Role {
 }
 
 export interface Plans {
+  id?: string;
   name: string;
-  employeeLength: number;
+  monthlyPrice: number;
+  yearlyPrice?: number;
+  employeeCount: number;
+  yearlyDiscountPercent: number;
+  period?: string;
+  interval?: number;
+  razorpayPlanId?: string;
+  features: string[];
+  userAccess?: {
+    isUnlimited: boolean;
+    maxUsers?: number;
+  };
+  storage?: {
+    capacityGB: number;
+    planSummarySpaceGB?: number;
+  };
+  support?: {
+    supportType: string;
+    responseTime?: string;
+  };
+  savings?: {
+    yearlySavings?: number;
+  };
+  priceBreakdown?: {
+    subtotal: number;
+    gstPercent: number;
+    tax: number;
+    platformFee: number;
+    totalAmount: number;
+  };
+  additionalBenefits?: {
+    title: string;
+    description: string;
+  }[];
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface User {

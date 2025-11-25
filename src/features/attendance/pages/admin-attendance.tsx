@@ -124,9 +124,9 @@ const AdminAttendance = () => {
       setLoading(true);
       const response = await search<IEmployee>('profiles', {
         serverPaging: false,
-        query: { ...filters, fromDate: filters.fromDate || '', toDate: filters.toDate || '' },
+        query: { status: 'active' },
       });
-      if (response) {
+      if (response) {   
         setEmployee(response);
       }
     } catch (error) {

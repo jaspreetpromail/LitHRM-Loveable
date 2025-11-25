@@ -1,5 +1,6 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
+import TagsInput from '@/components/form/tags-input';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { create, update } from '@/http/generic-api';
@@ -18,7 +19,13 @@ interface AddEditPlanProps {
 const Schema = z.object({
   id: z.string().optional(),
   name: z.string().min(1, 'Plan is required'),
-  employeeLength: z.number().gte(0, 'Employees is required'),
+  monthlyPrice: z.number().gt(0, 'monthly price must be greater than 0'),
+  yearlyDiscountPercent: z.number().min(0, 'Yearly discount must be at least 0').max(100, 'Yearly discount cannot exceed 100'),
+  employeeCount: z.number().min(0, 'Employee count must be at least 0'),
+  gstTax: z.number().min(0, 'GST tax must be at least 0').max(100, 'GST tax cannot exceed 100'),
+  storageCapacityGB: z.number().min(0, 'Storage capacity must be at least 0'),
+  platformFee: z.number().min(0, 'Platform fee must be at least 0'),
+  features: z.array(z.string().min(1, 'Feature cannot be empty')).min(1, 'At least one feature is required'),
 });
 export type PlansDetailsInput = z.infer<typeof Schema>;
 const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
@@ -29,43 +36,82 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
     resolver: zodResolver(Schema),
     defaultValues: {
       name: '',
-      employeeLength: 0,
+      monthlyPrice: 0,
+      yearlyDiscountPercent: 0,
+      employeeCount: 0,
+      gstTax: 0,
+      storageCapacityGB: 0,
+      platformFee: 0,
+      features: [],
     },
   });
 
- const onSubmit: SubmitHandler<PlansDetailsInput> = async (values) => {
-  const payload: Plans = {
-    name: values.name || '',
-    employeeLength: values.employeeLength || 0,
-  };
-  
-  try {
-    setLoading(true);
-    if (data?.id) {
-      const response = await update<Plans, Plans>('plans', data.id, payload);
-      if (response) {
-        toast.success('Plan updated successfully');
+  const onSubmit: SubmitHandler<PlansDetailsInput> = async (values) => {
+    const taxAmount = (values.monthlyPrice * values.gstTax) / 100;
+    const totalAmount = values.monthlyPrice + values.platformFee + taxAmount;
+
+    const payload: Plans = {
+      name: values.name,
+      monthlyPrice: values.monthlyPrice,
+      yearlyDiscountPercent: values.yearlyDiscountPercent,
+      employeeCount: values.employeeCount,
+      period: 'monthly',
+      features: values.features.map((feature) => feature.trim()).filter(Boolean),
+      userAccess: {
+        isUnlimited: true,
+        maxUsers: values.employeeCount
+      },
+      storage: {
+        capacityGB: values.storageCapacityGB,
+        planSummarySpaceGB: 10 
+      },
+      support: {
+        supportType: 'Priority email support',
+        responseTime: '24h response',
+      },
+      priceBreakdown: {
+        subtotal: values.monthlyPrice,
+        gstPercent: values.gstTax,
+        tax: taxAmount,
+        platformFee: values.platformFee,
+        totalAmount,
+      },
+    };
+    
+    try {
+      setLoading(true);
+      if (data?.id) {
+        const response = await update<Plans, Plans>('plans', data.id, payload);
+        if (response) {
+          toast.success('Plan updated successfully');
+        }
+      } else {
+        const response = await create<Plans, Plans>('plans', payload);
+        if (response) {
+          toast.success('Plan created successfully');
+        }
       }
-    } else {
-      const response = await create<Plans, Plans>('plans', payload);
-      if (response) {
-        toast.success('Plan created successfully');
-      }
+      form.reset();
+      fetchAgain();
+      onDialogChange(dialogKey, false);
+    } catch (error) {
+      console.error(error);
+      toast.error('Unable to save Plan');
+    } finally {
+      setLoading(false);
     }
-    form.reset();
-    fetchAgain();
-    onDialogChange(dialogKey, false);
-  } catch (error) {
-    console.error(error);
-    toast.error('Unable to save Plan');
-  } finally {
-    setLoading(false);
-  }
-};
+  };
+
    const fillForm = (data: any) => {
     form.reset({
       name: data.name ?? '',
-      employeeLength: data.employeeLength ?? 0,
+      monthlyPrice: data.monthlyPrice ?? 0,
+      yearlyDiscountPercent: data.yearlyDiscountPercent ?? 0,
+      employeeCount: data.employeeCount ?? 0,
+      gstTax: data.priceBreakdown?.gstPercent ?? data.gstTax ?? 0,
+      storageCapacityGB: data.storage?.capacityGB ?? 0,
+      platformFee: data.priceBreakdown?.platformFee ?? 0,
+      features: data.features ?? [],
     });
   };
   useEffect(() => {
@@ -90,14 +136,72 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between gap-2" noValidate>
           <TextField name="name" label="Plan" placeholder="Enter plan" isMandatory control={form.control} type="text" />
           <TextField
-            name="employeeLength"
-            label="No. of Employees"
-            placeholder="Number of employees"
+            name="monthlyPrice"
+            label="Monthly Price"
+            placeholder="Enter Monthly price"
             isMandatory
             control={form.control}
             type="number"
-            maxLength={4}
+            min={0}
+            step="0.01"
           />
+          <TextField
+            name="yearlyDiscountPercent"
+            label="Yearly Discount (%)"
+            placeholder="Enter yearly discount"
+            isMandatory
+            control={form.control}
+            type="number"
+            min={0}
+            max={100}
+            step="0.01"
+          />
+          <TextField
+            name="employeeCount"
+            label="Employee Count"
+            placeholder="Enter employee count"
+            isMandatory
+            control={form.control}
+            type="number"
+            min={0}
+            step="1"
+          />
+
+          <TextField
+          name="gstTax"
+          label="GST Tax"
+          placeholder="Enter GST tax"
+          isMandatory
+          control={form.control}
+          type="number"
+          min={0}
+          max={100}
+          step="0.01"
+          />
+
+          <TextField
+          name="storageCapacityGB"
+          label="Storage Capacity (GB)"
+          placeholder="Enter storage capacity"
+          isMandatory
+          control={form.control}
+          type="number"
+          min={0}
+          step="1"
+          />
+          
+          <TextField
+          name="platformFee"
+          label="Platform Fee"
+          placeholder="Enter platform fee"
+          isMandatory
+          control={form.control}
+          type="number"
+          min={0}
+          step="0.01"
+          />
+
+          <TagsInput name="features" label="Features" placeholder="Add feature" control={form.control} />
           <div className="flex justify-center mt-4">
             <LoadingButton
               isLoading={loading}

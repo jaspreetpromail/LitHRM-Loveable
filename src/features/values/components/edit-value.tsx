@@ -1,7 +1,9 @@
 import LoadingButton from '@/components/common/loading-button';
+import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
+import { VALUE_OPTIONS } from '@/constants/select-options';
 import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
@@ -18,53 +20,53 @@ interface EditValueProps {
 
 const Schema = z.object({
   ratingName: z.string(),
-  ratingValue:z.union([z.number(),z.string()]),
+  ratingValue: z.union([z.number(), z.string()]),
 });
 
 export type ValueDetailsInput = z.TypeOf<typeof Schema>;
 
-const EditValue: React.FC<EditValueProps> = ({ dialogKey,fetchAgain }) => {
+const EditValue: React.FC<EditValueProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
-    const [isLoading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
       ratingName: data?.ratingName || '',
-      ratingValue: data?.ratingValue || 0,
+      ratingValue: data?.ratingValue !== undefined && data?.ratingValue !== null ? String(data.ratingValue) : '',
     },
   });
 
- const onSubmit: SubmitHandler<ValueDetailsInput> = async (values) => {
-  const payload = {
-    ...values,
-    ratingValue: parseInt(values?.ratingValue as string),
-  };
+  const onSubmit: SubmitHandler<ValueDetailsInput> = async (values) => {
+    const payload = {
+      ...values,
+      ratingValue: parseInt(values?.ratingValue as string),
+    };
 
-  const id = data?.id;
-  setLoading(true);
+    const id = data?.id;
+    setLoading(true);
 
-  try {
-     if (!hasPermission('ratingValues', 'update')) {
+    try {
+      if (!hasPermission('ratingValues', 'update')) {
         return;
       }
-    await update<IEditValue, IValue>('ratingValues', id, payload);
-    onDialogChange(dialogKey, false);
-    fetchAgain();
-    form.reset();
-  } catch (error) {
-    console.error('Failed to update rating value:', error);
-  } finally {
-    setLoading(false);
-  }
-};
+      await update<IEditValue, IValue>('ratingValues', id, payload);
+      onDialogChange(dialogKey, false);
+      fetchAgain();
+      form.reset();
+    } catch (error) {
+      console.error('Failed to update rating value:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
 
   useEffect(() => {
     if (data) {
       form.setValue('ratingName', data.ratingName);
-      form.setValue('ratingValue', data.ratingValue);
+      form.setValue('ratingValue', data.ratingValue !== undefined && data.ratingValue !== null ? String(data.ratingValue) : '');
     }
   }, [data]);
 
@@ -76,16 +78,23 @@ const EditValue: React.FC<EditValueProps> = ({ dialogKey,fetchAgain }) => {
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="flex flex-col md:flex-row gap-4 w-full">
-          <div className="w-full">
+            <div className="flex flex-col md:flex-row gap-4 w-full">
+              <div className="w-full">
                 <TextField name="ratingName" control={form.control} type="text" placeholder="Rating name" />
               </div>
               <div className="w-full">
-                <TextField name="ratingValue" control={form.control} type="number" placeholder="Rating value" />
+                {/* <TextField name="ratingValue" control={form.control} type="number" placeholder="Rating value" /> */}
+                <SelectField
+                  isMandatory={true}
+                  name="ratingValue"
+                  control={form.control}
+                  options={VALUE_OPTIONS}
+                  placeholder="Value"
+                />
               </div>
             </div>
             <div className=" flex justify-center ml-1 gap-3 mt-4">
-              <LoadingButton className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"isLoading={isLoading}>
+              <LoadingButton className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary" isLoading={isLoading}>
                 Save
               </LoadingButton>
             </div>

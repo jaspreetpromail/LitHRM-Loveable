@@ -1,13 +1,13 @@
-import { Fragment, useEffect, useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import LoadingButton from '@/components/common/loading-button';
 import OtpInput from '@/components/common/otp-input';
 import SEO from '@/components/common/seo';
-import { Paths } from '@/constants';
-import { useAuthStore } from '@/stores';
-import { AuthModel, UserModel } from '@/types/auth';
 import { Typography } from '@/components/common/typography';
+import { Paths } from '@/constants';
 import { create } from '@/http/generic-api';
+import { useAuthStore } from '@/stores';
+import { AuthModel } from '@/types/auth';
+import { Fragment, useEffect, useState } from 'react';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 interface VerifyOTP {
   authTokenId: string;

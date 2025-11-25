@@ -1,0 +1,337 @@
+import LoadingButton from '@/components/common/loading-button';
+import { Typography } from '@/components/common/typography';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/cards';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Building2, CalendarIcon, CheckCircle2, CreditCard, FileText, HomeIcon, MailIcon, UserIcon } from 'lucide-react';
+
+const PaymentMethodTab = () => {
+  const subscriptions = [
+    {
+      id: 1,
+      title: 'Canva Pro',
+      status: 'Expiring Soon',
+      statusVariant: 'yellow',
+      expiry: 'Expires on 12 Dec 2025',
+      price: '₹500 / month',
+      users: '1 user',
+      buttonText: 'Stay on Canva Pro',
+    },
+    {
+      id: 2,
+      title: 'Premium Storage',
+      status: 'Active',
+      statusVariant: 'green',
+      expiry: 'Expires on 12 Dec 2025',
+      price: '₹299 / month',
+      buttonText: 'Stay on Premium Storage',
+    },
+    {
+      id: 3,
+      title: 'Brand Kit Plus',
+      status: 'Cancelled',
+      statusVariant: 'red',
+      expiry: 'Cancelled on 8 Nov 2025',
+      price: '₹399 / month',
+      buttonText: 'Reactivate',
+    },
+  ];
+
+  const paymentHistory = [
+    { date: 'Nov 1, 2025', description: 'Canva Pro - Annual Subscription', amount: '₹1,199', status: 'Pending' },
+    { date: 'Oct 1, 2025', description: 'Canva Pro - Annual Subscription', amount: '₹1,199', status: 'Paid' },
+    { date: 'Sep 1, 2025', description: 'Team seats (5 users)', amount: '₹1,199', status: 'Pending' },
+    { date: 'Sep 1, 2025', description: 'Brand kit upgrade', amount: '₹1,199', status: 'Paid' },
+    { date: 'Sep 1, 2025', description: 'Video templates pack', amount: '₹1,199', status: 'Paid' },
+    { date: 'Sep 1, 2025', description: 'Additional storage - 1TB', amount: '₹1,199', status: 'Pending' },
+  ];
+
+  return (
+    <div>
+      <div className="mb-6">
+        <Typography variant="h5" className="mt-4 font-medium">
+          Payment Method
+        </Typography>
+        <Typography variant="body-small" className="text-muted-foreground">
+          Manage your subscriptions, payments, and billing information.
+        </Typography>
+      </div>
+
+      {/* Summary Cards */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
+        {[
+          { title: 'Total Spent (2025)', value: '₹10,344', change: '+12% from last year', Icon: <CreditCard /> },
+          { title: 'Invoices This Year', value: '24', change: '7 pending', Icon: <FileText /> },
+          { title: 'Next Payment', value: '₹500', change: 'Due Dec 13, 2025', Icon: <CalendarIcon /> },
+          { title: 'Active Subscriptions', value: '2', change: 'All pade up to date', Icon: <CheckCircle2 /> },
+        ].map((item, index) => (
+          <Card key={index} className="bg-card mt-2">
+            <div className="bg-blue-100 text-blue-500 h-8 w-8 p-1.5 ml-6 mt-4 rounded-lg flex items-center justify-center">
+              {item.Icon}
+            </div>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm text-gray-500">{item.title}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{item.value}</div>
+              <Typography variant="table" className="text-muted-foreground">
+                {item.change}
+              </Typography>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Typography variant="body" className="font-semibold mb-3">
+        Subscriptions for your team: Personal
+      </Typography>
+
+      {/* Subscription Cards */}
+      {subscriptions.map((subscription) => (
+        <Card key={subscription.id} className="mb-6 relative">
+          <div className="absolute right-4 top-4">
+            <DropdownMenu>
+              <DropdownMenuTrigger>
+                <img src="/images/options.svg" className="w-4 h-4" alt="menu" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem className="text-xs">Cancel Subscription</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+          <div>
+            <div className="flex">
+              <div className="bg-yellow-100 m-4 h-12 w-12 rounded-lg flex items-center justify-center">
+                <img src="/images/crown.svg" className="h-8 w-8" alt={subscription.title} />
+              </div>
+              <CardContent className="grid space-y-4 p-4">
+                <div className="flex gap-2 items-center">
+                  <Typography variant="body" className="font-medium">
+                    {subscription.title}
+                  </Typography>
+                  <Typography
+                    variant="table"
+                    className={`font-semibold px-4 py-1 rounded-full ${
+                      subscription.statusVariant === 'yellow'
+                        ? 'text-yellow-500 bg-yellow-50'
+                        : subscription.statusVariant === 'green'
+                          ? 'text-green-500 bg-green-50'
+                          : 'text-red-500 bg-red-50'
+                    }`}
+                  >
+                    {subscription.status}
+                  </Typography>
+                </div>
+                <div className="flex gap-2 items-center">
+                  <CalendarIcon className="h-4 w-4 text-gray-500" />
+                  <Typography variant="table" className="text-muted-foreground">
+                    {subscription.expiry}
+                  </Typography>
+                </div>
+                <div className="flex gap-2 items-center">
+                  <CreditCard className="h-4 w-4 text-gray-500" />
+                  <Typography variant="table" className="text-muted-foreground">
+                    {subscription.price}
+                  </Typography>
+                </div>
+                {subscription.users && (
+                  <div className="flex gap-2 items-center">
+                    <UserIcon className="h-4 w-4 text-gray-500" />
+                    <Typography variant="table" className="text-muted-foreground">
+                      {subscription.users}
+                    </Typography>
+                  </div>
+                )}
+              </CardContent>
+            </div>
+            <LoadingButton
+              className={`${
+                subscription.buttonText === 'Reactivate'
+                  ? 'bg-blue-500 text-white hover:bg-blue-600'
+                  : 'bg-gray-100 text-black hover:bg-gray-200'
+              } border mx-4 mb-4 transition-colors`}
+            >
+              {subscription.buttonText}
+            </LoadingButton>
+          </div>
+        </Card>
+      ))}
+
+      {/* Payment Methods */}
+      <div className="grid gap-6 md:grid-cols-2 mb-6">
+        <Card>
+          <div className="flex justify-between items-center">
+            <Typography variant="body" className="font-semibold p-4">
+              Paymont methods for your team: personal
+            </Typography>
+            <LoadingButton className="text-black bg-gray-100 border mx-6 mb-4">+ Add Method</LoadingButton>
+          </div>
+          <CardContent className="space-y-4 py-0">
+            <div className="rounded-lg border p-4">
+              <div className="flex justify-between items-center">
+                <div className="flex items-center space-x-4">
+                  <div className="bg-blue-100 p-2 rounded-lg">
+                    <CreditCard className="h-6 w-6 text-blue-500" />
+                  </div>
+                  <div>
+                    <Typography variant="body-small" className="">
+                      VISA .... 4242
+                    </Typography>
+                    <Typography variant="table">Expires 12/2025</Typography>
+                  </div>
+                </div>
+                <div className="flex gap-1 bg-green-50 h-6 w-24 p-1 rounded-full justify-center items-center">
+                  <CheckCircle2 className="h-4 w-4 text-green-500" />
+                  <Typography variant="table" className="text-green-500 py-1 font-semibold rounded-full">
+                    Default
+                  </Typography>
+                </div>
+                <Typography variant="table" className="text-blue-500 py-1 cursor-pointer hover:underline">
+                  Edit
+                </Typography>
+              </div>
+            </div>
+            {/* Second Payment Method */}
+            <div className="rounded-lg border p-4">
+              <div className="flex justify-between items-center">
+                <div className="flex items-center space-x-4">
+                  <div className="bg-blue-100 p-2 rounded-lg">
+                    <CreditCard className="h-6 w-6 text-blue-500" />
+                  </div>
+                  <div>
+                    <Typography variant="body-small">Mastercard .... 5555</Typography>
+                    <Typography variant="table">Expires 02/2026</Typography>
+                  </div>
+                </div>
+                <Typography variant="table" className="text-gray-500 py-1 cursor-pointer hover:underline">
+                  Set Default
+                </Typography>
+                <Typography variant="table" className="text-blue-500 py-1 cursor-pointer hover:underline">
+                  Edit
+                </Typography>
+              </div>
+            </div>
+            <div className="pb-4">
+              <Typography variant="table" className="leading-relaxed">
+                Your payment methods are securely stored and encrypted. They will be used for subscription renewals and
+                purchases.
+              </Typography>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Billing Details */}
+        <Card>
+          <div className="flex justify-between items-center m-1">
+            <Typography variant="body" className="font-semibold p-4">
+              Billing details
+            </Typography>
+            <LoadingButton className="text-black bg-gray-100 border mx-6">Edit details</LoadingButton>
+          </div>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex gap-3">
+                <Building2 className="text-gray-500 h-5 w-5" />
+                <div className="grid">
+                  <Typography variant="body-small" className="">
+                    Company Name
+                  </Typography>
+                  <Typography variant="table" className="">
+                    Acme Inc.
+                  </Typography>
+                </div>
+              </div>
+              <div className="flex gap-3">
+                <MailIcon className="text-gray-500 h-5 w-5" />
+                <div>
+                  <Typography variant="body-small">Billing Email</Typography>
+                  <Typography variant="table">billing@acme.com</Typography>
+                </div>
+              </div>
+              <div className="flex gap-3">
+                <HomeIcon className="text-gray-500 h-5 w-5" />
+                <div>
+                  <Typography variant="body-small">Billing Address</Typography>
+                  <Typography variant="table">123 Business St, Mumbai, 400001, India</Typography>
+                </div>
+              </div>
+              <div className="flex gap-3">
+                <CreditCard className="text-gray-500 h-5 w-5" />
+                <div>
+                  <Typography variant="body-small" className="">
+                    Tax ID
+                  </Typography>
+                  <Typography variant="table" className="">
+                    GSTIN123456789
+                  </Typography>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Recent Payment History */}
+      <Card>
+        <CardHeader className="p-0 py-4 px-8">
+          <CardTitle className="font-semibold text-base">Recent Payment History</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Description</TableHead>
+                <TableHead>Created On</TableHead>
+                <TableHead>Status</TableHead>
+
+                <TableHead>Total Payable</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {paymentHistory.map((payment, index) => (
+                <TableRow key={index} className="px-0">
+                  <TableCell className="flex items-center px-0">
+                    <div className="bg-yellow-100 m-4 h-9 w-9 rounded-lg flex items-center justify-center">
+                      <img src="/images/crown.svg" className="h-5 w-5" />
+                    </div>
+                    {payment.description}
+                  </TableCell>
+                  <TableCell>{payment.date}</TableCell>
+                  <TableCell>
+                    <Badge
+                      className={
+                        payment.status === 'Pending'
+                          ? 'bg-yellow-100 hover:bg-yellow-200 text-yellow-600'
+                          : 'bg-green-100 hover:bg-green-200 text-green-600'
+                      }
+                    >
+                      {payment.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{payment.amount}</TableCell>
+
+                  <TableCell className="text-right px-0">
+                    <Button variant="ghost" size="sm" className="hover:underline text-blue-500">
+                      <FileText className="mr-2 h-4 w-4 text-blue-500" />
+                      View invoice
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default PaymentMethodTab;

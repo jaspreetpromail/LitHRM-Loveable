@@ -252,7 +252,10 @@ const EmployeeProfileTab = () => {
 
       setLoading(true);
       await create<IUpdate, IEmployee>('profiles/createAndUpdate', filteredPayload);
-      await fetch();
+      const updated = await fetch();
+      if (user && updated) {
+        updateAuthUser({ ...(user as any), fullName: updated.fullName, email: updated.email } as any);
+      }
       setIsEditing(false);
       toast.success('Employee updated successfully');
     } catch (error) {
