@@ -210,8 +210,9 @@ const PlansDetail = () => {
           </Typography>
         </div>
 
-        <div className="p-8 bg-white box-shadow border rounded-lg shadow-lg">
+        <div className="pb-8 pt-8 px-8 bg-white box-shadow border rounded-lg shadow-lg">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
             <div className="space-y-6">
               <div>
                 <Typography variant="h3">Pricing</Typography>
@@ -294,16 +295,6 @@ const PlansDetail = () => {
                 </div>
               </div>
 
-              <div className="pt-4">
-                <Button
-                type="submit"
-                  className="w-full bg-primary text-lg py-6"
-                  onClick={handlePurchase}
-                  disabled={isPurchasing}
-                >
-                  {isPurchasing ? "Processing..." : "Continue to Checkout"}
-                </Button>
-              </div>
             </div>
 
             <div className="space-y-8">
@@ -343,29 +334,21 @@ const PlansDetail = () => {
                 </ul>
               </div>
 
-                <div className="space-y-4">
-                  <Typography variant="h5">Additional Benefits</Typography>
-                  <div className="space-y-3">
-                {plan.additionalBenefits?.map((benefit) => (
-                      <div
-                        key={benefit._id || benefit.title}
-                        className="flex items-start gap-3 rounded-lg bg-orange-50 p-4"
-                      >
-                        <Shield className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
-                        <div>
-                          <Typography variant="body-small">{benefit.title}</Typography>
-                          <Typography variant="table">{benefit.description}</Typography>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              
+              <div className="pt-16">
+                <Button
+                type="submit"
+                  className="w-full bg-primary text-lg py-6"
+                  onClick={handlePurchase}
+                  disabled={isPurchasing}
+                >
+                  {isPurchasing ? "Processing..." : "Continue to Checkout"}
+                </Button>
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="p-6 bg-white box-shadow border rounded-lg shadow-lg">
+        {/* <div className="p-6 bg-white box-shadow border rounded-lg shadow-lg">
           <Typography variant="h5">Plan Summary</Typography>
           <div className="flex flex-wrap items-center justify-around gap-4 mt-4">
             <div className="grid px-6 py-3 gap-1 items-center justify-center box-shadow rounded-md shadow">
@@ -395,7 +378,7 @@ const PlansDetail = () => {
               </Typography>
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
     </div>
   );

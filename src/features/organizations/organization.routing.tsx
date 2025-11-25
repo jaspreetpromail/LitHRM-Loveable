@@ -30,12 +30,10 @@ export const organizationRoutes = [
   {
     path: Paths.ORGANIZATION_SIGNUP,
     element: <SignUpPage />,
-    // layout: AuthLayout,
-    // guard: (user: UserModel, isAuthenticated: boolean) => !isAuthenticated && !user,
     redirectRoute: Paths.LOGIN,
   },
   {
-    path: Paths.PLANS,
+    path: Paths.ORGANIZATION_PLANS,
     element: <PlansPage />,
     redirectRoute: Paths.LOGIN,
   },

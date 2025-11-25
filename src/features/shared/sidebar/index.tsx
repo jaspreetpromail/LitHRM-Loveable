@@ -347,7 +347,7 @@ const SUPER_ADMIN_TABS = [
     name: 'permission',
     icon: permissionIcon,
   },
-  {
+  { 
     path: Paths.PLANS,
     title: 'Plans',
     extras: false,

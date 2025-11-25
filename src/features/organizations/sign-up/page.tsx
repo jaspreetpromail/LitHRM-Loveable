@@ -72,7 +72,6 @@ const SignUp = () => {
       console.log(payload);
 
       const response = await create<SignUpInput, SignUpResponse>("/organizations/signUp", {
-        // authMethod: "email",
         fullName: payload.fullName,
         email: payload.email,
         hostName: payload.hostName,
@@ -178,13 +177,18 @@ const SignUp = () => {
               >
                 Host Name
               </Typography>
-              <input
-                id="hostName"
-                type="text"
-                placeholder="host.example.com"
-                className="mt-2 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-xs text-gray-900 shadow-sm focus:border-primary focus:outline-none"
-                {...register("hostName")}
-              />
+              <div className="relative mt-2">
+                <input
+                  id="hostName"
+                  type="text"
+                  placeholder="host.example.com"
+                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 pr-20 text-xs text-gray-900 shadow-sm focus:border-primary focus:outline-none"
+                  {...register("hostName")}
+                />
+                <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-xs font-medium text-gray-500">
+                  IntelHRM
+                </span>
+              </div>
               {errors.hostName && (
                 <Typography variant="table" className="mt-1 text-xs text-red-500">
                   {errors.hostName.message}
