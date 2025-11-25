@@ -96,12 +96,12 @@ const Plans = () => {
           {plans.map((plan) => (
             <div
               key={plan.id}
-              className="relative rounded-2xl border-2 text-left transition-all hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#f55734] focus:ring-offset-2 border-gray-100 bg-white shadow-lg"
+              className="relative rounded-2xl border-2 text-left transition-all hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-[#f55734] focus:ring-offset-2 border-gray-100 bg-white shadow-lg"
               onClick={() => {
                 console.log(`Selected plan: ${plan.id}`);
               }}
             >
-              <div className="p-6">
+              <div className="p-6 flex h-full flex-col">
                 <div className="mb-6">
                   <Typography variant="h4" className="font-bold text-gray-900">
                     {plan.name}
@@ -122,16 +122,16 @@ const Plans = () => {
                   </div>
                 </div>
 
-                <ul className="space-y-3">
+                <div className="space-y-3 flex-1">
                   {(plan.features ?? []).map((feature, index) => (
-                    <li key={index} className="flex items-start">
+                    <div key={index} className="flex items-start">
                       <Check className="h-5 w-5 flex-shrink-0 text-green-500 mr-2 mt-0.5" />
                       <Typography variant="body-small" className="text-gray-700">
                         {feature}
                       </Typography>
-                    </li>
+                    </div>
                   ))}
-                </ul>
+                </div>
                 <Button 
                   onClick={() => {
                     setLoadingPlanId(plan.id);
@@ -141,7 +141,7 @@ const Plans = () => {
                     });
                   }}
                   disabled={loadingPlanId === plan.id}
-                  className="mt-8 w-full rounded-lg px-4 py-4 text-center text-sm font-medium bg-gray-100 text-gray-700 hover:bg-primary hover:text-white"
+                  className="mt-4 w-full rounded-lg px-4 py-4 text-center text-sm font-medium bg-gray-100 text-gray-700 hover:bg-primary hover:text-white"
                 >
                   {loadingPlanId === plan.id ? (
                     <>
@@ -149,7 +149,7 @@ const Plans = () => {
                     </>
                   ) : (
                     'Choose Plan'
-                  )}
+                  )} 
                 </Button>
               </div>
             </div>
@@ -157,7 +157,7 @@ const Plans = () => {
         </div>
 
         {/* Trial Card */}
-        {!isYearly && (
+        {/* {!isYearly && (
           <div className="mb-12 bg-white mt-8 rounded-2xl border box-shadow shadow-sm border-gray-100 overflow-hidden">
             <div className="p-6 sm:p-8">
               <div className="flex flex-col md:flex-row md:items-center justify-between">
@@ -190,7 +190,7 @@ const Plans = () => {
               </div>
             </div>
           </div>
-        )}
+        )} */}
       </div>
     </div>
   );
