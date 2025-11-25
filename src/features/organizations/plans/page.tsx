@@ -1,11 +1,11 @@
 import { Typography } from "@/components/common/typography";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Paths } from "@/constants";
 import { get } from "@/http/generic-api";
-import { Check, GiftIcon } from "lucide-react";
+import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Paths } from "@/constants";
 
 type Plan = {
   id: string;

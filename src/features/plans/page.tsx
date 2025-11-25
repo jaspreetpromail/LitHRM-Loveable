@@ -32,7 +32,6 @@ const plans = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const { expanded } = useSidebarStore();
   const { onDialogChange, dialogs } = useDialogStore();
-  const { goToRoute } = useRouteNavigator();
 
   const onSearch = (value: string) => {
     if (value === 'All') {

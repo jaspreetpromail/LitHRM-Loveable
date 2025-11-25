@@ -77,15 +77,6 @@ const SettingsPage = () => {
           )}
         >
           <div className="p-4 md:p-6 space-y-4 h-full overflow-y-auto no-scrollbar">
-            {/* <div className="flex justify-between items-center md:hidden mb-4">
-              <Typography variant="h5" className="font-medium">
-                Settings
-              </Typography>
-              <button onClick={() => setSidebarOpen(false)}>
-                <X className="h-5 w-5" />
-              </button>
-            </div> */}
-
             <div className="space-y-2">
               {sidebarItems
                 .filter((item) =>

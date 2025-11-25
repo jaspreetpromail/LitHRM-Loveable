@@ -53,6 +53,7 @@ export const Paths = {
   PROJECTS: '/projects',
   PROJECTS_DETAILS: '/projects/:id', 
   CATEGORIES: '/administrator/categories',
+  PLANS: '/administrator/plans',
   RATING_MANAGEMENT: '/administrator/rating-management',
   ADD_DEPARTMENT: '/administrator/department/add-department',
   ADD_EMPLOYEE: '/employees/add-employee',
@@ -63,7 +64,7 @@ export const Paths = {
   CUSTOMIZATION: '/administrator/Customization',
   ORGANIZATION_SIGNUP: '/organization/signup',
   VERIFY_ACCOUNT: '/organization/verify-account',
-  PLANS: '/organization/plans',
+  ORGANIZATION_PLANS: '/organization/plans',  
   PLAN_DETAILS: '/organizations/plans-detail/:id',
 
   //employe rotes
