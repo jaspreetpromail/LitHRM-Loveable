@@ -37,7 +37,7 @@ type EmployeeDetailsValues = {
   img?: string;
 };
 
-const EmployeeProfileTab = () => {
+const Profile = () => {
   const [avatar, setAvatar] = useState('');
   const [employee, setEmployee] = useState<IEmployee | null>(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -46,7 +46,6 @@ const EmployeeProfileTab = () => {
   const user = useAuthStore((store) => store.user);
   const updateAuthUser = useAuthStore((store) => store.update);
   const [searchParams] = useSearchParams();
-
   const form = useForm<EmployeeDetailsValues>({
     defaultValues: {
       fullName: '',
@@ -75,11 +74,6 @@ const EmployeeProfileTab = () => {
   const [cropArea, setCropArea] = useState<any>(null);
 
   const onCropComplete = (_: any, croppedAreaPixels: any) => setCropArea(croppedAreaPixels);
-
-  // const onMediaLoaded = (media: { naturalWidth: number; naturalHeight: number }) => {
-  //   const size = Math.min(media.naturalWidth, media.naturalHeight);
-  //   setCropArea({ x: 0, y: 0, width: size, height: size });
-  // };
 
   const handleRemoveImage = async () => {
     try {
@@ -413,4 +407,4 @@ const EmployeeProfileTab = () => {
   );
 };
 
-export default EmployeeProfileTab;
+export default Profile;

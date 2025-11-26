@@ -34,9 +34,9 @@ const PermissionsVerification = () => {
   };
 
   useEffect(() => {
-    if (user && user?.role?.code !== 'SUPER_ADMIN') {
+    // if (user && user?.role?.code !== 'SUPER_ADMIN') {
       fetchPermissions();
-    }
+    // }
   }, [user]);
 
   if (loading) return <CheckingPermissions />;

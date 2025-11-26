@@ -3,7 +3,7 @@ export interface IPermission {
   name: string;
   route: string;
   createdAt: string;
-  updatedAt: string;
+  updatedAt: string; 
   module: string;
   key: string;
   label: string;
