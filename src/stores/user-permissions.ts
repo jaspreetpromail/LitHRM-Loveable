@@ -17,7 +17,7 @@ type State = {
 export const useUserPermissionsStore = create(
   devtools(
     persist(
-      immer<State>((set, get) => ({
+      immer<State>((set, get) => ({ 
         permissions: [],
         role: null,
         isAdminView: true,

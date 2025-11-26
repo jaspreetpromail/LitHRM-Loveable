@@ -18,7 +18,7 @@ export const useRefetchPermissions = () => {
       if (response) {
         setPermissions(response.items);
       }
-
+ 
       if (redirectRoute) {
         window.location.href = redirectRoute;
       }
