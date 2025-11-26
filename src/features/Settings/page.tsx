@@ -5,10 +5,11 @@ import { useUserPermissionsStore } from '@/stores/user-permissions';
 import cn from '@/utils/cn';
 import { Fragment, useState } from 'react';
 import Header, { HeaderPageTitle } from '../shared/header';
-import EmployeeProfileTab from './component/employee-profile';
+import EmployeeProfileTab from './component/profile';
 import NotificationSettingTab from './component/notification-setting';
 import SecurityTab from './component/security';
 import PaymentMethodTab from './component/payment-method';
+import Profile from './component/profile';
 
 
 const SettingsPage = () => {
@@ -111,7 +112,7 @@ const SettingsPage = () => {
         {/* Tab Content */}
         <div className="flex-1 overflow-y-auto">
           <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6">
-            {activeTab === 'My Profile' && <EmployeeProfileTab />}
+            {activeTab === 'My Profile' && <Profile />}
             {activeTab === 'Notifications' && <NotificationSettingTab />}
             {activeTab === 'Security' && <SecurityTab />}
             {activeTab === 'Payment Method' && <PaymentMethodTab />}
