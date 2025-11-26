@@ -168,10 +168,10 @@ const PaymentMethodTab = () => {
       <div className="grid gap-6 md:grid-cols-2 mb-6">
         <Card>
           <div className="flex justify-between items-center">
-            <Typography variant="body" className="font-semibold p-4">
+            <Typography variant="body" className="font-semibold p-4 pt-4">
               Paymont methods for your team: personal
             </Typography>
-            <LoadingButton className="text-black bg-gray-100 border mx-6 mb-4">+ Add Method</LoadingButton>
+            <LoadingButton className="text-black bg-gray-100 border mx-6 mb-4 mt-4">+ Add Methodddd</LoadingButton>
           </div>
           <CardContent className="space-y-4 py-0">
             <div className="rounded-lg border p-4">
@@ -233,7 +233,7 @@ const PaymentMethodTab = () => {
             <Typography variant="body" className="font-semibold p-4">
               Billing details
             </Typography>
-            <LoadingButton className="text-black bg-gray-100 border mx-6">Edit details</LoadingButton>
+            <LoadingButton className="text-black bg-gray-100 border mx-6 mt-2">Edit details</LoadingButton>
           </div>
           <CardContent>
             <div className="space-y-4">
