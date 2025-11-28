@@ -12,12 +12,12 @@
 </head>
 <body class="min-h-screen font-['Inter',sans-serif] text-slate-900">
   <header class="relative overflow-hidden px-4 py-6 sm:px-8">
-    <div class="mx-auto w-full max-w-[1400px]">
+    <div class="mx-auto rounded w-full max-w-[1600px]">
       <div class="relative mb-12 flex items-center justify-center">
-        <div class="flex w-full flex-col gap-4 rounded-full bg-white/90 p-2 pl-6 border shadow-lg backdrop-blur-sm lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex w-full flex-col gap-4 rounded-lg sm:rounded-sm md:rounded-full bg-white/90 p-2 pl-6 border shadow-lg backdrop-blur-sm lg:flex-row lg:items-center lg:justify-between">
           <div class="text-center text-lg py-4 font-semibold text-slate-900 lg:text-left">IntelHRM</div>
-          <nav class="flex flex-wrap items-center justify-center gap-4 text-sm text-slate-500" aria-label="Primary">
-            <a href="#home" class="rounded-full px-4 py-4 font-medium text-slate-900 shadow-sm ring-1 ring-slate-100">Home</a>
+          <nav class="flex flex-col items-center justify-center gap-4 text-sm text-slate-500 sm:flex-row sm:gap-8 lg:flex-row lg:items-center lg:justify-between">
+            <a href="#home" class="rounded-full px-4 py-4 font-mediul m text-slate-900 shadow-sm ring-1 ring-slate-100">Home</a>
             <a href="#hiring" class="rounded-full px-4 py-4 transition hover:text-slate-900">Hiring</a>
             <a href="#people" class="rounded-full px-4 py-4 transition hover:text-slate-900">People</a>
             <a href="#salary" class="rounded-full px-4 py-4 transition hover:text-slate-900">Salary</a>
@@ -26,28 +26,32 @@
           <a href="/organization/signup" class="mx-auto inline-flex items-center justify-center rounded-full bg-orange-500 px-8 py-4 text-sm font-semibold text-white shadow-md transition hover:bg-orange-600 lg:mx-0">Sign Up</a>
         </div>
       </div>
-
-      <div class="grid items-center justify-center gap-10 text-center pt-20">
-        <div class="mx-auto flex max-w-7xl flex-col items-center justify-center gap-6 text-center space-y-6">
-          <h1 class="w-full max-w-7xl text-4xl leading-tight text-slate-900 sm:text-5xl lg:text-6xl xl:text-7xl">
+    </div>
+    
+     <div class="grid items-center justify-center gap-10 text-center pt-20">
+        <div class="mx-auto flex max-w-[1600px] flex-col items-center justify-center gap-6 text-center space-y-4">
+          <h1 class="w-full text-4xl leading-tight text-slate-900 sm:text-5xl lg:text-6xl xl:text-7xl">
             Revolutionize HR Workflows with Intelligence Automation
           </h1>
           <p class="text-base max-w-4xl text-slate-500 sm:text-lg">
             Automate repetitive HR tasks, boost productivity, enhance decision-making, and streamline processes with powerful AI tools.
           </p>
-          <div class="w-full max-w-7xl rounded-3xl border border-slate-200 bg-white/80 p-3 shadow-xl">
-            <div class="overflow-hidden rounded-2xl border border-slate-100">
+           <button class="rounded-full bg-orange-500 px-6 py-4 text-lg text-white shadow-md transition hover:bg-orange-600">
+            Request a Demo
+          </button>
+          <div class="w-full max-w-[1400px] max-h-[950px] rounded-3xl border border-slate-200 bg-white/80 p-3 shadow-xl">
+            <div class="overflow-hidden rounded-2xl max-h-[850px] border border-slate-100">
               <img src="https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?auto=format&fit=crop&w=1200&q=80" alt="HR analytics dashboard mockup on a tablet" loading="lazy" class="h-full w-full object-cover" />
             </div>
           </div>
         </div>
       </div>
-    </div>
   </header>
 
   <main class="mx-auto w-full max-w-[1500px] px-4 py-16 sm:px-6 lg:px-8 pt-24">
-    <section class="text-center">
-        <div class="text-center items-center space-y-6 flex flex-col">
+    <section class="text-left">
+        <div class="text-left items-left space-y-6 flex flex-col max-w-2xl">
+      <p class="mt-4 max-w-2xl text-base text-slate-500 sm:text-lg">WHY CHOOSE US</p>
       <h2 class="text-3xl text-slate-900 sm:text-4xl lg:text-6xl">Why Smart Companies Choose IntelHRM</h2>
        <p class="text-base max-w-4xl text-slate-500 sm:text-lg">
          IntelHRM simplifies HR with AI-powered tools that boost efficiency, accuracy, and employee satisfaction-effortlessly.
@@ -123,8 +127,8 @@
 
     <section class="mt-24 flex flex-col items-center text-center px-4 sm:px-6 space-y-6">
             <p class="mt-4 max-w-4xl text-base text-slate-500 sm:text-lg">PRICING PLAN</p>
-            <h2 class="mt-3 text-4xl text-slate-900 sm:text-4xl lg:text-6xl">Affordable Pricing Plans For Every Business Size</h2>
-            <p class="mt-4 max-w-4xl text-base text-slate-500 sm:text-lg">
+            <h2 class="mt-3 text-4xl max-w-4xl text-slate-900 sm:text-4xl lg:text-6xl">Affordable Pricing Plans For Every Business Size</h2>
+            <p class="mt-4 max-w-2xl text-base text-slate-500 sm:text-lg">
               We offer tailored plans to fit businesses of all sizes. Whether you are just starting or scaling, we have you covered.
             </p>
       <div class="pt-8 grid w-full max-w-[1500px] gap-10 lg:grid-cols-2">
@@ -177,11 +181,25 @@
         </article>
       </div>
     </section>
-
-  </main>
+        <section class="mt-24 flex flex-col items-left text-left px-4 sm:px-6 space-y-6">
+          <div class="flex flex-col lg:flex-row gap-20">
+          <div class="overflow-hidden rounded-2xl border border-slate-100">
+              <img src="https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?auto=format&fit=crop&w=1200&q=80" alt="HR analytics dashboard mockup on a tablet" loading="lazy" class="h-full w-full object-cover" />
+          </div>
+          <div>
+           <p class="mt-4 max-w-2xl text-base text-slate-500 sm:text-lg">FUTURE OF HR MANAGEMENT</p>
+           <h2 class="mt-3 text-4xl max-w-7xl text-slate-900 sm:text-4xl lg:text-6xl">Ready to simplify your HR operations with the power of AI?</h2>
+           <p class="mt-4 max-w-2xl text-base text-slate-500 sm:text-lg">Let our intelligent system help you hire faster, track performance smarter, and manage your team effortlessly.</p>
+           <button class="rounded-full bg-orange-500 mt-4 px-6 py-4 text-lg text-white shadow-md transition hover:bg-orange-600">
+              Start Your Free Trail Today
+            </button>
+           </div>
+           </div>
+        </section>
+     </main>
 
   <footer class="mt-24 px-4 py-16 sm:px-8">
-    <div class="mx-auto flex w-full gap-48 text-left">
+    <div class="mx-auto flex flex-col md:flex-row w-full gap-48 text-left">
         <div>
       <div class="space-y-4">
         <p class="text-5xl font-bold text-slate-900">IntelHRM</p>

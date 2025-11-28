@@ -1,6 +1,8 @@
 import { Typography } from "@/components/common/typography";
 import { Button } from "@/components/ui/button";
+import { Constants } from "@/constants";
 import { create, getById } from "@/http/generic-api";
+import axios from "axios";
 import { ArrowLeft, HardDrive, HeadphonesIcon, SaveIcon, Shield, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
@@ -55,6 +57,24 @@ interface PlanPurchaseRequest {
 
 interface PlanPurchaseResponse {
   shortUrl?: string;
+  subscriptionId?: string;
+}
+
+interface VerifyPaymentRequest {
+  razorpayPaymentId: string;
+  razorpaySubscriptionId: string;
+  razorpaySignature: string;
+
+}
+
+interface VerifyPaymentResponse {
+  status: string;
+}
+
+interface PaymentResponse {
+  razorpay_payment_id: string;
+  razorpay_subscription_id: string;
+  razorpay_signature: string;
 }
 
 const PlansDetail = () => {
@@ -112,14 +132,14 @@ const PlansDetail = () => {
   const userAccessDisplay = maxUsers ? `Up to ${maxUsers} users` : "-";
 
 
-  const handlePurchase = async () => {    
+
+  const handlePurchase = async () => {
     if (!planId) {
       toast.error("Missing plan selection. Please go back and choose a plan again.");
       return;
     }
 
     const organizationId = sessionStorage.getItem("organizationId");
-    console.log('organizationId:', organizationId);
     if (!organizationId) {
       console.log('Missing organizationId');
       toast.error("Missing organization details. Please restart the signup process.");
@@ -128,19 +148,52 @@ const PlansDetail = () => {
 
     console.log('Initiating purchase with:', { planId, organizationId });
     setIsPurchasing(true);
-    
+
     try {
       const response = await create<PlanPurchaseRequest, PlanPurchaseResponse>("/plans/purchase", {
         organizationId,
         planId,
         paymentMethod: "card",
       });
-      
-      if (response?.shortUrl) {
-        console.log('Redirecting to:', response.shortUrl);
-        window.location.href = response.shortUrl;
-        return;
-      }
+      const subscriptionId = response.subscriptionId;
+
+      const options = {
+        key: Constants.RAZORPAY_KEY_ID,
+        subscription_id: subscriptionId,
+        name: "LITCODE",
+        description: "Monthly Subscription",
+        handler: async function (response: PaymentResponse) {
+          console.log("Razorpay handler response", response);
+
+          const verify = await create<VerifyPaymentRequest, VerifyPaymentResponse>("/subscriptions/verifyPayment", {
+            razorpayPaymentId: response.razorpay_payment_id,
+            razorpaySubscriptionId: response.razorpay_subscription_id,
+            razorpaySignature: response.razorpay_signature,
+          });
+
+          // console.log("verify", verify);
+
+          if (verify.status === "success") {
+            alert("Payment verified successfully")
+            window.location.href = "/login";
+          } else {
+            // window.location.href = "/organization/plans";
+            alert("Payment verification failed")
+          }
+        },
+        modal: {
+          ondismiss: function () {
+            window.location.href = "/organization/plans";
+          },
+        },
+        theme: {
+          color: "#3399cc",
+        },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.open();
+
     } catch (error: any) {
       console.error("Failed to initiate plan purchase:", error);
     } finally {
@@ -149,7 +202,7 @@ const PlansDetail = () => {
   };
 
   console.log('planId:', planId);
-  
+
   if (!planId) {
     return (
       <div className="min-h-screen bg-background p-8 flex items-center justify-center">
@@ -158,7 +211,7 @@ const PlansDetail = () => {
           <Typography variant="body-small">
             We couldn&apos;t locate the plan you&apos;re looking for. Please go back and select a plan to view its details.
           </Typography>
-         <Button onClick={() => navigate("/organization/plans")}>Back to Plans</Button>
+          <Button onClick={() => navigate("/organization/plans")}>Back to Plans</Button>
         </div>
       </div>
     );
@@ -182,7 +235,7 @@ const PlansDetail = () => {
           <Typography variant="body-small">
             We couldn&apos;t locate the plan you&apos;re looking for. Please go back and select a plan to view its details.
           </Typography>
-         <Button onClick={() => navigate("/organization/plans")}>Back to Plans</Button>
+          <Button onClick={() => navigate("/organization/plans")}>Back to Plans</Button>
         </div>
       </div>
     );
@@ -191,15 +244,15 @@ const PlansDetail = () => {
   return (
     <div className="min-h-screen p-8">
       <div className="mx-auto max-w-5xl space-y-6 animate-fade-in">
-       <Button
-         className="mb-4 w-fit bg-white hover:bg-gray-50 text-black"
-         onClick={() => navigate("/organization/plans")}
-       >
-        <Typography variant="body-small" className="inline-flex hover:text-primary items-center">
-        <ArrowLeft className="mr-2 h-4 w-4 hover:text-primary" />
-          Back to Plans
-        </Typography>
-    </Button>
+        <Button
+          className="mb-4 w-fit bg-white hover:bg-gray-50 text-black"
+          onClick={() => navigate("/organization/plans")}
+        >
+          <Typography variant="body-small" className="inline-flex hover:text-primary items-center">
+            <ArrowLeft className="mr-2 h-4 w-4 hover:text-primary" />
+            Back to Plans
+          </Typography>
+        </Button>
 
         <div className="text-center mb-8">
           <Typography variant="h2" className="font-semibold text-gray-900">
@@ -312,8 +365,8 @@ const PlansDetail = () => {
                     <Typography variant="body">
                       {plan.priceBreakdown?.subtotal && plan.priceBreakdown?.gstPercent
                         ? formatCurrency(
-                            (plan.priceBreakdown.subtotal * plan.priceBreakdown.gstPercent) / 100
-                          )
+                          (plan.priceBreakdown.subtotal * plan.priceBreakdown.gstPercent) / 100
+                        )
                         : "-"}
                     </Typography>
                   </li>
@@ -336,7 +389,7 @@ const PlansDetail = () => {
 
               <div className="pt-16">
                 <Button
-                type="submit"
+                  type="submit"
                   className="w-full bg-primary text-lg py-6"
                   onClick={handlePurchase}
                   disabled={isPurchasing}
