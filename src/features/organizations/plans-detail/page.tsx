@@ -68,7 +68,10 @@ interface VerifyPaymentRequest {
 }
 
 interface VerifyPaymentResponse {
-  status: string;
+ status: string;
+ isSuccess: boolean;
+ message?: string;
+ data?: unknown;
 }
 
 interface PaymentResponse {
@@ -165,20 +168,25 @@ const PlansDetail = () => {
         handler: async function (response: PaymentResponse) {
           console.log("Razorpay handler response", response);
 
-          const verify = await create<VerifyPaymentRequest, VerifyPaymentResponse>("/subscriptions/verifyPayment", {
-            razorpayPaymentId: response.razorpay_payment_id,
-            razorpaySubscriptionId: response.razorpay_subscription_id,
-            razorpaySignature: response.razorpay_signature,
-          });
+          try {
+            const verify = await create<VerifyPaymentRequest, string>("/subscriptions/verifyPayment", {
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpaySubscriptionId: response.razorpay_subscription_id,
+              razorpaySignature: response.razorpay_signature,
+            });
 
-          // console.log("verify", verify);
+            console.log("verify", verify);
 
-          if (verify.status === "success") {
-            alert("Payment verified successfully")
-            window.location.href = "/login";
-          } else {
-            // window.location.href = "/organization/plans";
-            alert("Payment verification failed")
+            if (verify?.includes("verified")) {
+              window.location.href = "/";
+            } 
+            else if (verify?.includes("failed")) {
+              window.location.href = "/organization/plans";
+            }
+
+          } catch (error) {
+            console.log("payment verify api error", error);
+            window.location.href = "/organization/plans";
           }
         },
         modal: {
