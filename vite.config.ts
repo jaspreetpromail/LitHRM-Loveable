@@ -9,6 +9,7 @@ export default defineConfig(({ mode }) => {
   return {
     define: {
       'process.env.VITE_API_URL': JSON.stringify(env.VITE_API_URL),
+      'process.env.VITE_RAZORPAY_KEY_ID': JSON.stringify(env.VITE_RAZORPAY_KEY_ID),
     },
 
     plugins: [react()],
