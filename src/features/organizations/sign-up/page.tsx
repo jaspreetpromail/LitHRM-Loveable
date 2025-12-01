@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import VerifyAccount from "./components/verify-account";
+import { Eye, EyeOff } from "lucide-react";
 
 const Schema = z.object({
   fullName: z.string().min(1, "Full name is required"),
@@ -25,6 +26,7 @@ export type SignUpInput = z.infer<typeof Schema>;
 const SignUp = () => {
   const [showVerify, setShowVerify] = useState(false);
   const [authTokenId, setAuthTokenId] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -217,27 +219,42 @@ const SignUp = () => {
               )}
             </div>
 
-            <div>
+           <div>
               <Typography
                 variant="body-small"
                 className="font-medium text-gray-700"
               >
                 Password
               </Typography>
-              <input
-                id="password"
-                type="password"
-                placeholder="••••••••"
-                autoComplete="new-password"
-                className="mt-2 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-xs text-gray-900 shadow-sm focus:border-primary focus:outline-none"
-                {...register("password")}
-              />
-              {!errors.password && (<Typography
-                variant="table"
-                className="mt-1 text-xs text-gray-500"
-              >
-                Must be at least 8 characters long
-              </Typography>)}
+              <div className="relative mt-2">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="••••••••"
+                  autoComplete="new-password"
+                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 pr-10 text-xs text-gray-900 shadow-sm focus:border-primary focus:outline-none"
+                  {...register("password")}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-gray-700"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+              {!errors.password && (
+                <Typography
+                  variant="table"
+                  className="mt-1 text-xs text-gray-500"
+                >
+                  Must be at least 8 characters long
+                </Typography>
+              )}
               {errors.password && (
                 <Typography variant="table" className="mt-1 text-xs text-red-500">
                   {errors.password.message}
