@@ -53,6 +53,48 @@ const PaymentMethodTab = () => {
     { date: 'Sep 1, 2025', description: 'Additional storage - 1TB', amount: '₹1,199', status: 'Pending' },
   ];
 
+  const summaryCards = [
+    {
+      title: 'Total Spent (2025)',
+      value: '₹10,344',
+      change: '+12% from last year',
+      Icon: CreditCard,
+    },
+    {
+      title: 'Invoices This Year',
+      value: '24',
+      change: '7 pending',
+      Icon: FileText,
+    },
+    {
+      title: 'Next Payment',
+      value: '₹500',
+      change: 'Due Dec 13, 2025',
+      Icon: CalendarIcon,
+    },
+    {
+      title: 'Active Subscriptions',
+      value: '2',
+      change: 'All paid up to date',
+      Icon: CheckCircle2,
+    },
+  ];
+
+  const getSummaryIconStyle = (index: number) => {
+    switch (index) {
+      case 0:
+        return { bg: '#eef2ff', color: '#554de9ff' };
+      case 1:
+        return { bg: '#fff4e5', color: '#fb8029ff' };
+      case 2:
+        return { bg: '#ecfdf5', color: '#1ebc45ff' };
+      case 3:
+        return { bg: '#e0f2fe', color: '#0b93d2ff' };
+      default:
+        return { bg: '#f4f4f5', color: '#6b7280' };
+    }
+  };
+
   return (
     <div>
       <div className="mb-6">
@@ -66,16 +108,16 @@ const PaymentMethodTab = () => {
 
       {/* Summary Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
-        {[
-          { title: 'Total Spent (2025)', value: '₹10,344', change: '+12% from last year', Icon: <CreditCard /> },
-          { title: 'Invoices This Year', value: '24', change: '7 pending', Icon: <FileText /> },
-          { title: 'Next Payment', value: '₹500', change: 'Due Dec 13, 2025', Icon: <CalendarIcon /> },
-          { title: 'Active Subscriptions', value: '2', change: 'All pade up to date', Icon: <CheckCircle2 /> },
-        ].map((item, index) => (
-          <Card key={index} className="bg-card mt-2">
-            <div className="bg-blue-100 text-blue-500 h-8 w-8 p-1.5 ml-6 mt-4 rounded-lg flex items-center justify-center">
-              {item.Icon}
-            </div>
+        {summaryCards.map(({ Icon, ...item }, index) => {
+          const { bg, color } = getSummaryIconStyle(index);
+          return (
+            <Card key={index} className="bg-card mt-2">
+              <div
+                className="h-8 w-8 p-1.5 ml-6 mt-4 rounded-lg flex items-center justify-center"
+                style={{ backgroundColor: bg }}
+              >
+                <Icon className="h-5 w-5" style={{ color }} />
+              </div>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm text-gray-500">{item.title}</CardTitle>
             </CardHeader>
@@ -86,7 +128,8 @@ const PaymentMethodTab = () => {
               </Typography>
             </CardContent>
           </Card>
-        ))}
+          );
+        })}
       </div>
 
       <Typography variant="body" className="font-semibold mb-3">
@@ -108,8 +151,8 @@ const PaymentMethodTab = () => {
           </div>
           <div>
             <div className="flex">
-              <div className="bg-yellow-100 m-4 h-12 w-12 rounded-lg flex items-center justify-center">
-                <img src="/images/crown.svg" className="h-8 w-8" alt={subscription.title} />
+              <div className="bg-primary/10 m-4 h-12 w-12 rounded-lg flex items-center justify-center">
+                <img src="/images/crown.svg" className="h-8 w-8 text-primary" alt={subscription.title} />
               </div>
               <CardContent className="grid space-y-4 p-4">
                 <div className="flex gap-2 items-center">
@@ -154,7 +197,7 @@ const PaymentMethodTab = () => {
             <LoadingButton
               className={`${
                 subscription.buttonText === 'Reactivate'
-                  ? 'bg-blue-500 text-white hover:bg-blue-600'
+                  ? 'bg-primary'
                   : 'bg-gray-100 text-black hover:bg-gray-200'
               } border mx-4 mb-4 transition-colors`}
             >
@@ -168,17 +211,17 @@ const PaymentMethodTab = () => {
       <div className="grid gap-6 md:grid-cols-2 mb-6">
         <Card>
           <div className="flex justify-between items-center">
-            <Typography variant="body" className="font-semibold p-4">
+            <Typography variant="body" className="font-semibold p-4 pt-4">
               Paymont methods for your team: personal
             </Typography>
-            <LoadingButton className="text-black bg-gray-100 border mx-6 mb-4">+ Add Method</LoadingButton>
+            <LoadingButton className="text-black bg-gray-100 border mx-6 mb-4 mt-4">+ Add Methodddd</LoadingButton>
           </div>
           <CardContent className="space-y-4 py-0">
             <div className="rounded-lg border p-4">
               <div className="flex justify-between items-center">
                 <div className="flex items-center space-x-4">
-                  <div className="bg-blue-100 p-2 rounded-lg">
-                    <CreditCard className="h-6 w-6 text-blue-500" />
+                  <div className="bg-primary/10 p-2 rounded-lg">
+                    <CreditCard className="h-6 w-6 text-primary" />
                   </div>
                   <div>
                     <Typography variant="body-small" className="">
@@ -193,7 +236,7 @@ const PaymentMethodTab = () => {
                     Default
                   </Typography>
                 </div>
-                <Typography variant="table" className="text-blue-500 py-1 cursor-pointer hover:underline">
+                <Typography variant="table" className="text-primary py-1 cursor-pointer hover:underline">
                   Edit
                 </Typography>
               </div>
@@ -202,8 +245,8 @@ const PaymentMethodTab = () => {
             <div className="rounded-lg border p-4">
               <div className="flex justify-between items-center">
                 <div className="flex items-center space-x-4">
-                  <div className="bg-blue-100 p-2 rounded-lg">
-                    <CreditCard className="h-6 w-6 text-blue-500" />
+                  <div className="bg-primary/10 p-2 rounded-lg">
+                    <CreditCard className="h-6 w-6 text-primary" />
                   </div>
                   <div>
                     <Typography variant="body-small">Mastercard .... 5555</Typography>
@@ -213,7 +256,7 @@ const PaymentMethodTab = () => {
                 <Typography variant="table" className="text-gray-500 py-1 cursor-pointer hover:underline">
                   Set Default
                 </Typography>
-                <Typography variant="table" className="text-blue-500 py-1 cursor-pointer hover:underline">
+                <Typography variant="table" className="text-primary py-1 cursor-pointer hover:underline">
                   Edit
                 </Typography>
               </div>
@@ -233,7 +276,7 @@ const PaymentMethodTab = () => {
             <Typography variant="body" className="font-semibold p-4">
               Billing details
             </Typography>
-            <LoadingButton className="text-black bg-gray-100 border mx-6">Edit details</LoadingButton>
+            <LoadingButton className="text-black bg-gray-100 border mx-6 mt-2">Edit details</LoadingButton>
           </div>
           <CardContent>
             <div className="space-y-4">
@@ -299,8 +342,8 @@ const PaymentMethodTab = () => {
               {paymentHistory.map((payment, index) => (
                 <TableRow key={index} className="px-0">
                   <TableCell className="flex items-center px-0">
-                    <div className="bg-yellow-100 m-4 h-9 w-9 rounded-lg flex items-center justify-center">
-                      <img src="/images/crown.svg" className="h-5 w-5" />
+                    <div className="bg-primary/10 m-4 h-9 w-9 rounded-lg flex items-center justify-center">
+                      <img src="/images/crown.svg" className="h-5 w-5 text-primary" />
                     </div>
                     {payment.description}
                   </TableCell>
@@ -309,8 +352,8 @@ const PaymentMethodTab = () => {
                     <Badge
                       className={
                         payment.status === 'Pending'
-                          ? 'bg-yellow-100 hover:bg-yellow-200 text-yellow-600'
-                          : 'bg-green-100 hover:bg-green-200 text-green-600'
+                          ? 'bg-yellow-100 hover:bg-yellow-200 text-yellow-500'
+                          : 'bg-green-100 hover:bg-green-200 text-green-500'
                       }
                     >
                       {payment.status}
@@ -319,8 +362,8 @@ const PaymentMethodTab = () => {
                   <TableCell>{payment.amount}</TableCell>
 
                   <TableCell className="text-right px-0">
-                    <Button variant="ghost" size="sm" className="hover:underline text-blue-500">
-                      <FileText className="mr-2 h-4 w-4 text-blue-500" />
+                    <Button variant="ghost" size="sm" className="hover:underline text-primary">
+                      <FileText className="mr-2 h-4 w-4 text-primary" />
                       View invoice
                     </Button>
                   </TableCell>

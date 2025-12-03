@@ -2,6 +2,7 @@ export const Constants = {
   HOST: process.env.VITE_API_URL,
   API_VERSION: 'api',
   SECURITY_KEY: process.env.VITE_CRYPTO_KEY,
+  RAZORPAY_KEY_ID: process.env.VITE_RAZORPAY_KEY_ID,
 };
 
 export const Paths = {
