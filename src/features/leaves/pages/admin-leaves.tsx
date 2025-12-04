@@ -1,10 +1,10 @@
+import AppAvatar from '@/components/common/app-avatar';
 import CustomSelect from '@/components/common/custom-select';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -28,7 +28,6 @@ import DeleteLeave from '../components/delete-leave';
 import EmployeeLeaveDetails from '../components/employee-leave-detail';
 import LeaveAction from '../components/leave-action';
 import { useActionStore } from '../components/toggle-store';
-import AppAvatar from '@/components/common/app-avatar';
 
 const AdminLeaves = () => {
   const user = useAuthStore((store) => store.user);
@@ -362,11 +361,11 @@ const AdminLeaves = () => {
                                       (date) => date.date === dateUtil(leave.fromDate).format('dd-MM-yyyy'),
                                     )?.dayType || ''
                                   })`
-                                : `${dateUtil(leave?.fromDate).format('dd MMM')} (${
+                                : `${dateUtil(leave?.fromDate).format('dd MMM')} ${
                                     leave.dates?.find(
                                       (date) => date.date === dateUtil(leave.fromDate).format('dd-MM-yyyy'),
                                     )?.dayType || ''
-                                  }) - ${dateUtil(leave?.toDate).format('dd MMM')} (${
+                                  } - ${dateUtil(leave?.toDate).format('dd MMM')} (${
                                     leave.dates?.find(
                                       (date) => date.date === dateUtil(leave.toDate).format('dd-MM-yyyy'),
                                     )?.dayType || ''

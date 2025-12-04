@@ -133,6 +133,7 @@ const Salary = () => {
       setFilters({});
     };
   }, []);
+  // const dateUtil = (d: string) => dayjs.utc(d);
 
   const hasAnyActionPermission = hasPermission('salaries', 'update') || hasPermission('salaries', 'delete');
 
@@ -248,7 +249,16 @@ const Salary = () => {
                         </div>
                         <div className="flex gap-1">
                           <Typography variant="table">{dateUtil(salary?.fromDate).format('dd MMM -')}</Typography>
-                          <Typography variant="table">{dateUtil(salary?.toDate).format('dd MMM')}</Typography>
+                          <Typography variant="table">
+                            {salary?.toDate
+                              ? new Date(salary.toDate).getUTCDate().toString().padStart(2, '0') +
+                                ' ' +
+                                new Date(salary.toDate).toLocaleString('en-US', {
+                                  month: 'short',
+                                  timeZone: 'UTC',
+                                })
+                              : ''}
+                          </Typography>
                         </div>
                       </td>
 

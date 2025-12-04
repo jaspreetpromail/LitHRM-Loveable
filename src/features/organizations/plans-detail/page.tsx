@@ -64,6 +64,7 @@ interface VerifyPaymentRequest {
   razorpayPaymentId: string;
   razorpaySubscriptionId: string;
   razorpaySignature: string;
+  organizationId: string;
 
 }
 
@@ -170,6 +171,7 @@ const PlansDetail = () => {
 
           try {
             const verify = await create<VerifyPaymentRequest, string>("/subscriptions/verifyPayment", {
+              organizationId,
               razorpayPaymentId: response.razorpay_payment_id,
               razorpaySubscriptionId: response.razorpay_subscription_id,
               razorpaySignature: response.razorpay_signature,
@@ -181,13 +183,12 @@ const PlansDetail = () => {
               window.location.href = "/";
             } 
             else if (verify?.includes("failed")) {
-              window.location.href = "/organization/plans";
-            }
-
+              // window.location.href = "/organization/plans";
+            }   
           } catch (error) {
             console.log("payment verify api error", error);
-            window.location.href = "/organization/plans";
-          }
+            // window.location.href = "/organization/plans";
+          } 
         },
         modal: {
           ondismiss: function () {
