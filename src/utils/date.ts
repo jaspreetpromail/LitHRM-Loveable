@@ -208,3 +208,4 @@ export const getTotalHours = (start: string, end: string): string => {
 
   return totalHours;
 };
+

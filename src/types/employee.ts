@@ -62,6 +62,7 @@ export interface IEmployee {
   email?: string;
   esiNumber?: string;
   img?: string;
+  relievingDate?: string;
 }
 export interface IUpdate {
   userId?: string;
@@ -154,6 +155,7 @@ export interface ILeave {
   subject: string;
   leaveType: string;
   duration: string;
+  includeWeekendDays: boolean;
   organization: string;
 }
 
@@ -215,6 +217,7 @@ export interface IOfficialInfo {
   designationId?: string;
   departmentId?: string;
   reportingManager?: string;
+  relievingDate?: string | Date;
 }
 
 export interface ITaxInformation {
@@ -403,6 +406,7 @@ export interface ICreateLeave {
   leaveType?: string;
   duration?: string;
   organization?: string;
+  includeWeekendDays?: boolean;
 }
 
 export interface IAddFactor {

@@ -1,10 +1,10 @@
+import AppAvatar from '@/components/common/app-avatar';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
 import { STATUS } from '@/constants/select-options';
@@ -28,7 +28,6 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import DeleteEmployee from './components/delete-employee';
 import UploadFile from './components/uploadFIle';
-import AppAvatar from '@/components/common/app-avatar';
 
 interface IAccess {
   userId?: string;

@@ -23,6 +23,7 @@ const schema = z.object({
   designationId: z.string().min(1, 'Designation is required'),
   departmentId: z.string().min(1, 'Department is required.'),
   reportingManager: z.string().optional(),
+    relievingDate: z.union([z.string(), z.date()]).optional(),
 });
 
 export type OfficialInformationInput = z.TypeOf<typeof schema>;
@@ -41,6 +42,7 @@ const OfficialInformation = () => {
       designationId: officialInfo?.designationId || '',
       departmentId: officialInfo?.departmentId || '',
       reportingManager: officialInfo?.reportingManager || '',
+      relievingDate: officialInfo?.relievingDate || '',
     },
   });
 
@@ -180,6 +182,18 @@ const OfficialInformation = () => {
               label="Reporting Manager (optional)"
               placeholder="Select Reporting Manager"
             />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+          {id && (
+            <DateYearField
+              isMandatory={false}
+              maxYear={new Date().getFullYear() + 1}
+              formClass="w-full"
+              name="relievingDate"
+              control={form.control}
+              label="Relieving Date"
+            />
+          )}
           </div>
         </div>
 

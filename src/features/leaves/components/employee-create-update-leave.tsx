@@ -3,6 +3,7 @@ import LoadingButton from '@/components/common/loading-button';
 import SelectCustomField from '@/components/form/custom-select';
 import DateField from '@/components/form/date-field';
 import TextAreaField from '@/components/form/form-text-area';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Form, FormLabel } from '@/components/ui/form';
 import { GroupButton } from '@/components/ui/group-button';
 import { create, search, update } from '@/http/generic-api';
@@ -33,6 +34,7 @@ const Schema = z
     toDate: z.union([z.string().min(1, 'To date is required'), z.date()]),
     leaveType: z.string().min(1, 'Leave type is required'),
     description: z.string().min(1, 'description is required'),
+    includeWeekendDays: z.boolean().default(false),
     dates: z
       .array(
         daySchema.refine(
@@ -72,6 +74,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
       toDate: '',
       leaveType: '',
       description: '',
+      includeWeekendDays: false,
       dates: [],
     },
   });
@@ -92,19 +95,6 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
 
     return entities.find((item) => item?.id === leaveType) || null;
   }, [leaveType, entities]);
-
-  // const today = useMemo(() => {
-  //   const t = new Date();
-  //   t.setHours(0, 0, 0, 0);
-  //   return t;
-  // }, []);
-
-  // const isPastLeave = useMemo(() => {
-  //   if (!fromDate || !isEditTrue) return false;
-  //   const leaveStart = new Date(fromDate);
-  //   leaveStart.setHours(0, 0, 0, 0);
-  //   return leaveStart < today;
-  // }, [fromDate, isEditTrue, today]);
 
   const onSubmit: SubmitHandler<CreateLeaveInput> = async (values) => {
     const payload = {
@@ -162,7 +152,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     }
   };
 
-  const getDatesAndCount = (fromDate: string | Date, toDate: string | Date) => {
+  const getDatesAndCount = (fromDate: string | Date, toDate: string | Date, includeWeekendDays = false) => {
     const start = new Date(fromDate);
     const end = new Date(toDate);
     if (start.toDateString() === end.toDateString()) {
@@ -174,6 +164,10 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     const dates: string[] = [];
     let currentDate = start;
     while (currentDate <= end) {
+      if ((currentDate.getDay() === 0 || currentDate.getDay() === 6) && !includeWeekendDays) {
+        currentDate.setDate(currentDate.getDate() + 1);
+        continue;
+      }
       dates.push(dateUtil(currentDate).format('dd-MM-yyyy'));
       currentDate.setDate(currentDate.getDate() + 1);
     }
@@ -194,12 +188,6 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     }));
 
   useEffect(() => {
-    if (fromDate !== toDate) {
-      form.setValue('toDate', '');
-    }
-  }, [fromDate]);
-
-  useEffect(() => {
     if (!typeOfLeave || !fromDate) {
       setDaysCount(0);
       remove();
@@ -207,7 +195,8 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     }
 
     const endDate = !toDate ? fromDate : toDate;
-    const diffDays = getDatesAndCount(fromDate, endDate);
+    const includeWeekendDays = form.getValues('includeWeekendDays');
+    const diffDays = getDatesAndCount(fromDate, endDate, includeWeekendDays);
 
     setDaysCount(diffDays.daysCount);
 
@@ -221,10 +210,8 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
       };
     });
 
-    console.log(newDays);
-
     append(newDays);
-  }, [fromDate, toDate, append, remove, typeOfLeave]);
+  }, [fromDate, toDate, append, remove, typeOfLeave, form.watch('includeWeekendDays')]);
 
   useEffect(() => {
     fetchLeaveTypes();
@@ -237,6 +224,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
       toDate: data?.toDate || '',
       leaveType: data?.leaveType?.id,
       description: data?.description || '',
+      includeWeekendDays: data?.includeWeekendDays || false,
       dates:
         data?.dates?.map((d: any) => ({
           date: d.date || '',
@@ -314,7 +302,6 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                     {/* Date Label */}
                     <p className="text-sm text-gray-600 font-medium mb-2">{form.watch(`dates.${index}.date`)}</p>
 
-                    {/* Leave Type Selection */}
                     <div
                       className={`flex flex-col  items-start justify-center gap-4 ${typeOfLeave?.name == 'Short leave' ? 'hidden' : 'block'}`}
                     >
@@ -337,7 +324,6 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                       />
                     </div>
 
-                    {/* Time Selection for Half Day */}
                     {(form.watch(`dates.${index}.dayType`) === 'half' ||
                       form.watch(`dates.${index}.dayType`) === 'short') && (
                       <div className="mt-3 flex flex-col  items-start justify-center gap-4">
@@ -367,12 +353,22 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
             <div className="w-full">
               <TextAreaField
                 rows={5}
-                formClass="w-full placeholder:text-md "
+                formClass="w-full placeholder:text-md"
                 name="description"
                 control={form.control}
                 label="Description"
                 placeholder="Description"
               />
+            </div>
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="includeWeekendDays"
+                checked={form.watch('includeWeekendDays')}
+                onCheckedChange={(checked) => form.setValue('includeWeekendDays', !!checked)}
+              />
+              <label htmlFor="includeWeekendDays" className="text-sm font-medium text-gray-700">
+                Include weekends
+              </label>
             </div>
           </div>
           <div className="flex justify-center">
