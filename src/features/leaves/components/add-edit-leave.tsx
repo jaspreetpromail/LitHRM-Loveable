@@ -4,8 +4,7 @@ import SelectCustomField from '@/components/form/custom-select';
 import DateField from '@/components/form/date-field';
 import TextAreaField from '@/components/form/form-text-area';
 import SelectField from '@/components/form/select-field';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Form, FormControl, FormField, FormItem, FormLabel } from '@/components/ui/form';
+import { Form, FormLabel } from '@/components/ui/form';
 import { GroupButton } from '@/components/ui/group-button';
 import { create, search, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useEmployeeStore, useLeaveTypeStore } from '@/stores';
@@ -37,7 +36,6 @@ const Schema = z
     toDate: z.union([z.string().min(1, 'To date is required'), z.date()]),
     leaveType: z.string().min(1, 'Leave type is required'),
     description: z.string().min(1, 'description is required'),
-    includeWeekendDays: z.boolean().optional(),
     dates: z
       .array(
         daySchema.refine(
@@ -79,7 +77,6 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
       description: '',
       dates: [],
       profileId: '',
-      includeWeekendDays: false,
     },
   });
   const { control } = form;
@@ -88,7 +85,6 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
     name: 'dates' as 'dates',
   });
 
-  const includeWeekendDays = useWatch({ control: form.control, name: 'includeWeekendDays' });
   const leaveType = useWatch({ control: form.control, name: 'leaveType' });
   const fromDate = useWatch({ control: form.control, name: 'fromDate' });
   const toDate = useWatch({ control: form.control, name: 'toDate' });
@@ -103,10 +99,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
   const onSubmit: SubmitHandler<AddLeaveInput> = async (values) => {
     try {
       setLoading(true);
-      const payload = {
-        ...values,
-        organization: user?.organization?.id,
-      };
+      const payload = { ...values, organization: user?.organization?.id };
       if (isEditTrue) {
         const res = await update<ICreateLeave, ILeave>('leaves', data?.id, payload);
         if (res) {
@@ -148,7 +141,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
     }
   };
 
-  const getDatesAndCount = (fromDate: string | Date, toDate: string | Date, includeWeekendDays = false) => {
+  const getDatesAndCount = (fromDate: string | Date, toDate: string | Date) => {
     const start = new Date(fromDate);
     const end = new Date(toDate);
     if (start.toDateString() === end.toDateString()) {
@@ -160,10 +153,6 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
     const dates: string[] = [];
     let currentDate = start;
     while (currentDate <= end) {
-      if ((currentDate.getDay() === 0 || currentDate.getDay() === 6) && !includeWeekendDays) {
-        currentDate.setDate(currentDate.getDate() + 1);
-        continue;
-      }
       dates.push(dateUtil(currentDate).format('dd-MM-yyyy'));
       currentDate.setDate(currentDate.getDate() + 1);
     }
@@ -183,6 +172,11 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
       value: opt,
     }));
 
+  useEffect(() => {
+    if (fromDate !== toDate) {
+      form.setValue('toDate', '');
+    }
+  }, [fromDate]);
 
   useEffect(() => {
     if (!typeOfLeave || !fromDate) {
@@ -192,13 +186,11 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
     }
 
     const endDate = !toDate ? fromDate : toDate;
-    const diffDays = getDatesAndCount(fromDate, endDate, includeWeekendDays);
+    const diffDays = getDatesAndCount(fromDate, endDate);
 
     setDaysCount(diffDays.daysCount);
 
     remove();
-
-    console.log(diffDays);
 
     const newDays = diffDays.dates.map((date, i) => {
       return {
@@ -209,7 +201,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
     });
 
     append(newDays);
-  }, [fromDate, toDate, append, remove, typeOfLeave, includeWeekendDays]);
+  }, [fromDate, toDate, append, remove, typeOfLeave]);
 
   const empOptions = employeeEntities.map((user) => ({
     value: user.id,
@@ -247,12 +239,11 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
 
   const fillForm = (data: any) => {
     form.reset({
-      profileId: data?.profile?.id,
+      profileId: data?.profile ?.id,
       fromDate: data?.fromDate || '',
       toDate: data?.toDate || '',
-      leaveType: data?.leaveType?.id,
+      leaveType: data?.leaveType ?.id,
       description: data?.description || '',
-      includeWeekendDays: data?.includeWeekendDays || false,
       dates:
         data?.dates?.map((d: any) => ({
           date: d.date || '',
@@ -321,11 +312,12 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
                 fields.map((field, index) => (
                   <div
                     key={field.id}
-                    className={`border border-gray-200 rounded-lg p-4 mb-3 shadow-sm  ${form.watch(`dates.${index}.date`) === dateUtil(fromDate).format('dd-MM-yyyy') ||
+                    className={`border border-gray-200 rounded-lg p-4 mb-3 shadow-sm  ${
+                      form.watch(`dates.${index}.date`) === dateUtil(fromDate).format('dd-MM-yyyy') ||
                       form.watch(`dates.${index}.date`) === dateUtil(toDate).format('dd-MM-yyyy')
-                      ? 'block'
-                      : 'hidden'
-                      } `}
+                        ? 'block'
+                        : 'hidden'
+                    } `}
                   >
                     {/* Date Label */}
                     <p className="text-sm text-gray-600 font-medium mb-2">{form.watch(`dates.${index}.date`)}</p>
@@ -353,26 +345,26 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
                     {/* Time Selection for Half Day */}
                     {(form.watch(`dates.${index}.dayType`) === 'half' ||
                       form.watch(`dates.${index}.dayType`) === 'short') && (
-                        <div className="mt-3 flex flex-col  items-start justify-center gap-4">
-                          <FormLabel className="w-24">Choose a Time:</FormLabel>
-                          <Controller
-                            name={`dates.${index}.timeOfDay` as const}
-                            control={control}
-                            render={({ field }) => (
-                              <GroupButton
-                                options={[
-                                  { label: 'Morning', value: 'morning' },
-                                  { label: 'Evening', value: 'evening' },
-                                ]}
-                                selectedValue={field.value || 'morning'}
-                                onChange={field.onChange}
-                                variant="default"
-                                size="sm"
-                              />
-                            )}
-                          />
-                        </div>
-                      )}
+                      <div className="mt-3 flex flex-col  items-start justify-center gap-4">
+                        <FormLabel className="w-24">Choose a Time:</FormLabel>
+                        <Controller
+                          name={`dates.${index}.timeOfDay` as const}
+                          control={control}
+                          render={({ field }) => (
+                            <GroupButton
+                              options={[
+                                { label: 'Morning', value: 'morning' },
+                                { label: 'Evening', value: 'evening' },
+                              ]}
+                              selectedValue={field.value || 'morning'}
+                              onChange={field.onChange}
+                              variant="default"
+                              size="sm"
+                            />
+                          )}
+                        />
+                      </div>
+                    )}
                   </div>
                 ))}
             </div>
@@ -386,16 +378,6 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
                 label="Description"
                 placeholder="Description"
               />
-            </div>
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="includeWeekendDays"
-                checked={form.watch('includeWeekendDays')}
-                onCheckedChange={(checked) => form.setValue('includeWeekendDays', !!checked)}
-              />
-              <label htmlFor="includeWeekendDays" className="text-sm font-medium text-gray-700">
-                Include weekends
-              </label>
             </div>
           </div>
           <div className=" flex justify-center ml-1 gap-3">
