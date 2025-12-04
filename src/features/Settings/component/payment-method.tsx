@@ -10,9 +10,28 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { search } from '@/http/generic-api';
+import { usePaymentStore } from '@/stores';
+import { dateUtil } from '@/utils/date';
 import { Building2, CalendarIcon, CheckCircle2, CreditCard, FileText, HomeIcon, MailIcon, UserIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 const PaymentMethodTab = () => {
+    const [isLoading, setLoading] = useState<boolean>(false);
+     const {
+        filters,
+        setFilters,
+        setEntities,
+        entities,
+        pageNo,
+        pageSize,
+        reset,
+        totalRecords,
+        setPageNumber,
+        setPageSize,
+        isNextDisabled,
+        isPrevDisabled,
+      } = usePaymentStore();
   const subscriptions = [
     {
       id: 1,
@@ -44,14 +63,22 @@ const PaymentMethodTab = () => {
     },
   ];
 
-  const paymentHistory = [
-    { date: 'Nov 1, 2025', description: 'Canva Pro - Annual Subscription', amount: '₹1,199', status: 'Pending' },
-    { date: 'Oct 1, 2025', description: 'Canva Pro - Annual Subscription', amount: '₹1,199', status: 'Paid' },
-    { date: 'Sep 1, 2025', description: 'Team seats (5 users)', amount: '₹1,199', status: 'Pending' },
-    { date: 'Sep 1, 2025', description: 'Brand kit upgrade', amount: '₹1,199', status: 'Paid' },
-    { date: 'Sep 1, 2025', description: 'Video templates pack', amount: '₹1,199', status: 'Paid' },
-    { date: 'Sep 1, 2025', description: 'Additional storage - 1TB', amount: '₹1,199', status: 'Pending' },
-  ];
+  const fetch = async () => {
+      try {
+       
+        setLoading(true);
+        const response = await search<any>('/transactions', { pageNo, pageSize, query: { ...filters } });
+        if (response) setEntities(response);
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    useEffect(() => {
+      fetch();
+    }, [pageNo, pageSize]);
 
   const summaryCards = [
     {
@@ -339,15 +366,15 @@ const PaymentMethodTab = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paymentHistory.map((payment, index) => (
-                <TableRow key={index} className="px-0">
+              {entities.map((payment) => (
+                <TableRow key={payment} className="px-0">
                   <TableCell className="flex items-center px-0">
                     <div className="bg-primary/10 m-4 h-9 w-9 rounded-lg flex items-center justify-center">
                       <img src="/images/crown.svg" className="h-5 w-5 text-primary" />
                     </div>
-                    {payment.description}
+                    {payment.type}
                   </TableCell>
-                  <TableCell>{payment.date}</TableCell>
+                  <TableCell>{dateUtil(payment?.createdAt).format('dd MMM yyyy')}</TableCell>
                   <TableCell>
                     <Badge
                       className={

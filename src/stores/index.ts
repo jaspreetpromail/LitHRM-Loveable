@@ -67,6 +67,7 @@ const useRoundStore = createEntityStore<InterviewRounds>('applications-rounds');
 const useReferenceCodeStore = createEntityStore<IReferenceCode>('reference-code');
 const useExpensesStore = createEntityStore<IExpenses>('expenses');
 const useSecurityStore = createEntityStore<IUserSessionsResponse>('security');
+const usePaymentStore = createEntityStore<any>('transactions')
 
 const resetStore = () => {
   useWeeklyAttendanceChartStore.getState().reset?.();
@@ -118,6 +119,8 @@ const resetStore = () => {
   useReferenceCodeStore.getState().reset?.();
   useExpensesStore.getState().reset?.();
   useSecurityStore.getState().reset?.();
+    usePaymentStore.getState().reset?.();
+
 };
 
 const resetStoreWithoutAuth = () => {
@@ -163,11 +166,14 @@ const resetStoreWithoutAuth = () => {
   useReferenceCodeStore.getState().reset?.();
   useExpensesStore.getState().reset?.();
   useSecurityStore.getState().reset?.();
+    usePaymentStore.getState().reset?.();
+
 };
 
 export {
   resetStore,
   resetStoreWithoutAuth,
+  usePaymentStore,
   useAlertStore, useApplicationsStore, useAssetsStore,
   useAttendanceStore,
   useAuthStore, useCardsStore, useCategoriesStore,

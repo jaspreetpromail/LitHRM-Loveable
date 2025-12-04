@@ -2,90 +2,19 @@ import { Typography } from "@/components/common/typography";
 import { Button } from "@/components/ui/button";
 import { Constants } from "@/constants";
 import { create, getById } from "@/http/generic-api";
-import axios from "axios";
-import { ArrowLeft, HardDrive, HeadphonesIcon, SaveIcon, Shield, Users } from "lucide-react";
+import { ISubscription, PaymentResponse, Plan, PlanPurchaseRequest, VerifyPaymentRequest } from "@/types/subscription";
+import { ArrowLeft, HardDrive, HeadphonesIcon, SaveIcon, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
-type Plan = {
-  id: string;
-  name: string;
-  description?: string;
-  monthlyPrice?: number;
-  yearlyPrice?: number;
-  yearlyDiscountPercent?: number;
-  employeeCount?: number;
-  period?: string;
-  razorpayPlanId?: string;
-  interval?: number;
-  userAccess?: {
-    isUnlimited?: boolean;
-    maxUsers?: number;
-  };
-  storage?: {
-    capacityGB?: number;
-    planSummarySpaceGB?: number;
-  };
-  support?: {
-    supportType?: string;
-    responseTime?: string;
-  };
-  savings?: {
-    yearlySavings?: number;
-  };
-  priceBreakdown?: {
-    subtotal?: number;
-    gstPercent?: number;
-    tax?: number;
-    platformFee?: number;
-    totalAmount?: number;
-  };
-  additionalBenefits?: {
-    title?: string;
-    description?: string;
-    _id?: string;
-  }[];
-  features?: string[];
-};
-
-interface PlanPurchaseRequest {
-  organizationId: string;
-  planId: string;
-  paymentMethod: string;
-}
-
-interface PlanPurchaseResponse {
-  shortUrl?: string;
-  subscriptionId?: string;
-}
-
-interface VerifyPaymentRequest {
-  razorpayPaymentId: string;
-  razorpaySubscriptionId: string;
-  razorpaySignature: string;
-  organizationId: string;
-
-}
-
-interface VerifyPaymentResponse {
- status: string;
- isSuccess: boolean;
- message?: string;
- data?: unknown;
-}
-
-interface PaymentResponse {
-  razorpay_payment_id: string;
-  razorpay_subscription_id: string;
-  razorpay_signature: string;
-}
 
 const PlansDetail = () => {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const billingState = (location.state as { billing?: "monthly" | "yearly" } | undefined)?.billing;
-  const billing = billingState === "yearly" ? "yearly" : "monthly";
+  const billing = billingState === "monthly" ? "monthly" : "yearly";
+
   const planId = id ?? "";
 
   const [plan, setPlan] = useState<Plan | null>(null);
@@ -97,10 +26,9 @@ const PlansDetail = () => {
     if (!planId) return;
     setLoading(true);
     try {
-      const data = await getById("/plans", planId);
-      setPlan(data as Plan);
+      const data = await getById<Plan>("/plans", planId);
+      setPlan(data);
     } catch (error) {
-      console.error("Failed to fetch plan by id:", error);
       setPlan(null);
     } finally {
       setLoading(false);
@@ -132,10 +60,8 @@ const PlansDetail = () => {
   const yearlyDiscount = plan?.yearlyDiscountPercent;
   const yearlySavings = plan?.savings?.yearlySavings;
 
-  const maxUsers = plan?.userAccess?.maxUsers ?? plan?.employeeCount;
+  const maxUsers = plan?.employeeCount;
   const userAccessDisplay = maxUsers ? `Up to ${maxUsers} users` : "-";
-
-
 
   const handlePurchase = async () => {
     if (!planId) {
@@ -144,51 +70,48 @@ const PlansDetail = () => {
     }
 
     const organizationId = sessionStorage.getItem("organizationId");
+
     if (!organizationId) {
       console.log('Missing organizationId');
       toast.error("Missing organization details. Please restart the signup process.");
       return;
     }
 
-    console.log('Initiating purchase with:', { planId, organizationId });
+    console.log('Initiating purchase with:', { planId, organizationId, billing });
     setIsPurchasing(true);
 
     try {
-      const response = await create<PlanPurchaseRequest, PlanPurchaseResponse>("/plans/purchase", {
+      const response = await create<PlanPurchaseRequest, ISubscription>("/subscriptions/purchase", {
         organizationId,
         planId,
-        paymentMethod: "card",
+        billingPeriod: billing,
       });
-      const subscriptionId = response.subscriptionId;
+      const subscriptionId = response.razorpaySubscriptionId;
 
       const options = {
         key: Constants.RAZORPAY_KEY_ID,
         subscription_id: subscriptionId,
         name: "LITCODE",
-        description: "Monthly Subscription",
+        description: `${billing === "yearly" ? "Yearly" : "Monthly"} Subscription`,
         handler: async function (response: PaymentResponse) {
           console.log("Razorpay handler response", response);
 
           try {
-            const verify = await create<VerifyPaymentRequest, string>("/subscriptions/verifyPayment", {
-              organizationId,
-              razorpayPaymentId: response.razorpay_payment_id,
+            const verificationResponse = await create<VerifyPaymentRequest, any>("/subscriptions/verify-payment", {
               razorpaySubscriptionId: response.razorpay_subscription_id,
+              razorpayPaymentId: response.razorpay_payment_id,
               razorpaySignature: response.razorpay_signature,
             });
 
-            console.log("verify", verify);
-
-            if (verify?.includes("verified")) {
+            if (verificationResponse.message === "Payment verified successfully") {
               window.location.href = "/";
-            } 
-            else if (verify?.includes("failed")) {
-              // window.location.href = "/organization/plans";
-            }   
+            } else {
+              window.location.href = "/organization/plans";
+            }
           } catch (error) {
             console.log("payment verify api error", error);
-            // window.location.href = "/organization/plans";
-          } 
+            window.location.href = "/organization/plans";
+          }
         },
         modal: {
           ondismiss: function () {
@@ -317,15 +240,10 @@ const PlansDetail = () => {
                       Storage Capacity
                     </Typography>
                     <Typography variant="small" className="text-gray-600">
-                      {plan.storage?.capacityGB !== undefined
-                        ? `${plan.storage.capacityGB} GB total storage`
+                      {plan.storageCapacityGB !== undefined
+                        ? `${plan.storageCapacityGB} GB total storage`
                         : "-"}
                     </Typography>
-                    {plan.storage?.planSummarySpaceGB !== undefined ? (
-                      <Typography variant="small" className="text-gray-500">
-                        {plan.storage.planSummarySpaceGB} GB plan summary space
-                      </Typography>
-                    ) : null}
                   </div>
                 </div>
                 <div className="flex items-start gap-4 rounded-lg bg-muted/50 p-4">
@@ -365,32 +283,29 @@ const PlansDetail = () => {
                 <ul className="space-y-4 mt-6 bg-gray-50 p-4 rounded-lg">
                   <li className="flex justify-between border-b pb-3 text-gray-600">
                     <Typography variant="body">Subtotal</Typography>
-                    <Typography variant="body">{formatCurrency(plan.priceBreakdown?.subtotal)}</Typography>
+                    <Typography variant="body">{formatCurrency(plan?.subtotal)}</Typography>
                   </li>
                   <li className="flex justify-between border-b pb-3 text-gray-600">
                     <Typography variant="body">
-                      GST ({plan.priceBreakdown?.gstPercent ?? 0}% )
+                      GST
+                       {/* ({plan?.gstPercent ?? 0}% ) */}
                     </Typography>
                     <Typography variant="body">
-                      {plan.priceBreakdown?.subtotal && plan.priceBreakdown?.gstPercent
-                        ? formatCurrency(
-                          (plan.priceBreakdown.subtotal * plan.priceBreakdown.gstPercent) / 100
-                        )
-                        : "-"}
+                      {plan?.gstPercent ? `${plan.gstPercent}%` : "-"}
                     </Typography>
                   </li>
                   <li className="flex justify-between border-b pb-3 text-gray-600">
                     <Typography variant="body">Tax</Typography>
-                    <Typography variant="body">{formatCurrency(plan.priceBreakdown?.tax)}</Typography>
+                    <Typography variant="body">{formatCurrency(plan?.gstPercent)}</Typography>
                   </li>
                   <li className="flex justify-between border-b pb-3 text-gray-600">
                     <Typography variant="body">Platform Fee</Typography>
-                    <Typography variant="body">{formatCurrency(plan.priceBreakdown?.platformFee)}</Typography>
+                    <Typography variant="body">{formatCurrency(plan?.platformFee)}</Typography>
                   </li>
                   <li className="flex items-center justify-between text-md font-semibold">
                     <Typography variant="body-small">Total Amount</Typography>
                     <Typography variant="h3" className="text-primary">
-                      {formatCurrency(plan.priceBreakdown?.totalAmount)}
+                      {formatCurrency(plan?.totalAmount)}
                     </Typography>
                   </li>
                 </ul>
