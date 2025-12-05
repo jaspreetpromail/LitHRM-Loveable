@@ -28,6 +28,7 @@ import DeleteLeave from '../components/delete-leave';
 import EmployeeLeaveDetails from '../components/employee-leave-detail';
 import LeaveAction from '../components/leave-action';
 import { useActionStore } from '../components/toggle-store';
+import LeaveLogs from '../components/leave-logs';
 
 const AdminLeaves = () => {
   const user = useAuthStore((store) => store.user);
@@ -409,6 +410,10 @@ const AdminLeaves = () => {
                     {action !== 'pending' && (
                       <td className="p-2" align="center">
                         <span
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onDialogChange('leave-logs', true, { id: leave?.id });
+                          }}
                           className={cn(
                             'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1',
                             leave?.status === 'approved'
@@ -545,8 +550,8 @@ const AdminLeaves = () => {
       {dialogs['add-leave'] && <AddLeave refetch={fetch} dialogKey="add-leave" />}
       {dialogs['deleteLeave'] && <DeleteLeave fetchAgain={fetch} dialogKey="deleteLeave" />}
       {dialogs['leaveAction'] && (
-        <LeaveAction fetchAgain={fetch} dialogKey="leaveAction" clearSelection={multiSelect.clearSelection} />
-      )}
+        <LeaveAction fetchAgain={fetch} dialogKey="leaveAction" clearSelection={multiSelect.clearSelection} />)}
+      {dialogs['leave-logs'] && <LeaveLogs dialogKey="leave-logs" />}
     </Fragment>
   );
 };
