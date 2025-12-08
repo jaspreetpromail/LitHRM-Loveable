@@ -334,38 +334,43 @@ useEffect(() => {
 }, [form.watch('profileId')]);
 
 
- const isDateDisabled = (date: Date) => {
-  const dateString = dateUtil(date).format('yyyy-MM-dd');
+  const isDateDisabled = (date: Date) => {
+    const dateString = dateUtil(date).format("yyyy-MM-dd");
+    const isHoliday = holidays.some((holiday) => {
+      return dateUtil(holiday.date).format("yyyy-MM-dd") === dateString;
+    });
+    if (isHoliday) return true;
+    let workShift: any = null;
 
-  const isHoliday = holidays.some(holiday => {
-    const holidayDate = dateUtil(holiday.date).format('yyyy-MM-dd');
-    return holidayDate === dateString;
-  });
-  if (isHoliday) return true;
-
-  if (selectedProfileId) {
-    const employee = employeeEntities.find(emp => emp.id === selectedProfileId);
-    const departmentId = employee?.department?.id;
-
-    const workShift = workShifts.find(
-      shift => shift.department?.id === departmentId || shift.isDefault
-    );
-
-    if (workShift) {
-      const dayOfWeek = date.getDay(); 
-      const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-      const dayName = dayNames[dayOfWeek] as keyof IWorkShift;
-
-      const dayValue = workShift[dayName];
-
-      if (!dayValue || (typeof dayValue === 'string' && dayValue.toLowerCase() === 'noworking')) {
-        return true;
+    if (selectedProfileId) {
+      const employee = employeeEntities.find((emp) => emp.id === selectedProfileId);
+      const departmentId = employee?.department?.id;
+      workShift = workShifts.find((shift) => shift.department?.id === departmentId);
+      if (!workShift) {
+        workShift = workShifts.find((shift) => shift.isDefault);
       }
+    } else {
+      workShift = workShifts.find((shift) => shift.isDefault);
     }
-  }
+    if (!workShift) return false;
 
-  return false; 
-};
+    const dayIndex = date.getDay();
+    const dayKeys = [
+      "sunday",
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday",
+      "friday",
+      "saturday",
+    ];
+    const dayKey = dayKeys[dayIndex];
+    const dayValue = workShift[dayKey];
+    if (!dayValue || dayValue.toLowerCase() === "noworking") {
+      return true;
+    }
+    return false;
+  };
 
   const hasWeekendsInRange = (fromDate: string | Date, toDate: string | Date) => {
     if (!fromDate || !toDate) return false;
