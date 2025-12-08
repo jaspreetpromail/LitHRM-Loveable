@@ -122,41 +122,93 @@ export function SetCustomTheme({ organization }: { organization: string }) {
     });
     document.head.appendChild(link);
   };
-  const fetchThemeCustomization = async () => {
-    try {
-      const response = await get<BrandingConfig>('customizations/update/theme', {
-        serverPageInput: {
-          query: { organization: user?.organization?.id },
-        },
-      });
-      const effectiveConfig = {
-        ...defaults,
-        ...response,
-      };
-      if (response?.favicon) {
-        updateFavicon(response.favicon);
-      }
-      updateTheme(effectiveConfig);
-      updateGlobalStyles(effectiveConfig);
-    } catch (error) {
-      console.error('Failed to load theme customization:', error);
-      updateFavicon('/favicon.ico');
+
+ const fetchThemeCustomization = async () => {
+  try {
+    const response = await get<BrandingConfig>('customizations/update/theme', {
+      serverPageInput: {
+        query: { organization: user?.organization?.id },
+      },
+    });
+    const effectiveConfig = {
+      ...defaults,
+      ...response,
+    };
+    
+    // Store theme in localStorage for login page
+    localStorage.setItem('appTheme', JSON.stringify(effectiveConfig));
+    
+    if (response?.favicon) {
+      updateFavicon(response.favicon);
     }
-  };
+    updateTheme(effectiveConfig);
+    updateGlobalStyles(effectiveConfig);
+  } catch (error) {
+    console.error('Failed to load theme customization:', error);
+    updateFavicon('/favicon.ico');
+  }
+};
+
+  // useEffect(() => {
+  //   if (user?.role?.code !== 'SUPER_ADMIN' && user?.organization?.id) {
+  //     fetchThemeCustomization();
+  //   } else {
+  //     updateFavicon(defaults.favicon);
+  //     updateGlobalStyles(defaults as BrandingConfig);
+  //     updateTheme({
+  //       ...defaults,
+  //       sideBarLogo: defaults.sideBarLogo,
+  //       loginPageLogo: defaults.loginPageLogo || '',
+  //       favicon: defaults.favicon,
+  //     });
+  //   }
+  // }, [user]);
+
+
   useEffect(() => {
-    if (user?.role?.code !== 'SUPER_ADMIN' && user?.organization?.id) {
-      fetchThemeCustomization();
-    } else {
+  const applyStoredTheme = () => {
+    try {
+      const storedTheme = localStorage.getItem('appTheme');
+      if (storedTheme) {
+        const parsedTheme = JSON.parse(storedTheme);
+        const effectiveConfig = { ...defaults, ...parsedTheme };
+        
+        if (parsedTheme.favicon) {
+          updateFavicon(parsedTheme.favicon);
+        }
+        updateTheme(effectiveConfig);
+        updateGlobalStyles(effectiveConfig);
+        return true;
+      }
+    } catch (error) {
+      console.error('Failed to load stored theme:', error);
+    }
+    return false;
+  };
+
+  if (user?.role?.code === 'SUPER_ADMIN') {
+    // Super admin uses default theme
+    updateFavicon(defaults.favicon);
+    updateGlobalStyles(defaults as BrandingConfig);
+    updateTheme({
+      ...defaults,
+      sideBarLogo: defaults.sideBarLogo,
+      loginPageLogo: defaults.loginPageLogo || '',
+      favicon: defaults.favicon,
+    });
+  } else if (user?.organization?.id) {
+    // Authenticated user - fetch fresh theme
+    fetchThemeCustomization();
+  } else {
+    // Unauthenticated (login page) - use stored theme or defaults
+    const hasStoredTheme = applyStoredTheme();
+    if (!hasStoredTheme) {
       updateFavicon(defaults.favicon);
       updateGlobalStyles(defaults as BrandingConfig);
-      updateTheme({
-        ...defaults,
-        sideBarLogo: defaults.sideBarLogo,
-        loginPageLogo: defaults.loginPageLogo || '',
-        favicon: defaults.favicon,
-      });
+      updateTheme(defaults);
     }
-  }, [user]);
+  }
+}, [user]);
 
   return null;
 }
