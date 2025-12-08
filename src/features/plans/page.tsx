@@ -85,16 +85,23 @@ const plans = () => {
               <tr className="h-12 border-b">
                 <th className="pl-10 font-thin">Plan</th>
                 <th className="font-thin">Monthly Price</th>
-                <th className="font-thin">Yearly Price (%)</th>
-                <th className="font-thin">Yearly Discount (%)</th>
+                <th className="font-thin">Platform Fee</th>
+                <th className="font-thin">Before GST</th>
+                <th className="font-thin">GST %</th>
+                <th className="font-thin">GST Amount</th>
+                <th className="font-thin">Final Monthly</th>
+                {/* <th className="font-thin">Yearly Base</th>
+                <th className="font-thin">Yearly Discount</th>
+                <th className="font-thin">Final Yearly</th> */}
                 <th className="font-thin w-60">Features</th>
                 <th className="font-thin text-end pr-10">Actions</th>
               </tr>
             </thead>
+
             <tbody className="w-max">
               {loading ? (
                 <tr>
-                  <td colSpan={2}>
+                  <td colSpan={8}>
                     <div className="h-96 flex justify-center items-center">
                       <Loader />
                     </div>
@@ -106,20 +113,60 @@ const plans = () => {
                     <td className="pl-10">
                       <span className="text-[#4A4949] w-max text-xs capitalize">{item?.name}</span>
                     </td>
+
+                    {/* Monthly price */}
                     <td>
-                      <span className="text-[#4A4949] w-max text-xs capitalize">₹{item?.monthlyPrice}</span>
+                      <span className="text-[#4A4949] text-xs">₹{item?.monthlyPrice}</span>
                     </td>
+
+                    {/* Platform Fee */}
                     <td>
-                      <span className="text-[#4A4949] w-max text-xs capitalize">{item?.yearlyPrice}%</span>
+                      <span className="text-[#4A4949] text-xs">₹{item?.platformFee}</span>
                     </td>
+
+                    {/* Before GST */}
                     <td>
-                      <span className="text-[#4A4949] w-max text-xs capitalize">{item?.yearlyDiscountPercent}%</span>
+                      <span className="text-[#4A4949] text-xs">₹{item?.pricingBreakdown?.beforeGST}</span>
                     </td>
+
+                    {/* GST */}
                     <td>
-                      <span className="text-[#4A4949] w-60 text-xs capitalize">
+                      <span className="text-[#4A4949] text-xs">₹{item?.gstPercent}</span>
+                    </td>
+
+                    {/* GST Amount */}
+                    <td>
+                      <span className="text-[#4A4949] text-xs">₹{item?.pricingBreakdown?.gstAmount}</span>
+                    </td>
+
+                    {/* Final Monthly Price */}
+                    <td>
+                      <span className="text-[#4A4949] text-xs">₹{item?.pricingBreakdown?.finalMonthlyPrice}</span>
+                    </td>
+
+                    {/* Yearly Base */}
+                    {/* <td>
+                      <span className="text-[#4A4949] text-xs">₹{item?.pricingBreakdown?.yearlyBasePrice}</span>
+                    </td> */}
+
+                    {/* Yearly Discount */}
+                    {/* <td>
+                      <span className="text-[#4A4949] text-xs">₹{item?.pricingBreakdown?.yearlyDiscountAmount}</span>
+                    </td> */}
+
+                    {/* Final Yearly Price */}
+                    {/* <td>
+                      <span className="text-[#4A4949] text-xs">₹{item?.pricingBreakdown?.finalYearlyPrice}</span>
+                    </td> */}
+
+                    {/* Features */}
+                    <td className="w-60">
+                      <span className="text-[#4A4949] text-xs capitalize">
                         {item?.features?.length ? item.features.join(', ') : '-'}
                       </span>
                     </td>
+
+                    {/* Actions */}
                     <td className="pr-8 p-2">
                       <div className="flex gap-2 justify-end">
                         <Button
@@ -130,6 +177,7 @@ const plans = () => {
                         >
                           <Edit size={16} />
                         </Button>
+
                         <Button
                           size={'sm'}
                           variant={'outline'}
@@ -143,9 +191,10 @@ const plans = () => {
                   </tr>
                 ))
               )}
+
               {items.length === 0 && (
                 <tr>
-                  <td align="center" colSpan={3}>
+                  <td align="center" colSpan={8}>
                     <EntitiesNotFound name="Plans" />
                   </td>
                 </tr>
