@@ -106,9 +106,9 @@ const AdminMyRating = () => {
     onDialogChange('addEmployeeRating', true);
   };
 
-  const employeeRating = () => {
-    onDialogChange('employeeRating', true);
-  };
+  // const employeeRating = () => {
+  //   onDialogChange('employeeRating', true);
+  // };
 
   const fetch = async () => {
     try {
@@ -168,11 +168,13 @@ const AdminMyRating = () => {
               <MonthPicker
                 className="lg:w-max w-full"
                 full
+                defaultToPreviousMonth={true}
                 resetFields={() => onSelectChange('')}
                 onSelect={(data) => onSelectChange(data)}
               />
               <YearPickerCustom
                 className="lg:w-max w-full justify-between"
+                defaultToCurrentYear={true}
                 resetTrigger={() => onYearChange(undefined)}
                 callback={(data) => onYearChange(data)}
               />
@@ -238,12 +240,6 @@ const AdminMyRating = () => {
                     )}
                     <td className="pl-6 p-2">
                       <div className="flex gap-3 items-center">
-                        {/* <Avatar className="border border-primary">
-                          <AvatarImage className="object-cover object-top" src={item?.ratingTo?.imgUrl} />
-                          <AvatarFallback>
-                            <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                          </AvatarFallback>
-                        </Avatar> */}
                         <AppAvatar src={item?.ratingTo?.imgUrl} name={item?.ratingTo?.fullName} />
                         <div className="flex flex-col w-max">
                           <Typography variant="small" className="font-bold">
@@ -307,7 +303,7 @@ const AdminMyRating = () => {
 
                 {items.length === 0 && (
                   <tr>
-                    <td align="center" colSpan={4}>
+                    <td align="center" colSpan={6}>
                       <EntitiesNotFound name="Ratings" />
                     </td>
                   </tr>

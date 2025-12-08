@@ -32,13 +32,13 @@ export function YearCalender({
 
   const years = getYearsInRange(minYear, maxYear);
 
-  const handlePreviousDecade = () => {
-    setCurrentDecade(currentDecade - 10);
-  };
+  // const handlePreviousDecade = () => {
+  //   setCurrentDecade(currentDecade - 10);
+  // };
 
-  const handleNextDecade = () => {
-    setCurrentDecade(currentDecade + 10);
-  };
+  // const handleNextDecade = () => {
+  //   setCurrentDecade(currentDecade + 10);
+  // };
 
   return (
     <div className={cn('p-3', className)}>

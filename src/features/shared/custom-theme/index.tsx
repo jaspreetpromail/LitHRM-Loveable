@@ -135,7 +135,6 @@ export function SetCustomTheme({ organization }: { organization: string }) {
       ...response,
     };
     
-    // Store theme in localStorage for login page
     localStorage.setItem('appTheme', JSON.stringify(effectiveConfig));
     
     if (response?.favicon) {
@@ -187,7 +186,6 @@ export function SetCustomTheme({ organization }: { organization: string }) {
   };
 
   if (user?.role?.code === 'SUPER_ADMIN') {
-    // Super admin uses default theme
     updateFavicon(defaults.favicon);
     updateGlobalStyles(defaults as BrandingConfig);
     updateTheme({
@@ -197,10 +195,8 @@ export function SetCustomTheme({ organization }: { organization: string }) {
       favicon: defaults.favicon,
     });
   } else if (user?.organization?.id) {
-    // Authenticated user - fetch fresh theme
     fetchThemeCustomization();
   } else {
-    // Unauthenticated (login page) - use stored theme or defaults
     const hasStoredTheme = applyStoredTheme();
     if (!hasStoredTheme) {
       updateFavicon(defaults.favicon);

@@ -24,11 +24,6 @@ import DeleteAttendance from '../components/delete-attendance';
 import EditAttendance from '../components/edit-attendance';
 import UploadFile from '../components/upload-file';
 
-// interface RangeValue {
-//   from: Date | undefined;
-//   to: Date | undefined;
-// }
-
 const AdminAttendance = () => {
   const {
     entities: items,
@@ -149,24 +144,6 @@ const AdminAttendance = () => {
     }
   };
 
-  // const handleDateRangeChange = (date?: Date | any) => {
-  //   let fromDate = '';
-  //   let toDate = '';
-
-  //   if (date instanceof Date) {
-  //     fromDate = dateUtil(date).format('yyyy-MM-dd');
-  //   } else if (date && 'from' in date) {
-  //     fromDate = date.from ? dateUtil(date.from).format('yyyy-MM-dd') : '';
-  //     toDate = date.to ? dateUtil(date.to).format('yyyy-MM-dd') : '';
-  //   }
-
-  //   setFilters({
-  //     ...filters,
-  //     fromDate,
-  //     toDate,
-  //   });
-  // };
-
   useEffect(() => {
     fetch();
   }, [pageNo, pageSize, filters]);
@@ -283,12 +260,6 @@ const AdminAttendance = () => {
                     )}
                     <td className="pl-6 p-2">
                       <div className="flex gap-3 items-center">
-                        {/* <Avatar className="border border-primary">
-                          <AvatarImage className="object-cover object-top" src={item?.imgUrl} />
-                          <AvatarFallback>
-                            <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                          </AvatarFallback>
-                        </Avatar> */}
                         <AppAvatar src={item?.employee?.imgUrl || item?.imgUrl} name={item?.employee?.fullName} />
                         <div className="flex flex-col">
                           <Typography variant="small" className=" font-bold">

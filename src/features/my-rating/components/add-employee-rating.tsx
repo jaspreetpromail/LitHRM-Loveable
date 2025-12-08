@@ -48,13 +48,23 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
   const [requestLoading, setRequestLoading] = useState(false);
   const { hasPermission } = useUserPermissionsStore();
 
+  const getPreviousMonth = () => {
+    const date = new Date();
+    date.setMonth(date.getMonth() - 1);
+    return {
+      month: date.toLocaleString('en-US', { month:'long'}).toLowerCase(),
+      year: date.getFullYear(),
+    }
+    
+  };
+
   const form = useForm<AddEmployeeRatingInput>({
     resolver: zodResolver(schema),
     defaultValues: {
       employeeId: '',
       comment: '',
       ratingValues: [],
-      month_year: { month: '', year: new Date().getFullYear() },
+      month_year: getPreviousMonth(),
     },
   });
 
@@ -172,7 +182,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
     };
   }, [dialogs[dialogKey]]);
 
-
+  
 
     return (
       <CustomDialog title="Add Employee Rating" className="max-w-[500px]" dialogKey={dialogKey}>

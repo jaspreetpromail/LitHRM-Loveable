@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Control, FieldPath, FieldValues } from 'react-hook-form';
 
 import YearPicker from '@/components/common/year-picker';
@@ -27,9 +27,14 @@ const MonthYearField = <TFieldValues extends FieldValues, TFieldName extends Fie
 }: MonthYearFieldProps<TFieldValues, TFieldName>): JSX.Element => {
   const [isMonthOpen, setIsMonthOpen] = useState(false);
   const [isYearOpen, setIsYearOpen] = useState(false);
+  const currentDate = new Date();
 
-  const [selectedMonth, setSelectedMonth] = useState<string>('');
-  const [selectedYear, setSelectedYear] = useState<number>();
+  currentDate.setMonth(currentDate.getMonth() - 1);
+  const previousMonth = currentDate.toLocaleString('en-US', { month: 'long' }).toLowerCase();
+  const currentYear = currentDate.getFullYear();
+
+  const [selectedMonth, setSelectedMonth] = useState<string>(previousMonth);
+  const [selectedYear, setSelectedYear] = useState<number>(currentYear);
 
   return (
     <FormField
@@ -38,6 +43,13 @@ const MonthYearField = <TFieldValues extends FieldValues, TFieldName extends Fie
       name={name}
       render={({ field, fieldState }) => {
         const errorState = fieldState as any;
+
+        useEffect(() => {
+          if (!field.value || !field.value.month || !field.value.year) {
+            field.onChange({ month: previousMonth, year: currentYear });
+          }
+        }, []);
+
         const handleMonthChange = (month?: string) => {
           const newMonth = month || selectedMonth;
           const newYear = selectedYear;

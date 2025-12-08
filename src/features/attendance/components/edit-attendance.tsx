@@ -198,6 +198,7 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
                   name="date"
                   control={form.control}
                   label="Date"
+                  disabledDates={(date => date >new Date())}
                 />
               </div>
             </div>

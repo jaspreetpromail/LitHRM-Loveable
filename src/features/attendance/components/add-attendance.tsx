@@ -171,6 +171,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
               name="date"
               control={form.control}
               label="Date"
+              disabledDates={(date)=> date > new Date()}
             />
           </div>
           <div className=" flex justify-center ml-1 gap-3">

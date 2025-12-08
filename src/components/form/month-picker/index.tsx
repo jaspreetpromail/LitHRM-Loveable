@@ -15,7 +15,7 @@ type MonthPickerProps<TFieldValues extends FieldValues, TFieldName extends Field
   formClass?: string;
   isMandatory?: boolean;
   disabled?: boolean;
-  full?: boolean; // to make button full width
+  full?: boolean;
 };
 
 const MonthPickerField = <TFieldValues extends FieldValues, TFieldName extends FieldPath<TFieldValues>>({
