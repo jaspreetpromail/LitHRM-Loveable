@@ -152,8 +152,9 @@ const TaxInformation = () => {
               ))}
             </div>
 
-            {/* Add Field Button/Form */}
-            <div className="box-shadow px-4 py-4 rounded-xl shadow-lg flex flex-col items-center gap-2 w-full space-y-2">
+            {/* Add Field Button */}
+
+            <div className="box-shadow px-4 py-4 mt-8 rounded-xl shadow-lg flex flex-col items-center gap-2 w-full space-y-2">
               <div className="h-4 flex items-center justify-center">
                 <button
                   type="button"
