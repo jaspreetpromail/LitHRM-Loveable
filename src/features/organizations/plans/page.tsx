@@ -2,12 +2,12 @@ import { Typography } from "@/components/common/typography";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Paths } from "@/constants";
-import { get } from "@/http/generic-api";
+import { get, search } from "@/http/generic-api";
 import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-type Plan = {
+interface Plan {
   id: string;
   name: string;
   monthlyPrice?: number;
@@ -16,29 +16,20 @@ type Plan = {
   features: string[];
 };
 
-type PlansResponse = {
-  items: Plan[];
-};
-
 const Plans = () => {
   const navigate = useNavigate();
   const [isYearly, setIsYearly] = useState(false);
-  const [plans, setPlans] = useState<Plan[]>([]);
+  const [plans, setPlans] = useState<Plan[] | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [loadingPlanId, setLoadingPlanId] = useState<string | null>(null);
 
   const fetchPlans = async () => {
     setLoading(true);
     try {
-      const response: PlansResponse = await get("/plans");
-
-      const items = Array.isArray(response?.items)
-        ? response.items
-        : Array.isArray(response)
-        ? response
-        : [];
-
-      setPlans(items as Plan[]);
+      const response = await search("/plans", {});
+      if (response && response?.items) {
+        setPlans(response?.items as Plan[])
+      }
     } catch (error) {
       console.error("Failed to fetch plans:", error);
     } finally {
@@ -93,7 +84,7 @@ const Plans = () => {
         </div>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {plans.map((plan) => (
+          {plans?.map((plan) => (
             <div
               key={plan.id}
               className="relative rounded-2xl border-2 text-left transition-all hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-[#f55734] focus:ring-offset-2 border-gray-100 bg-white shadow-lg"
@@ -132,7 +123,7 @@ const Plans = () => {
                     </div>
                   ))}
                 </div>
-                <Button 
+                <Button
                   onClick={() => {
                     setLoadingPlanId(plan.id);
                     const planDetailsPath = Paths.PLAN_DETAILS.replace(':id', plan.id);
@@ -149,7 +140,7 @@ const Plans = () => {
                     </>
                   ) : (
                     'Choose Plan'
-                  )} 
+                  )}
                 </Button>
               </div>
             </div>

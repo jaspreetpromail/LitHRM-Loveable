@@ -129,10 +129,9 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
               label="Select Employee"
               placeholder="eg.Jhone"
             />
-
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-              <MonthPickerField name="month" full label="Month" control={form.control} />
-              <YearField full name="year" label="Year" control={form.control} />
+              <MonthPickerField name="month" full label="Month" control={form.control} defaultToPreviousMonth={true} />
+              <YearField full name="year" label="Year" control={form.control} defaultToCurrentYear={true} />
             </div>
           </div>
 

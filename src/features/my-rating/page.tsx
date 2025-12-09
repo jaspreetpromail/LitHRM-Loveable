@@ -156,7 +156,6 @@ const AdminMyRating = () => {
       <SEO title="Rating | Bteam" description="Rating page for Bteam" name="Bteam" type="webapp" />
       {multiSelect.selectedCount === 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          {/* Search + Month/Year - span 2 columns */}
           <div className="flex justify-between items-center gap-4 col-span-1 md:col-span-2 lg:col-span-2 xl:col-span-2 flex-col md:flex-row">
             <DebouncedSearchInput
               className="w-full md:max-w-96"
@@ -168,13 +167,11 @@ const AdminMyRating = () => {
               <MonthPicker
                 className="lg:w-max w-full"
                 full
-                defaultToPreviousMonth={true}
                 resetFields={() => onSelectChange('')}
                 onSelect={(data) => onSelectChange(data)}
               />
               <YearPickerCustom
                 className="lg:w-max w-full justify-between"
-                defaultToCurrentYear={true}
                 resetTrigger={() => onYearChange(undefined)}
                 callback={(data) => onYearChange(data)}
               />

@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
-import { FieldValues, FieldPath, Control } from 'react-hook-form';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarDays, XCircle } from 'lucide-react';
 import cn from '@/utils/cn';
+import { CalendarDays, XCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Control, FieldPath, FieldValues } from 'react-hook-form';
 import Month from './month';
 
 type MonthPickerProps<TFieldValues extends FieldValues, TFieldName extends FieldPath<TFieldValues>> = {
@@ -16,6 +16,7 @@ type MonthPickerProps<TFieldValues extends FieldValues, TFieldName extends Field
   isMandatory?: boolean;
   disabled?: boolean;
   full?: boolean;
+  defaultToPreviousMonth?: boolean;
 };
 
 const MonthPickerField = <TFieldValues extends FieldValues, TFieldName extends FieldPath<TFieldValues>>({
@@ -27,8 +28,15 @@ const MonthPickerField = <TFieldValues extends FieldValues, TFieldName extends F
   isMandatory,
   disabled = false,
   full = false,
+  defaultToPreviousMonth = false,
 }: MonthPickerProps<TFieldValues, TFieldName>): JSX.Element => {
   const [isMonthOpen, setIsMonthOpen] = useState(false);
+
+  const getPreviousMonth = () => {
+    const date = new Date();
+    date.setMonth(date.getMonth() - 1);
+    return date.toLocaleString('en-US', { month: 'long' }).toLowerCase();
+  };
 
   return (
     <FormField
@@ -36,6 +44,12 @@ const MonthPickerField = <TFieldValues extends FieldValues, TFieldName extends F
       name={name}
       render={({ field }) => {
         const selectedMonth = field.value;
+
+         useEffect(() => {
+          if (defaultToPreviousMonth && !field.value) {
+            field.onChange(getPreviousMonth());
+          }
+        }, []);
 
         const handleMonthChange = (month: string) => {
           field.onChange(month);

@@ -73,7 +73,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
                   </DropdownMenuItem>
                 )}
 
-                {user?.role?.code !== 'EMPLOYEE' && user?.role.viewAsAdmin && <ViewChanger />}
+                {user?.role?.code !== 'EMPLOYEE' && user?.role?.viewAsAdmin && <ViewChanger />}
 
                 {/* {user?.role?.code !== 'SUPER_ADMIN' && hasPermission('users', 'resetPassword') && (
                   <DropdownMenuItem onClick={() => onDialogChange('emp-change-password', true, { id: user?.id })}>

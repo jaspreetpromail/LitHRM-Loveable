@@ -27,14 +27,14 @@ const MonthPicker = ({
 }: MonthYearPickerProps): JSX.Element => {
    const [isMonthOpen, setIsMonthOpen] = useState(false);
 
-    const getPreviousMonth = () => {
+      const getPreviousMonth = () => {
     const date = new Date();
     date.setMonth(date.getMonth() - 1);
     return date.toLocaleString('en-US', { month: 'long' }).toLowerCase();
   };
 
   const [selectedMonth, setSelectedMonth] = useState<string>('');
-const highlightMonth = defaultToPreviousMonth ? getPreviousMonth() : selectedMonth;
+    const highlightMonth = selectedMonth || getPreviousMonth();
 
   const handleMonthChange = (month?: string) => {
     const newMonth = month || selectedMonth;
@@ -79,7 +79,7 @@ const highlightMonth = defaultToPreviousMonth ? getPreviousMonth() : selectedMon
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0 mt-2.5 -ml-4" align="start">
-            <Month selectedMonth={highlightMonth} onSelect={handleMonthChange} />
+<Month selectedMonth={highlightMonth} onSelect={handleMonthChange} />
           </PopoverContent>
         </Popover>
 

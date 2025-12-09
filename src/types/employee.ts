@@ -225,6 +225,11 @@ export interface ITaxInformation {
   pfNo?: string | null;
   aadharNumber?: string | null;
   panNumber?: string;
+    customFields?: {
+    label: string;
+    description?: string;
+    value?: string;
+  }[];
 }
 
 export interface ISetPassword {

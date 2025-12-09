@@ -133,7 +133,6 @@ const Salary = () => {
       setFilters({});
     };
   }, []);
-  // const dateUtil = (d: string) => dayjs.utc(d);
 
   const hasAnyActionPermission = hasPermission('salaries', 'update') || hasPermission('salaries', 'delete');
 

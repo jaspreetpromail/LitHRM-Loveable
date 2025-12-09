@@ -22,7 +22,7 @@ export interface Organization {
 export interface AuthModel {
   id: string;
   firstName: string;
-  lastName: string;
+  lastName: string; 
   fullName: string;
   countryCode?: string;
   ISOCode?: string;

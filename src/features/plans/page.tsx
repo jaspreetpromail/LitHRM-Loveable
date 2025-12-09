@@ -90,9 +90,9 @@ const plans = () => {
                 <th className="font-thin">GST %</th>
                 <th className="font-thin">GST Amount</th>
                 <th className="font-thin">Final Monthly</th>
-                {/* <th className="font-thin">Yearly Base</th>
+                <th className="font-thin">Yearly Base</th>
                 <th className="font-thin">Yearly Discount</th>
-                <th className="font-thin">Final Yearly</th> */}
+                <th className="font-thin">Final Yearly</th>
                 <th className="font-thin w-60">Features</th>
                 <th className="font-thin text-end pr-10">Actions</th>
               </tr>
@@ -145,19 +145,19 @@ const plans = () => {
                     </td>
 
                     {/* Yearly Base */}
-                    {/* <td>
+                    <td>
                       <span className="text-[#4A4949] text-xs">₹{item?.pricingBreakdown?.yearlyBasePrice}</span>
-                    </td> */}
+                    </td>
 
                     {/* Yearly Discount */}
-                    {/* <td>
+                    <td>
                       <span className="text-[#4A4949] text-xs">₹{item?.pricingBreakdown?.yearlyDiscountAmount}</span>
-                    </td> */}
+                    </td>
 
                     {/* Final Yearly Price */}
-                    {/* <td>
+                    <td>
                       <span className="text-[#4A4949] text-xs">₹{item?.pricingBreakdown?.finalYearlyPrice}</span>
-                    </td> */}
+                    </td>
 
                     {/* Features */}
                     <td className="w-60">

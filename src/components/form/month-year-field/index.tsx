@@ -36,6 +36,9 @@ const MonthYearField = <TFieldValues extends FieldValues, TFieldName extends Fie
   const [selectedMonth, setSelectedMonth] = useState<string>(previousMonth);
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
 
+   const highlightMonth = selectedMonth || previousMonth;
+  const highlightYear = selectedYear || currentYear;
+
   return (
     <FormField
       disabled={disabled}
@@ -44,23 +47,17 @@ const MonthYearField = <TFieldValues extends FieldValues, TFieldName extends Fie
       render={({ field, fieldState }) => {
         const errorState = fieldState as any;
 
-        useEffect(() => {
-          if (!field.value || !field.value.month || !field.value.year) {
-            field.onChange({ month: previousMonth, year: currentYear });
-          }
-        }, []);
-
         const handleMonthChange = (month?: string) => {
-          const newMonth = month || selectedMonth;
-          const newYear = selectedYear;
+          const newMonth = month || '';
+          const newYear = selectedYear || currentYear;
           field.onChange({ month: newMonth, year: newYear });
           setSelectedMonth(newMonth);
           setIsMonthOpen(false);
         };
 
         const handleYearChange = (year?: number) => {
-          const newYear = year || selectedYear;
-          const newMonth = selectedMonth;
+          const newYear = year || currentYear;
+          const newMonth = selectedMonth || previousMonth;
           field.onChange({ month: newMonth, year: newYear });
           setSelectedYear(newYear);
           setIsYearOpen(false);
@@ -89,7 +86,7 @@ const MonthYearField = <TFieldValues extends FieldValues, TFieldName extends Fie
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
-                  <MonthPicker selectedMonth={selectedMonth} onSelect={handleMonthChange} />
+                  <MonthPicker selectedMonth={highlightMonth} onSelect={handleMonthChange} />
                 </PopoverContent>
               </Popover>
 

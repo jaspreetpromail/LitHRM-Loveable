@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -16,6 +16,7 @@ type YearFieldProps<TFieldValues extends FieldValues, TFieldName extends FieldPa
   isMandatory?: boolean;
   disabled?: boolean;
   full?: boolean; // for full width button
+  defaultToCurrentYear?: boolean;
 };
 
 const YearField = <TFieldValues extends FieldValues, TFieldName extends FieldPath<TFieldValues>>({
@@ -27,8 +28,10 @@ const YearField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
   isMandatory,
   disabled = false,
   full = false,
+  defaultToCurrentYear = false,
 }: YearFieldProps<TFieldValues, TFieldName>): JSX.Element => {
   const [isYearOpen, setIsYearOpen] = useState(false);
+  const getCurrentYear = () => new Date().getFullYear();
 
   return (
     <FormField
@@ -36,6 +39,12 @@ const YearField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
       name={name}
       render={({ field, fieldState }) => {
         const selectedYear = field.value;
+
+         useEffect(() => {
+          if (defaultToCurrentYear && !field.value) {
+            field.onChange(getCurrentYear());
+          }
+        }, []);
 
         const handleYearChange = (year?: number) => {
           field.onChange(year);

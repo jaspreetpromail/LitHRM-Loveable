@@ -30,8 +30,8 @@ const YearPickerCustom: React.FC<YearPickerProps> = ({
   const getCurrentYear = () => new Date().getFullYear();
   
   const [year, setYear] = useState<number | undefined>(initialState);
-  const [open, setOpen] = useState<boolean>(false);
-  const highlightYear = defaultToCurrentYear ? getCurrentYear() : year;
+const [open, setOpen] = useState<boolean>(false);
+const highlightYear = year || getCurrentYear();
 
   const handleYearChange = (year?: number) => {
     setYear(year);

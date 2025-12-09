@@ -2,6 +2,7 @@ import { Typography } from "@/components/common/typography";
 import { Button } from "@/components/ui/button";
 import { Constants } from "@/constants";
 import { create, getById } from "@/http/generic-api";
+import { useAuthStore } from "@/stores";
 import { ISubscription, PaymentResponse, Plan, PlanPurchaseRequest, VerifyPaymentRequest } from "@/types/subscription";
 import { ArrowLeft, HardDrive, HeadphonesIcon, SaveIcon, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -12,6 +13,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 const PlansDetail = () => {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
+  const store = useAuthStore();
   const billingState = (location.state as { billing?: "monthly" | "yearly" } | undefined)?.billing;
   const billing = billingState === "monthly" ? "monthly" : "yearly";
 
@@ -104,6 +106,7 @@ const PlansDetail = () => {
             });
 
             if (verificationResponse.message === "Payment verified successfully") {
+              store.logout();
               window.location.href = "/";
             } else {
               window.location.href = "/organization/plans";

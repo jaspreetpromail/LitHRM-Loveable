@@ -2,21 +2,24 @@ import { resetStore, useAuthStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
-let publicIp: string | null = null;
+let publicIp: string | null = "223.178.209.4";
 
 
-fetch('https://api.ipify.org?format=json')
-  .then(res => res.json())
-  .then(data => { publicIp = data.ip; })
-  .catch(err => console.warn('Failed to fetch public IP', err));
+// fetch('https://api.ipify.org?format=json')
+//   .then(res => res.json())
+//   .then(data => { publicIp = data.ip; })
+//   .catch(err => console.warn('Failed to fetch public IP', err));
 
 
 const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
   const state = useAuthStore.getState();
   request.headers['x-access-Token'] = state.session?.accessToken;
-  const isAdminView = useUserPermissionsStore.getState().isAdminView;
+  // todo fix this
 
+  const isAdminView = useUserPermissionsStore.getState().isAdminView;
   request.headers['view'] = state.user?.role.code === 'EMPLOYEE' ? 'EMPLOYEE' : isAdminView ? 'ADMIN' : 'EMPLOYEE';
+
+  // end todo
 
   // console.log(import.meta.env.MODE);
 
@@ -40,9 +43,9 @@ const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestCon
   //   return request;
   // }
 
-  if (publicIp) {
-    request.headers['ip'] = publicIp;
-  }
+  // if (publicIp) {
+  //   request.headers['ip'] = publicIp;
+  // }
 
   return request;
 };

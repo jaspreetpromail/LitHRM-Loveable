@@ -1,18 +1,27 @@
 import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
 import TextField from '@/components/form/text-field';
+import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { SubmitHandler, useForm } from 'react-hook-form';
+import { SubmitHandler, useFieldArray, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
+
+const customFieldSchema = z.object({
+  label: z.string(),
+  description: z.string().optional(),
+  value: z.string().optional(),
+});
 
 const schema = z.object({
   esiNumber: z.union([z.string(), z.number(), z.null()]).transform((val) => (val !== null ? String(val) : val)),
   pfNo: z.union([z.string(), z.number(), z.null()]).transform((val) => (val !== null ? String(val) : val)),
   aadharNumber: z.union([z.string(), z.number(), z.null()]).transform((val) => (val !== null ? String(val) : val)),
   panNumber: z.string().length(10, 'PAN card number must be exactly 10 characters.'),
+  customFields: z.array(customFieldSchema).optional(),
 });
 
 export type TaxInformationInput = z.TypeOf<typeof schema>;
@@ -21,7 +30,10 @@ const TaxInformation = () => {
 
   const { taxInfo, setFormData, completeStep } = useAddEmployeeFormStore();
   const [loading, setLoading] = useState(false);
- 
+  const [showAddFieldForm, setShowAddFieldForm] = useState(false);
+  const [newFieldLabel, setNewFieldLabel] = useState('');
+  const [newFieldDescription, setNewFieldDescription] = useState('');
+
   const form = useForm<TaxInformationInput>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -29,12 +41,35 @@ const TaxInformation = () => {
       pfNo: taxInfo?.pfNo || '',
       aadharNumber: taxInfo?.aadharNumber || '',
       panNumber: taxInfo?.panNumber || '',
+      customFields: taxInfo?.customFields || [],
     },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: 'customFields',
   });
 
   const onSubmit: SubmitHandler<TaxInformationInput> = async (values) => {
     setFormData({ taxInfo: values, currentStep: EmployeeFormSteps.SalaryDetails });
     completeStep(EmployeeFormSteps.TaxInfo);
+  };
+
+  const addCustomField = () => {
+    if (newFieldLabel.trim()) {
+      append({ label: newFieldLabel, description: newFieldDescription, value: '' });
+      setNewFieldLabel('');
+      setNewFieldDescription('');
+      setShowAddFieldForm(false);
+    }
+  };
+
+  const toggleAddFieldForm = () => {
+    setShowAddFieldForm(!showAddFieldForm);
+    if (showAddFieldForm) {
+      setNewFieldLabel('');
+      setNewFieldDescription('');
+    }
   };
 
   return (
@@ -86,6 +121,78 @@ const TaxInformation = () => {
             label="PF No"
             placeholder="PF No"
           />
+
+          <div className="mt-8">
+            <div className="space-y-4 mb-4">
+              {fields.map((field, index) => (
+                <div key={field.id} className="relative">
+                  <Typography variant="table" className="font-semibold text-gray-700">{form.watch(`customFields.${index}.label`)}</Typography>
+                  {form.watch(`customFields.${index}.description`) && (
+                    <div className="flex items-center gap-2">
+                      <TextField
+                        formClass="w-full"
+                        name={`customFields.${index}.description`}
+                        control={form.control}
+                        placeholder="Description"
+                        type="text"
+                      />
+                    </div>
+                  )}
+
+                  <Button
+                    type="button"
+                    onClick={() => remove(index)}
+                    variant="ghost"
+                    size="sm"
+                    className="absolute top-0 right-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+
+            {/* Add Field Button/Form */}
+            <div className="box-shadow px-4 py-4 rounded-xl shadow-lg flex flex-col items-center gap-2 w-full space-y-2">
+              <div className="h-4 flex items-center justify-center">
+                <button
+                  type="button"
+                  onClick={toggleAddFieldForm}
+                  className="flex items-center gap-2 text-sm font-semibold text-gray-700 hover:text-primary"
+                >
+                  <Plus size={14} />
+                  Add Field
+                </button>
+              </div>
+
+              {showAddFieldForm && (
+                <div className="flex flex-col gap-2 w-full items-center space-y-2">
+                  <input
+                    type="text"
+                    value={newFieldLabel}
+                    onChange={(e) => setNewFieldLabel(e.target.value)}
+                    className="border border-gray-300 rounded-md p-3 text-xs text-gray-800 focus:outline-none w-full"
+                    placeholder="Enter field label"
+                  />
+                  <textarea
+                    value={newFieldDescription}
+                    onChange={(e) => setNewFieldDescription(e.target.value)}
+                    className="border border-gray-300 rounded-md p-3 text-xs text-gray-800 focus:outline-none w-full resize-none"
+                    placeholder="Enter field description (optional)"
+                    rows={3}
+                  />
+                  <Button
+                    type="button"
+                    onClick={addCustomField}
+                    disabled={!newFieldLabel.trim()}
+                    className="bg-primary text-white h-9 w-full rounded-md"
+                  >
+                    Save
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
         <div className="flex items-center gap-4 justify-center">
           <LoadingButton
