@@ -334,7 +334,7 @@ const Salary = () => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={hasAnyActionPermission ? 7 : 6}>
+                    <td align="center" colSpan={7}>
                       <EntitiesNotFound name="Salary List" />
                     </td>
                   </tr>

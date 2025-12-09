@@ -183,7 +183,7 @@ const RatingFactors = () => {
               {items.length === 0 && (
                 <tr>
                   <td align="center" colSpan={3}>
-                    <EntitiesNotFound name="Permissions" />
+                    <EntitiesNotFound name="Roles" />
                   </td>
                 </tr>
               )}

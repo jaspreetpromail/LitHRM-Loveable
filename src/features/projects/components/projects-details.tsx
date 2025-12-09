@@ -28,6 +28,7 @@ import TaskCard from './task-card';
 import { useActionStore } from './toggle-store';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
+import EntitiesNotFound from '@/features/shared/entities-not-found';
 
 const ProjectsDetails = () => {
   const {
@@ -379,9 +380,8 @@ const ProjectsDetails = () => {
 
                     <td className="p-2 w-max">
                       <div
-                        className={`pl-2 py-1 rounded-lg ${
-                          isPastDate(task?.dueDate) ? 'bg-red-200' : 'border-transparent'
-                        }`}
+                        className={`pl-2 py-1 rounded-lg ${isPastDate(task?.dueDate) ? 'bg-red-200' : 'border-transparent'
+                          }`}
                       >
                         <div className="flex gap-2">
                           {task?.dueDate && <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />}
@@ -431,6 +431,13 @@ const ProjectsDetails = () => {
                     )}
                   </tr>
                 ))}
+              {projectTasks.length === 0 && (
+                <tr>
+                  <td align="center" colSpan={8}>
+                    <EntitiesNotFound name="Project Tasks" />
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         )}
@@ -522,13 +529,12 @@ const ProjectsDetails = () => {
                   Project Status
                 </Typography>
                 <div
-                  className={`py-1 px-4 w-max  text-xs rounded-2xl font-medium ${
-                    project.status === 'Active'
+                  className={`py-1 px-4 w-max  text-xs rounded-2xl font-medium ${project.status === 'Active'
                       ? 'bg-green-100 text-green-500'
                       : project.status === 'Inactive'
                         ? 'bg-gray-200 text-gray-500'
                         : 'bg-yellow-100 text-yellow-500'
-                  }`}
+                    }`}
                 >
                   {project.status}
                 </div>

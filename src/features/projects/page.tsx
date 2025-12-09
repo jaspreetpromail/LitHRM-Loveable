@@ -21,6 +21,7 @@ import { Project } from '@/types/project';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
+import EntitiesNotFound from '../shared/entities-not-found';
 
 const Projects = () => {
   const { expanded } = useSidebarStore();
@@ -70,16 +71,6 @@ const Projects = () => {
       setLoading(false);
     }
   };
-
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No Project selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
 
   const onSearch = (value: string) => {
     handleFilterChange('name', value);
@@ -205,13 +196,12 @@ const Projects = () => {
                   </td>
                   <td className="p-2">
                     <div
-                      className={`py-1 px-4 w-max  text-xs rounded-2xl font-medium ${
-                        item.status === 'Active'
+                      className={`py-1 px-4 w-max  text-xs rounded-2xl font-medium ${item.status === 'Active'
                           ? 'bg-green-100 text-green-500'
                           : item.status === 'Inactive'
                             ? 'bg-gray-200 text-gray-500'
                             : 'bg-yellow-100 text-yellow-500'
-                      }`}
+                        }`}
                     >
                       {item.status}
                     </div>
@@ -257,6 +247,13 @@ const Projects = () => {
                   )}
                 </tr>
               ))
+            )}
+            {entities.length === 0 && (
+              <tr>
+                <td align="center" colSpan={6}>
+                  <EntitiesNotFound name="Projects" />
+                </td>
+              </tr>
             )}
           </tbody>
         </table>

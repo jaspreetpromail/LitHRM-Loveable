@@ -39,8 +39,6 @@ const SalaryStructure = () => {
   } = useSalaryStructureStore();
   const multiSelect = useMultiSelect(items);
 
-  
-
   const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
       toast.error('No salary structure selected');
@@ -67,16 +65,6 @@ const SalaryStructure = () => {
       setLoading(false);
     }
   };
-
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No Item selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
 
   const { expanded } = useSidebarStore();
   const { onDialogChange, dialogs } = useDialogStore();
@@ -256,7 +244,7 @@ const SalaryStructure = () => {
             )}
             {items?.length === 0 && (
               <tr>
-                <td align="center" colSpan={3}>
+                <td align="center" colSpan={4}>
                   <EntitiesNotFound name="Salary Structure" />
                 </td>
               </tr>

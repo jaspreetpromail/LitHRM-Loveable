@@ -22,6 +22,7 @@ import AddEditLeaveBalanceForm from './component/add-edit-leavebalance-form';
 import DeleteLeaveBalance from './component/delete-leave-balance';
 import LeaveBalanceDetail from './component/leave-balance-detail';
 import AppAvatar from '@/components/common/app-avatar';
+import EntitiesNotFound from '../shared/entities-not-found';
 
 const AdminLeaveBalance = () => {
   const { expanded } = useSidebarStore();
@@ -329,6 +330,13 @@ const AdminLeaveBalance = () => {
                     )}
                   </tr>
                 ))}
+                {items.length === 0 && (
+                  <tr>
+                    <td align="center" colSpan={9}>
+                      <EntitiesNotFound name="Leave Balance" />
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

@@ -73,17 +73,7 @@ const AdminMyRating = () => {
       setLoading(false);
     }
   };
-
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No Rating selected');
-  //     return;
-  //   }
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-
-  //   multiSelect.clearSelection();
-  // };
-
+  
   const onSelectChange = (value?: string) => {
     handleFilterChange('month', value);
   };
@@ -105,10 +95,6 @@ const AdminMyRating = () => {
   const addEmployeeRating = () => {
     onDialogChange('addEmployeeRating', true);
   };
-
-  // const employeeRating = () => {
-  //   onDialogChange('employeeRating', true);
-  // };
 
   const fetch = async () => {
     try {

@@ -276,7 +276,7 @@ const Expenses = () => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={hasAnyActionPermission ? 7 : 6}>
+                    <td colSpan={8}>
                       <EntitiesNotFound name="Expenses List" />
                     </td>
                   </tr>

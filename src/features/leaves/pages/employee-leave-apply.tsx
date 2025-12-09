@@ -376,7 +376,7 @@ const EmployeeLeaves = () => {
 
                 {entities.length === 0 && (
                   <tr>
-                    <td align="center" colSpan={hasAnyActionPermission ? 6 : 5}>
+                    <td align="center" colSpan={5}>
                       <EntitiesNotFound name="Leaves" />
                     </td>
                   </tr>

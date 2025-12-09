@@ -73,16 +73,6 @@ const RatingManagement = () => {
     }
   };
 
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No Item selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
-
   const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
   const { entities: designation, setEntities: setDesignation } = useDesignationOptionsStore();
   const [loading, setLoading] = useState<boolean>(false);
@@ -349,7 +339,7 @@ const RatingManagement = () => {
 
               {items?.length === 0 && (
                 <tr>
-                  <td align="center" colSpan={5}>
+                  <td align="center" colSpan={6}>
                     <EntitiesNotFound name="Ratings" />
                   </td>
                 </tr>

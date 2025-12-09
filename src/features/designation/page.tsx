@@ -70,25 +70,7 @@ const Designation = () => {
     }
   };
 
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No Item selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
-
   const { entities: department, setEntities: setDepartments } = useDepartmentsStore();
-
-  // const onDepSelectChange = (value: string) => {
-  //   if (value === 'all') {
-  //     setFilters({});
-  //     return;
-  //   }
-  //   setFilters({ departmentName: value });
-  // };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -288,7 +270,7 @@ const Designation = () => {
 
               {items.length === 0 && (
                 <tr>
-                  <td align="center" colSpan={3}>
+                  <td align="center" colSpan={4}>
                     <EntitiesNotFound name="Designations" />
                   </td>
                 </tr>

@@ -21,6 +21,7 @@ import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import AddEditJobs from './component/add-edit-jobs';
 import DeleteJobs from './component/delete-jobs';
+import EntitiesNotFound from '../shared/entities-not-found';
 
 const Jobs = () => {
   const { expanded } = useSidebarStore();
@@ -71,16 +72,6 @@ const Jobs = () => {
       setLoading(false);
     }
   };
-
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No Item selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -270,6 +261,13 @@ const Jobs = () => {
                     )}
                   </tr>
                 ))}
+                {items.length === 0 && (
+                  <tr>
+                    <td align="center" colSpan={7}>
+                      <EntitiesNotFound name="Jobs" />
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

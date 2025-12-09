@@ -124,12 +124,6 @@ const ReferenceCode = () => {
             placeholder="Search..."
           />
           <div></div>
-          {/* <FilterSelect
-            className="w-full"
-            placeholder="Filter"
-            // options={SALARY_STATUS_NEW}
-            // onChange={(value) => handleFilterChange('status', value)}
-          /> */}
           <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
             {hasPermission('referenceCodes', 'create') && (
               <Button
@@ -246,7 +240,7 @@ const ReferenceCode = () => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={hasAnyActionPermission ? 7 : 6}>
+                    <td colSpan={6}>
                       <EntitiesNotFound name="Reference Code List" />
                     </td>
                   </tr>

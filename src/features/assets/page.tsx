@@ -140,9 +140,7 @@ const Assets = () => {
   }, [filters, pageNo, pageSize]);
 
   useEffect(() => {
-    //   if (hasPermission('attendances', 'search')) {
     fetchEmployees();
-    //   }
   }, []);
 
   useEffect(() => {
@@ -174,13 +172,6 @@ const Assets = () => {
                     placeholder="Search..."
                   />
                 </div>
-
-                {/* <FilterSelect
-                  className="w-full"
-                  placeholder="Filter By Employees"
-                  options={empOptions}
-                  onChange={(value) => handleFilterChange('employeeId', value)}
-                /> */}
 
                 <FilterSelect
                   className="w-full"
@@ -401,7 +392,7 @@ const Assets = () => {
               )}
               {entities.length === 0 && (
                 <tr>
-                  <td align="center" colSpan={showActionColumn ? 11 : 10}>
+                  <td align="center" colSpan={8}>
                     <EntitiesNotFound name="Assets" />
                   </td>
                 </tr>

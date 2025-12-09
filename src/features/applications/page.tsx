@@ -20,6 +20,7 @@ import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import AddEditApplications from './components/add-edit-applications';
 import DeleteApplications from './components/delete-applications';
+import EntitiesNotFound from '../shared/entities-not-found';
 
 const Applications = () => {
   const { expanded } = useSidebarStore();
@@ -262,6 +263,13 @@ const Applications = () => {
                     )}
                   </tr>
                 ))}
+                {items.length === 0 && (
+                  <tr>
+                    <td align="center" colSpan={8}>
+                      <EntitiesNotFound name="Applications" />
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -282,7 +290,7 @@ const Applications = () => {
         />
       )}
       {dialogs['add-edit-applications'] && <AddEditApplications refetch={fetch} dialogKey="add-edit-applications" />}
-   {dialogs['delete-applications'] &&    <DeleteApplications refetch={fetch} dialogKey="delete-applications" />}
+      {dialogs['delete-applications'] && <DeleteApplications refetch={fetch} dialogKey="delete-applications" />}
     </Fragment>
   );
 };

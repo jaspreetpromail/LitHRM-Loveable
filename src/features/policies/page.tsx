@@ -70,16 +70,6 @@ const AdminPolicies: React.FC = () => {
     }
   };
 
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No Policy selected');
-  //     return;
-  //   }
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-
-  //   multiSelect.clearSelection();
-  // };
-
   const navigate = useNavigate();
 
   const fetch = async () => {
@@ -205,8 +195,6 @@ const AdminPolicies: React.FC = () => {
                             </Button>
                           )}
 
-                          {/* {role !== 'EMPLOYEE' && ( */}
-                          <>
                             {hasPermission('policies', 'update') && (
                               <Button
                                 size={'sm'}
@@ -227,8 +215,6 @@ const AdminPolicies: React.FC = () => {
                                 <Trash size={16} />
                               </Button>
                             )}
-                          </>
-                          {/* )} */}
                         </div>
                       </td>
                     )}

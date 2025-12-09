@@ -68,16 +68,6 @@ const WorkShift = () => {
     }
   };
 
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No Item selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
-
   const fetch = async () => {
     try {
       if (!hasPermission('workWeekAndShifts', 'search')) {
@@ -196,13 +186,6 @@ const WorkShift = () => {
                     <td className="p-2">
                       <Typography variant="table">{item.endTime}</Typography>
                     </td>
-                    {/* <td className="grid grid-cols-3 w-full gap-1">
-                    {['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => (
-                      <div key={day} className="text-[#4a4949] text-xs">
-                        {day.charAt(0).toUpperCase() + day.slice(1)}: {item[day as keyof IWorkShiftDays]}
-                      </div>
-                    ))}
-                  </td> */}
                     <td className="p-2">
                       <Typography variant="table">{item.monday}</Typography>
                     </td>
@@ -255,7 +238,7 @@ const WorkShift = () => {
               )}
               {entities.length === 0 && (
                 <tr>
-                  <td align="center" colSpan={showActionColumn ? 11 : 10}>
+                  <td align="center" colSpan={12}>
                     <EntitiesNotFound name="Work Shift" />
                   </td>
                 </tr>

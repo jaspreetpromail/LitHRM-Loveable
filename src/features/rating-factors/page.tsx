@@ -68,16 +68,6 @@ const RatingFactors = () => {
     }
   };
 
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No Item selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
-
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
       setFilters({ ...filters, [key]: value });
@@ -233,7 +223,7 @@ const RatingFactors = () => {
 
               {items.length === 0 && (
                 <tr>
-                  <td align="center" colSpan={2}>
+                  <td align="center" colSpan={3}>
                     <EntitiesNotFound name="Rating Factors" />
                   </td>
                 </tr>

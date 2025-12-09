@@ -274,7 +274,7 @@ const LeaveTypes = () => {
                 ))}
                 {items.length === 0 && (
                   <tr>
-                    <td colSpan={hasAnyActionPermission ? 9 : 8}>
+                    <td align="center" colSpan={11}>
                       <EntitiesNotFound name="Leave Types" />
                     </td>
                   </tr>

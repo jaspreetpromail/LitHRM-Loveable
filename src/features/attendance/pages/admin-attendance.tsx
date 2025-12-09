@@ -23,6 +23,7 @@ import AddAttendance from '../components/add-attendance';
 import DeleteAttendance from '../components/delete-attendance';
 import EditAttendance from '../components/edit-attendance';
 import UploadFile from '../components/upload-file';
+import EntitiesNotFound from '@/features/shared/entities-not-found';
 
 const AdminAttendance = () => {
   const {
@@ -121,7 +122,7 @@ const AdminAttendance = () => {
         serverPaging: false,
         query: { status: 'active' },
       });
-      if (response) {   
+      if (response) {
         setEmployee(response);
       }
     } catch (error) {
@@ -168,47 +169,47 @@ const AdminAttendance = () => {
       </Header>
       <SEO title="Attendance | Bteam" description="Attendance page for Bteam" name="Bteam" type="webapp" />
       {multiSelect.selectedCount === 0 && (
-       <div className="rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-  <div className="flex flex-col gap-4 lg:flex-row lg:justify-between lg:items-center">
-    
-    <div className="flex flex-col gap-4 sm:flex-row lg:gap-4">
-      <FilterSelect
-        className="w-full sm:flex-1 lg:w-48"
-        placeholder="Filter By Employees"
-        options={empOptions}
-        onChange={(value) => handleFilterChange('employeeId', value)}
-      />
-      <FilterSelect
-        className="w-full sm:flex-1 lg:w-48"
-        placeholder="Filter By Status"
-        options={STATUS_ATTENDANCE}
-        onChange={(value) => handleFilterChange('status', value)}
-      />
-    </div>
+        <div className="rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+          <div className="flex flex-col gap-4 lg:flex-row lg:justify-between lg:items-center">
 
-    <div className="flex flex-col gap-3 sm:flex-row sm:gap-4 sm:justify-end">
-      {hasPermission('attendances', 'importAttendance') && (
-        <Button 
-          variant="primary" 
-          className="w-full sm:w-auto sm:px-6 lg:flex-shrink-0" 
-          onClick={uploadFile}
-        >
-          Import
-        </Button>
-      )}
-      {hasPermission('attendances', 'create') && (
-        <Button 
-          variant="primary" 
-          className="w-full sm:w-auto sm:px-6 lg:whitespace-nowrap" 
-          onClick={addAttendance}
-        >
-          + Add Attendance
-        </Button>
-      )}
-    </div>
-    
-  </div>
-</div>
+            <div className="flex flex-col gap-4 sm:flex-row lg:gap-4">
+              <FilterSelect
+                className="w-full sm:flex-1 lg:w-48"
+                placeholder="Filter By Employees"
+                options={empOptions}
+                onChange={(value) => handleFilterChange('employeeId', value)}
+              />
+              <FilterSelect
+                className="w-full sm:flex-1 lg:w-48"
+                placeholder="Filter By Status"
+                options={STATUS_ATTENDANCE}
+                onChange={(value) => handleFilterChange('status', value)}
+              />
+            </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:gap-4 sm:justify-end">
+              {hasPermission('attendances', 'importAttendance') && (
+                <Button
+                  variant="primary"
+                  className="w-full sm:w-auto sm:px-6 lg:flex-shrink-0"
+                  onClick={uploadFile}
+                >
+                  Import
+                </Button>
+              )}
+              {hasPermission('attendances', 'create') && (
+                <Button
+                  variant="primary"
+                  className="w-full sm:w-auto sm:px-6 lg:whitespace-nowrap"
+                  onClick={addAttendance}
+                >
+                  + Add Attendance
+                </Button>
+              )}
+            </div>
+
+          </div>
+        </div>
       )}
 
       {multiSelect.selectedCount > 0 && hasPermission('attendances', 'bulkDelete') && (
@@ -323,6 +324,13 @@ const AdminAttendance = () => {
                     </td>
                   </tr>
                 ))}
+                {items.length === 0 && (
+                  <tr>
+                    <td align="center" colSpan={8}>
+                      <EntitiesNotFound name="Attendance" />
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

@@ -238,7 +238,7 @@ const Department = () => {
 
               {items.length === 0 && (
                 <tr>
-                  <td align="center" colSpan={2}>
+                  <td align="center" colSpan={3}>
                     <EntitiesNotFound name="Departments" />
                   </td>
                 </tr>

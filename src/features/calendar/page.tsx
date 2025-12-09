@@ -67,16 +67,6 @@ const AdminCalendar = () => {
     }
   };
 
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No Item selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
-
   const fetch = async () => {
     try {
       if (!hasPermission('holidays', 'search')) {
@@ -232,7 +222,7 @@ const AdminCalendar = () => {
 
               {items.length === 0 && (
                 <tr>
-                  <td align="center" colSpan={showActionColumn ? 5 : 4}>
+                    <td align="center" colSpan={6}>
                     <EntitiesNotFound name="Holidays" />
                   </td>
                 </tr>

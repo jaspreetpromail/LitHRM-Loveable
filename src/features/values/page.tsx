@@ -68,16 +68,6 @@ const Values = () => {
     }
   };
 
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No Item selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
-
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
       setFilters({ ...filters, [key]: value });
@@ -237,7 +227,7 @@ const Values = () => {
 
               {items.length === 0 && (
                 <tr>
-                  <td align="center" colSpan={3}>
+                  <td align="center" colSpan={4}>
                     <EntitiesNotFound name="Values" />
                   </td>
                 </tr>

@@ -251,7 +251,14 @@ const LeaveNoticeRule = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {entities?.map((item) => (
+                   {entities && entities.length <= 0 ? (
+                    <tr>
+                      <td colSpan={9}>
+                        <EntitiesNotFound name='Notice Rules' />
+                      </td>
+                    </tr>
+                  ) : (
+                  entities?.map((item) => (
                     <tr key={item?.id} className="hover:bg-[#F2F2F2]">
                       {hasPermission('leaveRules', 'bulkDelete') && (
                         <td className="pl-5 p-2">
@@ -320,7 +327,8 @@ const LeaveNoticeRule = () => {
                         </td>
                       )}
                     </tr>
-                  ))}
+                  ))
+                )}
                 </tbody>
               </table>
             )}
@@ -374,8 +382,8 @@ const LeaveNoticeRule = () => {
                 <tbody>
                   {entities && entities.length <= 0 ? (
                     <tr>
-                      <td colSpan={9}>
-                        <EntitiesNotFound name={action === 'noticeRule' ? 'Notice Rules' : 'Max Rules'} />
+                      <td colSpan={11}>
+                        <EntitiesNotFound name='Max Rules' />
                       </td>
                     </tr>
                   ) : (
