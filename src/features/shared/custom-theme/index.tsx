@@ -57,7 +57,7 @@ export function SetCustomTheme({ organization }: { organization: string }) {
       styleSheet.id = 'dynamic-colors-style';
       document.head.appendChild(styleSheet);
     }
-    styleSheet.innerText = `
+       styleSheet.innerText = `
         :root {
           --primary-color: ${primaryColor};
           --sidebar-color: ${sidebarColor};
@@ -89,6 +89,14 @@ export function SetCustomTheme({ organization }: { organization: string }) {
         }
         .fill-primary {
           fill: var(--primary-color);
+        }
+        .from-primary-light {
+          --tw-gradient-from: color-mix(in srgb, var(--primary-color) 60%, white);
+          --tw-gradient-to: rgb(255 255 255 / 0);
+          --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+        }
+        .to-primary {
+          --tw-gradient-to: var(--primary-color);
         }
         .bg-sidebar-color {
           background-color: var(--sidebar-color);
