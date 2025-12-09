@@ -16,8 +16,8 @@ const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestCon
   request.headers['x-access-Token'] = state.session?.accessToken;
   // todo fix this
 
-  // const isAdminView = useUserPermissionsStore.getState().isAdminView;
-  // request.headers['view'] = state.user?.role.code === 'EMPLOYEE' ? 'EMPLOYEE' : isAdminView ? 'ADMIN' : 'EMPLOYEE';
+  const isAdminView = useUserPermissionsStore.getState().isAdminView;
+  request.headers['view'] = state.user?.role.code === 'EMPLOYEE' ? 'EMPLOYEE' : isAdminView ? 'ADMIN' : 'EMPLOYEE';
 
   // end todo
 
