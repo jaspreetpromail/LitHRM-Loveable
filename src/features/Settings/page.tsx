@@ -5,11 +5,10 @@ import { useUserPermissionsStore } from '@/stores/user-permissions';
 import cn from '@/utils/cn';
 import { Fragment, useState } from 'react';
 import Header, { HeaderPageTitle } from '../shared/header';
-import EmployeeProfileTab from './component/profile';
 import NotificationSettingTab from './component/notification-setting';
-import SecurityTab from './component/security';
 import PaymentMethodTab from './component/payment-method';
 import Profile from './component/profile';
+import SecurityTab from './component/security';
 
 
 const SettingsPage = () => {

@@ -45,7 +45,7 @@ const Profile = () => {
   const { hasPermission } = useUserPermissionsStore();
   const user = useAuthStore((store) => store.user);
   const updateAuthUser = useAuthStore((store) => store.update);
-  const [searchParams] = useSearchParams();
+  const [searchParams] = useSearchParams(); 
   const form = useForm<EmployeeDetailsValues>({
     defaultValues: {
       fullName: '',
