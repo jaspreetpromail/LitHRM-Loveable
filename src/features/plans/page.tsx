@@ -86,13 +86,9 @@ const plans = () => {
                 <th className="pl-10 font-thin">Plan</th>
                 <th className="font-thin">Monthly Price</th>
                 <th className="font-thin">Platform Fee</th>
-                <th className="font-thin">Before GST</th>
                 <th className="font-thin">GST %</th>
-                <th className="font-thin">GST Amount</th>
-                <th className="font-thin">Final Monthly</th>
-                <th className="font-thin">Yearly Base</th>
-                <th className="font-thin">Yearly Discount</th>
-                <th className="font-thin">Final Yearly</th>
+                <th className="font-thin">Yearly Price</th>
+                <th className="font-thin">Yearly Discount %</th>
                 <th className="font-thin w-60">Features</th>
                 <th className="font-thin text-end pr-10">Actions</th>
               </tr>
@@ -124,39 +120,19 @@ const plans = () => {
                       <span className="text-[#4A4949] text-xs">₹{item?.platformFee}</span>
                     </td>
 
-                    {/* Before GST */}
-                    <td>
-                      <span className="text-[#4A4949] text-xs">₹{item?.pricingBreakdown?.beforeGST}</span>
-                    </td>
-
                     {/* GST */}
                     <td>
                       <span className="text-[#4A4949] text-xs">₹{item?.gstPercent}</span>
                     </td>
 
-                    {/* GST Amount */}
-                    <td>
-                      <span className="text-[#4A4949] text-xs">₹{item?.pricingBreakdown?.gstAmount}</span>
-                    </td>
-
-                    {/* Final Monthly Price */}
-                    <td>
-                      <span className="text-[#4A4949] text-xs">₹{item?.pricingBreakdown?.finalMonthlyPrice}</span>
-                    </td>
-
                     {/* Yearly Base */}
                     <td>
-                      <span className="text-[#4A4949] text-xs">₹{item?.pricingBreakdown?.yearlyBasePrice}</span>
+                      <span className="text-[#4A4949] text-xs">₹{item?.yearlyPrice}</span>
                     </td>
 
                     {/* Yearly Discount */}
                     <td>
-                      <span className="text-[#4A4949] text-xs">₹{item?.pricingBreakdown?.yearlyDiscountAmount}</span>
-                    </td>
-
-                    {/* Final Yearly Price */}
-                    <td>
-                      <span className="text-[#4A4949] text-xs">₹{item?.pricingBreakdown?.finalYearlyPrice}</span>
+                      <span className="text-[#4A4949] text-xs">₹{item?.yearlyDiscountPercent}</span>
                     </td>
 
                     {/* Features */}

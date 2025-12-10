@@ -13,11 +13,11 @@ let publicIp: string | null = "223.178.209.4";
 
 const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
   const state = useAuthStore.getState();
-  request.headers['x-access-Token'] = state.session?.accessToken;
+  request.headers['x-access-Token'] = state?.session?.accessToken;
   // todo fix this
 
-  const isAdminView = useUserPermissionsStore.getState().isAdminView;
-  request.headers['view'] = state.user?.role.code === 'EMPLOYEE' ? 'EMPLOYEE' : isAdminView ? 'ADMIN' : 'EMPLOYEE';
+  const isAdminView = useUserPermissionsStore?.getState()?.isAdminView;
+  request.headers['view'] = state?.user?.role?.code === 'EMPLOYEE' ? 'EMPLOYEE' : isAdminView ? 'ADMIN' : 'EMPLOYEE';
 
   // end todo
 

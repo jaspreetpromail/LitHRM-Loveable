@@ -192,9 +192,9 @@ const TaxInformation = () => {
                   </Button>
                 </div>
               )}
+              </div>
             </div>
           </div>
-        </div>
         <div className="flex items-center gap-4 justify-center">
           <LoadingButton
             isLoading={loading}
