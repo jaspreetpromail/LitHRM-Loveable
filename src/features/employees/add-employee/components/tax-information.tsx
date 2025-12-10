@@ -185,7 +185,6 @@ const TaxInformation = () => {
                   <Button
                     type="button"
                     onClick={addCustomField}
-                    disabled={!newFieldLabel.trim()}
                     className="bg-primary text-white h-9 w-full rounded-md"
                   >
                     Save

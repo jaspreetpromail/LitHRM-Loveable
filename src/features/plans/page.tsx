@@ -11,10 +11,9 @@ import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
-import AddEditPlan from './components/add-edit-plan';
-import { useRouteNavigator } from '@/hooks';
-import DeletePlan from './components/delete-plan';
 import Pagination from '../shared/pagination';
+import AddEditPlan from './components/add-edit-plan';
+import DeletePlan from './components/delete-plan';
 const plans = () => {
   const {
     entities: items,
