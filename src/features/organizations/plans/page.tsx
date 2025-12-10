@@ -2,8 +2,8 @@ import { Typography } from "@/components/common/typography";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Paths } from "@/constants";
-import { get, search } from "@/http/generic-api";
-import { Check } from "lucide-react";
+import { search } from "@/http/generic-api";
+import { Check, LogOut } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -43,16 +43,23 @@ const Plans = () => {
 
   const getDisplayedPrice = (plan: Plan) => {
     const price = isYearly ? plan.yearlyPrice : plan.monthlyPrice;
-    return typeof price === "number" ? `$${price}` : "--";
+    return typeof price === "number" ? `₹${price.toLocaleString('en-IN')}` : "--";
   };
 
   const billingLabel = isYearly ? "Billed yearly" : "Billed monthly";
 
   return (
-    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen min-w-screen py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
+        <div className="w-full flex items-end justify-end">
+          <Button
+            onClick={() => window.location.href = '/organization/signup'}>
+            <LogOut className="mr-2 h-4 w-4" />
+            logout
+          </Button>
+        </div>
         <div className="text-center mb-12 flex flex-col items-center">
-          <Typography variant="h2" className="font-semibold text-gray-900">
+          <Typography variant="h2" className="font-semibold text-gray-900 flex-1 text-center">
             Choose Your Plan
           </Typography>
           <Typography variant="body-small" className="mt-2 text-gray-500">

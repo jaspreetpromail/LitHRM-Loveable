@@ -308,7 +308,7 @@ const PlansDetail = () => {
                   <li className="flex items-center justify-between text-md font-semibold">
                     <Typography variant="body-small">Total Amount</Typography>
                     <Typography variant="h3" className="text-primary">
-                      {formatCurrency(plan?.totalAmount)}
+                      {formatCurrency(currentPrice)}
                     </Typography>
                   </li>
                 </ul>
@@ -327,38 +327,6 @@ const PlansDetail = () => {
             </div>
           </div>
         </div>
-
-        {/* <div className="p-6 bg-white box-shadow border rounded-lg shadow-lg">
-          <Typography variant="h5">Plan Summary</Typography>
-          <div className="flex flex-wrap items-center justify-around gap-4 mt-4">
-            <div className="grid px-6 py-3 gap-1 items-center justify-center box-shadow rounded-md shadow">
-              <Typography variant="table">Billing Cycle</Typography>
-              <Typography variant="small" className="font-semibold text-gray-900">
-                {billingLabel}
-              </Typography>
-            </div>
-            <div className="grid px-6 py-3 gap-1 items-center justify-center box-shadow rounded-md shadow">
-              <Typography variant="table">Total Users</Typography>
-              <Typography variant="small" className="font-semibold text-gray-900">
-                {userAccessDisplay}
-              </Typography>
-            </div>
-            <div className="grid px-6 py-3 gap-1 items-center justify-center box-shadow rounded-md shadow">
-              <Typography variant="table">Storage Space</Typography>
-              <Typography variant="body-small" className="font-semibold text-gray-900">
-                {plan.storage?.capacityGB !== undefined
-                  ? `${plan.storage.capacityGB} GB`
-                  : "-"}
-              </Typography>
-            </div>
-            <div className="grid px-6 py-3 gap-1 items-center justify-center box-shadow rounded-md shadow">
-              <Typography variant="table">Support Type</Typography>
-              <Typography variant="body-small" className="font-semibold text-gray-900">
-                {plan.support?.supportType || "-"}
-              </Typography>
-            </div>
-          </div>
-        </div> */}
       </div>
     </div>
   );

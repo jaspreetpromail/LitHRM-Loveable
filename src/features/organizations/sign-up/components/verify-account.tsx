@@ -49,7 +49,7 @@ const VerifyAccount = ({ authTokenId, onBack }: VerifyAccountProps) => {
       setError("Missing verification token. Please restart signup.");
       return;
     }
-     if (otp.split(' ')[0].length !== 4) {
+    if (otp.split(' ')[0].length !== 4) {
       setError('OTP is not valid');
       return;
     } else if (otp.split(' ')[0].length === 4) {
@@ -73,40 +73,73 @@ const VerifyAccount = ({ authTokenId, onBack }: VerifyAccountProps) => {
     }
   };
 
+  const handleResendOTP = async () => {
+    if (!canResend || !authTokenId) return;
+
+    try {
+      await create("/auths/resendOtp", { authTokenId });
+      setCountdown(30);
+      setCanResend(false);
+      setOtp('');
+      setError('');
+    } catch (error: any) {
+      const message = error?.response?.data?.message ?? "Failed to resend OTP. Please try again.";
+      setError(message);
+      console.error("Failed to resend OTP:", error);
+    }
+  };
+
   return (
     <Fragment>
       <SEO title="Verify email" description="Verify email page" name="" type="article" />
       <div className="w-[300px] space-y-2">
         <div className="flex flex-col gap-2">
-          <Typography variant="h2" className="font-semibold">
-            Verify
-            <Typography as="span" variant="h2" className="font-semibold text-primary">
-              email
-            </Typography>
-          </Typography>
+          <div className="flex items-center justify-between w-full">
+            {onBack && (
+              <div className="flex items-center">
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="inline-flex items-center text-xs font-medium text-gray-600 hover:text-primary"
+                >
+                  <ArrowLeft className="flex item-left" />
+                </button>
+              </div>
+            )}
+            <div className="flex items-center justify-center flex-1">
+              <Typography variant="h2" className="font-semibold">
+                Verify
+                <Typography as="span" variant="h2" className="font-semibold text-primary pl-2">
+                  Email
+                </Typography>
+              </Typography>
+            </div>
+          </div>
           <Typography variant="small">Enter the OTP sent to your registration email address.</Typography>
         </div>
         <SignupOtpInput value={otp} valueLength={4} onChange={onChange} />
-        {error && <span className="text-sm font-medium text-destructive">{error}</span>}
+        {error && <span className="text-xs font-medium text-destructive">{error}</span>}
 
+        <div className="flex items-center justify-center pt-2">
+          <button
+            type="button"
+            onClick={handleResendOTP}
+            disabled={!canResend}
+            className={`text-sm font-medium ${canResend
+                ? 'text-primary hover:underline cursor-pointer'
+                : 'text-gray-400 cursor-not-allowed'
+              }`}
+          >
+            {canResend ? 'Resend OTP' : `Resend OTP in ${countdown}s`}
+          </button>
+        </div>
         <div className="flex items-center justify-center pt-4">
           <LoadingButton isLoading={isSubmitting} onClick={handleSubmit}>
             Verify
           </LoadingButton>
         </div>
 
-        {onBack && (
-        <div className="flex items-center justify-center pt-8">
-            <button
-              type="button"
-              onClick={onBack}
-              className="inline-flex items-center text-xs font-medium text-gray-600 hover:text-gray-900"
-            >
-              <ArrowLeft className="mr-1 h-4 w-4" />
-              Back to Sign Up
-            </button>
-          </div>
-        )}
+
       </div>
     </Fragment>
   );

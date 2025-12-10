@@ -96,7 +96,7 @@ const Login = () => {
         </Form>
 
         <div className="items-center fixed bottom-5 text-gray-400">
-          <p>Powered by IntalHRM</p>
+          <p>Powered by IntellHRM</p>
         </div>
       </div>
     </Fragment>
