@@ -12,7 +12,7 @@ import Incentives from './components/incentives';
 import Profile from './components/profile';
 
 const EmployeeDetails = () => {
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams();
   const { expanded } = useSidebarStore();
   const { hasPermission } = useUserPermissionsStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
