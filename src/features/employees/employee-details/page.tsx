@@ -253,16 +253,26 @@ import { useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import cn from '@/utils/cn';
 import { Fragment, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import Assets from './components/assests-list';
 import DocumentList from './document-list';
 import Incentives from './components/incentives';
 import Profile from './components/profile';
 
-const EmployeeDetails = ({ id }: { id: string }) => {
+const EmployeeDetails = () => {
+  const { id } = useParams<{ id: string }>();
   const { expanded } = useSidebarStore();
   const { hasPermission } = useUserPermissionsStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('Profile');
+
+  if (!id) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <Typography variant="body">Employee ID not found</Typography>
+      </div>
+    );
+  }
 
   const sidebarItems = [
     {

@@ -53,7 +53,7 @@ export const employeeRoutes = [
   },
   {
     path: Paths.EMPLOYEE_DETAILS, 
-    element: <EmployeeDetails />,
+    element: <EmployeeDetails  />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
       isAuthenticated,
