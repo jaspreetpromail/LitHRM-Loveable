@@ -273,20 +273,20 @@ const EmployeeDetails = ({ id }: { id: string }) => {
     },
     {
       label: 'Assets',
-      darkIcon: '/images/notificatiions.svg',
-      lightIcon: '/images/notification-light-icon.svg',
+      darkIcon: '/images/assets-icon.svg',
+      lightIcon: '/images/asset-icon.svg',
       permission: null,
     },
     {
       label: 'Documents',
-      darkIcon: '/images/security.svg',
-      lightIcon: '/images/security-light-icon.svg',
+      darkIcon: '/images/documents-icon.svg',
+      lightIcon: '/images/document-icon.svg',
       permission: null,
     },
     {
       label: 'Incentives',
-      darkIcon: '/images/payment-icon.svg',
-      lightIcon: '/images/payment-light-icon.svg',
+      darkIcon: '/images/incentives-icon.svg',
+      lightIcon: '/images/incentive-icon.svg',
       permission: null,
     },
   ];

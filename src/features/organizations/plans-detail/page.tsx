@@ -106,9 +106,7 @@ const PlansDetail = () => {
             });
 
             if (verificationResponse.message === "Payment verified successfully") {
-              // Clear signup store data after successful payment
               clearSignupData();
-              // Redirect to login page
               window.location.href = Paths.LOGIN;
             } else {
               window.location.href = "/organization/plans";
