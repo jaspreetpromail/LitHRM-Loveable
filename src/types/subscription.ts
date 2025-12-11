@@ -1,48 +1,40 @@
-
 export interface ISubscription {
-    id: string;
-    organization: string;
-    user?: string;
-    razorpayCustomerId?: string;
-    razorpaySubscriptionId?: string;
-    razorpayInvoiceId?: string;
-    plan?: string;
-    startDate?: Date;
-    currentPeriodStart?: Date;
-    currentPeriodEnd?: Date;
-    nextBillingDate?: Date;
-    status:
-    | "created"
-    | "authenticated"
-    | "active"
-    | "pending"
-    | "halted"
-    | "cancelled"
-    | "completed";
-    billingCycle?: string;
-    amount?: number;
-    currency?: string;
-    remainingCount?: number;
-    paidCount?: number;
-    totalCount?: number;
-    expireBy?: Date;
-    hasScheduledChanges?: boolean;
-    chargeAt?: Date;
-    notes?: Record<string, any>;
-    pausedAt?: Date;
-    resumedAt?: Date;
-    canceledAt?: Date;
-    cancelReason?: string;
-    lastEvent?: string;
-    lastEventAt?: Date;
-    createdAt: Date;
-    updatedAt: Date;
+  id: string;
+  organization: string;
+  user?: string;
+  razorpayCustomerId?: string;
+  razorpaySubscriptionId?: string;
+  razorpayInvoiceId?: string;
+  plan?: string;
+  startDate?: Date;
+  currentPeriodStart?: Date;
+  currentPeriodEnd?: Date;
+  nextBillingDate?: Date;
+  status: 'created' | 'authenticated' | 'active' | 'pending' | 'halted' | 'cancelled' | 'completed';
+  billingCycle?: string;
+  amount?: number;
+  currency?: string;
+  remainingCount?: number;
+  paidCount?: number;
+  totalCount?: number;
+  expireBy?: Date;
+  hasScheduledChanges?: boolean;
+  chargeAt?: Date;
+  notes?: Record<string, any>;
+  pausedAt?: Date;
+  resumedAt?: Date;
+  canceledAt?: Date;
+  cancelReason?: string;
+  lastEvent?: string;
+  lastEventAt?: Date;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface PlanPurchaseRequest {
   organizationId: string;
   planId: string;
-  billingPeriod: "monthly" | "yearly";
+  billingPeriod: string;
 }
 
 export interface VerifyPaymentRequest {

@@ -23,6 +23,7 @@ import { useDialogStore } from './dialog';
 import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
 import { useSignupStore } from './signup';
+import { IOrganizationPlan } from '@/types/plans';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');
@@ -59,7 +60,7 @@ const useIncentivesStore = createEntityStore<any>('incentives');
 const useWeeklyAttendanceChartStore = createEntityStore<IWeeklyData>('weekly-attendance-chart');
 const useClientsStore = createEntityStore<any>('clients');
 const usePermissionsStore = createEntityStore<any>('permissions');
-const usePlansStore = createEntityStore<any>('plans');
+const usePlansStore = createEntityStore<IOrganizationPlan>('plans');
 const useCardsStore = createEntityStore<any>('cards');
 const useProfileStore = createEntityStore<any>('profile');
 const useJobsStore = createEntityStore<IJobs>('jobs');
@@ -68,7 +69,7 @@ const useRoundStore = createEntityStore<InterviewRounds>('applications-rounds');
 const useReferenceCodeStore = createEntityStore<IReferenceCode>('reference-code');
 const useExpensesStore = createEntityStore<IExpenses>('expenses');
 const useSecurityStore = createEntityStore<IUserSessionsResponse>('security');
-const usePaymentStore = createEntityStore<any>('transactions')
+const usePaymentStore = createEntityStore<any>('transactions');
 
 const resetStore = () => {
   useWeeklyAttendanceChartStore.getState().reset?.();
@@ -120,8 +121,7 @@ const resetStore = () => {
   useReferenceCodeStore.getState().reset?.();
   useExpensesStore.getState().reset?.();
   useSecurityStore.getState().reset?.();
-    usePaymentStore.getState().reset?.();
-
+  usePaymentStore.getState().reset?.();
 };
 
 const resetStoreWithoutAuth = () => {
@@ -167,17 +167,20 @@ const resetStoreWithoutAuth = () => {
   useReferenceCodeStore.getState().reset?.();
   useExpensesStore.getState().reset?.();
   useSecurityStore.getState().reset?.();
-    usePaymentStore.getState().reset?.();
-
+  usePaymentStore.getState().reset?.();
 };
 
 export {
   resetStore,
   resetStoreWithoutAuth,
   usePaymentStore,
-  useAlertStore, useApplicationsStore, useAssetsStore,
+  useAlertStore,
+  useApplicationsStore,
+  useAssetsStore,
   useAttendanceStore,
-  useAuthStore, useCardsStore, useCategoriesStore,
+  useAuthStore,
+  useCardsStore,
+  useCategoriesStore,
   useCategoryTabsStore,
   useClientsStore,
   useDepartmentRatingFactorStore,
@@ -186,23 +189,40 @@ export {
   useDesignationStore,
   useDialogStore,
   useDocumentsStore,
-  useEmployeeStore, useExpensesStore, useFactorStore,
+  useEmployeeStore,
+  useExpensesStore,
+  useFactorStore,
   useHolidaysStore,
-  useIncentivesStore, useJobsStore, useLeaveBalanceStore,
+  useIncentivesStore,
+  useJobsStore,
+  useLeaveBalanceStore,
   useLeavePendigsStore,
   useLeaveRulesStore,
   useLeaveStore,
   useLeaveTypeStore,
   useLoadingStore,
   useManageLeaveTypeStore,
-  useMyRatingStore, usePermissionsStore, usePlansStore, usePoliciesCategoryStore,
-  usePoliciesStore, useProfileStore, useProjectsStore,
+  useMyRatingStore,
+  usePermissionsStore,
+  usePlansStore,
+  usePoliciesCategoryStore,
+  usePoliciesStore,
+  useProfileStore,
+  useProjectsStore,
   useRatingFactorsStore,
   useRatingManagementStore,
-  useRatingStore, useReferenceCodeStore, useRolesStore, useRoundStore, useSalaryStore,
-  useSalaryStructureStore, useSecurityStore, useSidebarStore, useSignupStore, useTaskStore, useTimelinesStore,
+  useRatingStore,
+  useReferenceCodeStore,
+  useRolesStore,
+  useRoundStore,
+  useSalaryStore,
+  useSalaryStructureStore,
+  useSecurityStore,
+  useSidebarStore,
+  useSignupStore,
+  useTaskStore,
+  useTimelinesStore,
   useValuesStore,
   useWeeklyAttendanceChartStore,
-  useWorkShiftStore
+  useWorkShiftStore,
 };
-

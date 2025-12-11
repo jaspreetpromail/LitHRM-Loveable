@@ -26,6 +26,7 @@ import AddEditClient from './components/add-edit-client';
 import DeleteClient from './components/delete-client';
 import ResetPassword from './components/reset-password';
 import Pagination from '../shared/pagination';
+import InviteClient from './components/invite-client';
 interface IAccess {
   userId?: string;
 }
@@ -118,8 +119,11 @@ const Clients = () => {
           onChange={onSelectChange}
         />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('add-edit-client', true)}>
+          {/* <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('add-edit-client', true)}>
             +Add Client
+          </Button> */}
+          <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('invite-client', true)}>
+            Invite
           </Button>
         </div>
       </div>
@@ -270,6 +274,7 @@ const Clients = () => {
       {dialogs['add-edit-client'] && <AddEditClient fetchAgain={fetch} dialogKey="add-edit-client" />}
       {dialogs['delete-client'] && <DeleteClient fetch={fetch} dialogKey="delete-client" />}
       {dialogs['change-password'] && <ResetPassword dialogKey="change-password" />}
+      {dialogs['invite-client'] && <InviteClient dialogKey="invite-client" />}
     </Fragment>
   );
 };

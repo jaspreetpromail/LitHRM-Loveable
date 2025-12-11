@@ -108,6 +108,10 @@ input[type='number'] {
   box-shadow: rgba(99, 99, 99, 0.2) 0px 0px 8px 0px;
 }
 
+.box-shadow-sm {
+  box-shadow: rgba(99, 99, 99, 0.2) 0px 0px 10px -4px;
+}
+
 .text-xxs {
   font-size: 11px;
 }
