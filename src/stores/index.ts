@@ -22,6 +22,7 @@ import { useCategoryTabsStore } from './categories-tabs-store';
 import { useDialogStore } from './dialog';
 import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
+import { useSignupStore } from './signup';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');
@@ -199,7 +200,7 @@ export {
   useRatingFactorsStore,
   useRatingManagementStore,
   useRatingStore, useReferenceCodeStore, useRolesStore, useRoundStore, useSalaryStore,
-  useSalaryStructureStore, useSecurityStore, useSidebarStore, useTaskStore, useTimelinesStore,
+  useSalaryStructureStore, useSecurityStore, useSidebarStore, useSignupStore, useTaskStore, useTimelinesStore,
   useValuesStore,
   useWeeklyAttendanceChartStore,
   useWorkShiftStore

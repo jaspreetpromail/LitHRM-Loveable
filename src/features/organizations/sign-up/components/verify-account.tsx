@@ -3,7 +3,7 @@ import SEO from "@/components/common/seo";
 import SignupOtpInput from "@/components/common/signup-otp-input";
 import { Typography } from "@/components/common/typography";
 import { create } from "@/http/generic-api";
-import { useAuthStore } from "@/stores";
+import { useSignupStore } from "@/stores";
 import { AuthModel } from "@/types/auth";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -21,7 +21,7 @@ const VerifyAccount = ({ authTokenId, onBack }: VerifyAccountProps) => {
   const [canResend, setCanResend] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
-  const { login } = useAuthStore();
+  const { setAccessToken } = useSignupStore();
   const [otp, setOtp] = useState('');
   const [error, setError] = useState('');
 
@@ -62,7 +62,7 @@ const VerifyAccount = ({ authTokenId, onBack }: VerifyAccountProps) => {
         authTokenId,
         activationCode: otp,
       });
-      login(res);
+      setAccessToken(res.session.accessToken);
       navigate('/organization/plans');
     } catch (error: any) {
       const message = error?.response?.data?.message ?? "Verification failed. Please try again.";

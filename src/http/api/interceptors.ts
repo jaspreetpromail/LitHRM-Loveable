@@ -1,4 +1,4 @@
-import { resetStore, useAuthStore } from '@/stores';
+import { resetStore, useAuthStore, useSignupStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
@@ -13,7 +13,8 @@ let publicIp: string | null = "223.178.209.4";
 
 const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
   const state = useAuthStore.getState();
-  request.headers['x-access-Token'] = state?.session?.accessToken;
+  const signUpStore = useSignupStore.getState();
+  request.headers['x-access-Token'] = signUpStore?.accessToken || state?.session?.accessToken;
   // todo fix this
 
   const isAdminView = useUserPermissionsStore?.getState()?.isAdminView;

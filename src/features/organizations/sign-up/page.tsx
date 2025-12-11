@@ -4,6 +4,7 @@ import { Typography } from "@/components/common/typography";
 import { Form } from "@/components/ui/form";
 import TextFields from "@/features/auth/components/text-fileds";
 import { create } from "@/http/generic-api";
+import { useSignupStore } from "@/stores";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Fragment, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -27,7 +28,7 @@ export type SignUpInput = z.infer<typeof Schema>;
 
 const SignUp = () => {
   const [showVerify, setShowVerify] = useState(false);
-  const [authTokenId, setAuthTokenId] = useState<string | null>(null);
+  const { setAuthTokenId, authTokenId } = useSignupStore();
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const form =
@@ -78,14 +79,14 @@ const SignUp = () => {
       });
 
       if (response) {
-        const { authTokenId, orgId } = response;
+        const { authTokenId: tokenId, orgId } = response;
 
         if (orgId) {
           sessionStorage.setItem("organizationId", orgId);
         }
 
-        if (authTokenId) {
-          setAuthTokenId(authTokenId);
+        if (tokenId) {
+          setAuthTokenId(tokenId);
           setShowVerify(true);
         }
       }

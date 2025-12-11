@@ -1,25 +1,22 @@
+import AppAvatar from '@/components/common/app-avatar';
 import Loader from '@/components/common/loaders/loader';
 import { Typography } from '@/components/common/typography';
 import { DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Separator } from '@/components/ui/separator';
-import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { get } from '@/http/generic-api';
 import { useDialogStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IEmployee } from '@/types/employee';
-import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { DropdownMenu, DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
-import { useEmployeeStore } from './employee-store';
-import SalaryStructure from './salary-structure';
-import ChangePassword from './reset-password';
-import AssignRole from './assign-role';
 import DeleteActivateDeactivate from './activate-deactivate-user';
-import AppAvatar from '@/components/common/app-avatar';
+import AssignRole from './assign-role';
+import { useEmployeeStore } from './employee-store';
+import ChangePassword from './reset-password';
+import SalaryStructure from './salary-structure';
 
 
 
