@@ -34,7 +34,7 @@ type EmployeeDetailsValues = {
   panNumber?: string;
   esiAccount?: string;
   pfAccount?: string;
-  img?: string;
+  img?: string; 
 };
 
 const Profile = () => {
