@@ -246,7 +246,6 @@
 
 // export default EmployeeDetails;
 
-
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
@@ -259,8 +258,7 @@ import DocumentList from './document-list';
 import Incentives from './components/incentives';
 import Profile from './components/profile';
 
-
-const EmployeeDetails = ({id}: {id: string}) => {
+const EmployeeDetails = ({ id }: { id: string }) => {
   const { expanded } = useSidebarStore();
   const { hasPermission } = useUserPermissionsStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -372,4 +370,3 @@ const EmployeeDetails = ({id}: {id: string}) => {
 };
 
 export default EmployeeDetails;
-
