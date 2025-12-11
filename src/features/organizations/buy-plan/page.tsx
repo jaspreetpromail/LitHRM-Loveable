@@ -1,25 +1,23 @@
-import { Typography } from "@/components/common/typography";
-import { Button } from "@/components/ui/button";
-import { Constants, Paths } from "@/constants";
-import { create, getById } from "@/http/generic-api";
-import { useSignupStore } from "@/stores";
-import { ISubscription, PaymentResponse, Plan, PlanPurchaseRequest, VerifyPaymentRequest } from "@/types/subscription";
-import { ArrowLeft, HardDrive, HeadphonesIcon, SaveIcon, Users } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import toast from "react-hot-toast";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { Typography } from '@/components/common/typography';
+import { Button } from '@/components/ui/button';
+import { Constants, Paths } from '@/constants';
+import useGetQueryParams from '@/hooks/useGetQueryParams';
+import { create, getById } from '@/http/generic-api';
+import { useAuthStore } from '@/stores';
+import { IOrganizationPlan } from '@/types/plans';
+import { ISubscription, PaymentResponse, Plan, PlanPurchaseRequest, VerifyPaymentRequest } from '@/types/subscription';
+import { ArrowLeft, HardDrive, HeadphonesIcon, SaveIcon, Users } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import toast from 'react-hot-toast';
+import { useNavigate, useParams } from 'react-router-dom';
 
+const BuyPlan = () => {
+  const { id: planId } = useParams();
+  const query = useGetQueryParams();
+  const isYearly = query.validity === 'yearly';
+  const { user } = useAuthStore();
 
-const PlansDetail = () => {
-  const { id } = useParams<{ id: string }>();
-  const location = useLocation();
-  const { clearSignupData } = useSignupStore();
-  const billingState = (location.state as { billing?: "monthly" | "yearly" } | undefined)?.billing;
-  const billing = billingState === "monthly" ? "monthly" : "yearly";
-
-  const planId = id ?? "";
-
-  const [plan, setPlan] = useState<Plan | null>(null);
+  const [plan, setPlan] = useState<IOrganizationPlan | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [isPurchasing, setIsPurchasing] = useState<boolean>(false);
   const navigate = useNavigate();
@@ -28,8 +26,8 @@ const PlansDetail = () => {
     if (!planId) return;
     setLoading(true);
     try {
-      const data = await getById<Plan>("/plans", planId);
-      setPlan(data);
+      const response = await getById<IOrganizationPlan>('/plans', planId);
+      setPlan(response);
     } catch (error) {
       setPlan(null);
     } finally {
@@ -42,9 +40,9 @@ const PlansDetail = () => {
   }, [planId]);
 
   const currencyFormatter = useMemo(() => {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
@@ -52,93 +50,76 @@ const PlansDetail = () => {
 
   const formatCurrency = (value?: number) => {
     if (value === undefined || value === null) {
-      return "-";
+      return '-';
     }
     return currencyFormatter.format(value);
   };
 
-  const currentPrice = billing === "yearly" ? plan?.yearlyPrice : plan?.monthlyPrice;
-  const billingLabel = billing === "yearly" ? "per year" : "per month";
-  const yearlyDiscount = plan?.yearlyDiscountPercent;
-  const yearlySavings = plan?.savings?.yearlySavings;
+  const validityLabel = isYearly ? 'per year' : 'per month';
+  const pricingBreakdown = isYearly ? plan?.pricingBreakdown?.yearly : plan?.pricingBreakdown?.monthly;
 
   const maxUsers = plan?.employeeCount;
-  const userAccessDisplay = maxUsers ? `Up to ${maxUsers} users` : "-";
+  const userAccessDisplay = maxUsers ? `Up to ${maxUsers} users` : '-';
 
   const handlePurchase = async () => {
     if (!planId) {
-      toast.error("Missing plan selection. Please go back and choose a plan again.");
+      toast.error('Missing plan selection. Please go back and choose a plan again.');
       return;
     }
 
-    const organizationId = sessionStorage.getItem("organizationId");
+    if (!user?.organization?.id) return;
 
-    if (!organizationId) {
-      console.log('Missing organizationId');
-      toast.error("Missing organization details. Please restart the signup process.");
-      return;
-    }
-
-    console.log('Initiating purchase with:', { planId, organizationId, billing });
     setIsPurchasing(true);
-
     try {
-      const response = await create<PlanPurchaseRequest, ISubscription>("/subscriptions/purchase", {
-        organizationId,
+      const response = await create<PlanPurchaseRequest, ISubscription>('/subscriptions/purchase', {
+        organizationId: user?.organization?.id,
         planId,
-        billingPeriod: billing,
+        billingPeriod: query?.validity,
       });
       const subscriptionId = response.razorpaySubscriptionId;
 
       const options = {
         key: Constants.RAZORPAY_KEY_ID,
         subscription_id: subscriptionId,
-        name: "LITCODE",
-        description: `${billing === "yearly" ? "Yearly" : "Monthly"} Subscription`,
+        name: 'LITCODE',
+        description: `${isYearly ? 'Yearly' : 'Monthly'} Subscription`,
         handler: async function (response: PaymentResponse) {
-          console.log("Razorpay handler response", response);
+          console.log('Razorpay handler response', response);
 
           try {
-            const verificationResponse = await create<VerifyPaymentRequest, any>("/subscriptions/verify-payment", {
+            const verificationResponse = await create<VerifyPaymentRequest, any>('/subscriptions/verify-payment', {
               razorpaySubscriptionId: response.razorpay_subscription_id,
               razorpayPaymentId: response.razorpay_payment_id,
               razorpaySignature: response.razorpay_signature,
             });
 
-            if (verificationResponse.message === "Payment verified successfully") {
-              // Clear signup store data after successful payment
-              clearSignupData();
-              // Redirect to login page
+            if (verificationResponse.message === 'Payment verified successfully') {
               window.location.href = Paths.LOGIN;
             } else {
-              window.location.href = "/organization/plans";
+              window.location.href = Paths.ORGANIZATION_PLANS;
             }
           } catch (error) {
-            console.log("payment verify api error", error);
-            window.location.href = "/organization/plans";
+            window.location.href = Paths.ORGANIZATION_PLANS;
           }
         },
         modal: {
           ondismiss: function () {
-            window.location.href = "/organization/plans";
+            window.location.href = Paths.ORGANIZATION_PLANS;
           },
         },
         theme: {
-          color: "#3399cc",
+          color: '#3399cc',
         },
       };
 
       const rzp = new window.Razorpay(options);
       rzp.open();
-
     } catch (error: any) {
-      console.error("Failed to initiate plan purchase:", error);
+      console.error('Failed to initiate plan purchase:', error);
     } finally {
       setIsPurchasing(false);
     }
   };
-
-  console.log('planId:', planId);
 
   if (!planId) {
     return (
@@ -146,9 +127,10 @@ const PlansDetail = () => {
         <div className="mx-auto max-w-3xl space-y-6 text-center">
           <Typography variant="h2">Plan not found</Typography>
           <Typography variant="body-small">
-            We couldn&apos;t locate the plan you&apos;re looking for. Please go back and select a plan to view its details.
+            We couldn&apos;t locate the plan you&apos;re looking for. Please go back and select a plan to view its
+            details.
           </Typography>
-          <Button onClick={() => navigate("/organization/plans")}>Back to Plans</Button>
+          <Button onClick={() => navigate('/organization/plans')}>Back to Plans</Button>
         </div>
       </div>
     );
@@ -170,9 +152,10 @@ const PlansDetail = () => {
         <div className="mx-auto max-w-3xl space-y-6 text-center">
           <Typography variant="h2">Plan not found</Typography>
           <Typography variant="body-small">
-            We couldn&apos;t locate the plan you&apos;re looking for. Please go back and select a plan to view its details.
+            We couldn&apos;t locate the plan you&apos;re looking for. Please go back and select a plan to view its
+            details.
           </Typography>
-          <Button onClick={() => navigate("/organization/plans")}>Back to Plans</Button>
+          <Button onClick={() => navigate('/organization/plans')}>Back to Plans</Button>
         </div>
       </div>
     );
@@ -183,7 +166,7 @@ const PlansDetail = () => {
       <div className="mx-auto max-w-5xl space-y-6 animate-fade-in">
         <Button
           className="mb-4 w-fit bg-white hover:bg-gray-50 text-black"
-          onClick={() => navigate("/organization/plans")}
+          onClick={() => navigate('/organization/plans')}
         >
           <Typography variant="body-small" className="inline-flex hover:text-primary items-center">
             <ArrowLeft className="mr-2 h-4 w-4 hover:text-primary" />
@@ -195,35 +178,29 @@ const PlansDetail = () => {
           <Typography variant="h2" className="font-semibold text-gray-900">
             {plan.name} Plan
           </Typography>
-          <Typography variant="body-small" className="mt-2 text-gray-500">
+          {/* <Typography variant="body-small" className="mt-2 text-gray-500">
             {plan.description}
-          </Typography>
+          </Typography> */}
         </div>
 
         <div className="pb-8 pt-8 px-8 bg-white box-shadow border rounded-lg shadow-lg">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-
             <div className="space-y-6">
               <div>
                 <Typography variant="h3">Pricing</Typography>
                 <div className="flex flex-wrap items-baseline gap-3">
                   <Typography variant="h1" className="mt-2">
-                    {formatCurrency(currentPrice)}
+                    {formatCurrency(pricingBreakdown?.finalPrice)}
                   </Typography>
                   <Typography variant="body" className="text-gray-500">
-                    {billingLabel}
+                    {validityLabel}
                   </Typography>
-                  {billing === "yearly" && yearlyDiscount ? (
+                  {isYearly && (plan?.yearlyDiscountPercent ?? 0) > 0 && (
                     <div className="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-600">
-                      Save {yearlyDiscount}%
+                      Save {plan?.yearlyDiscountPercent}%
                     </div>
-                  ) : null}
+                  )}
                 </div>
-                {billing === "yearly" && yearlySavings ? (
-                  <Typography variant="small" className="mt-2 text-green-600">
-                    You save {formatCurrency(yearlySavings)} with annual billing.
-                  </Typography>
-                ) : null}
               </div>
 
               <div className="space-y-4 pt-6">
@@ -245,9 +222,7 @@ const PlansDetail = () => {
                       Storage Capacity
                     </Typography>
                     <Typography variant="small" className="text-gray-600">
-                      {plan.storageCapacityGB !== undefined
-                        ? `${plan.storageCapacityGB} GB total storage`
-                        : "-"}
+                      {plan.storageCapacityGB !== undefined ? `${plan.storageCapacityGB} GB total storage` : '-'}
                     </Typography>
                   </div>
                 </div>
@@ -258,28 +233,11 @@ const PlansDetail = () => {
                       Customer Support
                     </Typography>
                     <Typography variant="small" className="text-gray-600">
-                      {plan.support?.supportType || "-"}
-                    </Typography>
-                    {plan.support?.responseTime ? (
-                      <Typography variant="small" className="text-gray-500">
-                        {plan.support.responseTime} response
-                      </Typography>
-                    ) : null}
-                  </div>
-                </div>
-                <div className="flex items-start gap-4 rounded-lg bg-muted/50 p-4">
-                  <SaveIcon className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                  <div>
-                    <Typography variant="body-small" className="font-semibold">
-                      Savings
-                    </Typography>
-                    <Typography variant="small" className="text-gray-600">
-                      {yearlySavings ? `${formatCurrency(yearlySavings)} yearly savings` : "-"}
+                      {'-'}
                     </Typography>
                   </div>
                 </div>
               </div>
-
             </div>
 
             <div className="space-y-8">
@@ -288,15 +246,12 @@ const PlansDetail = () => {
                 <ul className="space-y-4 mt-6 bg-gray-50 p-4 rounded-lg">
                   <li className="flex justify-between border-b pb-3 text-gray-600">
                     <Typography variant="body">Subtotal</Typography>
-                    <Typography variant="body">{formatCurrency(plan?.subtotal)}</Typography>
+                    <Typography variant="body">{formatCurrency(pricingBreakdown?.basePrice)}</Typography>
                   </li>
                   <li className="flex justify-between border-b pb-3 text-gray-600">
+                    <Typography variant="body">GST ({plan?.gstPercent ?? 0}% )</Typography>
                     <Typography variant="body">
-                      GST
-                       {/* ({plan?.gstPercent ?? 0}% ) */}
-                    </Typography>
-                    <Typography variant="body">
-                      {plan?.gstPercent ? `${plan.gstPercent}%` : "-"}
+                      {plan?.gstPercent ? `${formatCurrency(pricingBreakdown?.gstAmount)}` : '-'}
                     </Typography>
                   </li>
                   <li className="flex justify-between border-b pb-3 text-gray-600">
@@ -305,12 +260,12 @@ const PlansDetail = () => {
                   </li>
                   <li className="flex justify-between border-b pb-3 text-gray-600">
                     <Typography variant="body">Platform Fee</Typography>
-                    <Typography variant="body">{formatCurrency(plan?.platformFee)}</Typography>
+                    <Typography variant="body">{formatCurrency(pricingBreakdown?.platformFee)}</Typography>
                   </li>
                   <li className="flex items-center justify-between text-md font-semibold">
                     <Typography variant="body-small">Total Amount</Typography>
                     <Typography variant="h3" className="text-primary">
-                      {formatCurrency(currentPrice)}
+                      {formatCurrency(pricingBreakdown?.finalPrice)}
                     </Typography>
                   </li>
                 </ul>
@@ -323,7 +278,7 @@ const PlansDetail = () => {
                   onClick={handlePurchase}
                   disabled={isPurchasing}
                 >
-                  {isPurchasing ? "Processing..." : "Continue to Checkout"}
+                  {isPurchasing ? 'Processing...' : 'Continue to Checkout'}
                 </Button>
               </div>
             </div>
@@ -334,4 +289,4 @@ const PlansDetail = () => {
   );
 };
 
-export default PlansDetail;
+export default BuyPlan;

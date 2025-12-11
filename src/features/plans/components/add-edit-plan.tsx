@@ -5,7 +5,7 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { create, update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
-import { Plans } from '@/types/employee';
+import { IOrganizationPlan } from '@/types/plans';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -21,7 +21,10 @@ const Schema = z.object({
   id: z.string().optional(),
   name: z.string().min(1, 'Plan is required'),
   monthlyPrice: z.number().gt(0, 'monthly price must be greater than 0'),
-  yearlyDiscountPercent: z.number().min(0, 'Yearly discount must be at least 0').max(100, 'Yearly discount cannot exceed 100'),
+  yearlyDiscountPercent: z
+    .number()
+    .min(0, 'Yearly discount must be at least 0')
+    .max(100, 'Yearly discount cannot exceed 100'),
   employeeCount: z.number().min(0, 'Employee count must be at least 0'),
   gstPercent: z.number().min(0, 'gst Percent must be at least 0').max(100, 'gstPercent cannot exceed 100'),
   storageCapacityGB: z.number().min(0, 'Storage capacity must be at least 0'),
@@ -37,73 +40,68 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
   const title = data ? 'Edit Plan' : 'Add Plan';
 
   const form = useForm<PlansDetailsInput>({
-  resolver: zodResolver(Schema),
-  defaultValues: {
-    name: '',
-    monthlyPrice: 0,
-    yearlyDiscountPercent: 0,
-    employeeCount: 0,
-    gstPercent: 0,
-    storageCapacityGB: 0,
-    platformFee: 0,
-    razorpayPlanId: null,
-    features: [],
-  },
-});
+    resolver: zodResolver(Schema),
+    defaultValues: {
+      name: '',
+      monthlyPrice: 0,
+      yearlyDiscountPercent: 0,
+      employeeCount: 0,
+      gstPercent: 0,
+      storageCapacityGB: 0,
+      platformFee: 0,
+      razorpayPlanId: null,
+      features: [],
+    },
+  });
 
- const onSubmit: SubmitHandler<PlansDetailsInput> = async (values) => {
-  const taxAmount = (values.monthlyPrice * (values.gstPercent || 0)) / 100;
-  const totalAmount = values.monthlyPrice + (values.platformFee || 0) + taxAmount;
+  const onSubmit: SubmitHandler<PlansDetailsInput> = async (values) => {
+    const payload = {
+      name: values.name,
+      monthlyPrice: values.monthlyPrice,
+      yearlyDiscountPercent: values.yearlyDiscountPercent || 0,
+      employeeCount: values.employeeCount,
+      gstPercent: values.gstPercent || 0,
+      platformFee: values.platformFee || 0,
+      storageCapacityGB: values.storageCapacityGB,
+      razorpayPlanId: values.razorpayPlanId || null,
+      features: values.features ? values.features.map((feature) => feature.trim()).filter(Boolean) : [],
+    };
 
-  const payload = {
-    name: values.name,
-    monthlyPrice: values.monthlyPrice,
-    yearlyDiscountPercent: values.yearlyDiscountPercent || 0,
-    employeeCount: values.employeeCount,
-    gstPercent: values.gstPercent || 0,
-    platformFee: values.platformFee || 0,
-    storageCapacityGB: values.storageCapacityGB,
-    razorpayPlanId: values.razorpayPlanId || null,
-    features: values.features
-      ? values.features.map((feature) => feature.trim()).filter(Boolean)
-      : [],
-  };
-  
-  try {
-    setLoading(true);
-    if (data?.id) {
-      const response = await update<Plans, Plans>('plans', data.id, payload);
-      if (response) {
-        toast.success('Plan updated successfully');
+    try {
+      setLoading(true);
+      if (data?.id) {
+        const response = await update<PlansDetailsInput, IOrganizationPlan>('plans', data.id, payload);
+        if (response) {
+          toast.success('Plan updated successfully');
+        }
+      } else {
+        const response = await create<PlansDetailsInput, IOrganizationPlan>('plans', payload);
+        if (response) {
+          toast.success('Plan created successfully');
+        }
       }
-    } else {
-      const response = await create<Plans, Plans>('plans', payload);
-      if (response) {
-        toast.success('Plan created successfully');
-      }
+      form.reset();
+      fetchAgain();
+      onDialogChange(dialogKey, false);
+    } catch (error) {
+      console.error(error);
+      toast.error('Unable to save Plan');
+    } finally {
+      setLoading(false);
     }
-    form.reset();
-    fetchAgain();
-    onDialogChange(dialogKey, false);
-  } catch (error) {
-    console.error(error);
-    toast.error('Unable to save Plan');
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
-   const fillForm = (data: any) => {
+  const fillForm = (data: any) => {
     form.reset({
       name: data.name ?? '',
       monthlyPrice: data.monthlyPrice ?? 0,
       yearlyDiscountPercent: data.yearlyDiscountPercent ?? 0,
       employeeCount: data.employeeCount ?? 0,
       gstPercent: data.priceBreakdown?.gstPercent ?? data.gstPercent ?? 0,
-     storageCapacityGB: data.storageCapacityGB ?? 0,  
-    platformFee: data.platformFee ?? 0, 
-    razorpayPlanId: data.razorpayPlanId ?? null, 
-    features: data.features ?? [],
+      storageCapacityGB: data.storageCapacityGB ?? 0,
+      platformFee: data.platformFee ?? 0,
+      razorpayPlanId: data.razorpayPlanId ?? null,
+      features: data.features ?? [],
     });
   };
   useEffect(() => {
@@ -111,8 +109,8 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
       fillForm(data);
     }
   }, [data]);
-  
-   useEffect(() => {
+
+  useEffect(() => {
     return () => {
       form.reset(), fillForm({});
     };
@@ -160,37 +158,37 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
           />
 
           <TextField
-          name="gstPercent"
-          label="GST Tax"
-          placeholder="Enter GST tax"
-          isMandatory
-          control={form.control}
-          type="number"
-          min={0}
-          max={100}
-          step="0.01"
+            name="gstPercent"
+            label="GST Tax"
+            placeholder="Enter GST tax"
+            isMandatory
+            control={form.control}
+            type="number"
+            min={0}
+            max={100}
+            step="0.01"
           />
 
           <TextField
-          name="storageCapacityGB"
-          label="Storage Capacity (GB)"
-          placeholder="Enter storage capacity"
-          isMandatory
-          control={form.control}
-          type="number"
-          min={0}
-          step="1"
+            name="storageCapacityGB"
+            label="Storage Capacity (GB)"
+            placeholder="Enter storage capacity"
+            isMandatory
+            control={form.control}
+            type="number"
+            min={0}
+            step="1"
           />
-          
+
           <TextField
-          name="platformFee"
-          label="Platform Fee"
-          placeholder="Enter platform fee"
-          isMandatory
-          control={form.control}
-          type="number"
-          min={0}
-          step="0.01"
+            name="platformFee"
+            label="Platform Fee"
+            placeholder="Enter platform fee"
+            isMandatory
+            control={form.control}
+            type="number"
+            min={0}
+            step="0.01"
           />
 
           <TagsInput name="features" label="Features" placeholder="Add feature" control={form.control} />
