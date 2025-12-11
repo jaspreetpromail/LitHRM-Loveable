@@ -5,25 +5,25 @@ export interface ApiResponse<T> {
   data: T;
 }
 
-  // const employeeFields = [
-  //   { name: 'fullName', label: 'Full Name' },
-  //   { name: 'email', label: 'Email' },
-  //   { name: 'employeeId', label: 'Employee ID' },
-  //   { name: 'bloodGroup', label: 'Blood Group' },
-  //   { name: 'dob', label: 'Date of Birth' },
-  //   { name: 'highestEducation', label: 'Highest Education' },
-  //   { name: 'address', label: 'Address' },
-  //   { name: 'permanentAddress', label: 'Permanent Address' },
-  //   { name: 'employeeType', label: 'Employee Type' },
-  //   { name: 'dateOfJoining', label: 'Date of Joining' },
-  //   { name: 'maritalStatus', label: 'Marital Status' },
-  //   { name: 'emergencyContactNumber', label: 'Emergency Contact Number' },
-  //   { name: 'emergencyContactName', label: 'Emergency Contact Name' },
-  //   { name: 'aadharNumber', label: 'Aadhar Number' },
-  //   { name: 'panNumber', label: 'PAN Number' },
-  //   { name: 'esiAccount', label: 'ESI Account' },
-  //   { name: 'pfAccount', label: 'PF Account' },
-  // ];
+// const employeeFields = [
+//   { name: 'fullName', label: 'Full Name' },
+//   { name: 'email', label: 'Email' },
+//   { name: 'employeeId', label: 'Employee ID' },
+//   { name: 'bloodGroup', label: 'Blood Group' },
+//   { name: 'dob', label: 'Date of Birth' },
+//   { name: 'highestEducation', label: 'Highest Education' },
+//   { name: 'address', label: 'Address' },
+//   { name: 'permanentAddress', label: 'Permanent Address' },
+//   { name: 'employeeType', label: 'Employee Type' },
+//   { name: 'dateOfJoining', label: 'Date of Joining' },
+//   { name: 'maritalStatus', label: 'Marital Status' },
+//   { name: 'emergencyContactNumber', label: 'Emergency Contact Number' },
+//   { name: 'emergencyContactName', label: 'Emergency Contact Name' },
+//   { name: 'aadharNumber', label: 'Aadhar Number' },
+//   { name: 'panNumber', label: 'PAN Number' },
+//   { name: 'esiAccount', label: 'ESI Account' },
+//   { name: 'pfAccount', label: 'PF Account' },
+// ];
 
 export interface IEmployee {
   userId: string;
@@ -225,7 +225,7 @@ export interface ITaxInformation {
   pfNo?: string | null;
   aadharNumber?: string | null;
   panNumber?: string;
-    customFields?: {
+  customFields?: {
     label: string;
     description?: string;
     value?: string;
@@ -498,34 +498,8 @@ export interface Role {
   code: string;
   weight: number;
   description: string;
-  viewAsAdmin:boolean;
+  viewAsAdmin: boolean;
   permissions?: [];
-}
-
-export interface Plans {
-  id?: string;
-  name: string;
-  monthlyPrice: number;
-  yearlyPrice?: number;
-  employeeCount: number;
-  yearlyDiscountPercent: number;
-  period?: string;
-  interval?: number;
-  razorpayPlanId?: string | null;  
-  gstPercent?: number;              
-  platformFee?: number;            
-  storageCapacityGB?: number;  
-  features: string[];
-  
-  savings?: {
-    yearlySavings?: number;
-  };
-  additionalBenefits?: {
-    title: string;
-    description: string;
-  }[];
-  createdAt?: string;
-  updatedAt?: string;
 }
 
 export interface User {
@@ -582,9 +556,3 @@ export interface IDocuments {
   updatedAt?: string;
   employee?: Employee;
 }
-
-
-
-
-
-

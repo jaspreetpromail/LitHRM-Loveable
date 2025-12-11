@@ -1,9 +1,10 @@
+import { Loader2 } from 'lucide-react';
 import React from 'react';
 
 const Loader: React.FC = () => {
   return (
     <div className="flex items-center justify-center h-full w-full">
-      <div className="w-12 h-12 border-4 border-primary border-b-transparent rounded-full animate-spin"></div>
+      <Loader2 className="animate-spin text-primary" size={50} />
     </div>
   );
 };
