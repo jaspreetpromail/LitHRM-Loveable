@@ -124,8 +124,6 @@ const RatingFactors = () => {
                 </TableRow>
               ) : (
                 items?.map((item) => {
-                  const monthly = item?.pricingBreakdown?.monthly;
-                  const yearly = item?.pricingBreakdown?.yearly;
                   return (
                     <TableRow key={item.id} className="hover:bg-[#F2F2F2]">
                       <TableData className="pl-10 text-[#4A4949] text-xs capitalize">{item?.name}</TableData>
@@ -185,93 +183,7 @@ const RatingFactors = () => {
           </Table>
         </div>
 
-        {/* <Fragment>
-          <div
-            className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-240px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-190px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-            )}
-          >
-            <table className="md:w-full w-max text-left">
-              <thead className="text-[#a9abac] text-xs">
-                <tr className="h-12 border-b">
-                  <th className="pl-10 font-thin">Role</th>
-                  <th className="font-thin">Description</th>
-                  <th className="font-thin text-end pr-10">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="w-max">
-                {loading ? (
-                  <tr>
-                    <td colSpan={3}>
-                      <div className="h-96 flex justify-center items-center">
-                        <Loader />
-                      </div>
-                    </td>
-                  </tr>
-                ) : (
-                  items?.map((item) => (
-                    <tr key={item.id} className="hover:bg-[#F2F2F2] ">
-                      <td className="pl-10">
-                        <span className="text-[#4a4949] w-max text-xs capitalize">{item?.name}</span>
-                      </td>
-
-                      <td className=" ">
-                        <span className="text-[#4a4949] w-max text-xs capitalize">{item?.description}</span>
-                      </td>
-
-                      <td className="pr-8 p-2">
-                        <div className="flex gap-2 justify-end items-center">
-                          <div className="flex gap-4 items-center">
-                            <Typography variant="table">View As Admin</Typography>
-                            <Switch
-                              checked={isAdminView?.includes(item.id)}
-                              onCheckedChange={() => {
-                                if (isAdminView?.includes(item.id)) {
-                                  setIsAdminView(isAdminView.filter((id) => id !== item.id));
-                                  handleTogglePermissions(item.id, false);
-                                } else {
-                                  setIsAdminView([...(isAdminView || []), item.id]);
-                                  handleTogglePermissions(item.id, true);
-                                }
-                              }}
-                            />
-                          </div>
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            onClick={() => goToRoute('/permission/' + item.id)}
-                            className="border-primary"
-                          >
-                            <Edit size={16} />
-                          </Button>
-                          {!item?.isDefault && (
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              className="border-red-500 text-red-500"
-                              onClick={() => onDialogChange('delete-work-shift', true, { id: item?.id })}
-                            >
-                              <Trash size={16} />
-                            </Button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-
-                {items.length === 0 && (
-                  <tr>
-                    <td align="center" colSpan={3}>
-                      <EntitiesNotFound name="Roles" />
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </Fragment> */}
+        
       </Container>
 
       <Pagination
