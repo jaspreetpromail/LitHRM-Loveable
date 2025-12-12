@@ -65,13 +65,13 @@ const Profile = () => {
     
     try {
       setLoading(true);
-      const response = await update<IRemoveImageRequest, IRemoveImage>('/profiles/remove/image', user.id, {userId: user.id});
-      if (response) {
+      await update('/profiles/remove/image', user.id, {userId: user.id});
+   
         setEmployee((prev) => prev ? { ...prev, imgUrl: '', img: '' } : prev);
         setAvatar('');
         updateAuthUser({ ...user, imgUrl: '' });
         toast.success('Profile image removed');
-      }
+      
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     } finally {
@@ -116,35 +116,6 @@ const Profile = () => {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    fetch();
-  }, []);
-
-  useEffect(() => {
-    if (employee) {
-      form.reset({
-        fullName: employee.fullName || '',
-        email: employee.user?.email || '',
-        employeeId: employee.employeeId || '',
-        bloodGroup: employee.bloodGroup || '',
-        dob: employee.dob ? dateUtil(employee.dob).format('yyyy-MM-dd') : '',
-        highestEducation: employee.highestEducation || '',
-        address: employee.address || '',
-        permanentAddress: employee.permanentAddress || '',
-        employeeType: employee.employeeType || '',
-        dateOfJoining: employee.dateOfJoining ? dateUtil(employee.dateOfJoining).format('yyyy-MM-dd') : '',
-        maritalStatus: employee.maritalStatus || '',
-        emergencyContactNumber: employee.emergencyContactNumber!,
-        emergencyContactName: employee.emergencyContactName || '',
-        aadharNumber: employee.aadharNumber || '',
-        panNumber: employee.panNumber || '',
-        esiAccount: employee.esiAccount || '',
-        pfAccount: employee.pfAccount || '',
-        img: employee?.imgUrl || employee?.img || '',
-      });
-    }
-  }, [employee, form]);
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files?.[0]) {
@@ -240,6 +211,35 @@ const Profile = () => {
       setLoading(false);
     }
   };
+
+   useEffect(() => {
+    fetch();
+  }, []);
+
+  useEffect(() => {
+    if (employee) {
+      form.reset({
+        fullName: employee.fullName || '',
+        email: employee.user?.email || '',
+        employeeId: employee.employeeId || '',
+        bloodGroup: employee.bloodGroup || '',
+        dob: employee.dob ? dateUtil(employee.dob).format('yyyy-MM-dd') : '',
+        highestEducation: employee.highestEducation || '',
+        address: employee.address || '',
+        permanentAddress: employee.permanentAddress || '',
+        employeeType: employee.employeeType || '',
+        dateOfJoining: employee.dateOfJoining ? dateUtil(employee.dateOfJoining).format('yyyy-MM-dd') : '',
+        maritalStatus: employee.maritalStatus || '',
+        emergencyContactNumber: employee.emergencyContactNumber!,
+        emergencyContactName: employee.emergencyContactName || '',
+        aadharNumber: employee.aadharNumber || '',
+        panNumber: employee.panNumber || '',
+        esiAccount: employee.esiAccount || '',
+        pfAccount: employee.pfAccount || '',
+        img: employee?.imgUrl || employee?.img || '',
+      });
+    }
+  }, [employee, form]);
 
   return (
     <Fragment>

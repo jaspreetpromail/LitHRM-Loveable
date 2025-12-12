@@ -2,7 +2,7 @@ import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
 import SEO from '@/components/common/seo';
-import { TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,17 +11,17 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Table } from '@/components/ui/table';
 import { CLIENT_STATUS } from '@/constants/select-options';
 import { useRouteNavigator } from '@/hooks';
 import { create, search } from '@/http/generic-api';
-import { useAuthStore, useClientsStore, useDialogStore, useSidebarStore } from '@/stores';
+import { useAuthStore, useClientsStore, useDialogStore } from '@/stores';
 import { AuthModel } from '@/types/auth';
 import { IOrganization } from '@/types/organization';
 import cn from '@/utils/cn';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
+import Container from '../layouts/container';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
@@ -30,7 +30,6 @@ import AddEditClient from './components/add-edit-client';
 import DeleteClient from './components/delete-client';
 import InviteClient from './components/invite-client';
 import ResetPassword from './components/reset-password';
-import Container from '../layouts/container';
 
 interface IAccess {
   userId?: string;
@@ -147,7 +146,7 @@ const Clients = () => {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableData colSpan={15}>
+                  <TableData colSpan={7}>
                     <div className="h-96 flex justify-center items-center">
                       <Loader />
                     </div>
@@ -252,7 +251,7 @@ const Clients = () => {
               {entities.length === 0 && !isLoading && (
                 <TableRow>
                   <TableData colSpan={7}>
-                    <EntitiesNotFound name="Plans" />
+                    <EntitiesNotFound name="Clients" />
                   </TableData>
                 </TableRow>
               )}

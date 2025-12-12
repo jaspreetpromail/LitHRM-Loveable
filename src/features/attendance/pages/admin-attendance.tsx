@@ -12,7 +12,7 @@ import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
 import { useAttendanceStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IAttendance, IEmployee } from '@/types/employee';
+import { IEmployee } from '@/types/employee';
 import cn from '@/utils/cn';
 import { dateUtil, get12hoursFormat } from '@/utils/date';
 import { Edit, Trash } from 'lucide-react';
@@ -24,6 +24,9 @@ import DeleteAttendance from '../components/delete-attendance';
 import EditAttendance from '../components/edit-attendance';
 import UploadFile from '../components/upload-file';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
+import { IAttendance } from '@/types/attendance';
+import Container from '@/features/layouts/container';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 
 const AdminAttendance = () => {
   const {
@@ -39,18 +42,15 @@ const AdminAttendance = () => {
     isNextDisabled,
     isPrevDisabled,
   } = useAttendanceStore();
-  const { expanded } = useSidebarStore();
   const { onDialogChange, dialogs } = useDialogStore();
-  const [isLoading, setLoading] = useState<boolean>(false);
   const { entities: employee, setEntities: setEmployee } = useEmployeeStore();
   const { hasPermission } = useUserPermissionsStore();
   const multiSelect = useMultiSelect(items);
+  const [loading, setLoading] = useState<boolean>(false);
 
   const deleteSelectedItems = async () => {
-    if (!multiSelect.selectedCount) {
-      toast.error('No attendance selected');
-      return;
-    }
+    if (!multiSelect.selectedCount) return;
+
 
     const Ids = multiSelect.getSelectedKeys() as string[];
 
@@ -67,8 +67,7 @@ const AdminAttendance = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete attendance');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -101,7 +100,7 @@ const AdminAttendance = () => {
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error fetching attendance:');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -126,7 +125,7 @@ const AdminAttendance = () => {
         setEmployee(response);
       }
     } catch (error) {
-      toast.error('Error getting Employees ');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -168,176 +167,177 @@ const AdminAttendance = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Attendance | Bteam" description="Attendance page for Bteam" name="Bteam" type="webapp" />
-      {multiSelect.selectedCount === 0 && (
-        <div className="rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          <div className="flex flex-col gap-4 lg:flex-row lg:justify-between lg:items-center">
+      <Container pagination={true}>
+        {multiSelect.selectedCount === 0 && (
+          <div className="rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+            <div className="flex flex-col gap-4 lg:flex-row lg:justify-between lg:items-center">
+              <div className="flex flex-col gap-4 sm:flex-row lg:gap-4">
+                <FilterSelect
+                  className="w-full sm:flex-1 lg:w-48"
+                  placeholder="Filter By Employees"
+                  options={empOptions}
+                  onChange={(value) => handleFilterChange('employeeId', value)}
+                />
+                <FilterSelect
+                  className="w-full sm:flex-1 lg:w-48"
+                  placeholder="Filter By Status"
+                  options={STATUS_ATTENDANCE}
+                  onChange={(value) => handleFilterChange('status', value)}
+                />
+              </div>
 
-            <div className="flex flex-col gap-4 sm:flex-row lg:gap-4">
-              <FilterSelect
-                className="w-full sm:flex-1 lg:w-48"
-                placeholder="Filter By Employees"
-                options={empOptions}
-                onChange={(value) => handleFilterChange('employeeId', value)}
-              />
-              <FilterSelect
-                className="w-full sm:flex-1 lg:w-48"
-                placeholder="Filter By Status"
-                options={STATUS_ATTENDANCE}
-                onChange={(value) => handleFilterChange('status', value)}
-              />
-            </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:gap-4 sm:justify-end">
-              {hasPermission('attendances', 'importAttendance') && (
-                <Button
-                  variant="primary"
-                  className="w-full sm:w-auto sm:px-6 lg:flex-shrink-0"
-                  onClick={uploadFile}
-                >
-                  Import
-                </Button>
-              )}
-              {hasPermission('attendances', 'create') && (
-                <Button
-                  variant="primary"
-                  className="w-full sm:w-auto sm:px-6 lg:whitespace-nowrap"
-                  onClick={addAttendance}
-                >
-                  + Add Attendance
-                </Button>
-              )}
-            </div>
-
-          </div>
-        </div>
-      )}
-
-      {multiSelect.selectedCount > 0 && hasPermission('attendances', 'bulkDelete') && (
-        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Attendances ({multiSelect.selectedCount})
-          </Button>
-        </div>
-      )}
-
-      {!isLoading ? (
-        <Fragment>
-          <div
-            className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-343px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-240px)] lg:h-[calc(100dvh-180px)] xl:h-[calc(100dvh-180px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-            )}
-          >
-            <table className="md:w-full w-max text-left">
-              <thead className="text-[#a9abac] text-xs">
-                <tr className="h-12 border-b">
-                  {hasPermission('attendances', 'bulkDelete') && (
-                    <th className="pl-5 font-thin">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isAllSelected}
-                        onCheckedChange={multiSelect.toggleAll}
-                      />
-                    </th>
-                  )}
-                  <th className="pl-6 font-thin">Details</th>
-                  <th className="p-2 font-thin">Date</th>
-                  <th className="p-2 font-thin">Check-In</th>
-                  <th className="p-2 font-thin">Check-out</th>
-                  <th className="p-2 font-thin">Total Hours</th>
-                  <th className="md:pr-4 p-2 font-thin">Status</th>
-                  <th className="pr-8 p-2 font-thin text-end">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item, index) => (
-                  <tr key={index} className="hover:bg-[#F2F2F2]">
-                    {hasPermission('attendances', 'bulkDelete') && (
-                      <td className="pl-5 p-2">
-                        <MultiSelectCheckbox
-                          checked={multiSelect.isSelected(item)}
-                          onCheckedChange={() => multiSelect.toggleItem(item)}
-                        />
-                      </td>
-                    )}
-                    <td className="pl-6 p-2">
-                      <div className="flex gap-3 items-center">
-                        <AppAvatar src={item?.employee?.imgUrl || item?.imgUrl} name={item?.employee?.fullName} />
-                        <div className="flex flex-col">
-                          <Typography variant="small" className=" font-bold">
-                            {item?.employee?.employeeId}
-                          </Typography>
-                          <Typography variant="table">{item?.employee?.fullName || 'N/A'}</Typography>
-                        </div>
-                      </div>
-                    </td>
-
-                    <td className="p-2">
-                      <div className="flex items-center gap-2">
-                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                        <Typography variant="table">{dateUtil(item?.date).format('dd-MM-yyyy')}</Typography>
-                      </div>
-                    </td>
-
-                    <td className="p-2">
-                      <span className="text-[#4a4949] text-xs">
-                        {item.startTime ? get12hoursFormat(item.startTime) : '--'}
-                      </span>
-                    </td>
-
-                    <td className="w-max p-2">
-                      <span className="text-[#4a4949] text-xs">
-                        {item.endTime ? get12hoursFormat(item.endTime) : '--'}
-                      </span>
-                    </td>
-
-                    <td>
-                      <span className="text-[#4a4949] text-xs">{item.totalHours || '--'}</span>
-                    </td>
-
-                    <td className="p-2">
-                      <Typography variant="table">{item.status}</Typography>
-                    </td>
-
-                    <td className="pr-8 p-3 text-end">
-                      <div className="flex justify-end gap-4">
-                        {hasPermission('attendances', 'update') && (
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            onClick={() => onDialogChange('editAttendance', true, item)}
-                            className="border-primary"
-                          >
-                            <Edit size={16} />
-                          </Button>
-                        )}
-                        {hasPermission('attendances', 'delete') && (
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            className="border-red-500 text-red-500"
-                            onClick={() => deleteAttendance(item.id)}
-                          >
-                            <Trash size={16} />
-                          </Button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-                {items.length === 0 && (
-                  <tr>
-                    <td align="center" colSpan={8}>
-                      <EntitiesNotFound name="Attendance" />
-                    </td>
-                  </tr>
+              <div className="flex flex-col gap-3 sm:flex-row sm:gap-4 sm:justify-end">
+                {hasPermission('attendances', 'importAttendance') && (
+                  <Button
+                    variant="primary"
+                    className="w-full sm:w-auto sm:px-6 lg:flex-shrink-0"
+                    onClick={uploadFile}
+                  >
+                    Import
+                  </Button>
                 )}
-              </tbody>
-            </table>
+                {hasPermission('attendances', 'create') && (
+                  <Button
+                    variant="primary"
+                    className="w-full sm:w-auto sm:px-6 lg:whitespace-nowrap"
+                    onClick={addAttendance}
+                  >
+                    + Add Attendance
+                  </Button>
+                )}
+              </div>
+
+            </div>
           </div>
-        </Fragment>
-      ) : (
-        <Loader />
-      )}
+        )}
+
+        {multiSelect.selectedCount > 0 && hasPermission('attendances', 'bulkDelete') && (
+          <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+            <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+              Delete Selected Attendances ({multiSelect.selectedCount})
+            </Button>
+          </div>
+        )}
+
+
+        <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+          <Table className={cn('w-full hxl:w-full', loading && 'w-full', items?.length <= 0 && 'w-full')}>
+            <TableHead>
+              <TableRow className="text-xs border-b h-12">
+                {hasPermission('attendances', 'bulkDelete') && (
+                  <TableHeader className="pl-8 min-w-20">
+                    <MultiSelectCheckbox
+                      checked={multiSelect.isAllSelected}
+                      onCheckedChange={multiSelect.toggleAll}
+                    />
+                  </TableHeader>
+                )}
+                <TableHeader className="min-w-20">Details</TableHeader>
+                <TableHeader className="min-w-32">Date</TableHeader>
+                <TableHeader className="min-w-32">Check-In</TableHeader>
+                <TableHeader className="min-w-32">Check-out</TableHeader>
+                <TableHeader className="min-w-32">Total Hours</TableHeader>
+                <TableHeader className="min-w-32">Status</TableHeader>
+                <TableHeader className="min-w-32 flex justify-end pr-8">Actions</TableHeader>
+              </TableRow>
+            </TableHead>
+
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableData colSpan={8}>
+                    <div className="h-96 flex justify-center items-center">
+                      <Loader />
+                    </div>
+                  </TableData>
+                </TableRow>
+              ) : (
+                items?.map((item, index) => {
+                  return (
+                    <TableRow key={index} className="hover:bg-[#F2F2F2]">
+                      {hasPermission('attendances', 'bulkDelete') && (
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize">
+                          <MultiSelectCheckbox
+                            checked={multiSelect.isSelected(item)}
+                            onCheckedChange={() => multiSelect.toggleItem(item)}
+                          />
+                        </TableData>
+                      )}
+                      <TableData className="text-[#4A4949] text-xs">
+                        <div className="flex gap-3 items-center">
+                          <AppAvatar src={item?.employee?.imgUrl || item?.imgUrl} name={item?.employee?.fullName} />
+                          <div className="flex flex-col">
+                            <Typography variant="small" className=" font-bold">
+                              {item?.employee?.employeeId}
+                            </Typography>
+                            <Typography variant="table">{item?.employee?.fullName || 'N/A'}</Typography>
+                          </div>
+                        </div>
+                      </TableData>
+
+                      <TableData className="text-[#4A4949] text-xs">
+                        <div className="flex items-center gap-2">
+                          <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                          <Typography variant="table">{dateUtil(item?.date).format('dd-MM-yyyy')}</Typography>
+                        </div>
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        <span className="text-[#4a4949] text-xs">
+                          {item.startTime ? get12hoursFormat(item.startTime) : '--'}
+                        </span>                        </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        <span className="text-[#4a4949] text-xs">
+                          {item.endTime ? get12hoursFormat(item.endTime) : '--'}
+                        </span>
+                      </TableData>
+
+                      <TableData className="text-[#4A4949] text-xs">
+                        <span className="text-[#4a4949] text-xs">{item.totalHours || '--'}</span>
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        <Typography variant="table">{item.status}</Typography>
+                      </TableData>
+
+                      <TableData className="text-[#4A4949] text-xs pr-6">
+                        <div className="flex justify-end gap-4">
+                          {hasPermission('attendances', 'update') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              onClick={() => onDialogChange('editAttendance', true, item)}
+                              className="border-primary"
+                            >
+                              <Edit size={16} />
+                            </Button>
+                          )}
+                          {hasPermission('attendances', 'delete') && (
+                            <Button
+                              size={'sm'}
+                              variant={'outline'}
+                              className="border-red-500 text-red-500"
+                              onClick={() => deleteAttendance(item.id)}
+                            >
+                              <Trash size={16} />
+                            </Button>
+                          )}
+                        </div>
+                      </TableData>
+                    </TableRow>
+                  );
+                })
+              )}
+
+              {items.length === 0 && !loading && (
+                <TableRow>
+                  <TableData colSpan={8}>
+                    <EntitiesNotFound name="Attendance" />
+                  </TableData>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </Container >
       <Pagination
         pageNo={pageNo}
         pageSize={pageSize}
@@ -351,7 +351,7 @@ const AdminAttendance = () => {
       {dialogs['addAttendance'] && <AddAttendance fetchAgain={fetch} dialogKey="addAttendance" />}
       {dialogs['deleteAttendance'] && <DeleteAttendance fetchAgain={fetch} dialogKey="deleteAttendance" />}
       {dialogs['editAttendance'] && <EditAttendance fetchAgain={fetch} dialogKey="editAttendance" />}
-    </Fragment>
+    </Fragment >
   );
 };
 export default AdminAttendance;

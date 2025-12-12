@@ -1,16 +1,16 @@
 export interface ILeave {
   id: string;
-  fromDate: string; // ISO date string
-  toDate: string; // ISO date string
+  fromDate: string; 
+  toDate: string;
   leaveDaysCount: number;
     imgUrl: string;
      fullName: string;
   description: string;
   leaveType: ILeaveType;
-  status: string; // e.g., 'pending'
-  duration: string; // e.g., 'full'
-  createdAt: string; // ISO date string
-  updatedAt: string; // ISO date string
+  status: string; 
+  duration: string; 
+  createdAt: string; 
+  updatedAt: string; 
   profile: CreatedBy;
   dates?: {
     date: string;
@@ -28,8 +28,8 @@ export interface ILeaveType {
   isAllowedOnPastDate: boolean;
   multiplyingFactorForLeaveAllowance: number;
   salaryDeductionMultiplier: number;
-  createdAt: string; // or Date if you parse it into a Date object
-  updatedAt: string; // or Date if you parse it into a Date object
+  createdAt: string; 
+  updatedAt: string; 
   options: string[];
 }
 
@@ -38,20 +38,20 @@ export interface CreatedBy {
   fullName: string;
   phone: string;
   imgUrl: string;
-  dob: string; // ISO date string
-  bloodGroup: string; // e.g., 'b+'
+  dob: string; 
+  bloodGroup: string; 
   address: string;
   employeeId: string;
-  employeeType: string; // e.g., 'dev'
-  designation: string; // e.g., 'web developer'
-  department: string; // e.g., 'web'
-  dateOfJoining: string; // ISO date string
+  employeeType: string; 
+  designation: string; 
+  department: string;
+  dateOfJoining: string; 
   taxInformation: TaxInformation;
   salaryInformation: SalaryInformation;
   leaveDetails: LeaveDetails;
   leaveBalance: number;
-  createdAt: string; // ISO date string
-  updatedAt: string; // ISO date string
+  createdAt: string; 
+  updatedAt: string; 
   user: User;
   role: Role;
 }
@@ -173,4 +173,12 @@ export interface IRatingFactor {
   id: string;
   name: string;
   description: string;
+}
+
+export interface ILeavesResponse {
+  isSuccess: boolean;
+  items: ILeave[];
+  total: number;
+  pageSize: number;
+  pageNo: number;
 }

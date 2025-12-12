@@ -117,7 +117,7 @@ const Roles = () => {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableData colSpan={15}>
+                  <TableData colSpan={3}>
                     <div className="h-96 flex justify-center items-center">
                       <Loader />
                     </div>
@@ -175,8 +175,8 @@ const Roles = () => {
 
               {items.length === 0 && !loading && (
                 <TableRow>
-                  <TableData colSpan={15}>
-                    <EntitiesNotFound name="Plans" />
+                  <TableData colSpan={3}>
+                    <EntitiesNotFound name="Roles" />
                   </TableData>
                 </TableRow>
               )}

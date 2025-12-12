@@ -1,5 +1,7 @@
 import AppAvatar from '@/components/common/app-avatar';
+import Loader from '@/components/common/loaders/loader';
 import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import {
   DropdownMenu,
@@ -9,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import DeleteLeave from '@/features/leaves/components/delete-leave';
 import LeaveAction from '@/features/leaves/components/leave-action';
+import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useLeavePendigsStore, useLeaveStore } from '@/stores';
@@ -22,43 +25,8 @@ import toast from 'react-hot-toast';
 import CheckInOut from '../components/check-in-out';
 import NotificationsList from '../components/notifications-list';
 
-interface IRequestStatus {
-  leaveId: string;
-}
 
-const AdminDashboard = () => {
-  // const projects = [
-  //   {
-  //     id: 1,
-  //     title: 'Politic Me',
-  //     status: 'AtRisk',
-  //     message: 'Bumblebee Global Visa & Passport Services will help travelers who need renew passports.',
-  //     date: '07 Oct, 2020',
-  //   },
-  //   {
-  //     id: 2,
-  //     title: 'Bumble Bee',
-  //     status: 'OnTrack',
-  //     message: 'Bumblebee Global Visa & Passport Services will help travelers who need renew passports.',
-  //     date: '07 Oct, 2020',
-  //   },
-  //   {
-  //     id: 3,
-  //     title: 'OnTrack',
-  //     status: 'TobeStarted',
-  //     message: 'Love clubbing together with friends, family to buy a group gift for a special someone.',
-  //     date: '05 Oct, 2020',
-  //   },
-  //   {
-  //     id: 4,
-  //     title: 'OnTrack',
-  //     status: 'TobeStarted',
-  //     message: 'Love clubbing together with friends, family to buy a group gift for a special someone.',
-  //     date: '05 Oct, 2020',
-  //   },
-
-  // ];
-
+const Dashboard = () => {
   const user = useAuthStore((store) => store.user);
   const { entities: leaves, setEntities, reset } = useLeaveStore();
   const { entities, setEntities: setPendingEntities, reset: restPending } = useLeavePendigsStore();
@@ -89,7 +57,7 @@ const AdminDashboard = () => {
       });
       if (response) setPendingEntities(response);
     } catch (error) {
-      toast.error('Error getting Leaves');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoadingLeaves(false);
     }
@@ -138,9 +106,11 @@ const AdminDashboard = () => {
         <div className="hidden sm:flex items-center gap-2 border-r-2 pr-4 justify-center">
           <div className="flex justify-end mr-3">
             <div className="flex items-center gap-2">
-              <div>
-                <h3 className="text-[#52575D] text-xs text-end">Last In</h3>
-                <p className="text-primary text-xs">{dateUtil(user?.updatedAt).format('hh:mm a')}</p>
+              <div className="grid">
+                <Typography variant="table">Last In</Typography>
+                <Typography variant="table" className="text-primary">
+                  {dateUtil(user?.updatedAt).format('hh:mm a')}
+                </Typography>
               </div>
               <div>
                 <img onClick={checkInOut} src="/images/logout.svg" className="h-6 w-6" />
@@ -157,60 +127,70 @@ const AdminDashboard = () => {
             <div>
               <div className="flex gap-2 pb-4">
                 <img className="w-4 h-4" src="/images/sidebar-inactive/whiteCalendar.svg" />
-                <h3 className="text-xs">{dateUtil(new Date()).format('dd LLLL yyyy, hh:mm a')}</h3>
+                <Typography variant="table" className="text-white">
+                  {dateUtil(new Date()).format('dd LLLL yyyy, hh:mm a')}
+                </Typography>
               </div>
-              <h4 className="pb-2 text-xs">Hello, {user?.fullName || 'Not Available'}</h4>
-              <p className="text-sm font-bold">Manage all task related activities</p>
+              <Typography variant="table" className="pb-2 text-white">
+                Hello, {user?.fullName || 'Not Available'}
+              </Typography>
+              <Typography variant="body-small" className="font-bold">
+                Manage all task related activities
+              </Typography>
             </div>
             <div>
               <img src="/images/2206 (1) copy.png" className="h-28 w-40" />
             </div>
           </div>
 
-          {leaves?.length > 0 && (
-            <div className="bg-white mb-4 rounded-lg ">
-              <Typography variant="body" className="font-semibold mb-2">
-                Upcoming Leaves
-              </Typography>
-              <div className="border overflow-auto no-scrollbar rounded-xl">
-                <table className="md:w-full w-max  ">
-                  <thead className="text-[#a9abac] text-xs">
-                    <tr className="h-10 border-b">
-                      <th align="left" className="p-2 pl-4 font-thin w-2/6">
-                        Detail
-                      </th>
-                      <th align="center" className="p-2 font-thin w-2/6">
-                        Duration
-                      </th>
-                      <th align="center" className="p-2 font-thin w-2/6">
-                        Status
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {leaves.map((leave: ILeave, index) => (
-                      <tr key={index}>
-                        <td align="left" className="p-2 pl-4 w-2/6">
-                          <div className="flex gap-3 items-center ">
+          <div className="bg-white mb-4 rounded-lg p-4">
+            <Typography variant="body" className="font-semibold mb-2">
+              Upcoming Leaves
+            </Typography>
+            <div className="no-scrollbar border rounded-t-xl h-full w-full overflow-auto rounded-b-xl">
+              <Table className={cn('w-full hxl:w-full', loadingLeaves && 'w-full', leaves?.length <= 0 && 'w-full')}>
+                <TableHead>
+                  <TableRow className="text-xs border-b h-12">
+                    <TableHeader className="pl-8 min-w-40">Detail</TableHeader>
+                    <TableHeader className="min-w-20">Duration</TableHeader>
+                    <TableHeader className="min-w-32">Status</TableHeader>
+                  </TableRow>
+                </TableHead>
+
+                <TableBody>
+                  {loadingLeaves ? (
+                    <TableRow>
+                      <TableData colSpan={3}>
+                        <div className="h-96 flex justify-center items-center">
+                          <Loader />
+                        </div>
+                      </TableData>
+                    </TableRow>
+                  ) : leaves?.length > 0 ? (
+                    leaves.map((leave: ILeave, index) => (
+                      <TableRow key={leave.id || index} className="hover:bg-[#F2F2F2]">
+                        <TableData className="pl-6 text-[#4A4949] text-xs capitalize flex gap-3 items-center">
                             <AppAvatar src={leave?.profile?.imgUrl} name={leave?.profile?.fullName} />
                             <div className="flex flex-col">
-                              <span className="text-xs font-bold w-max">{leave?.profile?.employeeId}</span>
-                              <span className="text-xs text-[#5c5b5b] w-max">{leave?.profile?.fullName || 'N/A'}</span>
-                            </div>
+                              <Typography variant="table" className="font-bold">
+                                {leave?.profile?.employeeId}
+                              </Typography>
+                              <Typography variant="table" className="text-[#5c5b5b]">
+                                {leave?.profile?.fullName || '--'}
+                              </Typography>
                           </div>
-                        </td>
-
-                        <td align="center" className="p-2 w-2/6">
-                          <div className="flex gap-2 justify-center">
+                        </TableData>
+                        <TableData className="text-[#4A4949] text-xs">
+                          <div className="flex gap-2">
                             <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                            <span className="text-xs text-[#4a4949] w-max">
+                            <Typography variant='table' className="text-xs text-[#4a4949] w-max">
                               {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
-                            </span>
+                            </Typography>
                           </div>
-                        </td>
-
-                        <td className="p-2 pr-4 w-2/6" align="center">
-                          <span
+                        </TableData>
+                        <TableData className="text-[#4A4949] text-xs">
+                          <Typography
+                            variant='table'
                             className={cn(
                               'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1',
                               leave?.status === 'approved'
@@ -228,129 +208,140 @@ const AdminDashboard = () => {
                               <X size={14} />
                             )}
                             {leave?.status || 'N/A'}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                          </Typography>
+                        </TableData>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableData colSpan={3}>
+                        <EntitiesNotFound name="Leaves" />
+                      </TableData>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
             </div>
-          )}
+          </div>
 
-          {entities?.length > 0 && (
-            <div className="bg-white mb-4 rounded-lg">
-              <Typography variant="body" className="font-semibold mb-2">
-                Requested Leaves
-              </Typography>
-              <div className="border overflow-auto no-scrollbar rounded-xl">
-                <table className="md:w-full w-max">
-                  <thead className="text-[#a9abac] text-xs">
-                    <tr className="h-10 border-b">
-                      <th align="left" className="p-2 pl-4 font-thin w-2/6">
-                        Detail
-                      </th>
-                      <th align="center" className="p-2 font-thin w-2/6">
-                        Duration
-                      </th>
-                      <th align="center" className="p-2 pl-3 font-thin w-2/6">
-                        Status
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {entities.map((leave: ILeave, index) => (
-                      <tr key={index}>
-                        <td align="left" className="p-2 pl-4 w-2/6">
-                          <div className="flex gap-3 items-center ">
-                            <AppAvatar src={leave?.profile?.imgUrl} name={leave?.profile?.fullName} />
-                            <div className="flex flex-col">
-                              <span className="text-xs font-bold w-max">{leave?.profile?.employeeId}</span>
-                              <span className="text-xs text-[#5c5b5b] w-max">{leave?.profile?.fullName || 'N/A'}</span>
-                            </div>
+          <div className="bg-white mb-4 rounded-lg p-4">
+            <Typography variant="body" className="font-semibold mb-2">
+              Requested Leaves
+            </Typography>
+            <div className="no-scrollbar border rounded-t-xl h-full w-full overflow-auto rounded-b-xl">
+              <Table className={cn('w-full hxl:w-full', loadingLeaves && 'w-full', entities?.length <= 0 && 'w-full')}>
+                <TableHead>
+                  <TableRow className="text-xs border-b h-12">
+                    <TableHeader className="pl-8 min-w-40">Detail</TableHeader>
+                    <TableHeader className="min-w-20">Duration</TableHeader>
+                    <TableHeader className="min-w-32">Status</TableHeader>
+                  </TableRow>
+                </TableHead>
+
+                <TableBody>
+                  {loadingLeaves ? (
+                    <TableRow>
+                      <TableData colSpan={3}>
+                        <div className="h-96 flex justify-center items-center">
+                          <Loader />
+                        </div>
+                      </TableData>
+                    </TableRow>
+                  ) : entities?.length > 0 ? (
+                    entities.map((leave: ILeave, index) => (
+                      <TableRow key={leave.id || index} className="hover:bg-[#F2F2F2]">
+                        <TableData className="pl-6 text-[#4A4949] text-xs capitalize flex gap-3 items-center">
+                          <AppAvatar src={leave?.profile?.imgUrl} name={leave?.profile?.fullName} />
+                          <div className="flex flex-col">
+                            <Typography variant="table" className="font-bold">
+                              {leave?.profile?.employeeId}
+                            </Typography>
+                            <Typography variant="table" className="text-[#5c5b5b]">
+                              {leave?.profile?.fullName || '--'}
+                            </Typography>
                           </div>
-                        </td>
-
-                        <td align="center" className="p-2 w-2/6">
-                          <div className="flex gap-2 justify-center">
+                        </TableData>
+                        <TableData className="text-[#4A4949] text-xs">
+                          <div className="flex gap-2">
                             <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                            <span className="text-xs text-[#4a4949] w-max">
+                            <Typography variant="table" className="text-xs text-[#4a4949] w-max">
                               {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
-                            </span>
+                            </Typography>
                           </div>
-                        </td>
-
-                        <td className="p-2 w-2/6" align="center">
-                          <div className="flex justify-center items-center gap-3">
-                            <span
-                              className={cn(
-                                'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1 bg-primary',
-                              )}
+                        </TableData>
+                        <TableData className="text-[#4A4949] text-xs">
+                          <div className="flex gap-3">
+                            <Typography
+                              variant="table"
+                              className="text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1 bg-primary"
                             >
                               <Info size={14} />
-
                               {leave?.status || 'N/A'}
-                            </span>
+                            </Typography>
                             {user?.role?.code !== 'EMPLOYEE' && (
-                            <DropdownMenu>
-                              <DropdownMenuTrigger className="focus:outline-none">
-                                <img src="/images/options.svg" className="w-5 h-5" alt="" />
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                                {hasPermission('leaves', 'rejectLeave') && (
-                                  <DropdownMenuItem
-                                    onClick={(e) => {
-                                      onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id }),
+                              <DropdownMenu>
+                                <DropdownMenuTrigger className="focus:outline-none">
+                                  <img src="/images/options.svg" className="w-5 h-5" alt="" />
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
+                                  {hasPermission('leaves', 'rejectLeave') && (
+                                    <DropdownMenuItem
+                                      onClick={(e) => {
+                                        onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id });
                                         e.stopPropagation();
-                                    }}
-                                  >
-                                    <Typography variant="small">Reject</Typography>
-                                  </DropdownMenuItem>
-                                )}
-                                {hasPermission('leaves', 'approveLeave') && (
-                                  <DropdownMenuItem
-                                    onClick={(e) => {
-                                      onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id }),
+                                      }}
+                                    >
+                                      <Typography variant="small">Reject</Typography>
+                                    </DropdownMenuItem>
+                                  )}
+                                  {hasPermission('leaves', 'approveLeave') && (
+                                    <DropdownMenuItem
+                                      onClick={(e) => {
+                                        onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id });
                                         e.stopPropagation();
-                                    }}
-                                  >
-                                    <Typography variant="small">Approve</Typography>
-                                  </DropdownMenuItem>
-                                )}
-                                {hasPermission('leaves', 'cancelLeave') && (
-                                  <DropdownMenuItem
-                                    onClick={(e) => {
-                                      onDialogChange('leaveAction', true, {
-                                        path: 'cancel',
-                                        leaveId: leave?.id,
-                                      }),
+                                      }}
+                                    >
+                                      <Typography variant="small">Approve</Typography>
+                                    </DropdownMenuItem>
+                                  )}
+                                  {hasPermission('leaves', 'cancelLeave') && (
+                                    <DropdownMenuItem
+                                      onClick={(e) => {
+                                        onDialogChange('leaveAction', true, { path: 'cancel', leaveId: leave?.id });
                                         e.stopPropagation();
-                                    }}
-                                  >
-                                    <Typography variant="small">Cancel</Typography>
-                                  </DropdownMenuItem>
-                                )}
-                                {hasPermission('leaves', 'delete') && (
-                                  <DropdownMenuItem
-                                    onClick={(e) => {
-                                      deleteLeave(leave?.id), e.stopPropagation();
-                                    }}
-                                  >
-                                    <Typography variant="small">Delete</Typography>
-                                  </DropdownMenuItem>
-                                )}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
+                                      }}
+                                    >
+                                      <Typography variant="small">Cancel</Typography>
+                                    </DropdownMenuItem>
+                                  )}
+                                  {hasPermission('leaves', 'delete') && (
+                                    <DropdownMenuItem
+                                      onClick={(e) => {
+                                        deleteLeave(leave?.id);
+                                        e.stopPropagation();
+                                      }}
+                                    >
+                                      <Typography variant="small">Delete</Typography>
+                                    </DropdownMenuItem>
+                                  )}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
                             )}
                           </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                        </TableData>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableData colSpan={3}>
+                        <EntitiesNotFound name="Leaves" />
+                      </TableData>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
             </div>
-          )}
+          </div>
         </div>
 
         <div className="flex-1 sm:ml-1 lg:ml-6 ml-auto">
@@ -422,4 +413,4 @@ const AdminDashboard = () => {
     </Fragment>
   );
 };
-export default AdminDashboard;
+export default Dashboard;

@@ -110,23 +110,6 @@ export interface IDepartment {
   organization: string;
 }
 
-export interface IAttendance {
-  id: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  status: string;
-  imgUrl: string;
-  totalHours: string;
-  organization: string;
-  employee: {
-    id: string;
-    fullName: string;
-    imgUrl: string;
-    employeeId: string;
-  };
-}
-
 export interface Designaiton {
   name?: string;
   id?: string;
