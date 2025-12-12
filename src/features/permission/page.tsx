@@ -9,10 +9,11 @@ import { Paths } from '@/constants';
 import { useRouteNavigator } from '@/hooks';
 import { search, update } from '@/http/generic-api';
 import { useDialogStore, usePermissionsStore } from '@/stores';
-import { IRoleUpdate, IRoleUpdateRequest, Role } from '@/types/employee';
+import { IRolePermission } from '@/types/permissions';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
 import Container from '../layouts/container';
 import EntitiesNotFound from '../shared/entities-not-found';
@@ -20,7 +21,7 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import DeletePermission from './components/delete-permission';
 
-const RatingFactors = () => {
+const Roles = () => {
   const { onDialogChange, dialogs } = useDialogStore();
   const { goToRoute } = useRouteNavigator();
   const [loading, setLoading] = useState<boolean>(false);
@@ -48,7 +49,7 @@ const RatingFactors = () => {
   const fetch = async () => {
     try {
       setLoading(true);
-      const response = await search<Role>('roles', {
+      const response = await search<IRolePermission>('roles', {
         pageNo,
         pageSize,
         query: { ...filters },
@@ -66,10 +67,10 @@ const RatingFactors = () => {
   };
   const handleTogglePermissions = async (roleId: string, value: boolean) => {
     try {
-      await update<IRoleUpdateRequest, IRoleUpdate>('roles', roleId, { viewAsAdmin: value });
+      await update<{viewAsAdmin:boolean}, IRolePermission>('roles', roleId, { viewAsAdmin: value });
       fetch();
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -107,7 +108,7 @@ const RatingFactors = () => {
           <Table className={cn('w-full hxl:w-full', loading && 'w-full', items?.length <= 0 && 'w-full')}>
             <TableHead>
               <TableRow className="text-xs border-b h-12">
-                <TableHeader className="pl-10 min-w-40">Role</TableHeader>
+                <TableHeader className="pl-8 min-w-40">Role</TableHeader>
                 <TableHeader className="min-w-20">Description</TableHeader>
                 <TableHeader className="min-w-32 flex justify-end pr-10">Actions</TableHeader>
               </TableRow>
@@ -126,7 +127,7 @@ const RatingFactors = () => {
                 items?.map((item) => {
                   return (
                     <TableRow key={item.id} className="hover:bg-[#F2F2F2]">
-                      <TableData className="pl-10 text-[#4A4949] text-xs capitalize">{item?.name}</TableData>
+                      <TableData className="pl-8 text-[#4A4949] text-xs capitalize">{item?.name}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.description}</TableData>
 
                       {/* Actions */}
@@ -182,8 +183,6 @@ const RatingFactors = () => {
             </TableBody>
           </Table>
         </div>
-
-        
       </Container>
 
       <Pagination
@@ -199,4 +198,4 @@ const RatingFactors = () => {
     </Fragment>
   );
 };
-export default RatingFactors;
+export default Roles;

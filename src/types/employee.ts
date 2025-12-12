@@ -5,25 +5,37 @@ export interface ApiResponse<T> {
   data: T;
 }
 
-// const employeeFields = [
-//   { name: 'fullName', label: 'Full Name' },
-//   { name: 'email', label: 'Email' },
-//   { name: 'employeeId', label: 'Employee ID' },
-//   { name: 'bloodGroup', label: 'Blood Group' },
-//   { name: 'dob', label: 'Date of Birth' },
-//   { name: 'highestEducation', label: 'Highest Education' },
-//   { name: 'address', label: 'Address' },
-//   { name: 'permanentAddress', label: 'Permanent Address' },
-//   { name: 'employeeType', label: 'Employee Type' },
-//   { name: 'dateOfJoining', label: 'Date of Joining' },
-//   { name: 'maritalStatus', label: 'Marital Status' },
-//   { name: 'emergencyContactNumber', label: 'Emergency Contact Number' },
-//   { name: 'emergencyContactName', label: 'Emergency Contact Name' },
-//   { name: 'aadharNumber', label: 'Aadhar Number' },
-//   { name: 'panNumber', label: 'PAN Number' },
-//   { name: 'esiAccount', label: 'ESI Account' },
-//   { name: 'pfAccount', label: 'PF Account' },
-// ];
+export interface IRemoveImageRequest {
+  userId: string;
+}
+
+export interface IRemoveImage {
+  isSuccess: boolean;
+  code: number;
+  message: string;
+}
+
+export interface EmployeeDetailsValues {
+  fullName: string;
+  email: string;
+  employeeId: string;
+  bloodGroup?: string;
+  dob?: string;
+  highestEducation?: string;
+  address?: string;
+  permanentAddress?: string;
+  employeeType?: string;
+  dateOfJoining?: string;
+  maritalStatus?: string;
+  emergencyContactNumber?: string | number | undefined;
+  emergencyContactName?: string;
+  aadharNumber?: string;
+  panNumber?: string;
+  esiAccount?: string;
+  pfAccount?: string;
+  img?: string;
+}
+
 
 export interface IEmployee {
   userId: string;
@@ -500,65 +512,6 @@ export interface Role {
   description: string;
   viewAsAdmin: boolean;
   permissions?: [];
-}
-
-export interface IRoleUpdateRequest {
-  viewAsAdmin: boolean;
-}
-
-export interface IRoleUpdate {
-  isSuccess: boolean;
-  code: number;
-  message: string;  
-  data: {
-    id: string;
-    name: string;
-    code: string;
-    viewAsAdmin: boolean;  
-    description: string;
-    permissions: string[];
-    isDefault: boolean;
-  };
-}
-
-export interface IOrganizationUser {
-  _id: string;
-  fullName: string;
-  authMethod: string;
-  email: string;
-  password: string;
-  status: string;
-  isEmailVerified: boolean;
-  isPhoneVerified: boolean;
-  lastAccess: string;
-  role: string;
-  organization: string;
-  createdAt: string;
-  updatedAt: string;
-  __v: number;
-  razorpayCustomerId?: string;
-}
-
-export interface IOrganization {
-  id: string;
-  companyName: string;
-  fullName: string;
-  email: string;
-  status: string;
-  createdAt: string;
-  updatedAt: string;
-  user: IOrganizationUser;
-  role: {
-    id: string;
-  };
-}
-
-export interface IOrganization {
-  isSuccess: boolean;
-  items: IOrganization[];
-  total: number;
-  pageSize: number;
-  pageNo: number;
 }
 
 export interface User {

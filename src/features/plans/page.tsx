@@ -86,7 +86,7 @@ const plans = () => {
           <Table className={cn('w-max hxl:w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
             <TableHead>
               <TableRow className="text-xs border-b h-12">
-                <TableHeader className="pl-10 min-w-40">Plan</TableHeader>
+                <TableHeader className="pl-8 min-w-40">Plan</TableHeader>
                 <TableHeader className="min-w-20">GST %</TableHeader>
                 <TableHeader className="min-w-32">Monthly Base</TableHeader>
                 <TableHeader className="min-w-32">Platform Fee</TableHeader>
@@ -120,7 +120,7 @@ const plans = () => {
                   const yearly = item?.pricingBreakdown?.yearly;
                   return (
                     <TableRow key={item.id} className="hover:bg-[#F2F2F2]">
-                      <TableData className="pl-10 text-[#4A4949] text-xs capitalize">{item?.name}</TableData>
+                      <TableData className="pl-8 text-[#4A4949] text-xs capitalize">{item?.name}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.gstPercent}%</TableData>
 
                       {/* Monthly */}

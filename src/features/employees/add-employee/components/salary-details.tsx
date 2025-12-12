@@ -59,8 +59,6 @@ const SalaryDetails = () => {
     },
   });
 
-
-
   const grossSalary = useWatch({
     control: form.control,
     name: 'grossSalary',
