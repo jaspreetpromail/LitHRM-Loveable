@@ -15,18 +15,20 @@ import { useRouteNavigator } from '@/hooks';
 import { create, search } from '@/http/generic-api';
 import { useAuthStore, useClientsStore, useDialogStore, useSidebarStore } from '@/stores';
 import { AuthModel } from '@/types/auth';
+import { IOrganization } from '@/types/employee';
 import cn from '@/utils/cn';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
+import Pagination from '../shared/pagination';
 import ActiveClient from './components/active-client';
 import AddEditClient from './components/add-edit-client';
 import DeleteClient from './components/delete-client';
-import ResetPassword from './components/reset-password';
-import Pagination from '../shared/pagination';
 import InviteClient from './components/invite-client';
+import ResetPassword from './components/reset-password';
+
 interface IAccess {
   userId?: string;
 }
@@ -47,26 +49,25 @@ const Clients = () => {
     isNextDisabled,
     isPrevDisabled,
   } = useClientsStore();
+
   const { onDialogChange, dialogs } = useDialogStore();
-  const { access_login, user } = useAuthStore();
+  const { access_login } = useAuthStore();
   const { goToRoute } = useRouteNavigator();
-  const onSearch = (value: string) => {
-    setFilters({ employeeName: value });
-  };
-  const onSelectChange = (value: string) => {
-    if (value === 'all') {
-      setFilters({});
-    } else {
-      setFilters({ ...filters, status: value });
+
+    const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
+      setFilters({ ...filters, [key]: value });
     }
   };
+  
   const changePassword = (id: string) => {
     onDialogChange('change-password', true, { id });
   };
+
   const fetch = async () => {
     try {
       setLoading(true);
-      const response = await search<any>('organizations', {
+      const response = await search<IOrganization>('organizations', {
         pageNo,
         pageSize,
       });
@@ -78,6 +79,7 @@ const Clients = () => {
       setLoading(false);
     }
   };
+  
   const handleAccessOrganization = async (id: string) => {
     try {
       setLoadingId(id);
@@ -94,9 +96,11 @@ const Clients = () => {
       setLoadingId(null);
     }
   };
+
   useEffect(() => {
     fetch();
   }, [pageNo, pageSize]);
+
   return (
     <Fragment>
       <Header>
@@ -107,7 +111,7 @@ const Clients = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
         <DebouncedSearchInput
           className="w-full"
-          onSearch={onSearch}
+          onSearch={(value) => handleFilterChange('search', value)}
           value={filters.employeeName}
           placeholder="Search..."
         />
@@ -116,12 +120,9 @@ const Clients = () => {
           className="w-full"
           placeholder="Filter by status"
           options={CLIENT_STATUS}
-          onChange={onSelectChange}
+          onChange={(value) => handleFilterChange('status', value)}
         />
         <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          {/* <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('add-edit-client', true)}>
-            +Add Client
-          </Button> */}
           <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('invite-client', true)}>
             Invite
           </Button>

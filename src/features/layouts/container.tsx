@@ -14,7 +14,7 @@ const Container = ({
 }) => {
   const totalHeaderHeight = pagination ? MAIN_HEADER_HEIGHT + 40 : MAIN_HEADER_HEIGHT;
   return (
-    <div className="no-scrollbar w-full overflow-auto  " style={{ height: `calc(100dvh - ${totalHeaderHeight}px)` }}>
+    <div className="no-scrollbar w-full overflow-auto" style={{ height: `calc(100dvh - ${totalHeaderHeight}px)` }}>
       <div className={cn('relative mb-10 h-max w-full rounded-xl border   bg-white', className)}>{children}</div>
     </div>
   );

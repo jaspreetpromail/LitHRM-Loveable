@@ -1,22 +1,22 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
 import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Button } from '@/components/ui/button';
 import { search } from '@/http/generic-api';
-import { useDialogStore, usePlansStore, useSidebarStore } from '@/stores';
+import { useDialogStore, usePlansStore } from '@/stores';
+import { IOrganizationPlan } from '@/types/plans';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
+import Container from '../layouts/container';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEditPlan from './components/add-edit-plan';
 import DeletePlan from './components/delete-plan';
-import { Table, TableBody, TableHead, TableHeader, TableRow, TableData } from '@/components/common/table';
-import Container from '../layouts/container';
-import { IOrganizationPlan } from '@/types/plans';
-import toast from 'react-hot-toast';
 
 const plans = () => {
   const {
@@ -36,7 +36,7 @@ const plans = () => {
   const { onDialogChange, dialogs } = useDialogStore();
 
   const onSearch = (value: string) => {
-    if (value === 'All') {
+    if (value === 'All') { 
       setFilters({});
     } else {
       setFilters({ name: value });
@@ -85,8 +85,8 @@ const plans = () => {
         <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
           <Table className={cn('w-max hxl:w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
             <TableHead>
-              <TableRow className="text-[#A9ABAC] text-xs border-b h-12">
-                <TableHeader className="min-w-32">Plan</TableHeader>
+              <TableRow className="text-xs border-b h-12">
+                <TableHeader className="pl-10 min-w-40">Plan</TableHeader>
                 <TableHeader className="min-w-20">GST %</TableHeader>
                 <TableHeader className="min-w-32">Monthly Base</TableHeader>
                 <TableHeader className="min-w-32">Platform Fee</TableHeader>
@@ -120,7 +120,7 @@ const plans = () => {
                   const yearly = item?.pricingBreakdown?.yearly;
                   return (
                     <TableRow key={item.id} className="hover:bg-[#F2F2F2]">
-                      <TableData className="text-[#4A4949] text-xs capitalize">{item?.name}</TableData>
+                      <TableData className="pl-10 text-[#4A4949] text-xs capitalize">{item?.name}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.gstPercent}%</TableData>
 
                       {/* Monthly */}

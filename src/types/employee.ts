@@ -502,6 +502,65 @@ export interface Role {
   permissions?: [];
 }
 
+export interface IRoleUpdateRequest {
+  viewAsAdmin: boolean;
+}
+
+export interface IRoleUpdate {
+  isSuccess: boolean;
+  code: number;
+  message: string;  
+  data: {
+    id: string;
+    name: string;
+    code: string;
+    viewAsAdmin: boolean;  
+    description: string;
+    permissions: string[];
+    isDefault: boolean;
+  };
+}
+
+export interface IOrganizationUser {
+  _id: string;
+  fullName: string;
+  authMethod: string;
+  email: string;
+  password: string;
+  status: string;
+  isEmailVerified: boolean;
+  isPhoneVerified: boolean;
+  lastAccess: string;
+  role: string;
+  organization: string;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+  razorpayCustomerId?: string;
+}
+
+export interface IOrganization {
+  id: string;
+  companyName: string;
+  fullName: string;
+  email: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+  user: IOrganizationUser;
+  role: {
+    id: string;
+  };
+}
+
+export interface IOrganization {
+  isSuccess: boolean;
+  items: IOrganization[];
+  total: number;
+  pageSize: number;
+  pageNo: number;
+}
+
 export interface User {
   id: string;
   fullName: string;

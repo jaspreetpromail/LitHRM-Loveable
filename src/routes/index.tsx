@@ -20,7 +20,6 @@ import { leavesRoutes } from '@/features/leaves/leaves.routing';
 import { myRatingRoutes } from '@/features/my-rating/my-rating.routing';
 import { noticeBoardRoutes } from '@/features/notice-board/notice-board.routing';
 import { organizationRoutes } from '@/features/organizations/organization.routing';
-import { ourRulesRoutes } from '@/features/our-rules/our-rules.routing';
 import { permissionRoutes } from '@/features/permission/permission.routing';
 import { plansRoutes } from '@/features/plans/plans.routing';
 import { policiesRoutes } from '@/features/policies/policies.routing';
@@ -100,7 +99,6 @@ const App = () => {
         {renderRoutes(timelineRoutes, user!, isAuthenticated)}
         {renderRoutes(calendarRoutes, user!, isAuthenticated)}
         {renderRoutes(leavesRoutes, user!, isAuthenticated)}
-        {renderRoutes(ourRulesRoutes, user!, isAuthenticated)}
         {renderRoutes(policiesRoutes, user!, isAuthenticated)}
         {renderRoutes(salaryRoutes, user!, isAuthenticated)}
         {renderRoutes(myRatingRoutes, user!, isAuthenticated)}
