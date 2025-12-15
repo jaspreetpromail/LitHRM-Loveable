@@ -92,10 +92,7 @@ export interface IHoliday {
   reason: string;
   organization: string;
 }
-export interface IDepartment {
-  id: string;
-  name: string;
-}
+
 
 export interface ISalaryStructure {
   id?: string;

@@ -25,7 +25,6 @@ import toast from 'react-hot-toast';
 import CheckInOut from '../components/check-in-out';
 import NotificationsList from '../components/notifications-list';
 
-
 const Dashboard = () => {
   const user = useAuthStore((store) => store.user);
   const { entities: leaves, setEntities, reset } = useLeaveStore();
@@ -71,10 +70,8 @@ const Dashboard = () => {
   };
 
   useEffect(() => {
-    if (hasPermission('leaves', 'dashboardSearch')) {
       fetchPending();
       fetch();
-    }
   }, []);
 
   const checkInOut = () => {
@@ -170,27 +167,27 @@ const Dashboard = () => {
                     leaves.map((leave: ILeave, index) => (
                       <TableRow key={leave.id || index} className="hover:bg-[#F2F2F2]">
                         <TableData className="pl-6 text-[#4A4949] text-xs capitalize flex gap-3 items-center">
-                            <AppAvatar src={leave?.profile?.imgUrl} name={leave?.profile?.fullName} />
-                            <div className="flex flex-col">
-                              <Typography variant="table" className="font-bold">
-                                {leave?.profile?.employeeId}
-                              </Typography>
-                              <Typography variant="table" className="text-[#5c5b5b]">
-                                {leave?.profile?.fullName || '--'}
-                              </Typography>
+                          <AppAvatar src={leave?.profile?.imgUrl} name={leave?.profile?.fullName} />
+                          <div className="flex flex-col">
+                            <Typography variant="table" className="font-bold">
+                              {leave?.profile?.employeeId}
+                            </Typography>
+                            <Typography variant="table" className="text-[#5c5b5b]">
+                              {leave?.profile?.fullName || '--'}
+                            </Typography>
                           </div>
                         </TableData>
                         <TableData className="text-[#4A4949] text-xs">
                           <div className="flex gap-2">
                             <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                            <Typography variant='table' className="text-xs text-[#4a4949] w-max">
+                            <Typography variant="table" className="text-xs text-[#4a4949] w-max">
                               {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
                             </Typography>
                           </div>
                         </TableData>
                         <TableData className="text-[#4A4949] text-xs">
                           <Typography
-                            variant='table'
+                            variant="table"
                             className={cn(
                               'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1',
                               leave?.status === 'approved'

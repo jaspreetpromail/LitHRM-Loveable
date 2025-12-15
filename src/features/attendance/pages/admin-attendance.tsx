@@ -232,8 +232,8 @@ const AdminAttendance = () => {
                     />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-20">Details</TableHeader>
-                <TableHeader className="min-w-32">Date</TableHeader>
+                <TableHeader className="min-w-40">Details</TableHeader>
+                <TableHeader className="min-w-40">Date</TableHeader>
                 <TableHeader className="min-w-32">Check-In</TableHeader>
                 <TableHeader className="min-w-32">Check-out</TableHeader>
                 <TableHeader className="min-w-32">Total Hours</TableHeader>
