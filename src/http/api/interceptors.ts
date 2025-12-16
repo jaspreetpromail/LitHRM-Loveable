@@ -2,14 +2,12 @@ import { resetStore, useAuthStore, useSignupStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
-let publicIp: string | null = "223.178.209.4";
-
+// let publicIp: string | null = '223.178.209.4';
 
 // fetch('https://api.ipify.org?format=json')
 //   .then(res => res.json())
 //   .then(data => { publicIp = data.ip; })
 //   .catch(err => console.warn('Failed to fetch public IP', err));
-
 
 const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
   const state = useAuthStore.getState();
@@ -47,6 +45,14 @@ const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestCon
   // if (publicIp) {
   //   request.headers['ip'] = publicIp;
   // }
+
+  const tzMap: Record<string, string> = {
+    'Asia/Calcutta': 'Asia/Kolkata',
+  };
+  const detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const timezone: string = tzMap[detectedTz] ?? detectedTz;
+
+  request.headers['timezone'] = timezone;
 
   return request;
 };
