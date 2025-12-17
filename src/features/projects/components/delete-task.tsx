@@ -4,6 +4,7 @@ import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 
 interface DeleteTaskProps {
   dialogKey: string;
@@ -27,7 +28,7 @@ const DeleteTask: React.FC<DeleteTaskProps> = ({ dialogKey, fetch }) => {
         fetch?.(false);
       }
     } catch (error) {
-      console.error('Unable to delete project task', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

@@ -1,40 +1,24 @@
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
-import { CARD_COLORS } from '@/constants/select-options';
-import { create, update } from '@/http/generic-api';
-import { useDialogStore, useTaskStore } from '@/stores';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { FilePlus, FilePlus2, Trash, X } from 'lucide-react';
-import React, { useEffect, useMemo, useState } from 'react';
-import { SubmitHandler, useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
-import { useParams } from 'react-router-dom';
-import { Fragment } from 'react/jsx-runtime';
-import { z } from 'zod';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { CARD_COLORS } from '@/constants/select-options';
+import { create, update } from '@/http/generic-api';
+import { useDialogStore, useTaskStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-
-interface Task {
-  id: string;
-  name: string;
-  priority?: string;
-  status?: string;
-  cardList?: { id: string };
-  dueDate?: Date | string;
-  category?: string;
-  createdOn?: Date | string;
-  description?: string;
-  members?: string[];
-  tag?: string;
-  projectId?: string;
-  imageUrl?: string;
-  progress?: number;
-}
+import { ITask } from '@/types/project';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { FilePlus, FilePlus2 } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
+import { useParams } from 'react-router-dom';
+import { Fragment } from 'react/jsx-runtime';
+import { z } from 'zod';
 
 interface Props {
   card: { id: string; name: string; projectId: string; colorIndex?: number };
@@ -75,7 +59,6 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(card.name);
   const { hasPermission } = useUserPermissionsStore();
-  // const [image, setImage] = useState<string | null>(null);
   const color = CARD_COLORS[card.colorIndex ?? 0 % CARD_COLORS.length];
 
   const handleSave = async () => {
@@ -105,13 +88,9 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
   const updateTaskStatus = async (taskId: string) => {
     const task = projectTasks.find((t) => t.id === taskId);
     if (!task) {
-      toast.error('Failed to update task. Try again later.');
       return;
     }
     try {
-      // if (!hasPermission('projectTasks', 'dragAndDropTask')) {
-      //   return;
-      // }
       await create<DragAndDrop, any>(
         'projectTasks',
         { projectTaskId: taskId, fromCardId: task?.cardList?.id, toCardId: card.id },
@@ -120,7 +99,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
       updateEntity(taskId, { cardList: card });
       toast.success('Task updated successfully.');
     } catch (error) {
-      toast.error('Failed to update task list. Try again later.');
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -140,13 +119,6 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
     },
   });
 
-  const handleRefetch = (data?: { imageUrl: string; taskId?: string }) => {
-    if (data?.imageUrl && data?.taskId) {
-      updateEntity(data.taskId, { imageUrl: data.imageUrl });
-    }
-    fetch?.(false);
-  };
-
   const onSubmit: SubmitHandler<TaskDetailsInput> = async (values) => {
     const trimmed = inputValue.trim();
     const projectId = id as string;
@@ -164,13 +136,13 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
         return;
       }
       setLoading(true);
-      await create<TaskDetailsInput, Task>('projectTasks', payload);
+      await create<TaskDetailsInput, ITask>('projectTasks', payload);
       setInputValue('');
       setShowInputBox(false);
       toast.success('Task added');
       fetch?.(false);
     } catch (error) {
-      toast.error('Failed to add task.');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

@@ -1,6 +1,5 @@
 import { Typography } from '@/components/common/typography';
 import { DOTS_COLOR } from '@/constants/select-options';
-import { initial } from 'lodash';
 import { useState } from 'react';
 
 interface ProgressDotsProps {

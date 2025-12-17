@@ -1,4 +1,4 @@
-export interface Policy {
+export interface IPolicy {
   id?: string;
   html?: string;
   createdAt?: string;

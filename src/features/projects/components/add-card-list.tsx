@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { create } from '@/http/generic-api';
-import { useDialogStore, useTaskStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { ICardList, ICreateCardList } from '@/types/project';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FilePlus2 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
@@ -25,8 +25,6 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
   const [showInputBox, setShowInputBox] = useState(false);
   const [loading, setLoading] = useState(false);
   const { id: projectId } = useParams<{ id: string }>();
-  const { entities: projectTasks } = useTaskStore();
-  const { data } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();
   
   const form = useForm<FormValues>({
@@ -51,11 +49,11 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
         return;
       }
       setLoading(true);
-      await create<any, any>('cardLists', { name, projectId });
+      await create<ICreateCardList, ICardList>('cardLists', { name, projectId });
       fetch();
       toast.success('List saved to server');
-    } catch {
-      toast.error('Server request failed');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
