@@ -13,64 +13,55 @@ const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestCon
   const state = useAuthStore.getState();
   const signUpStore = useSignupStore.getState();
   request.headers['x-access-Token'] = signUpStore?.accessToken || state?.session?.accessToken;
-  
-  
-  // Add timezone to headers
-  // let timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  // if (timezone === "Asia/Calcutta") {
-  //   timezone = "Asia/Kolkata";
-  // }
-  // request.headers['timezone'] = timezone;
-  
-  
+
+  let timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (timezone === 'Asia/Calcutta') {
+    timezone = 'Asia/Kolkata';
+  }
+  request.headers['timezone'] = timezone;
+
   const isAdminView = useUserPermissionsStore?.getState()?.isAdminView;
   request.headers['view'] = state?.user?.role?.code === 'EMPLOYEE' ? 'EMPLOYEE' : isAdminView ? 'ADMIN' : 'EMPLOYEE';
 
-
-  // console.log(import.meta.env.MODE);
-
-  // // if (import.meta.env.MODE !== 'development') {
-  //   const isFormData = typeof FormData !== 'undefined' && request.data instanceof FormData;
-
-  //   if (!request.data || isFormData || Object.keys(request.data).length === 0) {
-  //     request.headers['x-encrypted'] = 'false';
-  //     return request;
-  //   }
-
-  //   request.headers['x-encrypted'] = 'true';
-
-  //   const encrypted = encrypt(JSON.stringify(request.data));
-
-  //   request.data = {
-  //     data: encrypted.data,
-  //     iv: encrypted.iv,
-  //   };
-
-  //   return request;
-  // }
-
-  // if (publicIp) {
-  //   request.headers['ip'] = publicIp;
-  // }
-  
-  const tzMap: Record<string, string> = {
-    'Asia/Calcutta': 'Asia/Kolkata',
-  };
-  const detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const timezone: string = tzMap[detectedTz] ?? detectedTz;
-
-  request.headers['timezone'] = timezone;
-
-  const tzMap: Record<string, string> = {
-    'Asia/Calcutta': 'Asia/Kolkata',
-  };
-  const detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const timezone: string = tzMap[detectedTz] ?? detectedTz;
-
-  request.headers['timezone'] = timezone;
-
   return request;
 };
+
+// console.log(import.meta.env.MODE);
+
+// // if (import.meta.env.MODE !== 'development') {
+//   const isFormData = typeof FormData !== 'undefined' && request.data instanceof FormData;
+
+//   if (!request.data || isFormData || Object.keys(request.data).length === 0) {
+//     request.headers['x-encrypted'] = 'false';
+//     return request;
+//   }
+
+//   request.headers['x-encrypted'] = 'true';
+
+//   const encrypted = encrypt(JSON.stringify(request.data));
+
+//   request.data = {
+//     data: encrypted.data,
+//     iv: encrypted.iv,
+//   };
+
+//   return request;
+// }
+
+// if (publicIp) {
+//   request.headers['ip'] = publicIp;
+// }
+
+//   const tzMap: Record<string, string> = {
+//     'Asia/Calcutta': 'Asia/Kolkata',
+//   };
+//   const detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+//   const timezone: string = tzMap[detectedTz] ?? detectedTz;
+
+//   request.headers['timezone'] = timezone;
+
+//   return request;
+// };
 
 const onRequestError = (error: AxiosError): Promise<AxiosError> => {
   return Promise.reject(error);

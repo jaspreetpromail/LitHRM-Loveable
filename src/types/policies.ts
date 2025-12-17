@@ -5,3 +5,19 @@ export interface Policy {
   updatedAt?: string;
   name?: string;
 }
+
+export interface IPolicies {
+  name: string;
+  html: string;
+  organization: string;
+}
+
+export interface IEditPolicy {
+  html: string;
+  name: string;
+}
+
+export interface IPolicies {
+  html: string;
+  name: string;
+}

@@ -6,8 +6,7 @@ import { Paths } from '@/constants';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { getById, update } from '@/http/generic-api';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IEditPolicy } from '@/types/employee';
-import { IPolicies } from '@/types/leaves';
+import { IEditPolicy, IPolicies } from '@/types/policies';
 import { zodResolver } from '@hookform/resolvers/zod';
 import JoditEditor from 'jodit-react';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -60,12 +59,12 @@ const EditPolicy = () => {
       controls: {
         paragraph: {
           list: {
-            p: 'Paragraph', // :white_check_mark: Correct
-            h1: 'Heading Large', // :white_check_mark: Correct
-            h2: 'Heading Medium', // :white_check_mark: Correct
-            h3: 'Heading Normal', // :white_check_mark: Correct
-            h4: 'Heading Small', // :white_check_mark: Correct
-            small: 'Small Text', // :white_check_mark: Correct
+            p: 'Paragraph', 
+            h1: 'Heading Large', 
+            h2: 'Heading Medium', 
+            h3: 'Heading Normal', 
+            h4: 'Heading Small', 
+            small: 'Small Text', 
           },
           command: 'formatBlock',
         },

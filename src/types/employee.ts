@@ -428,16 +428,6 @@ export interface IEditCategories {
   name?: string;
 }
 
-export interface IEditPolicy {
-  html: string;
-  name: string;
-}
-
-export interface IPolicies {
-  html: string;
-  name: string;
-}
-
 export interface IEditDesignation {
   name?: string;
   description?: string;
