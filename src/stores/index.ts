@@ -1,4 +1,4 @@
-import { ApplicationsType, IJobs, InterviewRounds } from '@/types/applications';
+import { ApplicationsType, InterviewRounds } from '@/types/applications';
 import { IRAssets } from '@/types/assets-access';
 import { IWeeklyData } from '@/types/attandance';
 import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
@@ -27,6 +27,7 @@ import { IDepartment } from '@/types/department';
 import { IPolicy } from '@/types/policies';
 import { IProject } from '@/types/project';
 import { IHoliday } from '@/types/calender';
+import { IJobs } from '@/types/jobs';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');

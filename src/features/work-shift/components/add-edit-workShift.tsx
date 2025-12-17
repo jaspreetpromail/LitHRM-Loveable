@@ -8,8 +8,7 @@ import { create, search, update } from '@/http/generic-api';
 import { useAuthStore, useDepartmentsStore, useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IDepartment } from '@/types/department';
-import { IAddWorkShift, IEditWorkShift } from '@/types/employee';
-import { IWorkShift } from '@/types/work-shift';
+import { IAddWorkShift, IEditWorkShift, IWorkShift } from '@/types/work-shift';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
@@ -79,7 +78,7 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -112,7 +111,7 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
         }
       }
     } catch (error) {
-      toast.error('Unable to save notice rule');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

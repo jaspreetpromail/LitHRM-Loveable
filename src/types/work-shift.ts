@@ -27,3 +27,33 @@ export interface IWorkShiftDays {
   saturday?: string;
   sunday?: string;
 }
+
+export interface IEditWorkShift {
+  departmentId?: string;
+  monday?: string;
+  tuesday?: string;
+  wednesday?: string;
+  thursday?: string;
+  friday?: string;
+  saturday?: string;
+  sunday?: string;
+  startTime?: string;
+  endTime?: string;
+  isDefault?: boolean;
+  organization?: string;
+}
+
+export interface IAddWorkShift {
+  departmentId?: string;
+  monday?: string;
+  tuesday?: string;
+  wednesday?: string;
+  thursday?: string;
+  friday?: string;
+  saturday?: string;
+  sunday?: string;
+  startTime?: string;
+  endTime?: string;
+  isDefault?: boolean;
+  organization?: string;
+}
