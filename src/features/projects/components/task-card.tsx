@@ -200,18 +200,6 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
-
-            {/* 
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={(e) => {
-                e.stopPropagation();
-                onDialogChange('delete-card', true, { id: card.id });
-              }}
-            >
-              <X className="size-5" />
-            </Button> */}
           </div>
         )}
         {cardTaskList?.length > 0 && (
@@ -262,7 +250,6 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
                     <FilePlus className={color.text} size={16} />
                   </div>
                 </div>
-                {/* <ProgressDots progress={task.progress ?? 0} colorIndex={card.colorIndex} /> */}
               </li>
             ))}
           </ul>
