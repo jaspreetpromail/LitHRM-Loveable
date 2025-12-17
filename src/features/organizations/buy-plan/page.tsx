@@ -7,7 +7,7 @@ import { useAuthStore } from '@/stores';
 import { IOrganizationPlan } from '@/types/plans';
 import { ISubscription, PaymentResponse, PlanPurchaseRequest, VerifyPaymentRequest } from '@/types/subscription';
 import { ArrowLeft, HardDrive, HeadphonesIcon, Users } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -43,22 +43,6 @@ const BuyPlan = () => {
   useEffect(() => {
     fetchPlan();
   }, [planId]);
-
-  const currencyFormatter = useMemo(() => {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-  }, []);
-
-  const formatCurrency = (value?: number) => {
-    if (value === undefined || value === null) {
-      return '-';
-    }
-    return currencyFormatter.format(value);
-  };
 
   const validityLabel = isYearly ? 'per year' : 'per month';
   const pricingBreakdown = isYearly ? plan?.pricingBreakdown?.yearly : plan?.pricingBreakdown?.monthly;
@@ -166,6 +150,8 @@ const BuyPlan = () => {
     );
   }
 
+  const currencySymbol = plan.currencyDetail?.currencySymbol ?? '';
+
   return (
     <div className="min-h-screen p-8">
       <div className="mx-auto max-w-5xl space-y-6 animate-fade-in">
@@ -195,7 +181,9 @@ const BuyPlan = () => {
                 <Typography variant="h3">Pricing</Typography>
                 <div className="flex flex-wrap items-baseline gap-3">
                   <Typography variant="h1" className="mt-2">
-                    {formatCurrency(pricingBreakdown?.finalPrice)}
+                    {pricingBreakdown?.finalPrice !== undefined && pricingBreakdown?.finalPrice !== null
+                      ? `${currencySymbol}${pricingBreakdown.finalPrice}`
+                      : '-'}
                   </Typography>
                   <Typography variant="body" className="text-gray-500">
                     {validityLabel}
@@ -251,26 +239,42 @@ const BuyPlan = () => {
                 <ul className="space-y-4 mt-6 bg-gray-50 p-4 rounded-lg">
                   <li className="flex justify-between border-b pb-3 text-gray-600">
                     <Typography variant="body">Subtotal</Typography>
-                    <Typography variant="body">{formatCurrency(pricingBreakdown?.basePrice)}</Typography>
+                    <Typography variant="body">
+                      {pricingBreakdown?.basePrice !== undefined && pricingBreakdown?.basePrice !== null
+                        ? `${currencySymbol}${pricingBreakdown.basePrice}`
+                        : '-'}
+                    </Typography>
                   </li>
                   <li className="flex justify-between border-b pb-3 text-gray-600">
                     <Typography variant="body">GST ({plan?.gstPercent ?? 0}% )</Typography>
                     <Typography variant="body">
-                      {plan?.gstPercent ? `${formatCurrency(pricingBreakdown?.gstAmount)}` : '-'}
+                      {plan?.gstPercent && pricingBreakdown?.gstAmount !== undefined && pricingBreakdown?.gstAmount !== null
+                        ? `${currencySymbol}${pricingBreakdown.gstAmount}`
+                        : '-'}
                     </Typography>
                   </li>
                   <li className="flex justify-between border-b pb-3 text-gray-600">
                     <Typography variant="body">Tax</Typography>
-                    <Typography variant="body">{formatCurrency(plan?.gstPercent)}</Typography>
+                    <Typography variant="body">
+                      {plan?.gstPercent !== undefined && plan?.gstPercent !== null
+                        ? `${currencySymbol}${plan.gstPercent}`
+                        : '-'}
+                    </Typography>
                   </li>
                   <li className="flex justify-between border-b pb-3 text-gray-600">
                     <Typography variant="body">Platform Fee</Typography>
-                    <Typography variant="body">{formatCurrency(pricingBreakdown?.platformFee)}</Typography>
+                    <Typography variant="body">
+                      {pricingBreakdown?.platformFee !== undefined && pricingBreakdown?.platformFee !== null
+                        ? `${currencySymbol}${pricingBreakdown.platformFee}`
+                        : '-'}
+                    </Typography>
                   </li>
                   <li className="flex items-center justify-between text-md font-semibold">
                     <Typography variant="body-small">Total Amount</Typography>
                     <Typography variant="h3" className="text-primary">
-                      {formatCurrency(pricingBreakdown?.finalPrice)}
+                      {pricingBreakdown?.finalPrice !== undefined && pricingBreakdown?.finalPrice !== null
+                        ? `${currencySymbol}${pricingBreakdown.finalPrice}`
+                        : '-'}
                     </Typography>
                   </li>
                 </ul>

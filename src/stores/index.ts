@@ -5,7 +5,7 @@ import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
 import { ICategories, IDocuments, IEmployee, IRatingFactor, IRatings } from '@/types/employee';
 import { IExpenses } from '@/types/expenses';
 import { ILeaveBalance } from '@/types/leave-management';
-import { IDesignation, IHoliday, ILeave, ILeaveType, ISalaryStructure } from '@/types/leaves';
+import { IDesignation, ILeave, ILeaveType, ISalaryStructure } from '@/types/leaves';
 import { IRMyRating } from '@/types/my-rating';
 import { IOrganizationPlan } from '@/types/plans';
 import { IReferenceCode } from '@/types/referencec-code';
@@ -26,6 +26,7 @@ import { IAttendance } from '@/types/attendance';
 import { IDepartment } from '@/types/department';
 import { IPolicy } from '@/types/policies';
 import { IProject } from '@/types/project';
+import { IHoliday } from '@/types/calender';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');

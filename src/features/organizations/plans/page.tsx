@@ -35,10 +35,6 @@ const Plans = () => {
 
   const isYearly = validity === 'yearly';
 
-  const getDisplayedPrice = (plan: IOrganizationPlan) => {
-    const price = isYearly ? plan.pricingBreakdown?.yearly?.finalPrice : plan.pricingBreakdown?.monthly?.finalPrice;
-    return typeof price === 'number' ? `₹${price.toLocaleString('en-IN')}` : '--';
-  };
 
   useEffect(() => {
     fetchPlans();
@@ -100,7 +96,9 @@ const Plans = () => {
 
                     <div className="mt-2 space-y-2">
                       <Typography variant="h2" className="text-3xl font-bold text-gray-900">
-                        {getDisplayedPrice(plan)}
+                        {plan.currencyDetail?.currencySymbol}{(isYearly
+                            ? plan.pricingBreakdown?.yearly?.finalPrice 
+                            : plan.pricingBreakdown?.monthly?.finalPrice) ?? '--'}
                       </Typography>
                       <Typography variant="body-small" className="text-sm text-gray-500">
                         {isYearly ? 'Billed yearly' : 'Billed monthly'}

@@ -9,7 +9,7 @@ import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IWorkShift } from '@/types/work-shift';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
-import { useEffect, useState } from 'react'; 
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
 import EntitiesNotFound from '../shared/entities-not-found';
@@ -18,6 +18,7 @@ import Pagination from '../shared/pagination';
 import AddEditWorkShift from './components/add-edit-workShift';
 import DeleteWorkShift from './components/delete-work-shift';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 
 const WorkShift = () => {
   const { onDialogChange, dialogs } = useDialogStore();
@@ -129,6 +130,127 @@ const WorkShift = () => {
           </Button>
         </div>
       )}
+
+      <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+        <Table className={cn('w-full hxl:w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
+          <TableHead>
+            <TableRow className="text-xs border-b h-12">
+              {hasPermission('workWeekAndShifts', 'bulkDelete') && (
+                <TableHeader className="pl-8 min-w-20">
+                  <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
+                </TableHeader>
+              )}
+              <TableHeader className="min-w-20">Department</TableHeader>
+              <TableHeader className="min-w-32">Start Time</TableHeader>
+              <TableHeader className="min-w-32">End Time</TableHeader>
+              <TableHeader className="min-w-20">Mon</TableHeader>
+              <TableHeader className="min-w-20">Tues</TableHeader>
+              <TableHeader className="min-w-20">Wed</TableHeader>
+              <TableHeader className="min-w-20">Thus</TableHeader>
+              <TableHeader className="min-w-20">Fri</TableHeader>
+              <TableHeader className="min-w-20">Sat</TableHeader>
+              <TableHeader className="min-w-20">Sun</TableHeader>
+              <TableHeader className="min-w-20 text-end pr-8">Actions</TableHeader>
+            </TableRow>
+          </TableHead>
+
+          <TableBody>
+            {loading ? (
+              <TableRow>
+                <TableData colSpan={11}>
+                  <div className="h-96 flex justify-center items-center">
+                    <Loader />
+                  </div>
+                </TableData>
+              </TableRow>
+            ) : (
+              entities?.map((item) => {
+                return (
+                  <TableRow key={item.id} className="hover:bg-[#F2F2F2]">
+                    {hasPermission('workWeekAndShifts', 'bulkDelete') && (
+                      <TableData className="pl-8 text-[#4A4949] text-xs capitalize">
+                        <MultiSelectCheckbox
+                          checked={multiSelect.isSelected(item)}
+                          onCheckedChange={() => multiSelect.toggleItem(item)}
+                        />
+                      </TableData>
+                    )}
+                    <TableData className="text-[#4A4949] text-xs">
+                      {item.isDefault ? 'All' : item.department?.name}
+                    </TableData>
+                    <TableData className="text-[#4A4949] text-xs">
+                      {item.startTime}
+                    </TableData>
+
+                    <TableData className="text-[#4A4949] text-xs">
+                      {item.endTime}
+                    </TableData>
+                    <TableData className="text-[#4A4949] text-xs">
+                      {item.monday}
+                    </TableData>
+                    <TableData className="text-[#4A4949] text-xs">
+                      {item.tuesday}
+                    </TableData>
+                    <TableData className="text-[#4A4949] text-xs">
+                      {item.wednesday}
+                    </TableData>
+                    <TableData className="text-[#4A4949] text-xs">
+                      {item.thursday}
+                    </TableData>
+
+                    {/* Yearly */}
+                    <TableData className="text-[#4A4949] text-xs">
+                      {item.friday}
+                    </TableData>
+                    <TableData className="text-[#4A4949] text-xs">
+                      {item.saturday}
+                    </TableData>
+                    <TableData className="text-[#4A4949] text-xs">
+                      {item.sunday}
+                    </TableData>
+                    {showActionColumn && (
+                      <TableData className="p-2">
+                        <div className="flex justify-end gap-2 pr-5">
+                          {hasPermission('workWeekAndShifts', 'update') && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="border-primary"
+                              onClick={() => onDialogChange('add-edit-work-shift', true, item)}
+                            >
+                              <Edit size={16} />
+                            </Button>
+                          )}
+                          {hasPermission('workWeekAndShifts', 'delete') && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="border-red-500 text-red-500"
+                              onClick={() => onDialogChange('delete-work-shift', true, { id: item?.id })}
+                            >
+                              <Trash size={16} />
+                            </Button>
+                          )}
+                        </div>
+                      </TableData>
+                    )}
+                  </TableRow>
+                );
+              })
+            )}
+
+            {entities.length === 0 && !loading && (
+              <TableRow>
+                <TableData colSpan={11}>
+                  <EntitiesNotFound name="Work Shift" />
+                </TableData>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+
       <Fragment>
         <div
           className={cn(
@@ -169,70 +291,18 @@ const WorkShift = () => {
               ) : (
                 entities?.map((item: IWorkShift) => (
                   <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                    {hasPermission('workWeekAndShifts', 'bulkDelete') && (
-                      <td className="pl-5 p-2">
-                        <MultiSelectCheckbox
-                          checked={multiSelect.isSelected(item)}
-                          onCheckedChange={() => multiSelect.toggleItem(item)}
-                        />
-                      </td>
-                    )}
-                    <td className="pl-5 p-2">
-                      <Typography variant="table"> {item.isDefault ? 'All' : item.department?.name}</Typography>
-                    </td>
-                    <td className="p-2">
-                      <Typography variant="table">{item.startTime}</Typography>
-                    </td>
-                    <td className="p-2">
-                      <Typography variant="table">{item.endTime}</Typography>
-                    </td>
-                    <td className="p-2">
-                      <Typography variant="table">{item.monday}</Typography>
-                    </td>
-                    <td className="p-2">
-                      <Typography variant="table">{item.tuesday}</Typography>
-                    </td>
-                    <td className="p-2">
-                      <Typography variant="table">{item.wednesday}</Typography>
-                    </td>
-                    <td className="p-2">
-                      <Typography variant="table">{item.thursday}</Typography>
-                    </td>
-                    <td className="p-2">
-                      <Typography variant="table">{item.friday}</Typography>
-                    </td>
-                    <td className="p-2">
-                      <Typography variant="table">{item.saturday}</Typography>
-                    </td>
-                    <td className="p-2">
-                      <Typography variant="table">{item.sunday}</Typography>
-                    </td>
-                    {showActionColumn && (
-                      <td className="pr-5 p-2 text-end">
-                        <div className="flex justify-end gap-2">
-                          {hasPermission('workWeekAndShifts', 'update') && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="border-primary"
-                              onClick={() => onDialogChange('add-edit-work-shift', true, item)}
-                            >
-                              <Edit size={16} />
-                            </Button>
-                          )}
-                          {hasPermission('workWeekAndShifts', 'delete') && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="border-red-500 text-red-500"
-                              onClick={() => onDialogChange('delete-work-shift', true, { id: item?.id })}
-                            >
-                              <Trash size={16} />
-                            </Button>
-                          )}
-                        </div>
-                      </td>
-                    )}
+
+
+
+
+
+
+
+
+
+
+
+
                   </tr>
                 ))
               )}

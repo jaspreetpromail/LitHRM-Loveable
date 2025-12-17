@@ -2,6 +2,11 @@ export interface IOrganizationPlan {
   id: string;
   name: string;
   monthlyPrice?: number;
+  currency?: string;
+  currencyDetail?: {
+    currencySymbol?: string;
+    currency?: string;
+  };
   yearlyDiscountPercent?: number;
   employeeCount?: number;
   gstPercent?: number;

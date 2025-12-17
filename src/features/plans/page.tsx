@@ -8,7 +8,7 @@ import { useDialogStore, usePlansStore } from '@/stores';
 import { IOrganizationPlan } from '@/types/plans';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
 import Container from '../layouts/container';
@@ -42,6 +42,22 @@ const plans = () => {
       setFilters({ name: value });
     }
   };
+
+  type CurrencyInfo = { currencySymbol?: string; currency?: string };
+
+  const getCurrencySymbol = (plan: IOrganizationPlan) => {
+    const currency = plan?.currency;
+    if (!currency) return '₹';
+    if (typeof currency === 'string') return currency.toUpperCase() === 'USD' ? '$' : '₹';
+    const currencyInfo = currency as CurrencyInfo;
+    if (currencyInfo.currencySymbol) return currencyInfo.currencySymbol;
+    return currencyInfo.currency?.toUpperCase() === 'USD' ? '$' : '₹';
+  };
+
+  const formatCurrency = (plan: IOrganizationPlan, amount?: number | null) =>
+    amount !== undefined && amount !== null ? `${getCurrencySymbol(plan)}${amount}` : '-';
+
+  
 
   const fetch = async () => {
     try {
@@ -121,23 +137,24 @@ const plans = () => {
                   return (
                     <TableRow key={item.id} className="hover:bg-[#F2F2F2]">
                       <TableData className="pl-8 text-[#4A4949] text-xs capitalize">{item?.name}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item?.currency}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.gstPercent}%</TableData>
 
                       {/* Monthly */}
-                      <TableData className="text-[#4A4949] text-xs">₹{monthly?.basePrice}</TableData>
-                      <TableData className="text-[#4A4949] text-xs">₹{monthly?.platformFee}</TableData>
-                      <TableData className="text-[#4A4949] text-xs">₹{monthly?.beforeGST ?? '-'}</TableData>
-                      <TableData className="text-[#4A4949] text-xs">₹{monthly?.gstAmount ?? '-'}</TableData>
-                      <TableData className="text-[#4A4949] text-xs">₹{monthly?.finalPrice ?? '-'}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, monthly?.basePrice)}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, monthly?.platformFee)}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, monthly?.beforeGST)}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, monthly?.gstAmount)}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, monthly?.finalPrice)}</TableData>
 
                       {/* Yearly */}
-                      <TableData className="text-[#4A4949] text-xs">₹{yearly?.basePrice ?? '-'}</TableData>
-                      <TableData className="text-[#4A4949] text-xs">₹{yearly?.discountAmount ?? '-'}</TableData>
-                      <TableData className="text-[#4A4949] text-xs">₹{yearly?.priceAfterDiscount ?? '-'}</TableData>
-                      <TableData className="text-[#4A4949] text-xs">₹{yearly?.platformFee}</TableData>
-                      <TableData className="text-[#4A4949] text-xs">₹{yearly?.beforeGST ?? '-'}</TableData>
-                      <TableData className="text-[#4A4949] text-xs">₹{yearly?.gstAmount ?? '-'}</TableData>
-                      <TableData className="text-[#4A4949] text-xs">₹{yearly?.finalPrice ?? '-'}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, yearly?.basePrice)}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, yearly?.discountAmount)}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, yearly?.priceAfterDiscount)}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, yearly?.platformFee)}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, yearly?.beforeGST)}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, yearly?.gstAmount)}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, yearly?.finalPrice)}</TableData>
 
                       {/* Features */}
                       <TableData className="text-[#4A4949] text-xs capitalize">

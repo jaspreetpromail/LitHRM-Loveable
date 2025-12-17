@@ -2,7 +2,7 @@ import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
 import SelectCustomField from '@/components/form/custom-select';
-import DateField from '@/components/form/date-field';
+import DateField from '@/components/form/date-field'; 
 import TextAreaField from '@/components/form/form-text-area';
 import SelectField from '@/components/form/select-field';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -11,6 +11,7 @@ import { GroupButton } from '@/components/ui/group-button';
 import { create, search, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useEmployeeStore, useLeaveTypeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IHoliday } from '@/types/calender';
 import { ICreateLeave, IEmployee, ILeave } from '@/types/employee';
 import { ILeaveBalance } from '@/types/leave-management';
 import { ILeaveType } from '@/types/leaves';
@@ -292,7 +293,7 @@ const [holidays, setHolidays] = useState<any[]>([]);
 
   const fetchHolidays = async () => {
     try {
-      const response = await search<any>('holidays', {
+      const response = await search<IHoliday>('holidays', {
         serverPaging: false,
       });
       if (response?.items) {

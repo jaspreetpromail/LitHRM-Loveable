@@ -85,15 +85,6 @@ export interface Role {
   id: string;
 }
 
-export interface IHoliday {
-  id: string;
-  date: string;
-  type: string;
-  reason: string;
-  organization: string;
-}
-
-
 export interface ISalaryStructure {
   id?: string;
   employee?: string;

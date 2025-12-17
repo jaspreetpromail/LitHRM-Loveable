@@ -281,20 +281,6 @@ export interface IAddDepartment {
   organization: string;
 }
 
-export interface IAddHoliday {
-  date: string | Date;
-  type: string;
-  reason: string;
-  organization: string;
-}
-
-export interface IEditHoliday {
-  date: string | Date;
-  type: string;
-  reason: string;
-  organization: string;
-}
-
 export interface IAddAttendance {
   startTime: string;
   endTime: string;
