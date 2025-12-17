@@ -9,8 +9,8 @@ import { Form } from '@/components/ui/form';
 import { create, search, update } from '@/http/generic-api';
 import { useDialogStore, useEmployeeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { Employee, IEmployee } from '@/types/employee';
-import { Project } from '@/types/project';
+import { IEmployee } from '@/types/employee';
+import { IProject } from '@/types/project';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -66,18 +66,9 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
   });
 
   const onSubmit: SubmitHandler<ProjectDetailsInput> = async (values) => {
-    const payload = {
-      name: values.name,
-      code: values.code || undefined,
-      clientName: values.clientName || undefined,
-      startDate: values.startDate || undefined,
-      endDate: values.endDate || undefined,
-      incharge: values.incharge || undefined,
+    const payload: ProjectDetailsInput = {
+      ...values,
       members: Array.isArray(values.members) ? values.members : [],
-      description: values.description || undefined,
-      comments: values.comments || undefined,
-      status: values.status || undefined,
-      priority: values.priority || undefined,
     };
 
     try {
@@ -86,21 +77,20 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
       }
       setLoading(true);
       if (isEdit) {
-        await update<ProjectDetailsInput, Project>('projects', data.id, payload);
+        await update<ProjectDetailsInput, IProject>('projects', data.id, payload);
         toast.success('Project updated successfully');
       } else {
         if (!hasPermission('projects', 'create')) {
           return;
         }
-        await create<ProjectDetailsInput, Project>('projects', payload);
+        await create<ProjectDetailsInput, IProject>('projects', payload);
         toast.success('Project created successfully');
       }
       form.reset();
       fetchAgain();
       onDialogChange(dialogKey, false);
     } catch (error) {
-      toast.error('Failed to save project. Please try again.');
-      console.error('Project save error:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -126,17 +116,24 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
         setEmployeeEntities(response);
       }
     } catch (error) {
-      toast.error('Error fetching employees');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setEmployeesLoading(false);
     }
   };
 
-  const fillForm = (data: Partial<any> & { id?: string }) => {
+  const fillForm = (data: Partial<IProject>) => {
     form.reset({
-      ...data,
-      incharge: data?.incharge?.id,
-      members: data?.members?.map((m: Employee) => m?.id),
+      name: data.name ?? '',
+      code: data.code ?? '',
+      clientName: data.clientName ?? '',
+      status: (data.status as 'Active' | 'Inactive' | 'Onhold') ?? 'Active',
+      startDate: data.startDate ?? new Date().toISOString().split('T')[0],
+      endDate: data.endDate ?? '',
+      description: data.description ?? '',
+      priority: (data.priority as 'Low' | 'Medium' | 'High') ?? 'Medium',
+      incharge: data?.incharge?.id ?? undefined,
+      members: data?.members?.map((m) => m.id) ?? [],
     });
   };
 
@@ -250,15 +247,14 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
                     type="button"
                     key={status}
                     onClick={() => form.setValue('status', status, { shouldValidate: true })}
-                    className={`px-6 py-2 text-xs transition-all w-[100%] ${
-                      form.getValues('status') === status
+                    className={`px-6 py-2 text-xs transition-all w-[100%] ${form.getValues('status') === status
                         ? status === 'Active'
                           ? 'bg-green-400 text-white'
                           : status === 'Inactive'
                             ? 'bg-gray-400 text-white'
                             : 'bg-yellow-400 text-white'
                         : 'bg-gray-100'
-                    }`}
+                      }`}
                   >
                     {status}
                   </button>
@@ -276,27 +272,24 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
                     key={level}
                     onClick={() => form.setValue('priority', level, { shouldValidate: true })}
                     className={`px-6 py-2 text-xs transition-all w-[100%] 
-                   ${
-                     level.toLowerCase() === 'low'
-                       ? form.getValues('priority') === level
-                         ? 'bg-red-300 text-white'
-                         : 'bg-gray-100'
-                       : ''
-                   } 
-                   ${
-                     level.toLowerCase() === 'medium'
-                       ? form.getValues('priority') === level
-                         ? 'bg-red-400 text-white'
-                         : 'bg-gray-100'
-                       : ''
-                   } 
-                   ${
-                     level.toLowerCase() === 'high'
-                       ? form.getValues('priority') === level
-                         ? 'bg-red-500 text-white'
-                         : 'bg-gray-100'
-                       : ''
-                   }`}
+                   ${level.toLowerCase() === 'low'
+                        ? form.getValues('priority') === level
+                          ? 'bg-red-300 text-white'
+                          : 'bg-gray-100'
+                        : ''
+                      } 
+                   ${level.toLowerCase() === 'medium'
+                        ? form.getValues('priority') === level
+                          ? 'bg-red-400 text-white'
+                          : 'bg-gray-100'
+                        : ''
+                      } 
+                   ${level.toLowerCase() === 'high'
+                        ? form.getValues('priority') === level
+                          ? 'bg-red-500 text-white'
+                          : 'bg-gray-100'
+                        : ''
+                      }`}
                   >
                     {level}
                   </button>

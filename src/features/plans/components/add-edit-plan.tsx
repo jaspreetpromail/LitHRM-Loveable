@@ -2,6 +2,7 @@ import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import TagsInput from '@/components/form/tags-input';
 import TextField from '@/components/form/text-field';
+import SelectField from '@/components/form/select-field';
 import { Form } from '@/components/ui/form';
 import { create, update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
@@ -11,6 +12,7 @@ import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
+import { CURRENCY_OPTIONS } from '@/constants/select-options';
 
 interface AddEditPlanProps {
   dialogKey: string;
@@ -21,6 +23,7 @@ const Schema = z.object({
   id: z.string().optional(),
   name: z.string().min(1, 'Plan is required'),
   monthlyPrice: z.number().gt(0, 'monthly price must be greater than 0'),
+  currency: z.enum(['USD', 'INR'], { message: 'Currency is required' }),
   yearlyDiscountPercent: z
     .number()
     .min(0, 'Yearly discount must be at least 0')
@@ -39,11 +42,13 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
   const [loading, setLoading] = useState(false);
   const title = data ? 'Edit Plan' : 'Add Plan';
 
+
   const form = useForm<PlansDetailsInput>({
     resolver: zodResolver(Schema),
     defaultValues: {
       name: '',
       monthlyPrice: 0,
+      currency: 'INR',
       yearlyDiscountPercent: 0,
       employeeCount: 0,
       gstPercent: 0,
@@ -58,6 +63,7 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
     const payload = {
       name: values.name,
       monthlyPrice: values.monthlyPrice,
+      currency: values.currency,
       yearlyDiscountPercent: values.yearlyDiscountPercent || 0,
       employeeCount: values.employeeCount,
       gstPercent: values.gstPercent || 0,
@@ -101,6 +107,7 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
       storageCapacityGB: data.storageCapacityGB ?? 0,
       platformFee: data.platformFee ?? 0,
       razorpayPlanId: data.razorpayPlanId ?? null,
+      currency: data.currency ?? 'INR',
       features: data.features ?? [],
     });
   };
@@ -135,6 +142,15 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
             min={0}
             step="0.01"
           />
+          <SelectField
+            name="currency"
+            label="Currency"
+            placeholder="Select currency"
+            isMandatory
+            control={form.control}
+            options={CURRENCY_OPTIONS}
+          />
+
           <TextField
             name="yearlyDiscountPercent"
             label="Yearly Discount (%)"

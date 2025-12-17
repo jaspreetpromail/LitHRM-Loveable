@@ -30,7 +30,7 @@ const EditPolicy = () => {
   const [content, setContent] = useState('');
   const navigate = useNavigate();
   const policyId = id!;
-    const { hasPermission } = useUserPermissionsStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const config = useMemo(
     () => ({
@@ -93,7 +93,7 @@ const EditPolicy = () => {
         form.setValue('name', response.name);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -110,11 +110,10 @@ const EditPolicy = () => {
         return;
       }
       setPolicyLoading(true);
-
       await update<IEditPolicy, IPolicies>('policies', policyId, payload);
       navigate(Paths.POLICIES);
     } catch (error) {
-      toast.error('Unable to update policy:');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setPolicyLoading(false);
     }
@@ -154,7 +153,6 @@ const EditPolicy = () => {
                   label="Policy Name"
                   placeholder="policy name type..."
                 />
-
                 <LoadingButton
                   isLoading={policyLoading}
                   className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
@@ -172,7 +170,6 @@ const EditPolicy = () => {
                 value={content}
                 config={config}
                 tabIndex={1}
-                // onBlur={(newContent) => setContent(newContent)} // preferred to use only this option to update the content for performance reasons
                 onChange={(newContent) => {
                   setContent(newContent);
                 }}

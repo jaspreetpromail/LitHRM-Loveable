@@ -3,7 +3,7 @@ import { Typography } from '@/components/common/typography';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { getById } from '@/http/generic-api';
 import { useSidebarStore } from '@/stores';
-import { Policy } from '@/types/policies';
+import { IPolicy } from '@/types/policies';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { Fragment, useEffect, useState } from 'react';
@@ -14,18 +14,16 @@ const PoliciesDetails = () => {
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState(false);  
   const { id } = useParams();
-  const [policies, setPolicies] = useState<Policy | null>(null);
+  const [policies, setPolicies] = useState<IPolicy | null>(null);
 
   const fetchPolicy = async () => {
     try {
       setLoading(true);
       const policyId = id as string;
-      const response = await getById<Policy>('policies', policyId);
+      const response = await getById<IPolicy>('policies', policyId);
       if (response) setPolicies(response);
-      console.log(response);
     } catch (error) {
-      console.log(error);
-      toast.error('Unable to get policies');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

@@ -15,9 +15,7 @@ interface UploadFileProps {
   taskId?: string;
 }
 
-const UploadFileSchema = z.object({
-  name: z.string().min(1, 'File name is required'),
-});
+const UploadFileSchema = z.object({});
 
 export type UploadFileInput = z.infer<typeof UploadFileSchema>;
 
@@ -29,31 +27,27 @@ const UploadFile: React.FC<UploadFileProps> = ({ dialogKey, refetch, taskId }) =
 
   const form = useForm<UploadFileInput>({
     resolver: zodResolver(UploadFileSchema),
-    // defaultValues: { name: '' },
   });
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
     if (selectedFile) {
       setFile(selectedFile);
-      form.setValue('name', selectedFile.name);
     }
   };
 
   const onSubmit: SubmitHandler<UploadFileInput> = async () => {
     if (!file) {
-      toast.error('Please select a file to upload');
       return;
     }
 
     setLoading(true);
     try {
       const imageUrl = URL.createObjectURL(file);
-      toast.success('');
       refetch({ imageUrl, taskId }); 
       onDialogChange(dialogKey, false);
     } catch (error) {
-      toast.error('');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -72,7 +66,6 @@ const UploadFile: React.FC<UploadFileProps> = ({ dialogKey, refetch, taskId }) =
               hidden
               ref={fileInputRef}
               onChange={handleFileChange}
-              
             />
             <Typography variant="body-small" className="text-gray-400">
               {file ? file.name : 'Select Image'}
