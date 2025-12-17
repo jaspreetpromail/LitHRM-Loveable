@@ -10,7 +10,7 @@ import {
   useRatingManagementStore,
   useSidebarStore,
 } from '@/stores';
-import { IDepartment, IRatings } from '@/types/leaves';
+import { IRatings } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
@@ -27,6 +27,7 @@ import { useUserPermissionsStore } from '@/stores/user-permissions';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import toast from 'react-hot-toast';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
+import { IDepartment } from '@/types/department';
 
 const RatingManagement = () => {
   const { onDialogChange, dialogs } = useDialogStore();

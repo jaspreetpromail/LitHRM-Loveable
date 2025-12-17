@@ -1,4 +1,5 @@
 import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
@@ -6,8 +7,10 @@ import { Paths } from '@/constants';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
+import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, usePoliciesStore, useSidebarStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { Policy } from '@/types/policies';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
@@ -16,10 +19,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
 import DeletePolicy from './components/delete-policy';
-import useMultiSelect from '@/hooks/useMultiSelect';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const AdminPolicies: React.FC = () => {
   const { expanded } = useSidebarStore();

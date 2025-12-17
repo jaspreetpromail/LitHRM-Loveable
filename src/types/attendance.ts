@@ -14,3 +14,11 @@ export interface IAttendance {
     employeeId: string;
   };
 }
+
+export interface IEditAttendance {
+  startTime: string;
+  endTime: string;
+  date: string | Date;
+  status: string;
+  totalHours: string;
+}

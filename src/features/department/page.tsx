@@ -1,7 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { removeBulk, search } from '@/http/generic-api';
 import { useDepartmentsStore, useDialogStore, useSidebarStore } from '@/stores';
-import { IDepartment } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
@@ -19,6 +18,7 @@ import { useUserPermissionsStore } from '@/stores/user-permissions';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import toast from 'react-hot-toast';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
+import { IDepartment } from '@/types/department';
 
 const Department = () => {
   const { onDialogChange, dialogs } = useDialogStore();
@@ -69,16 +69,6 @@ const Department = () => {
       setLoading(false);
     }
   };
-
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No Item selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {

@@ -14,8 +14,9 @@ import {
   useValuesStore,
 } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IDepartment } from '@/types/department';
 import { IAddRatings, IRatingFactor, IRatings } from '@/types/employee';
-import { IDepartment, IValue } from '@/types/leaves';
+import {  IValue } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';

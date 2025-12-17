@@ -7,7 +7,6 @@ import { EMPLOYEE_TYPE } from '@/constants/select-options';
 import { get, search } from '@/http/generic-api';
 import { useDepartmentsStore, useDesignationOptionsStore, useEmployeeStore } from '@/stores';
 import { IEmployee } from '@/types/employee';
-import { IDepartment } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -15,6 +14,7 @@ import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 import TextField from '@/components/form/text-field';
+import { IDepartment } from '@/types/department';
 
 const schema = z.object({
   employeeType: z.string().min(1, 'Employee Type is required'),
