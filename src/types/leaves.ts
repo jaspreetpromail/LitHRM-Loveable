@@ -134,12 +134,6 @@ export interface IMyRating {
   }[];
 }
 
-export interface IPolicies {
-  name: string;
-  html: string;
-  organization: string;
-}
-
 export interface ICategories {
   name: string;
 }

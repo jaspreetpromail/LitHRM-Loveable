@@ -3,16 +3,15 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
-import { create, update } from '@/http/generic-api';
+import { create } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IEditPolicy } from '@/types/employee';
-import { IPolicies } from '@/types/leaves';
+import { IPolicies } from '@/types/policies';
 import { zodResolver } from '@hookform/resolvers/zod';
 import JoditEditor from 'jodit-react';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 
 const Schema = z.object({

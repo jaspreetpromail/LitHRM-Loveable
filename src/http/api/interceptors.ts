@@ -15,17 +15,18 @@ const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestCon
   request.headers['x-access-Token'] = signUpStore?.accessToken || state?.session?.accessToken;
   
   
-  // Add timezone to headers
-  // let timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  // if (timezone === "Asia/Calcutta") {
-  //   timezone = "Asia/Kolkata";
-  // }
-  // request.headers['timezone'] = timezone;
+  let timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (timezone === "Asia/Calcutta") {
+    timezone = "Asia/Kolkata";
+  }
+  request.headers['timezone'] = timezone;
   
   
   const isAdminView = useUserPermissionsStore?.getState()?.isAdminView;
   request.headers['view'] = state?.user?.role?.code === 'EMPLOYEE' ? 'EMPLOYEE' : isAdminView ? 'ADMIN' : 'EMPLOYEE';
 
+  return request;
+};
 
   // console.log(import.meta.env.MODE);
 
@@ -52,23 +53,27 @@ const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestCon
   // if (publicIp) {
   //   request.headers['ip'] = publicIp;
   // }
+
+
   
-  const tzMap: Record<string, string> = {
-    'Asia/Calcutta': 'Asia/Kolkata',
-  };
-  const detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const timezone: string = tzMap[detectedTz] ?? detectedTz;
+  
+//   const tzMap: Record<string, string> = {
+//     'Asia/Calcutta': 'Asia/Kolkata',
+//   };
+//   const detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+//   const timezone: string = tzMap[detectedTz] ?? detectedTz;
 
-  request.headers['timezone'] = timezone;
+//   request.headers['timezone'] = timezone;
 
-  return request;
-};
+//   return request;
+// };
 
 const onRequestError = (error: AxiosError): Promise<AxiosError> => {
   return Promise.reject(error);
 };
 
 const onResponse = (response: AxiosResponse): AxiosResponse => {
+  
   // if (import.meta.env.MODE !== 'development') {
   //   if (response.config.headers?.['x-encrypted'] && response.data?.data && response.data?.iv) {
   //     try {

@@ -44,10 +44,8 @@ const AdminPolicies: React.FC = () => {
   const multiSelect = useMultiSelect(entities);
 
   const deleteSelectedItems = async () => {
-    if (!multiSelect.selectedCount) {
-      toast.error('No policies selected');
-      return;
-    }
+    if (!multiSelect.selectedCount) return;
+    
     const Ids = multiSelect.getSelectedKeys() as string[];
 
     try {
@@ -63,8 +61,7 @@ const AdminPolicies: React.FC = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete policies');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -84,7 +81,7 @@ const AdminPolicies: React.FC = () => {
       });
       if (response) setEntities(response);
     } catch (error) {
-      toast.error('Unable to get policies');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
