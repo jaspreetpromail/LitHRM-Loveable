@@ -1,4 +1,6 @@
+import Loader from '@/components/common/loaders/loader';
 import LoadingButton from '@/components/common/loading-button';
+import { TableData,Table, TableBody,  TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -9,29 +11,27 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+// import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import EntitiesNotFound from '@/features/shared/entities-not-found';
 import { search } from '@/http/generic-api';
 import { usePaymentStore } from '@/stores';
+import { ITransaction } from '@/types/transaction';
+import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { Building2, CalendarIcon, CheckCircle2, CreditCard, FileText, HomeIcon, MailIcon, UserIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 
 const PaymentMethodTab = () => {
-    const [isLoading, setLoading] = useState<boolean>(false);
-     const {
-        filters,
-        setFilters,
-        setEntities,
-        entities,
-        pageNo,
-        pageSize,
-        reset,
-        totalRecords,
-        setPageNumber,
-        setPageSize,
-        isNextDisabled,
-        isPrevDisabled,
-      } = usePaymentStore();
+  const [loading, setLoading] = useState<boolean>(false);
+  const {
+    filters,
+    setEntities,
+    entities,
+    pageNo,
+    pageSize,
+  } = usePaymentStore();
+
   const subscriptions = [
     {
       id: 1,
@@ -64,21 +64,20 @@ const PaymentMethodTab = () => {
   ];
 
   const fetch = async () => {
-      try {
-       
-        setLoading(true);
-        const response = await search<any>('/transactions', { pageNo, pageSize, query: { ...filters } });
-        if (response) setEntities(response);
-      } catch (error) {
-        console.log(error);
-      } finally {
-        setLoading(false);
-      }
-    };
+    try {
+      setLoading(true);
+      const response = await search<ITransaction>('/transactions', { pageNo, pageSize, query: { ...filters } });
+      if (response) setEntities(response);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    useEffect(() => {
-      fetch();
-    }, [pageNo, pageSize]);
+  useEffect(() => {
+    fetch();
+  }, [pageNo, pageSize]);
 
   const summaryCards = [
     {
@@ -145,16 +144,16 @@ const PaymentMethodTab = () => {
               >
                 <Icon className="h-5 w-5" style={{ color }} />
               </div>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm text-gray-500">{item.title}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{item.value}</div>
-              <Typography variant="table" className="text-muted-foreground">
-                {item.change}
-              </Typography>
-            </CardContent>
-          </Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm text-gray-500">{item.title}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{item.value}</div>
+                <Typography variant="table" className="text-muted-foreground">
+                  {item.change}
+                </Typography>
+              </CardContent>
+            </Card>
           );
         })}
       </div>
@@ -188,13 +187,12 @@ const PaymentMethodTab = () => {
                   </Typography>
                   <Typography
                     variant="table"
-                    className={`font-semibold px-4 py-1 rounded-full ${
-                      subscription.statusVariant === 'yellow'
-                        ? 'text-yellow-500 bg-yellow-50'
-                        : subscription.statusVariant === 'green'
-                          ? 'text-green-500 bg-green-50'
-                          : 'text-red-500 bg-red-50'
-                    }`}
+                    className={`font-semibold px-4 py-1 rounded-full ${subscription.statusVariant === 'yellow'
+                      ? 'text-yellow-500 bg-yellow-50'
+                      : subscription.statusVariant === 'green'
+                        ? 'text-green-500 bg-green-50'
+                        : 'text-red-500 bg-red-50'
+                      }`}
                   >
                     {subscription.status}
                   </Typography>
@@ -222,11 +220,10 @@ const PaymentMethodTab = () => {
               </CardContent>
             </div>
             <LoadingButton
-              className={`${
-                subscription.buttonText === 'Reactivate'
-                  ? 'bg-primary'
-                  : 'bg-gray-100 text-black hover:bg-gray-200'
-              } border mx-4 mb-4 transition-colors`}
+              className={`${subscription.buttonText === 'Reactivate'
+                ? 'bg-primary'
+                : 'bg-gray-100 text-black hover:bg-gray-200'
+                } border mx-4 mb-4 transition-colors`}
             >
               {subscription.buttonText}
             </LoadingButton>
@@ -349,57 +346,73 @@ const PaymentMethodTab = () => {
       </div>
 
       {/* Recent Payment History */}
-      <Card>
-        <CardHeader className="p-0 py-4 px-8">
-          <CardTitle className="font-semibold text-base">Recent Payment History</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
+
+      <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+        <Table className={cn('w-full hxl:w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
+          <TableHead>
+            <TableRow className="text-xs border-b h-12">
+              <TableHeader className="pl-8 min-w-40">Description</TableHeader>
+              <TableHeader className="min-w-20">Created On</TableHeader>
+              <TableHeader className="min-w-32">Status</TableHeader>
+              <TableHeader className="min-w-32">Total Payable</TableHeader>
+              <TableHeader className="min-w-32 flex justify-end pr-8">Actions</TableHeader>
+            </TableRow>
+          </TableHead>
+
+          <TableBody>
+            {loading ? (
               <TableRow>
-                <TableHead>Description</TableHead>
-                <TableHead>Created On</TableHead>
-                <TableHead>Status</TableHead>
-
-                <TableHead>Total Payable</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableData colSpan={5}>
+                  <div className="h-96 flex justify-center items-center">
+                    <Loader />
+                  </div>
+                </TableData>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {entities.map((payment) => (
-                <TableRow key={payment} className="px-0">
-                  <TableCell className="flex items-center px-0">
-                    <div className="bg-primary/10 m-4 h-9 w-9 rounded-lg flex items-center justify-center">
-                      <img src="/images/crown.svg" className="h-5 w-5 text-primary" />
-                    </div>
-                    {payment.type}
-                  </TableCell>
-                  <TableCell>{dateUtil(payment?.createdAt).format('dd MMM yyyy')}</TableCell>
-                  <TableCell>
-                    <Badge
-                      className={
-                        payment.status === 'Pending'
-                          ? 'bg-yellow-100 hover:bg-yellow-200 text-yellow-500'
-                          : 'bg-green-100 hover:bg-green-200 text-green-500'
-                      }
-                    >
-                      {payment.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>{payment.amount}</TableCell>
+            ) : (
+              entities?.map((payment) => {
+                return (
+                  <TableRow key={payment.id} className="hover:bg-[#F2F2F2]">
+                    <TableData className="pl-8 text-[#4A4949] text-xs capitalize flex items-center">
+                      <div className="bg-primary/10 m-4 h-9 w-9 rounded-lg flex items-center justify-center">
+                        <img src="/images/crown.svg" className="h-5 w-5 text-primary" />
+                      </div>
+                      {payment.type}
+                    </TableData>
+                    <TableData className="text-[#4A4949] text-xs">{dateUtil(payment?.createdAt).format('dd MMM yyyy')}</TableData>
 
-                  <TableCell className="text-right px-0">
-                    <Button variant="ghost" size="sm" className="hover:underline text-primary">
-                      <FileText className="mr-2 h-4 w-4 text-primary" />
-                      View invoice
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+                    <TableData className="text-[#4A4949] text-xs">
+                      <Badge
+                        className={
+                          payment.status === 'Pending'
+                            ? 'bg-yellow-100 hover:bg-yellow-200 text-yellow-500'
+                            : 'bg-green-100 hover:bg-green-200 text-green-500'
+                        }
+                      >
+                        {payment.status}
+                      </Badge>
+                    </TableData>
+                    <TableData className="text-[#4A4949] text-xs">{payment.amount}</TableData>
+                    <TableData className="text-[#4A4949] text-xs  justify-end flex items-end pr-4">
+                      <Button variant="ghost" size="sm" className="hover:underline text-primary">
+                        <FileText className="mr-2 h-4 w-4 text-primary" />
+                        View invoice
+                      </Button>
+                    </TableData>
+                  </TableRow>
+                );
+              })
+            )}
+
+            {entities.length === 0 && !loading && (
+              <TableRow>
+                <TableData colSpan={5}>
+                  <EntitiesNotFound name="Payment Methods" />
+                </TableData>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 };

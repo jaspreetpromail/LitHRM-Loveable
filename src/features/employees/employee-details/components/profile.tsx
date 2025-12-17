@@ -3,7 +3,7 @@ import Loader from '@/components/common/loaders/loader';
 import { Typography } from '@/components/common/typography';
 import { DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { get } from '@/http/generic-api';
-import { useDialogStore, useSidebarStore } from '@/stores';
+import { useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IEmployee } from '@/types/employee';
 import { dateUtil } from '@/utils/date';

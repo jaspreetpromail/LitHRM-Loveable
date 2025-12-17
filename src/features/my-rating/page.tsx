@@ -1,31 +1,31 @@
+import AppAvatar from '@/components/common/app-avatar';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
 import MonthPicker from '@/components/common/month-picker';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import YearPickerCustom from '@/components/common/year-picker-custom';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useDialogStore, useMyRatingStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useMyRatingStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IRMyRating } from '@/types/my-rating';
 import cn from '@/utils/cn';
 import { Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import Container from '../layouts/container';
 import AddEmployeeRating from './components/add-employee-rating';
 import DeleteRating from './components/delete-rating';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import RatingDetail from './components/rating-detail';
-import AppAvatar from '@/components/common/app-avatar';
 
 const AdminMyRating = () => {
-  const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const { onDialogChange, dialogs } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();
@@ -45,7 +45,7 @@ const AdminMyRating = () => {
   } = useMyRatingStore();
 
   const multiSelect = useMultiSelect(items);
-  const [isLoading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
 
   const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
@@ -67,13 +67,12 @@ const AdminMyRating = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete rating');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
   };
-  
+
   const onSelectChange = (value?: string) => {
     handleFilterChange('month', value);
   };
@@ -111,7 +110,7 @@ const AdminMyRating = () => {
         setEntities(response);
       }
     } catch (error) {
-      console.error('error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setRequestLoading(false);
     }
@@ -140,164 +139,159 @@ const AdminMyRating = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Rating | Bteam" description="Rating page for Bteam" name="Bteam" type="webapp" />
-      {multiSelect.selectedCount === 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          <div className="flex justify-between items-center gap-4 col-span-1 md:col-span-2 lg:col-span-2 xl:col-span-2 flex-col md:flex-row">
-            <DebouncedSearchInput
-              className="w-full md:max-w-96"
-              onSearch={(value) => handleFilterChange('search', value)}
-              value={filters?.search}
-              placeholder="Search..."
-            />
-            <div className="flex gap-4 w-full flex-col sm:flex-row">
-              <MonthPicker
-                className="lg:w-max w-full"
-                full
-                resetFields={() => onSelectChange('')}
-                onSelect={(data) => onSelectChange(data)}
+      <Container pagination={true}>
+        {multiSelect.selectedCount === 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+            <div className="flex justify-between items-center gap-4 col-span-1 md:col-span-2 lg:col-span-2 xl:col-span-2 flex-col md:flex-row">
+              <DebouncedSearchInput
+                className="w-full md:max-w-96"
+                onSearch={(value) => handleFilterChange('search', value)}
+                value={filters?.search}
+                placeholder="Search..."
               />
-              <YearPickerCustom
-                className="lg:w-max w-full justify-between"
-                resetTrigger={() => onYearChange(undefined)}
-                callback={(data) => onYearChange(data)}
-              />
+              <div className="flex gap-4 w-full flex-col sm:flex-row">
+                <MonthPicker
+                  className="lg:w-max w-full"
+                  full
+                  resetFields={() => onSelectChange('')}
+                  onSelect={(data) => onSelectChange(data)}
+                />
+                <YearPickerCustom
+                  className="lg:w-max w-full justify-between"
+                  resetTrigger={() => onYearChange(undefined)}
+                  callback={(data) => onYearChange(data)}
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end items-center col-span-1 md:col-span-2 lg:col-span-1 ">
+              {hasPermission('assignedRatings', 'create') && (
+                <Button variant="primary" className="w-max" onClick={addEmployeeRating}>
+                  + Rate Employee
+                </Button>
+              )}
             </div>
           </div>
-
-          <div className="flex justify-end items-center col-span-1 md:col-span-2 lg:col-span-1 ">
-            {hasPermission('assignedRatings', 'create') && (
-              <Button variant="primary" className="w-max" onClick={addEmployeeRating}>
-                + Rate Employee
-              </Button>
-            )}
+        )}
+        {multiSelect.selectedCount > 0 && hasPermission('assignedRatings', 'bulkDelete') && (
+          <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+            <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+              Delete Selected Rating ({multiSelect.selectedCount})
+            </Button>
           </div>
-        </div>
-      )}
-      {multiSelect.selectedCount > 0 && hasPermission('assignedRatings', 'bulkDelete') && (
-        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Rating ({multiSelect.selectedCount})
-          </Button>
-        </div>
-      )}
-      {!requestLoading ? (
-        <Fragment>
-          <div
-            className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-330px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-            )}
-          >
-            <table className="md:w-full text-left">
-              <thead className="text-[#a9abac] text-xs">
-                <tr className="h-12 border-b">
-                  {hasPermission('assignedRatings', 'bulkDelete') && (
-                    <th className="pl-5 font-thin">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isAllSelected}
-                        onCheckedChange={multiSelect.toggleAll}
-                      />
-                    </th>
-                  )}
-                  <th className="pl-6 font-thin">Employee</th>
-                  <th className="px-2 font-thin">Designation</th>
-                  <th className="px-2 font-thin">Current Rating</th>
-                  <th className="px-2 font-thin">Comments</th>
-                  {hasAnyActionPermission && <th className="pr-10 text-end font-thin">Action</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {items?.map((item) => (
-                  <tr
-                    onClick={() => onDialogChange('e-rating-details', true, item.id)}
-                    key={item.id}
-                    className="hover:bg-[#F2F2F2]"
-                  >
-                    {hasPermission('assignedRatings', 'bulkDelete') && (
-                      <td className="pl-5 p-2">
-                        <MultiSelectCheckbox
-                          checked={multiSelect.isSelected(item)}
-                          onCheckedChange={() => multiSelect.toggleItem(item)}
-                        />
-                      </td>
-                    )}
-                    <td className="pl-6 p-2">
-                      <div className="flex gap-3 items-center">
-                        <AppAvatar src={item?.ratingTo?.imgUrl} name={item?.ratingTo?.fullName} />
-                        <div className="flex flex-col w-max">
-                          <Typography variant="small" className="font-bold">
-                            {item?.ratingTo?.employeeId || 'N/A'}
-                          </Typography>
-                          <Typography variant="table">{item?.ratingTo?.fullName || 'N/A'}</Typography>
-                        </div>
-                      </div>
-                    </td>
+        )}
 
-                    <td className="p-2 w-max">
-                      <Typography variant="table" className="w-max">
-                        {item?.designation?.name || 'N/a'}
-                      </Typography>
-                    </td>
-
-                    <td className="flex flex-col gap-2 p-2">
-                      <div className="flex gap-3">
-                        <img src="/images/ic_star.svg" alt="star" className="pt-2" />
-                        <Typography variant="small" className="font-semibold pt-3">
-                          {item?.averageRating ? item.averageRating.toFixed(1) : 'N/A'}
-                        </Typography>
-                      </div>
-                      <div className="flex gap-4">
-                        <img className="w-4 h-4 ml-1" src="/images/sidebar-inactive/Calendar.svg" />
-                        <Typography variant="table">
-                          {item.month}, {item.year}
-                        </Typography>
-                      </div>
-                    </td>
-
-                    <td className="text-[#131313] p-2">
-                      <Typography variant="table">
-                        {item?.comment
-                          ? item.comment.length > 12
-                            ? item.comment.slice(0, 12) + '...'
-                            : item.comment
-                          : 'N/A'}
-                      </Typography>
-                    </td>
-
-                    {hasAnyActionPermission && (
-                      <td className="pr-8 p-2 flex justify-end items-end">
-                        {hasPermission('assignedRatings', 'delete') && (
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            className="border-red-500 text-red-500"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              deleteRating(item?.id);
-                            }}
-                          >
-                            <Trash size={16} />
-                          </Button>
-                        )}
-                      </td>
-                    )}
-                  </tr>
-                ))}
-
-                {items.length === 0 && (
-                  <tr>
-                    <td align="center" colSpan={6}>
-                      <EntitiesNotFound name="Ratings" />
-                    </td>
-                  </tr>
+        <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+          <Table className={cn('w-full hxl:w-full', loading && 'w-full', items?.length <= 0 && 'w-full')}>
+            <TableHead>
+              <TableRow className="text-xs border-b h-12">
+                {hasPermission('assignedRatings', 'bulkDelete') && (
+                  <TableHeader className="pl-8 min-w-20">
+                    <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
+                  </TableHeader>
                 )}
-              </tbody>
-            </table>
-          </div>
-        </Fragment>
-      ) : (
-        <Loader />
-      )}
+                <TableHeader className="min-w-20">Employee</TableHeader>
+                <TableHeader className="min-w-32">Designation</TableHeader>
+                <TableHeader className="min-w-32">Current Rating</TableHeader>
+                <TableHeader className="min-w-32">Comments</TableHeader>
+                {hasAnyActionPermission && <TableHeader className="min-w-32 text-end pr-8">Action</TableHeader>}
+              </TableRow>
+            </TableHead>
+
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableData colSpan={6}>
+                    <div className="h-96 flex justify-center items-center">
+                      <Loader />
+                    </div>
+                  </TableData>
+                </TableRow>
+              ) : (
+                items?.map((item) => {
+                  return (
+                    <TableRow
+                      key={item.id}
+                      className="hover:bg-[#F2F2F2]"
+                      onClick={() => onDialogChange('e-rating-details', true, item?.id)}
+                    >
+                      {hasPermission('assignedRatings', 'bulkDelete') && (
+                        <TableData className="pl-8 text-[#4A4949] text-xs">
+                          <MultiSelectCheckbox
+                            checked={multiSelect.isSelected(item)}
+                            onCheckedChange={() => multiSelect.toggleItem(item)}
+                          />
+                        </TableData>
+                      )}
+                      <TableData className="text-[#4A4949] text-xs">
+                        <div className="flex gap-3 items-center">
+                          <AppAvatar src={item?.ratingTo?.imgUrl} name={item?.ratingTo?.fullName} />
+                          <div className="flex flex-col w-max">
+                            <Typography variant="small" className="font-bold">
+                              {item?.ratingTo?.employeeId || '--'}
+                            </Typography>
+                            <Typography variant="table">{item?.ratingTo?.fullName || '--'}</Typography>
+                          </div>
+                        </div>
+                      </TableData>
+
+                      <TableData className="text-[#4A4949] text-xs">{item?.designation?.name || '--'}</TableData>
+
+                      <TableData className="text-[#4A4949] space-y-1 text-xs">
+                        <div className="flex gap-3">
+                          <img src="/images/ic_star.svg" alt="star" className="pt-2" />
+                          <Typography variant="small" className="font-semibold pt-3">
+                            {item?.averageRating ? item.averageRating.toFixed(1) : 'N/A'}
+                          </Typography>
+                        </div>
+                        <div className="flex gap-4">
+                          <img className="w-4 h-4 ml-1" src="/images/sidebar-inactive/Calendar.svg" />
+                          <Typography variant="table">
+                            {item.month}, {item.year}
+                          </Typography>
+                        </div>
+                      </TableData>
+
+                      <TableData className="text-[#4A4949] text-xs max-w-60 break-words">
+                        {item?.comment ? item.comment : 'N/A'}
+                      </TableData>
+
+                      {hasAnyActionPermission && (
+                        <TableData className="text-[#4A4949] text-xs p-2 text-end">
+                          <div className="pr-5">
+                            {hasPermission('assignedRatings', 'delete') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                className="border-red-500 text-red-500"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  deleteRating(item?.id);
+                                }}
+                              >
+                                <Trash size={16} />
+                              </Button>
+                            )}
+                          </div>
+                        </TableData>
+                      )}
+                    </TableRow>
+                  );
+                })
+              )}
+
+              {items.length === 0 && !loading && (
+                <TableRow>
+                  <TableData colSpan={6}>
+                    <EntitiesNotFound name="rating" />
+                  </TableData>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </Container>
+
       {!requestLoading && (
         <Pagination
           pageNo={pageNo}

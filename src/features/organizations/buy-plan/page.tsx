@@ -2,11 +2,11 @@ import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { Constants, Paths } from '@/constants';
 import useGetQueryParams from '@/hooks/useGetQueryParams';
-import { create, getById } from '@/http/generic-api';
+import { create, get } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
 import { IOrganizationPlan } from '@/types/plans';
-import { ISubscription, PaymentResponse, Plan, PlanPurchaseRequest, VerifyPaymentRequest } from '@/types/subscription';
-import { ArrowLeft, HardDrive, HeadphonesIcon, SaveIcon, Users } from 'lucide-react';
+import { ISubscription, PaymentResponse, PlanPurchaseRequest, VerifyPaymentRequest } from '@/types/subscription';
+import { ArrowLeft, HardDrive, HeadphonesIcon, Users } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -26,7 +26,12 @@ const BuyPlan = () => {
     if (!planId) return;
     setLoading(true);
     try {
-      const response = await getById<IOrganizationPlan>('/plans', planId);
+      const response = await get<IOrganizationPlan>('/plans', {
+        id: planId,
+        serverPageInput: {
+          query: { organization: user?.organization?.id },
+        },
+      });
       setPlan(response);
     } catch (error) {
       setPlan(null);
@@ -85,7 +90,7 @@ const BuyPlan = () => {
         description: `${isYearly ? 'Yearly' : 'Monthly'} Subscription`,
         handler: async function (response: PaymentResponse) {
           console.log('Razorpay handler response', response);
-
+          
           try {
             const verificationResponse = await create<VerifyPaymentRequest, any>('/subscriptions/verify-payment', {
               razorpaySubscriptionId: response.razorpay_subscription_id,

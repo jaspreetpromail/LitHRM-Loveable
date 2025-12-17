@@ -13,12 +13,19 @@ const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestCon
   const state = useAuthStore.getState();
   const signUpStore = useSignupStore.getState();
   request.headers['x-access-Token'] = signUpStore?.accessToken || state?.session?.accessToken;
-  // todo fix this
-
+  
+  
+  // Add timezone to headers
+  // let timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  // if (timezone === "Asia/Calcutta") {
+  //   timezone = "Asia/Kolkata";
+  // }
+  // request.headers['timezone'] = timezone;
+  
+  
   const isAdminView = useUserPermissionsStore?.getState()?.isAdminView;
   request.headers['view'] = state?.user?.role?.code === 'EMPLOYEE' ? 'EMPLOYEE' : isAdminView ? 'ADMIN' : 'EMPLOYEE';
 
-  // end todo
 
   // console.log(import.meta.env.MODE);
 
@@ -45,6 +52,14 @@ const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestCon
   // if (publicIp) {
   //   request.headers['ip'] = publicIp;
   // }
+  
+  const tzMap: Record<string, string> = {
+    'Asia/Calcutta': 'Asia/Kolkata',
+  };
+  const detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const timezone: string = tzMap[detectedTz] ?? detectedTz;
+
+  request.headers['timezone'] = timezone;
 
   const tzMap: Record<string, string> = {
     'Asia/Calcutta': 'Asia/Kolkata',

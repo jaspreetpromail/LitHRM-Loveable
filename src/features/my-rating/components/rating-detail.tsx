@@ -70,16 +70,18 @@ const RatingDetail: React.FC<RatingDetailProps> = ({ dialogKey }) => {
             Current Rating
           </Typography>
 
-          <div className="box-shadow rounded-lg p-4 overflow-auto no-scrollbar max-h-[250px] mb-10 mt-2">
+          <div className="box-shadow rounded-lg p-4 overflow-auto no-scrollbar max-h-[250px] mb-10 mt-2 max-w-[450px]">
             <div className="flex items-center gap-2 mb-2">
               <img src="/images/ic_star.svg" alt="star" />
               <Typography variant="small" className="font-semibold">
                 {item?.averageRating ? item.averageRating.toFixed(1) : 'N/A'}
               </Typography>
             </div>
+            <div className='max-w-4xl break-words'>
             <Typography variant="table" className="mb-2">
               {item?.comment}
             </Typography>
+            </div>
 
             {item?.ratingFactors && item.ratingFactors.length > 0 && (
               <div className="mt-3 grid gap-x-4 gap-y-2 grid-cols-1">

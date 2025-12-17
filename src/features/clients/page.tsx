@@ -2,6 +2,7 @@ import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
 import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,27 +14,28 @@ import {
 import { CLIENT_STATUS } from '@/constants/select-options';
 import { useRouteNavigator } from '@/hooks';
 import { create, search } from '@/http/generic-api';
-import { useAuthStore, useClientsStore, useDialogStore, useSidebarStore } from '@/stores';
+import { useAuthStore, useClientsStore, useDialogStore } from '@/stores';
 import { AuthModel } from '@/types/auth';
+import { IOrganization } from '@/types/organization';
 import cn from '@/utils/cn';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
+import Container from '../layouts/container';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
+import Pagination from '../shared/pagination';
 import ActiveClient from './components/active-client';
 import AddEditClient from './components/add-edit-client';
 import DeleteClient from './components/delete-client';
-import ResetPassword from './components/reset-password';
-import Pagination from '../shared/pagination';
 import InviteClient from './components/invite-client';
+import ResetPassword from './components/reset-password';
 interface IAccess {
   userId?: string;
 }
 const Clients = () => {
   const [isLoading, setLoading] = useState<boolean>(false);
   const [loadingId, setLoadingId] = useState<string | null>(null);
-  const { expanded } = useSidebarStore();
   const {
     entities,
     filters,
@@ -47,37 +49,36 @@ const Clients = () => {
     isNextDisabled,
     isPrevDisabled,
   } = useClientsStore();
+
   const { onDialogChange, dialogs } = useDialogStore();
-  const { access_login, user } = useAuthStore();
+  const { access_login } = useAuthStore();
   const { goToRoute } = useRouteNavigator();
-  const onSearch = (value: string) => {
-    setFilters({ employeeName: value });
-  };
-  const onSelectChange = (value: string) => {
-    if (value === 'all') {
-      setFilters({});
-    } else {
-      setFilters({ ...filters, status: value });
+
+  const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
+      setFilters({ ...filters, [key]: value });
     }
   };
+
   const changePassword = (id: string) => {
     onDialogChange('change-password', true, { id });
   };
+
   const fetch = async () => {
     try {
       setLoading(true);
-      const response = await search<any>('organizations', {
+      const response = await search<IOrganization>('organizations', {
         pageNo,
         pageSize,
       });
       if (response) setEntities(response);
     } catch (error) {
-      console.error(error);
-      toast.error('Failed to fetch clients');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
   };
+
   const handleAccessOrganization = async (id: string) => {
     try {
       setLoadingId(id);
@@ -88,15 +89,16 @@ const Clients = () => {
         goToRoute('dashboard');
       }
     } catch (error) {
-      console.error(error);
-      toast.error('Could not access organization');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoadingId(null);
     }
   };
+
   useEffect(() => {
     fetch();
   }, [pageNo, pageSize]);
+
   return (
     <Fragment>
       <Header>
@@ -104,66 +106,60 @@ const Clients = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Clients | Bteam" description="Clients page for Bteam" name="Bteam" type="webapp" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-        <DebouncedSearchInput
-          className="w-full"
-          onSearch={onSearch}
-          value={filters.employeeName}
-          placeholder="Search..."
-        />
-        <FilterSelect
-          title="Status"
-          className="w-full"
-          placeholder="Filter by status"
-          options={CLIENT_STATUS}
-          onChange={onSelectChange}
-        />
-        <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-          {/* <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('add-edit-client', true)}>
-            +Add Client
-          </Button> */}
-          <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('invite-client', true)}>
-            Invite
-          </Button>
+      <Container pagination={true}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+          <DebouncedSearchInput
+            className="w-full"
+            onSearch={(value) => handleFilterChange('search', value)}
+            value={filters.employeeName}
+            placeholder="Search..."
+          />
+          <FilterSelect
+            title="Status"
+            className="w-full"
+            placeholder="Filter by status"
+            options={CLIENT_STATUS}
+            onChange={(value) => handleFilterChange('status', value)}
+          />
+          <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+            <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('invite-client', true)}>
+              Invite
+            </Button>
+          </div>
         </div>
-      </div>
-      {!isLoading ? (
-        <Fragment>
-          <div
-            className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-250px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-200px)] lg:h-[calc(100dvh-172px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-            )}
-          >
-            <table className="md:w-full w-max text-left">
-              <thead className="text-[#A9ABAC] text-xs">
-                <tr className="h-12 border-b">
-                  <th className="pl-6 font-thin">Name</th>
-                  <th className="p-2 font-thin">Company Name</th>
-                  <th className="p-2 font-thin">Email</th>
-                  <th className="p-2 font-thin">Plans</th>
-                  <th className="p-2 font-thin">Status</th>
-                  <th className="p-2 text-center font-thin">Access</th>
-                  <th className="pr-7 font-thin text-end">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {entities.length > 0 ? (
-                  entities.map((client, index) => (
-                    <tr key={index} className="hover:bg-[#F2F2F2]">
-                      <td className="p-2 pl-6">
-                        <Typography variant="table">{client?.fullName || 'na'}</Typography>
-                      </td>
-                      <td className="p-2">
-                        <Typography variant="table">{client.companyName || 'na'}</Typography>
-                      </td>
-                      <td className="p-2">
-                        <Typography variant="table">{client.email || 'na'}</Typography>
-                      </td>
-                      <td className="p-2">
-                        <Typography variant="table">{client.plan?.name || '0'}</Typography>
-                      </td>
-                      <td className="p-2">
+
+        <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+          <Table className={cn('w-full hxl:w-full', isLoading && 'w-full', entities?.length <= 0 && 'w-full')}>
+            <TableHead>
+              <TableRow className="text-xs border-b h-12">
+                <TableHeader className="pl-8 min-w-40">Name</TableHeader>
+                <TableHeader className="min-w-20">Company Name</TableHeader>
+                <TableHeader className="min-w-32">Email</TableHeader>
+                <TableHeader className="min-w-32">Plans</TableHeader>
+                <TableHeader className="min-w-32">Status</TableHeader>
+                <TableHeader className="min-w-32">Access</TableHeader>
+                <TableHeader className="min-w-32 flex justify-end pr-8">Actions</TableHeader>
+              </TableRow>
+            </TableHead>
+
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableData colSpan={7}>
+                    <div className="h-96 flex justify-center items-center">
+                      <Loader />
+                    </div>
+                  </TableData>
+                </TableRow>
+              ) : (
+                entities?.map((client) => {
+                  return (
+                    <TableRow key={client.id} className="hover:bg-[#F2F2F2]">
+                      <TableData className="pl-8 text-[#4A4949] text-xs capitalize">{client?.fullName || '--'}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{client.companyName || '--'}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{client.email || '--'}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{client.plan?.name || '--'}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">
                         <div
                           className={cn(
                             'capitalize w-max px-4 py-1 h-8 flex justify-center items-center rounded-2xl text-xs',
@@ -173,9 +169,8 @@ const Clients = () => {
                           )}
                         >
                           {client.status || 'na'}
-                        </div>
-                      </td>
-                      <td align="center" className="p-2">
+                        </div></TableData>
+                      <TableData className="text-[#4A4949] text-xs">
                         <Button
                           onClick={(e) => {
                             handleAccessOrganization(client.id || ''), e.stopPropagation();
@@ -194,9 +189,11 @@ const Clients = () => {
                             <span className="ml-2 w-4 h-4 border-2 border-t-transparent rounded-full animate-spin border-green-900" />
                           )}
                         </Button>
-                      </td>
-                      <td className="flex items-end p-2 pr-7 justify-end gap-3">
-                        <div className="flex justify-center items-center gap-3">
+                      </TableData>
+
+                      {/* Actions */}
+                      <TableData>
+                        <div className="flex justify-end items-end gap-3 pr-6">
                           <DropdownMenu>
                             <DropdownMenuTrigger className="focus:outline-none">
                               <img src="/images/options.svg" className="w-5 h-5" alt="" />
@@ -244,23 +241,23 @@ const Clients = () => {
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan={7}>
-                      <EntitiesNotFound name="Client List" />
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </Fragment>
-      ) : (
-        <Loader />
-      )}
+                      </TableData>
+                    </TableRow>
+                  );
+                })
+              )}
+
+              {entities.length === 0 && !isLoading && (
+                <TableRow>
+                  <TableData colSpan={7}>
+                    <EntitiesNotFound name="Clients" />
+                  </TableData>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </Container>
       <Pagination
         pageNo={pageNo}
         pageSize={pageSize}

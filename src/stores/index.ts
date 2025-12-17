@@ -2,18 +2,19 @@ import { ApplicationsType, IJobs, InterviewRounds } from '@/types/applications';
 import { IRAssets } from '@/types/assets-access';
 import { IWeeklyData } from '@/types/attandance';
 import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
-import { IAttendance, ICategories, IDocuments, IEmployee, IRatingFactor, IRatings } from '@/types/employee';
+import { ICategories, IDocuments, IEmployee, IRatingFactor, IRatings } from '@/types/employee';
 import { IExpenses } from '@/types/expenses';
 import { ILeaveBalance } from '@/types/leave-management';
-import { IDepartment, IDesignation, IHoliday, ILeave, ILeaveType, ISalaryStructure } from '@/types/leaves';
+import { IDesignation, IHoliday, ILeave, ILeaveType, ISalaryStructure } from '@/types/leaves';
 import { IRMyRating } from '@/types/my-rating';
+import { IOrganizationPlan } from '@/types/plans';
 import { Policy } from '@/types/policies';
 import { Project } from '@/types/project';
 import { IReferenceCode } from '@/types/referencec-code';
 import { IRole } from '@/types/roles';
 import { INoticeRule } from '@/types/rules';
 import { ISalary } from '@/types/salary';
-import { IUserSessionsResponse } from '@/types/security';
+import { IUserSession } from '@/types/security';
 import { IWorkShift } from '@/types/work-shift';
 import { useAlertStore } from './alert';
 import { useAuthStore } from './auth';
@@ -23,7 +24,8 @@ import { useDialogStore } from './dialog';
 import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
 import { useSignupStore } from './signup';
-import { IOrganizationPlan } from '@/types/plans';
+import { IAttendance } from '@/types/attendance';
+import { IDepartment } from '@/types/department';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');
@@ -68,7 +70,7 @@ const useApplicationsStore = createEntityStore<ApplicationsType>('applications')
 const useRoundStore = createEntityStore<InterviewRounds>('applications-rounds');
 const useReferenceCodeStore = createEntityStore<IReferenceCode>('reference-code');
 const useExpensesStore = createEntityStore<IExpenses>('expenses');
-const useSecurityStore = createEntityStore<IUserSessionsResponse>('security');
+const useSecurityStore = createEntityStore<IUserSession>('security');
 const usePaymentStore = createEntityStore<any>('transactions');
 
 const resetStore = () => {
@@ -173,7 +175,6 @@ const resetStoreWithoutAuth = () => {
 export {
   resetStore,
   resetStoreWithoutAuth,
-  usePaymentStore,
   useAlertStore,
   useApplicationsStore,
   useAssetsStore,
@@ -203,6 +204,7 @@ export {
   useLoadingStore,
   useManageLeaveTypeStore,
   useMyRatingStore,
+  usePaymentStore,
   usePermissionsStore,
   usePlansStore,
   usePoliciesCategoryStore,

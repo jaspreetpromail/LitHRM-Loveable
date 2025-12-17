@@ -9,9 +9,11 @@ import { search } from '@/http/generic-api';
 import toast from 'react-hot-toast';
 import Loader from '@/components/common/loaders/loader';
 import { IOrganizationPlan } from '@/types/plans';
+import { useAuthStore } from '@/stores';
 
 const Plans = () => {
   const { goToRouteWithQueryParams } = useRouteNavigator();
+  const { user } = useAuthStore();
   const [validity, setValidity] = useState<'monthly' | 'yearly'>('monthly');
 
   const [plans, setPlans] = useState<IOrganizationPlan[]>([]);
@@ -20,7 +22,9 @@ const Plans = () => {
   const fetchPlans = async () => {
     setLoading(true);
     try {
-      const response = await search<IOrganizationPlan[]>('/plans', {});
+      const response = await search<IOrganizationPlan[]>('/plans', {
+          query: { organization: user?.organization?.id },
+      });
       if (response?.items) setPlans(response.items as unknown as IOrganizationPlan[]);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));

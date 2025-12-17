@@ -5,25 +5,36 @@ export interface ApiResponse<T> {
   data: T;
 }
 
-// const employeeFields = [
-//   { name: 'fullName', label: 'Full Name' },
-//   { name: 'email', label: 'Email' },
-//   { name: 'employeeId', label: 'Employee ID' },
-//   { name: 'bloodGroup', label: 'Blood Group' },
-//   { name: 'dob', label: 'Date of Birth' },
-//   { name: 'highestEducation', label: 'Highest Education' },
-//   { name: 'address', label: 'Address' },
-//   { name: 'permanentAddress', label: 'Permanent Address' },
-//   { name: 'employeeType', label: 'Employee Type' },
-//   { name: 'dateOfJoining', label: 'Date of Joining' },
-//   { name: 'maritalStatus', label: 'Marital Status' },
-//   { name: 'emergencyContactNumber', label: 'Emergency Contact Number' },
-//   { name: 'emergencyContactName', label: 'Emergency Contact Name' },
-//   { name: 'aadharNumber', label: 'Aadhar Number' },
-//   { name: 'panNumber', label: 'PAN Number' },
-//   { name: 'esiAccount', label: 'ESI Account' },
-//   { name: 'pfAccount', label: 'PF Account' },
-// ];
+export interface IRemoveImageRequest {
+  userId: string;
+}
+
+export interface IRemoveImage {
+  isSuccess: boolean;
+  code: number;
+  message: string;
+}
+
+export interface EmployeeDetailsValues {
+  fullName: string;
+  email: string;
+  employeeId: string;
+  bloodGroup?: string;
+  dob?: string;
+  highestEducation?: string;
+  address?: string;
+  permanentAddress?: string;
+  employeeType?: string;
+  dateOfJoining?: string;
+  maritalStatus?: string;
+  emergencyContactNumber?: string | number | undefined;
+  emergencyContactName?: string;
+  aadharNumber?: string;
+  panNumber?: string;
+  esiAccount?: string;
+  pfAccount?: string;
+  img?: string;
+}
 
 export interface IEmployee {
   userId: string;
@@ -96,23 +107,6 @@ export interface IDepartment {
   name?: string;
   id?: string;
   organization: string;
-}
-
-export interface IAttendance {
-  id: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  status: string;
-  imgUrl: string;
-  totalHours: string;
-  organization: string;
-  employee: {
-    id: string;
-    fullName: string;
-    imgUrl: string;
-    employeeId: string;
-  };
 }
 
 export interface Designaiton {

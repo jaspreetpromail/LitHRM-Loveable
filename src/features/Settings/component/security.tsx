@@ -1,10 +1,10 @@
 import { Typography } from '@/components/common/typography';
 import toast from 'react-hot-toast';
 import { ServerPageModel } from '@/http/contracts';
-import { get, update } from '@/http/generic-api';
+import { get, search, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useSecurityStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IUserSessionsResponse } from '@/types/security';
+import { IUserSession } from '@/types/security';
 import { format } from 'date-fns';
 import { Pencil } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -25,12 +25,12 @@ const SecurityTab = () => {
       setLoading(true);
       if (!user?.id) return;
 
-      const response = await get<ServerPageModel<IUserSessionsResponse>>(`sessions/${user.id}`);
+      const response = await search<IUserSession>('sessions',{},user.id);
       if (response) {
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error fetching user sessions:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -52,13 +52,12 @@ const SecurityTab = () => {
   if (!hasPermission('sessions', 'terminateSession')) return;
   try {
     setTerminatingId(id);
-    await update<any, any>('sessions/terminate', id, {});
+    await update('sessions/terminate', id, {});
     setEndedSessions((prev) => ({ ...prev, [id]: true }));
     await fetch();
     toast.success('Session terminated');
-  } catch (err: any) {
-    const msg = err?.response?.data?.message || err?.message || 'Failed to terminate session';
-    toast.error(msg);
+  } catch (error) {
+    toast.error(error instanceof Error ? error.message : String(error));
   } finally {
     setTerminatingId(null);
   }
@@ -120,7 +119,6 @@ const SecurityTab = () => {
               const status = (session.status || '').toString().toLowerCase();
               const isActive = status === 'active' && !endedSessions[sid];
               const formattedTime = session.createdAt ? format(new Date(session.createdAt), 'hh:mm a') : '';
-              // const location = `${session.location.city || ''}${session.location.country ? `, ${session.location.country}` : ''}`;
 
               return (
                 <div

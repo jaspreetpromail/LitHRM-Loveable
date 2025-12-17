@@ -35,7 +35,7 @@ export const TableRow: React.FC<HTMLProps<HTMLTableRowElement>> = ({ children, c
 
 export const TableHeader: React.FC<HTMLProps<HTMLTableCellElement>> = ({ className, children, ...props }) => {
   return (
-    <th className={cn('px-2 py-3 text-left text-sm font-semibold text-gray-600', className)} {...props}>
+    <th className={cn('px-2 py-3 text-left text-xs font-medium text-gray-400', className)} {...props}>
       {children}
     </th>
   );

@@ -1,17 +1,16 @@
 import { useAuthStore } from '@/stores';
-import EmployeeDashboard from './pages/employee-dashboard';
-import AdminDashboard from './pages/admin-dashboard';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import Dashboard from './pages/dashboard';
 
 const DashboardPage = () => {
   const user = useAuthStore((store) => store.user);
   const { isAdminView } = useUserPermissionsStore();
 
   const renderPages = () => {
-    if (isAdminView) return <AdminDashboard />;
+    if (isAdminView) return <Dashboard />;
 
-    if (user?.role?.code === 'ORGANIZATION') return <AdminDashboard />;
-    return <EmployeeDashboard />;
+    if (user?.role?.code === 'ORGANIZATION') return <Dashboard />;
+    return <Dashboard />;
   };
 
   return <>{renderPages()}</>;

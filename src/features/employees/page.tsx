@@ -15,11 +15,10 @@ import { useAuthStore, useDepartmentsStore, useDialogStore, useEmployeeStore, us
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { AuthModel } from '@/types/auth';
 import { IEmployee } from '@/types/employee';
-import { IDepartment } from '@/types/leaves';
 import { IPermission } from '@/types/permissions';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
-import { Trash } from 'lucide-react';
+import { Edit, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
@@ -28,6 +27,9 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import DeleteEmployee from './components/delete-employee';
 import UploadFile from './components/uploadFIle';
+import { IDepartment } from '@/types/department';
+import Container from '../layouts/container';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 
 interface IAccess {
   userId?: string;
@@ -56,13 +58,11 @@ const Employees = () => {
   const { goToRoute } = useRouteNavigator();
   const { hasPermission, setPermissions } = useUserPermissionsStore();
   const multiSelect = useMultiSelect(entities);
-  const [isLoading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
+
 
   const deleteSelectedItems = async () => {
-    if (!multiSelect.selectedCount) {
-      toast.error('No employees selected');
-      return;
-    }
+    if (!multiSelect.selectedCount) return;
 
     const Ids = multiSelect.getSelectedKeys() as string[];
 
@@ -79,8 +79,7 @@ const Employees = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete employees');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -99,7 +98,7 @@ const Employees = () => {
       });
       if (response) setEntities(response);
     } catch (error) {
-      toast.error('Error getting Employees ');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoadingEmployees(false);
     }
@@ -130,7 +129,7 @@ const Employees = () => {
         setDepartment(response);
       }
     } catch (error) {
-      toast.error('Error getting departments');
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -152,7 +151,7 @@ const Employees = () => {
         fetchPermissions();
       }
     } catch (error) {
-      console.log(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoadingId(null);
     }
@@ -168,7 +167,7 @@ const Employees = () => {
         goToRoute('/dashboard');
       }
     } catch (error) {
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -209,199 +208,196 @@ const Employees = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Employees | Bteam" description="Employees page for Bteam" name="Bteam" type="webapp" />
-      {multiSelect.selectedCount === 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          <DebouncedSearchInput
-            className="w-full"
-            onSearch={(value: string) => handleFilterChange('search', value)}
-            value={filters?.search}
-            placeholder="Search..."
-          />
-          <FilterSelect
-            title="Departments"
-            className="w-full mr-2"
-            placeholder="Filter By Department"
-            options={departmentOptions}
-            onChange={(value) => handleFilterChange('departmentName', value)}
-          />
-          <FilterSelect
-            title="Status"
-            className="w-full mr-2"
-            placeholder="Filter By Status"
-            options={STATUS}
-            onChange={(value) => handleFilterChange('status', value)}
-          />
-          <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-5 xl:col-span-1">
-            {hasPermission('profiles', 'importEmployees') && (
-              <Button variant="primary" className="w-max" onClick={uploadFile}>
-                Import
-              </Button>
-            )}
-            {hasPermission('users', 'create') && (
-              <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
-                + Add Employee
-              </Button>
-            )}
+      <Container pagination={true}>
+        {multiSelect.selectedCount === 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+            <DebouncedSearchInput
+              className="w-full"
+              onSearch={(value: string) => handleFilterChange('search', value)}
+              value={filters?.search}
+              placeholder="Search..."
+            />
+            <FilterSelect
+              title="Departments"
+              className="w-full mr-2"
+              placeholder="Filter By Department"
+              options={departmentOptions}
+              onChange={(value) => handleFilterChange('departmentName', value)}
+            />
+            <FilterSelect
+              title="Status"
+              className="w-full mr-2"
+              placeholder="Filter By Status"
+              options={STATUS}
+              onChange={(value) => handleFilterChange('status', value)}
+            />
+            <div className="flex flex-col md:flex-row items-center justify-end w-full gap-2 lg:col-span-5 xl:col-span-1">
+              {hasPermission('profiles', 'importEmployees') && (
+                <Button variant="primary" className="w-max" onClick={uploadFile}>
+                  Import
+                </Button>
+              )}
+              {hasPermission('users', 'create') && (
+                <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EMPLOYEE)}>
+                  + Add Employee
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
-      )}
-      {multiSelect.selectedCount > 0 && hasPermission('profiles', 'bulkDelete') && (
-        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Employees ({multiSelect.selectedCount})
-          </Button>
-        </div>
-      )}
-      {!loadingEmployees ? (
-        <Fragment>
-          <div
-            className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-350px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-243px)] lg:h-[calc(100dvh-240px)] xl:h-[calc(100dvh-180px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-            )}
-          >
-            <table className="md:w-full w-max text-left">
-              <thead className="text-[#a9abac] text-xs">
-                <tr className="h-12 border-b">
-                  {hasPermission('profiles', 'bulkDelete') && (
-                    <th className="pl-5 font-thin">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isAllSelected}
-                        onCheckedChange={multiSelect.toggleAll}
-                      />
-                    </th>
-                  )}
-                  <th className="pl-6 p-2 font-thin">Details</th>
-                  <th className="p-2 font-thin">Designation</th>
-                  <th className="p-2 font-thin">Contact Details</th>
-                  <th className="p-2 font-thin">Joined on</th>
-                  <th align="center" className="p-2 font-thin">
-                    Status
-                  </th>
-                  {hasAnyActionPermission && (
-                    <th align="center" className="p-2 font-thin">
-                      Access
-                    </th>
-                  )}
-                  <th className="p-2 pr-5 font-thin text-end"></th>
-                </tr>
-              </thead>
-              <tbody>
-                {entities?.map((user) => (
-                  <tr
-                    key={user.id}
-                    onClick={
-                      hasPermission('profiles', 'get')
-                        ? () => navigate('/employees/employee-details/' + user.id)
-                        : undefined
-                    }
-                    className={`hover:bg-[#F2F2F2] ${hasPermission('profiles', 'get') ? 'cursor-pointer' : ''}`}
-                  >
-                    {hasPermission('profiles', 'bulkDelete') && (
-                      <td className="pl-5 p-2">
-                        <MultiSelectCheckbox
-                          checked={multiSelect.isSelected(user)}
-                          onCheckedChange={() => multiSelect.toggleItem(user)}
-                        />
-                      </td>
-                    )}
-                    <td className="pl-5 p-2">
-                      <div className="flex gap-3 items-center">
-                        <AppAvatar src={user?.imgUrl} name={user?.user?.fullName} />
-                        <div className="flex flex-col">
-                          <Typography variant="small" className=" font-bold">
-                            {user.employeeId}
-                          </Typography>
-                          <Typography variant="table">{user?.user?.fullName || 'N/A'}</Typography>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="p-2">
-                      <span className="text-[#DC6465] capitalize text-xs w-max">
-                        {user?.designation?.name || 'N/A'}
-                      </span>
-                    </td>
-                    <td className="p-2">
-                      <div className="flex flex-col break-words w-40">
-                        <Typography variant="table">{user?.user?.phone || 'N/A'}</Typography>
-                        <Typography variant="table">{user?.user?.email || 'N/A'}</Typography>
-                      </div>
-                    </td>
-                    <td className="gap-2 p-2 w-max">
-                      <div className="flex gap-2 justify-right items-center">
-                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                        <Typography variant="table">{dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}</Typography>
-                      </div>
-                    </td>
-                    <td align="center" className="p-2">
-                      <span
-                        className={cn('px-4 py-2 text-xs rounded-2xl capitalize transition-colors', {
-                          'bg-red-100 text-red-500 hover:bg-red-200 box-shadow': user?.user?.status === 'inactive',
-                          'bg-green-100 text-green-500 hover:bg-green-200 box-shadow': user?.user?.status === 'active',
-                        })}
-                      >
-                        {user?.user?.status}
-                      </span>
-                    </td>
+        )}
+        {multiSelect.selectedCount > 0 && hasPermission('profiles', 'bulkDelete') && (
+          <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+            <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+              Delete Selected Employees ({multiSelect.selectedCount})
+            </Button>
+          </div>
+        )}
 
-                    <td align="center" className="p-2">
-                      {hasAnyActionPermission && (
-                        <Button
-                          onClick={(e) => {
-                            handleAccessEmployee(user?.user?.id || '');
-                            e.stopPropagation();
-                          }}
-                          disabled={user?.user?.status === 'inactive' || admin_user?.role?.code === 'SUPER_ADMIN'}
-                          variant="default"
-                          className={cn(
-                            'text-xs w-auto rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center',
-                            user?.user?.status === 'inactive'
-                              ? 'text-gray-500 bg-gray-100 cursor-not-allowed box-shadow'
-                              : 'text-green-500 bg-green-100 hover:bg-green-200 box-shadow',
-                            admin_user?.role?.code === 'SUPER_ADMIN' && '',
-                          )}
-                        >
-                          Access
-                          {loadingId === user?.user?.id && (
-                            <span className="ml-2 w-4 h-4 border-2 border-t-transparent rounded-full animate-spin border-green-900" />
-                          )}
-                        </Button>
-                      )}
-                    </td>
-
-                    <td className="pr-5 p-2 text-end">
-                      <div className="flex gap-2">
-                        {hasPermission('users', 'activateUser') && user?.user?.status !== 'inactive' && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="border-red-500 text-red-500"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              deleteEmployee(user.user!.id!);
-                            }}
-                          >
-                            <Trash size={16} />
-                          </Button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-                {entities.length === 0 && (
-                  <tr>
-                    <td align="center" colSpan={6}>
-                      <EntitiesNotFound name="Employees" />
-                    </td>
-                  </tr>
+        <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+          <Table className={cn('w-full hxl:w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
+            <TableHead>
+              <TableRow className="text-xs border-b h-12">
+                {hasPermission('profiles', 'bulkDelete') && (
+                  <TableHeader className="pl-8 min-w-20">
+                    <MultiSelectCheckbox
+                      checked={multiSelect.isAllSelected}
+                      onCheckedChange={multiSelect.toggleAll}
+                    />
+                  </TableHeader>
                 )}
-              </tbody>
-            </table>
-          </div>
-        </Fragment>
-      ) : (
-        <Loader />
-      )}
+                <TableHeader className="min-w-40">Details</TableHeader>
+                <TableHeader className="min-w-40">Designation</TableHeader>
+                <TableHeader className="min-w-40">Contact Details</TableHeader>
+                <TableHeader className="min-w-40">Joined on</TableHeader>
+                <TableHeader className="min-w-32">Status</TableHeader>
+                {hasAnyActionPermission && (
+                  <TableHeader className="min-w-32">
+                    Access
+                  </TableHeader>
+                )}
+                <TableHeader className="min-w-32 text-end pr-8">Actions</TableHeader>
+              </TableRow>
+            </TableHead>
+
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableData colSpan={15}>
+                    <div className="h-96 flex justify-center items-center">
+                      <Loader />
+                    </div>
+                  </TableData>
+                </TableRow>
+              ) : (
+                entities?.map((user) => {
+                  return (
+                    <TableRow
+                      key={user.id}
+                      className={`hover:bg-[#F2F2F2] ${hasPermission('profiles', 'get') ? 'cursor-pointer' : ''}`}
+                      onClick={
+                        hasPermission('profiles', 'get')
+                          ? () => navigate('/employees/employee-details/' + user.id)
+                          : undefined
+                      }
+                    >
+                      {hasPermission('profiles', 'bulkDelete') && (
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize">
+                          <MultiSelectCheckbox
+                            checked={multiSelect.isSelected(user)}
+                            onCheckedChange={() => multiSelect.toggleItem(user)}
+                          />
+                        </TableData>
+                      )}
+
+                      <TableData className="text-[#4A4949] text-xs">
+                        <div className="flex gap-3 items-center">
+                          <AppAvatar src={user?.imgUrl} name={user?.user?.fullName} />
+                          <div className="flex flex-col">
+                            <Typography variant="small" className=" font-bold">
+                              {user.employeeId}
+                            </Typography>
+                            <Typography variant="table">{user?.user?.fullName || 'N/A'}</Typography>
+                          </div>
+                        </div>             
+                      </TableData>
+
+                      {/* Monthly */}
+                      <TableData className="text-[#4A4949] text-xs"> <span className="text-[#DC6465] capitalize text-xs w-max">
+                          {user?.designation?.name || 'N/A'}
+                        </span></TableData>
+                      <TableData className="text-[#4A4949] text-xs"> <div className="flex flex-col break-words w-40">
+                          <Typography variant="table">{user?.user?.phone || 'N/A'}</Typography>
+                          <Typography variant="table">{user?.user?.email || 'N/A'}</Typography>
+                        </div></TableData>
+                      <TableData className="text-[#4A4949] text-xs"><div className="flex gap-2 justify-right items-center">
+                          <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                          <Typography variant="table">{dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}</Typography>
+                        </div></TableData>
+                      <TableData className="text-[#4A4949] text-xs"> <span
+                          className={cn('px-4 py-2 text-xs rounded-2xl capitalize transition-colors', {
+                            'bg-red-100 text-red-500 hover:bg-red-200 box-shadow': user?.user?.status === 'inactive',
+                            'bg-green-100 text-green-500 hover:bg-green-200 box-shadow': user?.user?.status === 'active',
+                          })}
+                        >
+                          {user?.user?.status}
+                        </span></TableData>
+                      <TableData className="text-[#4A4949] text-xs"> {hasAnyActionPermission && (
+                          <Button
+                            onClick={(e) => {
+                              handleAccessEmployee(user?.user?.id || '');
+                              e.stopPropagation();
+                            }}
+                            disabled={user?.user?.status === 'inactive' || admin_user?.role?.code === 'SUPER_ADMIN'}
+                            variant="default"
+                            className={cn(
+                              'text-xs w-auto rounded-2xl h-8 px-4 flex justify-center items-center capitalize text-center',
+                              user?.user?.status === 'inactive'
+                                ? 'text-gray-500 bg-gray-100 cursor-not-allowed box-shadow'
+                                : 'text-green-500 bg-green-100 hover:bg-green-200 box-shadow',
+                              admin_user?.role?.code === 'SUPER_ADMIN' && '',
+                            )}
+                          >
+                            Access
+                            {loadingId === user?.user?.id && (
+                              <span className="ml-2 w-4 h-4 border-2 border-t-transparent rounded-full animate-spin border-green-900" />
+                            )}
+                          </Button>
+                        )}</TableData>
+
+                      {/* Actions */}
+                      <TableData className="p-2">
+                        <div className="flex gap-2 justify-end pr-6">
+                          {hasPermission('users', 'activateUser') && user?.user?.status !== 'inactive' && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="border-red-500 text-red-500"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                deleteEmployee(user.user!.id!);
+                              }}
+                            >
+                              <Trash size={16} />
+                            </Button>
+                          )}
+                        </div>
+                      </TableData>
+                    </TableRow>
+                  );
+                })
+              )}
+
+              {entities.length === 0 && !loading && (
+                <TableRow>
+                  <TableData colSpan={15}>
+                    <EntitiesNotFound name="Plans" />
+                  </TableData>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </Container>
       {!loadingEmployees && (
         <Pagination
           pageNo={pageNo}

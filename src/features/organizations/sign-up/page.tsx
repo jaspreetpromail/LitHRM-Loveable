@@ -65,6 +65,7 @@ const SignUp = () => {
   }, [companyNameValue, hostNameValue, form.setValue]);
 
   const onSubmit = async (payload: SignUpInput) => {
+    
     try {
       const response = await create<SignUpInput, SignUpResponse>('/organizations/signUp', payload);
 
