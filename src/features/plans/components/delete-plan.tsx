@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 
 interface DeletePlanProps {
   dialogKey: string;
@@ -22,7 +23,7 @@ const DeletePlan: React.FC<DeletePlanProps> = ({ dialogKey, refetch }) => {
       onDialogChange(dialogKey, false);
       if (refetch) refetch();
     } catch (error) {
-      console.error('Delete failed:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

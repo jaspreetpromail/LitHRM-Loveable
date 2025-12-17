@@ -90,8 +90,7 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
       fetchAgain();
       onDialogChange(dialogKey, false);
     } catch (error) {
-      console.error(error);
-      toast.error('Unable to save Plan');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
