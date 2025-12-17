@@ -4,7 +4,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { get, search } from '@/http/generic-api';
 import { useAttendanceStore, useDialogStore, useHolidaysStore, useLeaveStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IAttendance, IEmployee } from '@/types/employee';
+import { IEmployee } from '@/types/employee';
 import { IHoliday, ILeave } from '@/types/leaves';
 import { dateUtil, get12hoursFormat } from '@/utils/date';
 import { useEffect, useState } from 'react';
@@ -12,6 +12,7 @@ import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
 import { ResponsiveContainer } from 'recharts';
 import AttendanceDetails from './attendance-details';
+import { IAttendance } from '@/types/attendance';
 
 const LegendItem = ({ color, label }: { color: string; label: string }) => (
   <div className="flex items-center gap-1">

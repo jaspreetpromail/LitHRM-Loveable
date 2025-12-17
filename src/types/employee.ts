@@ -424,14 +424,6 @@ export interface IEditDepartment {
   description?: string;
 }
 
-export interface IEditAttendance {
-  startTime: string;
-  endTime: string;
-  date: string | Date;
-  status: string;
-  totalHours: string;
-}
-
 export interface IEditCategories {
   name?: string;
 }

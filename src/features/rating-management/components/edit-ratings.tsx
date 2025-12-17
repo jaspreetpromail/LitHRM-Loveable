@@ -1,11 +1,7 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
-import SelectCustomField from '@/components/form/custom-select';
 import MultiSelectTags from '@/components/form/tags-input/select-tag';
-import TextField from '@/components/form/text-field';
-import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
-import { Select } from '@/components/ui/select';
 import { search, update } from '@/http/generic-api';
 import { useDialogStore, useRatingFactorsStore, useValuesStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';

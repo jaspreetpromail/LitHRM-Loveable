@@ -3,7 +3,7 @@ import FilterSelect from '@/components/common/filter-select';
 import { Button } from '@/components/ui/button';
 import { removeBulk, search } from '@/http/generic-api';
 import { useDepartmentsStore, useDesignationStore, useDialogStore, useSidebarStore } from '@/stores';
-import { IDepartment, IDesignation } from '@/types/leaves';
+import { IDesignation } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
@@ -20,6 +20,7 @@ import { useUserPermissionsStore } from '@/stores/user-permissions';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import toast from 'react-hot-toast';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
+import { IDepartment } from '@/types/department';
 
 const Designation = () => {
   const { expanded } = useSidebarStore();
