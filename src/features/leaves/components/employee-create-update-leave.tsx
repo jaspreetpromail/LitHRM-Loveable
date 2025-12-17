@@ -10,6 +10,7 @@ import { GroupButton } from '@/components/ui/group-button';
 import { create, search, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useEmployeeStore, useLeaveTypeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IHoliday } from '@/types/calender';
 import { ICreateLeave, ILeave } from '@/types/employee';
 import { ILeaveBalance } from '@/types/leave-management';
 import { ILeaveType } from '@/types/leaves';
@@ -262,7 +263,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
 
   const fetchHolidays = async () => {
     try {
-      const response = await search<any>('holidays', {
+      const response = await search<IHoliday>('holidays', {
         serverPaging: false,
       });
       if (response?.items) {

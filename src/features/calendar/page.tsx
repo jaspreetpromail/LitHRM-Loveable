@@ -1,6 +1,7 @@
 import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
@@ -10,13 +11,14 @@ import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
 import { useDialogStore, useHolidaysStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IHoliday } from '@/types/leaves';
+import { IHoliday } from '@/types/calender';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
+import Container from '../layouts/container';
 import AddEditEvent from './components/add-edit-event';
 import DeleteEvent from './components/delete-event';
 
@@ -60,8 +62,7 @@ const AdminCalendar = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete holidays');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -82,7 +83,7 @@ const AdminCalendar = () => {
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -104,133 +105,129 @@ const AdminCalendar = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Calendar | Bteam" description="Calendar page for Bteam" name="Bteam" type="webapp" />
-      {multiSelect.selectedCount === 0 && (
-        <div className="flex justify-end items-center gap-4 rounded-t-md px-4 h-16 bg-[#E3E5E7]">
-          {hasPermission('holidays', 'create') && (
-            <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-event', true)}>
-              + Add Event
+      <Container pagination={true}>
+        {multiSelect.selectedCount === 0 && (
+          <div className="flex justify-end items-center gap-4 rounded-t-md px-4 h-16 bg-[#E3E5E7]">
+            {hasPermission('holidays', 'create') && (
+              <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-event', true)}>
+                + Add Event
+              </Button>
+            )}
+          </div>
+        )}
+        {multiSelect.selectedCount > 0 && hasPermission('holidays', 'bulkDelete') && (
+          <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+            <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+              Delete Selected Calendar ({multiSelect.selectedCount})
             </Button>
-          )}
-        </div>
-      )}
-      {multiSelect.selectedCount > 0 && hasPermission('holidays', 'bulkDelete') && (
-        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Calendar ({multiSelect.selectedCount})
-          </Button>
-        </div>
-      )}
-      <Fragment>
-        <div
-          className={cn(
-            'bg-white shadow-lg h-[calc(100dvh-180px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-180px)] lg:h-[calc(100dvh-180px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-            expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-          )}
-        >
-          <table className="md:w-full w-max text-left">
-            <thead className="text-[#a9abac] text-xs">
-              <tr className="h-12 border-b">
+          </div>
+        )}
+
+        <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+          <Table className={cn('w-full hxl:w-full', loading && 'w-full', items?.length <= 0 && 'w-full')}>
+            <TableHead>
+              <TableRow className="text-xs border-b h-12">
                 {hasPermission('holidays', 'bulkDelete') && (
-                  <th className="pl-5 font-thin">
+                  <TableHeader className="pl-8 min-w-20">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
-                  </th>
+                  </TableHeader>
                 )}
-                <th className="pl-6 font-thin">On Date</th>
-                <th className="p-2 font-thin">Day</th>
-                <th className="p-2 font-thin">Reason</th>
-                <th className="p-2 font-thin">Type</th>
-                {showActionColumn && <th className="pr-6 p-2 font-thin text-end">Action</th>}
-              </tr>
-            </thead>
-            <tbody className="">
+                <TableHeader className="min-w-20">On Date</TableHeader>
+                <TableHeader className="min-w-32">Day</TableHeader>
+                <TableHeader className="min-w-32">Reason</TableHeader>
+                <TableHeader className="min-w-32">Type</TableHeader>
+                {showActionColumn && <TableHeader className="min-w-32 text-end pr-8">
+                  Action
+                </TableHeader>}
+              </TableRow>
+            </TableHead>
+
+            <TableBody>
               {loading ? (
-                <tr>
-                  <td colSpan={5}>
+                <TableRow>
+                  <TableData colSpan={6}>
                     <div className="h-96 flex justify-center items-center">
                       <Loader />
                     </div>
-                  </td>
-                </tr>
+                  </TableData>
+                </TableRow>
               ) : (
-                items.map((item) => (
-                  <tr key={item.id} className=" hover:bg-[#F2F2F2]">
-                    {hasPermission('holidays', 'bulkDelete') && (
-                      <td className="pl-5 p-2">
-                        <MultiSelectCheckbox 
-                          checked={multiSelect.isSelected(item)}
-                          onCheckedChange={() => multiSelect.toggleItem(item)}
-                        />
-                      </td>
-                    )}
-                    <td className="p-2 pl-6 text-[#4a4949] text-xs">
-                      <div className="flex gap-2">
-                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                        <Typography variant="table"> {dateUtil(item?.date).format('MMM-dd-yyyy')}</Typography>
-                      </div>
-                    </td>
-
-                    <td className="p-2">
-                      <Typography variant="table" className="w-max">
-                        {dateUtil(item.date).format('EEEE')}
-                      </Typography>
-                    </td>
-
-                    <td className="p-2 w-3/12">
-                      <Typography variant='table'>{item.reason}</Typography>
-                    </td>
-
-                    <td>
-                      <div
-                        className={cn('p-2 text-xs w-max px-4 py-2 rounded-3xl', {
-                          'text-[#F35162] bg-[#fedde0]': item.type === 'holiday',
-                          'text-[#007BFF] bg-[#d3e7fa]': item.type === 'earlyLeave',
-                          'text-[#6C757D] bg-[#E9ECEF]': item.type === 'officeCelebration',
-                        })}
-                      >
-                        {item.type}
-                      </div>
-                    </td>
-                    {showActionColumn && (
-                      <td className="p-3 pr-5 text-end">
-                        <div className="flex justify-end gap-2">
-                          {hasPermission('holidays', 'update') && (
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              className="border-primary"
-                              onClick={() => onDialogChange('add-edit-event', true, item)}
-                            >
-                              <Edit size={16} />
-                            </Button>
-                          )}
-                          {hasPermission('holidays', 'delete') && (
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              className="border-red-500 text-red-500"
-                              onClick={() => onDialogChange('delete-event', true, { id: item?.id })}
-                            >
-                              <Trash size={16} />
-                            </Button>
-                          )}
+                items?.map((item) => {
+                  return (
+                    <TableRow key={item.id} className="hover:bg-[#F2F2F2]">
+                        {hasPermission('holidays', 'bulkDelete') && (
+                      <TableData className="pl-8 text-[#4A4949] text-xs capitalize">
+                          <MultiSelectCheckbox
+                            checked={multiSelect.isSelected(item)}
+                            onCheckedChange={() => multiSelect.toggleItem(item)}
+                          />
+                      </TableData>
+                      )}
+                      <TableData className="text-[#4A4949] text-xs">
+                        <div className='flex gap-2'>
+                          <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                          <Typography variant="table"> {dateUtil(item?.date).format('MMM-dd-yyyy')}</Typography>
+                          </div>
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                          {dateUtil(item.date).format('EEEE')}
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item.reason}</TableData>
+                       
+                      <TableData className="text-[#4A4949] text-xs">
+                        <div
+                          className={cn('p-2 text-xs w-max px-4 py-2 rounded-3xl', {
+                            'text-[#F35162] bg-[#fedde0]': item.type === 'holiday',
+                            'text-[#007BFF] bg-[#d3e7fa]': item.type === 'earlyLeave',
+                            'text-[#6C757D] bg-[#E9ECEF]': item.type === 'officeCelebration',
+                          })}
+                        >
+                          {item.type}
                         </div>
-                      </td>
-                    )}
-                  </tr>
-                ))
+                      </TableData>
+                      {/* Actions */}
+                         {showActionColumn && (
+                      <TableData className="p-2">
+                          <div className="flex justify-end pr-5 gap-2">
+                            {hasPermission('holidays', 'update') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                className="border-primary"
+                                onClick={() => onDialogChange('add-edit-event', true, item)}
+                              >
+                                <Edit size={16} />
+                              </Button>
+                            )}
+                            {hasPermission('holidays', 'delete') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                className="border-red-500 text-red-500"
+                                onClick={() => onDialogChange('delete-event', true, { id: item?.id })}
+                              >
+                                <Trash size={16} />
+                              </Button>
+                            )}
+                          </div>
+                      </TableData>
+                      )}
+                    </TableRow>
+                  );
+                })
               )}
 
-              {items.length === 0 && (
-                <tr>
-                    <td align="center" colSpan={6}>
+              {items.length === 0 && !loading && (
+                <TableRow>
+                  <TableData colSpan={6}>
                     <EntitiesNotFound name="Holidays" />
-                  </td>
-                </tr>
+                  </TableData>
+                </TableRow>
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
-      </Fragment>
+      </Container>
       <Pagination
         pageNo={pageNo}
         pageSize={pageSize}

@@ -348,7 +348,7 @@ const ProjectsDetails = () => {
                 <TableBody>
                   {loading ? (
                     <TableRow>
-                      <TableData colSpan={15}>
+                      <TableData colSpan={8}>
                         <div className="h-96 flex justify-center items-center">
                           <Loader />
                         </div>
@@ -434,8 +434,8 @@ const ProjectsDetails = () => {
 
                   {projectTasks.length === 0 && !loading && (
                     <TableRow>
-                      <TableData colSpan={15}>
-                        <EntitiesNotFound name="Plans" />
+                      <TableData colSpan={8}>
+                        <EntitiesNotFound name="Project Task" />
                       </TableData>
                     </TableRow>
                   )}

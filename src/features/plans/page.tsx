@@ -57,6 +57,8 @@ const plans = () => {
   const formatCurrency = (plan: IOrganizationPlan, amount?: number | null) =>
     amount !== undefined && amount !== null ? `${getCurrencySymbol(plan)}${amount}` : '-';
 
+  
+
   const fetch = async () => {
     try {
       setLoading(true);
