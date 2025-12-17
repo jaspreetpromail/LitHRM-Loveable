@@ -16,6 +16,7 @@ export interface IRMyRating {
       updatedAt?: string;
     };
   };
+  
   departmentRatingFactors?: Array<{
     id?: string;
     designation?: {

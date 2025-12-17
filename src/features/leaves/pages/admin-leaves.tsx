@@ -30,6 +30,7 @@ import EmployeeLeaveDetails from '../components/employee-leave-detail';
 import LeaveAction from '../components/leave-action';
 import LeaveLogs from '../components/leave-logs';
 import { useActionStore } from '../components/toggle-store';
+import Pagination from '@/features/shared/pagination';
 
 const AdminLeaves = () => {
   const user = useAuthStore((store) => store.user);
@@ -43,8 +44,13 @@ const AdminLeaves = () => {
     pageNo,
     pageSize,
     filters,
+    totalRecords,
+    isNextDisabled,
+    isPrevDisabled,
     setEntities,
     setFilters,
+    setPageNumber,
+    setPageSize,
     reset,
   } = useLeaveStore();
 
@@ -519,6 +525,16 @@ const AdminLeaves = () => {
             </TableBody>
           </Table>
         </div>
+
+       <Pagination
+        pageNo={pageNo}
+        pageSize={pageSize}
+        totalRecords={totalRecords}
+        isNextDisabled={isNextDisabled}
+        isPrevDisabled={isPrevDisabled}
+        setPageNumber={setPageNumber}
+        setPageSize={setPageSize}
+      />
 
       </Container>
       {dialogs['detailLeaves'] && <EmployeeLeaveDetails dialogKey="detailLeaves" />}

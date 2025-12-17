@@ -2,7 +2,7 @@ import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { Constants, Paths } from '@/constants';
 import useGetQueryParams from '@/hooks/useGetQueryParams';
-import { create, getById } from '@/http/generic-api';
+import { create, get } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
 import { IOrganizationPlan } from '@/types/plans';
 import { ISubscription, PaymentResponse, PlanPurchaseRequest, VerifyPaymentRequest } from '@/types/subscription';
@@ -26,7 +26,12 @@ const BuyPlan = () => {
     if (!planId) return;
     setLoading(true);
     try {
-      const response = await getById<IOrganizationPlan>('/plans', planId);
+      const response = await get<IOrganizationPlan>('/plans', {
+        id: planId,
+        serverPageInput: {
+          query: { organization: user?.organization?.id },
+        },
+      });
       setPlan(response);
     } catch (error) {
       setPlan(null);
