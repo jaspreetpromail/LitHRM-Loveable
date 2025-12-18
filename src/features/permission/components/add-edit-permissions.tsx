@@ -11,7 +11,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useRouteNavigator } from '@/hooks';
 import { create, getById, search, update } from '@/http/generic-api';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IRole } from '@/types/roles';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fragment, useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -19,6 +18,7 @@ import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 import Header, { HeaderPageTitle } from '../../shared/header';
 import toast from 'react-hot-toast';
+import { IRole } from '@/types/permissions';
 
 interface Permission {
   id: string;

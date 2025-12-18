@@ -1,4 +1,4 @@
-import { IRole } from "./roles";
+import { IRole } from "./permissions";
 
 export interface IOrganization {
   id: string;
