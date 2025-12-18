@@ -125,7 +125,7 @@ const plans = () => {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableData colSpan={17}>
+                  <TableData colSpan={15}>
                     <div className="h-96 flex justify-center items-center">
                       <Loader />
                     </div>

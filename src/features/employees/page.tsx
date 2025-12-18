@@ -12,7 +12,7 @@ import { STATUS } from '@/constants/select-options';
 import { useRouteNavigator } from '@/hooks';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { create, removeBulk, search } from '@/http/generic-api';
-import { useAuthStore, useDepartmentsStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
+import { useAuthStore, useDepartmentsStore, useDialogStore, useEmployeeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { AuthModel } from '@/types/auth';
 import { IDepartment } from '@/types/department';

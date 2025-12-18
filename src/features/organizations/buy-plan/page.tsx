@@ -67,6 +67,11 @@ const BuyPlan = () => {
       });
       const subscriptionId = response.razorpaySubscriptionId;
 
+      if (plan?.isFree) {
+        window.location.href = Paths.LOGIN;
+        return;
+      }
+
       const options = {
         key: Constants.RAZORPAY_KEY_ID,
         subscription_id: subscriptionId,

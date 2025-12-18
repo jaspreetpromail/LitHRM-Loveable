@@ -18,6 +18,7 @@ export interface IOrganizationPlan {
   isDeleted?: boolean;
   createdAt?: string;
   updatedAt?: string;
+  isFree?: boolean;
 }
 
 interface PricingBreakdown {
