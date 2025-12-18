@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useDialogStore, useProjectsStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useProjectsStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IProject } from '@/types/project';
 import cn from '@/utils/cn';
@@ -151,15 +151,15 @@ const Projects = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('projects', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-40">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-20">Project Code</TableHeader>
-                <TableHeader className="min-w-32">Project Name</TableHeader>
-                <TableHeader className="min-w-32">Status</TableHeader>
-                <TableHeader className="min-w-32">Created At</TableHeader>
-                {showActionColumn && <TableHeader className="min-w-32 text-end pr-8">Action</TableHeader>}
+                <TableHeader className="min-w-40">Project Code</TableHeader>
+                <TableHeader className="min-w-40">Project Name</TableHeader>
+                <TableHeader className="min-w-40">Status</TableHeader>
+                <TableHeader className="min-w-40">Created At</TableHeader>
+                {showActionColumn && <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">Action</TableHeader>}
               </TableRow>
             </TableHead>
 
@@ -175,9 +175,9 @@ const Projects = () => {
               ) : (
                 entities?.map((item) => {
                   return (
-                    <TableRow key={item.id} className="hover:bg-[#F2F2F2]">
+                    <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
                       {hasPermission('projects', 'bulkDelete') && (
-                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize">
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#f2f2f2]">
                           <MultiSelectCheckbox
                             checked={multiSelect.isSelected(item)}
                             onCheckedChange={() => multiSelect.toggleItem(item)}
@@ -208,7 +208,7 @@ const Projects = () => {
                         </div>
                       </TableData>
                       {showActionColumn && (
-                        <TableData className="text-[#4A4949] text-xs">
+                        <TableData className="text-[#4A4949] text-xs sticky right-0 bg-white group-hover:bg-[#f2f2f2]">
                           <div className="flex justify-end gap-2 pr-5">
                             {hasPermission('projects', 'get') && (
                               <Button onClick={() => navigate(Paths.PROJECTS + '/' + item?.id)} size={'sm'}>
