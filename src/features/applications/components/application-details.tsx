@@ -5,7 +5,6 @@ import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { getById } from '@/http/generic-api';
 import { useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { ApplicationsType } from '@/types/applications';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { useEffect, useState } from 'react';
@@ -14,13 +13,14 @@ import { useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import { useActionStore } from './application-store';
 import ApplicationsTabs from './applications-tabs';
+import { IApplicationsType } from '@/types/applications';
 
 const ApplicationDetails = () => {
   const { id } = useParams();
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
-  const [application, setApplication] = useState<ApplicationsType | null>(null);
+  const [application, setApplication] = useState<IApplicationsType | null>(null);
   const { action, setAction } = useActionStore();
 
   const fetchProjects = async () => {
@@ -30,11 +30,11 @@ const ApplicationDetails = () => {
       }
       setLoading(true);
       const applicationId = id as string;
-      const response = await getById<ApplicationsType>('applications', applicationId);
-      if (response) setApplication(response);
-      console.log(response);
+      const response = await getById<IApplicationsType>('applications', applicationId);
+      if (response) {
+        setApplication(response);
+      }
     } catch (error) {
-      console.log(error);
       toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
@@ -132,12 +132,6 @@ const ApplicationDetails = () => {
               </Typography>
               <Typography variant="small"> {application?.referrerName || 'N/a'}</Typography>
             </div>
-            {/* <div>
-              <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                Status
-              </Typography>
-              <Typography variant="small"> {application?.status || 'N/a'}</Typography>
-            </div> */}
           </div>
 
           <Separator className="my-4" />

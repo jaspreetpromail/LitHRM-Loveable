@@ -1,6 +1,6 @@
 import { strings } from './../utils/helpers';
 
-export interface ApplicationsType {
+export interface IApplicationsType {
   id?: string;
   candidateName?: string;
   email?: string;
@@ -26,7 +26,7 @@ export interface InterviewRound {
   scheduledAt: string;
 }
 
-export interface InterviewRounds {
+export interface IInterviewRounds {
   id: string;
   roundName: string;
   type: string;

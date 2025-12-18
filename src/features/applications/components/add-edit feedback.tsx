@@ -6,7 +6,6 @@ import { Form } from '@/components/ui/form';
 import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { InterviewRounds } from '@/types/applications';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
@@ -16,6 +15,7 @@ import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 import FeedbackRating from './feedback-rating';
 import { Checkbox } from '@/components/ui/checkbox';
+import { IInterviewRounds } from '@/types/applications';
 
 interface AddEditFeedbackProps {
   dialogKey: string;
@@ -62,10 +62,10 @@ const AddEditFeedback: React.FC<AddEditFeedbackProps> = ({ dialogKey, refetch })
       const applicationId = id as string;
 
       if (isEditTrue && data?.id) {
-        await update<InterviewRounds, InterviewRounds>(
+        await update<IInterviewRounds, IInterviewRounds>(
           'applications',
           `${applicationId}/giveFeedback/${data.id}`,
-          cleanedPayload as InterviewRounds,
+          cleanedPayload as IInterviewRounds,
         );
       }
 

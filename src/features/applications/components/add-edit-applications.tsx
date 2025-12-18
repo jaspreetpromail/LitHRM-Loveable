@@ -8,7 +8,7 @@ import { APP_STATUS } from '@/constants/select-options';
 import { search, updateForm, upload } from '@/http/generic-api';
 import { useDialogStore, useJobsStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { ApplicationsType } from '@/types/applications';
+import { IApplicationsType } from '@/types/applications';
 import { IJobs } from '@/types/jobs';
 import { removeEmptyKeysValues, removeKey } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -90,13 +90,13 @@ const AddEditApplications: React.FC<AddEditApplicationsProps> = ({ dialogKey, re
       }
       setLoading(true);
       if (isEditTrue) {
-        await updateForm<ApplicationsType, ApplicationsType>('applications', formData as ApplicationsType, data?.id);
+        await updateForm<IApplicationsType, IApplicationsType>('applications', formData as IApplicationsType, data?.id);
         toast.success('Application updated successfully');
       } else {
         if (!hasPermission('applications', 'create')) {
           return;
         }
-        await upload<ApplicationsType, ApplicationsType>('applications', formData as ApplicationsType);
+        await upload<IApplicationsType, IApplicationsType>('applications', formData as IApplicationsType);
         toast.success('Application created successfully');
       }
       if (refetch) refetch();

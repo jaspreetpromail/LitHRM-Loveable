@@ -98,11 +98,12 @@ const plans = () => {
           </div>
         </div>
 
-        <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+        <div className="no-scrollbar h-full w-full overflow-x-auto overflow-y-hidden rounded-b-xl">
           <Table className={cn('w-max hxl:w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 <TableHeader className="pl-8 min-w-40">Plan</TableHeader>
+                <TableHeader className="min-w-20">Currency</TableHeader>
                 <TableHeader className="min-w-20">GST %</TableHeader>
                 <TableHeader className="min-w-32">Monthly Base</TableHeader>
                 <TableHeader className="min-w-32">Platform Fee</TableHeader>
@@ -117,14 +118,14 @@ const plans = () => {
                 <TableHeader className="min-w-32">GST Amount</TableHeader>
                 <TableHeader className="min-w-32">Final Yearly</TableHeader>
                 <TableHeader className="min-w-32">Features</TableHeader>
-                <TableHeader className="min-w-32">Actions</TableHeader>
+                <TableHeader className="min-w-32 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>
               </TableRow>
             </TableHead>
 
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableData colSpan={15}>
+                  <TableData colSpan={17}>
                     <div className="h-96 flex justify-center items-center">
                       <Loader />
                     </div>
@@ -135,7 +136,7 @@ const plans = () => {
                   const monthly = item?.pricingBreakdown?.monthly;
                   const yearly = item?.pricingBreakdown?.yearly;
                   return (
-                    <TableRow key={item.id} className="hover:bg-[#F2F2F2]">
+                    <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
                       <TableData className="pl-8 text-[#4A4949] text-xs capitalize">{item?.name}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.currency}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.gstPercent}%</TableData>
@@ -162,8 +163,8 @@ const plans = () => {
                       </TableData>
 
                       {/* Actions */}
-                      <TableData className="pr-8 p-2">
-                        <div className="flex gap-2 justify-end">
+                      <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                        <div className="flex gap-2 justify-end pr-4">
                           <Button
                             size="sm"
                             variant="outline"
@@ -190,7 +191,7 @@ const plans = () => {
 
               {entities.length === 0 && !loading && (
                 <TableRow>
-                  <TableData colSpan={15}>
+                  <TableData colSpan={17}>
                     <EntitiesNotFound name="Plans" />
                   </TableData>
                 </TableRow>

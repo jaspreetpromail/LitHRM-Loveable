@@ -1,9 +1,9 @@
 import LoadingButton from '@/components/common/loading-button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useRouteNavigator } from '@/hooks';
 import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 
 interface DeletePermissionProps {
   dialogKey: string;
@@ -23,12 +23,11 @@ const DeletePermission: React.FC<DeletePermissionProps> = ({ dialogKey, refetch 
       onDialogChange(dialogKey, false);
       if (refetch) refetch();
     } catch (error) {
-      console.error('Delete failed:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
   };
-
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
