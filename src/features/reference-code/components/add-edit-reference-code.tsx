@@ -92,8 +92,7 @@ const AddEditReferenceCode: React.FC<AddReferenceCodeProps> = ({ dialogKey, refe
         onDialogChange(dialogKey, false);
       }
     } catch (error) {
-      toast.error('Failed to submit reference code');
-      console.error('Submit Error:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

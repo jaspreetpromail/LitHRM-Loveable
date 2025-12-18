@@ -1,5 +1,6 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
@@ -7,25 +8,25 @@ import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
 import { useDialogStore, useReferenceCodeStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IReferenceCode } from '@/types/referencec-code';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
-import { IReferenceCode } from '@/types/referencec-code';
 import AddEditReferenceCode from './components/add-edit-reference-code';
 import DeleteReferenceCode from './components/delete-reference-code';
-import toast from 'react-hot-toast';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
+import Container from '../layouts/container';
 
 const ReferenceCode = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange, dialogs } = useDialogStore();
-  const [isLoading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
   const {
     filters,
     setFilters,
@@ -45,7 +46,6 @@ const ReferenceCode = () => {
 
   const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
-      toast.error('No Reference Codes selected');
       return;
     }
     const Ids = multiSelect.getSelectedKeys() as string[];
@@ -63,8 +63,7 @@ const ReferenceCode = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete Reference Codes');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -89,7 +88,7 @@ const ReferenceCode = () => {
       const response = await search<IReferenceCode>('referenceCodes', { pageNo, pageSize, query: { ...filters } });
       if (response) setEntities(response);
     } catch (error) {
-      console.log(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -115,82 +114,83 @@ const ReferenceCode = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Reference Code | Bteam" description="Reference Code page for Bteam" name="Bteam" type="webapp" />
-      {multiSelect.selectedCount === 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          <DebouncedSearchInput
-            className="w-full"
-            onSearch={(value) => handleFilterChange('search', value)}
-            value={filters?.search}
-            placeholder="Search..."
-          />
-          <div></div>
-          <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-            {hasPermission('referenceCodes', 'create') && (
-              <Button
-                variant="primary"
-                className="w-max gap-2"
-                onClick={() => onDialogChange('add-edit-reference-code', true)}
-              >
-                Add Reference Code
-              </Button>
-            )}
+      <Container pagination={true}>
+        {multiSelect.selectedCount === 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+            <DebouncedSearchInput
+              className="w-full"
+              onSearch={(value) => handleFilterChange('search', value)}
+              value={filters?.search}
+              placeholder="Search..."
+            />
+            <div></div>
+            <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+              {hasPermission('referenceCodes', 'create') && (
+                <Button
+                  variant="primary"
+                  className="w-max gap-2"
+                  onClick={() => onDialogChange('add-edit-reference-code', true)}
+                >
+                  Add Reference Code
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
-      )}
-      {multiSelect.selectedCount > 0 && (
-        // hasPermission('referenceCodes', 'bulkDelete') &&
-        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Reference Code ({multiSelect.selectedCount})
-          </Button>
-        </div>
-      )}
+        )}
+        {multiSelect.selectedCount > 0 && (
+          // hasPermission('referenceCodes', 'bulkDelete') &&
+          <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+            <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+              Delete Selected Reference Code ({multiSelect.selectedCount})
+            </Button>
+          </div>
+        )}
 
-      {!isLoading ? (
-        <Fragment>
-          <div
-            className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-            )}
-          >
-            <table className="md:w-full w-max text-left">
-              <thead className="text-[#a9abac] text-xs">
-                <tr className="h-12 border-b">
-                  {/* {hasPermission('referenceCodes', 'bulkDelete') && ( */}
-                  <th className="pl-5 font-thin">
-                    <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
-                  </th>
-                  {/* )} */}
-                  <th className="pl-6 font-thin">RefNo</th>
-                  <th className="p-2 font-thin">Purpose</th>
-                  <th className="p-2 font-thin">Is Used</th>
-                  <th className="p-2 font-thin">Created At</th>
-                  {hasAnyActionPermission && <th className="pr-7 font-thin text-end">Actions</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {entities?.length ? (
-                  entities.map((item) => (
-                    <tr key={item.id} className="hover:bg-[#F2F2F2]">
+        <div className="no-scrollbar h-full w-full overflow-x-auto overflow-y-hidden rounded-b-xl">
+          <Table className={cn('w-full hxl:w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
+            <TableHead>
+              <TableRow className="text-xs border-b h-12">
+                {/* {hasPermission('referenceCodes', 'bulkDelete') && ( */}
+                <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
+                  <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
+                </TableHeader>
+                {/* )} */}
+                <TableHeader className="min-w-20">RefNo</TableHeader>
+                <TableHeader className="min-w-20">Purpose</TableHeader>
+                <TableHeader className="min-w-32">Is Used</TableHeader>
+                <TableHeader className="min-w-32">Created At</TableHeader>
+                {hasAnyActionPermission && (
+                  <TableHeader className="min-w-32 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>
+                )}
+              </TableRow>
+            </TableHead>
+
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableData colSpan={15}>
+                    <div className="h-96 flex justify-center items-center">
+                      <Loader />
+                    </div>
+                  </TableData>
+                </TableRow>
+              ) : (
+                entities?.map((item) => {
+                  return (
+                    <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
                       {/* {hasPermission('referenceCodes', 'bulkDelete') && ( */}
-                      <td className="pl-5 p-2">
+                      <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#f2f2f2]">
                         <MultiSelectCheckbox
                           checked={multiSelect.isSelected(item)}
                           onCheckedChange={() => multiSelect.toggleItem(item)}
                         />
-                      </td>
+                      </TableData>
                       {/* )}  */}
+                      <TableData className="text-[#4A4949] text-xs">{item?.refNo}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item?.purpose}</TableData>
 
-                      <td className="pl-5 p-2">
-                        <Typography variant="table">{item?.refNo}</Typography>
-                      </td>
-
-                      <td className="p-2">
-                        <Typography variant="table">{item?.purpose}</Typography>
-                      </td>
-
-                      <td className="p-2">
+                      {/* Monthly */}
+                      <TableData className="text-[#4A4949] text-xs">
                         <Typography
                           variant="table"
                           className={`font-medium px-4 py-1 rounded-full box-shadow ${
@@ -199,19 +199,19 @@ const ReferenceCode = () => {
                         >
                           {item?.isUsed ? 'Used' : 'Not Used'}
                         </Typography>
-                      </td>
-
-                      <td className="p-2 flex flex-col gap-1">
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
                         <div className="flex gap-2 justify-start items-center">
                           <img className="w-4 h-4 mt-1" src="/images/sidebar-inactive/Calendar.svg" />
                           <div className="flex items-center gap-1 mt-2">
                             <Typography variant="table">{dateUtil(item?.createdAt).format('dd-MM-yyyy')}</Typography>
                           </div>
                         </div>
-                      </td>
+                      </TableData>
 
+                      {/* Actions */}
                       {hasAnyActionPermission && (
-                        <td className="pr-6 p-2 text-end">
+                        <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
                           <div className="flex justify-end gap-2">
                             {hasPermission('referenceCodes', 'update') && (
                               <Button
@@ -234,24 +234,24 @@ const ReferenceCode = () => {
                               </Button>
                             )}
                           </div>
-                        </td>
+                        </TableData>
                       )}
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan={6}>
-                      <EntitiesNotFound name="Reference Code List" />
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </Fragment>
-      ) : (
-        <Loader />
-      )}
+                    </TableRow>
+                  );
+                })
+              )}
+
+              {entities.length === 0 && !loading && (
+                <TableRow>
+                  <TableData colSpan={17}>
+                    <EntitiesNotFound name="Plans" />
+                  </TableData>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </Container>
       <Pagination
         pageNo={pageNo}
         pageSize={pageSize}
@@ -261,7 +261,9 @@ const ReferenceCode = () => {
         setPageNumber={setPageNumber}
         setPageSize={setPageSize}
       />
-      {dialogs['add-edit-reference-code'] && <AddEditReferenceCode dialogKey="add-edit-reference-code" refetch={fetch} />}
+      {dialogs['add-edit-reference-code'] && (
+        <AddEditReferenceCode dialogKey="add-edit-reference-code" refetch={fetch} />
+      )}
       {dialogs['delete-reference-code'] && <DeleteReferenceCode dialogKey="delete-reference-code" refetch={fetch} />}
     </Fragment>
   );
