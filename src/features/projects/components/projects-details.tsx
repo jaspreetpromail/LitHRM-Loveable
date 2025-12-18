@@ -44,7 +44,6 @@ const ProjectsDetails = () => {
     reset,
   } = useTaskStore();
   const { entities: cards, setEntities: setCardList } = useCardsStore();
-  const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState(false);
   const { id } = useParams();
   const [project, setProject] = useState<IProject | null>(null);
@@ -290,16 +289,8 @@ const ProjectsDetails = () => {
         </div>
       )}
 
-      <Container pagination={true}>
-        <div
-          className={cn(
-            'bg-white  overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-            expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-            action !== 'project-details'
-              ? 'shadow-lg h-[calc(100dvh-220px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-150px)] lg:h-[calc(100dvh-160px)]'
-              : 'shadow-lg h-[calc(100dvh-160px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-160px)] lg:h-[calc(100dvh-160px)]',
-          )}
-        >
+      <Container pagination={true} className={viewType === 'card' ? 'w-max' : 'w-full'}>
+       
           <div className="flex gap-14 md:gap-0">
             {action === 'project-task' &&
               viewType === 'card' &&
@@ -551,7 +542,6 @@ const ProjectsDetails = () => {
               </div>
             </div>
           )}
-        </div>
       </Container>
 
       {dialogs['add-edit-projects'] && <AddEditProjects dialogKey="add-edit-projects" fetchAgain={fetchProjects} />}

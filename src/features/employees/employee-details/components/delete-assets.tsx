@@ -1,7 +1,7 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
-import { remove, update } from '@/http/generic-api';
+import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
 import { useState } from 'react';
 import toast from 'react-hot-toast';

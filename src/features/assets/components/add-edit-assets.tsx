@@ -1,7 +1,6 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
-import MultiSelect from '@/components/form/multi-select';
 import SelectField from '@/components/form/select-field';
 import MultiSelectTags from '@/components/form/tags-input/select-tag';
 import TextField from '@/components/form/text-field';
@@ -19,7 +18,6 @@ import JoditEditor from 'jodit-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
-import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 
 interface AddEditAssetsProps {
@@ -109,8 +107,6 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
 
     let filtered = form.watch('descriptionType') === 'access' ? removeKey(values, ['serialNumber']) : { ...values };
 
-    // let filtered = { ...values };
-
     if (!isAssigned) {
       filtered.employee = [];
     }
@@ -145,7 +141,7 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
         }
       }
     } catch (error) {
-      console.log(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -170,7 +166,7 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
         setEmployeeEntities(response);
       }
     } catch (error) {
-      toast.error('Error fetching employees');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setEmployeesLoading(false);
     }
@@ -274,7 +270,6 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
                       value={content}
                       config={config}
                       tabIndex={1}
-                      // onBlur={(newContent) => setContent(newContent)} // preferred to use only this option to update the content for performance reasons
                       onChange={(newContent) => {
                         setContent(newContent);
                       }}

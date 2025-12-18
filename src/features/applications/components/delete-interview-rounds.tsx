@@ -32,7 +32,7 @@ const DeleteRounds: React.FC<DeleteRoundsProps> = ({ dialogKey, refetch }) => {
         if (refetch) refetch();
       }
     } catch (error) {
-      toast.error('Unable to delete Rounds');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

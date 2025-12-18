@@ -161,7 +161,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
       <div
         onDragOver={handleDragOver}
         onDrop={handleDrop}
-        className="rounded-xl box-shadow shadow-md p-4 min-w-[310px] w-[310px] gap-4 overflow-auto no-scrollbar"
+        className="rounded-xl box-shadow shadow-md p-4 min-w-[310px] w-[310px] gap-4 overflow-auto no-scrollbar mb-4"
       >
         {isEditing ? (
           <input

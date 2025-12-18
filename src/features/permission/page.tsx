@@ -60,7 +60,7 @@ const Roles = () => {
         setIsAdminView(roleIds);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -104,13 +104,13 @@ const Roles = () => {
           </div>
         </div>
 
-        <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+        <div className="no-scrollbar h-full w-full overflow-x-auto overflow-y-hidden rounded-b-xl">
           <Table className={cn('w-full hxl:w-full', loading && 'w-full', items?.length <= 0 && 'w-full')}>
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 <TableHeader className="pl-8 min-w-40">Role</TableHeader>
                 <TableHeader className="min-w-20">Description</TableHeader>
-                <TableHeader className="min-w-32 flex justify-end pr-10">Actions</TableHeader>
+                <TableHeader className="min-w-32 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>
               </TableRow>
             </TableHead>
 
@@ -126,13 +126,12 @@ const Roles = () => {
               ) : (
                 items?.map((item) => {
                   return (
-                    <TableRow key={item.id} className="hover:bg-[#F2F2F2]">
+                    <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
                       <TableData className="pl-8 text-[#4A4949] text-xs capitalize">{item?.name}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.description}</TableData>
 
-                      {/* Actions */}
-                      <TableData className="p-2">
-                        <div className="flex gap-2 pr-6 justify-end items-center">
+                      <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                        <div className="flex gap-2 pr-5 justify-end items-center">
                           <div className="flex gap-4 items-center">
                             <Typography variant="table">View As Admin</Typography>
                             <Switch

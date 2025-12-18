@@ -4,6 +4,7 @@ import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
@@ -14,22 +15,21 @@ import { create, removeBulk, search } from '@/http/generic-api';
 import { useAuthStore, useDepartmentsStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { AuthModel } from '@/types/auth';
+import { IDepartment } from '@/types/department';
 import { IEmployee } from '@/types/employee';
 import { IPermission } from '@/types/permissions';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
-import { Edit, Trash } from 'lucide-react';
+import { Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
+import Container from '../layouts/container';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import DeleteEmployee from './components/delete-employee';
 import UploadFile from './components/uploadFIle';
-import { IDepartment } from '@/types/department';
-import Container from '../layouts/container';
-import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 
 interface IAccess {
   userId?: string;
@@ -54,12 +54,10 @@ const Employees = () => {
   const { onDialogChange, dialogs } = useDialogStore();
   const { entities: department, setEntities: setDepartment } = useDepartmentsStore();
   const [loadingEmployees, setLoadingEmployees] = useState<boolean>(false);
-  const { expanded } = useSidebarStore();
   const { goToRoute } = useRouteNavigator();
   const { hasPermission, setPermissions } = useUserPermissionsStore();
   const multiSelect = useMultiSelect(entities);
   const [loading, setLoading] = useState<boolean>(false);
-
 
   const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) return;
@@ -253,16 +251,13 @@ const Employees = () => {
           </div>
         )}
 
-        <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+        <div className="no-scrollbar h-full w-full overflow-x-auto overflow-y-hidden rounded-b-xl">
           <Table className={cn('w-full hxl:w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('profiles', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-20">
-                    <MultiSelectCheckbox
-                      checked={multiSelect.isAllSelected}
-                      onCheckedChange={multiSelect.toggleAll}
-                    />
+                  <TableHeader className="pl-8 min-w-10 sticky left-0 bg-white">
+                    <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
                 <TableHeader className="min-w-40">Details</TableHeader>
@@ -270,12 +265,8 @@ const Employees = () => {
                 <TableHeader className="min-w-40">Contact Details</TableHeader>
                 <TableHeader className="min-w-40">Joined on</TableHeader>
                 <TableHeader className="min-w-32">Status</TableHeader>
-                {hasAnyActionPermission && (
-                  <TableHeader className="min-w-32">
-                    Access
-                  </TableHeader>
-                )}
-                <TableHeader className="min-w-32 text-end pr-8">Actions</TableHeader>
+                {hasAnyActionPermission && <TableHeader className="min-w-32">Access</TableHeader>}
+                <TableHeader className="min-w-20 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>
               </TableRow>
             </TableHead>
 
@@ -293,7 +284,7 @@ const Employees = () => {
                   return (
                     <TableRow
                       key={user.id}
-                      className={`hover:bg-[#F2F2F2] ${hasPermission('profiles', 'get') ? 'cursor-pointer' : ''}`}
+                      className={`hover:bg-[#F2F2F2] group ${hasPermission('profiles', 'get') ? 'cursor-pointer' : ''}`}
                       onClick={
                         hasPermission('profiles', 'get')
                           ? () => navigate('/employees/employee-details/' + user.id)
@@ -301,7 +292,7 @@ const Employees = () => {
                       }
                     >
                       {hasPermission('profiles', 'bulkDelete') && (
-                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize">
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
                           <MultiSelectCheckbox
                             checked={multiSelect.isSelected(user)}
                             onCheckedChange={() => multiSelect.toggleItem(user)}
@@ -318,30 +309,40 @@ const Employees = () => {
                             </Typography>
                             <Typography variant="table">{user?.user?.fullName || 'N/A'}</Typography>
                           </div>
-                        </div>             
+                        </div>
                       </TableData>
 
                       {/* Monthly */}
-                      <TableData className="text-[#4A4949] text-xs"> <span className="text-[#DC6465] capitalize text-xs w-max">
+                      <TableData className="text-[#4A4949] text-xs">
+                        <span className="text-[#DC6465] capitalize text-xs w-max">
                           {user?.designation?.name || 'N/A'}
-                        </span></TableData>
-                      <TableData className="text-[#4A4949] text-xs"> <div className="flex flex-col break-words w-40">
+                        </span>
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        <div className="flex flex-col break-words w-40">
                           <Typography variant="table">{user?.user?.phone || 'N/A'}</Typography>
                           <Typography variant="table">{user?.user?.email || 'N/A'}</Typography>
-                        </div></TableData>
-                      <TableData className="text-[#4A4949] text-xs"><div className="flex gap-2 justify-right items-center">
+                        </div>
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        <div className="flex gap-2 justify-right items-center">
                           <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                           <Typography variant="table">{dateUtil(user?.dateOfJoining).format('dd-MM-yyyy')}</Typography>
-                        </div></TableData>
-                      <TableData className="text-[#4A4949] text-xs"> <span
+                        </div>
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        <span
                           className={cn('px-4 py-2 text-xs rounded-2xl capitalize transition-colors', {
                             'bg-red-100 text-red-500 hover:bg-red-200 box-shadow': user?.user?.status === 'inactive',
-                            'bg-green-100 text-green-500 hover:bg-green-200 box-shadow': user?.user?.status === 'active',
+                            'bg-green-100 text-green-500 hover:bg-green-200 box-shadow':
+                              user?.user?.status === 'active',
                           })}
                         >
                           {user?.user?.status}
-                        </span></TableData>
-                      <TableData className="text-[#4A4949] text-xs"> {hasAnyActionPermission && (
+                        </span>
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {hasAnyActionPermission && (
                           <Button
                             onClick={(e) => {
                               handleAccessEmployee(user?.user?.id || '');
@@ -362,10 +363,11 @@ const Employees = () => {
                               <span className="ml-2 w-4 h-4 border-2 border-t-transparent rounded-full animate-spin border-green-900" />
                             )}
                           </Button>
-                        )}</TableData>
+                        )}
+                      </TableData>
 
                       {/* Actions */}
-                      <TableData className="p-2">
+                      <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
                         <div className="flex gap-2 justify-end pr-6">
                           {hasPermission('users', 'activateUser') && user?.user?.status !== 'inactive' && (
                             <Button

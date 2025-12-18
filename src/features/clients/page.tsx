@@ -128,7 +128,7 @@ const Clients = () => {
           </div>
         </div>
 
-        <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+        <div className="no-scrollbar h-full w-full overflow-x-auto overflow-y-hidden rounded-b-xl">
           <Table className={cn('w-full hxl:w-full', isLoading && 'w-full', entities?.length <= 0 && 'w-full')}>
             <TableHead>
               <TableRow className="text-xs border-b h-12">
@@ -138,7 +138,7 @@ const Clients = () => {
                 <TableHeader className="min-w-32">Plans</TableHeader>
                 <TableHeader className="min-w-32">Status</TableHeader>
                 <TableHeader className="min-w-32">Access</TableHeader>
-                <TableHeader className="min-w-32 flex justify-end pr-8">Actions</TableHeader>
+                <TableHeader className="min-w-20 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>
               </TableRow>
             </TableHead>
 
@@ -154,7 +154,7 @@ const Clients = () => {
               ) : (
                 entities?.map((client) => {
                   return (
-                    <TableRow key={client.id} className="hover:bg-[#F2F2F2]">
+                    <TableRow key={client.id} className="hover:bg-[#F2F2F2] group">
                       <TableData className="pl-8 text-[#4A4949] text-xs capitalize">{client?.fullName || '--'}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{client.companyName || '--'}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{client.email || '--'}</TableData>
@@ -192,7 +192,7 @@ const Clients = () => {
                       </TableData>
 
                       {/* Actions */}
-                      <TableData>
+                      <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
                         <div className="flex justify-end items-end gap-3 pr-6">
                           <DropdownMenu>
                             <DropdownMenuTrigger className="focus:outline-none">

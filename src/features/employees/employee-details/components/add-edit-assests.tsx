@@ -5,7 +5,7 @@ import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { Switch } from '@/components/ui/switch';
-import { DESCRIPTION_TYPE, DESCRIPTION_TYPES } from '@/constants/select-options';
+import { DESCRIPTION_TYPES } from '@/constants/select-options';
 import { create, update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';

@@ -1,4 +1,3 @@
-import { ApplicationsType, IJobs, InterviewRounds } from '@/types/applications';
 import { IRAssets } from '@/types/assets-access';
 import { IWeeklyData } from '@/types/attandance';
 import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
@@ -9,7 +8,6 @@ import { IDesignation, ILeave, ILeaveType, ISalaryStructure } from '@/types/leav
 import { IRMyRating } from '@/types/my-rating';
 import { IOrganizationPlan } from '@/types/plans';
 import { IReferenceCode } from '@/types/referencec-code';
-import { IRole } from '@/types/roles';
 import { INoticeRule } from '@/types/rules';
 import { ISalary } from '@/types/salary';
 import { IUserSession } from '@/types/security';
@@ -27,6 +25,9 @@ import { IDepartment } from '@/types/department';
 import { IPolicy } from '@/types/policies';
 import { IProject } from '@/types/project';
 import { IHoliday } from '@/types/calender';
+import { IJobs } from '@/types/jobs';
+import { IApplicationsType, IInterviewRounds } from '@/types/applications';
+import { IRole } from '@/types/permissions';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');
@@ -67,8 +68,8 @@ const usePlansStore = createEntityStore<IOrganizationPlan>('plans');
 const useCardsStore = createEntityStore<any>('cards');
 const useProfileStore = createEntityStore<any>('profile');
 const useJobsStore = createEntityStore<IJobs>('jobs');
-const useApplicationsStore = createEntityStore<ApplicationsType>('applications');
-const useRoundStore = createEntityStore<InterviewRounds>('applications-rounds');
+const useApplicationsStore = createEntityStore<IApplicationsType>('applications');
+const useRoundStore = createEntityStore<IInterviewRounds>('applications-rounds');
 const useReferenceCodeStore = createEntityStore<IReferenceCode>('reference-code');
 const useExpensesStore = createEntityStore<IExpenses>('expenses');
 const useSecurityStore = createEntityStore<IUserSession>('security');

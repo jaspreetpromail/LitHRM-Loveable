@@ -8,26 +8,16 @@ import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useParams } from 'react-router-dom';
 import { useActionStore } from './toggle-store';
-import { IJobs } from '@/types/applications';
+import { IJobs } from '@/types/jobs';
 
 const JobsDetails = () => {
-  const { entities: application, filters, pageNo, pageSize, setEntities: setTasks, setFilters, reset } = useTaskStore();
+  const { setEntities, setFilters, reset } = useTaskStore();
   const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState(false);
   const { id } = useParams();
   const [jobs, setJobs] = useState<IJobs | null>(null);
   const { action, setAction } = useActionStore();
-  const pickId = (item: any) => item._id ?? item.id ?? '';
   const { hasPermission } = useUserPermissionsStore();
-
-  // const actionToggle = (value: string) => {
-  //   setAction(value);
-  //   if (value === 'jobs-details') {
-  //     setFilters({});
-  //   }
-  // };
-
-  
 
   const fetchJobs = async () => {
     try {
@@ -40,8 +30,7 @@ const JobsDetails = () => {
       if (response) setJobs(response);
       console.log(response);
     } catch (error) {
-      console.log(error);
-      toast.error('Unable to get jobs');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -69,54 +58,10 @@ const JobsDetails = () => {
     <Fragment>
       <Header>
         <HeaderPageTitle>
-          {action === 'jobs-details' ? 'Jobs Details' : `${jobs?.title || 'GardenStead'}`}
+          {action === 'jobs-details' ? 'Jobs Details' : `${jobs?.title || '--'}`}
         </HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
-
-      {/* <div
-        className={cn(
-          action === 'jobs-task'
-            ? 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-5 justify-items-center gap-3 md:gap-2 xl:gap-0 rounded-t-md px-4 p-3 bg-[#E3E5E7]'
-            : ' grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 w-full px-2 py-3 bg-[#E3E5E7] rounded-t-lg',
-        )}
-      > */}
-        {/* <div className="w-full h-10 flex bg-white gap- rounded-full relative p-1">
-          <span
-            className={cn(
-              'h-8 z-10 absolute w-[48.5%] duration-300 bg-primary transition-all rounded-full',
-              action !== 'jobs-task' ? '' : 'translate-x-full',
-            )}
-          ></span>
-
-          <label className="flex z-20 text-sm w-full justify-center items-center sm:pl-4 lg:pl-0">
-            <input
-              onChange={() => actionToggle('jobs-details')}
-              type="radio"
-              name="status"
-              className="hidden peer"
-              defaultChecked={action === 'jobs-details'}
-            />
-            <span className={cn('transition-colors', action === 'jobs-details' ? 'text-white' : 'text-gray-400')}>
-              Jobs Details
-            </span>
-          </label>
-          <label className="flex text-sm z-20 w-full justify-center items-center sm:pl-6 lg:pl-0">
-            <input
-              onChange={() => actionToggle('jobs-task')}
-              type="radio"
-              name="status"
-              className="hidden peer"
-              defaultChecked={action === 'jobs-task'}
-            />
-            <span className={cn(action === 'jobs-task' ? 'text-white' : 'text-gray-400', 'transition-colors')}>
-              Application
-            </span>
-          </label>
-        </div> */}
-         {/* <Typography variant='body' className='px-8 font-medium'>Details</Typography>  */}
-      {/* </div> */}
-
       <div
         className={cn(
           'bg-white overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
