@@ -72,7 +72,7 @@ const AddEditFeedback: React.FC<AddEditFeedbackProps> = ({ dialogKey, refetch })
       if (refetch) refetch();
       onDialogChange(dialogKey, false, {});
     } catch (error) {
-      toast.error('Error while saving feedback');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

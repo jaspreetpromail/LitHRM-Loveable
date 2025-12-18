@@ -26,7 +26,6 @@ import Container from '../layouts/container';
 import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 
 const Jobs = () => {
-  const { expanded } = useSidebarStore();
   const { onDialogChange, dialogs } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);

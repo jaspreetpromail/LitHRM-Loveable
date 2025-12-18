@@ -46,10 +46,7 @@ const Applications = () => {
   const [isLoading, setLoading] = useState<boolean>(false);
 
   const deleteSelectedItems = async () => {
-    if (!multiSelect.selectedCount) {
-      toast.error('No applications selected');
-      return;
-    }
+    if (!multiSelect.selectedCount) return;
     const Ids = multiSelect.getSelectedKeys() as string[];
 
     try {
@@ -65,8 +62,7 @@ const Applications = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete applications');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -97,7 +93,7 @@ const Applications = () => {
         setEntities(response);
       }
     } catch (error) {
-      console.log('error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setRequestLoading(false);
     }

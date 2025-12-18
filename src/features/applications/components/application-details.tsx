@@ -35,7 +35,7 @@ const ApplicationDetails = () => {
       console.log(response);
     } catch (error) {
       console.log(error);
-      toast.error('Unable to get applications');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

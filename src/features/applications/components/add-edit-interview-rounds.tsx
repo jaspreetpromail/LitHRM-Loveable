@@ -88,7 +88,7 @@ const AddEditRounds: React.FC<AddEditRoundsProps> = ({ dialogKey, refetch }) => 
       if (refetch) refetch();
       onDialogChange(dialogKey, false, {});
     } catch (error) {
-      toast.error('Error while saving round');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -113,7 +113,7 @@ const AddEditRounds: React.FC<AddEditRoundsProps> = ({ dialogKey, refetch }) => 
         setEmployeeEntities(response);
       }
     } catch (error) {
-      toast.error('Error fetching employees');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setEmployeesLoading(false);
     }

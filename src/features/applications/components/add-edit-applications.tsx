@@ -102,7 +102,7 @@ const AddEditApplications: React.FC<AddEditApplicationsProps> = ({ dialogKey, re
       if (refetch) refetch();
       onDialogChange(dialogKey, false, {});
     } catch (error) {
-      toast.error('Error while saving application');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -132,7 +132,7 @@ const AddEditApplications: React.FC<AddEditApplicationsProps> = ({ dialogKey, re
         setJobs(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
