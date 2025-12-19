@@ -209,7 +209,7 @@ const PaymentMethodTab = () => {
                       >
                         Cancel Subscription
                       </DropdownMenuItem>
-                      <DropdownMenuItem
+                      {/* <DropdownMenuItem
                         className="text-xs"
                         onClick={(e) => {
                           e.stopPropagation();
@@ -217,7 +217,7 @@ const PaymentMethodTab = () => {
                         }}
                       >
                         Pause
-                      </DropdownMenuItem>
+                      </DropdownMenuItem> */}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
