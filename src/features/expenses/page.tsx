@@ -23,6 +23,7 @@ import Pagination from '../shared/pagination';
 import AddEditExpenses from './components/add-edit-expenses';
 import DeleteExpenses from './components/delete-expenses';
 import BulkUpdateExpenses from './components/expenses-bulk-edit';
+import Container from '../layouts/container';
 
 const Expenses = () => {
   const { expanded } = useSidebarStore();
@@ -128,47 +129,48 @@ const Expenses = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Expenses | Bteam" description="Expenses page for Bteam" name="Bteam" type="webapp" />
-      {multiSelect.selectedCount === 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          <DebouncedSearchInput
-            className="w-full"
-            onSearch={(value) => handleFilterChange('search', value)}
-            value={filters?.search}
-            placeholder="Search..."
-          />
-          {/* <div></div> */}
-          <FilterSelect
-            className="w-full"
-            placeholder="Filter"
-            options={EXPENSES_STATUS}
-            onChange={(value) => handleFilterChange('status', value)}
-          />
-          <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-            {hasPermission('expenses', 'create') && (
-              <Button
-                variant="primary"
-                className="w-max gap-2"
-                onClick={() => onDialogChange('add-edit-expenses', true)}
-              >
-                Add Expense
+      {/* <Container pagination={true}> */}
+        {multiSelect.selectedCount === 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+            <DebouncedSearchInput
+              className="w-full"
+              onSearch={(value) => handleFilterChange('search', value)}
+              value={filters?.search}
+              placeholder="Search..."
+            />
+            {/* <div></div> */}
+            <FilterSelect
+              className="w-full"
+              placeholder="Filter"
+              options={EXPENSES_STATUS}
+              onChange={(value) => handleFilterChange('status', value)}
+            />
+            <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+              {hasPermission('expenses', 'create') && (
+                <Button
+                  variant="primary"
+                  className="w-max gap-2"
+                  onClick={() => onDialogChange('add-edit-expenses', true)}
+                >
+                  Add Expense
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+        {multiSelect.selectedCount > 0 && (
+          // hasPermission('expenses', 'bulkDelete') &&
+          <div className="flex gap-5 items-center justify-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+            {hasPermission('expenses', 'updateStatus') && (
+              <Button variant="primary" className="w-max text-sm" onClick={updateSelectedItems}>
+                Update Status ({multiSelect.selectedCount})
               </Button>
             )}
-          </div>
-        </div>
-      )}
-      {multiSelect.selectedCount > 0 && (
-        // hasPermission('expenses', 'bulkDelete') &&
-        <div className="flex gap-5 items-center justify-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          {hasPermission('expenses', 'updateStatus') && (
-            <Button variant="primary" className="w-max text-sm" onClick={updateSelectedItems}>
-              Update Status ({multiSelect.selectedCount})
+            <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+              Delete Selected expenses ({multiSelect.selectedCount})
             </Button>
-          )}
-          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected expenses ({multiSelect.selectedCount})
-          </Button>
-        </div>
-      )}
+          </div>
+        )}
 
       {!isLoading ? (
         <Fragment>

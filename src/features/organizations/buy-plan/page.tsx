@@ -257,14 +257,14 @@ const BuyPlan = () => {
                         : '-'}
                     </Typography>
                   </li>
-                  <li className="flex justify-between border-b pb-3 text-gray-600">
+                  {/* <li className="flex justify-between border-b pb-3 text-gray-600">
                     <Typography variant="body">Tax</Typography>
                     <Typography variant="body">
                       {plan?.gstPercent !== undefined && plan?.gstPercent !== null
                         ? `${currencySymbol}${plan.gstPercent}`
                         : '-'}
                     </Typography>
-                  </li>
+                  </li> */}
                   {/* <li className="flex justify-between border-b pb-3 text-gray-600">
                     <Typography variant="body">Platform Fee</Typography>
                     <Typography variant="body">
@@ -284,7 +284,7 @@ const BuyPlan = () => {
                 </ul>
               </div>
 
-              <div className="pt-6">
+              <div className="pt-10">
                 <Button
                   type="submit"
                   className="w-full bg-primary text-lg py-6"

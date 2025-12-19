@@ -33,6 +33,15 @@ export interface IBillingDetail {
   subscriptions: Subscription[];
 }
 
+export interface ICancelSubscriptionPayload {
+  reason?: string;
+}
+
+export interface ICancelSubscription {
+  message?: string;
+  success?: boolean;
+}
+
 export interface BillingSummary {
   totalSpentThisYear: number;
   invoicesThisYear: number;
@@ -44,6 +53,7 @@ export interface BillingSummary {
 }
 
 export interface Subscription {
+  id: string;
   name: string;
   status: "active" | "inactive" | "cancelled";
   expiresOn: string;
