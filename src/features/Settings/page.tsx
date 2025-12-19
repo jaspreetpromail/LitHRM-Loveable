@@ -10,7 +10,6 @@ import PaymentMethodTab from './component/payment-method';
 import Profile from './component/profile';
 import SecurityTab from './component/security';
 
-
 const SettingsPage = () => {
   const { expanded } = useSidebarStore();
   const { hasPermission } = useUserPermissionsStore();

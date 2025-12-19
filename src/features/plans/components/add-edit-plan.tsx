@@ -33,7 +33,7 @@ const Schema = z.object({
   employeeCount: z.number().min(0, 'Employee count must be at least 0'),
   gstPercent: z.number().min(0, 'gst Percent must be at least 0').max(100, 'gstPercent cannot exceed 100'),
   storageCapacityGB: z.number().min(0, 'Storage capacity must be at least 0'),
-  platformFee: z.number().min(0, 'Platform fee must be at least 0'),
+  // platformFee: z.number().min(0, 'Platform fee must be at least 0'),
   razorpayPlanId: z.string().optional().nullable(),
   features: z.array(z.string().min(1, 'Feature cannot be empty')).min(1, 'At least one feature is required'),
   isFree: z.boolean().default(false),
@@ -57,7 +57,7 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
       employeeCount: 0,
       gstPercent: 0,
       storageCapacityGB: 0,
-      platformFee: 0,
+      // platformFee: 0,
       razorpayPlanId: null,
       features: [],
       isFree: false,
@@ -72,7 +72,7 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
       yearlyDiscountPercent: values.yearlyDiscountPercent || 0,
       employeeCount: values.employeeCount,
       gstPercent: values.gstPercent || 0,
-      platformFee: values.platformFee || 0,
+      // platformFee: values.platformFee || 0,
       storageCapacityGB: values.storageCapacityGB,
       razorpayPlanId: values.razorpayPlanId || null,
       features: values.features ? values.features.map((feature) => feature.trim()).filter(Boolean) : [],
@@ -110,7 +110,7 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
       employeeCount: data.employeeCount ?? 0,
       gstPercent: data.priceBreakdown?.gstPercent ?? data.gstPercent ?? 0,
       storageCapacityGB: data.storageCapacityGB ?? 0,
-      platformFee: data.platformFee ?? 0,
+      // platformFee: data.platformFee ?? 0,
       razorpayPlanId: data.razorpayPlanId ?? null,
       currency: data.currency ?? 'INR',
       features: data.features ?? [],
@@ -136,7 +136,7 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
       form.setValue('monthlyPrice', 0);
       form.setValue('yearlyDiscountPercent', 0);
       form.setValue('gstPercent', 0);
-      form.setValue('platformFee', 0);
+      // form.setValue('platformFee', 0);
     }
   }, [isFreePlan]);
 
@@ -234,7 +234,7 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
             step="1"
           />
 
-          {!isFreePlan && (
+          {/* {!isFreePlan && (
             <TextField
               name="platformFee"
               label="Platform Fee"
@@ -245,7 +245,7 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
               min={0}
               step="0.01"
             />
-          )}
+          )} */}
 
           <TagsInput name="features" label="Features" placeholder="Add feature" control={form.control} />
           <div className="flex justify-center mt-4">

@@ -100,9 +100,11 @@ const Plans = () => {
                             ? plan.pricingBreakdown?.yearly?.finalPrice 
                             : plan.pricingBreakdown?.monthly?.finalPrice) ?? '--'}
                       </Typography>
-                      <Typography variant="body-small" className="text-sm text-gray-500">
-                        {isYearly ? 'Billed yearly' : 'Billed monthly'}
-                      </Typography>
+                      {!plan.isFree && (
+                        <Typography variant="body-small" className="text-sm text-gray-500">
+                          {isYearly ? 'Billed yearly' : 'Billed monthly'}
+                        </Typography>
+                      )}
                     </div>
                   </div>
 
