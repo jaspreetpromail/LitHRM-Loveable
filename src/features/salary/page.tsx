@@ -41,7 +41,6 @@ const SALARY_STATUS_NEW = [...SALARY_STATUS, { label: 'All', value: 'all' }];
 
 const Salary = () => {
   const navigate = useNavigate();
-  const { expanded } = useSidebarStore();
   const { onDialogChange, dialogs } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const {

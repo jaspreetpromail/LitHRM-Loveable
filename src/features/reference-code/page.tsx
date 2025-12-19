@@ -155,8 +155,8 @@ const ReferenceCode = () => {
                   <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                 </TableHeader>
                 {/* )} */}
-                <TableHeader className="min-w-20">RefNo</TableHeader>
-                <TableHeader className="min-w-20">Purpose</TableHeader>
+                <TableHeader className="min-w-32">RefNo</TableHeader>
+                <TableHeader className="min-w-32">Purpose</TableHeader>
                 <TableHeader className="min-w-32">Is Used</TableHeader>
                 <TableHeader className="min-w-32">Created At</TableHeader>
                 {hasAnyActionPermission && (
