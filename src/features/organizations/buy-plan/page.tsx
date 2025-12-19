@@ -174,9 +174,6 @@ const BuyPlan = () => {
           <Typography variant="h2" className="font-semibold text-gray-900">
             {plan.name} Plan
           </Typography>
-          {/* <Typography variant="body-small" className="mt-2 text-gray-500">
-            {plan.description}
-          </Typography> */}
         </div>
 
         <div className="pb-8 pt-8 px-8 bg-white box-shadow border rounded-lg shadow-lg">
@@ -190,9 +187,11 @@ const BuyPlan = () => {
                       ? `${currencySymbol}${pricingBreakdown.finalPrice}`
                       : '-'}
                   </Typography>
+                  {!plan?.isFree && (
                   <Typography variant="body" className="text-gray-500">
                     {validityLabel}
                   </Typography>
+                  )}
                   {isYearly && (plan?.yearlyDiscountPercent ?? 0) > 0 && (
                     <div className="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-600">
                       Save {plan?.yearlyDiscountPercent}%
@@ -241,7 +240,7 @@ const BuyPlan = () => {
             <div className="space-y-8">
               <div>
                 <Typography variant="h3">Price Breakdown</Typography>
-                <ul className="space-y-4 mt-6 bg-gray-50 p-4 rounded-lg">
+                <ul className="space-y-8 mt-6 bg-gray-50 p-4 rounded-lg">
                   <li className="flex justify-between border-b pb-3 text-gray-600">
                     <Typography variant="body">Subtotal</Typography>
                     <Typography variant="body">
@@ -266,14 +265,14 @@ const BuyPlan = () => {
                         : '-'}
                     </Typography>
                   </li>
-                  <li className="flex justify-between border-b pb-3 text-gray-600">
+                  {/* <li className="flex justify-between border-b pb-3 text-gray-600">
                     <Typography variant="body">Platform Fee</Typography>
                     <Typography variant="body">
                       {pricingBreakdown?.platformFee !== undefined && pricingBreakdown?.platformFee !== null
                         ? `${currencySymbol}${pricingBreakdown.platformFee}`
                         : '-'}
                     </Typography>
-                  </li>
+                  </li> */}
                   <li className="flex items-center justify-between text-md font-semibold">
                     <Typography variant="body-small">Total Amount</Typography>
                     <Typography variant="h3" className="text-primary">
@@ -285,7 +284,7 @@ const BuyPlan = () => {
                 </ul>
               </div>
 
-              <div className="pt-16">
+              <div className="pt-6">
                 <Button
                   type="submit"
                   className="w-full bg-primary text-lg py-6"

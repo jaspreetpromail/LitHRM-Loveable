@@ -134,7 +134,7 @@ const WorkShift = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('workWeekAndShifts', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-20">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
@@ -148,7 +148,7 @@ const WorkShift = () => {
                 <TableHeader className="min-w-20">Fri</TableHeader>
                 <TableHeader className="min-w-20">Sat</TableHeader>
                 <TableHeader className="min-w-20">Sun</TableHeader>
-                <TableHeader className="min-w-20 text-end pr-8">Actions</TableHeader>
+                <TableHeader className="min-w-20 text-end pr-8 sticky right-0 bg-white">Actions</TableHeader>
               </TableRow>
             </TableHead>
 
@@ -164,9 +164,9 @@ const WorkShift = () => {
               ) : (
                 entities?.map((item) => {
                   return (
-                    <TableRow key={item.id} className="hover:bg-[#F2F2F2]">
+                    <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
                       {hasPermission('workWeekAndShifts', 'bulkDelete') && (
-                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize">
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#f2f2f2]">
                           <MultiSelectCheckbox
                             checked={multiSelect.isSelected(item)}
                             onCheckedChange={() => multiSelect.toggleItem(item)}
@@ -206,7 +206,7 @@ const WorkShift = () => {
                         {item.sunday}
                       </TableData>
                       {showActionColumn && (
-                        <TableData className="p-2">
+                        <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#f2f2f2]">
                           <div className="flex justify-end gap-2 pr-5">
                             {hasPermission('workWeekAndShifts', 'update') && (
                               <Button

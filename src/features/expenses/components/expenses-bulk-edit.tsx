@@ -9,6 +9,7 @@ import { useDialogStore } from '@/stores';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 
 import { z } from 'zod';
 
@@ -55,7 +56,7 @@ const BulkUpdateExpenses: React.FC<UpdateExpensesProps> = ({ dialogKey, refetch 
         onDialogChange(dialogKey, false);
       }
     } catch (error) {
-      console.log(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

@@ -8,7 +8,7 @@ import { useDialogStore, usePlansStore } from '@/stores';
 import { IOrganizationPlan } from '@/types/plans';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
 import Container from '../layouts/container';
@@ -102,18 +102,18 @@ const plans = () => {
           <Table className={cn('w-max hxl:w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
             <TableHead>
               <TableRow className="text-xs border-b h-12">
-                <TableHeader className="pl-8 min-w-40">Plan</TableHeader>
-                <TableHeader className="min-w-20">Currency</TableHeader>
-                <TableHeader className="min-w-20">GST %</TableHeader>
+                <TableHeader className="pl-8 min-w-32">Plan</TableHeader>
+                <TableHeader className="min-w-32">Currency</TableHeader>
+                <TableHeader className="min-w-32">GST %</TableHeader>
                 <TableHeader className="min-w-32">Monthly Base</TableHeader>
-                <TableHeader className="min-w-32">Platform Fee</TableHeader>
+                {/* <TableHeader className="min-w-32">Platform Fee</TableHeader> */}
                 <TableHeader className="min-w-32">Before GST</TableHeader>
                 <TableHeader className="min-w-32">GST Amount</TableHeader>
                 <TableHeader className="min-w-32">Final Monthly</TableHeader>
                 <TableHeader className="min-w-32">Yearly Base</TableHeader>
                 <TableHeader className="min-w-32">Yearly Discount</TableHeader>
                 <TableHeader className="min-w-32">After Discount</TableHeader>
-                <TableHeader className="min-w-32">Platform Fee</TableHeader>
+                {/* <TableHeader className="min-w-32">Platform Fee</TableHeader> */}
                 <TableHeader className="min-w-32">Before GST</TableHeader>
                 <TableHeader className="min-w-32">GST Amount</TableHeader>
                 <TableHeader className="min-w-32">Final Yearly</TableHeader>
@@ -143,7 +143,7 @@ const plans = () => {
 
                       {/* Monthly */}
                       <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, monthly?.basePrice)}</TableData>
-                      <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, monthly?.platformFee)}</TableData>
+                      {/* <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, monthly?.platformFee)}</TableData> */}
                       <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, monthly?.beforeGST)}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, monthly?.gstAmount)}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, monthly?.finalPrice)}</TableData>
@@ -152,7 +152,7 @@ const plans = () => {
                       <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, yearly?.basePrice)}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, yearly?.discountAmount)}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, yearly?.priceAfterDiscount)}</TableData>
-                      <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, yearly?.platformFee)}</TableData>
+                      {/* <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, yearly?.platformFee)}</TableData> */}
                       <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, yearly?.beforeGST)}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, yearly?.gstAmount)}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{formatCurrency(item, yearly?.finalPrice)}</TableData>

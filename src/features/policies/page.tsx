@@ -131,14 +131,14 @@ const AdminPolicies: React.FC = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('policies', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-20">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
                 <TableHeader className="min-w-40">Name</TableHeader>
                 <TableHeader className="min-w-40">Created At</TableHeader>
                 <TableHeader className="min-w-40">Updated At</TableHeader>
-                {showActionColumn && <TableHeader className="min-w-32 text-end pr-8">
+                {showActionColumn && <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">
                   Action
                 </TableHeader>}
               </TableRow>
@@ -156,9 +156,9 @@ const AdminPolicies: React.FC = () => {
               ) : (
                 entities?.map((item) => {
                   return (
-                    <TableRow key={item.id} className="hover:bg-[#F2F2F2]">
+                    <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
                       {hasPermission('policies', 'bulkDelete') && (
-                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize">
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#f2f2f2]">
                           <MultiSelectCheckbox
                             checked={multiSelect.isSelected(item)}
                             onCheckedChange={() => multiSelect.toggleItem(item)}
@@ -184,7 +184,7 @@ const AdminPolicies: React.FC = () => {
                       </TableData>
                   
                         {showActionColumn && (
-                      <TableData className="p-2">
+                      <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#f2f2f2]">
                           <div className="flex justify-end items-center pr-6 gap-2">
                             {hasPermission('policies', 'get') && (
                               <Button onClick={() => navigate(Paths.POLICIES + '/' + item?.id)} size={'sm'}>

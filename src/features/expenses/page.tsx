@@ -65,8 +65,7 @@ const Expenses = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete expenses');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -95,14 +94,13 @@ const Expenses = () => {
   const fetch = async () => {
     try {
       if (!hasPermission('expenses', 'search')) {
-        console.log('not permission');
         return;
       }
       setLoading(true);
       const response = await search<IExpenses>('expenses', { pageNo, pageSize, query: { ...filters } });
       if (response) setEntities(response);
     } catch (error) {
-      console.log(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

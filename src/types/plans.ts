@@ -10,7 +10,7 @@ export interface IOrganizationPlan {
   yearlyDiscountPercent?: number;
   employeeCount?: number;
   gstPercent?: number;
-  platformFee?: number;
+  // platformFee?: number;
   pricingBreakdown?: PricingBreakdown;
   storageCapacityGB?: number;
   razorpayPlanId?: string;
@@ -28,7 +28,7 @@ interface PricingBreakdown {
 
 interface IPricingBreakdown {
   basePrice: number;
-  platformFee: number;
+  // platformFee: number;
   beforeGST: number;
   gstAmount: number;
   finalPrice: number;

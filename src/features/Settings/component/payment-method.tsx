@@ -1,6 +1,6 @@
 import Loader from '@/components/common/loaders/loader';
 import LoadingButton from '@/components/common/loading-button';
-import { TableData,Table, TableBody,  TableHead, TableHeader, TableRow } from '@/components/common/table';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -11,19 +11,20 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-// import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
-import { search } from '@/http/generic-api';
+import { get, search } from '@/http/generic-api';
 import { usePaymentStore } from '@/stores';
-import { ITransaction } from '@/types/transaction';
+import { IBillingDetail, ITransaction } from '@/types/transaction';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { Building2, CalendarIcon, CheckCircle2, CreditCard, FileText, HomeIcon, MailIcon, UserIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 
 const PaymentMethodTab = () => {
   const [loading, setLoading] = useState<boolean>(false);
+ const [billingDetail, setBillingDetails] = useState<IBillingDetail | null>(null);
+
   const {
     filters,
     setEntities,
@@ -31,37 +32,6 @@ const PaymentMethodTab = () => {
     pageNo,
     pageSize,
   } = usePaymentStore();
-
-  const subscriptions = [
-    {
-      id: 1,
-      title: 'Canva Pro',
-      status: 'Expiring Soon',
-      statusVariant: 'yellow',
-      expiry: 'Expires on 12 Dec 2025',
-      price: '₹500 / month',
-      users: '1 user',
-      buttonText: 'Stay on Canva Pro',
-    },
-    {
-      id: 2,
-      title: 'Premium Storage',
-      status: 'Active',
-      statusVariant: 'green',
-      expiry: 'Expires on 12 Dec 2025',
-      price: '₹299 / month',
-      buttonText: 'Stay on Premium Storage',
-    },
-    {
-      id: 3,
-      title: 'Brand Kit Plus',
-      status: 'Cancelled',
-      statusVariant: 'red',
-      expiry: 'Cancelled on 8 Nov 2025',
-      price: '₹399 / month',
-      buttonText: 'Reactivate',
-    },
-  ];
 
   const fetch = async () => {
     try {
@@ -75,36 +45,61 @@ const PaymentMethodTab = () => {
     }
   };
 
+const fetchSubscriptions = async () => {
+  try {
+    setLoading(true);
+
+    const response = await get<IBillingDetail>(
+      "/subscriptions/get/details",
+    );
+    setBillingDetails(response);
+  } catch (error) {
+    toast.error(error instanceof Error ? error.message : String(error));
+  } finally {
+    setLoading(false);
+  }
+};
+
   useEffect(() => {
     fetch();
   }, [pageNo, pageSize]);
 
-  const summaryCards = [
-    {
-      title: 'Total Spent (2025)',
-      value: '₹10,344',
-      change: '+12% from last year',
-      Icon: CreditCard,
-    },
-    {
-      title: 'Invoices This Year',
-      value: '24',
-      change: '7 pending',
-      Icon: FileText,
-    },
-    {
-      title: 'Next Payment',
-      value: '₹500',
-      change: 'Due Dec 13, 2025',
-      Icon: CalendarIcon,
-    },
-    {
-      title: 'Active Subscriptions',
-      value: '2',
-      change: 'All paid up to date',
-      Icon: CheckCircle2,
-    },
-  ];
+   useEffect(() => {
+    fetchSubscriptions();
+  }, []);
+
+  const formatCurrency = (amount?: number | null) =>
+    typeof amount === 'number' ? `₹${amount.toLocaleString('en-IN')}` : '--';
+
+  const summaryCards = useMemo(
+    () => [
+      {
+        title: 'Total Spent (This Year)',
+        value: formatCurrency(billingDetail?.summary?.totalSpentThisYear),
+        change: 'Year-to-date total',
+        Icon: CreditCard,
+      },
+      {
+        title: 'Invoices This Year',
+        value: billingDetail?.summary?.invoicesThisYear ?? '--',
+        change: `${billingDetail?.summary?.pendingInvoices ?? 0} pending`,
+        Icon: FileText,
+      },
+      {
+        title: 'Next Payment',
+        value: formatCurrency(billingDetail?.summary?.nextPaymentAmount),
+        change: billingDetail?.summary?.nextPaymentDue ? `Due ${dateUtil(billingDetail?.summary.nextPaymentDue).format('dd MMM yyyy')}` : 'No upcoming payment',
+        Icon: CalendarIcon,
+      },
+      {
+        title: 'Active Subscriptions',
+        value: billingDetail?.summary?.activeSubscriptions ?? '--',
+        change: billingDetail?.summary?.paymentStatusText ?? 'Status unavailable',
+        Icon: CheckCircle2,
+      },
+    ],
+    [billingDetail?.summary],
+  );
 
   const getSummaryIconStyle = (index: number) => {
     switch (index) {
@@ -133,10 +128,11 @@ const PaymentMethodTab = () => {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 mb-6">
         {summaryCards.map(({ Icon, ...item }, index) => {
           const { bg, color } = getSummaryIconStyle(index);
           return (
+
             <Card key={index} className="bg-card mt-2">
               <div
                 className="h-8 w-8 p-1.5 ml-6 mt-4 rounded-lg flex items-center justify-center"
@@ -163,73 +159,86 @@ const PaymentMethodTab = () => {
       </Typography>
 
       {/* Subscription Cards */}
-      {subscriptions.map((subscription) => (
-        <Card key={subscription.id} className="mb-6 relative">
-          <div className="absolute right-4 top-4">
-            <DropdownMenu>
-              <DropdownMenuTrigger>
-                <img src="/images/options.svg" className="w-4 h-4" alt="menu" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem className="text-xs">Cancel Subscription</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-          <div>
-            <div className="flex">
-              <div className="bg-primary/10 m-4 h-12 w-12 rounded-lg flex items-center justify-center">
-                <img src="/images/crown.svg" className="h-8 w-8 text-primary" alt={subscription.title} />
+      {!billingDetail?.subscriptions?.length && !loading ? (
+        <EntitiesNotFound name="Subscriptions" />
+      ) : (
+        billingDetail?.subscriptions?.map((subscription, index) => {
+          const normalizedStatus = subscription.status?.toLowerCase();
+          const statusVariant = normalizedStatus === 'active' ? 'green' : 'red';
+          const buttonLabel = normalizedStatus === 'cancelled'
+            ? 'Reactivate'
+            : normalizedStatus === 'active'
+              ? 'Manage Plan'
+              : 'Update Subscription';
+
+          return (
+            <Card key={`${subscription.name}-${index}`} className="mb-6 relative">
+              <div className="absolute right-4 top-4">
+                <DropdownMenu>
+                  <DropdownMenuTrigger>
+                    <img src="/images/options.svg" className="w-4 h-4" alt="menu" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem className="text-xs">Cancel Subscription</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
-              <CardContent className="grid space-y-4 p-4">
-                <div className="flex gap-2 items-center">
-                  <Typography variant="body" className="font-medium">
-                    {subscription.title}
-                  </Typography>
-                  <Typography
-                    variant="table"
-                    className={`font-semibold px-4 py-1 rounded-full ${subscription.statusVariant === 'yellow'
-                      ? 'text-yellow-500 bg-yellow-50'
-                      : subscription.statusVariant === 'green'
-                        ? 'text-green-500 bg-green-50'
-                        : 'text-red-500 bg-red-50'
-                      }`}
-                  >
-                    {subscription.status}
-                  </Typography>
-                </div>
-                <div className="flex gap-2 items-center">
-                  <CalendarIcon className="h-4 w-4 text-gray-500" />
-                  <Typography variant="table" className="text-muted-foreground">
-                    {subscription.expiry}
-                  </Typography>
-                </div>
-                <div className="flex gap-2 items-center">
-                  <CreditCard className="h-4 w-4 text-gray-500" />
-                  <Typography variant="table" className="text-muted-foreground">
-                    {subscription.price}
-                  </Typography>
-                </div>
-                {subscription.users && (
-                  <div className="flex gap-2 items-center">
-                    <UserIcon className="h-4 w-4 text-gray-500" />
-                    <Typography variant="table" className="text-muted-foreground">
-                      {subscription.users}
-                    </Typography>
+              <div>
+                <div className="flex">
+                  <div className="bg-primary/10 m-4 h-12 w-12 rounded-lg flex items-center justify-center">
+                    <img src="/images/crown.svg" className="h-8 w-8 text-primary" alt={subscription.name} />
                   </div>
-                )}
-              </CardContent>
-            </div>
-            <LoadingButton
-              className={`${subscription.buttonText === 'Reactivate'
-                ? 'bg-primary'
-                : 'bg-gray-100 text-black hover:bg-gray-200'
-                } border mx-4 mb-4 transition-colors`}
-            >
-              {subscription.buttonText}
-            </LoadingButton>
-          </div>
-        </Card>
-      ))}
+                  <CardContent className="grid space-y-4 p-4">
+                    <div className="flex gap-2 items-center">
+                      <Typography variant="body" className="font-medium">
+                        {subscription.name}
+                      </Typography>
+                      <Typography
+                        variant="table"
+                        className={`font-semibold px-4 py-1 rounded-full ${
+                          statusVariant === 'green'
+                            ? 'text-green-500 bg-green-50'
+                            : 'text-red-500 bg-red-50'
+                        }`}
+                      >
+                        {subscription?.status}
+                      </Typography>
+                    </div>
+                    <div className="flex gap-2 items-center">
+                      <CalendarIcon className="h-4 w-4 text-gray-500" />
+                      <Typography variant="table" className="text-muted-foreground">
+                        Expires on {subscription?.expiresOn}
+                      </Typography>
+                    </div>
+                    <div className="flex gap-2 items-center">
+                      <CreditCard className="h-4 w-4 text-gray-500" />
+                      <Typography variant="table" className="text-muted-foreground">
+                        {`${formatCurrency(subscription.amount)} / ${subscription.interval === 'year' ? 'year' : 'month'}`}
+                      </Typography>
+                    </div>
+                    {subscription.users && (
+                      <div className="flex gap-2 items-center">
+                        <UserIcon className="h-4 w-4 text-gray-500" />
+                        <Typography variant="table" className="text-muted-foreground">
+                          {`${subscription.users} ${subscription.users === 1 ? 'user' : 'users'}`}
+                        </Typography>
+                      </div>
+                    )}
+                  </CardContent>
+                </div>
+                <LoadingButton
+                  className={`${normalizedStatus === 'cancelled'
+                    ? 'bg-primary text-white'
+                    : 'bg-gray-100 text-black hover:bg-gray-200'
+                    } border mx-4 mb-4 transition-colors`}
+                >
+                  {buttonLabel}
+                </LoadingButton>
+              </div>
+            </Card>
+          );
+        })
+      )}
 
       {/* Payment Methods */}
       <div className="grid gap-6 md:grid-cols-2 mb-6">
@@ -403,13 +412,13 @@ const PaymentMethodTab = () => {
               })
             )}
 
-            {entities.length === 0 && !loading && (
+            {/* {entities.length === 0 && !loading && (
               <TableRow>
                 <TableData colSpan={5}>
                   <EntitiesNotFound name="Payment Methods" />
                 </TableData>
               </TableRow>
-            )}
+            )} */}
           </TableBody>
         </Table>
       </div>

@@ -256,9 +256,9 @@ const Employees = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('profiles', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-10 sticky left-0 bg-white">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
-                  </TableHeader>
+                  </TableHeader> 
                 )}
                 <TableHeader className="min-w-40">Details</TableHeader>
                 <TableHeader className="min-w-40">Designation</TableHeader>

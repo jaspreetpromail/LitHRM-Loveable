@@ -199,7 +199,7 @@ const LeaveNoticeRule = () => {
               <TableHead>
                 <TableRow className="text-xs border-b h-12">
                   {hasPermission('leaveRules', 'bulkDelete') && (
-                    <TableHeader className="pl-8 min-w-20">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                       <MultiSelectCheckbox
                         checked={multiSelect.isAllSelected}
                         onCheckedChange={multiSelect.toggleAll}
@@ -213,7 +213,7 @@ const LeaveNoticeRule = () => {
                   <TableHeader className="min-w-32">Min Notice (Days)</TableHeader>
                   <TableHeader className="min-w-32">Failure Message</TableHeader>
                   <TableHeader className="min-w-32">Approval Allowed</TableHeader>
-                  {hasAnyActionPermission && <TableHeader className="min-w-32 text-end pr-8">Actions</TableHeader>}
+                  {hasAnyActionPermission && <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">Actions</TableHeader>}
                 </TableRow>
               </TableHead>
 
@@ -229,9 +229,9 @@ const LeaveNoticeRule = () => {
                 ) : (
                   entities?.map((item) => {
                     return (
-                      <TableRow key={item.id} className="hover:bg-[#F2F2F2]">
+                      <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
                         {hasPermission('leaveRules', 'bulkDelete') && (
-                          <TableData className="pl-8 text-[#4A4949] text-xs capitalize">
+                          <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#f2f2f2]">
                             <MultiSelectCheckbox
                               checked={multiSelect.isSelected(item)}
                               onCheckedChange={() => multiSelect.toggleItem(item)}
@@ -267,7 +267,7 @@ const LeaveNoticeRule = () => {
                           {item?.allowManagerApproval ? 'yes' : 'no'}
                         </TableData>
                         {hasAnyActionPermission && (
-                          <TableData className="p-2">
+                          <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#f2f2f2]">
                             <div className="flex justify-end w-full pr-5 gap-2 md:flex-col lg:flex-row">
                               {hasPermission('leaveRules', 'update') && (
                                 <Button
@@ -315,7 +315,7 @@ const LeaveNoticeRule = () => {
               <TableHead>
                 <TableRow className="text-xs border-b h-12">
                   {hasPermission('leaveRules', 'bulkDelete') && (
-                    <TableHeader className="pl-8 min-w-20">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                       <MultiSelectCheckbox
                         checked={multiSelect.isAllSelected}
                         onCheckedChange={multiSelect.toggleAll}
@@ -331,7 +331,7 @@ const LeaveNoticeRule = () => {
                   <TableHeader className="min-w-32">Holidays Included?</TableHeader>
                   <TableHeader className="min-w-32">Failure Message</TableHeader>
                   <TableHeader className="min-w-32">Manager Approval</TableHeader>
-                  {hasAnyActionPermission && <TableHeader className="min-w-32 text-end pr-8">Actions</TableHeader>}
+                  {hasAnyActionPermission && <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">Actions</TableHeader>}
                 </TableRow>
               </TableHead>
 
@@ -347,9 +347,9 @@ const LeaveNoticeRule = () => {
                 ) : (
                   entities?.map((item) => {
                     return (
-                      <TableRow key={item.id} className="hover:bg-[#F2F2F2]">
+                      <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
                         {hasPermission('leaveRules', 'bulkDelete') && (
-                          <TableData className="pl-8 text-[#4A4949] text-xs capitalize">
+                          <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#f2f2f2]">
                             <MultiSelectCheckbox
                               checked={multiSelect.isSelected(item)}
                               onCheckedChange={() => multiSelect.toggleItem(item)}
@@ -387,7 +387,7 @@ const LeaveNoticeRule = () => {
                         </TableData>
 
                         {hasAnyActionPermission && (
-                          <TableData className="pr-8 p-2">
+                          <TableData className="pr-8 p-2 sticky right-0 bg-white group-hover:bg-[#f2f2f2]">
                             <div className="flex w-full justify-end gap-2 md:flex-col lg:flex-row">
                               {hasPermission('leaveRules', 'update') && (
                                 <Button

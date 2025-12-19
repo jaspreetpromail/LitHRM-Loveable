@@ -25,3 +25,31 @@ export interface ITransaction {
   pageSize: number;
   pageNo: number;
 }
+
+
+
+export interface IBillingDetail {
+  summary: BillingSummary;
+  subscriptions: Subscription[];
+}
+
+export interface BillingSummary {
+  totalSpentThisYear: number;
+  invoicesThisYear: number;
+  pendingInvoices: number;
+  nextPaymentAmount: number;
+  nextPaymentDue: string; 
+  activeSubscriptions: number;
+  paymentStatusText: string;
+}
+
+export interface Subscription {
+  name: string;
+  status: "active" | "inactive" | "cancelled";
+  expiresOn: string;
+  amount: number;
+  interval: "month" | "year";
+  users: number;
+  cancelledOn: string | null;
+}
+

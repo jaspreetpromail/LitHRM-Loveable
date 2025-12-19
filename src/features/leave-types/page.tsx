@@ -159,7 +159,7 @@ const LeaveTypes = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('leaveTypes', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-20">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
@@ -172,7 +172,7 @@ const LeaveTypes = () => {
                 <TableHeader className="min-w-20">Short Leave</TableHeader>
                 <TableHeader className="min-w-20">No Leave Date</TableHeader>
                 <TableHeader className="min-w-20">Allowed On Past Date</TableHeader>
-                {hasAnyActionPermission && <TableHeader className="min-w-20 text-end pr-8">Actions</TableHeader>}
+                {hasAnyActionPermission && <TableHeader className="min-w-20 text-end pr-8 sticky right-0 bg-white">Actions</TableHeader>}
               </TableRow>
             </TableHead>
 
@@ -188,9 +188,9 @@ const LeaveTypes = () => {
               ) : (
                 items?.map((item) => {
                   return (
-                    <TableRow key={item.id} className="hover:bg-[#F2F2F2]">
+                    <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
                       {hasPermission('leaveTypes', 'bulkDelete') && (
-                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize">
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
                           <MultiSelectCheckbox
                             checked={multiSelect.isSelected(item)}
                             onCheckedChange={() => multiSelect.toggleItem(item)}
@@ -217,7 +217,7 @@ const LeaveTypes = () => {
                         {item?.isAllowedOnPastDate ? 'YES' : 'NO'}
                       </TableData>
                       {hasAnyActionPermission && (
-                        <TableData className="pr-8 p-2">
+                        <TableData className="pr-8 p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
                           <div className="flex gap-2 justify-end pr-3">
                             {hasPermission('leaveTypes', 'update') && (
                               <Button

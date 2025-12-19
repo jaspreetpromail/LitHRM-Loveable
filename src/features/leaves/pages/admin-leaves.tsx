@@ -13,9 +13,10 @@ import { STATUS_LEAVES } from '@/constants/select-options';
 import Container from '@/features/layouts/container';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
+import Pagination from '@/features/shared/pagination';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useAuthStore, useDialogStore, useLeaveStore, useSidebarStore } from '@/stores';
+import { useAuthStore, useDialogStore, useLeaveStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
@@ -30,7 +31,6 @@ import EmployeeLeaveDetails from '../components/employee-leave-detail';
 import LeaveAction from '../components/leave-action';
 import LeaveLogs from '../components/leave-logs';
 import { useActionStore } from '../components/toggle-store';
-import Pagination from '@/features/shared/pagination';
 
 const AdminLeaves = () => {
   const user = useAuthStore((store) => store.user);
@@ -281,12 +281,12 @@ const AdminLeaves = () => {
           </div>
         )}
 
-        <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+        <div className="no-scrollbar h-full w-full overflow-x-auto overflow-y-hidden rounded-b-xl">
           <Table className={cn('w-full hxl:w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('leaves', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-20">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                     <MultiSelectCheckbox
                       checked={multiSelect.isAllSelected}
                       onCheckedChange={multiSelect.toggleAll}
@@ -308,7 +308,7 @@ const AdminLeaves = () => {
                     />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-32 text-end pr-8">Action</TableHeader>
+                <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">Action</TableHeader>
               </TableRow>
             </TableHead>
 
@@ -324,9 +324,9 @@ const AdminLeaves = () => {
               ) : (
                 entities?.map((leave) => {
                   return (
-                    <TableRow key={leave.id} onClick={() => openLeave(leave)} className="hover:bg-[#F2F2F2]">
+                    <TableRow key={leave.id} onClick={() => openLeave(leave)} className="hover:bg-[#F2F2F2] group">
                       {hasPermission('leaves', 'bulkDelete') && (
-                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize">
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
                           <MultiSelectCheckbox
                             checked={multiSelect.isSelected(leave)}
                             onCheckedChange={() => multiSelect.toggleItem(leave)}
@@ -427,7 +427,7 @@ const AdminLeaves = () => {
                       )}
 
                       {action === 'pending' && (
-                        <TableData className="text-[#4A4949] text-xs flex items-end justify-end pr-10">
+                        <TableData className="text-[#4A4949] text-xs flex items-end justify-end pr-10 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
                           <DropdownMenu>
                             <DropdownMenuTrigger className="focus:outline-none">
                               <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
@@ -487,7 +487,7 @@ const AdminLeaves = () => {
                         </TableData>
                       )}
                       {action === 'actioned' && (
-                        <TableData className="text-[#4A4949] text-xs flex items-end justify-end pr-10">
+                        <TableData className="text-[#4A4949] text-xs flex items-end justify-end pr-10 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
                           <DropdownMenu>
                             <DropdownMenuTrigger className="focus:outline-none">
                               <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />

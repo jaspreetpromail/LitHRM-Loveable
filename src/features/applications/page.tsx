@@ -159,7 +159,7 @@ const Applications = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('applications', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-20">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
@@ -169,7 +169,7 @@ const Applications = () => {
                 <TableHeader className="min-w-40">Applied Date</TableHeader>
                 <TableHeader className="min-w-40">Resume</TableHeader>
                 <TableHeader className="min-w-40">Status</TableHeader>
-                {hasAnyActionPermission && <TableHeader className="min-w-32 text-end pr-8">Actions</TableHeader>}
+                {hasAnyActionPermission && <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">Actions</TableHeader>}
               </TableRow>
             </TableHead>
 
@@ -185,9 +185,9 @@ const Applications = () => {
               ) : (
                 items?.map((item) => {
                   return (
-                    <TableRow key={item.id} className="hover:bg-[#F2F2F2]">
+                    <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
                       {hasPermission('applications', 'bulkDelete') && (
-                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize">
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#f2f2f2]">
                           <MultiSelectCheckbox
                             checked={multiSelect.isSelected(item)}
                             onCheckedChange={() => multiSelect.toggleItem(item)}
@@ -220,7 +220,7 @@ const Applications = () => {
                       </TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.status || '--'}</TableData>
                       {hasAnyActionPermission && (
-                        <TableData className="p-2">
+                        <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#f2f2f2]">
                           <div className="flex gap-2 justify-end pr-5">
                             {hasPermission('applications', 'get') && (
                               <Button size={'sm'} onClick={() => navigate(Paths.APPLICATIONS + '/' + item?.id)}>

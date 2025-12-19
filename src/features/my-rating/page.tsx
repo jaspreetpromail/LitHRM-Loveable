@@ -186,7 +186,7 @@ const AdminMyRating = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('assignedRatings', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-20">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
@@ -194,7 +194,7 @@ const AdminMyRating = () => {
                 <TableHeader className="min-w-32">Designation</TableHeader>
                 <TableHeader className="min-w-32">Current Rating</TableHeader>
                 <TableHeader className="min-w-32">Comments</TableHeader>
-                {hasAnyActionPermission && <TableHeader className="min-w-32 text-end pr-8">Action</TableHeader>}
+                {hasAnyActionPermission && <TableHeader className="min-w-20 text-end pr-8 sticky right-0 bg-white">Action</TableHeader>}
               </TableRow>
             </TableHead>
 
@@ -212,11 +212,11 @@ const AdminMyRating = () => {
                   return (
                     <TableRow
                       key={item.id}
-                      className="hover:bg-[#F2F2F2]"
+                      className="hover:bg-[#F2F2F2] group"
                       onClick={() => onDialogChange('e-rating-details', true, item?.id)}
                     >
                       {hasPermission('assignedRatings', 'bulkDelete') && (
-                        <TableData className="pl-8 text-[#4A4949] text-xs">
+                        <TableData className="pl-8 text-[#4A4949] text-xs sticky left-0 bg-white group-hover:bg-[#f2f2f2]">
                           <MultiSelectCheckbox
                             checked={multiSelect.isSelected(item)}
                             onCheckedChange={() => multiSelect.toggleItem(item)}
@@ -257,7 +257,7 @@ const AdminMyRating = () => {
                       </TableData>
 
                       {hasAnyActionPermission && (
-                        <TableData className="text-[#4A4949] text-xs p-2 text-end">
+                        <TableData className="text-[#4A4949] text-xs p-2 text-end sticky right-0 bg-white group-hover:bg-[#f2f2f2]">
                           <div className="pr-5">
                             {hasPermission('assignedRatings', 'delete') && (
                               <Button

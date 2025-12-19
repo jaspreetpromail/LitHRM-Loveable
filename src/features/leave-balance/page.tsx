@@ -11,7 +11,7 @@ import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useDialogStore, useLeaveBalanceStore, useLeaveTypeStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useLeaveBalanceStore, useLeaveTypeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ILeaveBalance, ILeaveType } from '@/types/leave-management';
 import cn from '@/utils/cn';
@@ -204,7 +204,7 @@ const AdminLeaveBalance = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('leaveBalances', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-20">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                     <MultiSelectCheckbox
                       checked={multiSelect.isAllSelected}
                       onCheckedChange={multiSelect.toggleAll}
@@ -219,7 +219,7 @@ const AdminLeaveBalance = () => {
                 <TableHeader className="min-w-32">Valid From</TableHeader>
                 <TableHeader className="min-w-32">Valid To</TableHeader>
                 {hasAnyActionPermission && (
-                  <TableHeader className="min-w-32 text-end pr-8">
+                  <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">
                     Actions
                   </TableHeader>
                 )}
@@ -239,9 +239,9 @@ const AdminLeaveBalance = () => {
               ) : (
                 items?.map((item) => {
                   return (
-                    <TableRow key={item.id} onClick={() => leaveBalanceDetail(item)} className="hover:bg-[#F2F2F2]">
+                    <TableRow key={item.id} onClick={() => leaveBalanceDetail(item)} className="hover:bg-[#F2F2F2] group">
                       {hasPermission('leaveBalances', 'bulkDelete') && (
-                        <TableData className="text-[#4A4949] text-xs pl-8">
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
                           <MultiSelectCheckbox
                             checked={multiSelect.isSelected(item)}
                             onCheckedChange={() => multiSelect.toggleItem(item)}
@@ -291,7 +291,7 @@ const AdminLeaveBalance = () => {
                           </Typography>
                         </div></TableData>
                       {hasAnyActionPermission && (
-                        <TableData className="pr-8 p-2">
+                        <TableData className="pr-8 p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
                           <div className="flex gap-2 justify-end pr-3">
                             {hasPermission('leaveBalances', 'update') && (
                               <Button

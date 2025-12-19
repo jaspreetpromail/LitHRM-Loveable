@@ -4,6 +4,7 @@ import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,6 +27,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
+import Container from '../layouts/container';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
@@ -34,9 +36,6 @@ import BulkDeleteSalary from './components/bulk-delete';
 import BulkUpdateSalary from './components/bulk-edit';
 import DeleteSalary from './components/delete';
 import SalaryDetail from './components/salary-detail';
-import Container from '../layouts/container';
-import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
-import { Trash } from 'lucide-react';
 
 const SALARY_STATUS_NEW = [...SALARY_STATUS, { label: 'All', value: 'all' }];
 
@@ -193,7 +192,7 @@ const Salary = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('salaries', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-20">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
 
                     <MultiSelectCheckbox
                       checked={multiSelect.isAllSelected}
@@ -207,7 +206,7 @@ const Salary = () => {
                 <TableHeader className="min-w-32">Deduction Amount</TableHeader>
                 <TableHeader className="min-w-32">Net Amount</TableHeader>
                 <TableHeader className="min-w-32">Status</TableHeader>
-                {hasAnyActionPermission && <TableHeader className="min-w-32 text-end pr-8">Actions</TableHeader>}
+                {hasAnyActionPermission && <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">Actions</TableHeader>}
 
               </TableRow>
             </TableHead>
@@ -224,9 +223,9 @@ const Salary = () => {
               ) : (
                 entities?.map((salary: ISalary) => {
                   return (
-                    <TableRow key={salary.id} onClick={() => salaryDetail(salary)} className="hover:bg-[#F2F2F2]">
+                    <TableRow key={salary.id} onClick={() => salaryDetail(salary)} className="hover:bg-[#F2F2F2] group">
                       {hasPermission('salaries', 'bulkDelete') && (
-                        <TableData className="pl-8 text-[#4A4949] text-xs">
+                        <TableData className="pl-8 text-[#4A4949] text-xs sticky left-0 bg-white group-hover:bg-[#f2f2f2]">
                           <MultiSelectCheckbox
                             checked={multiSelect.isSelected(salary)}
                             onCheckedChange={() => multiSelect.toggleItem(salary)}
@@ -289,7 +288,7 @@ const Salary = () => {
                       </TableData>
 
                       {hasAnyActionPermission && (
-                        <TableData className="text-[#4A4949] text-xs text-end pr-3">
+                        <TableData className="text-[#4A4949] text-xs text-end pr-3 sticky right-0 bg-white group-hover:bg-[#f2f2f2]">
                           {hasPermission('salaries', 'update') && (
                             <Button
                               size="sm"

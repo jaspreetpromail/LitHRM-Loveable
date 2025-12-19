@@ -219,13 +219,12 @@ const AdminAttendance = () => {
           </div>
         )}
 
-
-        <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+        <div className="no-scrollbar h-full w-full overflow-x-auto overflow-y-hidden rounded-b-xl">
           <Table className={cn('w-full hxl:w-full', loading && 'w-full', items?.length <= 0 && 'w-full')}>
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('attendances', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-20">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                     <MultiSelectCheckbox
                       checked={multiSelect.isAllSelected}
                       onCheckedChange={multiSelect.toggleAll}
@@ -238,7 +237,7 @@ const AdminAttendance = () => {
                 <TableHeader className="min-w-32">Check-out</TableHeader>
                 <TableHeader className="min-w-32">Total Hours</TableHeader>
                 <TableHeader className="min-w-32">Status</TableHeader>
-                <TableHeader className="min-w-32 flex justify-end pr-8">Actions</TableHeader>
+                <TableHeader className="min-w-32 flex justify-end pr-8 sticky right-0 bg-white">Actions</TableHeader>
               </TableRow>
             </TableHead>
 
@@ -254,9 +253,9 @@ const AdminAttendance = () => {
               ) : (
                 items?.map((item, index) => {
                   return (
-                    <TableRow key={index} className="hover:bg-[#F2F2F2]">
+                    <TableRow key={index} className="hover:bg-[#F2F2F2] group">
                       {hasPermission('attendances', 'bulkDelete') && (
-                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize">
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
                           <MultiSelectCheckbox
                             checked={multiSelect.isSelected(item)}
                             onCheckedChange={() => multiSelect.toggleItem(item)}
@@ -298,7 +297,7 @@ const AdminAttendance = () => {
                         <Typography variant="table">{item.status}</Typography>
                       </TableData>
 
-                      <TableData className="text-[#4A4949] text-xs pr-6">
+                      <TableData className="text-[#4A4949] text-xs pr-6 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
                         <div className="flex justify-end gap-4">
                           {hasPermission('attendances', 'update') && (
                             <Button
