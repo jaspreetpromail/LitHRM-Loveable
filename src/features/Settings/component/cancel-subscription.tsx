@@ -18,7 +18,7 @@ interface CancelSubscriptionProps {
 
 const Schema = z.object({
   reason: z.string().min(1, 'Reason is required'),
-});
+}); 
 
 export type CancelSubscriptionTypes = z.TypeOf<typeof Schema>;
 

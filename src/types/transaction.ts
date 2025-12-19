@@ -42,6 +42,23 @@ export interface ICancelSubscription {
   success?: boolean;
 }
 
+export interface IPauseSubscriptionPayload {
+  resumeDate?: string;
+}
+
+export interface IPauseSubscription {
+  message?: string;
+  success?: boolean;
+  pausedUntil?: string;
+}
+
+export interface IReactivateSubscriptionPayload {}
+
+export interface IReactivateSubscription {
+  message?: string;
+  success?: boolean;
+}
+
 export interface BillingSummary {
   totalSpentThisYear: number;
   invoicesThisYear: number;

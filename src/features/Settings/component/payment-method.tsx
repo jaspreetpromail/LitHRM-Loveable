@@ -14,19 +14,20 @@ import {
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import { get, search, update } from '@/http/generic-api';
 import { useDialogStore, usePaymentStore } from '@/stores';
-import { IBillingDetail, ICancelSubscription, ICancelSubscriptionPayload, ITransaction } from '@/types/transaction';
+import { IBillingDetail, IReactivateSubscription, IReactivateSubscriptionPayload, ITransaction } from '@/types/transaction';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { Building2, CalendarIcon, CheckCircle2, CreditCard, FileText, HomeIcon, MailIcon, UserIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import CancelSubscription from './cancel-subscription';
+import PauseSubscription from './pause-subscription';
 
 const PaymentMethodTab = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [billingDetail, setBillingDetails] = useState<IBillingDetail | null>(null);
   const { onDialogChange, dialogs } = useDialogStore();
-
+    const [reactivateId, setReactivateId] = useState<string | null>(null);
   const {
     filters,
     setEntities,
@@ -58,6 +59,28 @@ const PaymentMethodTab = () => {
       setLoading(false);
     }
   };
+
+  const handleReactivate = async (subscriptionId?: string) => {
+    if (!subscriptionId || reactivateId === subscriptionId) {
+      toast.error('No subscription found');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setReactivateId(subscriptionId);
+      await update<IReactivateSubscriptionPayload, IReactivateSubscription>('subscriptions/reactivate', subscriptionId, {});
+      toast.success('Subscription reactivated successfully');
+      fetchSubscriptions();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    } finally {
+      setReactivateId(null);
+      setLoading(false);
+    }
+  };
+
+
 
   useEffect(() => {
     fetch();
@@ -163,37 +186,42 @@ const PaymentMethodTab = () => {
       ) : (
         billingDetail?.subscriptions?.map((subscription, index) => {
           const normalizedStatus = subscription.status?.toLowerCase();
-          const statusVariant = normalizedStatus === 'active' ? 'green' : 'red';
-          const buttonLabel = normalizedStatus === 'cancelled'
-            ? 'Reactivate'
-            : normalizedStatus === 'active'
-              ? 'Manage Plan'
-              : 'Update Subscription';
-
+          const statusVariant = normalizedStatus === 'active'
+            ? 'green'
+            : normalizedStatus === 'paused'
+              ? 'yellow'
+              : 'red';
           return (
             <Card key={`${subscription.name}-${index}`} className="mb-6 relative">
-              <div className="absolute right-4 top-4">
-                <DropdownMenu>
-                  <DropdownMenuTrigger>
-                    <img src="/images/options.svg" className="w-4 h-4" alt="menu" />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem
-                      className="text-xs"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDialogChange('cancel-subscription', true, { id: subscription?.id });
-                      }}
-                    >
-                      Cancel Subscription
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      className="text-xs">
-                     Pause
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
+              {normalizedStatus !== 'cancelled' && (
+                <div className="absolute right-4 top-4">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger>
+                      <img src="/images/options.svg" className="w-4 h-4" alt="menu" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        className="text-xs"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDialogChange('cancel-subscription', true, { id: subscription?.id });
+                        }}
+                      >
+                        Cancel Subscription
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        className="text-xs"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDialogChange('pause-subscription', true, { id: subscription?.id });
+                        }}
+                      >
+                        Pause
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              )}
               <div>
                 <div className="flex">
                   <div className="bg-primary/10 m-4 h-12 w-12 rounded-lg flex items-center justify-center">
@@ -208,7 +236,9 @@ const PaymentMethodTab = () => {
                         variant="table"
                         className={`font-semibold px-4 py-1 rounded-full ${statusVariant === 'green'
                             ? 'text-green-500 bg-green-50'
-                            : 'text-red-500 bg-red-50'
+                            : statusVariant === 'yellow'
+                              ? 'text-yellow-600 bg-yellow-50'
+                              : 'text-red-500 bg-red-50'
                           }`}
                       >
                         {subscription?.status}
@@ -236,14 +266,15 @@ const PaymentMethodTab = () => {
                     )}
                   </CardContent>
                 </div>
-                <LoadingButton
-                  className={`${normalizedStatus === 'cancelled'
-                    ? 'bg-primary text-white'
-                    : 'bg-gray-100 text-black hover:bg-gray-200'
-                    } border mx-4 mb-4 transition-colors`}
-                >
-                  {buttonLabel}
-                </LoadingButton>
+                {normalizedStatus === 'paused' && (
+                  <LoadingButton
+                    className="border mx-4 mb-4 transition-colors"
+                    onClick={() => handleReactivate(subscription?.id)}
+                    isLoading={loading && reactivateId === subscription?.id}
+                  >
+                    Reactivate
+                  </LoadingButton>
+                )}
               </div>
             </Card>
           );
@@ -257,7 +288,7 @@ const PaymentMethodTab = () => {
             <Typography variant="body" className="font-semibold p-4 pt-4">
               Paymont methods for your team: personal
             </Typography>
-            <LoadingButton className="text-black bg-gray-100 border mx-6 mb-4 mt-4">+ Add Methodddd</LoadingButton>
+            <LoadingButton className="text-black bg-gray-100 border mx-6 mb-4 mt-4">+ Add Method</LoadingButton>
           </div>
           <CardContent className="space-y-4 py-0">
             <div className="rounded-lg border p-4">
@@ -433,6 +464,7 @@ const PaymentMethodTab = () => {
         </Table>
       </div>
         {dialogs['cancel-subscription'] && <CancelSubscription refetch={fetchSubscriptions} dialogKey="cancel-subscription" />}
+        {dialogs['pause-subscription'] && <PauseSubscription refetch={fetchSubscriptions} dialogKey="pause-subscription" />}
     </div>
   );
 };
