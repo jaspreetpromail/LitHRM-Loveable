@@ -1,10 +1,11 @@
 import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
-import { Typography } from '@/components/common/typography';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Button } from '@/components/ui/button';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useDialogStore, useSidebarStore, useWorkShiftStore } from '@/stores';
+import { useDialogStore, useWorkShiftStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IWorkShift } from '@/types/work-shift';
 import cn from '@/utils/cn';
@@ -12,14 +13,12 @@ import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
+import Container from '../layouts/container';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEditWorkShift from './components/add-edit-workShift';
 import DeleteWorkShift from './components/delete-work-shift';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
-import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
-import Container from '../layouts/container';
 
 const WorkShift = () => {
   const { onDialogChange, dialogs } = useDialogStore();
@@ -38,7 +37,7 @@ const WorkShift = () => {
     setPageSize,
     isNextDisabled,
     isPrevDisabled,
-    reset
+    reset,
   } = useWorkShiftStore();
   const multiSelect = useMultiSelect(entities);
 
@@ -176,35 +175,17 @@ const WorkShift = () => {
                       <TableData className="text-[#4A4949] text-xs">
                         {item.isDefault ? 'All' : item.department?.name}
                       </TableData>
-                      <TableData className="text-[#4A4949] text-xs">
-                        {item.startTime}
-                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item.startTime}</TableData>
 
-                      <TableData className="text-[#4A4949] text-xs">
-                        {item.endTime}
-                      </TableData>
-                      <TableData className="text-[#4A4949] text-xs">
-                        {item.monday}
-                      </TableData>
-                      <TableData className="text-[#4A4949] text-xs">
-                        {item.tuesday}
-                      </TableData>
-                      <TableData className="text-[#4A4949] text-xs">
-                        {item.wednesday}
-                      </TableData>
-                      <TableData className="text-[#4A4949] text-xs">
-                        {item.thursday}
-                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item.endTime}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item.monday}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item.tuesday}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item.wednesday}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item.thursday}</TableData>
 
-                      <TableData className="text-[#4A4949] text-xs">
-                        {item.friday}
-                      </TableData>
-                      <TableData className="text-[#4A4949] text-xs">
-                        {item.saturday}
-                      </TableData>
-                      <TableData className="text-[#4A4949] text-xs">
-                        {item.sunday}
-                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item.friday}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item.saturday}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item.sunday}</TableData>
                       {showActionColumn && (
                         <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#f2f2f2]">
                           <div className="flex justify-end gap-2 pr-5">
@@ -246,7 +227,6 @@ const WorkShift = () => {
             </TableBody>
           </Table>
         </div>
-
       </Container>
 
       <Pagination

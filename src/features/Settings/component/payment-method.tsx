@@ -12,9 +12,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
-import { get, search } from '@/http/generic-api';
+import { get, search, update } from '@/http/generic-api';
 import { usePaymentStore } from '@/stores';
-import { IBillingDetail, ITransaction } from '@/types/transaction';
+import { IBillingDetail, ICancelSubscription, ICancelSubscriptionPayload, ITransaction } from '@/types/transaction';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { Building2, CalendarIcon, CheckCircle2, CreditCard, FileText, HomeIcon, MailIcon, UserIcon } from 'lucide-react';
@@ -23,7 +23,8 @@ import toast from 'react-hot-toast';
 
 const PaymentMethodTab = () => {
   const [loading, setLoading] = useState<boolean>(false);
- const [billingDetail, setBillingDetails] = useState<IBillingDetail | null>(null);
+  const [billingDetail, setBillingDetails] = useState<IBillingDetail | null>(null);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
 
   const {
     filters,
@@ -45,20 +46,32 @@ const PaymentMethodTab = () => {
     }
   };
 
-const fetchSubscriptions = async () => {
-  try {
-    setLoading(true);
+  const fetchSubscriptions = async () => {
+    try {
+      setLoading(true);
 
-    const response = await get<IBillingDetail>(
-      "/subscriptions/get/details",
-    );
-    setBillingDetails(response);
-  } catch (error) {
-    toast.error(error instanceof Error ? error.message : String(error));
-  } finally {
-    setLoading(false);
-  }
-};
+      const response = await get<IBillingDetail>('/subscriptions/get/details');
+      setBillingDetails(response);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCancelSubscription = async (subscriptionId: string) => {
+    if (!subscriptionId || cancellingId === subscriptionId) return;
+    try {
+      setCancellingId(subscriptionId);
+      await update<ICancelSubscriptionPayload, ICancelSubscription>('subscriptions/cancel', subscriptionId, {});
+      toast.success('Subscription cancelled successfully');
+      await fetchSubscriptions();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    } finally {
+      setCancellingId(null);
+    }
+  };
 
   useEffect(() => {
     fetch();
@@ -179,7 +192,16 @@ const fetchSubscriptions = async () => {
                     <img src="/images/options.svg" className="w-4 h-4" alt="menu" />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem className="text-xs">Cancel Subscription</DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="text-xs"
+                      disabled={normalizedStatus === 'cancelled' || cancellingId === subscription.id}
+                      onSelect={(event) => {
+                        event.preventDefault();
+                        handleCancelSubscription(subscription.id);
+                      }}
+                    >
+                      {cancellingId === subscription.id ? 'Cancelling...' : 'Cancel Subscription'}
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
