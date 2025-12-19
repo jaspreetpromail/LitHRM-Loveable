@@ -1,24 +1,24 @@
+import DebouncedSearchInput from '@/components/common/debounced-input';
+import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
+import SEO from '@/components/common/seo';
 import { Button } from '@/components/ui/button';
+import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
 import { useDepartmentsStore, useDialogStore, useSidebarStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IDepartment } from '@/types/department';
 import cn from '@/utils/cn';
+import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
+import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddDepartment from './components/add-department';
-import EditDepartment from './components/edit-department';
-import DebouncedSearchInput from '@/components/common/debounced-input';
 import DeleteDepartment from './components/delete-department';
-import Loader from '@/components/common/loaders/loader';
-import EntitiesNotFound from '../shared/entities-not-found';
-import { Edit, Trash } from 'lucide-react';
-import SEO from '@/components/common/seo';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
-import useMultiSelect from '@/hooks/useMultiSelect';
-import toast from 'react-hot-toast';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
-import { IDepartment } from '@/types/department';
+import EditDepartment from './components/edit-department';
 
 const Department = () => {
   const { onDialogChange, dialogs } = useDialogStore();
@@ -41,11 +41,10 @@ const Department = () => {
   } = useDepartmentsStore();
 
   const multiSelect = useMultiSelect(items);
-  const [isLoading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
 
   const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
-      toast.error('No department selected');
       return;
     }
     const Ids = multiSelect.getSelectedKeys() as string[];
@@ -63,8 +62,7 @@ const Department = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete department');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

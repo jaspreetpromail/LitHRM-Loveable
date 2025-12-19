@@ -13,18 +13,19 @@ import {
 } from '@/components/ui/dropdown-menu';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import { get, search, update } from '@/http/generic-api';
-import { usePaymentStore } from '@/stores';
+import { useDialogStore, usePaymentStore } from '@/stores';
 import { IBillingDetail, ICancelSubscription, ICancelSubscriptionPayload, ITransaction } from '@/types/transaction';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { Building2, CalendarIcon, CheckCircle2, CreditCard, FileText, HomeIcon, MailIcon, UserIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
+import CancelSubscription from './cancel-subscription';
 
 const PaymentMethodTab = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [billingDetail, setBillingDetails] = useState<IBillingDetail | null>(null);
-  const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const { onDialogChange, dialogs } = useDialogStore();
 
   const {
     filters,
@@ -49,7 +50,6 @@ const PaymentMethodTab = () => {
   const fetchSubscriptions = async () => {
     try {
       setLoading(true);
-
       const response = await get<IBillingDetail>('/subscriptions/get/details');
       setBillingDetails(response);
     } catch (error) {
@@ -59,25 +59,11 @@ const PaymentMethodTab = () => {
     }
   };
 
-  const handleCancelSubscription = async (subscriptionId: string) => {
-    if (!subscriptionId || cancellingId === subscriptionId) return;
-    try {
-      setCancellingId(subscriptionId);
-      await update<ICancelSubscriptionPayload, ICancelSubscription>('subscriptions/cancel', subscriptionId, {});
-      toast.success('Subscription cancelled successfully');
-      await fetchSubscriptions();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
-    } finally {
-      setCancellingId(null);
-    }
-  };
-
   useEffect(() => {
     fetch();
   }, [pageNo, pageSize]);
 
-   useEffect(() => {
+  useEffect(() => {
     fetchSubscriptions();
   }, []);
 
@@ -194,13 +180,16 @@ const PaymentMethodTab = () => {
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem
                       className="text-xs"
-                      disabled={normalizedStatus === 'cancelled' || cancellingId === subscription.id}
-                      onSelect={(event) => {
-                        event.preventDefault();
-                        handleCancelSubscription(subscription.id);
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDialogChange('cancel-subscription', true, { id: subscription?.id });
                       }}
                     >
-                      {cancellingId === subscription.id ? 'Cancelling...' : 'Cancel Subscription'}
+                      Cancel Subscription
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="text-xs">
+                     Pause
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -217,11 +206,10 @@ const PaymentMethodTab = () => {
                       </Typography>
                       <Typography
                         variant="table"
-                        className={`font-semibold px-4 py-1 rounded-full ${
-                          statusVariant === 'green'
+                        className={`font-semibold px-4 py-1 rounded-full ${statusVariant === 'green'
                             ? 'text-green-500 bg-green-50'
                             : 'text-red-500 bg-red-50'
-                        }`}
+                          }`}
                       >
                         {subscription?.status}
                       </Typography>
@@ -444,6 +432,7 @@ const PaymentMethodTab = () => {
           </TableBody>
         </Table>
       </div>
+        {dialogs['cancel-subscription'] && <CancelSubscription refetch={fetchSubscriptions} dialogKey="cancel-subscription" />}
     </div>
   );
 };
