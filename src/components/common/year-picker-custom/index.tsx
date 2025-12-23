@@ -74,8 +74,8 @@ const YearPickerCustom: React.FC<YearPickerProps> = ({
         <YearCalender
           selectedYear={year}
           onSelect={handleYearChange}
-          minYear={new Date().getFullYear() - 2}
-          maxYear={new Date().getFullYear()}
+          minYear={2024}
+          maxYear={2029}
         />
       </PopoverContent>
     </Popover>

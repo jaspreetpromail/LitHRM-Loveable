@@ -19,6 +19,8 @@ import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
 import AddEditEvent from './components/add-edit-event';
 import DeleteEvent from './components/delete-event';
+import DebouncedSearchInput from '@/components/common/debounced-input';
+import YearPickerCustom from '@/components/common/year-picker-custom';
 
 const AdminCalendar = () => {
   const { expanded } = useSidebarStore();
@@ -31,6 +33,7 @@ const AdminCalendar = () => {
     pageNo,
     pageSize,
     filters,
+    setFilters,
     setEntities,
     totalRecords,
     setPageNumber,
@@ -67,15 +70,20 @@ const AdminCalendar = () => {
     }
   };
 
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No Item selected');
-  //     return;
-  //   }
+  const onYearChange = (value?: number) => {
+    handleFilterChange('year', value);
+  };
 
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
+  const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
+      if (value === 'all') {
+        setFilters({ ...filters });
+      } else {
+        setFilters({ ...filters, [key]: value });
+      }
+    }
+  };
+
 
   const fetch = async () => {
     try {
@@ -116,6 +124,20 @@ const AdminCalendar = () => {
       <SEO title="Calendar | Bteam" description="Calendar page for Bteam" name="Bteam" type="webapp" />
       {multiSelect.selectedCount === 0 && (
         <div className="flex justify-end items-center gap-4 rounded-t-md px-4 h-16 bg-[#E3E5E7]">
+          <DebouncedSearchInput
+          className="w-full md:max-w-96"
+          onSearch={(value) => handleFilterChange('search', value)}
+          value={filters?.search}
+          placeholder="Search..."
+        />
+        <div className="flex gap-4 w-full flex-col sm:flex-row">
+          <YearPickerCustom
+            className="lg:w-max w-full justify-between"
+            initialState={filters?.year ?? new Date().getFullYear()}
+            resetTrigger={() => onYearChange(undefined)}
+            callback={(data) => onYearChange(data)}
+          />
+        </div>
           {hasPermission('holidays', 'create') && (
             <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-event', true)}>
               + Add Event
@@ -166,7 +188,7 @@ const AdminCalendar = () => {
                   <tr key={item.id} className=" hover:bg-[#F2F2F2]">
                     {hasPermission('holidays', 'bulkDelete') && (
                       <td className="pl-5 p-2">
-                        <MultiSelectCheckbox 
+                        <MultiSelectCheckbox
                           checked={multiSelect.isSelected(item)}
                           onCheckedChange={() => multiSelect.toggleItem(item)}
                         />
