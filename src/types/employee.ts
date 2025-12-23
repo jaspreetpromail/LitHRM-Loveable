@@ -277,11 +277,6 @@ export interface IAddEmployee {
   profile: IProfile;
 }
 
-export interface IAddDepartment {
-  name: string;
-  organization: string;
-}
-
 export interface IAddAttendance {
   startTime: string;
   endTime: string;
@@ -348,12 +343,6 @@ export interface IAddEmployeeRating {
   ratingToId: string;
 }
 
-export interface IAddDesignation {
-  name?: string;
-  description?: string;
-  organization?: string;
-}
-
 export interface ICreateLeave {
   fromDate?: string | Date;
   toDate?: string | Date;
@@ -376,18 +365,8 @@ export interface IAddValue {
   organization?: string;
 }
 
-export interface IEditDepartment {
-  name?: string;
-  description?: string;
-}
-
 export interface IEditCategories {
   name?: string;
-}
-
-export interface IEditDesignation {
-  name?: string;
-  description?: string;
 }
 
 export interface IEditFactor {

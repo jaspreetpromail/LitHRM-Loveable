@@ -141,11 +141,6 @@ export interface IRatings {
   ratingValueId: string;
 }
 
-export interface IDesignation {
-  id: string;
-  name: string;
-  description: string;
-}
 export interface IRDesignation {
   id: string;
   name: string;

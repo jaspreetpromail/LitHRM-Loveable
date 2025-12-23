@@ -28,6 +28,8 @@ import useMultiSelect from '@/hooks/useMultiSelect';
 import toast from 'react-hot-toast';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import { IDepartment } from '@/types/department';
+import { IDesignation } from '@/types/designation';
+import { ServerPageModel } from '@/http/contracts';
 
 const RatingManagement = () => {
   const { onDialogChange, dialogs } = useDialogStore();
@@ -91,7 +93,7 @@ const RatingManagement = () => {
         return;
       }
       setLoading(true);
-      const response = await get<any>('designations', {
+      const response = await get<ServerPageModel<IDesignation>>('designations', {
         serverPageInput: {
           serverPaging: false,
           query: { departmentId: id },

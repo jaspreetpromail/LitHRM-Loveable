@@ -5,6 +5,7 @@ import SelectField from '@/components/form/select-field';
 import { Form } from '@/components/ui/form';
 import { EMPLOYEE_TYPE } from '@/constants/select-options';
 import { get, search } from '@/http/generic-api';
+import { ServerPageModel } from '@/http/contracts';
 import { useDepartmentsStore, useDesignationOptionsStore, useEmployeeStore } from '@/stores';
 import { IEmployee } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -15,6 +16,7 @@ import { z } from 'zod';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 import TextField from '@/components/form/text-field';
 import { IDepartment } from '@/types/department';
+import { IDesignation } from '@/types/designation';
 
 const schema = z.object({
   employeeType: z.string().min(1, 'Employee Type is required'),
@@ -74,7 +76,7 @@ const OfficialInformation = () => {
 
   const fetchDesignation = async () => {
     try {
-      const response = await get<any>('designations', {
+      const response = await get<ServerPageModel<IDesignation>>('designations', {
         serverPageInput: {
           query: { departmentId: form.watch('departmentId') },
         },

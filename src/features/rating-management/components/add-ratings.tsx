@@ -3,6 +3,7 @@ import SelectField from '@/components/form/select-field';
 import MultiSelectTags from '@/components/form/tags-input/select-tag';
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
+import { ServerPageModel } from '@/http/contracts';
 import { create, get, search } from '@/http/generic-api';
 import {
   useAuthStore,
@@ -15,6 +16,7 @@ import {
 } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IDepartment } from '@/types/department';
+import { IDesignation } from '@/types/designation';
 import { IAddRatings, IRatingFactor, IRatings } from '@/types/employee';
 import {  IValue } from '@/types/leaves';
 import cn from '@/utils/cn';
@@ -128,7 +130,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
         return;
       }
       setLoading(true);
-      const response = await get<any>('designations', {
+      const response = await get<ServerPageModel<IDesignation>>('designations', {
         serverPageInput: {
           serverPaging: false,
           query: { departmentId: form.watch('departmentId') },
