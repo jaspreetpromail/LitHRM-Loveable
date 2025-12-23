@@ -10,7 +10,6 @@ import {
   useRatingManagementStore,
   useSidebarStore,
 } from '@/stores';
-import { IRatings } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
@@ -30,10 +29,12 @@ import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import { IDepartment } from '@/types/department';
 import { IDesignation } from '@/types/designation';
 import { ServerPageModel } from '@/http/contracts';
+import { IRatings } from '@/types/rating-management';
+import Container from '../layouts/container';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 
 const RatingManagement = () => {
   const { onDialogChange, dialogs } = useDialogStore();
-  const { expanded } = useSidebarStore();
   const {
     entities: items,
     pageNo,
@@ -69,8 +70,7 @@ const RatingManagement = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete rating management');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -103,7 +103,7 @@ const RatingManagement = () => {
         setDesignation(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -154,7 +154,7 @@ const RatingManagement = () => {
         setEntities(response);
       }
     } catch (error) {
-      console.log(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -174,7 +174,7 @@ const RatingManagement = () => {
         setDepartment(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -204,153 +204,149 @@ const RatingManagement = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Management | Bteam" description="Management page for Bteam" name="Bteam" type="webapp" />
-      {multiSelect.selectedCount === 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          <DebouncedSearchInput
-            className="w-full"
-            onSearch={(value) => handleFilterChange('search', value)}
-            value={filters?.search}
-            placeholder="Search..."
-          />
-          <FilterSelect
-            className="w-full"
-            placeholder="Filter By Department"
-            options={departmentOptions}
-            onChange={(value) => onDepSelectChange(value)}
-          />
-          {loading ? (
-            <LoadingSkeleton />
-          ) : (
+      <Container pagination={true}>
+        {multiSelect.selectedCount === 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+            <DebouncedSearchInput
+              className="w-full"
+              onSearch={(value) => handleFilterChange('search', value)}
+              value={filters?.search}
+              placeholder="Search..."
+            />
             <FilterSelect
               className="w-full"
-              disabled={!filters['departmentName'] || filters['departmentName'] === 'all'}
-              placeholder="Filter By Designation"
-              options={designationOptions}
-              onChange={(value) => handleFilterChange('designationId', value)}
+              placeholder="Filter By Department"
+              options={departmentOptions}
+              onChange={(value) => onDepSelectChange(value)}
             />
-          )}
-
-          <div className="flex justify-end w-full col-span-1 sm:col-span-1 md:col-span-1 lg:col-span-1 xl:col-span-1 items-end">
-            {hasPermission('departmentRatingFactors', 'create') && (
-              <Button variant="primary" className="w-max" onClick={() => addRatings()}>
-                + Add Ratings
-              </Button>
+            {loading ? (
+              <LoadingSkeleton />
+            ) : (
+              <FilterSelect
+                className="w-full"
+                disabled={!filters['departmentName'] || filters['departmentName'] === 'all'}
+                placeholder="Filter By Designation"
+                options={designationOptions}
+                onChange={(value) => handleFilterChange('designationId', value)}
+              />
             )}
+
+            <div className="flex justify-end w-full col-span-1 sm:col-span-1 md:col-span-1 lg:col-span-1 xl:col-span-1 items-end">
+              {hasPermission('departmentRatingFactors', 'create') && (
+                <Button variant="primary" className="w-max" onClick={() => addRatings()}>
+                  + Add Ratings
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
-      )}
-      {multiSelect.selectedCount > 0 && hasPermission('departmentRatingFactors', 'bulkDelete') && (
-        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Rating Management ({multiSelect.selectedCount})
-          </Button>
-        </div>
-      )}
-      <Fragment>
-        <div
-          className={cn(
-            'bg-white shadow-lg h-[calc(100dvh-350px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-            expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-          )}
-        >
-          <table className="md:w-full w-max text-left">
-            <thead className="text-basic text-xs">
-              <tr className="h-12 border-b">
+        )}
+        {multiSelect.selectedCount > 0 && hasPermission('departmentRatingFactors', 'bulkDelete') && (
+          <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+            <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+              Delete Selected Rating Management ({multiSelect.selectedCount})
+            </Button>
+          </div>
+        )}
+
+        <div className="no-scrollbar h-full w-full overflow-x-auto overflow-y-hidden rounded-b-xl">
+          <Table className={cn('w-full hxl:w-full', loading && 'w-full', items?.length <= 0 && 'w-full')}>
+            <TableHead>
+              <TableRow className="text-xs border-b h-12">
                 {hasPermission('departmentRatingFactors', 'bulkDelete') && (
-                  <th className="pl-5 font-thin">
+                  <TableHeader className="pl-8 min-w-32 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
-                  </th>
+                  </TableHeader>
                 )}
-                <th className="pl-10 font-thin">Factors</th>
-                <th className="p-3 font-thin">Values</th>
-                <th className="p-3 font-thin">Department</th>
-                <th className="p-3 font-thin">Designation</th>
-                {showActionColumn && <th className="font-thin text-end pr-10">Action</th>}
-              </tr>
-            </thead>
-            <tbody className="w-max">
+                <TableHeader className="min-w-32">Factors</TableHeader>
+                <TableHeader className="min-w-32">Values</TableHeader>
+                <TableHeader className="min-w-32">Department</TableHeader>
+                <TableHeader className="min-w-32">Designation</TableHeader>
+                {showActionColumn && <TableHeader className="min-w-32 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>}
+              </TableRow>
+            </TableHead>
+
+            <TableBody>
               {loading ? (
-                <tr>
-                  <td colSpan={5}>
+                <TableRow>
+                  <TableData colSpan={6}>
                     <div className="h-96 flex justify-center items-center">
                       <Loader />
                     </div>
-                  </td>
-                </tr>
+                  </TableData>
+                </TableRow>
               ) : (
-                items.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                    {hasPermission('departmentRatingFactors', 'bulkDelete') && (
-                      <td className="pl-5 p-2">
-                        <MultiSelectCheckbox
-                          checked={multiSelect.isSelected(item)}
-                          onCheckedChange={() => multiSelect.toggleItem(item)}
-                        />
-                      </td>
-                    )}
-                    {
-                      <>
-                        <td className="pl-10 p-3">
-                          <Typography variant="table" className="w-1/2">
-                            {item?.ratingFactor?.factor?.name || 'N/A'}
-                          </Typography>
-                        </td>
-                        <td className="px-3 py-2 w-32">
-                          {item?.ratingFactor?.ratingValues?.map((item: any) => (
-                            <span key={item?.id} className="text-table text-xs flex gap-1">
-                              {item?.ratingName || 'N/A'}
-                            </span>
-                          ))}
-                        </td>
-                      </>
-                    }
-                    <td className="px-3">
-                      <Typography variant="table">{item?.designation?.department?.name || 'N/A'}</Typography>
-                    </td>
-                    <td className="pl-3 p-3">
-                      <Typography variant="table">{item?.designation?.name || 'N/A'}</Typography>
-                    </td>
-                    {showActionColumn && (
-                      <td className="pr-8 p-2">
-                        <div className="flex gap-2 justify-end">
-                          {hasPermission('departmentRatingFactors', 'update') && (
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              onClick={() => editRatings(item)}
-                              className="border-primary"
-                            >
-                              <Edit size={16} />
-                            </Button>
-                          )}
-                          {hasPermission('departmentRatingFactors', 'delete') && (
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              className="border-red-500 text-red-500"
-                              onClick={() => deleteRatings(item.id)}
-                            >
-                              <Trash size={16} />
-                            </Button>
-                          )}
-                        </div>
-                      </td>
-                    )}
-                  </tr>
-                ))
+                items?.map((item) => {
+                  return (
+                    <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
+                      {hasPermission('departmentRatingFactors', 'bulkDelete') && (
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
+                          <MultiSelectCheckbox
+                            checked={multiSelect.isSelected(item)}
+                            onCheckedChange={() => multiSelect.toggleItem(item)}
+                          />
+                        </TableData>
+                      )}
+                      <TableData className="text-[#4A4949] text-xs">
+                        {item?.ratingFactor?.factor?.name || 'N/A'}
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {item?.ratingFactor?.ratingValues?.map((item: any) => (
+                          <span key={item?.id} className="text-table text-xs flex gap-1">
+                            {item?.ratingName || 'N/A'}
+                          </span>
+                        ))}
+                      </TableData>
+
+                      <TableData className="text-[#4A4949] text-xs">
+                        {item?.designation?.department?.name || 'N/A'}
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {item?.designation?.name || 'N/A'}
+                      </TableData>
+
+                      {showActionColumn && (
+                        <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                          <div className="flex gap-2 pr-5 justify-end">
+                            {hasPermission('departmentRatingFactors', 'update') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                onClick={() => editRatings(item)}
+                                className="border-primary"
+                              >
+                                <Edit size={16} />
+                              </Button>
+                            )}
+                            {hasPermission('departmentRatingFactors', 'delete') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                className="border-red-500 text-red-500"
+                                onClick={() => deleteRatings(item.id)}
+                              >
+                                <Trash size={16} />
+                              </Button>
+                            )}
+                          </div>
+                        </TableData>
+                      )}
+                    </TableRow>
+                  );
+                })
               )}
 
-              {items?.length === 0 && (
-                <tr>
-                  <td align="center" colSpan={6}>
+              {items.length === 0 && !loading && (
+                <TableRow>
+                  <TableData colSpan={6}>
                     <EntitiesNotFound name="Ratings" />
-                  </td>
-                </tr>
+                  </TableData>
+                </TableRow>
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
-      </Fragment>
+
+      </Container>
       <Pagination
         pageNo={pageNo}
         pageSize={pageSize}

@@ -17,12 +17,14 @@ import {
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IDepartment } from '@/types/department';
 import { IDesignation } from '@/types/designation';
-import { IAddRatings, IRatingFactor, IRatings } from '@/types/employee';
-import {  IValue } from '@/types/leaves';
+import { IRatingFactor } from '@/types/rating-factor';
+import { IAddRatings, IRatings } from '@/types/rating-management';
+import { IValue } from '@/types/value';
 import cn from '@/utils/cn';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface AddRatingsProps {
@@ -81,7 +83,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
         setDepartment(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);  
     }
@@ -102,7 +104,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -120,7 +122,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
         setValues(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -140,7 +142,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
         setDesignation(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -167,7 +169,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
       fetchAgain();
     }
   } catch (error) {
-    console.error('Failed to submit rating details:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
   } finally {
     setLoading(false);
   }

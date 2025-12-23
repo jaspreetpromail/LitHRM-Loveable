@@ -1,8 +1,8 @@
-import { lazyLoad } from '@/utils/loadable';
-import { Paths } from '@/constants';
 import ModuleLoader from '@/components/common/loaders/module-loader';
+import { Paths } from '@/constants';
 import { UserModel } from '@/types/auth';
-import MainLayout from '@/features/layouts/main-layout';
+import { lazyLoad } from '@/utils/loadable';
+import { SubscriptionGuardedLayout } from '../guards/subscription-guard';
 
 const DashboardPage = lazyLoad(
   () => import('@/features/dashboard/page'),
@@ -16,7 +16,7 @@ export const dashboardRoutes = [
   {
     path: Paths.DASHBOARD,
     element: <DashboardPage />,
-    layout: MainLayout,
+    layout: SubscriptionGuardedLayout,
     guard: (_: UserModel, isAuthenticated: boolean) => isAuthenticated,
     redirectRoute: Paths.LOGIN,
   },

@@ -8,10 +8,11 @@ import { VALUE_OPTIONS } from '@/constants/select-options';
 import { create } from '@/http/generic-api';
 import { useAuthStore, useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IAddValue, IValue } from '@/types/employee';
+import { IAddValue, IValue } from '@/types/value';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface AddValueProps {
@@ -66,7 +67,7 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
         form.reset();
       }
     } catch (error) {
-      console.error('Failed to create rating value:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

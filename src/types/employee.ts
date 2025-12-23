@@ -120,14 +120,6 @@ export interface ICategories {
   id?: string;
 }
 
-export interface IRatings {
-  departmentId: string;
-  designationId: string;
-  ratingFactorId: string;
-  ratingValueId: string;
-  organization: string;
-}
-
 export interface IEmployeeRating {
   departmentId: string;
   designationId: string;
@@ -326,14 +318,6 @@ export interface IAddCategories {
   name: string;
 }
 
-export interface IAddRatings {
-  departmentId?: string;
-  designationId?: string;
-  ratingValueIds?: string[];
-  ratingFactorIds?: string[];
-  organization?: string;
-}
-
 export interface IAddEmployeeRating {
   departmentId: string;
   designationId: string;
@@ -354,19 +338,8 @@ export interface ICreateLeave {
   includeWeekendDays?: boolean;
 }
 
-export interface IAddValue {
-  ratingName?: string;
-  ratingValue?: number;
-  organization?: string;
-}
-
 export interface IEditCategories {
   name?: string;
-}
-
-export interface IEditValue {
-  ratingName?: string;
-  ratingValue?: number;
 }
 
 export interface IEditRating {
