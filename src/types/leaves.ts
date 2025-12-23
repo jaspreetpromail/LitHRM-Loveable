@@ -146,12 +146,6 @@ export interface IRDesignation {
   name: string;
 }
 
-export interface IRatingFactor {
-  id: string;
-  name: string;
-  description: string;
-}
-
 export interface ILeavesResponse {
   isSuccess: boolean;
   items: ILeave[];

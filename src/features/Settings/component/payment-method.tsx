@@ -175,11 +175,11 @@ const PaymentMethodTab = () => {
           );
         })}
       </div>
-
+   <div className="flex items-center justify-between"> 
       <Typography variant="body" className="font-semibold mb-3">
         Subscriptions for your team: Personal
       </Typography>
-
+   </div>
       {/* Subscription Cards */}
       {!billingDetail?.subscriptions?.length && !loading ? (
         <EntitiesNotFound name="Subscriptions" />

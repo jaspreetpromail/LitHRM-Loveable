@@ -5,10 +5,12 @@ import { Form } from '@/components/ui/form';
 import { create } from '@/http/generic-api';
 import { useAuthStore, useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IAddFactor, IRatingFactor } from '@/types/employee';
+import { IRatingFactor } from '@/types/employee';
+import { IAddFactor } from '@/types/rating-factor';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface AddFactorProps {
@@ -57,7 +59,7 @@ const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgian }) => {
       form.reset();
     }
   } catch (error) {
-    console.error('Failed to add factor:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
   } finally {
     setLoading(false);
   }

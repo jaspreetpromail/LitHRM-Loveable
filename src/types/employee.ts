@@ -354,11 +354,6 @@ export interface ICreateLeave {
   includeWeekendDays?: boolean;
 }
 
-export interface IAddFactor {
-  name: string;
-  organization?: string;
-}
-
 export interface IAddValue {
   ratingName?: string;
   ratingValue?: number;
@@ -369,9 +364,6 @@ export interface IEditCategories {
   name?: string;
 }
 
-export interface IEditFactor {
-  name: string;
-}
 export interface IEditValue {
   ratingName?: string;
   ratingValue?: number;
