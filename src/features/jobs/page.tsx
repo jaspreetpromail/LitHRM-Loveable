@@ -3,6 +3,7 @@ import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
@@ -11,19 +12,20 @@ import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useDialogStore, useJobsStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useJobsStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IJobs } from '@/types/applications';
+import { IJobs } from '@/types/jobs';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
+import Container from '../layouts/container';
+import EntitiesNotFound from '../shared/entities-not-found';
 import AddEditJobs from './component/add-edit-jobs';
 import DeleteJobs from './component/delete-jobs';
 
 const Jobs = () => {
-  const { expanded } = useSidebarStore();
   const { onDialogChange, dialogs } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
@@ -43,7 +45,7 @@ const Jobs = () => {
   } = useJobsStore();
 
   const multiSelect = useMultiSelect(items);
-  const [isLoading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
 
   const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
@@ -65,22 +67,11 @@ const Jobs = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete jobs');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
   };
-
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No Item selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -107,7 +98,7 @@ const Jobs = () => {
         setEntities(response);
       }
     } catch (error) {
-      console.log('error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setRequestLoading(false);
     }
@@ -130,154 +121,151 @@ const Jobs = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Jobs | Bteam" description="Leave Balance page for Bteam" name="Bteam" type="webapp" />
-      {multiSelect.selectedCount === 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          <DebouncedSearchInput
-            className="w-full"
-            onSearch={(value) => handleFilterChange('search', value)}
-            value=""
-            placeholder="Search..."
-          />
-          <FilterSelect
-            className="w-full"
-            placeholder="Filter"
-            options={JOBS_STATUS}
-            onChange={(value) => handleFilterChange('status', value)}
-          />
-          <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-            {hasPermission('jobs', 'create') && (
-              <Button
-                variant="primary"
-                className="w-max gap-2"
-                onClick={() => {
-                  onDialogChange('add-edit-jobs', true, {});
-                }}
-              >
-                +Add Jobs
-              </Button>
-            )}
+      <Container pagination={true}>
+        {multiSelect.selectedCount === 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+            <DebouncedSearchInput
+              className="w-full"
+              onSearch={(value) => handleFilterChange('search', value)}
+              value=""
+              placeholder="Search..."
+            />
+            <FilterSelect
+              className="w-full"
+              placeholder="Filter"
+              options={JOBS_STATUS}
+              onChange={(value) => handleFilterChange('status', value)}
+            />
+            <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+              {hasPermission('jobs', 'create') && (
+                <Button
+                  variant="primary"
+                  className="w-max gap-2"
+                  onClick={() => {
+                    onDialogChange('add-edit-jobs', true, {});
+                  }}
+                >
+                  +Add Jobs
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
-      )}
-      {multiSelect.selectedCount > 0 && hasPermission('jobs', 'bulkDelete') && (
-        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Jobs ({multiSelect.selectedCount})
-          </Button>
-        </div>
-      )}
-      {!requestLoading ? (
-        <Fragment>
-          <div
-            className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-183px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-            )}
-          >
-            <table className="md:w-full w-max text-left">
-              <thead className="text-[#a9abac] text-xs">
-                <tr className="h-12 border-b">
-                  {hasPermission('jobs', 'bulkDelete') && (
-                    <th className="pl-5 font-thin">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isAllSelected}
-                        onCheckedChange={multiSelect.toggleAll}
-                      />
-                    </th>
-                  )}
-                  <th className="pl-6 p-2 font-thin">Title</th>
-                  <th className="p-2 font-thin">Qualification</th>
-                  <th className="p-2 font-thin">Skills</th>
-                  <th className="p-2 font-thin">Description</th>
-                  <th className="p-2 font-thin">Status</th>
-                  {hasAnyActionPermission && (
-                    <th align="right" className="pr-6 p-2 font-thin">
-                      Actions
-                    </th>
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {items?.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                    {hasPermission('jobs', 'bulkDelete') && (
-                      <td className="pl-5 p-2">
-                        <MultiSelectCheckbox
-                          checked={multiSelect.isSelected(item)}
-                          onCheckedChange={() => multiSelect.toggleItem(item)}
-                        />
-                      </td>
-                    )}
-                    <td className="p-2 pl-6">
-                      <Typography variant="table">{item?.title || '--'}</Typography>
-                    </td>
-                    <td className="p-2 w-48">
-                      <Typography variant="table">{item?.qualification || '--'}</Typography>
-                    </td>
-                    <td className="p-2 w-40">
-                      <Typography variant="table">{item?.skills || '--'}</Typography>
-                    </td>
-                    <td className="p-2 w-1/10">
-                      <Typography variant="table">{item?.description || '--'}</Typography>
-                    </td>
-                    <td className="p-2 w-40">
-                      <Typography
-                        variant="table"
-                        className={`py-1 rounded-full px-3 text-center ${
-                          item?.status === 'open'
-                            ? 'bg-green-100 text-green-600'
-                            : item?.status === 'closed'
-                              ? 'bg-red-100 text-red-500'
-                              : item?.status === 'paused'
-                                ? 'bg-yellow-100 text-yellow-600'
-                                : 'bg-gray-100 text-gray-500'
-                        }`}
-                      >
-                        {item?.status || '--'}
-                      </Typography>
-                    </td>
-
-                    {hasAnyActionPermission && (
-                      <td align="right" className="p-2 pr-6 text-end">
-                        <div className="flex gap-2 justify-end">
-                          {hasPermission('jobs', 'get') && (
-                            <Button onClick={() => navigate(Paths.JOBS + '/' + item?.id)} size={'sm'}>
-                              View
-                            </Button>
-                          )}{' '}
-                          {hasPermission('jobs', 'update') && (
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              onClick={() => onDialogChange('add-edit-jobs', true, item)}
-                              className="border-primary"
-                            >
-                              <Edit size={16} />
-                            </Button>
-                          )}
-                          {hasPermission('jobs', 'delete') && (
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              className="border-red-500 text-red-500"
-                              onClick={(e) => deleteJobs(item?.id)}
-                            >
-                              <Trash size={16} />
-                            </Button>
-                          )}
-                        </div>
-                      </td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        )}
+        {multiSelect.selectedCount > 0 && hasPermission('jobs', 'bulkDelete') && (
+          <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+            <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+              Delete Selected Jobs ({multiSelect.selectedCount})
+            </Button>
           </div>
-        </Fragment>
-      ) : (
-        <Loader />
-      )}
+        )}
 
+        <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+          <Table className={cn('w-full hxl:w-full', loading && 'w-full', items?.length <= 0 && 'w-full')}>
+            <TableHead>
+              <TableRow className="text-xs border-b h-12">
+                {hasPermission('jobs', 'bulkDelete') && (
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
+                    <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
+                  </TableHeader>
+                )}
+                <TableHeader className="min-w-20">Title</TableHeader>
+                <TableHeader className="min-w-32">Qualification</TableHeader>
+                <TableHeader className="min-w-32">Skills</TableHeader>
+                <TableHeader className="min-w-32">Description</TableHeader>
+                <TableHeader className="min-w-32">Status</TableHeader>
+                {hasAnyActionPermission && <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">Actions</TableHeader>}
+              </TableRow>
+            </TableHead>
+
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableData colSpan={15}>
+                    <div className="h-96 flex justify-center items-center">
+                      <Loader />
+                    </div>
+                  </TableData>
+                </TableRow>
+              ) : (
+                items?.map((item) => {
+                  return (
+                    <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
+                      {hasPermission('jobs', 'bulkDelete') && (
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#f2f2f2]">
+                          <MultiSelectCheckbox
+                            checked={multiSelect.isSelected(item)}
+                            onCheckedChange={() => multiSelect.toggleItem(item)}
+                          />
+                        </TableData>
+                      )}
+                      <TableData className="text-[#4A4949] text-xs">{item?.title || '--'}</TableData>
+
+                      <TableData className="text-[#4A4949] text-xs">{item?.qualification || '--'}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item?.skills || '--'}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item?.description || '--'}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        <Typography
+                          variant="table"
+                          className={`py-1 rounded-full px-3 text-center ${
+                            item?.status === 'open'
+                              ? 'bg-green-100 text-green-600'
+                              : item?.status === 'closed'
+                                ? 'bg-red-100 text-red-500'
+                                : item?.status === 'paused'
+                                  ? 'bg-yellow-100 text-yellow-600'
+                                  : 'bg-gray-100 text-gray-500'
+                          }`}
+                        >
+                          {item?.status || '--'}
+                        </Typography>
+                      </TableData>
+                      {hasAnyActionPermission && (
+                        <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#f2f2f2]">
+                          <div className="flex gap-2 justify-end pr-5">
+                            {hasPermission('jobs', 'get') && (
+                              <Button onClick={() => navigate(Paths.JOBS + '/' + item?.id)} size={'sm'}>
+                                View
+                              </Button>
+                            )}{' '}
+                            {hasPermission('jobs', 'update') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                onClick={() => onDialogChange('add-edit-jobs', true, item)}
+                                className="border-primary"
+                              >
+                                <Edit size={16} />
+                              </Button>
+                            )}
+                            {hasPermission('jobs', 'delete') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                className="border-red-500 text-red-500"
+                                onClick={(e) => deleteJobs(item?.id)}
+                              >
+                                <Trash size={16} />
+                              </Button>
+                            )}
+                          </div>
+                        </TableData>
+                      )}
+                    </TableRow>
+                  );
+                })
+              )}
+
+              {items.length === 0 && !loading && (
+                <TableRow>
+                  <TableData colSpan={15}>
+                    <EntitiesNotFound name="Plans" />
+                  </TableData>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </Container>
       {!requestLoading && (
         <Pagination
           pageNo={pageNo}

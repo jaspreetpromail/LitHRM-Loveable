@@ -8,8 +8,7 @@ import { Form } from '@/components/ui/form';
 import { HOLIDAYS } from '@/constants/select-options';
 import { create, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useHolidaysStore } from '@/stores';
-import { IAddHoliday, IEditHoliday } from '@/types/employee';
-import { IHoliday } from '@/types/leaves';
+import { IAddHoliday, IEditHoliday, IHoliday } from '@/types/calender';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -70,7 +69,7 @@ const AddEditEvent: React.FC<AddEditEventProps> = ({ dialogKey, fetchAgain }) =>
         }
       }
     } catch (error) {
-      toast.error('Unable to save event');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

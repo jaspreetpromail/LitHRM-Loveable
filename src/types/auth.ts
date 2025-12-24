@@ -22,7 +22,7 @@ export interface Organization {
 export interface AuthModel {
   id: string;
   firstName: string;
-  lastName: string;
+  lastName: string; 
   fullName: string;
   countryCode?: string;
   ISOCode?: string;
@@ -38,6 +38,7 @@ export interface AuthModel {
   session: SessionModel;
   deviceType: string;
   organization: Organization;
+  isSubscriptionExpired?: boolean;
 }
 
 export interface UserModel extends Omit<AuthModel, 'session'> {}

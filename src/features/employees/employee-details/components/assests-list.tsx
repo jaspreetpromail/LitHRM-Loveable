@@ -212,7 +212,7 @@ const Assets = ({ id }: { id: string }) => {
             </TableBody>
           </Table>
         ) : (
-          <div className="flex justify-center items-center h-16">
+          <div className="flex justify-center items-center h-full">
             <EntitiesNotFound name="Assets" />
           </div>
         )}

@@ -10,7 +10,3 @@ export interface IUserSession {
   createdAt?: string; 
   updatedAt?: string; 
 }
-
-export interface IUserSessionsResponse {
-  items?: IUserSession[];
-}

@@ -3,6 +3,7 @@ import SelectField from '@/components/form/select-field';
 import MultiSelectTags from '@/components/form/tags-input/select-tag';
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
+import { ServerPageModel } from '@/http/contracts';
 import { create, get, search } from '@/http/generic-api';
 import {
   useAuthStore,
@@ -14,12 +15,16 @@ import {
   useValuesStore,
 } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IAddRatings, IRatingFactor, IRatings } from '@/types/employee';
-import { IDepartment, IValue } from '@/types/leaves';
+import { IDepartment } from '@/types/department';
+import { IDesignation } from '@/types/designation';
+import { IRatingFactor } from '@/types/rating-factor';
+import { IAddRatings, IRatings } from '@/types/rating-management';
+import { IValue } from '@/types/value';
 import cn from '@/utils/cn';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface AddRatingsProps {
@@ -78,7 +83,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
         setDepartment(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);  
     }
@@ -99,7 +104,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -117,7 +122,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
         setValues(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -127,7 +132,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
         return;
       }
       setLoading(true);
-      const response = await get<any>('designations', {
+      const response = await get<ServerPageModel<IDesignation>>('designations', {
         serverPageInput: {
           serverPaging: false,
           query: { departmentId: form.watch('departmentId') },
@@ -137,7 +142,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
         setDesignation(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -164,7 +169,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
       fetchAgain();
     }
   } catch (error) {
-    console.error('Failed to submit rating details:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
   } finally {
     setLoading(false);
   }

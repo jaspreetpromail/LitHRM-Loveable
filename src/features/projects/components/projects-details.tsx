@@ -1,4 +1,7 @@
 import FilterSelect from '@/components/common/filter-select';
+import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import {
@@ -8,11 +11,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { PRIORITY, PROJECT_STATUS } from '@/constants/select-options';
+import Container from '@/features/layouts/container';
+import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
+import useMultiSelect from '@/hooks/useMultiSelect';
 import { getById, search } from '@/http/generic-api';
 import { useCardsStore, useDialogStore, useSidebarStore, useTaskStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { Project } from '@/types/project';
+import { ICardList, IProject } from '@/types/project';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { Fragment, useEffect, useState } from 'react';
@@ -26,8 +32,6 @@ import DeleteProjects from './delete-projects';
 import DeleteTask from './delete-task';
 import TaskCard from './task-card';
 import { useActionStore } from './toggle-store';
-import useMultiSelect from '@/hooks/useMultiSelect';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 
 const ProjectsDetails = () => {
   const {
@@ -40,28 +44,20 @@ const ProjectsDetails = () => {
     reset,
   } = useTaskStore();
   const { entities: cards, setEntities: setCardList } = useCardsStore();
-  const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState(false);
   const { id } = useParams();
-  const [project, setProject] = useState<Project | null>(null);
+  const [project, setProject] = useState<IProject | null>(null);
   const { onDialogChange, dialogs } = useDialogStore();
   const { action, setAction } = useActionStore();
   const projectId = useParams<{ id: string }>().id!;
   const [viewType, setViewType] = useState<'list' | 'card'>('list');
-  const pickId = (item: any) => item._id ?? item.id ?? '';
   const { hasPermission } = useUserPermissionsStore();
 
   const multiSelect = useMultiSelect(projectTasks);
 
-  const deleteSelectedItems = () => {
-    if (!multiSelect.selectedCount) {
-      toast.error('No Item selected');
-      return;
-    }
-
-    const Ids = multiSelect.getSelectedData().map((item) => item.id);
-    multiSelect.clearSelection();
-  };
+  // const deleteSelectedItems = () => {
+  //   if (!multiSelect.selectedCount) return;
+  // };
 
   const actionToggle = (value: string) => {
     setAction(value);
@@ -95,12 +91,10 @@ const ProjectsDetails = () => {
       }
       setLoading(true);
       const projectId = id as string;
-      const response = await getById<Project>('projects', projectId);
+      const response = await getById<IProject>('projects', projectId);
       if (response) setProject(response);
-      console.log(response);
     } catch (error) {
-      console.log(error);
-      toast.error('Unable to get projects');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -119,8 +113,8 @@ const ProjectsDetails = () => {
         query: { projectId, ...filters },
       });
       if (response) setTasks(response);
-    } catch (err) {
-      toast.error('Unable to get task');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -131,10 +125,10 @@ const ProjectsDetails = () => {
         return;
       }
       setLoading(loading ?? true);
-      const response = await search<any>('cardLists', { query: { projectId } });
+      const response = await search<ICardList>('cardLists', { query: { projectId } });
       if (response) setCardList(response);
-    } catch (err) {
-      toast.error('Unable to get card Lists');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -171,7 +165,7 @@ const ProjectsDetails = () => {
     <Fragment>
       <Header>
         <HeaderPageTitle>
-          {action === 'project-details' ? 'Project Details' : `${project?.name || 'GardenStead'}`}
+          {action === 'project-details' ? 'Project Details' : `${project?.name || '--'}`}
         </HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
@@ -215,9 +209,7 @@ const ProjectsDetails = () => {
                 Project Task
               </span>
             </label>
-            {/* )} */}
           </div>
-          {/* )} */}
           {action === 'project-task' && viewType === 'list' && (
             <>
               <FilterSelect
@@ -275,6 +267,7 @@ const ProjectsDetails = () => {
               </>
             )}
           </div>
+
           <div className="flex justify-center items-center md:justify-end w-full md:items-end">
             {hasPermission('projectTasks', 'create') && action === 'project-task' && viewType === 'list' && (
               <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-task', true)}>
@@ -286,263 +279,270 @@ const ProjectsDetails = () => {
       )}
       {multiSelect.selectedCount > 0 && hasPermission('projectTasks', 'bulkDelete') && (
         <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+          <Button
+            variant="destructive"
+            className="w-max text-sm"
+            // onClick={deleteSelectedItems}
+          >
             Delete Selected Project Task ({multiSelect.selectedCount})
           </Button>
         </div>
       )}
-      <div
-        className={cn(
-          'bg-white  overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-          expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-          action !== 'project-details'
-            ? 'shadow-lg h-[calc(100dvh-220px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-150px)] lg:h-[calc(100dvh-160px)]'
-            : 'shadow-lg h-[calc(100dvh-160px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-160px)] lg:h-[calc(100dvh-160px)]',
-        )}
-      >
-        <div className="flex gap-14 md:gap-0">
-          {action === 'project-task' &&
-            viewType === 'card' &&
-            cards?.map((card: { id: string; name: string; projectId: string }, index: number) => (
-              <div key={card.id} className="pl-6 pt-6 w-full">
-                <TaskCard
-                  card={{
-                    ...card,
-                    colorIndex: index % 4,
-                  }}
-                  isPastDate={isPastDate}
-                  fetch={fetchTask}
-                />
-              </div>
-            ))}
 
-          {action === 'project-task' && viewType === 'card' && hasPermission('cardLists', 'create') && (
-            <AddTaskList listId="data.id" fetch={fetchCards} />
-          )}
-        </div>
+      <Container pagination={true} className={viewType === 'card' ? 'w-max' : 'w-full'}>
+       
+          <div className="flex gap-14 md:gap-0">
+            {action === 'project-task' &&
+              viewType === 'card' &&
+              cards?.map((card: { id: string; name: string; projectId: string }, index: number) => (
+                <div key={card.id} className="pl-6 pt-6 w-full">
+                  <TaskCard
+                    card={{
+                      ...card,
+                      colorIndex: index % 4,
+                    }}
+                    isPastDate={isPastDate}
+                    fetch={fetchTask}
+                  />
+                </div>
+              ))}
 
-        {action === 'project-task' && viewType === 'list' && (
-          <table className="md:w-full w-max text-left">
-            <thead className="text-[#a9abac] text-xs">
-              <tr className="h-12 border-b w-max">
-                {hasPermission('projectTasks', 'bulkDelete') && (
-                  <th className="pl-5 font-thin">
-                    <MultiSelectCheckbox
-                      checked={multiSelect.isAllSelected}
-                      onCheckedChange={multiSelect.toggleAll}
-                      disabled={!hasPermission('projectTasks', 'delete')}
-                    />
-                  </th>
-                )}
-                <th className="pl-5 px-6 font-thin">Task Name</th>
-                <th className="p-2 font-thin">Priority</th>
-                <th className="p-2 font-thin">Status</th>
-                <th className="p-2 font-thin">Category</th>
-                <th className="p-2 font-thin">Created On</th>
-                <th className="p-2 font-thin">Due Date</th>
-                {showActionColumn && <th className="p-2 pr-5 text-end font-thin">Action</th>}
-              </tr>
-            </thead>
-            <tbody className="w-max">
-              {projectTasks?.length > 0 &&
-                projectTasks?.map((task) => (
-                  <tr key={task.id} className="hover:bg-[#F2F2F2] ">
+            {action === 'project-task' && viewType === 'card' && hasPermission('cardLists', 'create') && (
+              <AddTaskList listId="data.id" fetch={fetchCards} />
+            )}
+          </div>
+
+          {action === 'project-task' && viewType === 'list' && (
+            <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+              <Table className={cn('w-full hxl:w-full', loading && 'w-full', projectTasks?.length <= 0 && 'w-full')}>
+                <TableHead>
+                  <TableRow className="text-xs border-b h-12">
                     {hasPermission('projectTasks', 'bulkDelete') && (
-                      <td className="pl-5 p-2">
+                      <TableHeader className="pl-8 min-w-20">
                         <MultiSelectCheckbox
-                          checked={multiSelect.isSelected(task)}
-                          onCheckedChange={() => multiSelect.toggleItem(task)}
+                          checked={multiSelect.isAllSelected}
+                          onCheckedChange={multiSelect.toggleAll}
                           disabled={!hasPermission('projectTasks', 'delete')}
                         />
-                      </td>
+                      </TableHeader>
                     )}
-                    <td className="pl-5 px-6 py-2 w-[40%]">
-                      <Typography variant="table">{task?.name || '--'}</Typography>
-                    </td>
-                    <td className="p-2">
-                      <Typography variant="table">{task?.priority || '--'}</Typography>
-                    </td>
-                    <td className="p-2">
-                      <Typography variant="table">{task?.status || '--'}</Typography>
-                    </td>
-                    <td className="p-2">
-                      <Typography variant="table">{task?.category || '--'}</Typography>
-                    </td>
-                    <td className="p-2">
-                      <div className="flex gap-2">
-                        {task?.createdOn && <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />}
-                        <Typography variant="table">
-                          {task?.createdOn ? dateUtil(task?.createdOn).format('dd-MM-yyyy') : '--'}
-                        </Typography>
-                      </div>
-                    </td>
+                    <TableHeader className="min-w-20"> Task Name</TableHeader>
+                    <TableHeader className="min-w-32">Priority</TableHeader>
+                    <TableHeader className="min-w-32">Status</TableHeader>
+                    <TableHeader className="min-w-32">Category</TableHeader>
+                    <TableHeader className="min-w-32">Created On</TableHeader>
+                    <TableHeader className="min-w-32">Due Date</TableHeader>
+                    {showActionColumn && <TableHeader className="min-w-32 text-end pr-8">Action</TableHeader>}
+                  </TableRow>
+                </TableHead>
 
-                    <td className="p-2 w-max">
-                      <div
-                        className={`pl-2 py-1 rounded-lg ${
-                          isPastDate(task?.dueDate) ? 'bg-red-200' : 'border-transparent'
-                        }`}
-                      >
-                        <div className="flex gap-2">
-                          {task?.dueDate && <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />}
-                          <Typography variant="table" className={isPastDate(task?.dueDate) ? 'text-red-600' : ''}>
-                            {task?.dueDate ? dateUtil(task.dueDate).format('dd-MM-yyyy') : '--'}
-                          </Typography>
+                <TableBody>
+                  {loading ? (
+                    <TableRow>
+                      <TableData colSpan={8}>
+                        <div className="h-96 flex justify-center items-center">
+                          <Loader />
                         </div>
-                      </div>
-                    </td>
-                    {showActionColumn && (
-                      <td className="text-end pr-10 p-2">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger className="focus:outline-none">
-                            <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
-                            {hasPermission('projectTasks', 'update') && (
-                              <DropdownMenuItem
-                                onClick={(e) => {
-                                  onDialogChange('add-edit-task', true, task), e.stopPropagation();
-                                }}
-                              >
-                                <Typography variant="small">Edit</Typography>
-                              </DropdownMenuItem>
-                            )}
-                            {hasPermission('projectTasks', 'delete') && (
-                              <DropdownMenuItem
-                                onClick={(e) => {
-                                  onDialogChange('delete-task', true, { id: task?.id }), e.stopPropagation();
-                                }}
-                              >
-                                <Typography variant="small">Delete</Typography>
-                              </DropdownMenuItem>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                      </TableData>
+                    </TableRow>
+                  ) : (
+                    projectTasks?.map((task) => {
+                      return (
+                        <TableRow key={task.id} className="hover:bg-[#F2F2F2]">
+                          {hasPermission('projectTasks', 'bulkDelete') && (
+                            <TableData className="pl-8 text-[#4A4949] text-xs capitalize">
+                              <MultiSelectCheckbox
+                                checked={multiSelect.isSelected(task)}
+                                onCheckedChange={() => multiSelect.toggleItem(task)}
+                                disabled={!hasPermission('projectTasks', 'delete')}
+                              />
+                            </TableData>
+                          )}
+                          <TableData className="text-[#4A4949] text-xs">{task?.name || '--'}</TableData>
+                          <TableData className="text-[#4A4949] text-xs">{task?.priority || '--'}</TableData>
+                          <TableData className="text-[#4A4949] text-xs">{task?.status || '--'}</TableData>
+                          <TableData className="text-[#4A4949] text-xs">{task?.category || '--'}</TableData>
+                          <TableData className="text-[#4A4949] text-xs">
+                            <div className="flex gap-2">
+                              {task?.createdOn && (
+                                <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                              )}
+                              <Typography variant="table">
+                                {task?.createdOn ? dateUtil(task?.createdOn).format('dd-MM-yyyy') : '--'}
+                              </Typography>
+                            </div>
+                          </TableData>
+                          <TableData className="text-[#4A4949] text-xs">
+                            <div
+                              className={`py-1 rounded-lg ${
+                                isPastDate(task?.dueDate) ? 'bg-red-200' : 'border-transparent'
+                              }`}
+                            >
+                              <div className="flex gap-2">
+                                {task?.dueDate && (
+                                  <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                                )}
+                                <Typography variant="table" className={isPastDate(task?.dueDate) ? 'text-red-600' : ''}>
+                                  {task?.dueDate ? dateUtil(task.dueDate).format('dd-MM-yyyy') : '--'}
+                                </Typography>
+                              </div>
+                            </div>
+                          </TableData>
 
-                        {/* <div className="flex justify-end w-full gap-2 md:flex-col lg:flex-row">
-                        <Button size={'sm'} variant={'outline'} className="border-primary">
-                          <Edit size={16} onClick={() => onDialogChange('add-edit-task', true, task)} />
-                        </Button>
-                        <Button size={'sm'} variant={'outline'} className="border-red-500 text-red-500">
-                          <Trash size={16} onClick={() => onDialogChange('delete-task', true, { id: task?.id })} />
-                        </Button>
-                      </div> */}
-                      </td>
-                    )}
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        )}
+                          {showActionColumn && (
+                            <TableData className="p-2 pr-8 text-end">
+                              <DropdownMenu>
+                                <DropdownMenuTrigger className="focus:outline-none">
+                                  <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
+                                  {hasPermission('projectTasks', 'update') && (
+                                    <DropdownMenuItem
+                                      onClick={(e) => {
+                                        onDialogChange('add-edit-task', true, task), e.stopPropagation();
+                                      }}
+                                    >
+                                      <Typography variant="small">Edit</Typography>
+                                    </DropdownMenuItem>
+                                  )}
+                                  {hasPermission('projectTasks', 'delete') && (
+                                    <DropdownMenuItem
+                                      onClick={(e) => {
+                                        onDialogChange('delete-task', true, { id: task?.id }), e.stopPropagation();
+                                      }}
+                                    >
+                                      <Typography variant="small">Delete</Typography>
+                                    </DropdownMenuItem>
+                                  )}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </TableData>
+                          )}
+                        </TableRow>
+                      );
+                    })
+                  )}
 
-        {action !== 'project-task' && (
-          <div>
-            <div className="py-6 px-10 pb-8">
-              <Typography variant="body">{project?.name || '--'}</Typography>
+                  {projectTasks.length === 0 && !loading && (
+                    <TableRow>
+                      <TableData colSpan={8}>
+                        <EntitiesNotFound name="Project Task" />
+                      </TableData>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
             </div>
-            <div className="pt-4 py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-y-16 gap-x-4 px-10">
-              <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                  Project Code
-                </Typography>
-                <Typography variant="small">{project?.code || '--'}</Typography>
+          )}
+
+          {action !== 'project-task' && (
+            <div>
+              <div className="py-6 px-10 pb-8">
+                <Typography variant="body">{project?.name || '--'}</Typography>
               </div>
-              <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                  Project Name
-                </Typography>
-                <Typography variant="small">{project?.name || '--'}</Typography>
-              </div>
-              <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                  Client Name
-                </Typography>
-                <Typography variant="small">{project?.clientName || '--'}</Typography>
-              </div>
-              <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-3">
-                  Start Date
-                </Typography>
-                <div className="flex gap-2">
-                  <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+              <div className="pt-4 py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-y-16 gap-x-4 px-10">
+                <div>
+                  <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                    Project Code
+                  </Typography>
+                  <Typography variant="small">{project?.code || '--'}</Typography>
+                </div>
+                <div>
+                  <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                    Project Name
+                  </Typography>
+                  <Typography variant="small">{project?.name || '--'}</Typography>
+                </div>
+                <div>
+                  <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                    Client Name
+                  </Typography>
+                  <Typography variant="small">{project?.clientName || '--'}</Typography>
+                </div>
+                <div>
+                  <Typography variant="body-small" className="text-[#8a8a8b] mb-3">
+                    Start Date
+                  </Typography>
+                  <div className="flex gap-2">
+                    <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                    <Typography variant="small">
+                      {project?.startDate ? dateUtil(project?.startDate).format('dd-MM-yyyy') : '--'}
+                    </Typography>
+                  </div>
+                </div>
+                <div>
+                  <Typography variant="body-small" className="text-[#8a8a8b] mb-3">
+                    Last Updated
+                  </Typography>
+                  <div className="flex gap-2">
+                    <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                    <Typography variant="small">
+                      {project?.endDate ? dateUtil(project?.endDate).format('dd-MM-yyyy') : '--'}
+                    </Typography>
+                  </div>
+                </div>
+                <div>
+                  <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                    Project Incharge
+                  </Typography>
                   <Typography variant="small">
-                    {project?.startDate ? dateUtil(project?.startDate).format('dd-MM-yyyy') : '--'}
+                    {project?.incharge && typeof project.incharge === 'object' && project.incharge.fullName
+                      ? project?.incharge?.fullName
+                      : '--'}
                   </Typography>
                 </div>
-              </div>
-              <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-3">
-                  Last Updated
-                </Typography>
-                <div className="flex gap-2">
-                  <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                <div>
+                  <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                    Project Members
+                  </Typography>
                   <Typography variant="small">
-                    {project?.endDate ? dateUtil(project?.endDate).format('dd-MM-yyyy') : '--'}
+                    {Array.isArray(project?.members) && project.members.length > 0
+                      ? project.members.map((member) => member.fullName).join(', ')
+                      : '--'}
                   </Typography>
                 </div>
-              </div>
-              <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                  Project Incharge
-                </Typography>
-                <Typography variant="small">
-                  {project?.incharge && typeof project.incharge === 'object' && project.incharge.fullName
-                    ? project?.incharge?.fullName
-                    : '--'}
-                </Typography>
-              </div>
-              <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                  Project Members
-                </Typography>
-                <Typography variant="small">
-                  {Array.isArray(project?.members) && project.members.length > 0
-                    ? project.members.map((member) => member.fullName).join(', ')
-                    : '--'}
-                </Typography>
-              </div>
-              <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                  Project Description
-                </Typography>
-                <Typography variant="small">{project?.description || '--'}</Typography>
-              </div>
-              <div className="w-28">
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                  Documents
-                </Typography>
-                <Typography variant="small">
-                  {Array.isArray(project?.document) && project.document.length > 0
-                    ? project.document.join(', ')
-                    : 'No documents'}
-                </Typography>
-              </div>
-              <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                  Project Status
-                </Typography>
-                <div
-                  className={`py-1 px-4 w-max  text-xs rounded-2xl font-medium ${
-                    project.status === 'Active'
-                      ? 'bg-green-100 text-green-500'
-                      : project.status === 'Inactive'
-                        ? 'bg-gray-200 text-gray-500'
-                        : 'bg-yellow-100 text-yellow-500'
-                  }`}
-                >
-                  {project.status}
+                <div>
+                  <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                    Project Description
+                  </Typography>
+                  <Typography variant="small">{project?.description || '--'}</Typography>
+                </div>
+                <div className="w-28">
+                  <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                    Documents
+                  </Typography>
+                  <Typography variant="small">
+                    {Array.isArray(project?.document) && project.document.length > 0
+                      ? project.document.join(', ')
+                      : 'No documents'}
+                  </Typography>
+                </div>
+                <div>
+                  <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                    Project Status
+                  </Typography>
+                  <div
+                    className={`py-1 px-4 w-max  text-xs rounded-2xl font-medium ${
+                      project.status === 'Active'
+                        ? 'bg-green-100 text-green-500'
+                        : project.status === 'Inactive'
+                          ? 'bg-gray-200 text-gray-500'
+                          : 'bg-yellow-100 text-yellow-500'
+                    }`}
+                  >
+                    {project.status}
+                  </div>
+                </div>
+                <div>
+                  <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
+                    Priority
+                  </Typography>
+                  <Typography variant="small">{project?.priority || '--'}</Typography>
                 </div>
               </div>
-              <div>
-                <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                  Priority
-                </Typography>
-                <Typography variant="small">{project?.priority || '--'}</Typography>
-              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+      </Container>
 
       {dialogs['add-edit-projects'] && <AddEditProjects dialogKey="add-edit-projects" fetchAgain={fetchProjects} />}
       {dialogs['add-edit-task'] && <AddEditTask dialogKey="add-edit-task" fetchAgain={fetchTask} />}

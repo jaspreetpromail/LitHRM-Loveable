@@ -140,6 +140,7 @@ const AddEmployee = () => {
           employeeId: response.employeeId,
           employeeType: response.employeeType,
           reportingManager: response.reportingManager,
+          relievingDate: response.relievingDate,
         },
         taxInfo: {
           aadharNumber: response?.aadharNumber,

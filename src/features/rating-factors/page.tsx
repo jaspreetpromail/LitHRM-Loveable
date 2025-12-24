@@ -1,12 +1,12 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Button } from '@/components/ui/button';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
 import { useDialogStore, useFactorStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IRatingFactor } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -18,7 +18,9 @@ import Pagination from '../shared/pagination';
 import AddFactor from './components/add-factor';
 import DeleteFactor from './components/delete-factor';
 import EditFactor from './components/edit-factor';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
+import { IRatingFactor } from '@/types/rating-factor';
+import Container from '../layouts/container';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 
 const RatingFactors = () => {
   const { onDialogChange, dialogs } = useDialogStore();
@@ -61,22 +63,11 @@ const RatingFactors = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete rating factor');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
   };
-
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No Item selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -99,7 +90,7 @@ const RatingFactors = () => {
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -135,6 +126,7 @@ const RatingFactors = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Rating Factors | Bteam" description="Rating Factors page for Bteam" name="Bteam" type="webapp" />
+      <Container pagination={true}>
       {multiSelect.selectedCount === 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
           <DebouncedSearchInput
@@ -159,50 +151,49 @@ const RatingFactors = () => {
           </Button>
         </div>
       )}
-      <Fragment>
-        <div
-          className={cn(
-            'bg-white shadow-lg h-[calc(100dvh-240px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-190px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-            expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-          )}
-        >
-          <table className="md:w-full w-max text-left">
-            <thead className="text-[#a9abac] text-xs">
-              <tr className="h-12 border-b">
-                {hasPermission('ratingFactors', 'bulkDelete') && (
-                  <th className="pl-5 font-thin">
+
+<div className="no-scrollbar h-full w-full overflow-x-auto overflow-y-hidden rounded-b-xl">
+          <Table className={cn('w-full hxl:w-full', loading && 'w-full', items?.length <= 0 && 'w-full')}>
+            <TableHead>
+              <TableRow className="text-xs border-b h-12">
+                  {hasPermission('ratingFactors', 'bulkDelete') && (
+                <TableHeader className="pl-8 min-w-32 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
-                  </th>
+                </TableHeader>
                 )}
-                <th className="pl-10 font-thin">Factors</th>
-                {showActionColumn && <th className="font-thin text-end pr-10">Action</th>}
-              </tr>
-            </thead>
-            <tbody className="w-max">
+                <TableHeader className="min-w-32">
+                  Factors
+                </TableHeader>
+                {showActionColumn &&<TableHeader className="min-w-32 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>}
+              </TableRow>
+            </TableHead>
+
+            <TableBody>
               {loading ? (
-                <tr>
-                  <td colSpan={2}>
+                <TableRow>
+                  <TableData colSpan={15}>
                     <div className="h-96 flex justify-center items-center">
                       <Loader />
                     </div>
-                  </td>
-                </tr>
+                  </TableData>
+                </TableRow>
               ) : (
-                items?.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#F2F2F2] ">
-                    {hasPermission('ratingFactors', 'bulkDelete') && (
-                      <td className="pl-5 p-2">
+                items?.map((item) => {
+                  return (
+                    <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
+                        {hasPermission('ratingFactors', 'bulkDelete') && (
+                      <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
                         <MultiSelectCheckbox
                           checked={multiSelect.isSelected(item)}
                           onCheckedChange={() => multiSelect.toggleItem(item)}
                         />
-                      </td>
+                      </TableData>
                     )}
-                    <td className="pl-10">
-                      <span className="text-[#4a4949] w-max text-xs">{item?.name}</span>
-                    </td>
-                    {showActionColumn && (
-                      <td className="pr-8 p-2">
+                      <TableData className="text-[#4A4949] text-xs">{item?.name}</TableData>
+                     
+                      {/* Actions */}
+                      {showActionColumn && (
+                      <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
                         <div className="flex gap-2 justify-end">
                           {hasPermission('ratingFactors', 'update') && (
                             <Button
@@ -225,23 +216,25 @@ const RatingFactors = () => {
                             </Button>
                           )}
                         </div>
-                      </td>
+                      </TableData>
                     )}
-                  </tr>
-                ))
+                    </TableRow>
+                  );
+                })
               )}
 
-              {items.length === 0 && (
-                <tr>
-                  <td align="center" colSpan={2}>
-                    <EntitiesNotFound name="Rating Factors" />
-                  </td>
-                </tr>
+              {items.length === 0 && !loading && (
+                <TableRow>
+                  <TableData colSpan={17}>
+                    <EntitiesNotFound name="Plans" />
+                  </TableData>
+                </TableRow>
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
-      </Fragment>
+
+      </Container>
       <Pagination
         pageNo={pageNo}
         pageSize={pageSize}

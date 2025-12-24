@@ -57,7 +57,7 @@ export function SetCustomTheme({ organization }: { organization: string }) {
       styleSheet.id = 'dynamic-colors-style';
       document.head.appendChild(styleSheet);
     }
-    styleSheet.innerText = `
+       styleSheet.innerText = `
         :root {
           --primary-color: ${primaryColor};
           --sidebar-color: ${sidebarColor};
@@ -89,6 +89,14 @@ export function SetCustomTheme({ organization }: { organization: string }) {
         }
         .fill-primary {
           fill: var(--primary-color);
+        }
+        .from-primary-light {
+          --tw-gradient-from: color-mix(in srgb, var(--primary-color) 60%, white);
+          --tw-gradient-to: rgb(255 255 255 / 0);
+          --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+        }
+        .to-primary {
+          --tw-gradient-to: var(--primary-color);
         }
         .bg-sidebar-color {
           background-color: var(--sidebar-color);
@@ -122,41 +130,89 @@ export function SetCustomTheme({ organization }: { organization: string }) {
     });
     document.head.appendChild(link);
   };
-  const fetchThemeCustomization = async () => {
-    try {
-      const response = await get<BrandingConfig>('customizations/update/theme', {
-        serverPageInput: {
-          query: { organization: user?.organization?.id },
-        },
-      });
-      const effectiveConfig = {
-        ...defaults,
-        ...response,
-      };
-      if (response?.favicon) {
-        updateFavicon(response.favicon);
-      }
-      updateTheme(effectiveConfig);
-      updateGlobalStyles(effectiveConfig);
-    } catch (error) {
-      console.error('Failed to load theme customization:', error);
-      updateFavicon('/favicon.ico');
+
+ const fetchThemeCustomization = async () => {
+  try {
+    const response = await get<BrandingConfig>('customizations/update/theme', {
+      serverPageInput: {
+        query: { organization: user?.organization?.id },
+      },
+    });
+    const effectiveConfig = {
+      ...defaults,
+      ...response,
+    };
+    
+    localStorage.setItem('appTheme', JSON.stringify(effectiveConfig));
+    
+    if (response?.favicon) {
+      updateFavicon(response.favicon);
     }
-  };
+    updateTheme(effectiveConfig);
+    updateGlobalStyles(effectiveConfig);
+  } catch (error) {
+    console.error('Failed to load theme customization:', error);
+    updateFavicon('/favicon.ico');
+  }
+};
+
+  // useEffect(() => {
+  //   if (user?.role?.code !== 'SUPER_ADMIN' && user?.organization?.id) {
+  //     fetchThemeCustomization();
+  //   } else {
+  //     updateFavicon(defaults.favicon);
+  //     updateGlobalStyles(defaults as BrandingConfig);
+  //     updateTheme({
+  //       ...defaults,
+  //       sideBarLogo: defaults.sideBarLogo,
+  //       loginPageLogo: defaults.loginPageLogo || '',
+  //       favicon: defaults.favicon,
+  //     });
+  //   }
+  // }, [user]);
+
+
   useEffect(() => {
-    if (user?.role?.code !== 'SUPER_ADMIN' && user?.organization?.id) {
-      fetchThemeCustomization();
-    } else {
+  const applyStoredTheme = () => {
+    try {
+      const storedTheme = localStorage.getItem('appTheme');
+      if (storedTheme) {
+        const parsedTheme = JSON.parse(storedTheme);
+        const effectiveConfig = { ...defaults, ...parsedTheme };
+        
+        if (parsedTheme.favicon) {
+          updateFavicon(parsedTheme.favicon);
+        }
+        updateTheme(effectiveConfig);
+        updateGlobalStyles(effectiveConfig);
+        return true;
+      }
+    } catch (error) {
+      console.error('Failed to load stored theme:', error);
+    }
+    return false;
+  };
+
+  if (user?.role?.code === 'SUPER_ADMIN') {
+    updateFavicon(defaults.favicon);
+    updateGlobalStyles(defaults as BrandingConfig);
+    updateTheme({
+      ...defaults,
+      sideBarLogo: defaults.sideBarLogo,
+      loginPageLogo: defaults.loginPageLogo || '',
+      favicon: defaults.favicon,
+    });
+  } else if (user?.organization?.id) {
+    fetchThemeCustomization();
+  } else {
+    const hasStoredTheme = applyStoredTheme();
+    if (!hasStoredTheme) {
       updateFavicon(defaults.favicon);
       updateGlobalStyles(defaults as BrandingConfig);
-      updateTheme({
-        ...defaults,
-        sideBarLogo: defaults.sideBarLogo,
-        loginPageLogo: defaults.loginPageLogo || '',
-        favicon: defaults.favicon,
-      });
+      updateTheme(defaults);
     }
-  }, [user]);
+  }
+}, [user]);
 
   return null;
 }

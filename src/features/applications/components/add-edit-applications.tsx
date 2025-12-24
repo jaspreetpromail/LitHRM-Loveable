@@ -8,7 +8,8 @@ import { APP_STATUS } from '@/constants/select-options';
 import { search, updateForm, upload } from '@/http/generic-api';
 import { useDialogStore, useJobsStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { ApplicationsType, IJobs } from '@/types/applications';
+import { IApplicationsType } from '@/types/applications';
+import { IJobs } from '@/types/jobs';
 import { removeEmptyKeysValues, removeKey } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useRef, useState } from 'react';
@@ -89,19 +90,19 @@ const AddEditApplications: React.FC<AddEditApplicationsProps> = ({ dialogKey, re
       }
       setLoading(true);
       if (isEditTrue) {
-        await updateForm<ApplicationsType, ApplicationsType>('applications', formData as ApplicationsType, data?.id);
+        await updateForm<IApplicationsType, IApplicationsType>('applications', formData as IApplicationsType, data?.id);
         toast.success('Application updated successfully');
       } else {
         if (!hasPermission('applications', 'create')) {
           return;
         }
-        await upload<ApplicationsType, ApplicationsType>('applications', formData as ApplicationsType);
+        await upload<IApplicationsType, IApplicationsType>('applications', formData as IApplicationsType);
         toast.success('Application created successfully');
       }
       if (refetch) refetch();
       onDialogChange(dialogKey, false, {});
     } catch (error) {
-      toast.error('Error while saving application');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -131,7 +132,7 @@ const AddEditApplications: React.FC<AddEditApplicationsProps> = ({ dialogKey, re
         setJobs(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 

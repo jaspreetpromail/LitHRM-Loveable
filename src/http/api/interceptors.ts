@@ -1,51 +1,67 @@
-import { resetStore, useAuthStore } from '@/stores';
+import { resetStore, useAuthStore, useSignupStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
-let publicIp: string | null = null;
+// let publicIp: string | null = '223.178.209.4';
 
-
-fetch('https://api.ipify.org?format=json')
-  .then(res => res.json())
-  .then(data => { publicIp = data.ip; })
-  .catch(err => console.warn('Failed to fetch public IP', err));
-
+// fetch('https://api.ipify.org?format=json')
+//   .then(res => res.json())
+//   .then(data => { publicIp = data.ip; })
+//   .catch(err => console.warn('Failed to fetch public IP', err));
 
 const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
   const state = useAuthStore.getState();
-  request.headers['x-access-Token'] = state.session?.accessToken;
-  const isAdminView = useUserPermissionsStore.getState().isAdminView;
+  const signUpStore = useSignupStore.getState();
+  request.headers['x-access-Token'] = signUpStore?.accessToken || state?.session?.accessToken;
 
-  request.headers['view'] = state.user?.role.code === 'EMPLOYEE' ? 'EMPLOYEE' : isAdminView ? 'ADMIN' : 'EMPLOYEE';
-
-  // console.log(import.meta.env.MODE);
-
-  // // if (import.meta.env.MODE !== 'development') {
-  //   const isFormData = typeof FormData !== 'undefined' && request.data instanceof FormData;
-
-  //   if (!request.data || isFormData || Object.keys(request.data).length === 0) {
-  //     request.headers['x-encrypted'] = 'false';
-  //     return request;
-  //   }
-
-  //   request.headers['x-encrypted'] = 'true';
-
-  //   const encrypted = encrypt(JSON.stringify(request.data));
-
-  //   request.data = {
-  //     data: encrypted.data,
-  //     iv: encrypted.iv,
-  //   };
-
-  //   return request;
-  // }
-
-  if (publicIp) {
-    request.headers['ip'] = publicIp;
+  let timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (timezone === 'Asia/Calcutta') {
+    timezone = 'Asia/Kolkata';
   }
+  request.headers['timezone'] = timezone;
+
+  const isAdminView = useUserPermissionsStore?.getState()?.isAdminView;
+  request.headers['view'] = state?.user?.role?.code === 'EMPLOYEE' ? 'EMPLOYEE' : isAdminView ? 'ADMIN' : 'EMPLOYEE';
 
   return request;
 };
+
+// console.log(import.meta.env.MODE);
+
+// // if (import.meta.env.MODE !== 'development') {
+//   const isFormData = typeof FormData !== 'undefined' && request.data instanceof FormData;
+
+//   if (!request.data || isFormData || Object.keys(request.data).length === 0) {
+//     request.headers['x-encrypted'] = 'false';
+//     return request;
+//   }
+
+//   request.headers['x-encrypted'] = 'true';
+
+//   const encrypted = encrypt(JSON.stringify(request.data));
+
+//   request.data = {
+//     data: encrypted.data,
+//     iv: encrypted.iv,
+//   };
+
+//   return request;
+// }
+
+// if (publicIp) {
+//   request.headers['ip'] = publicIp;
+// }
+
+//   const tzMap: Record<string, string> = {
+//     'Asia/Calcutta': 'Asia/Kolkata',
+//   };
+//   const detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+//   const timezone: string = tzMap[detectedTz] ?? detectedTz;
+
+//   request.headers['timezone'] = timezone;
+
+//   return request;
+// };
 
 const onRequestError = (error: AxiosError): Promise<AxiosError> => {
   return Promise.reject(error);

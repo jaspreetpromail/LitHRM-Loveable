@@ -1,21 +1,6 @@
 import { strings } from './../utils/helpers';
-export interface IJobs {
-  id?: string;
-  title?: string;
-  jobType?: string;
-  skills?: string;
-  qualification?: string;
-  salaryRange: {
-    min?: number;
-    max?: number;
-  };
-  experienceRequired?: string;
-  status?: string;
-  description?: string;
-  location?: string;
-}
 
-export interface ApplicationsType {
+export interface IApplicationsType {
   id?: string;
   candidateName?: string;
   email?: string;
@@ -41,7 +26,7 @@ export interface InterviewRound {
   scheduledAt: string;
 }
 
-export interface InterviewRounds {
+export interface IInterviewRounds {
   id: string;
   roundName: string;
   type: string;

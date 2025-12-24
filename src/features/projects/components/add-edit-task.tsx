@@ -11,7 +11,7 @@ import { create, getById, search, update } from '@/http/generic-api';
 import { useCardsStore, useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { Employee } from '@/types/employee';
-import { Project } from '@/types/project';
+import { ICardList, IProject, ITask } from '@/types/project';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -46,7 +46,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
   const [loading, setLoading] = useState(false);
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
   const isEdit = !!data?.id;
-  const [project, setProject] = useState<Project | null>(null);
+  const [project, setProject] = useState<IProject | null>(null);
   const { id } = useParams();
   const { entities, setEntities, pageNo, pageSize, filters, setFilters } = useCardsStore();
   const { hasPermission } = useUserPermissionsStore();
@@ -66,46 +66,38 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
     },
   });
 
+  type ProjectTaskPayload = TaskDetailsInput & { projectId?: string };
+
   const onSubmit: SubmitHandler<TaskDetailsInput> = async (values) => {
-    const payload = {
+    const payload: ProjectTaskPayload = {
       ...values,
       projectId: id,
       members: values.members,
     };
 
-    Object.entries(payload).forEach(([k, v]: any) => {
-      if ((Array.isArray(v) && !v?.length) || !v) {
-        delete (payload as any)[k];
-      }
-    });
-
     try {
-      // if (!hasPermission('projectTasks', 'update')) {
-      //   return;
-      // }
       setLoading(true);
       if (isEdit) {
-        await update<TaskDetailsInput, any>('projectTasks', data.id, payload);
-        console.log(data);
+        await update<TaskDetailsInput, ITask>('projectTasks', data.id, payload);
         toast.success('Project task updated successfully');
       } else {
         if (!hasPermission('projectTasks', 'create')) {
           return;
         }
-        await create<TaskDetailsInput, any>('projectTasks', payload);
+        await create<TaskDetailsInput, ITask>('projectTasks', payload);
         toast.success('Project task created successfully');
       }
       form.reset();
       fetchAgain();
       onDialogChange(dialogKey, false);
     } catch (error) {
-      toast.error('Failed to save project task. Please try again.');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
   };
 
-  const prjctmbrsOptions =
+  const membersOptions =
     project?.members?.map((user) => ({
       value: user.id,
       label: user.fullName,
@@ -118,18 +110,16 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       }
       setLoading(true);
       const projectId = id as string;
-      const response = await getById<Project>('projects', projectId);
+      const response = await getById<IProject>('projects', projectId);
       if (response) setProject(response);
-      console.log(response);
     } catch (error) {
-      console.log(error);
-      toast.error('Unable to get projects');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
   };
 
-  const statusOptions = entities
+  const cardListOptions = entities
     .filter((i) => i?.id)
     .map((item) => ({
       value: item.id,
@@ -144,18 +134,10 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       }
       setLoading(true);
       const projectId = id as string;
-      const response = await search<any>('cardLists', { query: { projectId } });
+      const response = await search<ICardList>('cardLists', { query: { projectId } });
       if (response) setEntities(response);
-
-      // if (response) {
-
-      //   setEntities({
-      //     ...response,
-      //     items: [{ name: "Default" }, ...response.items]
-      //   });
-      // }
-    } catch (err) {
-      toast.error('Unable to get card Lists');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -165,12 +147,13 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
     fetchCards();
   }, [pageNo, pageSize, filters]);
 
-  const fillForm = (data: Partial<any> & { id?: string }) => {
+  const fillForm = (task: Partial<ITask> & { id?: string }) => {
     form.reset({
-      ...data,
-      members: data?.members?.map((m: Employee) => m.id),
-      status: typeof data?.status === 'object' ? data.status : (data?.status ?? ''),
-      cardList: typeof data?.cardList === 'object' ? data.cardList.id : (data?.cardList ?? ''),
+      ...task,
+      members:
+        task?.members?.map((member: Employee | string) => (typeof member === 'string' ? member : member?.id ?? '')) ?? [],
+      status: typeof task?.status === 'object' ? task.status : task?.status ?? '',
+      cardList: typeof task?.cardList === 'object' ? task.cardList.id : task?.cardList ?? '',
     });
   };
 
@@ -234,7 +217,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                   isMandatory={true}
                   name="cardList"
                   control={form.control}
-                  options={statusOptions}
+                  options={cardListOptions}
                   label="CardList"
                   placeholder="CardList"
                 />
@@ -246,7 +229,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                 <MultiSelectTags
                   name="members"
                   control={form.control}
-                  items={prjctmbrsOptions}
+                  items={membersOptions}
                   placeholder="Project Members"
                   label="Project Members"
                 />

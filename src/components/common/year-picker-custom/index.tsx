@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import cn from '@/utils/cn';
 import { CalendarDays, XCircle } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import YearCalender from './year';
 
 interface YearPickerProps {
@@ -14,6 +14,7 @@ interface YearPickerProps {
   disabled?: boolean;
   resetTrigger: () => void;
   full?: boolean;
+  defaultToCurrentYear?: boolean;
 }
 
 const YearPickerCustom: React.FC<YearPickerProps> = ({
@@ -24,11 +25,13 @@ const YearPickerCustom: React.FC<YearPickerProps> = ({
   disabled,
   resetTrigger,
   full,
+  defaultToCurrentYear = false,
 }) => {
+  const getCurrentYear = () => new Date().getFullYear();
+  
   const [year, setYear] = useState<number | undefined>(initialState);
-  const [open, setOpen] = useState<boolean>(false);
-
-  // Reset year when resetTrigger changes
+const [open, setOpen] = useState<boolean>(false);
+const highlightYear = year || getCurrentYear();
 
   const handleYearChange = (year?: number) => {
     setYear(year);
@@ -72,7 +75,7 @@ const YearPickerCustom: React.FC<YearPickerProps> = ({
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">
         <YearCalender
-          selectedYear={year}
+          selectedYear={highlightYear}
           onSelect={handleYearChange}
           minYear={2024}
           maxYear={2029}

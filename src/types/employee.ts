@@ -5,25 +5,36 @@ export interface ApiResponse<T> {
   data: T;
 }
 
-  // const employeeFields = [
-  //   { name: 'fullName', label: 'Full Name' },
-  //   { name: 'email', label: 'Email' },
-  //   { name: 'employeeId', label: 'Employee ID' },
-  //   { name: 'bloodGroup', label: 'Blood Group' },
-  //   { name: 'dob', label: 'Date of Birth' },
-  //   { name: 'highestEducation', label: 'Highest Education' },
-  //   { name: 'address', label: 'Address' },
-  //   { name: 'permanentAddress', label: 'Permanent Address' },
-  //   { name: 'employeeType', label: 'Employee Type' },
-  //   { name: 'dateOfJoining', label: 'Date of Joining' },
-  //   { name: 'maritalStatus', label: 'Marital Status' },
-  //   { name: 'emergencyContactNumber', label: 'Emergency Contact Number' },
-  //   { name: 'emergencyContactName', label: 'Emergency Contact Name' },
-  //   { name: 'aadharNumber', label: 'Aadhar Number' },
-  //   { name: 'panNumber', label: 'PAN Number' },
-  //   { name: 'esiAccount', label: 'ESI Account' },
-  //   { name: 'pfAccount', label: 'PF Account' },
-  // ];
+export interface IRemoveImageRequest {
+  userId: string;
+}
+
+export interface IRemoveImage {
+  isSuccess: boolean;
+  code: number;
+  message: string;
+}
+
+export interface EmployeeDetailsValues {
+  fullName: string;
+  email: string;
+  employeeId: string;
+  bloodGroup?: string;
+  dob?: string;
+  highestEducation?: string;
+  address?: string;
+  permanentAddress?: string;
+  employeeType?: string;
+  dateOfJoining?: string;
+  maritalStatus?: string;
+  emergencyContactNumber?: string | number | undefined;
+  emergencyContactName?: string;
+  aadharNumber?: string;
+  panNumber?: string;
+  esiAccount?: string;
+  pfAccount?: string;
+  img?: string;
+}
 
 export interface IEmployee {
   userId: string;
@@ -62,6 +73,7 @@ export interface IEmployee {
   email?: string;
   esiNumber?: string;
   img?: string;
+  relievingDate?: string;
 }
 export interface IUpdate {
   userId?: string;
@@ -97,23 +109,6 @@ export interface IDepartment {
   organization: string;
 }
 
-export interface IAttendance {
-  id: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  status: string;
-  imgUrl: string;
-  totalHours: string;
-  organization: string;
-  employee: {
-    id: string;
-    fullName: string;
-    imgUrl: string;
-    employeeId: string;
-  };
-}
-
 export interface Designaiton {
   name?: string;
   id?: string;
@@ -122,14 +117,6 @@ export interface Designaiton {
 export interface ICategories {
   name?: string;
   id?: string;
-}
-
-export interface IRatings {
-  departmentId: string;
-  designationId: string;
-  ratingFactorId: string;
-  ratingValueId: string;
-  organization: string;
 }
 
 export interface IEmployeeRating {
@@ -154,6 +141,7 @@ export interface ILeave {
   subject: string;
   leaveType: string;
   duration: string;
+  includeWeekendDays: boolean;
   organization: string;
 }
 
@@ -215,6 +203,7 @@ export interface IOfficialInfo {
   designationId?: string;
   departmentId?: string;
   reportingManager?: string;
+  relievingDate?: string | Date;
 }
 
 export interface ITaxInformation {
@@ -222,6 +211,11 @@ export interface ITaxInformation {
   pfNo?: string | null;
   aadharNumber?: string | null;
   panNumber?: string;
+  customFields?: {
+    label: string;
+    description?: string;
+    value?: string;
+  }[];
 }
 
 export interface ISetPassword {
@@ -274,25 +268,6 @@ export interface IAddEmployee {
   profile: IProfile;
 }
 
-export interface IAddDepartment {
-  name: string;
-  organization: string;
-}
-
-export interface IAddHoliday {
-  date: string | Date;
-  type: string;
-  reason: string;
-  organization: string;
-}
-
-export interface IEditHoliday {
-  date: string | Date;
-  type: string;
-  reason: string;
-  organization: string;
-}
-
 export interface IAddAttendance {
   startTime: string;
   endTime: string;
@@ -315,36 +290,6 @@ export interface IAddRules {
   organization?: string;
 }
 
-export interface IAddWorkShift {
-  departmentId?: string;
-  monday?: string;
-  tuesday?: string;
-  wednesday?: string;
-  thursday?: string;
-  friday?: string;
-  saturday?: string;
-  sunday?: string;
-  startTime?: string;
-  endTime?: string;
-  isDefault?: boolean;
-  organization?: string;
-}
-
-export interface IEditWorkShift {
-  departmentId?: string;
-  monday?: string;
-  tuesday?: string;
-  wednesday?: string;
-  thursday?: string;
-  friday?: string;
-  saturday?: string;
-  sunday?: string;
-  startTime?: string;
-  endTime?: string;
-  isDefault?: boolean;
-  organization?: string;
-}
-
 export interface IEditRules {
   name?: string;
   leaveTypes?: string[];
@@ -358,26 +303,8 @@ export interface IEditRules {
   organization?: string;
 }
 
-export interface IComponent {
-  id?: string;
-  salaryStructureId?: string;
-  componentName: string;
-  componentType: string;
-  value: number;
-  valueType: string;
-  isMandatory: boolean;
-}
-
 export interface IAddCategories {
   name: string;
-}
-
-export interface IAddRatings {
-  departmentId?: string;
-  designationId?: string;
-  ratingValueIds?: string[];
-  ratingFactorIds?: string[];
-  organization?: string;
 }
 
 export interface IAddEmployeeRating {
@@ -389,12 +316,6 @@ export interface IAddEmployeeRating {
   ratingToId: string;
 }
 
-export interface IAddDesignation {
-  name?: string;
-  description?: string;
-  organization?: string;
-}
-
 export interface ICreateLeave {
   fromDate?: string | Date;
   toDate?: string | Date;
@@ -403,57 +324,11 @@ export interface ICreateLeave {
   leaveType?: string;
   duration?: string;
   organization?: string;
-}
-
-export interface IAddFactor {
-  name: string;
-  organization?: string;
-}
-
-export interface IAddValue {
-  ratingName?: string;
-  ratingValue?: number;
-  organization?: string;
-}
-
-export interface IEditDepartment {
-  name?: string;
-  description?: string;
-}
-
-export interface IEditAttendance {
-  startTime: string;
-  endTime: string;
-  date: string | Date;
-  status: string;
-  totalHours: string;
+  includeWeekendDays?: boolean;
 }
 
 export interface IEditCategories {
   name?: string;
-}
-
-export interface IEditPolicy {
-  html: string;
-  name: string;
-}
-
-export interface IPolicies {
-  html: string;
-  name: string;
-}
-
-export interface IEditDesignation {
-  name?: string;
-  description?: string;
-}
-
-export interface IEditFactor {
-  name: string;
-}
-export interface IEditValue {
-  ratingName?: string;
-  ratingValue?: number;
 }
 
 export interface IEditRating {
@@ -489,49 +364,8 @@ export interface Role {
   code: string;
   weight: number;
   description: string;
-  viewAsAdmin:boolean;
+  viewAsAdmin: boolean;
   permissions?: [];
-}
-
-export interface Plans {
-  id?: string;
-  name: string;
-  monthlyPrice: number;
-  yearlyPrice?: number;
-  employeeCount: number;
-  yearlyDiscountPercent: number;
-  period?: string;
-  interval?: number;
-  razorpayPlanId?: string;
-  features: string[];
-  userAccess?: {
-    isUnlimited: boolean;
-    maxUsers?: number;
-  };
-  storage?: {
-    capacityGB: number;
-    planSummarySpaceGB?: number;
-  };
-  support?: {
-    supportType: string;
-    responseTime?: string;
-  };
-  savings?: {
-    yearlySavings?: number;
-  };
-  priceBreakdown?: {
-    subtotal: number;
-    gstPercent: number;
-    tax: number;
-    platformFee: number;
-    totalAmount: number;
-  };
-  additionalBenefits?: {
-    title: string;
-    description: string;
-  }[];
-  createdAt?: string;
-  updatedAt?: string;
 }
 
 export interface User {
@@ -588,9 +422,3 @@ export interface IDocuments {
   updatedAt?: string;
   employee?: Employee;
 }
-
-
-
-
-
-

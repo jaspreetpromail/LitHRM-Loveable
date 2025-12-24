@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 
 interface DeleteWorkShiftProps {
   dialogKey: string;
@@ -23,7 +24,7 @@ const DeleteWorkShift: React.FC<DeleteWorkShiftProps> = ({ dialogKey, fetchAgain
         if (fetchAgain) fetchAgain();
       }
     } catch (error) {
-      console.error('Unable to delete Work shift', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

@@ -1,6 +1,7 @@
 import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
@@ -10,17 +11,18 @@ import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
 import { useDialogStore, useHolidaysStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IHoliday } from '@/types/leaves';
+import { IHoliday } from '@/types/calender';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
+import Container from '../layouts/container';
 import AddEditEvent from './components/add-edit-event';
 import DeleteEvent from './components/delete-event';
 import DebouncedSearchInput from '@/components/common/debounced-input';
-import YearPickerCustom from '@/components/common/year-picker-custom';
+import YearsPickerCustom from '@/components/common/year-picker-custom/years';
 
 const AdminCalendar = () => {
   const { expanded } = useSidebarStore();
@@ -63,8 +65,7 @@ const AdminCalendar = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete holidays');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -100,7 +101,7 @@ const AdminCalendar = () => {
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -142,47 +143,37 @@ const AdminCalendar = () => {
             <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-event', true)}>
               + Add Event
             </Button>
-          )}
-        </div>
-      )}
-      {multiSelect.selectedCount > 0 && hasPermission('holidays', 'bulkDelete') && (
-        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Calendar ({multiSelect.selectedCount})
-          </Button>
-        </div>
-      )}
-      <Fragment>
-        <div
-          className={cn(
-            'bg-white shadow-lg h-[calc(100dvh-180px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-180px)] lg:h-[calc(100dvh-180px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-            expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-          )}
-        >
-          <table className="md:w-full w-max text-left">
-            <thead className="text-[#a9abac] text-xs">
-              <tr className="h-12 border-b">
+          </div>
+        )}
+
+        <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+          <Table className={cn('w-full hxl:w-full', loading && 'w-full', items?.length <= 0 && 'w-full')}>
+            <TableHead>
+              <TableRow className="text-xs border-b h-12">
                 {hasPermission('holidays', 'bulkDelete') && (
-                  <th className="pl-5 font-thin">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
-                  </th>
+                  </TableHeader>
                 )}
-                <th className="pl-6 font-thin">On Date</th>
-                <th className="p-2 font-thin">Day</th>
-                <th className="p-2 font-thin">Reason</th>
-                <th className="p-2 font-thin">Type</th>
-                {showActionColumn && <th className="pr-6 p-2 font-thin text-end">Action</th>}
-              </tr>
-            </thead>
-            <tbody className="">
+                <TableHeader className="min-w-20">On Date</TableHeader>
+                <TableHeader className="min-w-32">Day</TableHeader>
+                <TableHeader className="min-w-32">Reason</TableHeader>
+                <TableHeader className="min-w-32">Type</TableHeader>
+                {showActionColumn && <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">
+                  Action
+                </TableHeader>}
+              </TableRow>
+            </TableHead>
+
+            <TableBody>
               {loading ? (
-                <tr>
-                  <td colSpan={5}>
+                <TableRow>
+                  <TableData colSpan={6}>
                     <div className="h-96 flex justify-center items-center">
                       <Loader />
                     </div>
-                  </td>
-                </tr>
+                  </TableData>
+                </TableRow>
               ) : (
                 items.map((item) => (
                   <tr key={item.id} className=" hover:bg-[#F2F2F2]">
@@ -246,23 +237,50 @@ const AdminCalendar = () => {
                             </Button>
                           )}
                         </div>
-                      </td>
-                    )}
-                  </tr>
-                ))
+                      </TableData>
+                      {/* Actions */}
+                         {showActionColumn && (
+                      <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#f2f2f2]">
+                          <div className="flex justify-end pr-5 gap-2">
+                            {hasPermission('holidays', 'update') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                className="border-primary"
+                                onClick={() => onDialogChange('add-edit-event', true, item)}
+                              >
+                                <Edit size={16} />
+                              </Button>
+                            )}
+                            {hasPermission('holidays', 'delete') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                className="border-red-500 text-red-500"
+                                onClick={() => onDialogChange('delete-event', true, { id: item?.id })}
+                              >
+                                <Trash size={16} />
+                              </Button>
+                            )}
+                          </div>
+                      </TableData>
+                      )}
+                    </TableRow>
+                  );
+                })
               )}
 
-              {items.length === 0 && (
-                <tr>
-                  <td align="center" colSpan={showActionColumn ? 5 : 4}>
+              {items.length === 0 && !loading && (
+                <TableRow>
+                  <TableData colSpan={6}>
                     <EntitiesNotFound name="Holidays" />
-                  </td>
-                </tr>
+                  </TableData>
+                </TableRow>
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
-      </Fragment>
+      </Container>
       <Pagination
         pageNo={pageNo}
         pageSize={pageSize}

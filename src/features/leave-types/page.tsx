@@ -2,18 +2,20 @@ import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useDialogStore, useManageLeaveTypeStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useManageLeaveTypeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ILeaveType } from '@/types/leave-management';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import Container from '../layouts/container';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
@@ -21,7 +23,6 @@ import AddEditLeaveTypesForm from './components/add-edit-leavetypes.form';
 import DeleteLeaveType from './components/delete-leave-type';
 
 const LeaveTypes = () => {
-  const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const { onDialogChange, dialogs } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();
@@ -38,18 +39,8 @@ const LeaveTypes = () => {
     isNextDisabled,
     isPrevDisabled,
   } = useManageLeaveTypeStore();
-  const [isLoading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
   const multiSelect = useMultiSelect(items);
-
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No leave types selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
 
   const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
@@ -72,8 +63,7 @@ const LeaveTypes = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete leaveTypes');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -93,7 +83,7 @@ const LeaveTypes = () => {
     onDialogChange('addEditLeave', true, leavetypeItem);
   };
 
-  const deleteLeaveType = (id: string) => { 
+  const deleteLeaveType = (id: string) => {
     onDialogChange('deleteLeave', true, id);
   };
 
@@ -112,7 +102,7 @@ const LeaveTypes = () => {
         setEntities(response);
       }
     } catch (error) {
-      console.log('error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setRequestLoading(false);
     }
@@ -137,155 +127,143 @@ const LeaveTypes = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Leave Types | Bteam" description="Leave Types page for Bteam" name="Bteam" type="webapp" />
-      {multiSelect.selectedCount === 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          <DebouncedSearchInput
-            className="w-full"
-            onSearch={(value) => handleFilterChange('name', value)}
-            value={filters?.search}
-            placeholder="Search..."
-          />
+      <Container pagination={true}>
+        {multiSelect.selectedCount === 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+            <DebouncedSearchInput
+              className="w-full"
+              onSearch={(value) => handleFilterChange('name', value)}
+              value={filters?.search}
+              placeholder="Search..."
+            />
 
-          <div className="flex  justify-end w-full col-span-1 sm:col-span-1 lg:col-span-3 items-end">
-            {hasPermission('leaveTypes', 'create') && (
-              <Button variant="primary" className="w-max" onClick={() => addLeaveType()}>
-                + Add Leave Type
-              </Button>
-            )}
+            <div className="flex  justify-end w-full col-span-1 sm:col-span-1 lg:col-span-3 items-end">
+              {hasPermission('leaveTypes', 'create') && (
+                <Button variant="primary" className="w-max" onClick={() => addLeaveType()}>
+                  + Add Leave Type
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
-      )}
-      {multiSelect.selectedCount > 0 && hasPermission('leaveTypes', 'bulkDelete') && (
-        <div className="grid grid-cols-1 justify-items-end gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Leave Types ({multiSelect.selectedCount})
-          </Button>
-        </div>
-      )}
-      {!requestLoading ? (
-        <Fragment>
-          <div
-            className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-200px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-190px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-            )}
-          >
-            <table className="md:w-full w-max text-left">
-              <thead className="text-[#a9abac] text-xs">
-                <tr className="h-12 border-b">
-                  {hasPermission('leaveTypes', 'bulkDelete') && (
-                    <th className="p-2 pl-5">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isAllSelected}
-                        onCheckedChange={multiSelect.toggleAll}
-                      />
-                    </th>
-                  )}
-                  <th className="pl-5 font-thin">Name</th>
-                  <th className="px-2 text-start font-thin">Options</th>
-                  <th className="px-2 font-thin text-center">Salry Deduction</th>
-                  <th className="px-2 font-thin text-center">Leave Allowance</th>
-                  <th className="px-2 font-thin text-center">Without Pay</th>
-                  <th className="px-2 text-center font-thin">Work Frome Home</th>
-                  <th className="px-2 text-center font-thin">Short Leave</th>
-                  <th className="px-2 text-center font-thin">No Leave Date</th>
-                  <th className="px-2 text-center font-thin">Allowed On Past Date</th>
-                  {hasAnyActionPermission && (
-                    <th align="right" className="pr-5 font-thin">
-                      Actions
-                    </th>
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {items?.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                    {hasPermission('leaveTypes', 'bulkDelete') && (
-                      <td className="p-2 pl-5 text-center">
-                        <MultiSelectCheckbox
-                          checked={multiSelect.isSelected(item)}
-                          onCheckedChange={() => multiSelect.toggleItem(item)}
-                        />
-                      </td>
-                    )}
-                    <td className="pl-5 p-2">
-                      <Typography variant="table">{item?.name || 'N/a'}</Typography>
-                    </td>
-                    <td className="p-2 flex gap-2 justify-start items-center flex-wrap">
-                      {item?.options?.map((item: string, i: number) => <Badge key={i}>{item}</Badge>)}
-                    </td>
+        )}
+        {multiSelect.selectedCount > 0 && hasPermission('leaveTypes', 'bulkDelete') && (
+          <div className="grid grid-cols-1 justify-items-end gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+            <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+              Delete Selected Leave Types ({multiSelect.selectedCount})
+            </Button>
+          </div>
+        )}
 
-                    <td className="p-2 text-center">
-                      <Typography variant="table">{item?.salaryDeductionMultiplier}</Typography>
-                    </td>
-                    <td className="p-2 text-center">
-                      <Typography variant="table">{item?.multiplyingFactorForLeaveAllowance}</Typography>
-                    </td>
-                    <td className="p-2 text-center">
-                      <Typography variant="table">{item?.isWithoutPay ? 'YES' : 'NO'}</Typography>
-                    </td>
-                    <td className="p-2 text-center">
-                      <Typography variant="table">{item?.isWFH ? 'YES' : 'NO'}</Typography>
-                    </td>
-
-                    <td className="p-2 text-center">
-                      <Typography variant="table">{item?.isShort ? 'YES' : 'NO'}</Typography>
-                    </td>
-                    <td className="p-2 text-center">
-                      <Typography variant="table">{item?.isAllowedOnNoLeaveDate ? 'YES' : 'NO'}</Typography>
-                    </td>
-                    <td className="p-2 text-center">
-                      <Typography variant="table">{item?.isAllowedOnPastDate ? 'YES' : 'NO'}</Typography>
-                    </td>
-
-                    {hasAnyActionPermission && (
-                      <td className="p-2">
-                        <div className="flex gap-2 justify-end pr-3">
-                          {hasPermission('leaveTypes', 'update') && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                leaveTypesEdit(item);
-                              }}
-                              className="border-primary"
-                            >
-                              <Edit size={16} />
-                            </Button>
-                          )}
-                          {hasPermission('leaveTypes', 'delete') && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="border-red-500 text-red-500"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                deleteLeaveType(item?.id);
-                              }}
-                            >
-                              <Trash size={16} />
-                            </Button>
-                          )}
-                        </div>
-                      </td>
-                    )}
-                  </tr>
-                ))}
-                {items.length === 0 && (
-                  <tr>
-                    <td colSpan={hasAnyActionPermission ? 9 : 8}>
-                      <EntitiesNotFound name="Leave Types" />
-                    </td>
-                  </tr>
+        <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+          <Table className={cn('w-max hxl:w-full', loading && 'w-full', items?.length <= 0 && 'w-full')}>
+            <TableHead>
+              <TableRow className="text-xs border-b h-12">
+                {hasPermission('leaveTypes', 'bulkDelete') && (
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
+                    <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
+                  </TableHeader>
                 )}
-              </tbody>
-            </table>
-          </div>
-        </Fragment>
-      ) : (
-        <Loader />
-      )}
+                <TableHeader className="min-w-20">Name</TableHeader>
+                <TableHeader className="min-w-20">Options</TableHeader>
+                <TableHeader className="min-w-20">Salry Deduction</TableHeader>
+                <TableHeader className="min-w-20">Leave Allowance</TableHeader>
+                <TableHeader className="min-w-20">Without Pay</TableHeader>
+                <TableHeader className="min-w-20">Work Frome Home</TableHeader>
+                <TableHeader className="min-w-20">Short Leave</TableHeader>
+                <TableHeader className="min-w-20">No Leave Date</TableHeader>
+                <TableHeader className="min-w-20">Allowed On Past Date</TableHeader>
+                {hasAnyActionPermission && <TableHeader className="min-w-20 text-end pr-8 sticky right-0 bg-white">Actions</TableHeader>}
+              </TableRow>
+            </TableHead>
+
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableData colSpan={11}>
+                    <div className="h-96 flex justify-center items-center">
+                      <Loader />
+                    </div>
+                  </TableData>
+                </TableRow>
+              ) : (
+                items?.map((item) => {
+                  return (
+                    <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
+                      {hasPermission('leaveTypes', 'bulkDelete') && (
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
+                          <MultiSelectCheckbox
+                            checked={multiSelect.isSelected(item)}
+                            onCheckedChange={() => multiSelect.toggleItem(item)}
+                          />
+                        </TableData>
+                      )}
+                      <TableData className="text-[#4A4949] text-xs">
+                        <Typography variant="table">{item?.name || 'N/a'}</Typography>
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs flex gap-2">
+                        {item?.options?.map((item: string, i: number) => <Badge key={i}>{item}</Badge>)}
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item?.salaryDeductionMultiplier}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {item?.multiplyingFactorForLeaveAllowance}
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item?.isWithoutPay ? 'YES' : 'NO'}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item?.isWFH ? 'YES' : 'NO'}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item?.isShort ? 'YES' : 'NO'}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {item?.isAllowedOnNoLeaveDate ? 'YES' : 'NO'}
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {item?.isAllowedOnPastDate ? 'YES' : 'NO'}
+                      </TableData>
+                      {hasAnyActionPermission && (
+                        <TableData className="pr-8 p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                          <div className="flex gap-2 justify-end pr-3">
+                            {hasPermission('leaveTypes', 'update') && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  leaveTypesEdit(item);
+                                }}
+                                className="border-primary"
+                              >
+                                <Edit size={16} />
+                              </Button>
+                            )}
+                            {hasPermission('leaveTypes', 'delete') && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="border-red-500 text-red-500"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  deleteLeaveType(item?.id);
+                                }}
+                              >
+                                <Trash size={16} />
+                              </Button>
+                            )}
+                          </div>
+                        </TableData>
+                      )}
+                    </TableRow>
+                  );
+                })
+              )}
+
+              {items.length === 0 && !loading && (
+                <TableRow>
+                  <TableData colSpan={11}>
+                    <EntitiesNotFound name="Leave Types" />
+                  </TableData>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </Container>
 
       {!requestLoading && (
         <Pagination

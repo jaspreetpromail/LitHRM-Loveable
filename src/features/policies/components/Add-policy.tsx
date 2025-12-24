@@ -3,16 +3,16 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
-import { create, update } from '@/http/generic-api';
+import { create } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IEditPolicy } from '@/types/employee';
-import { IPolicies } from '@/types/leaves';
+import { IPolicies } from '@/types/policies';
 import { zodResolver } from '@hookform/resolvers/zod';
 import JoditEditor from 'jodit-react';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { useNavigate, useParams } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 
 const Schema = z.object({
@@ -28,7 +28,7 @@ const AddPolicy = () => {
   const [loading, setLoading] = useState(false);
   const [content, setContent] = useState('');
   const navigate = useNavigate();
-      const { hasPermission } = useUserPermissionsStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const config = useMemo(
     () => ({
@@ -56,12 +56,12 @@ const AddPolicy = () => {
       controls: {
         paragraph: {
           list: {
-            p: 'Paragraph', // :white_check_mark: Correct
-            h1: 'Heading Large', // :white_check_mark: Correct
-            h2: 'Heading Medium', // :white_check_mark: Correct
-            h3: 'Heading Normal', // :white_check_mark: Correct
-            h4: 'Heading Small', // :white_check_mark: Correct
-            small: 'Small Text', // :white_check_mark: Correct
+            p: 'Paragraph', 
+            h1: 'Heading Large', 
+            h2: 'Heading Medium', 
+            h3: 'Heading Normal', 
+            h4: 'Heading Small', 
+            small: 'Small Text', 
           },
           command: 'formatBlock',
         },
@@ -92,11 +92,9 @@ const AddPolicy = () => {
       setLoading(true);
 
       await create<IPolicies, IPolicies>('policies', payload);
-      console.log('Policy created successfully');
-
       navigate(Paths.POLICIES);
     } catch (error) {
-      console.error('Error saving policy:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -115,7 +113,6 @@ const AddPolicy = () => {
       <div className="">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
-            {/* <Typography variant='small' className="font-semibold ml-6">Add new policy details below</Typography> */}
             <div className="flex justify-between mb-3">
               <div className="mt-4 w-[30%]">
                 <TextField
@@ -146,7 +143,6 @@ const AddPolicy = () => {
             value={content}
             config={config}
             tabIndex={1}
-            // onBlur={(newContent) => setContent(newContent)} // preferred to use only this option to update the content for performance reasons
             onChange={(newContent) => {
               setContent(newContent);
             }}

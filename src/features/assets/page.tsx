@@ -22,6 +22,8 @@ import FilterSelect from '@/components/common/filter-select';
 import { DESCRIPTION_TYPE, REPAIR_OPTIONS } from '@/constants/select-options';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
+import Container from '../layouts/container';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 
 export interface IAssets {
   id: string;
@@ -51,7 +53,6 @@ const Assets = () => {
   } = useAssetsStore();
   const { hasPermission } = useUserPermissionsStore();
   const multiSelect = useMultiSelect(entities);
-  const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
@@ -63,11 +64,6 @@ const Assets = () => {
       }
     }
   };
-
-  const empOptions = [
-    ...(employee?.map((item) => ({ value: item?.id, label: item?.fullName })) || []),
-    { value: 'all', label: 'All' },
-  ];
 
   const fetchEmployees = async () => {
     try {
@@ -82,7 +78,7 @@ const Assets = () => {
         setEmployee(response);
       }
     } catch (error) {
-      toast.error('Error getting Employees ');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -108,8 +104,7 @@ const Assets = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete Assets');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -129,7 +124,7 @@ const Assets = () => {
       if (response) setEntities(response);
       localStorage.setItem('assetsData', JSON.stringify(response));
     } catch (error) {
-      toast.error('Unable get Employee');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -140,9 +135,7 @@ const Assets = () => {
   }, [filters, pageNo, pageSize]);
 
   useEffect(() => {
-    //   if (hasPermission('attendances', 'search')) {
     fetchEmployees();
-    //   }
   }, []);
 
   useEffect(() => {
@@ -161,255 +154,242 @@ const Assets = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Assets | Bteam" description="Assets page for Bteam" name="Bteam" type="webapp" />
-      {multiSelect.selectedCount === 0 && (
-        <div className="bg-[#E3E5E7] rounded-t-md px-4 py-3">
-          <div className="flex flex-col lg:flex-row gap-3">
-            <div className="flex-1">
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                <div className="w-full">
-                  <DebouncedSearchInput
+      <Container pagination={true}>
+        {multiSelect.selectedCount === 0 && (
+          <div className="bg-[#E3E5E7] rounded-t-md px-4 py-3">
+            <div className="flex flex-col lg:flex-row gap-3">
+              <div className="flex-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                  <div className="w-full">
+                    <DebouncedSearchInput
+                      className="w-full"
+                      onSearch={(value: string) => handleFilterChange('search', value)}
+                      value={filters?.employeeName}
+                      placeholder="Search..."
+                    />
+                  </div>
+
+                  <FilterSelect
                     className="w-full"
-                    onSearch={(value: string) => handleFilterChange('search', value)}
-                    value={filters?.employeeName}
-                    placeholder="Search..."
+                    placeholder="Filter By Type"
+                    options={DESCRIPTION_TYPE}
+                    onChange={(value) => handleFilterChange('type', value)}
+                  />
+
+                  <FilterSelect
+                    className="w-full"
+                    placeholder="IS Assigned"
+                    options={REPAIR_OPTIONS}
+                    onChange={(value) => handleFilterChange('isAssigned', value)}
                   />
                 </div>
+              </div>
 
-                {/* <FilterSelect
-                  className="w-full"
-                  placeholder="Filter By Employees"
-                  options={empOptions}
-                  onChange={(value) => handleFilterChange('employeeId', value)}
-                /> */}
-
-                <FilterSelect
-                  className="w-full"
-                  placeholder="Filter By Type"
-                  options={DESCRIPTION_TYPE}
-                  onChange={(value) => handleFilterChange('type', value)}
-                />
-
-                <FilterSelect
-                  className="w-full"
-                  placeholder="IS Assigned"
-                  options={REPAIR_OPTIONS}
-                  onChange={(value) => handleFilterChange('isAssigned', value)}
-                />
+              <div className="flex justify-center lg:justify-end lg:items-end">
+                {hasPermission('assetDetails', 'create') && (
+                  <Button
+                    variant="primary"
+                    className="w-full sm:w-auto lg:w-auto whitespace-nowrap px-6"
+                    onClick={() => onDialogChange('add-assets', true)}
+                  >
+                    + Add Assets
+                  </Button>
+                )}
               </div>
             </div>
-
-            <div className="flex justify-center lg:justify-end lg:items-end">
-              {hasPermission('assetDetails', 'create') && (
-                <Button
-                  variant="primary"
-                  className="w-full sm:w-auto lg:w-auto whitespace-nowrap px-6"
-                  onClick={() => onDialogChange('add-assets', true)}
-                >
-                  + Add Assets
-                </Button>
-              )}
-            </div>
           </div>
-        </div>
-      )}
-      {multiSelect.selectedCount > 0 && 
-      // hasPermission('assetDetails', 'bulkDelete') && 
-      (
-        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Assets ({multiSelect.selectedCount})
-          </Button>
-        </div>
-      )}
+        )}
+        {multiSelect.selectedCount > 0 && (
+          // hasPermission('assetDetails', 'bulkDelete') &&
+          <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+            <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+              Delete Selected Assets ({multiSelect.selectedCount})
+            </Button>
+          </div>
+        )}
 
-      <Fragment>
-        <div
-          className={cn(
-            'bg-white shadow-lg overflow-y-auto overflow-x-auto duration-500 transition-all no-scrollbar',
-            'h-[calc(100dvh-220px)] xs:h-[calc(100dvh-210px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-200px)] lg:h-[calc(100dvh-182px)]',
-            expanded ? 'w-full lg:w-[calc(100dvw-304px)]' : 'w-full lg:w-[calc(100dvw-129px)]',
-          )}
-        >
-          <table className="w-full min-w-[900px] text-left">
-            <thead className="text-[#a9abac] text-xs sticky top-0 bg-white z-10">
-              <tr className="h-12 border-b">
+        <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+          <Table className={cn('w-full hxl:w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
+            <TableHead>
+              <TableRow className="text-xs border-b h-12">
                 {/* {hasPermission('assetDetails', 'bulkDelete') && ( */}
-                  <th className="pl-5 font-thin">
-                    <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
-                  </th>
+                <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
+                  <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
+                </TableHeader>
                 {/* )} */}
-                <th className="pl-3 sm:pl-5 p-2 font-thin ">Title</th>
-                <th className="p-2 pl-6 font-thin ">Type</th>
-                <th className="p-2 font-thin w-[200px] min-w-[180px]">Description</th>
-                <th className="p-2 font-thin w-[250px] min-w-[130px]">Is Assigned</th>
-                <th className="p-2 font-thin w-[150px] min-w-[110px]">Created At</th>
-                <th className="p-2 font-thin w-[180px] min-w-[150px]">Comments</th>
-                {showActionColumn && (
-                  <th className="text-end font-thin pr-3 sm:pr-5 p-2 w-[120px] min-w-[100px]">Actions</th>
-                )}
-              </tr>
-            </thead>
-            <tbody>
+                <TableHeader className="min-w-20">Title</TableHeader>
+                <TableHeader className="min-w-32">Type</TableHeader>
+                <TableHeader className="min-w-32">Description</TableHeader>
+                <TableHeader className="min-w-32">Is Assigned</TableHeader>
+                <TableHeader className="min-w-32">Created At</TableHeader>
+                <TableHeader className="min-w-32">Comments</TableHeader>
+                {showActionColumn && <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">Actions</TableHeader>}
+              </TableRow>
+            </TableHead>
+
+            <TableBody>
               {loading ? (
-                <tr>
-                  <td colSpan={11}>
+                <TableRow>
+                  <TableData colSpan={8}>
                     <div className="h-96 flex justify-center items-center">
                       <Loader />
                     </div>
-                  </td>
-                </tr>
+                  </TableData>
+                </TableRow>
               ) : (
-                entities?.map((item: IRAssets) => (
-                  <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                    {/* {hasPermission('assetDetails', 'bulkDelete') && ( */}
-                      <td className="pl-5 p-2">
+                entities?.map((item) => {
+                  return (
+                    <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
+                      {/* {hasPermission('assetDetails', 'bulkDelete') && ( */}
+                      <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#f2f2f2]">
                         <MultiSelectCheckbox
                           checked={multiSelect.isSelected(item)}
                           onCheckedChange={() => multiSelect.toggleItem(item)}
                         />
-                      </td>
-                     {/* )}  */}
+                      </TableData>
+                      {/* )}  */}
 
-                    <td className="pl-3 p-2">
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <div className="truncate max-w-[160px] cursor-pointer flex items-center gap-1">
-                              <Typography variant="table" className="font-semibold">
-                                {item.title || 'N/A'}
-                              </Typography>
-                              <Typography variant="table">/</Typography>
-                              <Typography variant="table">{item.serialNumber ? item.serialNumber : '--'}</Typography>
-                            </div>
-                          </TooltipTrigger>
-                          <TooltipContent className="bg-gray-100 shadow-md max-w-xs break-words">
-                            <Typography variant="small" className="text-gray-700">
-                              {item.title || 'N/A'} / {item.serialNumber ? item.serialNumber : '--'}
-                            </Typography>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    </td>
-
-                    <td className="p-2">
-                      <Typography
-                        variant="table"
-                        className={cn(
-                          'px-3 py-1 m-3 text-xs items-center justify-center rounded-2xl capitalize transition-colors',
-                          {
-                            'bg-gray-200 text-gray-500 hover:bg-gray-200 box-shadow':
-                              item?.descriptionType === 'assets',
-                            'bg-blue-100 text-blue-400 hover:bg-blue-200 box-shadow':
-                              item?.descriptionType === 'access',
-                          },
-                        )}
-                      >
-                        {item.descriptionType
-                          ? item.descriptionType.charAt(0).toUpperCase() + item.descriptionType.slice(1)
-                          : 'N/a'}
-                      </Typography>
-                    </td>
-
-                    <td className="p-2">
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <div className="truncate max-w-[280px] max-h-[200px] cursor-pointer text-xs text-gray-700">
-                              {item?.description ? (
-                                <span dangerouslySetInnerHTML={{ __html: item.description }} />
-                              ) : (
-                                'N/A'
-                              )}
-                            </div>
-                          </TooltipTrigger>
-                          <TooltipContent className="bg-gray-100 shadow-md max-w-xs break-words">
-                            {item?.description ? (
-                              <div
-                                className="text-gray-700 text-sm"
-                                dangerouslySetInnerHTML={{ __html: item.description }}
-                              />
-                            ) : (
+                      <TableData className="text-[#4A4949] text-xs">
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <div className="truncate max-w-[160px] cursor-pointer flex items-center gap-1">
+                                <Typography variant="table" className="font-semibold">
+                                  {item.title || '--'}
+                                </Typography>
+                                <Typography variant="table">/</Typography>
+                                <Typography variant="table">{item.serialNumber ? item.serialNumber : '--'}</Typography>
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent className="bg-gray-100 shadow-md max-w-xs break-words">
                               <Typography variant="small" className="text-gray-700">
-                                N/A
+                                {item.title || '--'} / {item.serialNumber ? item.serialNumber : '--'}
                               </Typography>
-                            )}
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    </td>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </TableData>
 
-                    {item.employee && (
-                      <td className="p-2 w-20">
-                        <Typography variant="table">
-                          {Array.isArray(item.employee) && item.employee.length > 0
-                            ? item.employee.map((emp) => emp.fullName).join(', ')
+                      <TableData className="text-[#4A4949] text-xs">
+                        <Typography
+                          variant="table"
+                          className={cn(
+                            'px-3 py-1 m-3 text-xs items-center justify-center rounded-2xl capitalize transition-colors',
+                            {
+                              'bg-gray-200 text-gray-500 hover:bg-gray-200 box-shadow':
+                                item?.descriptionType === 'assets',
+                              'bg-blue-100 text-blue-400 hover:bg-blue-200 box-shadow':
+                                item?.descriptionType === 'access',
+                            },
+                          )}
+                        >
+                          {item.descriptionType
+                            ? item.descriptionType.charAt(0).toUpperCase() + item.descriptionType.slice(1)
                             : '--'}
                         </Typography>
-                      </td>
-                    )}
+                      </TableData>
 
-                    <td className="p-2">
-                      <Typography variant="table">
-                        {item.createdAt ? dateUtil(item.createdAt).format('dd-MM-yyyy') : '--'}
-                      </Typography>
-                    </td>
+                      <TableData className="text-[#4A4949] text-xs">
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <div className="truncate max-w-[280px] max-h-[200px] cursor-pointer text-xs text-gray-700">
+                                {item?.description ? (
+                                  <span dangerouslySetInnerHTML={{ __html: item.description }} />
+                                ) : (
+                                  'N/A'
+                                )}
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent className="bg-gray-100 shadow-md max-w-xs break-words">
+                              {item?.description ? (
+                                <div
+                                  className="text-gray-700 text-sm"
+                                  dangerouslySetInnerHTML={{ __html: item.description }}
+                                />
+                              ) : (
+                                <Typography variant="small" className="text-gray-700">
+                                  N/A
+                                </Typography>
+                              )}
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </TableData>
 
-                    <td className="p-2">
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <div className="truncate max-w-[160px] cursor-pointer">
-                              <Typography variant="table">{item?.needRepair?.comments || '--'}</Typography>
-                            </div>
-                          </TooltipTrigger>
-                          <TooltipContent className="bg-gray-100 shadow-md max-w-xs break-words">
-                            <Typography variant="small" className="text-gray-700">
-                              {item?.needRepair?.comments || '--'}
-                            </Typography>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    </td>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {' '}
+                        {item.employee && (
+                          <Typography variant="table">
+                            {Array.isArray(item.employee) && item.employee.length > 0
+                              ? item.employee.map((emp) => emp.fullName).join(', ')
+                              : '--'}
+                          </Typography>
+                        )}
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        <Typography variant="table">
+                          {item.createdAt ? dateUtil(item.createdAt).format('dd-MM-yyyy') : '--'}
+                        </Typography>
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <div className="truncate max-w-[160px] cursor-pointer">
+                                <Typography variant="table">{item?.needRepair?.comments || '--'}</Typography>
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent className="bg-gray-100 shadow-md max-w-xs break-words">
+                              <Typography variant="small" className="text-gray-700">
+                                {item?.needRepair?.comments || '--'}
+                              </Typography>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </TableData>
 
-                    {showActionColumn && (
-                      <td className="pr-3 sm:pr-5 p-2 text-end">
-                        <div className="flex justify-end gap-1 sm:gap-2">
-                          {hasPermission('assetDetails', 'update') && (
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              onClick={() => onDialogChange('add-assets', true, item)}
-                            >
-                              <Edit size={16} />
-                            </Button>
-                          )}
-                          {hasPermission('assetDetails', 'delete') && (
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              className="border-red-500 text-red-500"
-                              onClick={() => onDialogChange('delete-assets', true, { id: item.id })}
-                            >
-                              <Trash size={16} />
-                            </Button>
-                          )}
-                        </div>
-                      </td>
-                    )}
-                  </tr>
-                ))
+                      {showActionColumn && (
+                        <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#f2f2f2]">
+                          <div className="flex justify-end gap-1 sm:gap-2 pr-5">
+                            {hasPermission('assetDetails', 'update') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                onClick={() => onDialogChange('add-assets', true, item)}
+                              >
+                                <Edit size={16} />
+                              </Button>
+                            )}
+                            {hasPermission('assetDetails', 'delete') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                className="border-red-500 text-red-500"
+                                onClick={() => onDialogChange('delete-assets', true, { id: item.id })}
+                              >
+                                <Trash size={16} />
+                              </Button>
+                            )}
+                          </div>
+                        </TableData>
+                      )}
+                    </TableRow>
+                  );
+                })
               )}
-              {entities.length === 0 && (
-                <tr>
-                  <td align="center" colSpan={showActionColumn ? 11 : 10}>
+
+              {entities.length === 0 && !loading && (
+                <TableRow>
+                  <TableData colSpan={8}>
                     <EntitiesNotFound name="Assets" />
-                  </td>
-                </tr>
+                  </TableData>
+                </TableRow>
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
-      </Fragment>
+      </Container>
       {!requestLoading && (
         <Pagination
           pageNo={pageNo}

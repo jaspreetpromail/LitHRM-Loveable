@@ -123,7 +123,7 @@ const Incentives = ({ id }: { id: string }) => {
             </TableBody>
           </Table>
         ) : (
-          <div className="flex justify-center items-center h-20 overflow-auto no-scrollbar">
+          <div className="flex justify-center items-center h-full overflow-auto no-scrollbar">
             <EntitiesNotFound name="Incentives" />
           </div>
         )}

@@ -8,7 +8,8 @@ import { ATTENDANCE_STATUS } from '@/constants/select-options';
 import { search, update } from '@/http/generic-api';
 import { useDialogStore, useEmployeeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IAttendance, IEditAttendance, IEmployee } from '@/types/employee';
+import { IAttendance, IEditAttendance } from '@/types/attendance';
+import {  IEmployee } from '@/types/employee';
 import { dateUtil, get12hoursFormat, getTotalHours } from '@/utils/date';
 import { removeKey } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -198,6 +199,7 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
                   name="date"
                   control={form.control}
                   label="Date"
+                  disabledDates={(date => date >new Date())}
                 />
               </div>
             </div>

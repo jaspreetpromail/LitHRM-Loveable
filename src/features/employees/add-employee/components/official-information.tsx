@@ -5,9 +5,9 @@ import SelectField from '@/components/form/select-field';
 import { Form } from '@/components/ui/form';
 import { EMPLOYEE_TYPE } from '@/constants/select-options';
 import { get, search } from '@/http/generic-api';
+import { ServerPageModel } from '@/http/contracts';
 import { useDepartmentsStore, useDesignationOptionsStore, useEmployeeStore } from '@/stores';
 import { IEmployee } from '@/types/employee';
-import { IDepartment } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -15,6 +15,8 @@ import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 import TextField from '@/components/form/text-field';
+import { IDepartment } from '@/types/department';
+import { IDesignation } from '@/types/designation';
 
 const schema = z.object({
   employeeType: z.string().min(1, 'Employee Type is required'),
@@ -23,6 +25,7 @@ const schema = z.object({
   designationId: z.string().min(1, 'Designation is required'),
   departmentId: z.string().min(1, 'Department is required.'),
   reportingManager: z.string().optional(),
+    relievingDate: z.union([z.string(), z.date()]).optional(),
 });
 
 export type OfficialInformationInput = z.TypeOf<typeof schema>;
@@ -41,6 +44,7 @@ const OfficialInformation = () => {
       designationId: officialInfo?.designationId || '',
       departmentId: officialInfo?.departmentId || '',
       reportingManager: officialInfo?.reportingManager || '',
+      relievingDate: officialInfo?.relievingDate || '',
     },
   });
 
@@ -72,7 +76,7 @@ const OfficialInformation = () => {
 
   const fetchDesignation = async () => {
     try {
-      const response = await get<any>('designations', {
+      const response = await get<ServerPageModel<IDesignation>>('designations', {
         serverPageInput: {
           query: { departmentId: form.watch('departmentId') },
         },
@@ -180,6 +184,18 @@ const OfficialInformation = () => {
               label="Reporting Manager (optional)"
               placeholder="Select Reporting Manager"
             />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+          {id && (
+            <DateYearField
+              isMandatory={false}
+              maxYear={new Date().getFullYear() + 1}
+              formClass="w-full"
+              name="relievingDate"
+              control={form.control}
+              label="Relieving Date"
+            />
+          )}
           </div>
         </div>
 

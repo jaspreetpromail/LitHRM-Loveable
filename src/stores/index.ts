@@ -1,19 +1,15 @@
-import { ApplicationsType, IJobs, InterviewRounds } from '@/types/applications';
 import { IRAssets } from '@/types/assets-access';
 import { IWeeklyData } from '@/types/attandance';
-import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
-import { IAttendance, ICategories, IDocuments, IEmployee, IRatingFactor, IRatings } from '@/types/employee';
+import { ICategories, IDocuments, IEmployee, IRatingFactor } from '@/types/employee';
 import { IExpenses } from '@/types/expenses';
 import { ILeaveBalance } from '@/types/leave-management';
-import { IDepartment, IDesignation, IHoliday, ILeave, ILeaveType, ISalaryStructure } from '@/types/leaves';
+import { ILeave, ILeaveType, ISalaryStructure } from '@/types/leaves';
 import { IRMyRating } from '@/types/my-rating';
-import { Policy } from '@/types/policies';
-import { Project } from '@/types/project';
+import { IOrganizationPlan } from '@/types/plans';
 import { IReferenceCode } from '@/types/referencec-code';
-import { IRole } from '@/types/roles';
 import { INoticeRule } from '@/types/rules';
 import { ISalary } from '@/types/salary';
-import { IUserSessionsResponse } from '@/types/security';
+import { IUserSession } from '@/types/security';
 import { IWorkShift } from '@/types/work-shift';
 import { useAlertStore } from './alert';
 import { useAuthStore } from './auth';
@@ -22,6 +18,17 @@ import { useCategoryTabsStore } from './categories-tabs-store';
 import { useDialogStore } from './dialog';
 import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
+import { useSignupStore } from './signup';
+import { IAttendance } from '@/types/attendance';
+import { IDepartment } from '@/types/department';
+import { IPolicy } from '@/types/policies';
+import { IProject } from '@/types/project';
+import { IHoliday } from '@/types/calender';
+import { IJobs } from '@/types/jobs';
+import { IApplicationsType, IInterviewRounds } from '@/types/applications';
+import { IRole } from '@/types/permissions';
+import { IDesignation } from '@/types/designation';
+import { IDepartmentRatingFactor, IRatings } from '@/types/rating-management';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');
@@ -34,9 +41,9 @@ const useDepartmentsStore = createEntityStore<IDepartment>('department');
 const useRatingStore = createEntityStore<IRatings>('rating');
 const useValuesStore = createEntityStore<any>('values');
 const useDesignationStore = createEntityStore<any>('designation');
-const useProjectsStore = createEntityStore<Project>('projects');
+const useProjectsStore = createEntityStore<IProject>('projects');
 const useTaskStore = createEntityStore<any>('task');
-const usePoliciesStore = createEntityStore<Policy>('policies');
+const usePoliciesStore = createEntityStore<IPolicy>('policies');
 const usePoliciesCategoryStore = createEntityStore<any>('policiesCategory');
 const useCategoriesStore = createEntityStore<ICategories>('categories');
 const useRatingManagementStore = createEntityStore<any>('ratingManagement');
@@ -58,15 +65,16 @@ const useIncentivesStore = createEntityStore<any>('incentives');
 const useWeeklyAttendanceChartStore = createEntityStore<IWeeklyData>('weekly-attendance-chart');
 const useClientsStore = createEntityStore<any>('clients');
 const usePermissionsStore = createEntityStore<any>('permissions');
-const usePlansStore = createEntityStore<any>('plans');
+const usePlansStore = createEntityStore<IOrganizationPlan>('plans');
 const useCardsStore = createEntityStore<any>('cards');
 const useProfileStore = createEntityStore<any>('profile');
 const useJobsStore = createEntityStore<IJobs>('jobs');
-const useApplicationsStore = createEntityStore<ApplicationsType>('applications');
-const useRoundStore = createEntityStore<InterviewRounds>('applications-rounds');
+const useApplicationsStore = createEntityStore<IApplicationsType>('applications');
+const useRoundStore = createEntityStore<IInterviewRounds>('applications-rounds');
 const useReferenceCodeStore = createEntityStore<IReferenceCode>('reference-code');
 const useExpensesStore = createEntityStore<IExpenses>('expenses');
-const useSecurityStore = createEntityStore<IUserSessionsResponse>('security');
+const useSecurityStore = createEntityStore<IUserSession>('security');
+const usePaymentStore = createEntityStore<any>('transactions');
 
 const resetStore = () => {
   useWeeklyAttendanceChartStore.getState().reset?.();
@@ -118,6 +126,7 @@ const resetStore = () => {
   useReferenceCodeStore.getState().reset?.();
   useExpensesStore.getState().reset?.();
   useSecurityStore.getState().reset?.();
+  usePaymentStore.getState().reset?.();
 };
 
 const resetStoreWithoutAuth = () => {
@@ -163,14 +172,19 @@ const resetStoreWithoutAuth = () => {
   useReferenceCodeStore.getState().reset?.();
   useExpensesStore.getState().reset?.();
   useSecurityStore.getState().reset?.();
+  usePaymentStore.getState().reset?.();
 };
 
 export {
   resetStore,
   resetStoreWithoutAuth,
-  useAlertStore, useApplicationsStore, useAssetsStore,
+  useAlertStore,
+  useApplicationsStore,
+  useAssetsStore,
   useAttendanceStore,
-  useAuthStore, useCardsStore, useCategoriesStore,
+  useAuthStore,
+  useCardsStore,
+  useCategoriesStore,
   useCategoryTabsStore,
   useClientsStore,
   useDepartmentRatingFactorStore,
@@ -179,23 +193,41 @@ export {
   useDesignationStore,
   useDialogStore,
   useDocumentsStore,
-  useEmployeeStore, useExpensesStore, useFactorStore,
+  useEmployeeStore,
+  useExpensesStore,
+  useFactorStore,
   useHolidaysStore,
-  useIncentivesStore, useJobsStore, useLeaveBalanceStore,
+  useIncentivesStore,
+  useJobsStore,
+  useLeaveBalanceStore,
   useLeavePendigsStore,
   useLeaveRulesStore,
   useLeaveStore,
   useLeaveTypeStore,
   useLoadingStore,
   useManageLeaveTypeStore,
-  useMyRatingStore, usePermissionsStore, usePlansStore, usePoliciesCategoryStore,
-  usePoliciesStore, useProfileStore, useProjectsStore,
+  useMyRatingStore,
+  usePaymentStore,
+  usePermissionsStore,
+  usePlansStore,
+  usePoliciesCategoryStore,
+  usePoliciesStore,
+  useProfileStore,
+  useProjectsStore,
   useRatingFactorsStore,
   useRatingManagementStore,
-  useRatingStore, useReferenceCodeStore, useRolesStore, useRoundStore, useSalaryStore,
-  useSalaryStructureStore, useSecurityStore, useSidebarStore, useTaskStore, useTimelinesStore,
+  useRatingStore,
+  useReferenceCodeStore,
+  useRolesStore,
+  useRoundStore,
+  useSalaryStore,
+  useSalaryStructureStore,
+  useSecurityStore,
+  useSidebarStore,
+  useSignupStore,
+  useTaskStore,
+  useTimelinesStore,
   useValuesStore,
   useWeeklyAttendanceChartStore,
-  useWorkShiftStore
+  useWorkShiftStore,
 };
-

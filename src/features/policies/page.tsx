@@ -1,4 +1,5 @@
 import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
@@ -6,9 +7,11 @@ import { Paths } from '@/constants';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
+import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, usePoliciesStore, useSidebarStore } from '@/stores';
-import { Policy } from '@/types/policies';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IPolicy } from '@/types/policies';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { Edit, Trash } from 'lucide-react';
@@ -16,10 +19,9 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
 import DeletePolicy from './components/delete-policy';
-import useMultiSelect from '@/hooks/useMultiSelect';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
+import Container from '../layouts/container';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 
 const AdminPolicies: React.FC = () => {
   const { expanded } = useSidebarStore();
@@ -44,10 +46,8 @@ const AdminPolicies: React.FC = () => {
   const multiSelect = useMultiSelect(entities);
 
   const deleteSelectedItems = async () => {
-    if (!multiSelect.selectedCount) {
-      toast.error('No policies selected');
-      return;
-    }
+    if (!multiSelect.selectedCount) return;
+
     const Ids = multiSelect.getSelectedKeys() as string[];
 
     try {
@@ -63,22 +63,11 @@ const AdminPolicies: React.FC = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete policies');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
   };
-
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No Policy selected');
-  //     return;
-  //   }
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-
-  //   multiSelect.clearSelection();
-  // };
 
   const navigate = useNavigate();
 
@@ -88,13 +77,13 @@ const AdminPolicies: React.FC = () => {
         return;
       }
       setLoading(true);
-      const response = await search<Policy>('policies', {
+      const response = await search<IPolicy>('policies', {
         pageNo,
         pageSize,
       });
       if (response) setEntities(response);
     } catch (error) {
-      toast.error('Unable to get policies');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -118,95 +107,91 @@ const AdminPolicies: React.FC = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Policies | Bteam" description="Policies page for Bteam" name="Bteam" type="webapp" />
-      {multiSelect.selectedCount === 0 && (
-        <div className="flex justify-end items-center gap-4 rounded-t-md px-4 h-16 bg-[#E3E5E7]">
-          {hasPermission('policies', 'create') && (
-            <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_POLICY)}>
-              + Add Policy
+      <Container pagination={true}>
+        {multiSelect.selectedCount === 0 && (
+          <div className="flex justify-end items-center gap-4 rounded-t-md px-4 h-16 bg-[#E3E5E7]">
+            {hasPermission('policies', 'create') && (
+              <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_POLICY)}>
+                + Add Policy
+              </Button>
+            )}
+          </div>
+        )}
+        {multiSelect.selectedCount > 0 && hasPermission('policies', 'bulkDelete') && (
+          <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+            <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+              Delete Selected Policies ({multiSelect.selectedCount})
             </Button>
-          )}
-        </div>
-      )}
-      {multiSelect.selectedCount > 0 && hasPermission('policies', 'bulkDelete') && (
-        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Policies ({multiSelect.selectedCount})
-          </Button>
-        </div>
-      )}
-      <Fragment>
-        <div
-          className={cn(
-            'bg-white  overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-            expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-            role === 'EMPLOYEE'
-              ? 'box-shadow h-[calc(100dvh-120px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-120px)] lg:h-[calc(100dvh-120px)]'
-              : 'shadow-lg h-[calc(100dvh-180px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-180px)] lg:h-[calc(100dvh-180px)]',
-          )}
-        >
-          <table className="md:w-full w-max text-left">
-            <thead className="text-basic text-xs">
-              <tr className="h-12 border-b">
+          </div>
+        )}
+
+
+        <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+          <Table className={cn('w-full hxl:w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
+            <TableHead>
+              <TableRow className="text-xs border-b h-12">
                 {hasPermission('policies', 'bulkDelete') && (
-                  <th className="pl-5 font-thin">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
-                  </th>
+                  </TableHeader>
                 )}
-                <th className="pl-10 font-thin w-2/6">Name</th>
-                <th className="px-2 font-thin">Created At</th>
-                <th className="px-2 font-thin">Updated At</th>
-                {showActionColumn && <th className="px-2 pr-10 text-end font-thin">Action</th>}
-              </tr>
-            </thead>
-            <tbody className="w-max">
+                <TableHeader className="min-w-40">Name</TableHeader>
+                <TableHeader className="min-w-40">Created At</TableHeader>
+                <TableHeader className="min-w-40">Updated At</TableHeader>
+                {showActionColumn && <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">
+                  Action
+                </TableHeader>}
+              </TableRow>
+            </TableHead>
+
+            <TableBody>
               {loading ? (
-                <tr>
-                  <td colSpan={5}>
+                <TableRow>
+                  <TableData colSpan={5}>
                     <div className="h-96 flex justify-center items-center">
                       <Loader />
                     </div>
-                  </td>
-                </tr>
+                  </TableData>
+                </TableRow>
               ) : (
-                entities.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#F2F2F2]">
-                    {hasPermission('policies', 'bulkDelete') && (
-                      <td className="pl-5 p-2">
-                        <MultiSelectCheckbox
-                          checked={multiSelect.isSelected(item)}
-                          onCheckedChange={() => multiSelect.toggleItem(item)}
-                        />
-                      </td>
-                    )}
-                    <td className="pl-10 p-2 w-2/6">
-                      <Typography variant="table">{item.name}</Typography>
-                    </td>
+                entities?.map((item) => {
+                  return (
+                    <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
+                      {hasPermission('policies', 'bulkDelete') && (
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#f2f2f2]">
+                          <MultiSelectCheckbox
+                            checked={multiSelect.isSelected(item)}
+                            onCheckedChange={() => multiSelect.toggleItem(item)}
+                          />
+                        </TableData>
+                      )}
+                      <TableData className="text-[#4A4949] text-xs">
+                        {item.name}
+                      </TableData>
 
-                    <td className="p-2">
-                      <div className="flex gap-2">
-                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                        <Typography variant="table">{dateUtil(item?.createdAt).format('dd-MM-yyyy')}</Typography>
-                      </div>
-                    </td>
+                      <TableData className="text-[#4A4949] text-xs">
+                        <div className="flex gap-2">
+                          <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                          <Typography variant="table">{dateUtil(item?.createdAt).format('dd-MM-yyyy')}</Typography>
+                        </div>
+                      </TableData>
 
-                    <td className="p-2">
-                      <div className="flex gap-2">
-                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                        <Typography variant="table">{dateUtil(item?.updatedAt).format('dd-MM-yyyy')}</Typography>
-                      </div>
-                    </td>
+                      <TableData className="text-[#4A4949] text-xs">
+                        <div className="flex gap-2">
+                          <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                          <Typography variant="table">{dateUtil(item?.updatedAt).format('dd-MM-yyyy')}</Typography>
+                        </div>
+                      </TableData>
+                  
+                        {showActionColumn && (
+                      <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#f2f2f2]">
+                          <div className="flex justify-end items-center pr-6 gap-2">
+                            {hasPermission('policies', 'get') && (
+                              <Button onClick={() => navigate(Paths.POLICIES + '/' + item?.id)} size={'sm'}>
+                                View
+                              </Button>
+                            )}
 
-                    {showActionColumn && (
-                      <td className="p-2">
-                        <div className="flex justify-end items-center pr-8 gap-2">
-                          {hasPermission('policies', 'get') && (
-                            <Button onClick={() => navigate(Paths.POLICIES + '/' + item?.id)} size={'sm'}>
-                              View
-                            </Button>
-                          )}
-
-                          {/* {role !== 'EMPLOYEE' && ( */}
-                          <>
                             {hasPermission('policies', 'update') && (
                               <Button
                                 size={'sm'}
@@ -227,27 +212,26 @@ const AdminPolicies: React.FC = () => {
                                 <Trash size={16} />
                               </Button>
                             )}
-                          </>
-                          {/* )} */}
-                        </div>
-                      </td>
-                    )}
-                  </tr>
-                ))
+                          </div>
+                      </TableData>
+                      )}
+                    </TableRow>
+                  );
+                })
               )}
 
-              {entities.length === 0 && (
-                <tr>
-                  <td align="center" colSpan={5}>
+              {entities.length === 0 && !loading && (
+                <TableRow>
+                  <TableData colSpan={5}>
                     <EntitiesNotFound name="Policies" />
-                  </td>
-                </tr>
+                  </TableData>
+                </TableRow>
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
-      </Fragment>
 
+      </Container>
       <Pagination
         pageNo={pageNo}
         pageSize={pageSize}

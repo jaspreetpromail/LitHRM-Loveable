@@ -7,7 +7,7 @@ import { PAYMENT_CYCLE } from '@/constants/select-options';
 import { create, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useSalaryStructureStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { ISalaryStructure } from '@/types/leaves';
+import { ISalaryStructure, IStructure } from '@/types/salary-structure';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -24,11 +24,6 @@ const Schema = z.object({
   name: z.string(),
 });
 
-interface IStructure {
-  paymentCycle: string;
-  name: string;
-  organization: string;
-}
 
 export type SalaryStructureDetailsInput = z.TypeOf<typeof Schema>;
 
@@ -37,7 +32,6 @@ const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogK
   const [isLoading, setLoading] = useState(false);
   const { data, dialogs, onDialogChange } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
-  const { entities, setEntities } = useSalaryStructureStore();
   const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm<SalaryStructureDetailsInput>({
@@ -87,7 +81,7 @@ const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogK
         }
       }
     } catch (error) {
-      toast.error('Unable to save Salary Structure');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

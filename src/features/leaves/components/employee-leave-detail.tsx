@@ -11,9 +11,10 @@ const EmployeeLeaveDetails: React.FC<EmployeeLeaveDetailsProps> = ({ dialogKey }
   const { data } = useDialogStore();
 
   return (
-    <CustomDialog className="max-w-[500px] " dialogKey={dialogKey} title="Leave Detail">
-      <div className="p-6 bg-white space-y-4 max-h-[95%] overflow-y-auto no-scrollbar">
-        {/* decription */}
+    <CustomDialog 
+      className="max-h-[520px] md:max-h-[80%] max-w-[500px] overflow-auto no-scrollbar"
+    dialogKey={dialogKey} title="Leave Detail">
+      <div className="p-6 space-y-4 overflow-y-auto no-scrollbar">
         <div>
             <Typography variant="small" className="text-gray-800 break-words max-w-full overflow-hidden text-ellipsis">
             <Typography variant="small" className="text-gray-800 font-semibold break-words max-w-full overflow-hidden text-ellipsis">
@@ -74,10 +75,10 @@ const EmployeeLeaveDetails: React.FC<EmployeeLeaveDetailsProps> = ({ dialogKey }
 
         {/* Dates Section */}
         <div>
-          <Typography variant="small" className=" mb-2">
+          <Typography variant="small">
             Selected Dates:
           </Typography>
-          <div className="space-y-2">
+          <div className="space-y-2 pt-2">
             {data?.dates?.length > 0 ? (
               data?.dates.map((day: { date?: string; dayType?: string; timeOfDay?: string }, index: number) => (
                 <div key={index} className="flex justify-between items-center p-2 bg-gray-100 rounded-lg">

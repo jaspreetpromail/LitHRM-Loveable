@@ -1,10 +1,11 @@
+import AppAvatar from '@/components/common/app-avatar';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -15,7 +16,7 @@ import {
 import { Paths } from '@/constants';
 import { SALARY_STATUS } from '@/constants/select-options';
 import useMultiSelect from '@/hooks/useMultiSelect';
-import { exportFile, get, removeBulk, search } from '@/http/generic-api';
+import { exportFile, search } from '@/http/generic-api';
 import { useDialogStore, useSalaryStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ISalary } from '@/types/salary';
@@ -26,23 +27,22 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
+import Container from '../layouts/container';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
-import AddEditSalary from './components/add-edit-salary';
-import DeleteSalary from './components/delete';
-import SalaryDetail from './components/salary-detail';
 import Pagination from '../shared/pagination';
+import AddEditSalary from './components/add-edit-salary';
 import BulkDeleteSalary from './components/bulk-delete';
 import BulkUpdateSalary from './components/bulk-edit';
-import AppAvatar from '@/components/common/app-avatar';
+import DeleteSalary from './components/delete';
+import SalaryDetail from './components/salary-detail';
 
 const SALARY_STATUS_NEW = [...SALARY_STATUS, { label: 'All', value: 'all' }];
 
 const Salary = () => {
   const navigate = useNavigate();
-  const { expanded } = useSidebarStore();
   const { onDialogChange, dialogs } = useDialogStore();
-  const [isLoading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
   const {
     filters,
     setFilters,
@@ -70,15 +70,15 @@ const Salary = () => {
     onDialogChange('delete-salaries', true, { Ids });
   };
 
-  const updateSelectedItems =()=>{
-     if (!multiSelect.selectedCount) {
+  const updateSelectedItems = () => {
+    if (!multiSelect.selectedCount) {
       toast.error('No salary selected');
       return;
     }
     const Ids = multiSelect.getSelectedKeys() as string[];
 
     onDialogChange('update-salaries', true, { Ids });
-  }
+  };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -99,7 +99,7 @@ const Salary = () => {
       const response = await search<ISalary>('salaries', { pageNo, pageSize, query: { ...filters } });
       if (response) setEntities(response);
     } catch (error) {
-      console.log(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -117,7 +117,7 @@ const Salary = () => {
       await exportFile(`salaries/${salaryId}/downloadSlip`, undefined, `salary-slip-${salaryId}.pdf`);
     } catch (error) {
       console.error(error);
-      toast.error('Failed to open salary slip');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -143,90 +143,96 @@ const Salary = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Salary | Bteam" description="Salary page for Bteam" name="Bteam" type="webapp" />
-      {multiSelect.selectedCount === 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          <DebouncedSearchInput
-            className="w-full"
-            onSearch={(value) => handleFilterChange('employeeName', value)}
-            value={filters?.search}
-            placeholder="Search..."
-          />
-          <FilterSelect
-            className="w-full"
-            placeholder="Filter"
-            options={SALARY_STATUS_NEW}
-            onChange={(value) => handleFilterChange('status', value)}
-          />
-          <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-            {hasPermission('salaries', 'create') && (
-              <Button variant="primary" className="w-max gap-2" onClick={() => onDialogChange('add-edit-salary', true)}>
-                Add Salary
+      <Container pagination={true}>
+        {multiSelect.selectedCount === 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+            <DebouncedSearchInput
+              className="w-full"
+              onSearch={(value) => handleFilterChange('employeeName', value)}
+              value={filters?.search}
+              placeholder="Search..."
+            />
+            <FilterSelect
+              className="w-full"
+              placeholder="Filter"
+              options={SALARY_STATUS_NEW}
+              onChange={(value) => handleFilterChange('status', value)}
+            />
+            <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+              {hasPermission('salaries', 'create') && (
+                <Button
+                  variant="primary"
+                  className="w-max gap-2"
+                  onClick={() => onDialogChange('add-edit-salary', true)}
+                >
+                  Add Salary
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+        {multiSelect.selectedCount > 0 && (
+          <div className="flex gap-5 items-center justify-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+            {hasPermission('salaries', 'updateStatus') && (
+              <Button variant="primary" className="w-max text-sm" onClick={updateSelectedItems}>
+                Update Status ({multiSelect.selectedCount})
+              </Button>
+            )}
+            {hasPermission('salaries', 'bulkDelete') && (
+              <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+                Delete Selected Salary ({multiSelect.selectedCount})
               </Button>
             )}
           </div>
-        </div>
-      )}
-      {multiSelect.selectedCount > 0 && (
-        <div className="flex gap-5 items-center justify-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          {hasPermission('salaries', 'updateStatus') && (
-            <Button variant="primary" className="w-max text-sm" onClick={updateSelectedItems}>
-              Update Status ({multiSelect.selectedCount})
-            </Button>
-          )}
-          {hasPermission('salaries', 'bulkDelete') && (
-            <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-              Delete Selected Salary ({multiSelect.selectedCount})
-            </Button>
-          )}
-        </div>
-      )}
-      {!isLoading ? (
-        <Fragment>
-          <div
-            className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-            )}
-          >
-            <table className="md:w-full w-max text-left">
-              <thead className="text-[#a9abac] text-xs">
-                <tr className="h-12 border-b">
-                  {hasPermission('salaries', 'bulkDelete') && (
-                    <th className="pl-5 font-thin">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isAllSelected}
-                        onCheckedChange={multiSelect.toggleAll}
-                      />
-                    </th>
-                  )}
-                  <th className="pl-6 font-thin">Employee</th>
-                  <th className="p-2 font-thin">Duration</th>
-                  <th className="p-2 font-thin">Deduction Amount</th>
-                  <th className="p-2 font-thin">Net Amount</th>
-                  <th className="p-2 font-thin">Status</th>
-                  {hasAnyActionPermission && <th className="pr-7 font-thin text-end">Actions</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {entities.length > 0 ? (
-                  entities?.map((salary: ISalary) => (
-                    <tr onClick={() => salaryDetail(salary)} key={salary.id} className="hover:bg-[#F2F2F2]">
+        )}
+
+        <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+          <Table className={cn('w-full hxl:w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
+            <TableHead>
+              <TableRow className="text-xs border-b h-12">
+                {hasPermission('salaries', 'bulkDelete') && (
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
+
+                    <MultiSelectCheckbox
+                      checked={multiSelect.isAllSelected}
+                      onCheckedChange={multiSelect.toggleAll}
+                    />
+                  </TableHeader>
+
+                )}
+                <TableHeader className="min-w-20">Employee</TableHeader>
+                <TableHeader className="min-w-32">Duration</TableHeader>
+                <TableHeader className="min-w-32">Deduction Amount</TableHeader>
+                <TableHeader className="min-w-32">Net Amount</TableHeader>
+                <TableHeader className="min-w-32">Status</TableHeader>
+                {hasAnyActionPermission && <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">Actions</TableHeader>}
+
+              </TableRow>
+            </TableHead>
+
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableData colSpan={7}>
+                    <div className="h-96 flex justify-center items-center">
+                      <Loader />
+                    </div>
+                  </TableData>
+                </TableRow>
+              ) : (
+                entities?.map((salary: ISalary) => {
+                  return (
+                    <TableRow key={salary.id} onClick={() => salaryDetail(salary)} className="hover:bg-[#F2F2F2] group">
                       {hasPermission('salaries', 'bulkDelete') && (
-                        <td className="pl-5 p-2">
+                        <TableData className="pl-8 text-[#4A4949] text-xs sticky left-0 bg-white group-hover:bg-[#f2f2f2]">
                           <MultiSelectCheckbox
                             checked={multiSelect.isSelected(salary)}
                             onCheckedChange={() => multiSelect.toggleItem(salary)}
                           />
-                        </td>
+                        </TableData>
                       )}
-                      <td className="p-2 px-4">
+                      <TableData className="text-[#4A4949] text-xs">
                         <div className="flex gap-3 items-center">
-                          {/* <Avatar className="border border-primary">
-                            <AvatarImage className="object-cover object-top" src={salary?.employee?.imgUrl} />
-                            <AvatarFallback>
-                              <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                            </AvatarFallback>
-                          </Avatar> */}
                           <AppAvatar src={salary?.employee?.imgUrl} name={salary?.employee?.fullName} />
                           <div className="flex flex-col">
                             <Typography variant="small" className="font-bold">
@@ -235,9 +241,8 @@ const Salary = () => {
                             <Typography variant="table">{salary?.employee?.fullName || 'N/A'}</Typography>
                           </div>
                         </div>
-                      </td>
-
-                      <td className="p-2 flex flex-col gap-1">
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
                         <div className="flex gap-2 justify-start items-center">
                           <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                           <div className="flex gap-1">
@@ -248,19 +253,27 @@ const Salary = () => {
                         </div>
                         <div className="flex gap-1">
                           <Typography variant="table">{dateUtil(salary?.fromDate).format('dd MMM -')}</Typography>
-                          <Typography variant="table">{dateUtil(salary?.toDate).format('dd MMM')}</Typography>
+                          <Typography variant="table">
+                            {salary?.toDate
+                              ? new Date(salary.toDate).getUTCDate().toString().padStart(2, '0') +
+                              ' ' +
+                              new Date(salary.toDate).toLocaleString('en-US', {
+                                month: 'short',
+                                timeZone: 'UTC',
+                              })
+                              : ''}
+                          </Typography>
                         </div>
-                      </td>
+                      </TableData>
 
-                      <td className="p-2">
-                        <Typography variant="table">{salary?.deductionAmount}</Typography>
-                      </td>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {salary?.deductionAmount}
 
-                      <td className="p-2">
-                        <Typography variant="table">{salary?.netAmount}</Typography>
-                      </td>
-
-                      <td>
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {salary?.netAmount}
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
                         <div
                           className={cn(
                             'capitalize w-max px-3 py-1 rounded-xl text-xs',
@@ -271,10 +284,10 @@ const Salary = () => {
                         >
                           {salary?.status}
                         </div>
-                      </td>
+                      </TableData>
 
                       {hasAnyActionPermission && (
-                        <td className="p-2 text-end" align="center">
+                        <TableData className="text-[#4A4949] text-xs text-end pr-3 sticky right-0 bg-white group-hover:bg-[#f2f2f2]">
                           {hasPermission('salaries', 'update') && (
                             <Button
                               size="sm"
@@ -319,24 +332,25 @@ const Salary = () => {
                               )}
                             </DropdownMenuContent>
                           </DropdownMenu>
-                        </td>
+                        </TableData>
                       )}
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan={hasAnyActionPermission ? 7 : 6}>
-                      <EntitiesNotFound name="Salary List" />
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </Fragment>
-      ) : (
-        <Loader />
-      )}
+                    </TableRow>
+                  );
+                })
+              )}
+
+              {entities.length === 0 && !loading && (
+                <TableRow>
+                  <TableData colSpan={7}>
+                    <EntitiesNotFound name="Salary" />
+                  </TableData>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+
+      </Container>
       <Pagination
         pageNo={pageNo}
         pageSize={pageSize}
@@ -349,8 +363,12 @@ const Salary = () => {
       {dialogs['salary-detail'] && <SalaryDetail dialogKey="salary-detail" />}
       {dialogs['add-edit-salary'] && <AddEditSalary refetch={fetch} dialogKey="add-edit-salary" />}
       {dialogs['delete-salary'] && <DeleteSalary fetchAgain={fetch} dialogKey="delete-salary" />}
-      {dialogs['delete-salaries'] && <BulkDeleteSalary clear={multiSelect.clearSelection} fetchAgain={fetch} dialogKey="delete-salaries" />}
-        {dialogs['update-salaries'] && <BulkUpdateSalary clear={multiSelect.clearSelection} refetch={fetch} dialogKey="update-salaries" />}
+      {dialogs['delete-salaries'] && (
+        <BulkDeleteSalary clear={multiSelect.clearSelection} fetchAgain={fetch} dialogKey="delete-salaries" />
+      )}
+      {dialogs['update-salaries'] && (
+        <BulkUpdateSalary clear={multiSelect.clearSelection} refetch={fetch} dialogKey="update-salaries" />
+      )}
     </Fragment>
   );
 };

@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { getById } from '@/http/generic-api';
 import { useDialogStore, useSidebarStore } from '@/stores';
-import { ISalaryStructure } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -13,6 +12,10 @@ import { Fragment } from 'react/jsx-runtime';
 import AddEditComponents from './add-Edit-components';
 import DeleteComponents from './delete-components';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import toast from 'react-hot-toast';
+import { ISalaryStructure } from '@/types/salary-structure';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
+import EntitiesNotFound from '@/features/shared/entities-not-found';
 
 const SalaryStructureDetail = () => {
   const { id } = useParams();
@@ -32,7 +35,7 @@ const SalaryStructureDetail = () => {
       const response = await getById<ISalaryStructure>('salaryStructureTypes', salaryStructureTypesId);
       if (response) setSalaryStructureTypes(response);
     } catch (error) {
-      console.log(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -88,47 +91,61 @@ const SalaryStructureDetail = () => {
             )}
           </div>
 
-          <table className="md:w-full text-left">
-            <thead className="text-[#8a8a8b] text-xs">
-              <tr className="h-12 border-b">
-                <th className="pl-8 p-2 font-thin">Component Name</th>
-                <th className="p-2 font-thin">Component Type</th>
-                <th className="p-2 font-thin">Value</th>
-                <th className="p-2 font-thin">Value Type</th>
-                <th className="p-2 font-thin">Is Mandatory</th>
-                <th className="p-2 pr-7 text-end font-thin">Action</th>
-              </tr>
-            </thead>
-            <tbody className="w-max">
+          <Table className={cn('w-full hxl:w-full', loading && 'w-full', (salaryStructureTypes?.components?.length ?? 0) <= 0 && 'w-full', )}>
+            <TableHead>
+              <TableRow className="text-xs border-b h-12">
+                <TableHeader className="pl-8 min-w-32">
+                  Component Name
+                </TableHeader>
+                <TableHeader className="min-w-32">
+                  Component Type
+                </TableHeader>
+                <TableHeader className="min-w-32">
+                  Value
+                </TableHeader>
+                <TableHeader className="min-w-32">
+                  Value Type
+                </TableHeader>
+                <TableHeader className="min-w-32">
+                  Is Mandatory
+                </TableHeader>
+                <TableHeader className="min-w-32 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>
+              </TableRow>
+            </TableHead>
+
+            <TableBody>
               {loading ? (
-                <tr>
-                  <td colSpan={4}>
+                <TableRow>
+                  <TableData colSpan={6}>
                     <div className="h-96 flex justify-center items-center">
                       <Loader />
                     </div>
-                  </td>
-                </tr>
+                  </TableData>
+                </TableRow>
               ) : (
-                <>
-                  {salaryStructureTypes?.components?.map((component, index) => (
-                    <tr key={component._id || index} className="hover:bg-[#F2F2F2]">
-                      <td className="p-2 pl-8 ">
-                        <Typography variant="table">{component.componentName || 'N/A'}</Typography>
-                      </td>
-                      <td className="p-2 ">
-                        <Typography variant="table">{component.componentType || 'N/A'}</Typography>
-                      </td>
-                      <td className="p-2  ">
-                        <Typography variant="table">{component.value || 'N/A'}</Typography>
-                      </td>
-                      <td className="p-2  ">
-                        <Typography variant="table">{component.valueType || 'N/A'}</Typography>
-                      </td>
-                      <td className="p-2 ">
-                        <Typography variant="table">{component.isMandatory ? 'Yes' : 'No'}</Typography>
-                      </td>
-                      <td className="p-2">
-                        <div className="flex justify-end items-center pr-4 gap-2">
+                salaryStructureTypes?.components?.map((component, index) => {
+                  return (
+                    <TableRow key={component._id || index} className="hover:bg-[#F2F2F2] group">
+                      <TableData className="pl-8 text-[#4A4949] text-xs capitalize">
+                        {component.componentName || 'N/A'}
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {component.componentType || 'N/A'}
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {component.value || 'N/A'}
+                      </TableData>
+
+                      <TableData className="text-[#4A4949] text-xs">
+                        {component.valueType || 'N/A'}
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {component.isMandatory ? 'Yes' : 'No'}
+                      </TableData>
+
+                      {/* Actions */}
+                      <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                        <div className="flex justify-end items-center pr-5 gap-2">
                           {hasPermission('salaryStructureTypes', 'updateComponent') && (
                             <Button
                               size="sm"
@@ -160,13 +177,21 @@ const SalaryStructureDetail = () => {
                             </Button>
                           )}
                         </div>
-                      </td>
-                    </tr>
-                  ))}
-                </>
+                      </TableData>
+                    </TableRow>
+                  );
+                })
               )}
-            </tbody>
-          </table>
+
+              {salaryStructureTypes?.components?.length === 0 && !loading && (
+                <TableRow>
+                  <TableData colSpan={6}>
+                    <EntitiesNotFound name="Components" />
+                  </TableData>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
         </div>
       )}
       {dialogs['add-edit-components'] && <AddEditComponents refetch={fetch} dialogKey="add-edit-components" />}

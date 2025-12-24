@@ -27,7 +27,7 @@ interface DateFieldProps<TFieldValues extends FieldValues, TFieldName extends Fi
   disabled?: boolean;
   maxYear: number;
   isMandatory?: boolean;
-  disableCurrentDate?:boolean;
+  disableCurrentDate?: boolean;
 }
 
 /**
@@ -44,15 +44,16 @@ const DateYearField = <TFieldValues extends FieldValues, TFieldName extends Fiel
   control,
   label,
   disabled,
-  disableCurrentDate=true,
+  disableCurrentDate = true,
   formClass,
   maxYear,
   isMandatory,
 }: DateFieldProps<TFieldValues, TFieldName>): JSX.Element => {
   const [open, setOpen] = React.useState(false);
   const [date, setDate] = React.useState<Date>();
-  const [year, setYear] = React.useState<number>(1999);
-  const [selectedMonth, setSelectedMonth] = React.useState<number>(1);
+  const [year, setYear] = React.useState<number>(new Date().getFullYear());
+  const [selectedMonth, setSelectedMonth] = React.useState<number>(new Date().getMonth());
+
 
   return (
     <FormField
@@ -125,7 +126,7 @@ const DateYearField = <TFieldValues extends FieldValues, TFieldName extends Fiel
             )}
             <Popover open={open} onOpenChange={setOpen}>
               <PopoverTrigger asChild>
-                <Button 
+                <Button
                   variant="outline"
                   disabled={disabled}
                   className={cn(
@@ -158,7 +159,7 @@ const DateYearField = <TFieldValues extends FieldValues, TFieldName extends Fiel
                     IconLeft: () => <ChevronLeft onClick={handlePrevMonth} className="h-4 w-4" />,
                     IconRight: () => <ChevronRight onClick={handleNextMonth} className="h-4 w-4" />,
                     CaptionLabel: ({ displayMonth }) => (
-                      <YearPicker displayMonth={displayMonth} initialState={year} callback={selectYear} maxYear={maxYear}  />
+                      <YearPicker displayMonth={displayMonth} initialState={year} callback={selectYear} maxYear={maxYear} />
                     ),
                   }}
                   toYear={year}
@@ -166,10 +167,6 @@ const DateYearField = <TFieldValues extends FieldValues, TFieldName extends Fiel
                   mode="single"
                   selected={field.value}
                   onSelect={handleDateSelect}
-                  disabled={(date) =>
-                    (disableCurrentDate && (date > new Date() || date < new Date('1900-01-01')))
-                  }
-                  
                   initialFocus
                 />
               </PopoverContent>

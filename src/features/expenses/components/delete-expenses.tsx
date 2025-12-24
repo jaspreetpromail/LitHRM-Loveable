@@ -29,7 +29,7 @@ const DeleteExpenses: React.FC<DeleteExpensesProps> = ({ dialogKey, refetch }) =
         if (refetch) refetch();
       }
     } catch (error) {
-      toast.error('Unable to delete expenses');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

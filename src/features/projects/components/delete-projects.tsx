@@ -1,10 +1,10 @@
 import LoadingButton from '@/components/common/loading-button';
-import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 
 interface DeleteFactorProps {
   dialogKey: string;
@@ -28,7 +28,7 @@ const DeleteProjects: React.FC<DeleteFactorProps> = ({ dialogKey,fetchAgain }) =
         if (fetchAgain) fetchAgain();
       }
     } catch (error) {
-      console.error('Unable to delete project', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 
 const PermissionsVerification = () => {
   const { setPermissions } = useUserPermissionsStore();
-  const { user } = useAuthStore();
+  const { isAuthenticated } = useAuthStore();
   const [loading, setLoading] = useState(false);
 
   const fetchPermissions = async (redirectRoute?: string) => {
@@ -34,10 +34,10 @@ const PermissionsVerification = () => {
   };
 
   useEffect(() => {
-    // if (user && user?.role?.code !== 'SUPER_ADMIN') {
+    if (isAuthenticated) {
       fetchPermissions();
-    // }
-  }, [user]);
+    }
+  }, [isAuthenticated]);
 
   if (loading) return <CheckingPermissions />;
 

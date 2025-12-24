@@ -99,6 +99,11 @@ const LEAVETYPEOPTIONS = [
   { label: 'WFH', value: 'WFH' },
 ];
 
+const CURRENCY_OPTIONS = [
+  { label: 'INR', value: 'INR' },
+  { label: 'USD', value: 'USD' },
+];
+
 const POLICIES = [
   { label: 'Asset', value: 'asset' },
   { label: 'Leave', value: 'leave' },
@@ -363,6 +368,7 @@ const ROUND_STATUS = [
 ];
 
 export {
+  CURRENCY_OPTIONS,
   VALUE_OPTIONS,
   EXPENSES_OPTIONS,
   EXPENSES_STATUS,

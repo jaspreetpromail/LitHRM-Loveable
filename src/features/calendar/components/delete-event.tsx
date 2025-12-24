@@ -26,7 +26,7 @@ const DeleteEvent: React.FC<DeleteEventProps> = ({ dialogKey, fetchAgain }) => {
         if (fetchAgain) fetchAgain();
       }
     } catch (error) {
-      toast.error('Unable to delete event');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

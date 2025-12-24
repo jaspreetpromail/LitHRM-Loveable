@@ -10,3 +10,31 @@ export interface IPermission {
   type: string; 
   default: boolean;
 }
+
+export interface IRolePermission {
+  id: string;
+  name: string;
+  code: string;
+  weight: number;
+  description: string;
+  viewAsAdmin: boolean;
+  permissions?: IPermission[];
+}
+
+export interface IRole {
+  id: string;
+  name: string;
+  code: string;
+  weight: number;
+  description: string;
+  permissions: [];
+}
+
+export interface IRolePayload {
+  name: string;
+  code: string;
+  description: string;
+  permissions: string[];
+}
+
+

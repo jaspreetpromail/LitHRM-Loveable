@@ -1,7 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { useState } from 'react';
-
+import { useEffect, useState } from 'react';
 import cn from '@/utils/cn';
 import { CalendarDays, XCircle } from 'lucide-react';
 import Month from './month';
@@ -14,6 +13,7 @@ interface MonthYearPickerProps {
   onSelect: (month?: string) => void;
   resetFields: () => void;
   full?: boolean;
+  defaultToPreviousMonth?: boolean;
 }
 
 const MonthPicker = ({
@@ -23,10 +23,18 @@ const MonthPicker = ({
   onSelect,
   resetFields,
   full = false,
+  defaultToPreviousMonth= false,
 }: MonthYearPickerProps): JSX.Element => {
-  const [isMonthOpen, setIsMonthOpen] = useState(false);
+   const [isMonthOpen, setIsMonthOpen] = useState(false);
+
+      const getPreviousMonth = () => {
+    const date = new Date();
+    date.setMonth(date.getMonth() - 1);
+    return date.toLocaleString('en-US', { month: 'long' }).toLowerCase();
+  };
 
   const [selectedMonth, setSelectedMonth] = useState<string>('');
+    const highlightMonth = selectedMonth || getPreviousMonth();
 
   const handleMonthChange = (month?: string) => {
     const newMonth = month || selectedMonth;
@@ -35,11 +43,10 @@ const MonthPicker = ({
     setIsMonthOpen(false);
   };
 
-  // Reset selected month and year
   const reset = () => {
     setSelectedMonth('');
-    onSelect(''); // Clears the selected values
-    resetFields(); // Triggers the parent function to reset filters
+    onSelect(''); 
+    resetFields(); 
   };
 
   return (
@@ -72,7 +79,7 @@ const MonthPicker = ({
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0 mt-2.5 -ml-4" align="start">
-            <Month selectedMonth={selectedMonth} onSelect={handleMonthChange} />
+<Month selectedMonth={highlightMonth} onSelect={handleMonthChange} />
           </PopoverContent>
         </Popover>
 

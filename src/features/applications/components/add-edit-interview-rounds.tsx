@@ -8,7 +8,7 @@ import { ROUND_STATUS } from '@/constants/select-options';
 import { create, search, update } from '@/http/generic-api';
 import { useDialogStore, useEmployeeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { InterviewRounds } from '@/types/applications';
+import { IInterviewRounds } from '@/types/applications';
 import { IEmployee } from '@/types/employee';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -75,20 +75,20 @@ const AddEditRounds: React.FC<AddEditRoundsProps> = ({ dialogKey, refetch }) => 
       setLoading(true);
       const applicationId = id as string;
       if (isEditTrue && data?.id) {
-        await update<InterviewRounds, InterviewRounds>(`applications/${applicationId}`, data.id, cleanedPayload as InterviewRounds,
+        await update<IInterviewRounds, IInterviewRounds>(`applications/${applicationId}`, data.id, cleanedPayload as IInterviewRounds,
         );
       } else {
         if (!hasPermission('applications', 'createInterviewRound')) {
           return;
         }
-        await create<InterviewRounds, InterviewRounds>(`applications/${applicationId}/createRound`, cleanedPayload as InterviewRounds,
+        await create<IInterviewRounds, IInterviewRounds>(`applications/${applicationId}/createRound`, cleanedPayload as IInterviewRounds,
         );
       }
 
       if (refetch) refetch();
       onDialogChange(dialogKey, false, {});
     } catch (error) {
-      toast.error('Error while saving round');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -113,7 +113,7 @@ const AddEditRounds: React.FC<AddEditRoundsProps> = ({ dialogKey, refetch }) => 
         setEmployeeEntities(response);
       }
     } catch (error) {
-      toast.error('Error fetching employees');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setEmployeesLoading(false);
     }

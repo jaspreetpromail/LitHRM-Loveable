@@ -6,11 +6,12 @@ import { Form } from '@/components/ui/form';
 import { create, search } from '@/http/generic-api';
 import { useAuthStore, useDepartmentsStore, useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IAddDesignation, IDesignation } from '@/types/employee';
-import { IDepartment } from '@/types/leaves';
+import { IDepartment } from '@/types/department';
+import { IAddDesignation, IDesignation } from '@/types/designation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface AddDesignationProps {
@@ -56,7 +57,7 @@ const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey, fetchAgain }
         fetchAgain();
       }
     } catch (error) {
-      console.log(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -74,7 +75,7 @@ const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey, fetchAgain }
         setDepartment(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 

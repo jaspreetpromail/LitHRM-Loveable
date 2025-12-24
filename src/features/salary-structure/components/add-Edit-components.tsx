@@ -9,10 +9,11 @@ import { COMPONENT_VALUE_TYPES, COMPONENTS_TYPES } from '@/constants/select-opti
 import { create, update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IComponent } from '@/types/employee';
+import { IComponent } from '@/types/salary-structure';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface AddEditComponentsProps {
@@ -70,10 +71,7 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
         return;
       }
         setLoading(true)
-        const response = await create<IComponent, IComponent>(
-          `salaryStructureTypes/add/component/${structureId}`,
-          value,
-        );
+        const response = await create<IComponent, IComponent>(`salaryStructureTypes/add/component/${structureId}`, value);
         setLoading(false)
         if (response) {
           onDialogChange(dialogKey, false);
@@ -82,7 +80,7 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
         }
       }
     } catch (error) {
-      console.log(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -151,7 +149,7 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
               type="number"
               label="Value"
               placeholder="Enter Value"
-              maxLength={valueType === 'percentage' ? 2 : undefined} // Only then restriction applied
+              maxLength={valueType === 'percentage' ? 2 : undefined}
             />
 
             <SelectField

@@ -1,41 +1,26 @@
-import { Fragment, useEffect, useState } from 'react';
-import { Controller, SubmitHandler, useForm } from 'react-hook-form';
-import { Pencil } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Typography } from '@/components/common/typography';
 import AppAvatar from '@/components/common/app-avatar';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
+import LoadingButton from '@/components/common/loading-button';
+import { Typography } from '@/components/common/typography';
+import Cropper from '@/components/ui/cropper';
+import { Input } from '@/components/ui/input';
+import { create, get, update, upload } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
-import { get, create, upload, update } from '@/http/generic-api';
-import { IEmployee, IUpdate } from '@/types/employee';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { EmployeeDetailsValues, IEmployee, IRemoveImage, IRemoveImageRequest, IUpdate } from '@/types/employee';
 import { dateUtil } from '@/utils/date';
 import { removeEmptyKeysValues } from '@/utils/helpers';
+import { Pencil } from 'lucide-react';
+import { Fragment, useEffect, useState } from 'react';
+import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
-import { AxiosError } from 'axios';
 import { useSearchParams } from 'react-router-dom';
-import Cropper from '@/components/ui/cropper';
-import LoadingButton from '@/components/common/loading-button';
 
-type EmployeeDetailsValues = {
-  fullName: string;
-  email: string;
-  employeeId: string;
-  bloodGroup?: string;
-  dob?: string;
-  highestEducation?: string;
-  address?: string;
-  permanentAddress?: string;
-  employeeType?: string;
-  dateOfJoining?: string;
-  maritalStatus?: string;
-  emergencyContactNumber?: string | number | undefined;
-  emergencyContactName?: string;
-  aadharNumber?: string;
-  panNumber?: string;
-  esiAccount?: string;
-  pfAccount?: string;
-  img?: string;
-};
+interface ICropArea {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
 const Profile = () => {
   const [avatar, setAvatar] = useState('');
@@ -46,6 +31,7 @@ const Profile = () => {
   const user = useAuthStore((store) => store.user);
   const updateAuthUser = useAuthStore((store) => store.update);
   const [searchParams] = useSearchParams();
+   
   const form = useForm<EmployeeDetailsValues>({
     defaultValues: {
       fullName: '',
@@ -71,28 +57,23 @@ const Profile = () => {
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
-  const [cropArea, setCropArea] = useState<any>(null);
-
-  const onCropComplete = (_: any, croppedAreaPixels: any) => setCropArea(croppedAreaPixels);
+  const [cropArea, setCropArea] = useState<ICropArea | null>(null);
+  const onCropComplete = (_: unknown, croppedAreaPixels: ICropArea) => setCropArea(croppedAreaPixels);
 
   const handleRemoveImage = async () => {
+    if (!user?.id) return;
+    
     try {
-      if (!user) {
-        toast.error('Missing profileId');
-        return;
-      }
       setLoading(true);
-      await update<any, any>('/profiles/remove/image', user.id,{});
-      setEmployee((prev) => (prev ? { ...prev, imgUrl: '', img: '' } as IEmployee : prev));
-      setAvatar('');
-      const updated = await fetch();
-      if (user) {
-        updateAuthUser({ ...(user as any), imgUrl: updated?.imgUrl || '' } as any);
-      }
-      toast.success('Profile image removed');
-    } catch (err: any) {
-      const msg = err?.response?.data?.message || err?.message || 'Failed to remove profile image';
-      toast.error(msg);
+      await update('/profiles/remove/image', user.id, {userId: user.id});
+   
+        setEmployee((prev) => prev ? { ...prev, imgUrl: '', img: '' } : prev);
+        setAvatar('');
+        updateAuthUser({ ...user, imgUrl: '' });
+        toast.success('Profile image removed');
+      
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -127,17 +108,111 @@ const Profile = () => {
       response.email = response.user?.email || '';
       response.dob = response.dob ? dateUtil(response.dob).format('yyyy-MM-dd') : '';
       response.dateOfJoining = response.dateOfJoining ? dateUtil(response.dateOfJoining).format('yyyy-MM-dd') : '';
-
       setEmployee(response);
       return response;
-    } catch {
-      toast.error('Error getting employee data');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files?.[0]) {
+      const file = e.target.files[0];
+      const url = URL.createObjectURL(file);
+      setCropSrc(url);
+      setZoom(1);
+      setCrop({ x: 0, y: 0 });
+    }
+  };
+
+ const getCroppedImage = async () => {
+    if (!cropSrc || !cropArea) return;
+
+    const img = new Image();
+    img.src = cropSrc;
+    await new Promise<void>((resolve) => {
+      img.onload = () => resolve();
+      img.onerror = () => resolve();
+    });
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    canvas.width = cropArea.width;
+    canvas.height = cropArea.height;
+    ctx.drawImage(img, cropArea.x, cropArea.y, cropArea.width, cropArea.height, 0, 0, cropArea.width, cropArea.height);
+
+    canvas.toBlob(async (blob) => {
+      if (!blob) return;
+
+      const userId = searchParams.get('userId') || user?.id || employee?.userId;
+      if (!userId) {
+        toast.error('Missing userId');
+        return;
+      }
+
+      try {
+        setLoading(true);
+        const formData = new FormData();
+        formData.append('img', blob, 'avatar.jpg');
+        formData.append('userId', userId);
+        if (user?.organization?.id) formData.append('organization', user.organization.id);
+
+        const response = await upload('/profiles/createAndUpdate', formData);
+        
+        if (response) {
+          const updated = await fetch();
+          if (user && updated?.imgUrl) {
+            updateAuthUser({ ...user, imgUrl: updated.imgUrl });
+          }
+          setAvatar('');
+          toast.success('Profile image updated');
+        }
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : String(error));
+      } finally {
+        setLoading(false);
+        if (cropSrc) URL.revokeObjectURL(cropSrc);
+        setCropSrc(null);
+      }
+    }, 'image/jpeg');
+  };
+
+
+  const onSubmit: SubmitHandler<EmployeeDetailsValues> = async (values) => {
+    if (!hasPermission('profiles', 'createAndUpdate')) return;
+
+    const { img, ...rest } = values;
+    const userId = searchParams.get('userId') || user?.id || employee?.userId || '';
+
+    const payload = removeEmptyKeysValues({
+      userId,
+      ...rest,
+      organization: user?.organization?.id || '',
+    });
+
+    try {
+      setLoading(true);
+      const response = await create<IUpdate, IEmployee>('profiles/createAndUpdate', payload);
+     
+      if (response) {
+        const updated = await fetch();
+        if (user && updated?.fullName && updated?.email) {
+          updateAuthUser({ ...user, fullName: updated.fullName, email: updated.email });
+        }
+        setIsEditing(false);
+      } 
+    } catch (error) {
+        toast.error(error instanceof Error ? error.message : String(error));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+   useEffect(() => {
     fetch();
   }, []);
 
@@ -165,105 +240,6 @@ const Profile = () => {
       });
     }
   }, [employee, form]);
-
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files?.[0]) {
-      const file = e.target.files[0];
-      const url = URL.createObjectURL(file);
-      setCropSrc(url);
-      setZoom(1);
-      setCrop({ x: 0, y: 0 });
-    }
-  };
-
-  const getCroppedImage = async () => {
-    if (!cropSrc || !cropArea) return;
-    const img = new Image();
-    img.src = cropSrc;
-    await new Promise((resolve) => {
-      img.onload = resolve as any;
-      img.onerror = resolve as any;
-    });
-    const canvas = document.createElement('canvas');
-    canvas.width = cropArea.width;
-    canvas.height = cropArea.height;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.drawImage(
-      img,
-      cropArea.x,
-      cropArea.y,
-      cropArea.width,
-      cropArea.height,
-      0,
-      0,
-      cropArea.width,
-      cropArea.height
-    );
-    canvas.toBlob(async (blob) => {
-      if (!blob) return;
-      try {
-        setLoading(true);
-        const formData = new FormData();
-        const userId = searchParams.get('userId') || user?.id || employee?.userId || '';
-        if (!userId) {
-          toast.error('Missing userId');
-          return;
-        }
-        formData.append('img', blob, 'avatar.jpg');
-        formData.append('userId', userId);
-        if (user?.organization?.id) formData.append('organization', user.organization.id);
-        await upload('/profiles/createAndUpdate', formData);
-        const updated = await fetch();
-        if (user && updated?.imgUrl !== undefined) {
-          updateAuthUser({ ...(user as any), imgUrl: updated.imgUrl } as any);
-        }
-        setAvatar('');
-        toast.success('Profile image updated');
-      } catch {
-        toast.error('Failed to update profile image');
-      } finally {
-        setLoading(false);
-        if (cropSrc) URL.revokeObjectURL(cropSrc);
-        setCropSrc(null);
-      }
-    }, 'image/jpeg');
-  };
-
-  const onSubmit: SubmitHandler<EmployeeDetailsValues> = async (values) => {
-    const { img, ...rest } = values;
-    const userId = searchParams.get('userId') || user?.id || employee?.userId || '';
-    const payload = {
-      userId,
-      ...rest,
-      organization: user?.organization?.id || '',
-    } as any;
-
-    const filteredPayload = removeEmptyKeysValues(payload);
-
-    try {
-      if (!hasPermission('profiles', 'createAndUpdate')) return;
-
-      setLoading(true);
-      await create<IUpdate, IEmployee>('profiles/createAndUpdate', filteredPayload);
-      const updated = await fetch();
-      if (user && updated) {
-        updateAuthUser({ ...(user as any), fullName: updated.fullName, email: updated.email } as any);
-      }
-      setIsEditing(false);
-      toast.success('Employee updated successfully');
-    } catch (error) {
-      const errorMessage =
-        error instanceof AxiosError
-          ? error.response?.data?.message || 'Unable to update Employee'
-          : typeof error === 'string'
-            ? error
-            : 'Something went wrong';
-      toast.error(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <Fragment>

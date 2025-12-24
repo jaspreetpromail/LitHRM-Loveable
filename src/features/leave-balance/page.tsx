@@ -1,16 +1,17 @@
+import AppAvatar from '@/components/common/app-avatar';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useDialogStore, useLeaveBalanceStore, useLeaveTypeStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useLeaveBalanceStore, useLeaveTypeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ILeaveBalance, ILeaveType } from '@/types/leave-management';
 import cn from '@/utils/cn';
@@ -18,18 +19,18 @@ import { dateUtil } from '@/utils/date';
 import { Edit, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import Container from '../layouts/container';
+import EntitiesNotFound from '../shared/entities-not-found';
 import AddEditLeaveBalanceForm from './component/add-edit-leavebalance-form';
 import DeleteLeaveBalance from './component/delete-leave-balance';
 import LeaveBalanceDetail from './component/leave-balance-detail';
-import AppAvatar from '@/components/common/app-avatar';
 
 const AdminLeaveBalance = () => {
-  const { expanded } = useSidebarStore();
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const { onDialogChange, dialogs } = useDialogStore();
   const { entities: leaveType, setEntities: setLeaveType } = useLeaveTypeStore();
   const { hasPermission } = useUserPermissionsStore();
-  const [isLoading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
 
   const {
     entities: items,
@@ -48,10 +49,7 @@ const AdminLeaveBalance = () => {
   const multiSelect = useMultiSelect(items);
 
   const deleteSelectedItems = async () => {
-    if (!multiSelect.selectedCount) {
-      toast.error('No leaveBalance selected');
-      return;
-    }
+    if (!multiSelect.selectedCount) return;
 
     const Ids = multiSelect.getSelectedKeys() as string[];
 
@@ -68,8 +66,7 @@ const AdminLeaveBalance = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete leaveBalance');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -115,7 +112,7 @@ const AdminLeaveBalance = () => {
         setLeaveType(response);
       }
     } catch (error) {
-      console.log('error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setRequestLoading(false);
     }
@@ -136,11 +133,12 @@ const AdminLeaveBalance = () => {
         setEntities(response);
       }
     } catch (error) {
-      console.log('error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setRequestLoading(false);
     }
   };
+
   const leaveBalanceDetail = (item: ILeaveBalance) => {
     onDialogChange('leave_balance-detail', true, item);
   };
@@ -168,175 +166,179 @@ const AdminLeaveBalance = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Leave Balance | Bteam" description="Leave Balance page for Bteam" name="Bteam" type="webapp" />
-      {multiSelect.selectedCount === 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          <DebouncedSearchInput
-            className="w-full"
-            onSearch={(value) => handleFilterChange('employeeName', value)}
-            value={filters?.employeeName}
-            placeholder="Search..."
-          />
-          <FilterSelect
-            className="w-full"
-            placeholder="Filter"
-            options={leaveTypeOptions}
-            onChange={(value) => handleFilterChange('leaveTypeId', value)}
-          />
-          <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-            {hasPermission('leaveBalances', 'create') && (
-              <Button variant="primary" className="w-max gap-2" onClick={leaveBalanceAdd}>
-                +Add Leave Balance
-              </Button>
-            )}
+      <Container pagination={true}>
+        {multiSelect.selectedCount === 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+            <DebouncedSearchInput
+              className="w-full"
+              onSearch={(value) => handleFilterChange('employeeName', value)}
+              value={filters?.employeeName}
+              placeholder="Search..."
+            />
+            <FilterSelect
+              className="w-full"
+              placeholder="Filter"
+              options={leaveTypeOptions}
+              onChange={(value) => handleFilterChange('leaveTypeId', value)}
+            />
+            <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+              {hasPermission('leaveBalances', 'create') && (
+                <Button variant="primary" className="w-max gap-2" onClick={leaveBalanceAdd}>
+                  +Add Leave Balance
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
-      )}
-      {multiSelect.selectedCount > 0 && hasPermission('leaveBalances', 'bulkDelete') && (
-        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Leave Balance ({multiSelect.selectedCount})
-          </Button>
-        </div>
-      )}
-      {!requestLoading ? (
-        <Fragment>
-          <div
-            className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-183px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-            )}
-          >
-            <table className="md:w-full text-left w-max">
-              <thead className="text-[#a9abac] text-xs">
-                <tr className="h-12 border-b">
-                  {hasPermission('leaveBalances', 'bulkDelete') && (
-                    <th className="pl-5 font-thin">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isAllSelected}
-                        onCheckedChange={multiSelect.toggleAll}
-                      />
-                    </th>
-                  )}
-                  <th className="pl-5 font-thin">Name</th>
-                  <th className="p-2 font-thin">Employee Type</th>
-                  <th className="p-2 font-thin">Leave Type</th>
-                  <th className="p-2 text-center font-thin">Total Leave</th>
-                  <th className="p-2 text-center font-thin">Remaning Leave</th>
-                  <th className="p-2 font-thin">Valid From</th>
-                  <th className="p-2 font-thin">Valid To</th>
-                  {hasAnyActionPermission && (
-                    <th align="right" className="pr-5 font-thin">
-                      Actions
-                    </th>
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {items?.map((item) => (
-                  <tr onClick={() => leaveBalanceDetail(item)} key={item.id} className="hover:bg-[#F2F2F2]">
-                    {hasPermission('leaveBalances', 'bulkDelete') && (
-                      <td className="pl-5 p-2">
-                        <MultiSelectCheckbox
-                          checked={multiSelect.isSelected(item)}
-                          onCheckedChange={() => multiSelect.toggleItem(item)}
-                        />
-                      </td>
-                    )}
-                    <td className="pl-5 p-2">
-                      <div className="flex gap-3 items-center">
-                        {/* <Avatar className="border border-primary">
-                          <AvatarImage className="object-cover object-top" src={item?.employee?.imgUrl} />
-                          <AvatarFallback>
-                            <img className="p-2" src="/images/sidebar-inactive/Employees.svg" />
-                          </AvatarFallback>
-                        </Avatar> */}
-                        <AppAvatar src={item?.employee?.imgUrl} name={item?.employee?.fullName} />
-                        <div className="flex flex-col">
-                          <Typography variant="small" className=" font-bold">
-                            {item?.employee?.employeeId || 'N/A'}
-                          </Typography>
-                          <Typography variant="table">{item?.employee?.fullName || 'N/A'}</Typography>
+        )}
+        {multiSelect.selectedCount > 0 && hasPermission('leaveBalances', 'bulkDelete') && (
+          <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+            <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+              Delete Selected Leave Balance ({multiSelect.selectedCount})
+            </Button>
+          </div>
+        )}
+
+
+        <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
+          <Table className={cn('w-full hxl:w-full', loading && 'w-full', items?.length <= 0 && 'w-full')}>
+            <TableHead>
+              <TableRow className="text-xs border-b h-12">
+                {hasPermission('leaveBalances', 'bulkDelete') && (
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
+                    <MultiSelectCheckbox
+                      checked={multiSelect.isAllSelected}
+                      onCheckedChange={multiSelect.toggleAll}
+                    />
+                  </TableHeader>
+                )}
+                <TableHeader className="min-w-40">Name</TableHeader>
+                <TableHeader className="min-w-32">Employee Type</TableHeader>
+                <TableHeader className="min-w-32">Leave Type</TableHeader>
+                <TableHeader className="min-w-20">Total Leave</TableHeader>
+                <TableHeader className="min-w-20">Remaning Leave</TableHeader>
+                <TableHeader className="min-w-32">Valid From</TableHeader>
+                <TableHeader className="min-w-32">Valid To</TableHeader>
+                {hasAnyActionPermission && (
+                  <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">
+                    Actions
+                  </TableHeader>
+                )}
+
+              </TableRow>
+            </TableHead>
+
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableData colSpan={9}>
+                    <div className="h-96 flex justify-center items-center">
+                      <Loader />
+                    </div>
+                  </TableData>
+                </TableRow>
+              ) : (
+                items?.map((item) => {
+                  return (
+                    <TableRow key={item.id} onClick={() => leaveBalanceDetail(item)} className="hover:bg-[#F2F2F2] group">
+                      {hasPermission('leaveBalances', 'bulkDelete') && (
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
+                          <MultiSelectCheckbox
+                            checked={multiSelect.isSelected(item)}
+                            onCheckedChange={() => multiSelect.toggleItem(item)}
+                          />
+                        </TableData>
+                      )}
+                      <TableData className="text-[#4A4949] text-xs">
+                        <div className="flex gap-3 items-center">
+                          <AppAvatar src={item?.employee?.imgUrl} name={item?.employee?.fullName} />
+                          <div className="flex flex-col">
+                            <Typography variant="small" className=" font-bold">
+                              {item?.employee?.employeeId || 'N/A'}
+                            </Typography>
+                            <Typography variant="table">{item?.employee?.fullName || 'N/A'}</Typography>
+                          </div>
                         </div>
-                      </div>
-                    </td>
-
-                    <td className="p-2">
-                      <Typography variant="table">{item?.employee?.employeeType || 'N/a'}</Typography>
-                    </td>
-                    <td className="p-2 w-28">
-                      <Typography variant="table">{item?.leaveType?.name || 'N/a'}</Typography>
-                    </td>
-                    <td className="p-2 text-center">
-                      <Typography variant="table">{item?.total}</Typography>
-                    </td>
-                    <td className="p-2 text-center">
-                      <Typography variant="table">{item?.remaining}</Typography>
-                    </td>
-
-                    <td className="p-2">
-                      <div className="flex gap-2">
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {item?.employee?.employeeType || 'N/a'}
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {item?.leaveType?.name || 'N/a'}
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {item?.total}
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {item?.remaining}
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        <div className='flex gap-2'>
                         <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                         <Typography variant="table" className="w-max">
                           {dateUtil(dateUtil(item.validFrom).utcDate(item.validFrom)).format('dd-MM-yyyy') || 'N/a'}
                         </Typography>
-                      </div>
-                    </td>
-
-                    <td className="p-2 w-max">
-                      <div className="flex gap-2">
-                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                        <Typography variant="table" className="w-max">
+                        </div>
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        <div className="flex gap-2">
+                          <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                           <Typography variant="table" className="w-max">
                             <Typography variant="table" className="w-max">
-                              {dateUtil(item.validTo).format('dd-MM-yyyy') || 'N/a'}
+                              <Typography variant="table" className="w-max">
+                                {dateUtil(item.validTo).format('dd-MM-yyyy') || 'N/a'}
+                              </Typography>
                             </Typography>
                           </Typography>
-                        </Typography>
-                      </div>
-                    </td>
+                        </div></TableData>
+                      {hasAnyActionPermission && (
+                        <TableData className="pr-8 p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                          <div className="flex gap-2 justify-end pr-3">
+                            {hasPermission('leaveBalances', 'update') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  leaveBalanceEdit(item);
+                                }}
+                                className="border-primary"
+                              >
+                                <Edit size={16} />
+                              </Button>
+                            )}
+                            {hasPermission('leaveBalances', 'delete') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                className="border-red-500 text-red-500"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  leaveBalanceDelete(item?.id);
+                                }}
+                              >
+                                <Trash size={16} />
+                              </Button>
+                            )}
+                          </div>
+                        </TableData>
+                      )}
+                    </TableRow>
+                  );
+                })
+              )}
 
-                    {hasAnyActionPermission && (
-                      <td align="center" className="p-2 text-end">
-                        <div className="flex gap-2 justify-end pr-3">
-                          {hasPermission('leaveBalances', 'update') && (
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                leaveBalanceEdit(item);
-                              }}
-                              className="border-primary"
-                            >
-                              <Edit size={16} />
-                            </Button>
-                          )}
-                          {hasPermission('leaveBalances', 'delete') && (
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              className="border-red-500 text-red-500"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                leaveBalanceDelete(item?.id);
-                              }}
-                            >
-                              <Trash size={16} />
-                            </Button>
-                          )}
-                        </div>
-                      </td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Fragment>
-      ) : (
-        <Loader />
-      )}
+              {items.length === 0 && !loading && (
+                <TableRow>
+                  <TableData colSpan={9}>
+                    <EntitiesNotFound name="Leave Balance" />
+                  </TableData>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
 
+      </Container>
       {!requestLoading && (
         <Pagination
           pageNo={pageNo}

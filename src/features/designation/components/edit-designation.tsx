@@ -6,11 +6,12 @@ import { Form } from '@/components/ui/form';
 import { search, update } from '@/http/generic-api';
 import { useDepartmentsStore, useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IDesignation, IEditDesignation } from '@/types/employee';
-import { IDepartment } from '@/types/leaves';
+import { IDepartment } from '@/types/department';
+import { IDesignation, IEditDesignation } from '@/types/designation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface EditDesignationProps {
@@ -59,7 +60,7 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
       onDialogChange(dialogKey, false);
       fetchAgain();
     } catch (error) {
-      console.error('Failed to update designation:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -79,7 +80,7 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
         setDepartment(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 

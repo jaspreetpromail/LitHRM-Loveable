@@ -5,12 +5,12 @@ import SelectField from '@/components/form/select-field';
 import { Form } from '@/components/ui/form';
 import { updateBulk } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
-
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
-
+import toast from 'react-hot-toast';
 import { z } from 'zod';
+
 
 interface UpdateExpensesProps {
   dialogKey: string;
@@ -28,19 +28,19 @@ const Schema = z.object({
   status: z.string().min(1, 'Status is required '),
 });
 
-export type LeaveTypes = z.TypeOf<typeof Schema>;
+export type UpdateExpenses = z.TypeOf<typeof Schema>;
 
 const BulkUpdateExpenses: React.FC<UpdateExpensesProps> = ({ dialogKey, refetch ,clear}) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [isLoading, setLoading] = useState(false);
-  const form = useForm<LeaveTypes>({
+  const form = useForm<UpdateExpenses>({
     resolver: zodResolver(Schema),
     defaultValues: {
       status: '',
     },
   });
 
-  const submitHandler: SubmitHandler<LeaveTypes> = async (values) => {
+  const submitHandler: SubmitHandler<UpdateExpenses> = async (values) => {
     const payload = {
       ...values,
       ids: data.Ids,
@@ -55,7 +55,7 @@ const BulkUpdateExpenses: React.FC<UpdateExpensesProps> = ({ dialogKey, refetch 
         onDialogChange(dialogKey, false);
       }
     } catch (error) {
-      console.log(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

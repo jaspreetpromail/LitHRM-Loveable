@@ -23,11 +23,13 @@ import Pagination from '../shared/pagination';
 import AddEditExpenses from './components/add-edit-expenses';
 import DeleteExpenses from './components/delete-expenses';
 import BulkUpdateExpenses from './components/expenses-bulk-edit';
+import Container from '../layouts/container';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 
 const Expenses = () => {
   const { expanded } = useSidebarStore();
   const { onDialogChange, dialogs } = useDialogStore();
-  const [isLoading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
   const {
     filters,
     setFilters,
@@ -65,8 +67,7 @@ const Expenses = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete expenses');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -95,14 +96,13 @@ const Expenses = () => {
   const fetch = async () => {
     try {
       if (!hasPermission('expenses', 'search')) {
-        console.log('not permission');
         return;
       }
       setLoading(true);
       const response = await search<IExpenses>('expenses', { pageNo, pageSize, query: { ...filters } });
       if (response) setEntities(response);
     } catch (error) {
-      console.log(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -130,110 +130,105 @@ const Expenses = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Expenses | Bteam" description="Expenses page for Bteam" name="Bteam" type="webapp" />
-      {multiSelect.selectedCount === 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          <DebouncedSearchInput
-            className="w-full"
-            onSearch={(value) => handleFilterChange('search', value)}
-            value={filters?.search}
-            placeholder="Search..."
-          />
-          {/* <div></div> */}
-          <FilterSelect
-            className="w-full"
-            placeholder="Filter"
-            options={EXPENSES_STATUS}
-            onChange={(value) => handleFilterChange('status', value)}
-          />
-          <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-            {hasPermission('expenses', 'create') && (
-              <Button
-                variant="primary"
-                className="w-max gap-2"
-                onClick={() => onDialogChange('add-edit-expenses', true)}
-              >
-                Add Expense
+      <Container pagination={true}>
+        {multiSelect.selectedCount === 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+            <DebouncedSearchInput
+              className="w-full"
+              onSearch={(value) => handleFilterChange('search', value)}
+              value={filters?.search}
+              placeholder="Search..."
+            />
+            {/* <div></div> */}
+            <FilterSelect
+              className="w-full"
+              placeholder="Filter"
+              options={EXPENSES_STATUS}
+              onChange={(value) => handleFilterChange('status', value)}
+            />
+            <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+              {hasPermission('expenses', 'create') && (
+                <Button
+                  variant="primary"
+                  className="w-max gap-2"
+                  onClick={() => onDialogChange('add-edit-expenses', true)}
+                >
+                  Add Expense
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+        {multiSelect.selectedCount > 0 && (
+          // hasPermission('expenses', 'bulkDelete') &&
+          <div className="flex gap-5 items-center justify-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+            {hasPermission('expenses', 'updateStatus') && (
+              <Button variant="primary" className="w-max text-sm" onClick={updateSelectedItems}>
+                Update Status ({multiSelect.selectedCount})
               </Button>
             )}
-          </div>
-        </div>
-      )}
-      {multiSelect.selectedCount > 0 && (
-        // hasPermission('expenses', 'bulkDelete') &&
-        <div className="flex gap-5 items-center justify-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          {hasPermission('expenses', 'updateStatus') && (
-            <Button variant="primary" className="w-max text-sm" onClick={updateSelectedItems}>
-              Update Status ({multiSelect.selectedCount})
+            <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+              Delete Selected expenses ({multiSelect.selectedCount})
             </Button>
-          )}
-          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected expenses ({multiSelect.selectedCount})
-          </Button>
-        </div>
-      )}
+          </div>
+        )}
 
-      {!isLoading ? (
-        <Fragment>
-          <div
-            className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-            )}
-          >
-            <table className="md:w-full w-max text-left">
-              <thead className="text-[#a9abac] text-xs">
-                <tr className="h-12 border-b">
-                  {/* {hasPermission('expenses', 'bulkDelete') && ( */}
-                  <th className="pl-5 font-thin">
-                    <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
-                  </th>
-                  {/* )} */}
-                  <th className="pl-6 font-thin">Amount</th>
-                  <th className="p-2 font-thin">Paid By</th>
-                  <th className="p-2 font-thin">Purpose</th>
-                  <th className="p-2 font-thin">Date</th>
-                  <th className="p-2 font-thin">Comment</th>
-                  <th className="p-2 font-thin">Status</th>
-                  {hasAnyActionPermission && <th className="pr-7 font-thin text-end">Actions</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {entities?.length ? (
-                  entities.map((item) => (
-                    <tr key={item.id} className="hover:bg-[#F2F2F2]">
+        <div className="no-scrollbar h-full w-full overflow-x-auto overflow-y-hidden rounded-b-xl">
+          <Table className={cn('w-full hxl:w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
+            <TableHead>
+              <TableRow className="text-xs border-b h-12">
+                {/* {hasPermission('expenses', 'bulkDelete') && ( */}
+                <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
+                  <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
+                </TableHeader>
+                {/* )} */}
+                <TableHeader className="min-w-32">Amount</TableHeader>
+                <TableHeader className="min-w-32">Paid By</TableHeader>
+                <TableHeader className="min-w-32">Purpose</TableHeader>
+                <TableHeader className="min-w-32">Date</TableHeader>
+                <TableHeader className="min-w-32">Comment</TableHeader>
+                <TableHeader className="min-w-32">Status</TableHeader>
+                {hasAnyActionPermission && (
+                  <TableHeader className="min-w-32 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>
+                )}
+              </TableRow>
+            </TableHead>
+
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableData colSpan={15}>
+                    <div className="h-96 flex justify-center items-center">
+                      <Loader />
+                    </div>
+                  </TableData>
+                </TableRow>
+              ) : (
+                entities?.map((item) => {
+                  return (
+                    <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
                       {/* {hasPermission('expenses', 'bulkDelete') && ( */}
-                      <td className="pl-5 p-2">
+                      <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
                         <MultiSelectCheckbox
                           checked={multiSelect.isSelected(item)}
                           onCheckedChange={() => multiSelect.toggleItem(item)}
                         />
-                      </td>
+                      </TableData>
                       {/* )}  */}
+                      <TableData className="text-[#4A4949] text-xs">{item?.ammount || '--'}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item?.paidBy?.fullName || '--'}</TableData>
 
-                      <td className="pl-5 p-2">
-                        <Typography variant="table">{item?.ammount || '--'}</Typography>
-                      </td>
-
-                      <td className="p-2">
-                        <Typography variant="table">{item?.paidBy?.fullName || '--'}</Typography>
-                      </td>
-
-                      <td className="p-2">
-                        <Typography variant="table">{item?.purpose || '--'}</Typography>
-                      </td>
-                      <td className="p-2 flex flex-col gap-1">
+                      <TableData className="text-[#4A4949] text-xs">{item?.purpose || '--'}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">
                         <div className="flex gap-2 justify-start items-center">
                           <img className="w-4 h-4 mt-1" src="/images/sidebar-inactive/Calendar.svg" />
                           <div className="flex items-center gap-1 mt-2">
                             <Typography variant="table">{dateUtil(item?.date).format('dd-MM-yyyy') || ''}</Typography>
                           </div>
                         </div>
-                      </td>
-                      <td className="p-2">
-                        <Typography variant="table">{item?.comment || '--'}</Typography>
-                      </td>
-
-                      <td>
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item?.comment || '--'}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">
                         <div
                           className={cn(
                             'capitalize w-max px-3 py-1 rounded-xl text-xs',
@@ -244,10 +239,11 @@ const Expenses = () => {
                         >
                           {item?.status}
                         </div>
-                      </td>
+                      </TableData>
 
+                      {/* Actions */}
                       {hasAnyActionPermission && (
-                        <td className="pr-6 p-2 text-end">
+                        <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
                           <div className="flex justify-end gap-2">
                             {hasPermission('expenses', 'update') && (
                               <Button
@@ -270,24 +266,24 @@ const Expenses = () => {
                               </Button>
                             )}
                           </div>
-                        </td>
+                        </TableData>
                       )}
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan={hasAnyActionPermission ? 7 : 6}>
-                      <EntitiesNotFound name="Expenses List" />
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </Fragment>
-      ) : (
-        <Loader />
-      )}
+                    </TableRow>
+                  );
+                })
+              )}
+
+              {entities.length === 0 && !loading && (
+                <TableRow>
+                  <TableData colSpan={17}>
+                    <EntitiesNotFound name="Plans" />
+                  </TableData>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </Container>
       <Pagination
         pageNo={pageNo}
         pageSize={pageSize}

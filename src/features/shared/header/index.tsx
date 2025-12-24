@@ -28,7 +28,6 @@ const Header: React.FC<CommonProps> = ({ children }) => {
   const { refetchPermissions } = useRefetchPermissions();
   const { isAdminView, setIsAdminView } = useUserPermissionsStore();
   const { user, admin_session, access_exit } = useAuthStore();
-  const { hasPermission } = useUserPermissionsStore();
 
   const handleLogoutClick = () => {
     onDialogChange('logout', true);
@@ -50,7 +49,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
             <div className="hidden sm:flex flex-col justify-end">
               <Typography variant="small">{user?.fullName}</Typography>
               <Typography variant="small">{user?.email}</Typography>
-            </div>
+            </div> 
 
             <DropdownMenu>
               <DropdownMenuTrigger className="focus:outline-none">
@@ -73,7 +72,7 @@ const Header: React.FC<CommonProps> = ({ children }) => {
                   </DropdownMenuItem>
                 )}
 
-                {user?.role?.code !== 'EMPLOYEE' && user?.role.viewAsAdmin && <ViewChanger />}
+                {user?.role?.code !== 'EMPLOYEE' && user?.role?.viewAsAdmin && <ViewChanger />}
 
                 {/* {user?.role?.code !== 'SUPER_ADMIN' && hasPermission('users', 'resetPassword') && (
                   <DropdownMenuItem onClick={() => onDialogChange('emp-change-password', true, { id: user?.id })}>

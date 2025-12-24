@@ -1,6 +1,5 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
-import { Typography } from '@/components/common/typography';
 import TextAreaField from '@/components/form/form-text-area';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
@@ -8,14 +7,14 @@ import TextTagField from '@/components/form/text-tag-field';
 import { Form } from '@/components/ui/form';
 import { JOBS_STATUS, JOBS_TYPES } from '@/constants/select-options';
 import { create, search, update } from '@/http/generic-api';
-import { useAuthStore, useDesignationStore, useDialogStore, useJobsStore } from '@/stores';
+import { useDesignationStore, useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IJobs } from '@/types/applications';
-import { IDesignation } from '@/types/leaves';
+import { IDesignation } from '@/types/designation';
+import { IJobs } from '@/types/jobs';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
-import { SubmitHandler, useForm, UseFormReturn } from 'react-hook-form';
+import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
 
@@ -53,15 +52,12 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
       description: '',
     },
   });
-
-  const user = useAuthStore((store) => store.user);
   const { data, dialogs, onDialogChange } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
   const [isLoading, setLoading] = useState(false);
-  const { entities, setEntities } = useJobsStore();
   const { hasPermission } = useUserPermissionsStore();
   const [loadingDesignations, setLoadingDesignations] = useState<boolean>(false);
-  const { entities: designation, pageNo, pageSize, filters, setEntities: setDesignation } = useDesignationStore();
+  const { pageNo, pageSize, filters, setEntities: setDesignation } = useDesignationStore();
 
   const onSubmit: SubmitHandler<JobFormValues> = async (value) => {
     const payload: IJobs = {
@@ -69,13 +65,13 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
       jobType: value.jobType,
       skills: value.skills,
       qualification: value.qualification,
+      experienceRequired: value.experienceRequired,
+      status: value.status,
+      description: value.description,
       salaryRange: {
         min: value.salaryMin,
         max: value.salaryMax,
       },
-      experienceRequired: value.experienceRequired,
-      status: value.status,
-      description: value.description,
     };
 
     const cleanedPayload = removeEmptyKeysValues(payload);
@@ -96,7 +92,7 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
       if (refetch) refetch();
       onDialogChange(dialogKey, false, {});
     } catch (error) {
-      toast.error('Error while saving job');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -112,7 +108,7 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
         setDesignation(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoadingDesignations(false);
     }

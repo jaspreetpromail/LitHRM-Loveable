@@ -14,7 +14,7 @@ interface DeletePolicyProps {
 }
 
 const DeletePolicy: React.FC<DeletePolicyProps> = ({ dialogKey, fetchAgain }) => {
-  const { data, dialogs, onDialogChange } = useDialogStore();
+  const { data, onDialogChange } = useDialogStore();
   const navigate = useNavigate();
     const [isLoading, setLoading] = useState(false);
 

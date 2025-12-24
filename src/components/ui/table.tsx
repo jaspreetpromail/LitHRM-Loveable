@@ -1,4 +1,4 @@
-import cn from '@/utils/cn';
+import cn from '@/utils/cn'; 
 import * as React from 'react';
 
 const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(

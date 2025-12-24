@@ -24,6 +24,7 @@ import { Fragment } from 'react/jsx-runtime';
 import EmployeeDeleteLeave from '../components/employee-cancel-leave';
 import EmployeeCreateLeave from '../components/employee-create-update-leave';
 import EmployeeLeaveDetails from '../components/employee-leave-detail';
+import LeaveLogs from '../components/leave-logs';
 
 const EmployeeLeaves = () => {
   const { expanded } = useSidebarStore();
@@ -98,14 +99,14 @@ const EmployeeLeaves = () => {
     }
   };
 
-const isPastLeave = (leave: ILeave) => {
-  if (!leave?.toDate) return false;
-  const leaveEnd = new Date(leave.toDate);
-  const today = new Date();
-  leaveEnd.setHours(0, 0, 0, 0);
-  today.setHours(0, 0, 0, 0);
-  return leaveEnd < today;
-};
+  const isPastLeave = (leave: ILeave) => {
+    if (!leave?.toDate) return false;
+    const leaveEnd = new Date(leave.toDate);
+    const today = new Date();
+    leaveEnd.setHours(0, 0, 0, 0);
+    today.setHours(0, 0, 0, 0);
+    return leaveEnd < today;
+  };
 
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
@@ -270,19 +271,16 @@ const isPastLeave = (leave: ILeave) => {
                         <Typography variant="table" className="capitalize">
                           {leave?.fromDate && leave?.toDate
                             ? dateUtil(leave?.fromDate).format('dd MMM') === dateUtil(leave?.toDate).format('dd MMM')
-                              ? `${dateUtil(leave?.fromDate).format('dd MMM')} (${
-                                  leave.dates?.find(
-                                    (date) => date.date === dateUtil(leave.fromDate).format('dd-MM-yyyy'),
-                                  )?.dayType || ''
-                                })`
-                              : `${dateUtil(leave?.fromDate).format('dd MMM')} (${
-                                  leave.dates?.find(
-                                    (date) => date.date === dateUtil(leave.fromDate).format('dd-MM-yyyy'),
-                                  )?.dayType || ''
-                                }) - ${dateUtil(leave?.toDate).format('dd MMM')} (${
-                                  leave.dates?.find((date) => date.date === dateUtil(leave.toDate).format('dd-MM-yyyy'))
-                                    ?.dayType || ''
-                                })`
+                              ? `${dateUtil(leave?.fromDate).format('dd MMM')} (${leave.dates?.find(
+                                (date) => date.date === dateUtil(leave.fromDate).format('dd-MM-yyyy'),
+                              )?.dayType || ''
+                              })`
+                              : `${dateUtil(leave?.fromDate).format('dd MMM')} (${leave.dates?.find(
+                                (date) => date.date === dateUtil(leave.fromDate).format('dd-MM-yyyy'),
+                              )?.dayType || ''
+                              }) - ${dateUtil(leave?.toDate).format('dd MMM')} (${leave.dates?.find((date) => date.date === dateUtil(leave.toDate).format('dd-MM-yyyy'))
+                                ?.dayType || ''
+                              })`
                             : 'N/a'}
                         </Typography>
                       </div>
@@ -312,6 +310,10 @@ const isPastLeave = (leave: ILeave) => {
                     {action !== 'pending' && (
                       <td className="p-2" align="center">
                         <span
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDialogChange('leave-logs', true, { id: leave?.id });
+                          }}
                           className={cn(
                             'text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1',
                             leave?.status === 'approved'
@@ -374,7 +376,7 @@ const isPastLeave = (leave: ILeave) => {
 
                 {entities.length === 0 && (
                   <tr>
-                    <td align="center" colSpan={hasAnyActionPermission ? 6 : 5}>
+                    <td align="center" colSpan={5}>
                       <EntitiesNotFound name="Leaves" />
                     </td>
                   </tr>
@@ -398,6 +400,7 @@ const isPastLeave = (leave: ILeave) => {
       {dialogs['detailLeave'] && <EmployeeLeaveDetails dialogKey="detailLeave" />}
       {dialogs['createLeave'] && <EmployeeCreateLeave dialogKey="createLeave" refetch={fetch} />}
       {dialogs['deleteLeave'] && <EmployeeDeleteLeave dialogKey="deleteLeave" fetchAgain={fetch} />}
+      {dialogs['leave-logs'] && <LeaveLogs dialogKey="leave-logs" />}
     </Fragment>
   );
 };

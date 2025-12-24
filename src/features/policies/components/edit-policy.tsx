@@ -6,8 +6,7 @@ import { Paths } from '@/constants';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { getById, update } from '@/http/generic-api';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IEditPolicy } from '@/types/employee';
-import { IPolicies } from '@/types/leaves';
+import { IEditPolicy, IPolicies } from '@/types/policies';
 import { zodResolver } from '@hookform/resolvers/zod';
 import JoditEditor from 'jodit-react';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -31,7 +30,7 @@ const EditPolicy = () => {
   const [content, setContent] = useState('');
   const navigate = useNavigate();
   const policyId = id!;
-    const { hasPermission } = useUserPermissionsStore();
+  const { hasPermission } = useUserPermissionsStore();
 
   const config = useMemo(
     () => ({
@@ -60,12 +59,12 @@ const EditPolicy = () => {
       controls: {
         paragraph: {
           list: {
-            p: 'Paragraph', // :white_check_mark: Correct
-            h1: 'Heading Large', // :white_check_mark: Correct
-            h2: 'Heading Medium', // :white_check_mark: Correct
-            h3: 'Heading Normal', // :white_check_mark: Correct
-            h4: 'Heading Small', // :white_check_mark: Correct
-            small: 'Small Text', // :white_check_mark: Correct
+            p: 'Paragraph', 
+            h1: 'Heading Large', 
+            h2: 'Heading Medium', 
+            h3: 'Heading Normal', 
+            h4: 'Heading Small', 
+            small: 'Small Text', 
           },
           command: 'formatBlock',
         },
@@ -94,7 +93,7 @@ const EditPolicy = () => {
         form.setValue('name', response.name);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -111,11 +110,10 @@ const EditPolicy = () => {
         return;
       }
       setPolicyLoading(true);
-
       await update<IEditPolicy, IPolicies>('policies', policyId, payload);
       navigate(Paths.POLICIES);
     } catch (error) {
-      toast.error('Unable to update policy:');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setPolicyLoading(false);
     }
@@ -155,7 +153,6 @@ const EditPolicy = () => {
                   label="Policy Name"
                   placeholder="policy name type..."
                 />
-
                 <LoadingButton
                   isLoading={policyLoading}
                   className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
@@ -173,7 +170,6 @@ const EditPolicy = () => {
                 value={content}
                 config={config}
                 tabIndex={1}
-                // onBlur={(newContent) => setContent(newContent)} // preferred to use only this option to update the content for performance reasons
                 onChange={(newContent) => {
                   setContent(newContent);
                 }}

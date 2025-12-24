@@ -1,29 +1,34 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
-import { Typography } from '@/components/common/typography';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
+import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useDialogStore, useSalaryStructureStore, useSidebarStore } from '@/stores';
-import { ISalaryStructure } from '@/types/leaves';
+import { useDialogStore, useSalaryStructureStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
+import Container from '../layouts/container';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEditSalaryStructure from './components/add-edit-salary-structure';
 import DeleteSalaryStructure from './components/delete-salary-structure';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
-import useMultiSelect from '@/hooks/useMultiSelect';
-import toast from 'react-hot-toast';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
+import { ISalaryStructure } from '@/types/salary-structure';
 
 const SalaryStructure = () => {
-  const { 
+  const { onDialogChange, dialogs } = useDialogStore();
+  const [loading, setLoading] = useState<boolean>(false);
+  const navigate = useNavigate();
+  const { hasPermission } = useUserPermissionsStore();
+  const {
     entities: items,
     pageNo,
     pageSize,
@@ -38,8 +43,6 @@ const SalaryStructure = () => {
     reset,
   } = useSalaryStructureStore();
   const multiSelect = useMultiSelect(items);
-
-  
 
   const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
@@ -61,28 +64,11 @@ const SalaryStructure = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete salary structure');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
   };
-
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No Item selected');
-  //     return;
-  //   }
-
-  //   const Ids = multiSelect.getSelectedData().map((item) => item.id);
-  //   multiSelect.clearSelection();
-  // };
-
-  const { expanded } = useSidebarStore();
-  const { onDialogChange, dialogs } = useDialogStore();
-  const [loading, setLoading] = useState<boolean>(false);
-  const navigate = useNavigate();
-  const { hasPermission } = useUserPermissionsStore();
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -105,7 +91,7 @@ const SalaryStructure = () => {
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -136,135 +122,133 @@ const SalaryStructure = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Salary Structure | Bteam" description="Salary page for Bteam" name="Bteam" type="webapp" />
-      {multiSelect.selectedCount === 0 && (
-        <div className="flex flex-col md:flex-row justify-between justify-items-center gap-2 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          <DebouncedSearchInput
-            className="w-full md:w-[70%] lg:w-[35%]"
-            onSearch={(value) => handleFilterChange('search', value)}
-            value={filters?.search}
-            placeholder="Search..."
-          />
-          <div className="flex justify-end w-full items-end">
-            {hasPermission('salaryStructureTypes', 'create') && (
-              <Button
-                variant="primary"
-                className="w-max"
-                onClick={() => onDialogChange('add-edit-salary-structure', true)}
-              >
-                + Add
-              </Button>
-            )}
-          </div>
-        </div>
-      )}
-      {multiSelect.selectedCount > 0 && hasPermission('salaryStructureTypes', 'bulkDelete') && (
-        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Salary Structure ({multiSelect.selectedCount})
-          </Button>
-        </div>
-      )}
-      <div
-        className={cn(
-          'bg-white shadow-lg h-[calc(100dvh-210px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-170px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-          expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-        )}
-      >
-        <table className="md:w-full w-max text-left">
-          <thead className="text-[#a9abac] text-xs">
-            <tr className="h-12 border-b">
-              {hasPermission('salaryStructureTypes', 'bulkDelete') && (
-                <th className="pl-5 font-thin">
-                  <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
-                </th>
-              )}
-              <th className="pl-5 font-thin">Name</th>
-              <th className="pl-2 font-thin">Payment Cycle</th>
-              {showActionColumn && <th className="pr-6 font-thin text-end">Action</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td colSpan={3}>
-                  <div className="h-96 flex justify-center items-center">
-                    <Loader />
-                  </div>
-                </td>
-              </tr>
-            ) : (
-              items.map((item) => (
-                <tr
-                  key={item.id}
-                  onClick={
-                    hasPermission('salaryStructureTypes', 'get')
-                      ? () => navigate(Paths.SALARY_STRUCTURE + '/' + item?.id)
-                      : undefined
-                  }
-                  className="hover:bg-[#F2F2F2]"
+      <Container pagination={true}>
+        {multiSelect.selectedCount === 0 && (
+          <div className="flex flex-col md:flex-row justify-between justify-items-center gap-2 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+            <DebouncedSearchInput
+              className="w-full md:w-[70%] lg:w-[35%]"
+              onSearch={(value) => handleFilterChange('search', value)}
+              value={filters?.search}
+              placeholder="Search..."
+            />
+            <div className="flex justify-end w-full items-end">
+              {hasPermission('salaryStructureTypes', 'create') && (
+                <Button
+                  variant="primary"
+                  className="w-max"
+                  onClick={() => onDialogChange('add-edit-salary-structure', true)}
                 >
-                  {hasPermission('departmentRatingFactors', 'bulkDelete') && (
-                    <td className="pl-5 p-2">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isSelected(item)}
-                        onCheckedChange={() => multiSelect.toggleItem(item)}
-                      />
-                    </td>
-                  )}
-                  <td className="p-2 pl-5">
-                    <Typography variant="table">{item.name}</Typography>
-                  </td>
+                  + Add
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+        {multiSelect.selectedCount > 0 && hasPermission('salaryStructureTypes', 'bulkDelete') && (
+          <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+            <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+              Delete Selected Salary Structure ({multiSelect.selectedCount})
+            </Button>
+          </div>
+        )}
 
-                  <td className="p-2">
-                    <Typography variant="table">{item.paymentCycle}</Typography>
-                  </td>
+        <div className="no-scrollbar h-full w-full overflow-x-auto overflow-y-hidden rounded-b-xl">
+          <Table className={cn('w-full hxl:w-full', loading && 'w-full', items?.length <= 0 && 'w-full')}>
+            <TableHead>
+              <TableRow className="text-xs border-b h-12">
+                {hasPermission('salaryStructureTypes', 'bulkDelete') && (
+                  <TableHeader className="pl-8 min-w-32 sticky left-0 bg-white">
+                    <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
+                  </TableHeader>
+                )}
+                <TableHeader className="min-w-32">Name</TableHeader>
+                <TableHeader className="min-w-32">Payment Cycle</TableHeader>
+                {showActionColumn && <TableHeader className="min-w-32 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>}
+              </TableRow>
+            </TableHead>
 
-                  {showActionColumn && (
-                    <td className="pr-5 p-2 items-end">
-                      <div className="flex gap-2 justify-end">
-                        {hasPermission('salaryStructureTypes', 'update') && (
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onDialogChange('add-edit-salary-structure', true, item);
-                            }}
-                            className="border-primary"
-                          >
-                            <Edit size={16} />
-                          </Button>
-                        )}
-                        {hasPermission('salaryStructureTypes', 'delete') && (
-                          <Button
-                            size={'sm'}
-                            variant={'outline'}
-                            className="border-red-500 text-red-500"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onDialogChange('delete-salary-structure', true, { id: item?.id });
-                            }}
-                          >
-                            <Trash size={16} />
-                          </Button>
-                        )}
-                      </div>
-                    </td>
-                  )}
-                </tr>
-              ))
-            )}
-            {items?.length === 0 && (
-              <tr>
-                <td align="center" colSpan={3}>
-                  <EntitiesNotFound name="Salary Structure" />
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableData colSpan={4}>
+                    <div className="h-96 flex justify-center items-center">
+                      <Loader />
+                    </div>
+                  </TableData>
+                </TableRow>
+              ) : (
+                items?.map((item) => {
+                  return (
+                    <TableRow key={item.id}
+                      onClick={
+                        hasPermission('salaryStructureTypes', 'get')
+                          ? () => navigate(Paths.SALARY_STRUCTURE + '/' + item?.id)
+                          : undefined
+                      }
+                      className="hover:bg-[#F2F2F2] group">
+                      {hasPermission('departmentRatingFactors', 'bulkDelete') && (
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
+                          <MultiSelectCheckbox
+                            checked={multiSelect.isSelected(item)}
+                            onCheckedChange={() => multiSelect.toggleItem(item)}
+                          />
+                        </TableData>
+                      )}
+                      <TableData className="text-[#4A4949] text-xs">
+                        {item.name}
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {item.paymentCycle}
+                      </TableData>
 
+                      {showActionColumn && (
+                        <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                          <div className="flex gap-2 justify-end">
+                            {hasPermission('salaryStructureTypes', 'update') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onDialogChange('add-edit-salary-structure', true, item);
+                                }}
+                                className="border-primary"
+                              >
+                                <Edit size={16} />
+                              </Button>
+                            )}
+                            {hasPermission('salaryStructureTypes', 'delete') && (
+                              <Button
+                                size={'sm'}
+                                variant={'outline'}
+                                className="border-red-500 text-red-500"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onDialogChange('delete-salary-structure', true, { id: item?.id });
+                                }}
+                              >
+                                <Trash size={16} />
+                              </Button>
+                            )}
+                          </div>
+                        </TableData>
+                      )}
+                    </TableRow>
+                  );
+                })
+              )}
+
+              {items.length === 0 && !loading && (
+                <TableRow>
+                  <TableData colSpan={4}>
+                    <EntitiesNotFound name="Salary Structure" />
+                  </TableData>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </Container>
       <Pagination
         pageNo={pageNo}
         pageSize={pageSize}

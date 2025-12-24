@@ -11,13 +11,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useRouteNavigator } from '@/hooks';
 import { create, getById, search, update } from '@/http/generic-api';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IRole } from '@/types/roles';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fragment, useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 import Header, { HeaderPageTitle } from '../../shared/header';
+import toast from 'react-hot-toast';
+import { IRole } from '@/types/permissions';
 
 interface Permission {
   id: string;
@@ -43,7 +44,6 @@ const Permission = () => {
   const { goToRoute } = useRouteNavigator();
   const [loading, setLoading] = useState<boolean>(false);
   const [permissions, setPermissions] = useState<any>(null);
-  const { setPermissions: setUserPermissions } = useUserPermissionsStore();
   const [selectedPermissions, setSelectedPermissions] = useState<Set<string>>(new Set());
   const { id } = useParams();
   const [permissionsLoading, setPermissionsLoading] = useState<boolean>(false);
@@ -78,7 +78,7 @@ const Permission = () => {
         form.setValue('description', response.description);
       }
     } catch (error) {
-      console.log(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -89,7 +89,7 @@ const Permission = () => {
       description: values.description,
       permissions: Array.from(selectedPermissions),
     };
-//  
+      
     try {
       const perId = id as string;
       setLoading(true);
@@ -101,7 +101,7 @@ const Permission = () => {
         if (response) goToRoute('/permission');
       }
     } catch (error) {
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -116,7 +116,7 @@ const Permission = () => {
       });
       if (response) setPermissions(response.items);
     } catch (error) {
-      console.log(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setPermissionsLoading(false);
     }
@@ -154,7 +154,6 @@ const Permission = () => {
       module: moduleName,
       permissions: grouped[moduleName],
     }));
-    console.log(modules);
     return modules;
   };
 
