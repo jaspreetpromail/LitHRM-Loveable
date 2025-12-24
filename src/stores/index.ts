@@ -9,7 +9,7 @@ import { IDepartment } from '@/types/department';
 import { IDesignation } from '@/types/designation';
 >>>>>>> origin/tweak
 import { ICategories, IDocuments, IEmployee, IRatingFactor } from '@/types/employee';
-import { IExpenses } from '@/types/expenses';
+import { IExpenses } from '@/types/expenses'; 
 import { IIncentive } from '@/types/incentive';
 import { IJobs } from '@/types/jobs';
 import { ILeave, ILeaveType } from '@/types/leaves';
