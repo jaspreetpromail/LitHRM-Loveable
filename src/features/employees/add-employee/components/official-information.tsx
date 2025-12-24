@@ -17,6 +17,7 @@ import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form
 import TextField from '@/components/form/text-field';
 import { IDepartment } from '@/types/department';
 import { IDesignation } from '@/types/designation';
+import toast from 'react-hot-toast';
 
 const schema = z.object({
   employeeType: z.string().min(1, 'Employee Type is required'),
@@ -70,7 +71,7 @@ const OfficialInformation = () => {
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -85,7 +86,7 @@ const OfficialInformation = () => {
         setDesignaiton(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -128,8 +129,6 @@ const OfficialInformation = () => {
       completeStep(EmployeeFormSteps.OfficialInfo);
     }
   });
-
-  const calculateTeen = () => new Date().getFullYear();
 
   return (
     <Form {...form}>

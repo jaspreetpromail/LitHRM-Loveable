@@ -50,7 +50,7 @@ const AttendanceCalendar = () => {
         fetchHolidays();
       }
     } catch (error) {
-      toast.error('Error getting Employees');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -70,7 +70,7 @@ const AttendanceCalendar = () => {
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error fetching attendance:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -94,7 +94,7 @@ const AttendanceCalendar = () => {
       });
       if (response) setLeaves(response);
     } catch (error) {
-      toast.error('Error getting Leaves');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -113,7 +113,7 @@ const AttendanceCalendar = () => {
         setHolidays(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

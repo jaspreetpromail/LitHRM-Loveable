@@ -11,6 +11,7 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useNavigate } from 'react-router-dom';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
+import toast from 'react-hot-toast';
 
 const Schema = z.object({
   casualLeaveCount: z.union([z.string(), z.number()]),
@@ -83,7 +84,7 @@ const LeaveDetails = () => {
 
     await create<IAddEmployee, IEmployee>('users', payload);
   } catch (error) {
-    console.error('Failed to create employee:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
   } finally {
     reset();
     navigate(Paths.EMPLOYEES);

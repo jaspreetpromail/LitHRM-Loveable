@@ -8,11 +8,10 @@ import { Paths } from '@/constants';
 import { create, search } from '@/http/generic-api';
 import { useAuthStore, useSalaryStructureStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IEmployee, ISalaryComponent, IUpdate } from '@/types/employee';
-import { ISalaryStructure } from '@/types/leaves';
+import { IEmployee, IUpdate } from '@/types/employee';
+import { ISalaryComponent, ISalaryStructure } from '@/types/salary-structure';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AxiosError } from 'axios';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import toast from 'react-hot-toast';
@@ -114,14 +113,7 @@ const SalaryDetails = () => {
         navigate(Paths.EMPLOYEES);
       }
     } catch (error) {
-      const errorMessage =
-        error instanceof AxiosError
-          ? error.response?.data?.message || 'Unable to update Employee'
-          : typeof error === 'string'
-            ? error
-            : 'Something went wrong';
-
-      toast.error(errorMessage);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -160,12 +152,14 @@ const SalaryDetails = () => {
     const filteredComponents = selectedStructure?.components
       ?.filter((item) => item.componentType === 'addition')
       .map((item) => ({
+        _id: item._id || '',
         componentName: item.componentName,
         componentType: item.componentType,
         value: item.value,
         valueType: item.valueType,
         isMandatory: item.isMandatory,
         order: item.order,
+        amount: 0, 
       }));
 
     const addition = filteredComponents?.map((item) => ({
@@ -180,6 +174,7 @@ const SalaryDetails = () => {
     const filteredComponents = selectedStructure?.components
       ?.filter((item) => item.componentType === 'subtraction')
       .map((item) => ({
+        _id: item._id || '',
         componentName: item.componentName,
         componentType: item.componentType,
         value: item.value,

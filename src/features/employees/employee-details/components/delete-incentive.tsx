@@ -4,6 +4,7 @@ import { DialogDescription } from '@/components/ui/dialog';
 import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 
 interface DeleteIncentiveProps {
   dialogKey: string;
@@ -24,7 +25,7 @@ const DeleteIncentive: React.FC<DeleteIncentiveProps> = ({ dialogKey, refetch })
         if (refetch) refetch();
       }
     } catch (error) {
-      console.log('Unable to delete assets');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

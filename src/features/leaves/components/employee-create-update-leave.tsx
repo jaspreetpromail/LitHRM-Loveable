@@ -11,14 +11,14 @@ import { create, search, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useEmployeeStore, useLeaveTypeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IHoliday } from '@/types/calender';
-import { ICreateLeave, ILeave } from '@/types/employee';
-import { ILeaveBalance } from '@/types/leave-management';
-import { ILeaveType } from '@/types/leaves';
+import { ILeaveBalance } from '@/types/leave-balance';
+import { ICreateLeave, ILeave, ILeaveType } from '@/types/leaves';
 import { IWorkShift } from '@/types/work-shift';
 import { dateUtil } from '@/utils/date';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useMemo, useState } from 'react';
 import { Controller, SubmitHandler, useFieldArray, useForm, useWatch } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface CreateLeaveProps {
@@ -38,7 +38,6 @@ const Schema = z
     toDate: z.union([z.string().min(1, 'To date is required'), z.date()]),
     leaveType: z.string().min(1, 'Leave type is required'),
     description: z.string().min(1, 'description is required'),
-    // includeWeekendDays: z.boolean().default(false),
     profileId: z.string().optional(),
     dates: z
       .array(
@@ -137,7 +136,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
         if (refetch) refetch();
       }
     } catch (error) {
-      console.error('Failed to create leave:', error);
+    toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -160,7 +159,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error', error);
+    toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -207,7 +206,6 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     }
 
     const endDate = !toDate ? fromDate : toDate;
-    // const includeWeekendDays = form.getValues('includeWeekendDays');
     const diffDays = getDatesAndCount(fromDate, endDate, );
 
     setDaysCount(diffDays.daysCount);
@@ -270,7 +268,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
         setHolidays(response.items);
       }
     } catch (error) {
-      console.error('Failed to fetch holidays:', error);
+    toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -288,7 +286,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
         setWorkShifts(response.items);
       }
     } catch (error) {
-      console.error('Failed to fetch work shifts:', error);
+    toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -367,7 +365,7 @@ const fetchLeaveBalance = async (employeeId: string, leaveTypeId: string) => {
       setLeaveBalance(null);
     }
   } catch (error) {
-    console.error('Failed to fetch leave balance:', error);
+    toast.error(error instanceof Error ? error.message : String(error));
     setLeaveBalance(null);
   } finally {
     setLoadingBalance(false);

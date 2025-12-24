@@ -5,6 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import { search } from '@/http/generic-api';
 import { useDialogStore, useIncentivesStore } from '@/stores';
+import { IIncentive } from '@/types/incentive';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
@@ -14,13 +15,6 @@ import toast from 'react-hot-toast';
 import AddEditIncentive from './add-edit-incentive';
 import DeleteIncentive from './delete-incentive';
 
-export interface IAssets {
-  id: string;
-  serialNumber: string;
-  description: string;
-  descriptionType: string;
-  title: string;
-}
 
 const Incentives = ({ id }: { id: string }) => {
   const { onDialogChange, dialogs } = useDialogStore();
@@ -34,14 +28,14 @@ const Incentives = ({ id }: { id: string }) => {
         return;
       }
       setLoading(true);
-      const response = await search<any>('incentives', {
+      const response = await search<IIncentive>('incentives', {
         pageNo,
         pageSize,
         query: { employeeId: id },
       });
       if (response) setEntities(response);
     } catch (error) {
-      toast.error('Unable get Incentive');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

@@ -121,3 +121,14 @@ export interface ILeavesResponse {
   pageSize: number;
   pageNo: number;
 }
+
+export interface ICreateLeave {
+  fromDate?: string | Date;
+  toDate?: string | Date;
+  reason?: string;
+  subject?: string;
+  leaveType?: string;
+  duration?: string;
+  organization?: string;
+  includeWeekendDays?: boolean;
+}
