@@ -2,9 +2,11 @@ import { Fragment, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
+import { ArrowLeft } from 'lucide-react';
 import LoadingButton from '@/components/common/loading-button';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
+import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
 import TextFields from '@/features/auth/components/text-fileds';
@@ -28,7 +30,7 @@ interface SignUpResponse {
 export type SignUpInput = z.infer<typeof Schema>;
 
 const SignUp = () => {
-  const { goToRouteWithQueryParams } = useRouteNavigator();
+  const { goToRouteWithQueryParams, goToRoute } = useRouteNavigator();
 
   const form = useForm<SignUpInput>({
     resolver: zodResolver(Schema),
@@ -65,12 +67,12 @@ const SignUp = () => {
   }, [companyNameValue, hostNameValue, form.setValue]);
 
   const onSubmit = async (payload: SignUpInput) => {
-    
+
     try {
       const response = await create<SignUpInput, SignUpResponse>('/organizations/signUp', payload);
 
       if (response && response.authTokenId) {
-        goToRouteWithQueryParams(Paths.VERIFY_ACCOUNT, { authTokenId: response.authTokenId });
+        goToRouteWithQueryParams(Paths.VERIFY_ACCOUNT, { authTokenId: response.authTokenId }, true);
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
@@ -81,7 +83,17 @@ const SignUp = () => {
     <Fragment>
       <SEO title="Sign up" description="Sign up page for clients" name="" type="webapp" />
 
-      <div className="w-full max-w-md">
+      <div className="w-full max-w-md relative">
+        <Button
+          variant="ghost"
+          size="icon"
+          type="button"
+          onClick={() => window.location.href = '/home-page/index.html'}
+          className="absolute -left-20 top-0 text-gray-700 hover:text-primary"
+        >
+          <ArrowLeft className="h-8 w-8" />
+          <span className="sr-only">Back to home</span>
+        </Button>
         <Typography variant="h2" className="font-semibold text-gray-900">
           Create an account
         </Typography>

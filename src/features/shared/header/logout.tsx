@@ -20,7 +20,7 @@ const Logout: React.FC<LogoutProps> = ({ dialogKey }) => {
 
   const logout = async () => {
     try {
-      setLoading(true);
+      setLoading(true); 
       await create<any, User>('auths/logout', {});
       store.logout();
       reset();

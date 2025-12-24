@@ -5,11 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Paths } from '@/constants';
 import { useRouteNavigator } from '@/hooks';
-import { search } from '@/http/generic-api';
+import { create, search } from '@/http/generic-api';
 import toast from 'react-hot-toast';
 import Loader from '@/components/common/loaders/loader';
 import { IOrganizationPlan } from '@/types/plans';
 import { useAuthStore } from '@/stores';
+import { User } from '@/types/employee';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const Plans = () => {
   const { goToRouteWithQueryParams } = useRouteNavigator();
@@ -23,7 +25,7 @@ const Plans = () => {
     setLoading(true);
     try {
       const response = await search<IOrganizationPlan[]>('/plans', {
-          query: { organization: user?.organization?.id },
+        query: { organization: user?.organization?.id },
       });
       if (response?.items) setPlans(response.items as unknown as IOrganizationPlan[]);
     } catch (error) {
@@ -35,17 +37,37 @@ const Plans = () => {
 
   const isYearly = validity === 'yearly';
 
+  const store = useAuthStore();
+  const { reset } = useUserPermissionsStore();
+  const { goToRoute } = useRouteNavigator();
+
+  const logout = async () => {
+    try {
+      setLoading(true);
+      await create<any, User>('auths/logout', {});
+      store.logout();
+      reset();
+      goToRoute(Paths.ORGANIZATION_SIGNUP, true)
+
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+      setLoading(false);
+    }
+  };
+
+
 
   useEffect(() => {
     fetchPlans();
   }, []);
+
   return (
     <div className="min-h-screen min-w-screen py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         <div className="w-full flex items-end justify-end">
-          <Button onClick={() => (window.location.href = '/organization/signup')}>
+          <Button onClick={logout} disabled={loading}>
             <LogOut className="mr-2 h-4 w-4" />
-            logout
+            {loading ? 'Logging out...' : 'Logout'}
           </Button>
         </div>
 
@@ -97,8 +119,8 @@ const Plans = () => {
                     <div className="mt-2 space-y-2">
                       <Typography variant="h2" className="text-3xl font-bold text-gray-900">
                         {plan.currencyDetail?.currencySymbol}{(isYearly
-                            ? plan.pricingBreakdown?.yearly?.finalPrice 
-                            : plan.pricingBreakdown?.monthly?.finalPrice) ?? '--'}
+                          ? plan.pricingBreakdown?.yearly?.finalPrice
+                          : plan.pricingBreakdown?.monthly?.finalPrice) ?? '--'}
                       </Typography>
                       {!plan.isFree && (
                         <Typography variant="body-small" className="text-sm text-gray-500">

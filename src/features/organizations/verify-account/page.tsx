@@ -52,7 +52,7 @@ const VerifyAccount = () => {
       });
       login(response);
 
-      goToRoute(Paths.ORGANIZATION_PLANS);
+      goToRoute(Paths.ORGANIZATION_PLANS ,true);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     }
