@@ -77,8 +77,8 @@ const highlightYear = year || getCurrentYear();
         <YearCalender
           selectedYear={highlightYear}
           onSelect={handleYearChange}
-          minYear={new Date().getFullYear() - 2}
-          maxYear={new Date().getFullYear()}
+          minYear={2024}
+          maxYear={2029}
         />
       </PopoverContent>
     </Popover>
