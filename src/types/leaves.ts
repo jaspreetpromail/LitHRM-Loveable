@@ -85,26 +85,6 @@ export interface Role {
   id: string;
 }
 
-export interface ISalaryStructure {
-  id?: string;
-  employee?: string;
-  name?: string;
-  paymentCycle?: string;
-  components: ISalaryComponent[];
-  organization?: string;
-}
-
-export interface ISalaryComponent {
-  amount: number | string;
-  _id: string;
-  componentName: string;
-  componentType: string;
-  isMandatory: boolean;
-  value: number | string;
-  valueType: string;
-  order: number;
-}
-
 export interface ILeaveType {
   id: string;
   name: string;

@@ -3,6 +3,7 @@ import CustomDialog from '@/components/common/dialog';
 import { Typography } from '@/components/common/typography';
 import { get } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useProfileStore } from '@/stores';
+import { IOrganizations } from '@/types/organization';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -15,26 +16,12 @@ interface ProfileProps {
 const ProfileSchema = z.object({});
 export type ProfileInput = z.TypeOf<typeof ProfileSchema>;
 
-interface Organization {
-  id: string;
-  companyName?: string;
-  fullName: string;
-  email: string;
-  status: string;
-  image?: string;
-  phoneNo?: string;
-  plan: {
-    name?: string;
-  };
-  employeeLength?: number;
-  createdAt?: string;
-  updatedAt?: string;
-}
+
 
 const Profile: React.FC<ProfileProps> = ({ dialogKey }) => {
   const { dialogs, onDialogChange } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
-  const [organization, setOrganization] = useState<Organization | null>(null);
+  const [organization, setOrganization] = useState<IOrganizations | null>(null);
   const { setFilters } = useProfileStore();
   const { user } = useAuthStore();
   const organizationId = user?.organization?.id;
@@ -51,7 +38,7 @@ const Profile: React.FC<ProfileProps> = ({ dialogKey }) => {
         // toast.error('Organization ID not found');
         return;
       }
-      const response = await get<Organization>(`organizations/${organizationId}`);
+      const response = await get<IOrganizations>(`organizations/${organizationId}`);
       if (response) {
         setOrganization(response);
       } else {

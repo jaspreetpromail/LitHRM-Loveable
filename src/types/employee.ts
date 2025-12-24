@@ -304,16 +304,6 @@ export interface IEditRules {
   organization?: string;
 }
 
-export interface IComponent {
-  id?: string;
-  salaryStructureId?: string;
-  componentName: string;
-  componentType: string;
-  value: number;
-  valueType: string;
-  isMandatory: boolean;
-}
-
 export interface IAddCategories {
   name: string;
 }
