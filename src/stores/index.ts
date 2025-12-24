@@ -9,7 +9,6 @@ import { ICategories, IDocuments, IEmployee, IRatingFactor } from '@/types/emplo
 import { IExpenses } from '@/types/expenses';
 import { IIncentive } from '@/types/incentive';
 import { IJobs } from '@/types/jobs';
-import { ILeaveBalance } from '@/types/leave-management';
 import { ILeave, ILeaveType } from '@/types/leaves';
 import { IRMyRating } from '@/types/my-rating';
 import { IRole } from '@/types/permissions';
@@ -31,6 +30,7 @@ import { useDialogStore } from './dialog';
 import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
 import { useSignupStore } from './signup';
+import { ILeaveBalance } from '@/types/leave-balance';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');

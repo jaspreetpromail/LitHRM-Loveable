@@ -69,7 +69,7 @@ const SalaryDetails = () => {
   });
 
   const onSubmit: SubmitHandler<SalaryDetailsInput> = async (values) => {
-
+    
     const salaryInformation = {
       ...salary,
       ...values,
@@ -78,7 +78,7 @@ const SalaryDetails = () => {
         ...deductionComponent!
       ],
     };
-
+    
     setFormData({
       salary: {
         ...salaryInformation,
@@ -132,7 +132,7 @@ const SalaryDetails = () => {
         setEntities(response);
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
+      console.error('Error', error);
     }
   };
 
@@ -150,17 +150,19 @@ const SalaryDetails = () => {
 
   const components = (salary: number) => {
     const filteredComponents = selectedStructure?.components
-      ?.filter((item: ISalaryComponent) => item.componentType === 'addition')
-      .map((item: ISalaryComponent) => ({
+      ?.filter((item) => item.componentType === 'addition')
+      .map((item) => ({
+        _id: item._id || '',
         componentName: item.componentName,
         componentType: item.componentType,
         value: item.value,
         valueType: item.valueType,
         isMandatory: item.isMandatory,
         order: item.order,
+        amount: 0, 
       }));
 
-    const addition = filteredComponents?.map((item: ISalaryComponent) => ({
+    const addition = filteredComponents?.map((item) => ({
       ...item,
       amount: Math.round((Number(item.value) / 100) * salary * 100) / 100,
     }));
@@ -170,8 +172,9 @@ const SalaryDetails = () => {
 
   const deductions = (salary: number) => {
     const filteredComponents = selectedStructure?.components
-      ?.filter((item: ISalaryComponent) => item.componentType === 'subtraction')
-      .map((item: ISalaryComponent) => ({
+      ?.filter((item) => item.componentType === 'subtraction')
+      .map((item) => ({
+        _id: item._id || '',
         componentName: item.componentName,
         componentType: item.componentType,
         value: item.value,
@@ -180,7 +183,7 @@ const SalaryDetails = () => {
         order: item.order,
       }));
 
-    const deduction = filteredComponents?.map((item: ISalaryComponent) => ({
+    const deduction = filteredComponents?.map((item) => ({
       ...item,
       amount:
         item.valueType === 'percentage'
