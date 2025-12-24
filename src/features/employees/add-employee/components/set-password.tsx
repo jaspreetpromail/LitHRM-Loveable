@@ -92,8 +92,8 @@ const SetPassword = () => {
       await create<IAddEmployee, IEmployee>('users', payload);
       reset();
       navigate(Paths.EMPLOYEES);
-    } catch (error: any) {
-      toast.error('Error Adding employee');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setSubmitLoading(false);
     }

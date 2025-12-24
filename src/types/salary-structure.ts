@@ -33,3 +33,12 @@ export interface IComponent {
   valueType: string;
   isMandatory: boolean;
 }
+
+export interface IAssignSalaryStructure {
+  salaryStructureId: string;
+  employeeId: string;
+}
+
+export interface IAssignSalaryStructures {
+  message: string;
+}

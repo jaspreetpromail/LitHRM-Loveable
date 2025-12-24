@@ -45,7 +45,6 @@ const UploadFile: React.FC<UploadFileProps> = ({ dialogKey, refetch }) => {
   const onSubmit: SubmitHandler<UploadFileInput> = async (values) => {
     
     if (!files) {
-      console.log('Please select a file to upload');
       return;
     }
 
@@ -63,7 +62,7 @@ const UploadFile: React.FC<UploadFileProps> = ({ dialogKey, refetch }) => {
         refetch();
       }
     } catch (error) {
-      toast.error('Unable to upload documents');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

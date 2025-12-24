@@ -71,7 +71,7 @@ const AdminCalendar = () => {
     }
   };
 
-  const onYearChange = (value?: number) => {
+   const onYearChange = (value?: number) => {
     handleFilterChange('year', value);
   };
 
@@ -84,7 +84,6 @@ const AdminCalendar = () => {
       }
     }
   };
-
 
   const fetch = async () => {
     try {
@@ -123,25 +122,36 @@ const AdminCalendar = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Calendar | Bteam" description="Calendar page for Bteam" name="Bteam" type="webapp" />
-      {multiSelect.selectedCount === 0 && (
-        <div className="flex justify-end items-center gap-4 rounded-t-md px-4 h-16 bg-[#E3E5E7]">
-          <DebouncedSearchInput
-          className="w-full md:max-w-96"
-          onSearch={(value) => handleFilterChange('search', value)}
-          value={filters?.search}
-          placeholder="Search..."
-        />
-        <div className="flex gap-4 w-full flex-col sm:flex-row">
-          <YearPickerCustom
-            className="lg:w-max w-full justify-between"
-            initialState={filters?.year ?? new Date().getFullYear()}
-            resetTrigger={() => onYearChange(undefined)}
-            callback={(data) => onYearChange(data)}
-          />
-        </div>
-          {hasPermission('holidays', 'create') && (
-            <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-event', true)}>
-              + Add Event
+      <Container pagination={true}>
+        {multiSelect.selectedCount === 0 && (
+          
+          <div className="flex justify-end items-center gap-4 rounded-t-md px-4 h-16 bg-[#E3E5E7]">
+             <DebouncedSearchInput
+                className="w-full md:max-w-96"
+                onSearch={(value) => handleFilterChange('search', value)}
+                value={filters?.search}
+                placeholder="Search..."
+              />
+              <div className="flex gap-4 w-full flex-col sm:flex-row">
+                
+                <YearsPickerCustom
+                  className="lg:w-max w-full justify-between"
+                  initialState={filters?.year ?? new Date().getFullYear()}
+                  resetTrigger={() => onYearChange(undefined)}
+                  callback={(data) => onYearChange(data)}
+                />
+              </div>
+            {hasPermission('holidays', 'create') && (
+              <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-event', true)}>
+                + Add Event
+              </Button>
+            )}
+          </div>
+        )}
+        {multiSelect.selectedCount > 0 && hasPermission('holidays', 'bulkDelete') && (
+          <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+            <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+              Delete Selected Calendar ({multiSelect.selectedCount})
             </Button>
           </div>
         )}
@@ -175,67 +185,37 @@ const AdminCalendar = () => {
                   </TableData>
                 </TableRow>
               ) : (
-                items.map((item) => (
-                  <tr key={item.id} className=" hover:bg-[#F2F2F2]">
-                    {hasPermission('holidays', 'bulkDelete') && (
-                      <td className="pl-5 p-2">
-                        <MultiSelectCheckbox
-                          checked={multiSelect.isSelected(item)}
-                          onCheckedChange={() => multiSelect.toggleItem(item)}
-                        />
-                      </td>
-                    )}
-                    <td className="p-2 pl-6 text-[#4a4949] text-xs">
-                      <div className="flex gap-2">
-                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                        <Typography variant="table"> {dateUtil(item?.date).format('MMM-dd-yyyy')}</Typography>
-                      </div>
-                    </td>
-
-                    <td className="p-2">
-                      <Typography variant="table" className="w-max">
-                        {dateUtil(item.date).format('EEEE')}
-                      </Typography>
-                    </td>
-
-                    <td className="p-2 w-3/12">
-                      <Typography variant='table'>{item.reason}</Typography>
-                    </td>
-
-                    <td>
-                      <div
-                        className={cn('p-2 text-xs w-max px-4 py-2 rounded-3xl', {
-                          'text-[#F35162] bg-[#fedde0]': item.type === 'holiday',
-                          'text-[#007BFF] bg-[#d3e7fa]': item.type === 'earlyLeave',
-                          'text-[#6C757D] bg-[#E9ECEF]': item.type === 'officeCelebration',
-                        })}
-                      >
-                        {item.type}
-                      </div>
-                    </td>
-                    {showActionColumn && (
-                      <td className="p-3 pr-5 text-end">
-                        <div className="flex justify-end gap-2">
-                          {hasPermission('holidays', 'update') && (
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              className="border-primary"
-                              onClick={() => onDialogChange('add-edit-event', true, item)}
-                            >
-                              <Edit size={16} />
-                            </Button>
-                          )}
-                          {hasPermission('holidays', 'delete') && (
-                            <Button
-                              size={'sm'}
-                              variant={'outline'}
-                              className="border-red-500 text-red-500"
-                              onClick={() => onDialogChange('delete-event', true, { id: item?.id })}
-                            >
-                              <Trash size={16} />
-                            </Button>
-                          )}
+                items?.map((item) => {
+                  return (
+                    <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
+                        {hasPermission('holidays', 'bulkDelete') && (
+                      <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#f2f2f2]">
+                          <MultiSelectCheckbox
+                            checked={multiSelect.isSelected(item)}
+                            onCheckedChange={() => multiSelect.toggleItem(item)}
+                          />
+                      </TableData>
+                      )}
+                      <TableData className="text-[#4A4949] text-xs">
+                        <div className='flex gap-2'>
+                          <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                          <Typography variant="table"> {dateUtil(item?.date).format('MMM-dd-yyyy')}</Typography>
+                          </div>
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                          {dateUtil(item.date).format('EEEE')}
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item.reason}</TableData>
+                       
+                      <TableData className="text-[#4A4949] text-xs">
+                        <div
+                          className={cn('p-2 text-xs w-max px-4 py-2 rounded-3xl', {
+                            'text-[#F35162] bg-[#fedde0]': item.type === 'holiday',
+                            'text-[#007BFF] bg-[#d3e7fa]': item.type === 'earlyLeave',
+                            'text-[#6C757D] bg-[#E9ECEF]': item.type === 'officeCelebration',
+                          })}
+                        >
+                          {item.type}
                         </div>
                       </TableData>
                       {/* Actions */}

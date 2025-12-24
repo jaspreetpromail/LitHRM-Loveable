@@ -1,5 +1,5 @@
 import { Route, Routes } from 'react-router-dom';
-import EmployeeProfile from './components/employee-profile';
+import EmployeeProfile from '@/features/employees/employee-details/components/profile';
 import Dashboard from '@/features/dashboard/pages/dashboard';
 
 const Routing = () => {
