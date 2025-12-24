@@ -163,6 +163,14 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
               </div>
             )}
           />
+          <SelectField
+                name="currency"
+                label="Currency"
+                placeholder="Select currency"
+                isMandatory
+                control={form.control}
+                options={CURRENCY_OPTIONS}
+              />
 
           {!isFreePlan && (
             <>
@@ -175,14 +183,6 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
                 type="number"
                 min={0}
                 step="0.01"
-              />
-              <SelectField
-                name="currency"
-                label="Currency"
-                placeholder="Select currency"
-                isMandatory
-                control={form.control}
-                options={CURRENCY_OPTIONS}
               />
 
               <TextField
