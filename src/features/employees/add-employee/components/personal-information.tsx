@@ -107,11 +107,6 @@ const PersonalInformation = () => {
     }
   }, []);
 
-  const handleNumericChange = (e: React.ChangeEvent<HTMLInputElement>, onChange: (value: string) => void) => {
-    const numericValue = e.target.value.replace(/[^0-9]/g, '');
-    onChange(numericValue.slice(0, 10));
-  };
-
   useEffect(() => {
     if (id) {
       completeStep(EmployeeFormSteps.OfficialInfo);

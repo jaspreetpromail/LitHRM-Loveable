@@ -7,12 +7,10 @@ import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 const Schema = z.object({
-  firstName: z.string().min(1, 'First name is required'),
-  lastName: z.string().min(1, 'Last name is required'),
-  email: z.string().email('Invalid email'),
-  phoneNumber: z.string().min(1, 'Phone number is required'),
-  position: z.string().optional(),
-  department: z.string().optional(),
+  aadhaarNo: z.string().min(1, 'Aadhaar number is required'),
+  panCard: z.string().min(1, 'PAN card is required'),
+  esiNumber: z.string().min(1, 'ESI number is required'),
+  pfNo: z.string().min(1, 'PF number is required'),
 });
 
 type TaxInformationFormData = z.infer<typeof Schema>;
@@ -21,15 +19,13 @@ const EditTaxInformation = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const form = useForm<any>({
+  const form = useForm<TaxInformationFormData>({
     resolver: zodResolver(Schema),
     defaultValues: {
-      firstName: '',
-      lastName: '',
-      email: '',
-      phoneNumber: '',
-      position: '',
-      department: '',
+      aadhaarNo: '',
+      panCard: '',
+      esiNumber: '',
+      pfNo: '',
     },
   });
 
@@ -46,11 +42,11 @@ const EditTaxInformation = () => {
   //     }
   //   }, [employee]);
 
-  const employeeFields = [
-    { label: 'Aadhar Number', name: '--' },
-    { label: 'PAN Card ', name: '--' },
-    { label: 'ESI Number', name: '--' },
-    { label: 'PF No', name: '--' },
+  const employeeFields: { label: string; name: keyof TaxInformationFormData }[] = [
+    { label: 'Aadhaar Number', name: 'aadhaarNo' },
+    { label: 'PAN Card', name: 'panCard' },
+    { label: 'ESI Number', name: 'esiNumber' },
+    { label: 'PF Number', name: 'pfNo' },
   ];
 
   return (
@@ -107,29 +103,32 @@ const EditTaxInformation = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-1 gap-4 text-sm">
-          {employeeFields.map((field) => (
-            <div key={field.name} className="space-y-2 lg:flex lg:justify-between lg:gap-20 2xl:w-4/3">
-              <Typography variant="body-small" className="text-gray-500 font-medium">
-                {field.label}
-              </Typography>
-              {isEditing ? (
-                <Controller
-                  name={field.name}
-                  control={form.control}
-                  render={({ field: controllerField }) => (
-                    <Input
-                      {...controllerField}
-                      className="border rounded-md px-2 py-1 h-8 sm:h-4 md:h-8 text-sm w-full lg:w-2/3"
-                    />
-                  )}
-                />
-              ) : (
-                <Typography variant="body" className="text-gray-700 font-normal lg:w-2/3">
-                  {field?.name || '--'}
+          {employeeFields.map((field) => {
+            const value = form.watch(field.name);
+            return (
+              <div key={field.name} className="space-y-2 lg:flex lg:justify-between lg:gap-20 2xl:w-4/3">
+                <Typography variant="body-small" className="text-gray-500 font-medium">
+                  {field.label}
                 </Typography>
-              )}
-            </div>
-          ))}
+                {isEditing ? (
+                  <Controller
+                    name={field.name}
+                    control={form.control}
+                    render={({ field: controllerField }) => (
+                      <Input
+                        {...controllerField}
+                        className="border rounded-md px-2 py-1 h-8 sm:h-4 md:h-8 text-sm w-full lg:w-2/3"
+                      />
+                    )}
+                  />
+                ) : (
+                  <Typography variant="body" className="text-gray-700 font-normal lg:w-2/3">
+                    {value || '--'}
+                  </Typography>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
       

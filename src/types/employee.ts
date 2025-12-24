@@ -36,7 +36,6 @@ export interface EmployeeDetailsValues {
   img?: string;
 }
 
-
 export interface IEmployee {
   userId: string;
   id: string;
@@ -133,16 +132,6 @@ export interface IDesignation {
   name: string;
   description: string;
   departmentId: string;
-  organization: string;
-}
-export interface ILeave {
-  fromDate: string;
-  toDate: string;
-  reason: string;
-  subject: string;
-  leaveType: string;
-  duration: string;
-  includeWeekendDays: boolean;
   organization: string;
 }
 
@@ -269,16 +258,6 @@ export interface IAddEmployee {
   profile: IProfile;
 }
 
-export interface IAddAttendance {
-  startTime: string;
-  endTime: string;
-  date: string;
-  status: string;
-  employeeId: string;
-  totalHours: string;
-  organization: string;
-}
-
 export interface IAddRules {
   name?: string;
   leaveTypes?: string[];
@@ -315,17 +294,6 @@ export interface IAddEmployeeRating {
   ratingValueId: string;
   departmentRatingFactorId: string;
   ratingToId: string;
-}
-
-export interface ICreateLeave {
-  fromDate?: string | Date;
-  toDate?: string | Date;
-  reason?: string;
-  subject?: string;
-  leaveType?: string;
-  duration?: string;
-  organization?: string;
-  includeWeekendDays?: boolean;
 }
 
 export interface IEditCategories {

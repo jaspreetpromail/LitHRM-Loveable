@@ -31,7 +31,7 @@ const WeeklyWorkChart = () => {
         setEmployeeId(response.id);
       }
     } catch (error) {
-      toast.error('Error getting Employees');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -46,8 +46,7 @@ const WeeklyWorkChart = () => {
       const response = await search<IWeeklyData>('attendances/employee', { query: { date: endDate } }, id);
       if (response) setEmployeeAttendance(response);
     } catch (error) {
-      console.log(error);
-      toast.error('Unable to get employee Attendance');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

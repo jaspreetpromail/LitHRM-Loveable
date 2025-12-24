@@ -5,10 +5,12 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
+import { ICreateIncentive, IIncentive } from '@/types/incentive';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface AddEditIncentiveProps {
@@ -42,18 +44,18 @@ const AddEditIncentive: React.FC<AddEditIncentiveProps> = ({ dialogKey, refetch 
         return;
       }
       setLoading(true);
-      const payload = {
-        employee: data?.id,
+      const payload: ICreateIncentive = {
+        employee: data?.id ?? '',
         ...values,
       };
-      const response = await create<any, any>('incentives', payload);
+      const response = await create<ICreateIncentive, IIncentive>('incentives', payload);
       if (response) {
         onDialogChange(dialogKey, false);
         form.reset();
         refetch();
       }
     } catch (error) {
-      console.log(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

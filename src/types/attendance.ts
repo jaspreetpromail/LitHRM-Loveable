@@ -22,3 +22,13 @@ export interface IEditAttendance {
   status: string;
   totalHours: string;
 }
+
+export interface IAddAttendance {
+  startTime: string;
+  endTime: string;
+  date: string;
+  status: string;
+  employeeId: string;
+  totalHours: string;
+  organization: string;
+}

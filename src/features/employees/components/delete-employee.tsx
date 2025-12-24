@@ -29,9 +29,8 @@ const DeleteEmployee: React.FC<DeleteEmployeeProps> = ({ dialogKey, fetch }) => 
       toast.success('User deleted successfully');
       onDialogChange(dialogKey, false);
       if (fetch) fetch();
-    } catch (err) {
-      toast.error('Failed to delete user');
-      console.error(err);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

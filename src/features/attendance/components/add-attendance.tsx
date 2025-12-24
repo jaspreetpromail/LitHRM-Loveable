@@ -7,8 +7,8 @@ import { Form } from '@/components/ui/form';
 import { create, search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useEmployeeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IAttendance } from '@/types/attendance';
-import { IAddAttendance, IEmployee } from '@/types/employee';
+import { IAddAttendance, IAttendance } from '@/types/attendance';
+import { IEmployee } from '@/types/employee';
 import { dateUtil, getTotalHours } from '@/utils/date';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { parse } from 'date-fns';
@@ -87,8 +87,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
       onDialogChange(dialogKey, false);
       fetchAgain();
     } catch (error) {
-      console.error(error);
-      toast.error('Unable to add Attendance');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

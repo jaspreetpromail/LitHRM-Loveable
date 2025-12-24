@@ -31,17 +31,6 @@ export interface ILeaveTypeForm {
   options: string[];
 }
 
-// sdsd
-export interface ILeaveBalance {
-  id: string;
-  validFrom: string; // ISO date string
-  validTo: string; // ISO date string
-  total: number;
-  remaining: number;
-  employee: IEmployee;
-  leaveType: ILeaveType;
-}
-
 export interface IRLeaveBalanceFrom {
   id: string;
   validFrom: string;

@@ -52,7 +52,6 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
       const fileArray = Array.from(selectedFiles);
       setFiles([...files, ...fileArray]);
     }
-    console.log(selectedFiles);
   };
 
   const removeMedia = (index: number) => {
@@ -78,13 +77,13 @@ const UploadDocuments: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch })
 
     try {
       setLoading(true);
-      const resprrponse = await upload('/documents', formData);
+      const response = await upload('/documents', formData);
       onDialogChange(dialogKey, false);
       form.reset();
       setFiles([]);
       refetch();
     } catch (error) {
-      toast.error('Unable to upload documents');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

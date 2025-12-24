@@ -54,12 +54,16 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ dialogKey }) => {
         return;
       }
       setLoading(true);
-      const response = await update<IResetPassword, any>('users/resetPassword', data?.id, payload);
+      const response = await update<IResetPassword, IResetPassword>(
+        'users/resetPassword',
+        data?.id,
+        payload,
+      );
       if (response) {
         onDialogChange(dialogKey, false);
       }
     } catch (error) {
-      toast.error('Unable to change password');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

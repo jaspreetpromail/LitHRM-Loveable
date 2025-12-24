@@ -8,11 +8,10 @@ import { Paths } from '@/constants';
 import { create, search } from '@/http/generic-api';
 import { useAuthStore, useSalaryStructureStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IEmployee, ISalaryComponent, IUpdate } from '@/types/employee';
-import { ISalaryStructure } from '@/types/leaves';
+import { IEmployee, IUpdate } from '@/types/employee';
+import { ISalaryComponent, ISalaryStructure } from '@/types/salary-structure';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AxiosError } from 'axios';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import toast from 'react-hot-toast';
@@ -70,7 +69,7 @@ const SalaryDetails = () => {
   });
 
   const onSubmit: SubmitHandler<SalaryDetailsInput> = async (values) => {
-    
+
     const salaryInformation = {
       ...salary,
       ...values,
@@ -79,7 +78,7 @@ const SalaryDetails = () => {
         ...deductionComponent!
       ],
     };
-    
+
     setFormData({
       salary: {
         ...salaryInformation,
@@ -114,14 +113,7 @@ const SalaryDetails = () => {
         navigate(Paths.EMPLOYEES);
       }
     } catch (error) {
-      const errorMessage =
-        error instanceof AxiosError
-          ? error.response?.data?.message || 'Unable to update Employee'
-          : typeof error === 'string'
-            ? error
-            : 'Something went wrong';
-
-      toast.error(errorMessage);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -140,7 +132,7 @@ const SalaryDetails = () => {
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -158,8 +150,8 @@ const SalaryDetails = () => {
 
   const components = (salary: number) => {
     const filteredComponents = selectedStructure?.components
-      ?.filter((item) => item.componentType === 'addition')
-      .map((item) => ({
+      ?.filter((item: ISalaryComponent) => item.componentType === 'addition')
+      .map((item: ISalaryComponent) => ({
         componentName: item.componentName,
         componentType: item.componentType,
         value: item.value,
@@ -168,7 +160,7 @@ const SalaryDetails = () => {
         order: item.order,
       }));
 
-    const addition = filteredComponents?.map((item) => ({
+    const addition = filteredComponents?.map((item: ISalaryComponent) => ({
       ...item,
       amount: Math.round((Number(item.value) / 100) * salary * 100) / 100,
     }));
@@ -178,8 +170,8 @@ const SalaryDetails = () => {
 
   const deductions = (salary: number) => {
     const filteredComponents = selectedStructure?.components
-      ?.filter((item) => item.componentType === 'subtraction')
-      .map((item) => ({
+      ?.filter((item: ISalaryComponent) => item.componentType === 'subtraction')
+      .map((item: ISalaryComponent) => ({
         componentName: item.componentName,
         componentType: item.componentType,
         value: item.value,
@@ -188,7 +180,7 @@ const SalaryDetails = () => {
         order: item.order,
       }));
 
-    const deduction = filteredComponents?.map((item) => ({
+    const deduction = filteredComponents?.map((item: ISalaryComponent) => ({
       ...item,
       amount:
         item.valueType === 'percentage'
