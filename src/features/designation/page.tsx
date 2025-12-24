@@ -1,29 +1,30 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
+import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
+import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Button } from '@/components/ui/button';
+import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useDepartmentsStore, useDesignationStore, useDialogStore, useSidebarStore } from '@/stores';
-import { IDesignation } from '@/types/leaves';
+import { useDepartmentsStore, useDesignationStore, useDialogStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IDepartment } from '@/types/department';
 import cn from '@/utils/cn';
+import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
+import Container from '../layouts/container';
+import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddDesignation from './components/add-designation';
 import DeleteDesignation from './components/delete-designation';
 import EditDesignation from './components/edit-designation';
-import Loader from '@/components/common/loaders/loader';
-import EntitiesNotFound from '../shared/entities-not-found';
-import { Edit, Trash } from 'lucide-react';
-import SEO from '@/components/common/seo';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
-import useMultiSelect from '@/hooks/useMultiSelect';
-import toast from 'react-hot-toast';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
-import { IDepartment } from '@/types/department';
+import { IDesignation } from '@/types/designation';
 
 const Designation = () => {
-  const { expanded } = useSidebarStore();
   const { onDialogChange, dialogs } = useDialogStore();
   const [loadingDesignations, setLoadingDesignations] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
@@ -42,7 +43,7 @@ const Designation = () => {
     isPrevDisabled,
   } = useDesignationStore();
   const multiSelect = useMultiSelect(items);
-  const [isLoading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
 
   const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
@@ -64,8 +65,7 @@ const Designation = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete designation');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -98,7 +98,7 @@ const Designation = () => {
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoadingDesignations(false);
     }
@@ -116,7 +116,7 @@ const Designation = () => {
         setDepartments(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -162,85 +162,88 @@ const Designation = () => {
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title="Designation | Bteam" description="Designation page for Bteam" name="Bteam" type="webapp" />
-      {multiSelect.selectedCount === 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          <DebouncedSearchInput
-            className="w-full"
-            onSearch={(value) => handleFilterChange('search', value)}
-            value={filters?.search}
-            placeholder="Search..."
-          />
-          <FilterSelect
-            title="Department"
-            className="w-full"
-            placeholder="Filter By Department"
-            options={departmentOptions}
-            onChange={(value: string) => handleFilterChange('departmentName', value)}
-          />
-          <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
-            {hasPermission('designations', 'create') && (
-              <Button variant="primary" className="w-max" onClick={addDesignation}>
-                + Add Designation
-              </Button>
-            )}
+      <Container pagination={true}>
+        {multiSelect.selectedCount === 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+            <DebouncedSearchInput
+              className="w-full"
+              onSearch={(value) => handleFilterChange('search', value)}
+              value={filters?.search}
+              placeholder="Search..."
+            />
+            <FilterSelect
+              title="Department"
+              className="w-full"
+              placeholder="Filter By Department"
+              options={departmentOptions}
+              onChange={(value: string) => handleFilterChange('departmentName', value)}
+            />
+            <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+              {hasPermission('designations', 'create') && (
+                <Button variant="primary" className="w-max" onClick={addDesignation}>
+                  + Add Designation
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
-      )}
-      {multiSelect.selectedCount > 0 && hasPermission('designations', 'bulkDelete') && (
-        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Designations ({multiSelect.selectedCount})
-          </Button>
-        </div>
-      )}
-      <Fragment>
-        <div
-          className={cn(
-            'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-            expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-          )}
-        >
-          <table className="md:w-full w-max text-left">
-            <thead className="text-[#a9abac] text-xs">
-              <tr className="h-12 border-b w-max">
+        )}
+        {multiSelect.selectedCount > 0 && hasPermission('designations', 'bulkDelete') && (
+          <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+            <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+              Delete Selected Designations ({multiSelect.selectedCount})
+            </Button>
+          </div>
+        )}
+
+        <div className="no-scrollbar h-full w-full overflow-x-auto overflow-y-hidden rounded-b-xl">
+          <Table className={cn('w-full hxl:w-full', loading && 'w-full', items?.length <= 0 && 'w-full')}>
+            <TableHead>
+              <TableRow className="text-xs border-b h-12">
                 {hasPermission('designations', 'bulkDelete') && (
-                  <th className="pl-5 font-thin">
+                  <TableHeader className="pl-8 min-w-32 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
-                  </th>
+                  </TableHeader>
                 )}
-                <th className="pl-10 font-thin">Designation</th>
-                <th className="font-thin">Department Name</th>
-                {showActionColumn && <th className="text-end font-thin pr-10">Action</th>}
-              </tr>
-            </thead>
-            <tbody className="w-max">
-              {loadingDesignations ? (
-                <tr>
-                  <td colSpan={3} className="h-96">
-                    <Loader />
-                  </td>
-                </tr>
+                <TableHeader className="min-w-32">
+                  Designation
+                </TableHeader>
+                <TableHeader className="min-w-32">
+                  Department Name
+                </TableHeader>
+                {showActionColumn && <TableHeader className="min-w-32 sticky right-0 text-end pr-8 bg-white">
+                  Action
+                </TableHeader>}
+              </TableRow>
+            </TableHead>
+
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableData colSpan={4}>
+                    <div className="h-96 flex justify-center items-center">
+                      <Loader />
+                    </div>
+                  </TableData>
+                </TableRow>
               ) : (
-                <>
-                  {items.map((item) => (
-                    <tr key={item.id} className="hover:bg-[#F2F2F2] ">
+                items?.map((item) => {
+                  return (
+                    <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
                       {hasPermission('designations', 'bulkDelete') && (
-                        <td className="pl-5 p-2">
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
                           <MultiSelectCheckbox
                             checked={multiSelect.isSelected(item)}
                             onCheckedChange={() => multiSelect.toggleItem(item)}
                           />
-                        </td>
+                        </TableData>
                       )}
-                      <td>
-                        <span className="pl-10 text-[#4a4949] w-max text-xs">{item?.name}</span>
-                      </td>
-                      <td>
-                        <span className="text-[#4a4949] text-xs">{item?.department?.name}</span>
-                      </td>
+                      <TableData className="text-[#4A4949] text-xs">{item?.name}</TableData>
+                      <TableData className="text-[#4A4949] text-xs">{item?.department?.name}</TableData>
+
+                      {/* Actions */}
                       {showActionColumn && (
-                        <td className="pr-8 p-2">
-                          <div className="flex justify-end gap-2">
+                        <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                          <div className="flex pr-5 justify-end gap-2">
                             {hasPermission('designations', 'update') && (
                               <Button
                                 size={'sm'}
@@ -262,24 +265,25 @@ const Designation = () => {
                               </Button>
                             )}
                           </div>
-                        </td>
+                        </TableData>
                       )}
-                    </tr>
-                  ))}
-                </>
+                    </TableRow>
+                  );
+                })
               )}
 
-              {items.length === 0 && (
-                <tr>
-                  <td align="center" colSpan={4}>
+              {items.length === 0 && !loading && (
+                <TableRow>
+                  <TableData colSpan={4}>
                     <EntitiesNotFound name="Designations" />
-                  </td>
-                </tr>
+                  </TableData>
+                </TableRow>
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
-      </Fragment>
+
+      </Container>
       {!loadingDesignations && (
         <Pagination
           pageNo={pageNo}

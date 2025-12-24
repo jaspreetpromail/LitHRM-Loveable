@@ -5,10 +5,11 @@ import { Form } from '@/components/ui/form';
 import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IEditFactor, IRatingFactor } from '@/types/employee';
+import { IEditFactor, IRatingFactor } from '@/types/rating-factor';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface EditFactorProps {
@@ -48,7 +49,7 @@ const EditFactor: React.FC<EditFactorProps> = ({ dialogKey, fetchAgain }) => {
     onDialogChange(dialogKey, false);
     fetchAgain();
   } catch (error) {
-    console.error('Failed to update factor:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
   } finally {
     setLoading(false);
   }

@@ -5,7 +5,7 @@ import { Form } from '@/components/ui/form';
 import { create } from '@/http/generic-api';
 import { useAuthStore, useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IAddDepartment, IDepartment } from '@/types/employee';
+import { IAddDepartment, IDepartment } from '@/types/department';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -53,7 +53,7 @@ const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey, fetchAgain }) 
         fetchAgain();
       }
     } catch (error) {
-      toast.error('Unable to add department');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

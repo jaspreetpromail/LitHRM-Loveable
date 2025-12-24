@@ -5,22 +5,17 @@ import { Form } from '@/components/ui/form';
 import { search, update } from '@/http/generic-api';
 import { useDialogStore, useRatingFactorsStore, useValuesStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IRatings, IValue } from '@/types/employee';
+import { IValue } from '@/types/employee';
+import { IEditRating, IRatings } from '@/types/rating-management';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface EditRatingsProps {
   dialogKey: string;
   fetchAgain?: () => void;
-}
-
-interface IEditRating {
-  ratingFactor?: {
-    ratingFactorId?: string;
-    ratingValueIds?: string[];
-  };
 }
 
 const Schema = z.object({
@@ -58,7 +53,7 @@ const EditRatings: React.FC<EditRatingsProps> = ({ dialogKey, fetchAgain }) => {
         setValues(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -82,7 +77,7 @@ const EditRatings: React.FC<EditRatingsProps> = ({ dialogKey, fetchAgain }) => {
     if (fetchAgain) fetchAgain();
     form.reset();
   } catch (error) {
-    console.error('Failed to update rating factor:', error);
+    toast.error(error instanceof Error ? error.message : String(error));
   } finally {
     setLoading(false);
   }

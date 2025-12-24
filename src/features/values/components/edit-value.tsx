@@ -7,10 +7,11 @@ import { VALUE_OPTIONS } from '@/constants/select-options';
 import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IEditValue, IValue } from '@/types/employee';
+import { IEditValue, IValue } from '@/types/value';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface EditValueProps {
@@ -56,12 +57,11 @@ const EditValue: React.FC<EditValueProps> = ({ dialogKey, fetchAgain }) => {
       fetchAgain();
       form.reset();
     } catch (error) {
-      console.error('Failed to update rating value:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
   };
-
 
   useEffect(() => {
     if (data) {

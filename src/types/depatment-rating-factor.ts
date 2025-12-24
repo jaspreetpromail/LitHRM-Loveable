@@ -33,9 +33,5 @@ interface Department {
     ratingValues?: RatingValue[];
   }
   
-  export interface IDepartmentRatingFactor {
-    id: string;
-    designation: Designation;
-    ratingFactor?: RatingFactor;
-  }
+  
   

@@ -11,15 +11,31 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Paths } from '@/constants';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import { get, search, update } from '@/http/generic-api';
 import { useDialogStore, usePaymentStore } from '@/stores';
-import { IBillingDetail, IReactivateSubscription, IReactivateSubscriptionPayload, ITransaction } from '@/types/transaction';
+import {
+  IBillingDetail,
+  IReactivateSubscription,
+  IReactivateSubscriptionPayload,
+  ITransaction,
+} from '@/types/transaction';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
-import { Building2, CalendarIcon, CheckCircle2, CreditCard, FileText, HomeIcon, MailIcon, UserIcon } from 'lucide-react';
+import {
+  Building2,
+  CalendarIcon,
+  CheckCircle2,
+  CreditCard,
+  FileText,
+  HomeIcon,
+  MailIcon,
+  UserIcon,
+} from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 import CancelSubscription from './cancel-subscription';
 import PauseSubscription from './pause-subscription';
 
@@ -27,14 +43,9 @@ const PaymentMethodTab = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [billingDetail, setBillingDetails] = useState<IBillingDetail | null>(null);
   const { onDialogChange, dialogs } = useDialogStore();
-    const [reactivateId, setReactivateId] = useState<string | null>(null);
-  const {
-    filters,
-    setEntities,
-    entities,
-    pageNo,
-    pageSize,
-  } = usePaymentStore();
+  const [reactivateId, setReactivateId] = useState<string | null>(null);
+  const { filters, setEntities, entities, pageNo, pageSize } = usePaymentStore();
+  const navigate = useNavigate();
 
   const fetch = async () => {
     try {
@@ -51,7 +62,7 @@ const PaymentMethodTab = () => {
   const fetchSubscriptions = async () => {
     try {
       setLoading(true);
-      const response = await get<IBillingDetail>('/subscriptions/get/details');
+      const response = await get<IBillingDetail>('subscriptions/get/details');
       setBillingDetails(response);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
@@ -69,7 +80,11 @@ const PaymentMethodTab = () => {
     try {
       setLoading(true);
       setReactivateId(subscriptionId);
-      await update<IReactivateSubscriptionPayload, IReactivateSubscription>('subscriptions/reactivate', subscriptionId, {});
+      await update<IReactivateSubscriptionPayload, IReactivateSubscription>(
+        'subscriptions/reactivate',
+        subscriptionId,
+        {},
+      );
       toast.success('Subscription reactivated successfully');
       fetchSubscriptions();
     } catch (error) {
@@ -79,8 +94,6 @@ const PaymentMethodTab = () => {
       setLoading(false);
     }
   };
-
-
 
   useEffect(() => {
     fetch();
@@ -110,7 +123,9 @@ const PaymentMethodTab = () => {
       {
         title: 'Next Payment',
         value: formatCurrency(billingDetail?.summary?.nextPaymentAmount),
-        change: billingDetail?.summary?.nextPaymentDue ? `Due ${dateUtil(billingDetail?.summary.nextPaymentDue).format('dd MMM yyyy')}` : 'No upcoming payment',
+        change: billingDetail?.summary?.nextPaymentDue
+          ? `Due ${dateUtil(billingDetail?.summary.nextPaymentDue).format('dd MMM yyyy')}`
+          : 'No upcoming payment',
         Icon: CalendarIcon,
       },
       {
@@ -154,7 +169,6 @@ const PaymentMethodTab = () => {
         {summaryCards.map(({ Icon, ...item }, index) => {
           const { bg, color } = getSummaryIconStyle(index);
           return (
-
             <Card key={index} className="bg-card mt-2">
               <div
                 className="h-8 w-8 p-1.5 ml-6 mt-4 rounded-lg flex items-center justify-center"
@@ -175,22 +189,28 @@ const PaymentMethodTab = () => {
           );
         })}
       </div>
-
-      <Typography variant="body" className="font-semibold mb-3">
-        Subscriptions for your team: Personal
-      </Typography>
-
+      <div className="flex items-center justify-between">
+        <Typography variant="body" className="font-semibold mb-3">
+          Subscriptions for your team: Personal
+        </Typography>
+        <LoadingButton
+          isLoading={loading}
+          className="mb-2"
+          onClick={async () => {
+            navigate(Paths.ORGANIZATION_PLANS);
+          }}
+        >
+          Add Subscription
+        </LoadingButton>
+      </div>
       {/* Subscription Cards */}
       {!billingDetail?.subscriptions?.length && !loading ? (
         <EntitiesNotFound name="Subscriptions" />
       ) : (
         billingDetail?.subscriptions?.map((subscription, index) => {
           const normalizedStatus = subscription.status?.toLowerCase();
-          const statusVariant = normalizedStatus === 'active'
-            ? 'green'
-            : normalizedStatus === 'paused'
-              ? 'yellow'
-              : 'red';
+          const statusVariant =
+            normalizedStatus === 'active' ? 'green' : normalizedStatus === 'paused' ? 'yellow' : 'red';
           return (
             <Card key={`${subscription.name}-${index}`} className="mb-6 relative">
               {normalizedStatus !== 'cancelled' && (
@@ -234,12 +254,13 @@ const PaymentMethodTab = () => {
                       </Typography>
                       <Typography
                         variant="table"
-                        className={`font-semibold px-4 py-1 rounded-full ${statusVariant === 'green'
+                        className={`font-semibold px-4 py-1 rounded-full ${
+                          statusVariant === 'green'
                             ? 'text-green-500 bg-green-50'
                             : statusVariant === 'yellow'
                               ? 'text-yellow-600 bg-yellow-50'
                               : 'text-red-500 bg-red-50'
-                          }`}
+                        }`}
                       >
                         {subscription?.status}
                       </Typography>
@@ -428,7 +449,9 @@ const PaymentMethodTab = () => {
                       </div>
                       {payment.type}
                     </TableData>
-                    <TableData className="text-[#4A4949] text-xs">{dateUtil(payment?.createdAt).format('dd MMM yyyy')}</TableData>
+                    <TableData className="text-[#4A4949] text-xs">
+                      {dateUtil(payment?.createdAt).format('dd MMM yyyy')}
+                    </TableData>
 
                     <TableData className="text-[#4A4949] text-xs">
                       <Badge
@@ -463,8 +486,12 @@ const PaymentMethodTab = () => {
           </TableBody>
         </Table>
       </div>
-        {dialogs['cancel-subscription'] && <CancelSubscription refetch={fetchSubscriptions} dialogKey="cancel-subscription" />}
-        {dialogs['pause-subscription'] && <PauseSubscription refetch={fetchSubscriptions} dialogKey="pause-subscription" />}
+      {dialogs['cancel-subscription'] && (
+        <CancelSubscription refetch={fetchSubscriptions} dialogKey="cancel-subscription" />
+      )}
+      {dialogs['pause-subscription'] && (
+        <PauseSubscription refetch={fetchSubscriptions} dialogKey="pause-subscription" />
+      )}
     </div>
   );
 };

@@ -9,11 +9,12 @@ import { ISalaryStructure } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 
 interface SalaryStructureProps {
-  dialogKey: string;
+  dialogKey: string; 
   refetch: () => void;
 }
 
@@ -61,7 +62,7 @@ const SalaryStructure: React.FC<SalaryStructureProps> = ({ dialogKey, refetch })
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -80,7 +81,7 @@ const SalaryStructure: React.FC<SalaryStructureProps> = ({ dialogKey, refetch })
         refetch();
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

@@ -13,12 +13,12 @@ import { Typography } from '@/components/common/typography';
 import MonthYearField from '@/components/form/month-year-field';
 import { create, search } from '@/http/generic-api';
 import { useAuthStore, useDepartmentRatingFactorStore, useDialogStore, useEmployeeStore } from '@/stores';
-import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
 import { IEmployee } from '@/types/employee';
 import { IMyRating } from '@/types/leaves';
 import { IRMyRating } from '@/types/my-rating';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IDepartmentRatingFactor } from '@/types/rating-management';
 
 interface AddEmployeeRatingProps {
   dialogKey: string;

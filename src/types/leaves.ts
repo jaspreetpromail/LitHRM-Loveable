@@ -129,32 +129,9 @@ export interface ICategories {
   name: string;
 }
 
-export interface IValue {
-  ratingName?: string;
-  ratingValue?: number;
-}
-
-export interface IRatings {
-  departmentId: string;
-  designationId: string;
-  ratingFactorId: string;
-  ratingValueId: string;
-}
-
-export interface IDesignation {
-  id: string;
-  name: string;
-  description: string;
-}
 export interface IRDesignation {
   id: string;
   name: string;
-}
-
-export interface IRatingFactor {
-  id: string;
-  name: string;
-  description: string;
 }
 
 export interface ILeavesResponse {

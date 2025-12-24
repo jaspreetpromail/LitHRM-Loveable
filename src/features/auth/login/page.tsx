@@ -11,7 +11,8 @@ import { AuthModel } from '@/types/auth';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fragment, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { Link, useNavigate } from 'react-router-dom';
 import * as z from 'zod';
 import AuthTextField from '../components/auth-text-field';
 
@@ -25,6 +26,7 @@ export type LoginInput = z.TypeOf<typeof schema>;
 
 const Login = () => {
   const { login } = useAuthStore();
+  const navigate = useNavigate();
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
   // const { refetchPermissions, loading } = useRefetchPermissions();
@@ -38,12 +40,18 @@ const Login = () => {
     try {
       setIsLoading(true);
       const response = await create<LoginInput, AuthModel>('auths/login', values);
-      if (response) {
-        // refetchPermissions();
-        login(response);
-      }
+      if (!response) return;
+      
+      // if (response.isSubscriptionExpired) {
+      //   navigate(Paths.ORGANIZATION_PLANS, { replace: true });
+      //   return;
+      // }
+
+      login(response);
+
+      // refetchPermissions();
     } catch (error) {
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setIsLoading(false);
     }

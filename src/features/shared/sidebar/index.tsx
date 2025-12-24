@@ -373,7 +373,7 @@ const Sidebar = (): JSX.Element => {
   const { user } = useAuthStore();
   const { permissions } = useUserPermissionsStore();
   const { loading } = useRefetchPermissions();
-  const role_type = user!.role?.code;
+  const role_type = user?.role?.code;
   const location = useLocation();
 
   const hasPermission = (tab: string): boolean => {

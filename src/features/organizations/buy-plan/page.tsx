@@ -56,11 +56,13 @@ const BuyPlan = () => {
       return;
     }
 
-    if (!user?.organization?.id) return;
+    console.log(user)
 
+    if (!user?.organization?.id) return;
+    console.log('hit')
     setIsPurchasing(true);
     try {
-      const response = await create<PlanPurchaseRequest, ISubscription>('/subscriptions/purchase', {
+      const response = await create<PlanPurchaseRequest, ISubscription>('subscriptions/purchase', {
         organizationId: user?.organization?.id,
         planId,
         billingPeriod: query?.validity,
@@ -81,6 +83,7 @@ const BuyPlan = () => {
           console.log('Razorpay handler response', response);
           
           try {
+          
             const verificationResponse = await create<VerifyPaymentRequest, any>('/subscriptions/verify-payment', {
               razorpaySubscriptionId: response.razorpay_subscription_id,
               razorpayPaymentId: response.razorpay_payment_id,
@@ -107,6 +110,7 @@ const BuyPlan = () => {
       };
 
       const rzp = new window.Razorpay(options);
+      console.log('Opening Razorpay checkout for subscription', subscriptionId);
       rzp.open();
     } catch (error: any) {
       console.error('Failed to initiate plan purchase:', error);
@@ -114,6 +118,7 @@ const BuyPlan = () => {
       setIsPurchasing(false);
     }
   };
+
 
   if (!planId) {
     return (

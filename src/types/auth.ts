@@ -38,6 +38,7 @@ export interface AuthModel {
   session: SessionModel;
   deviceType: string;
   organization: Organization;
+  isSubscriptionExpired?: boolean;
 }
 
 export interface UserModel extends Omit<AuthModel, 'session'> {}
