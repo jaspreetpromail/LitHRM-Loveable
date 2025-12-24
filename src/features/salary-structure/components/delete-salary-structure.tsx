@@ -29,7 +29,7 @@ const DeleteSalaryStructure: React.FC<DeleteSalaryStructureProps> = ({ dialogKey
         if (fetchAgain) fetchAgain();
       }
     } catch (error) {
-      toast.error('Unable to delete salary Structure');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

@@ -28,3 +28,19 @@ interface IUser {
   updatedAt: string;
   razorpayCustomerId?: string;
 }
+
+export interface IOrganizations {
+  id: string;
+  companyName?: string;
+  fullName: string;
+  email: string;
+  status: string;
+  image?: string;
+  phoneNo?: string;
+  plan: {
+    name?: string;
+  };
+  employeeLength?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}

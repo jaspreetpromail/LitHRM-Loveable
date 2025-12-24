@@ -14,7 +14,7 @@ import {
 import { Paths } from '@/constants';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import { get, search, update } from '@/http/generic-api';
-import { useDialogStore, usePaymentStore } from '@/stores';
+import { useAuthStore, useDialogStore, usePaymentStore } from '@/stores';
 import {
   IBillingDetail,
   IReactivateSubscription,
@@ -31,6 +31,7 @@ import {
   FileText,
   HomeIcon,
   MailIcon,
+  PhoneIcon,
   UserIcon,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -38,6 +39,7 @@ import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import CancelSubscription from './cancel-subscription';
 import PauseSubscription from './pause-subscription';
+import { IOrganizations } from '@/types/organization';
 
 const PaymentMethodTab = () => {
   const [loading, setLoading] = useState<boolean>(false);
@@ -46,6 +48,10 @@ const PaymentMethodTab = () => {
   const [reactivateId, setReactivateId] = useState<string | null>(null);
   const { filters, setEntities, entities, pageNo, pageSize } = usePaymentStore();
   const navigate = useNavigate();
+  const { user } = useAuthStore();
+  const organizationId = user?.organization?.id;
+  const [organization, setOrganization] = useState<IOrganizations | null>(null);
+
 
   const fetch = async () => {
     try {
@@ -64,6 +70,23 @@ const PaymentMethodTab = () => {
       setLoading(true);
       const response = await get<IBillingDetail>('subscriptions/get/details');
       setBillingDetails(response);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchOrganization = async () => {
+    try {
+      setLoading(true);
+      if (!organizationId) {
+        return;
+      }
+      const response = await get<IOrganizations>(`organizations/${organizationId}`);
+      if (response) {
+        setOrganization(response);
+      }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     } finally {
@@ -94,6 +117,10 @@ const PaymentMethodTab = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchOrganization();
+  }, [organizationId]);
 
   useEffect(() => {
     fetch();
@@ -254,13 +281,12 @@ const PaymentMethodTab = () => {
                       </Typography>
                       <Typography
                         variant="table"
-                        className={`font-semibold px-4 py-1 rounded-full ${
-                          statusVariant === 'green'
-                            ? 'text-green-500 bg-green-50'
-                            : statusVariant === 'yellow'
-                              ? 'text-yellow-600 bg-yellow-50'
-                              : 'text-red-500 bg-red-50'
-                        }`}
+                        className={`font-semibold px-4 py-1 rounded-full ${statusVariant === 'green'
+                          ? 'text-green-500 bg-green-50'
+                          : statusVariant === 'yellow'
+                            ? 'text-yellow-600 bg-yellow-50'
+                            : 'text-red-500 bg-red-50'
+                          }`}
                       >
                         {subscription?.status}
                       </Typography>
@@ -382,7 +408,7 @@ const PaymentMethodTab = () => {
                     Company Name
                   </Typography>
                   <Typography variant="table" className="">
-                    Acme Inc.
+                    {organization?.companyName || '--'}
                   </Typography>
                 </div>
               </div>
@@ -390,24 +416,24 @@ const PaymentMethodTab = () => {
                 <MailIcon className="text-gray-500 h-5 w-5" />
                 <div>
                   <Typography variant="body-small">Billing Email</Typography>
-                  <Typography variant="table">billing@acme.com</Typography>
+                  <Typography variant="table">{organization?.email || '--'}</Typography>
                 </div>
               </div>
               <div className="flex gap-3">
-                <HomeIcon className="text-gray-500 h-5 w-5" />
+                <UserIcon className="text-gray-500 h-5 w-5" />
                 <div>
-                  <Typography variant="body-small">Billing Address</Typography>
-                  <Typography variant="table">123 Business St, Mumbai, 400001, India</Typography>
+                  <Typography variant="body-small">Full Name</Typography>
+                  <Typography variant="table">{organization?.fullName ||'--'}</Typography>
                 </div>
               </div>
               <div className="flex gap-3">
-                <CreditCard className="text-gray-500 h-5 w-5" />
+                <PhoneIcon className="text-gray-500 h-5 w-5" />
                 <div>
                   <Typography variant="body-small" className="">
-                    Tax ID
+                    Phone no.
                   </Typography>
                   <Typography variant="table" className="">
-                    GSTIN123456789
+                    {organization?.phoneNo || '--'}
                   </Typography>
                 </div>
               </div>
