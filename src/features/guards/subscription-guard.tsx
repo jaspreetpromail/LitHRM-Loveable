@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore, useProfileStore, } from '@/stores';
 import { get } from '@/http/generic-api';
 import { Typography } from '@/components/common/typography';
-import { ShieldCheck, Loader2 } from 'lucide-react';
+import { ShieldCheck, Loader2, CloudCog } from 'lucide-react';
 import MainLayout from '../layouts/main-layout';
 import { ISubscription } from '@/types/subscription';
 import { useSubscriptionStore } from '@/stores/subscription';
@@ -30,7 +30,8 @@ const SubscriptionGuard = ({ children }: { children: React.ReactNode }) => {
             setIsLoading(true);
             const subscription = await get<ISubscription>('subscriptions/my');
             setCurrentSubscription(subscription);
-            setSubscription(subscription?.status, subscription.status === 'active');
+console.log(subscription)
+            setSubscription(subscription?.status);
         } catch (error) {
             setCurrentSubscription(null);
             setSubscription('none');
@@ -47,9 +48,9 @@ const SubscriptionGuard = ({ children }: { children: React.ReactNode }) => {
         return <CheckingSubscription />;
     }
 
-    if (!isLoading && (!currentSubscription || isSubscriptionExpired)) {
-        if (code !== 'ORGANIZATION' && (!isSubscriptionActive || isSubscriptionCancelled)) {
-            return <Navigate to="/buy-plan" replace state={{ from: location }} />;
+    if (!isLoading && (!currentSubscription || isSubscriptionExpired || isSubscriptionCancelled)) {
+        if (code === 'ORGANIZATION' && (!isSubscriptionActive || isSubscriptionCancelled)) {
+            return <Navigate to="/organization/plans" replace state={{ from: location }} />;
         }
     }
 

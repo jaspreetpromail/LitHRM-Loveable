@@ -41,13 +41,14 @@ const Login = () => {
       setIsLoading(true);
       const response = await create<LoginInput, AuthModel>('auths/login', values);
       if (!response) return;
-
-      if (response.isSubscriptionExpired) {
-        navigate(Paths.ORGANIZATION_PLANS, { replace: true });
-        return;
-      }
+      
+      // if (response.isSubscriptionExpired) {
+      //   navigate(Paths.ORGANIZATION_PLANS, { replace: true });
+      //   return;
+      // }
 
       login(response);
+
       // refetchPermissions();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));

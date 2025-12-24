@@ -22,12 +22,12 @@ export const useSubscriptionStore = create(
         isSubscriptionExpired: false,
         isSubscriptionCancelled: false,
 
-        setSubscription: (status, isExpired = false) =>
+        setSubscription: (status) =>
           set((state) => {
             state.status = status;
-            state.isSubscriptionActive = status === 'active' && !isExpired;
-            state.isSubscriptionExpired = status === 'expired' && isExpired;
-            state.isSubscriptionCancelled = status === 'cancelled' && isExpired;
+            state.isSubscriptionActive = status === 'active';
+            state.isSubscriptionExpired = status === 'expired';
+            state.isSubscriptionCancelled = status === 'cancelled';
           }),
 
         reset: () =>
