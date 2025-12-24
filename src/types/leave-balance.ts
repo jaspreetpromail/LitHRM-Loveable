@@ -1,3 +1,6 @@
+import { IEmployee } from './employee';
+import { ILeaveType } from './leaves';
+
 export interface ILeaveBalance {
   id: string;
   validFrom: string; 
