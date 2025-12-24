@@ -1,11 +1,6 @@
 import { IRAssets } from '@/types/assets-access';
 import { IWeeklyData } from '@/types/attandance';
-<<<<<<< HEAD
-import { IDepartmentRatingFactor } from '@/types/depatment-rating-factor';
-import { ICategories, IDocuments, IEmployee, IRatingFactor, IRatings } from '@/types/employee';
-=======
-import {  ICategories, IDocuments, IEmployee, IRatingFactor } from '@/types/employee';
->>>>>>> origin/tweak
+import { ICategories, IDocuments, IEmployee, IRatingFactor } from '@/types/employee';
 import { IExpenses } from '@/types/expenses';
 import { ILeaveBalance } from '@/types/leave-management';
 import { ILeave, ILeaveType, ISalaryStructure } from '@/types/leaves';
