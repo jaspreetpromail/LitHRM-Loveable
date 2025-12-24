@@ -18,8 +18,8 @@ const useRouteNavigator = () => {
    * Navigate to the next route in history.
    * Implemented only if you have custom logic for "next" route, otherwise use standard navigation.
    */
-  const goToRoute = (nextPath: string) => {
-    navigate(nextPath);
+  const goToRoute = (nextPath: string, replace: boolean = false) => {
+    navigate(nextPath, { replace });
   };
 
   /**
@@ -27,8 +27,8 @@ const useRouteNavigator = () => {
    * @param {string} path - The path to navigate to.
    * @param {object} state - Optional state to pass with navigation.
    */
-  const navigateWithState = (path: string, state: object) => {
-    navigate(path, { state });
+  const navigateWithState = (path: string, state: object, replace: boolean = false) => {
+    navigate(path, { state, replace });
   };
 
   /**
@@ -37,9 +37,9 @@ const useRouteNavigator = () => {
    * @param {string} path - The path to navigate to.
    * @param {Record<string, string>} params - An object of query parameters to append to the URL.
    */
-  const goToRouteWithQueryParams = (path: string, params: Record<string, string>) => {
+  const goToRouteWithQueryParams = (path: string, params: Record<string, string>,replace: boolean = false) => {
     const query = new URLSearchParams(params).toString();
-    navigate(`${path}?${query}`);
+    navigate(`${path}?${query}`,{replace});
   };
 
   /**
@@ -56,9 +56,9 @@ const useRouteNavigator = () => {
   };
 
 
-    /**
-   * Reload the current route.
-   */
+  /**
+ * Reload the current route.
+ */
   const reloadRoute = () => {
     navigate(0); // React Router v6.4+ supports this
   };

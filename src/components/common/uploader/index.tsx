@@ -1,12 +1,11 @@
-import Cropper from 'react-cropper';
-import 'cropperjs/dist/cropper.css';
+import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
-import { useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import toast from 'react-hot-toast';
 import { uploadImages } from '@/http/generic-api';
-import { Upload } from 'lucide-react';
+import 'cropperjs/dist/cropper.css';
+import { useRef, useState } from 'react';
+import Cropper from 'react-cropper';
+import toast from 'react-hot-toast';
 
 interface UploaderProps {
   openUpload: boolean;
