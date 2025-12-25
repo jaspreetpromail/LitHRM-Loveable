@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, LogOut } from 'lucide-react';
 import { Typography } from '@/components/common/typography';
+import LoadingButton from '@/components/common/loading-button';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Paths } from '@/constants';
@@ -28,6 +29,7 @@ const Plans = () => {
         query: { organization: user?.organization?.id },
       });
       if (response?.items) setPlans(response.items as unknown as IOrganizationPlan[]);
+
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     } finally {
@@ -40,6 +42,8 @@ const Plans = () => {
   const store = useAuthStore();
   const { reset } = useUserPermissionsStore();
   const { goToRoute } = useRouteNavigator();
+  const [plan, setPlan] = useState<IOrganizationPlan | null>(null);
+
 
   const logout = async () => {
     try {
@@ -142,17 +146,22 @@ const Plans = () => {
                     ))}
                   </div>
 
-                  <Button
-                    onClick={() => {
+                  <LoadingButton
+                    isLoading={loading}
+                    className="mt-4 w-full rounded-lg px-4 py-4 text-center text-sm font-medium bg-gray-100 text-gray-700 hover:bg-primary hover:text-white"
+                    onClick={async () => {
+                      if (plan.isFree) {
+                        goToRoute(Paths.LOGIN, true);
+                        return;
+                      }
                       const route = Paths.BUY_PLAN.replace(':id', plan.id);
                       goToRouteWithQueryParams(route, {
                         validity,
                       });
                     }}
-                    className="mt-4 w-full rounded-lg px-4 py-4 text-center text-sm font-medium bg-gray-100 text-gray-700 hover:bg-primary hover:text-white"
                   >
                     Choose Plan
-                  </Button>
+                  </LoadingButton>
                 </div>
               </div>
             ))}

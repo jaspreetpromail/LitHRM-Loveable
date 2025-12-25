@@ -1,3 +1,5 @@
+import { IOrganizationPlan } from '@/types/plans';
+
 export interface ITransactionMetadata {
   razorpaySignature: string;
 }
@@ -78,5 +80,6 @@ export interface Subscription {
   interval: "month" | "year";
   users: number;
   cancelledOn: string | null;
+  planDetail?: IOrganizationPlan | null;
 }
 
