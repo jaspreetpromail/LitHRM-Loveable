@@ -55,11 +55,7 @@ const BuyPlan = () => {
       toast.error('Missing plan selection. Please go back and choose a plan again.');
       return;
     }
-
-    console.log(user)
-
     if (!user?.organization?.id) return;
-    console.log('hit')
     setIsPurchasing(true);
     try {
       const response = await create<PlanPurchaseRequest, ISubscription>('subscriptions/purchase', {

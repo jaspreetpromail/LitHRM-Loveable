@@ -6,21 +6,32 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Paths } from '@/constants';
 import { useRouteNavigator } from '@/hooks';
-import { create, search } from '@/http/generic-api';
+import { create, get, search } from '@/http/generic-api';
 import toast from 'react-hot-toast';
 import Loader from '@/components/common/loaders/loader';
 import { IOrganizationPlan } from '@/types/plans';
 import { useAuthStore } from '@/stores';
 import { User } from '@/types/employee';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { ISubscription, PlanPurchaseRequest } from '@/types/subscription';
+import { useParams } from 'react-router-dom';
+import useGetQueryParams from '@/hooks/useGetQueryParams';
 
 const Plans = () => {
-  const { goToRouteWithQueryParams } = useRouteNavigator();
+  const { goToRouteWithQueryParams, goToRoute } = useRouteNavigator();
   const { user } = useAuthStore();
   const [validity, setValidity] = useState<'monthly' | 'yearly'>('monthly');
-
   const [plans, setPlans] = useState<IOrganizationPlan[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
+  const [activePlanId, setActivePlanId] = useState<string | null>(null);
+  const query = useGetQueryParams();
+  const isYearly = validity === 'yearly';
+  const store = useAuthStore();
+  const { reset } = useUserPermissionsStore();
+  const { id: planId } = useParams();
+  const [isPurchasing, setIsPurchasing] = useState<boolean>(false);
+  const [plan, setPlan] = useState<IOrganizationPlan | null>(null);
+
 
   const fetchPlans = async () => {
     setLoading(true);
@@ -28,6 +39,7 @@ const Plans = () => {
       const response = await search<IOrganizationPlan[]>('/plans', {
         query: { organization: user?.organization?.id },
       });
+
       if (response?.items) setPlans(response.items as unknown as IOrganizationPlan[]);
 
     } catch (error) {
@@ -37,13 +49,37 @@ const Plans = () => {
     }
   };
 
-  const isYearly = validity === 'yearly';
+  const fetchActivePlan = async () => {
+    if (!user?.organization?.id) return;
+    try {
+      const response = await get<IOrganizationPlan | IOrganizationPlan[]>(`/plans/get/activePlans/${user.organization.id}`);
+      const activePlan = Array.isArray(response) ? response[0] : response;
+      setActivePlanId(activePlan?.id ?? null);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+      setActivePlanId(null);
+    }
+  };
 
-  const store = useAuthStore();
-  const { reset } = useUserPermissionsStore();
-  const { goToRoute } = useRouteNavigator();
-  const [plan, setPlan] = useState<IOrganizationPlan | null>(null);
-
+ const fetchSubscriptions = async (selectedPlan: IOrganizationPlan) => {
+  if (!user?.organization?.id) {
+    toast.error('Organization details missing. Please re-login.');
+    return;
+  }
+  setIsPurchasing(true);
+  try {
+    await create<PlanPurchaseRequest, ISubscription>('subscriptions/purchase', {
+      organizationId: user.organization.id,
+      planId: selectedPlan.id,
+      billingPeriod: validity,
+    });
+    goToRoute(Paths.LOGIN, true);
+  } catch (error) {
+    toast.error(error instanceof Error ? error.message : String(error));
+  } finally {
+    setIsPurchasing(false);
+  }
+};
 
   const logout = async () => {
     try {
@@ -59,11 +95,10 @@ const Plans = () => {
     }
   };
 
-
-
   useEffect(() => {
     fetchPlans();
-  }, []);
+    fetchActivePlan();
+  }, [user?.organization?.id]);
 
   return (
     <div className="min-h-screen min-w-screen py-12 px-4 sm:px-6 lg:px-8">
@@ -147,20 +182,25 @@ const Plans = () => {
                   </div>
 
                   <LoadingButton
-                    isLoading={loading}
-                    className="mt-4 w-full rounded-lg px-4 py-4 text-center text-sm font-medium bg-gray-100 text-gray-700 hover:bg-primary hover:text-white"
+                    isLoading={!activePlanId && loading}
+                    disabled={activePlanId === plan.id}
+                    className={`mt-4 w-full rounded-lg px-4 py-4 text-center text-sm font-medium ${activePlanId === plan.id
+                      ? 'bg-green-500 text-white cursor-not-allowed'
+                      : 'bg-gray-100 text-gray-700 hover:bg-primary hover:text-white'
+                      }`}
                     onClick={async () => {
+                      if (activePlanId === plan.id) {
+                        return;
+                      }
                       if (plan.isFree) {
-                        goToRoute(Paths.LOGIN, true);
+                        await fetchSubscriptions(plan);
                         return;
                       }
                       const route = Paths.BUY_PLAN.replace(':id', plan.id);
-                      goToRouteWithQueryParams(route, {
-                        validity,
-                      });
+                      goToRouteWithQueryParams(route, { validity });
                     }}
                   >
-                    Choose Plan
+                    {activePlanId === plan.id ? 'Active Plan' : 'Choose Plan'}
                   </LoadingButton>
                 </div>
               </div>
@@ -172,4 +212,4 @@ const Plans = () => {
   );
 };
 
-export default Plans;
+export default Plans
