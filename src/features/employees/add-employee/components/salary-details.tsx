@@ -152,7 +152,7 @@ const SalaryDetails = () => {
     const filteredComponents = selectedStructure?.components
       ?.filter((item) => item.componentType === 'addition')
       .map((item) => ({
-        _id: item._id || '',
+        // _id: item._id || '',
         componentName: item.componentName,
         componentType: item.componentType,
         value: item.value,
@@ -174,7 +174,7 @@ const SalaryDetails = () => {
     const filteredComponents = selectedStructure?.components
       ?.filter((item) => item.componentType === 'subtraction')
       .map((item) => ({
-        _id: item._id || '',
+        // _id: item._id || '',
         componentName: item.componentName,
         componentType: item.componentType,
         value: item.value,

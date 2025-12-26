@@ -212,7 +212,9 @@ const AdminLeaveBalance = () => {
                     />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-40">Name</TableHeader>
+                <TableHeader 
+                className={cn('min-w-40', !hasPermission('leaveBalances', 'bulkDelete') && 'pl-8')}
+                >Name</TableHeader>
                 <TableHeader className="min-w-32">Employee Type</TableHeader>
                 <TableHeader className="min-w-32">Leave Type</TableHeader>
                 <TableHeader className="min-w-20">Total Leave</TableHeader>
@@ -249,7 +251,9 @@ const AdminLeaveBalance = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('leaveBalances', 'bulkDelete') && 'pl-8')}
+                      >
                         <div className="flex gap-3 items-center">
                           <AppAvatar src={item?.employee?.imgUrl} name={item?.employee?.fullName} />
                           <div className="flex flex-col">

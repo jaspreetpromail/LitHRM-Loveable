@@ -163,7 +163,9 @@ const LeaveTypes = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-20">Name</TableHeader>
+                <TableHeader 
+                className={cn('min-w-20', !hasPermission('leaveTypes', 'bulkDelete') && 'pl-8')}
+                >Name</TableHeader>
                 <TableHeader className="min-w-20">Options</TableHeader>
                 <TableHeader className="min-w-20">Salry Deduction</TableHeader>
                 <TableHeader className="min-w-20">Leave Allowance</TableHeader>
@@ -197,8 +199,10 @@ const LeaveTypes = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">
-                        <Typography variant="table">{item?.name || 'N/a'}</Typography>
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('leaveTypes', 'bulkDelete') && 'pl-8')}
+                      >
+                       {item?.name || 'N/a'}
                       </TableData>
                       <TableData className="text-[#4A4949] text-xs flex gap-2">
                         {item?.options?.map((item: string, i: number) => <Badge key={i}>{item}</Badge>)}

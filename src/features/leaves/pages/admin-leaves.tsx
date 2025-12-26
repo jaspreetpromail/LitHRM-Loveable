@@ -293,7 +293,9 @@ const AdminLeaves = () => {
                     />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-40">Employee details</TableHeader>
+                <TableHeader 
+                className={cn('min-w-40', !hasPermission('leaves', 'bulkDelete') && 'pl-8')}
+                >Employee details</TableHeader>
                 <TableHeader className="min-w-32">Duration</TableHeader>
                 <TableHeader className="min-w-32">Type</TableHeader>
                 <TableHeader className="min-w-32 pl-7">Description</TableHeader>
@@ -333,7 +335,9 @@ const AdminLeaves = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('leaves', 'bulkDelete') && 'pl-8')}
+                      >
                         <div className="flex gap-3 items-center">
                           <AppAvatar src={leave?.profile?.imgUrl || leave?.imgUrl} name={leave?.profile?.fullName || leave?.fullName} />
                           <div className="flex flex-col">
