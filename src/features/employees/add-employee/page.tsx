@@ -147,6 +147,7 @@ const AddEmployee = () => {
           panNumber: response?.panNumber,
           esiNumber: response?.esiAccount,
           pfNo: response?.pfAccount,
+          customFields: response?.customFields,
         },
         salary: {
           grossSalary: response?.salaryInformation?.grossSalary,

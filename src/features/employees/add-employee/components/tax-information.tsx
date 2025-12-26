@@ -13,7 +13,6 @@ import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form
 const customFieldSchema = z.object({
   label: z.string(),
   description: z.string().optional(),
-  value: z.string().optional(),
 });
 
 const schema = z.object({
@@ -51,17 +50,25 @@ const TaxInformation = () => {
   });
 
   const onSubmit: SubmitHandler<TaxInformationInput> = async (values) => {
-    setFormData({ taxInfo: values, currentStep: EmployeeFormSteps.SalaryDetails });
+    setFormData({
+      taxInfo: values,
+      currentStep: EmployeeFormSteps.SalaryDetails,
+    });
     completeStep(EmployeeFormSteps.TaxInfo);
   };
 
   const addCustomField = () => {
-    if (newFieldLabel.trim()) {
-      append({ label: newFieldLabel, description: newFieldDescription, value: '' });
-      setNewFieldLabel('');
-      setNewFieldDescription('');
-      setShowAddFieldForm(false);
-    }
+    const label = newFieldLabel.trim();
+    if (!label) return;
+
+    append({
+      label,
+      description: newFieldDescription || undefined,
+    });
+
+    setNewFieldLabel('');
+    setNewFieldDescription('');
+    setShowAddFieldForm(false);
   };
 
   const toggleAddFieldForm = () => {
@@ -126,7 +133,9 @@ const TaxInformation = () => {
             <div className="space-y-4 mb-4">
               {fields.map((field, index) => (
                 <div key={field.id} className="relative">
-                  <Typography variant="table" className="font-semibold text-gray-700">{form.watch(`customFields.${index}.label`)}</Typography>
+                  <Typography variant="table" className="font-semibold text-gray-700">
+                    {form.watch(`customFields.${index}.label`)}
+                  </Typography>
                   {form.watch(`customFields.${index}.description`) && (
                     <div className="flex items-center gap-2">
                       <TextField

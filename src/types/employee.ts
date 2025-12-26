@@ -74,6 +74,11 @@ export interface IEmployee {
   esiNumber?: string;
   img?: string;
   relievingDate?: string;
+  customFields?: {
+    label: string;
+    description?: string;
+    value?: string;
+  }[];
 }
 export interface IUpdate {
   userId?: string;

@@ -231,7 +231,9 @@ const AdminAttendance = () => {
                     />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-40">Details</TableHeader>
+                <TableHeader 
+                className={cn('min-w-40', !hasPermission('attendances', 'bulkDelete') && 'pl-8')}
+                >Details</TableHeader>
                 <TableHeader className="min-w-40">Date</TableHeader>
                 <TableHeader className="min-w-32">Check-In</TableHeader>
                 <TableHeader className="min-w-32">Check-out</TableHeader>
@@ -262,7 +264,9 @@ const AdminAttendance = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('attendances', 'bulkDelete') && 'pl-8')}
+                      >
                         <div className="flex gap-3 items-center">
                           <AppAvatar src={item?.employee?.imgUrl || item?.imgUrl} name={item?.employee?.fullName} />
                           <div className="flex flex-col">

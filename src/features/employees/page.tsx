@@ -260,7 +260,9 @@ const Employees = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader> 
                 )}
-                <TableHeader className="min-w-40">Details</TableHeader>
+                <TableHeader 
+                className={cn('min-w-40', !hasPermission('profiles', 'bulkDelete') && 'pl-8')}
+                >Details</TableHeader>
                 <TableHeader className="min-w-40">Designation</TableHeader>
                 <TableHeader className="min-w-40">Contact Details</TableHeader>
                 <TableHeader className="min-w-40">Joined on</TableHeader>
@@ -300,7 +302,9 @@ const Employees = () => {
                         </TableData>
                       )}
 
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('profiles', 'bulkDelete') && 'pl-8')}
+                      >
                         <div className="flex gap-3 items-center">
                           <AppAvatar src={user?.imgUrl} name={user?.user?.fullName} />
                           <div className="flex flex-col">

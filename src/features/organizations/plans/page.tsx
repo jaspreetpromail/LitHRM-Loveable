@@ -1,21 +1,19 @@
-import { useEffect, useState } from 'react';
-import { Check, LogOut } from 'lucide-react';
-import { Typography } from '@/components/common/typography';
+import Loader from '@/components/common/loaders/loader';
 import LoadingButton from '@/components/common/loading-button';
+import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Paths } from '@/constants';
 import { useRouteNavigator } from '@/hooks';
 import { create, get, search } from '@/http/generic-api';
-import toast from 'react-hot-toast';
-import Loader from '@/components/common/loaders/loader';
-import { IOrganizationPlan } from '@/types/plans';
 import { useAuthStore } from '@/stores';
-import { User } from '@/types/employee';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { User } from '@/types/employee';
+import { IOrganizationPlan } from '@/types/plans';
 import { ISubscription, PlanPurchaseRequest } from '@/types/subscription';
-import { useParams } from 'react-router-dom';
-import useGetQueryParams from '@/hooks/useGetQueryParams';
+import { Check, LogOut } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 
 const Plans = () => {
   const { goToRouteWithQueryParams, goToRoute } = useRouteNavigator();
@@ -24,13 +22,10 @@ const Plans = () => {
   const [plans, setPlans] = useState<IOrganizationPlan[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [activePlanId, setActivePlanId] = useState<string | null>(null);
-  const query = useGetQueryParams();
   const isYearly = validity === 'yearly';
   const store = useAuthStore();
   const { reset } = useUserPermissionsStore();
-  const { id: planId } = useParams();
   const [isPurchasing, setIsPurchasing] = useState<boolean>(false);
-  const [plan, setPlan] = useState<IOrganizationPlan | null>(null);
 
 
   const fetchPlans = async () => {

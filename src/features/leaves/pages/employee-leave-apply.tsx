@@ -2,17 +2,20 @@ import CustomSelect from '@/components/common/custom-select';
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
+import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { STATUS_LEAVES } from '@/constants/select-options';
+import Container from '@/features/layouts/container';
 import { useActionStore } from '@/features/leaves/components/toggle-store';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useAuthStore, useDialogStore, useLeaveStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useLeaveStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
@@ -27,11 +30,9 @@ import EmployeeLeaveDetails from '../components/employee-leave-detail';
 import LeaveLogs from '../components/leave-logs';
 
 const EmployeeLeaves = () => {
-  const { expanded } = useSidebarStore();
   const { action, setAction } = useActionStore();
   const { onDialogChange, dialogs } = useDialogStore();
   const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
-  const store = useAuthStore();
   const { hasPermission } = useUserPermissionsStore();
   const {
     entities,
@@ -48,7 +49,7 @@ const EmployeeLeaves = () => {
     reset,
   } = useLeaveStore();
   const multiSelect = useMultiSelect(entities);
-  const [isLoading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
 
   const deleteSelectedItems = async () => {
     if (!multiSelect.selectedCount) {
@@ -71,8 +72,7 @@ const EmployeeLeaves = () => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to delete leaves');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -93,21 +93,20 @@ const EmployeeLeaves = () => {
 
       if (response) setEntities(response);
     } catch (error) {
-      toast.error('Error getting Leave');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoadingLeaves(false);
     }
   };
 
-  const isPastLeave = (leave: ILeave) => {
-    if (!leave?.toDate) return false;
-    const leaveEnd = new Date(leave.toDate);
-    const today = new Date();
-    leaveEnd.setHours(0, 0, 0, 0);
-    today.setHours(0, 0, 0, 0);
-    return leaveEnd < today;
-  };
-
+  // const isPastLeave = (leave: ILeave) => {
+  //   if (!leave?.toDate) return false;
+  //   const leaveEnd = new Date(leave.toDate);
+  //   const today = new Date();
+  //   leaveEnd.setHours(0, 0, 0, 0);
+  //   today.setHours(0, 0, 0, 0);
+  //   return leaveEnd < today;
+  // };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
@@ -153,144 +152,152 @@ const EmployeeLeaves = () => {
         <HeaderPageTitle>Leave Apply</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
-      {multiSelect.selectedCount === 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-          <DebouncedSearchInput
-            className="w-full"
-            onSearch={(value) => handleFilterChange('search', value)}
-            value={filters?.search || ''}
-            placeholder="Search..."
-          />
-          <div className="w-full h-10 flex bg-white gap-1 rounded-full relative p-1">
-            <span
-              className={cn(
-                'h-8 z-10 absolute w-[48.5%] duration-300 bg-primary transition-all rounded-full',
-                action !== 'actioned' ? '' : 'translate-x-full',
+      <SEO title="Leave Apply | Bteam" description="Leave Apply page for Bteam" name="Bteam" type="webapp" />
+      <Container pagination={true}>
+        {multiSelect.selectedCount === 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+            <DebouncedSearchInput
+              className="w-full"
+              onSearch={(value) => handleFilterChange('search', value)}
+              value={filters?.search || ''}
+              placeholder="Search..."
+            />
+            <div className="w-full h-10 flex bg-white gap-1 rounded-full relative p-1">
+              <span
+                className={cn(
+                  'h-8 z-10 absolute w-[48.5%] duration-300 bg-primary transition-all rounded-full',
+                  action !== 'actioned' ? '' : 'translate-x-full',
+                )}
+              ></span>
+
+              <label className="flex z-20 text-sm w-full justify-center items-center">
+                <input
+                  onChange={() => actionToggle('pending')}
+                  type="radio"
+                  name="status"
+                  className="hidden peer"
+                  defaultChecked={action === 'pending'}
+                />
+                <span className={cn('transition-colors', action === 'pending' ? 'text-white' : 'text-gray-400')}>
+                  Pending
+                </span>
+              </label>
+              <label className="flex text-sm z-20 w-full justify-center items-center">
+                <input
+                  onChange={() => actionToggle('actioned')}
+                  type="radio"
+                  name="status"
+                  className="hidden peer"
+                  defaultChecked={action === 'actioned'}
+                />
+                <span className={cn(action === 'actioned' ? 'text-white' : 'text-gray-400', 'transition-colors')}>
+                  Actioned
+                </span>
+              </label>
+            </div>
+
+            <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center">
+              {hasPermission('leaves', 'create') && (
+                <Button variant="primary" className="w-max" onClick={createLeave}>
+                  Create leave
+                </Button>
               )}
-            ></span>
-
-            <label className="flex z-20 text-sm w-full justify-center items-center">
-              <input
-                onChange={() => actionToggle('pending')}
-                type="radio"
-                name="status"
-                className="hidden peer"
-                defaultChecked={action === 'pending'}
-              />
-              <span className={cn('transition-colors', action === 'pending' ? 'text-white' : 'text-gray-400')}>
-                Pending
-              </span>
-            </label>
-            <label className="flex text-sm z-20 w-full justify-center items-center">
-              <input
-                onChange={() => actionToggle('actioned')}
-                type="radio"
-                name="status"
-                className="hidden peer"
-                defaultChecked={action === 'actioned'}
-              />
-              <span className={cn(action === 'actioned' ? 'text-white' : 'text-gray-400', 'transition-colors')}>
-                Actioned
-              </span>
-            </label>
+            </div>
           </div>
-
-          <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center">
-            {hasPermission('leaves', 'create') && (
-              <Button variant="primary" className="w-max" onClick={createLeave}>
-                Create leave
-              </Button>
-            )}
+        )}
+        {multiSelect.selectedCount > 0 && hasPermission('leaves', 'bulkDelete') && (
+          <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
+            <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
+              Delete Selected Leaves ({multiSelect.selectedCount})
+            </Button>
           </div>
-        </div>
-      )}
-      {multiSelect.selectedCount > 0 && hasPermission('leaves', 'bulkDelete') && (
-        <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-          <Button variant="destructive" className="w-max text-sm" onClick={deleteSelectedItems}>
-            Delete Selected Leaves ({multiSelect.selectedCount})
-          </Button>
-        </div>
-      )}
-      {!loadingLeaves ? (
-        <Fragment>
-          <div
-            className={cn(
-              'bg-white shadow-lg h-[calc(100dvh-289px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-233px)] lg:h-[calc(100dvh-182px)] overflow-y-scroll overflow-x-scroll duration-500 transition-all no-scrollbar',
-              expanded ? 'w-[calc(100dvw-304px)]' : 'w-[calc(100dvw-129px)]',
-            )}
-          >
-            <table className="md:w-full w-max text-left">
-              <thead className="text-[#a9abac] text-xs">
-                <tr className="h-12 border-b">
-                  {hasPermission('leaves', 'bulkDelete') && (
-                    <th className="pl-5 font-thin">
-                      <MultiSelectCheckbox
-                        checked={multiSelect.isAllSelected}
-                        onCheckedChange={multiSelect.toggleAll}
-                      />
-                    </th>
-                  )}
-                  <th className="pl-6 font-thin">Applied Date</th>
-                  <th className="pl-2 font-thin">Duration</th>
-                  <th className="pl-2 font-thin">Type</th>
-                  <th className="pl-7 font-thin">Description</th>
+        )}
 
-                  {action !== 'pending' && (
-                    <th align="center" className="p-2 font-thin">
-                      <CustomSelect
-                        className="w-24"
-                        placeholder="Status"
-                        options={STATUS_LEAVES}
-                        onChange={(value) => handleFilterChange('status', value)}
-                      />
-                    </th>
-                  )}
+        <Table className={cn('w-full hxl:w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
+          <TableHead>
+            <TableRow className="text-xs border-b h-12">
+              {hasPermission('leaves', 'bulkDelete') && (
+                <TableHeader className="pl-8 min-w-32 sticky left-0 bg-white">
+                  <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
+                </TableHeader>
+              )}
+              <TableHeader 
+               className={cn('min-w-32', !hasPermission('leaves', 'bulkDelete') && 'pl-8')}
+               >
+                Applied Date
+              </TableHeader>
+              <TableHeader className="min-w-32">Duration</TableHeader>
+              <TableHeader className="min-w-32">Type</TableHeader>
+              <TableHeader className="min-w-32">Description</TableHeader>
+              {action !== 'pending' && (
+                <TableHeader className="min-w-32">
+                  <CustomSelect
+                    className="w-24"
+                    placeholder="Status"
+                    options={STATUS_LEAVES}
+                    onChange={(value) => handleFilterChange('status', value)}
+                  />
+                </TableHeader>
+              )}
+              {hasAnyActionPermission && (
+                <TableHeader className="min-w-32 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>
+              )}
+            </TableRow>
+          </TableHead>
 
-                  {hasAnyActionPermission && <th className="pr-8 font-thin text-end">Action</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {entities?.map((leave) => (
-                  <tr onClick={() => openLeave(leave)} key={leave.id} className="hover:bg-[#F2F2F2]">
+          <TableBody>
+            {loading ? (
+              <TableRow>
+                <TableData colSpan={5}>
+                  <div className="h-96 flex justify-center items-center">
+                    <Loader />
+                  </div>
+                </TableData>
+              </TableRow>
+            ) : (
+              entities?.map((leave) => {
+                return (
+                  <TableRow onClick={() => openLeave(leave)} key={leave.id} className="hover:bg-[#F2F2F2] group">
                     {hasPermission('leaves', 'bulkDelete') && (
-                      <td className="pl-5 p-2">
+                      <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
                         <MultiSelectCheckbox
                           checked={multiSelect.isSelected(leave)}
                           onCheckedChange={() => multiSelect.toggleItem(leave)}
                         />
-                      </td>
+                      </TableData>
                     )}
-                    <td className="p-2 pl-6">
-                      <Typography variant="table">{dateUtil(leave?.createdAt).format('dd MMM yyyy (cccc)')}</Typography>
-                    </td>
-
-                    <td className="p-2">
+                    <TableData 
+                     className={cn('text-[#4A4949] text-xs', !hasPermission('leaves', 'bulkDelete') && 'pl-8')}
+                     >
+                      {dateUtil(leave?.createdAt).format('dd MMM yyyy (cccc)')}
+                    </TableData>
+                    <TableData className="text-[#4A4949] text-xs">
                       <div className="flex items-center gap-2">
                         <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
 
                         <Typography variant="table" className="capitalize">
                           {leave?.fromDate && leave?.toDate
                             ? dateUtil(leave?.fromDate).format('dd MMM') === dateUtil(leave?.toDate).format('dd MMM')
-                              ? `${dateUtil(leave?.fromDate).format('dd MMM')} (${leave.dates?.find(
-                                (date) => date.date === dateUtil(leave.fromDate).format('dd-MM-yyyy'),
-                              )?.dayType || ''
-                              })`
-                              : `${dateUtil(leave?.fromDate).format('dd MMM')} (${leave.dates?.find(
-                                (date) => date.date === dateUtil(leave.fromDate).format('dd-MM-yyyy'),
-                              )?.dayType || ''
-                              }) - ${dateUtil(leave?.toDate).format('dd MMM')} (${leave.dates?.find((date) => date.date === dateUtil(leave.toDate).format('dd-MM-yyyy'))
-                                ?.dayType || ''
-                              })`
+                              ? `${dateUtil(leave?.fromDate).format('dd MMM')} (${
+                                  leave.dates?.find(
+                                    (date) => date.date === dateUtil(leave.fromDate).format('dd-MM-yyyy'),
+                                  )?.dayType || ''
+                                })`
+                              : `${dateUtil(leave?.fromDate).format('dd MMM')} (${
+                                  leave.dates?.find(
+                                    (date) => date.date === dateUtil(leave.fromDate).format('dd-MM-yyyy'),
+                                  )?.dayType || ''
+                                }) - ${dateUtil(leave?.toDate).format('dd MMM')} (${
+                                  leave.dates?.find((date) => date.date === dateUtil(leave.toDate).format('dd-MM-yyyy'))
+                                    ?.dayType || ''
+                                })`
                             : 'N/a'}
                         </Typography>
                       </div>
-                    </td>
+                    </TableData>
 
-                    <td className="p-2">
-                      <Typography variant="table">{leave?.leaveType?.name || 'N/A'}</Typography>
-                    </td>
-
-                    <td className="p-2">
+                    <TableData className="text-[#4A4949] text-xs">{leave?.leaveType?.name || 'N/A'}</TableData>
+                    <TableData className="text-[#4A4949] text-xs">
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -305,10 +312,10 @@ const EmployeeLeaves = () => {
                           </TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
-                    </td>
+                    </TableData>
 
                     {action !== 'pending' && (
-                      <td className="p-2" align="center">
+                      <TableData className="text-[#4A4949] text-xs">
                         <span
                           onClick={(e) => {
                             e.stopPropagation();
@@ -332,11 +339,11 @@ const EmployeeLeaves = () => {
                           )}
                           {leave?.status || 'N/A'}
                         </span>
-                      </td>
+                      </TableData>
                     )}
 
                     {hasAnyActionPermission && (
-                      <td className="pr-6 p-3 items-end">
+                      <TableData className="text-[#4A4949] text-xs sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
                         <div className="flex justify-end items-center gap-2">
                           {hasPermission('leaves', 'update') && (
                             <Button
@@ -351,12 +358,6 @@ const EmployeeLeaves = () => {
                               <Edit size={16} />
                             </Button>
                           )}
-                          {/* {hasPermission('leaves', 'get') && (
-                            <Button onClick={() => openLeave(leave)} className="rounded-lg px-4">
-                              View
-                            </Button>
-                          )} */}
-
                           {action === 'pending' && hasPermission('leaves', 'delete') && (
                             <Button
                               onClick={(e) => {
@@ -369,25 +370,23 @@ const EmployeeLeaves = () => {
                             </Button>
                           )}
                         </div>
-                      </td>
+                      </TableData>
                     )}
-                  </tr>
-                ))}
+                  </TableRow>
+                );
+              })
+            )}
 
-                {entities.length === 0 && (
-                  <tr>
-                    <td align="center" colSpan={5}>
-                      <EntitiesNotFound name="Leaves" />
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </Fragment>
-      ) : (
-        <Loader />
-      )}
+            {entities.length === 0 && !loading && (
+              <TableRow>
+                <TableData colSpan={5}>
+                  <EntitiesNotFound name="Leave Apply" />
+                </TableData>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </Container>
       <Pagination
         pageNo={pageNo}
         pageSize={pageSize}

@@ -1,6 +1,6 @@
 export interface ISalaryComponent {
   amount: number | string;
-  _id: string;
+  _id?: string;
   componentName: string;
   componentType: string;
   isMandatory: boolean;
