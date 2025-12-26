@@ -24,13 +24,10 @@ const SubscriptionGuard = ({ children }: { children: React.ReactNode }) => {
     }
 
     const fetchSubscription = async () => {
-
-
         try {
             setIsLoading(true);
-            const subscription = await get<ISubscription>('subscriptions/my');
+            const subscription = await get<ISubscription>('subscriptions/my', undefined, undefined, false);
             setCurrentSubscription(subscription);
-console.log(subscription)
             setSubscription(subscription?.status);
         } catch (error) {
             setCurrentSubscription(null);

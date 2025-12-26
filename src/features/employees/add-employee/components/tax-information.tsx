@@ -23,6 +23,20 @@ const schema = z.object({
   customFields: z.array(customFieldSchema).optional(),
 });
 
+type CustomFieldsRecord = Record<string, string> | undefined;
+
+const toCustomFieldArray = (
+  fields?: CustomFieldsRecord | { label: string; description?: string }[]
+) => {
+  if (!fields) return [];
+  if (Array.isArray(fields)) return fields;
+
+  return Object.entries(fields).map(([label, value]) => ({
+    label,
+    description: value,
+  }));
+};
+
 export type TaxInformationInput = z.TypeOf<typeof schema>;
 
 const TaxInformation = () => {
@@ -40,7 +54,7 @@ const TaxInformation = () => {
       pfNo: taxInfo?.pfNo || '',
       aadharNumber: taxInfo?.aadharNumber || '',
       panNumber: taxInfo?.panNumber || '',
-      customFields: taxInfo?.customFields || [],
+      customFields: toCustomFieldArray(taxInfo?.customFields as CustomFieldsRecord | { label: string; description?: string }[]),
     },
   });
 
@@ -51,7 +65,10 @@ const TaxInformation = () => {
 
   const onSubmit: SubmitHandler<TaxInformationInput> = async (values) => {
     setFormData({
-      taxInfo: values,
+      taxInfo: {
+        ...values,
+        customFields: values.customFields || [],
+      },
       currentStep: EmployeeFormSteps.SalaryDetails,
     });
     completeStep(EmployeeFormSteps.TaxInfo);

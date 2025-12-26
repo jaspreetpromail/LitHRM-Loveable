@@ -74,11 +74,13 @@ export interface IEmployee {
   esiNumber?: string;
   img?: string;
   relievingDate?: string;
-  customFields?: {
-    label: string;
-    description?: string;
-    value?: string;
-  }[];
+  customFields?:
+    | {
+        label: string;
+        description?: string;
+        value?: string;
+      }[]
+    | Record<string, string>;
 }
 export interface IUpdate {
   userId?: string;
@@ -206,11 +208,12 @@ export interface ITaxInformation {
   pfNo?: string | null;
   aadharNumber?: string | null;
   panNumber?: string;
-  customFields?: {
-    label: string;
-    description?: string;
-    value?: string;
-  }[];
+  customFields?:
+    | {
+        label: string;
+        description?: string;
+      }[]
+    | Record<string, string>;
 }
 
 export interface ISetPassword {

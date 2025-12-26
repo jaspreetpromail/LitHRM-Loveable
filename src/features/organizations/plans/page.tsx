@@ -58,7 +58,6 @@ const Plans = () => {
 
  const fetchSubscriptions = async (selectedPlan: IOrganizationPlan) => {
   if (!user?.organization?.id) {
-    toast.error('Organization details missing. Please re-login.');
     return;
   }
   setIsPurchasing(true);
@@ -82,7 +81,7 @@ const Plans = () => {
       await create<any, User>('auths/logout', {});
       store.logout();
       reset();
-      goToRoute(Paths.ORGANIZATION_SIGNUP, true)
+      goToRoute(Paths.LOGIN, true)
 
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
@@ -153,8 +152,8 @@ const Plans = () => {
                     <div className="mt-2 space-y-2">
                       <Typography variant="h2" className="text-3xl font-bold text-gray-900">
                         {plan.currencyDetail?.currencySymbol}{(isYearly
-                          ? plan.pricingBreakdown?.yearly?.finalPrice
-                          : plan.pricingBreakdown?.monthly?.finalPrice) ?? '--'}
+                          ? plan.pricingBreakdown?.yearly?.basePrice
+                          : plan.pricingBreakdown?.monthly?.basePrice) ?? '--'}
                       </Typography>
                       {!plan.isFree && (
                         <Typography variant="body-small" className="text-sm text-gray-500">

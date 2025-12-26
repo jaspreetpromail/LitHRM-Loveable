@@ -1,18 +1,16 @@
-import { Fragment, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
-import { z } from 'zod';
-import { ArrowLeft } from 'lucide-react';
 import LoadingButton from '@/components/common/loading-button';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
-import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
 import TextFields from '@/features/auth/components/text-fileds';
 import { useRouteNavigator } from '@/hooks';
 import { create } from '@/http/generic-api';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Fragment, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
+import { z } from 'zod';
 
 const Schema = z.object({
   fullName: z.string().min(1, 'Full name is required'),
@@ -84,16 +82,6 @@ const SignUp = () => {
       <SEO title="Sign up" description="Sign up page for clients" name="" type="webapp" />
 
       <div className="w-full max-w-md relative">
-        {/* <Button
-          variant="ghost"
-          size="icon"
-          type="button"
-          className="absolute -left-20 top-0 text-gray-700 hover:text-primary"
-          onClick={() => window.location.assign('https://intelhrm.com/')}
-        >
-          <ArrowLeft className="h-8 w-8" />
-          <span className="sr-only">Back to Intel HRM</span>
-        </Button> */}
         <Typography variant="h2" className="font-semibold text-gray-900">
           Create an account
         </Typography>

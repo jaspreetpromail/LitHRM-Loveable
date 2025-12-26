@@ -155,7 +155,9 @@ const Projects = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-40">Project Code</TableHeader>
+                <TableHeader 
+                className={cn('min-w-40', !hasPermission('projects', 'bulkDelete') && 'pl-8')}
+                >Project Code</TableHeader>
                 <TableHeader className="min-w-40">Project Name</TableHeader>
                 <TableHeader className="min-w-40">Status</TableHeader>
                 <TableHeader className="min-w-40">Created At</TableHeader>
@@ -184,7 +186,9 @@ const Projects = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">{item?.code}</TableData>
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('projects', 'bulkDelete') && 'pl-8')}
+                      >{item?.code}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.name}</TableData>
                       <TableData className="text-[#4A4949] text-xs">
                         <div

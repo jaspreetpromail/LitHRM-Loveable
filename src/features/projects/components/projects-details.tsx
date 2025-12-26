@@ -55,10 +55,6 @@ const ProjectsDetails = () => {
 
   const multiSelect = useMultiSelect(projectTasks);
 
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) return;
-  // };
-
   const actionToggle = (value: string) => {
     setAction(value);
     if (value === 'project-details') {
@@ -326,7 +322,9 @@ const ProjectsDetails = () => {
                         />
                       </TableHeader>
                     )}
-                    <TableHeader className="min-w-20"> Task Name</TableHeader>
+                    <TableHeader 
+                    className={cn('min-w-20', !hasPermission('projectTasks', 'bulkDelete') && 'pl-8')}
+                    > Task Name</TableHeader>
                     <TableHeader className="min-w-32">Priority</TableHeader>
                     <TableHeader className="min-w-32">Status</TableHeader>
                     <TableHeader className="min-w-32">Category</TableHeader>
@@ -358,7 +356,10 @@ const ProjectsDetails = () => {
                               />
                             </TableData>
                           )}
-                          <TableData className="text-[#4A4949] text-xs">{task?.name || '--'}</TableData>
+                          <TableData 
+                          className={cn('text-[#4A4949] text-xs', !hasPermission('projectTasks', 'bulkDelete') && 'pl-8')}
+                          >
+                            {task?.name || '--'}</TableData>
                           <TableData className="text-[#4A4949] text-xs">{task?.priority || '--'}</TableData>
                           <TableData className="text-[#4A4949] text-xs">{task?.status || '--'}</TableData>
                           <TableData className="text-[#4A4949] text-xs">{task?.category || '--'}</TableData>
@@ -378,7 +379,7 @@ const ProjectsDetails = () => {
                                 isPastDate(task?.dueDate) ? 'bg-red-200' : 'border-transparent'
                               }`}
                             >
-                              <div className="flex gap-2">
+                              <div className="flex gap-2 items-center justify-center">
                                 {task?.dueDate && (
                                   <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                                 )}

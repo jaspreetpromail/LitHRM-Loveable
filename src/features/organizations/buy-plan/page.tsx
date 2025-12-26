@@ -184,8 +184,8 @@ const BuyPlan = () => {
                 <Typography variant="h3">Pricing</Typography>
                 <div className="flex flex-wrap items-baseline gap-3">
                   <Typography variant="h1" className="mt-2">
-                    {pricingBreakdown?.finalPrice !== undefined && pricingBreakdown?.finalPrice !== null
-                      ? `${currencySymbol}${pricingBreakdown.finalPrice}`
+                    {pricingBreakdown?.basePrice !== undefined && pricingBreakdown?.basePrice !== null
+                      ? `${currencySymbol}${pricingBreakdown.basePrice}`
                       : '-'}
                   </Typography>
                   {!plan?.isFree && (
