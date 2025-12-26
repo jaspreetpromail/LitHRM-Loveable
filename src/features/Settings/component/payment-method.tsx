@@ -40,6 +40,7 @@ import { useNavigate } from 'react-router-dom';
 import CancelSubscription from './cancel-subscription';
 import PauseSubscription from './pause-subscription';
 import { IOrganizations } from '@/types/organization';
+import { IOrganizationPlan } from '@/types/plans';
 
 const PaymentMethodTab = () => {
   const [loading, setLoading] = useState<boolean>(false);
@@ -238,9 +239,10 @@ const PaymentMethodTab = () => {
           const normalizedStatus = subscription.status?.toLowerCase();
           const statusVariant =
             normalizedStatus === 'active' ? 'green' : normalizedStatus === 'paused' ? 'yellow' : 'red';
+          const isFreePlan = subscription?.planDetail?.isFree ?? subscription?.amount === 0;
           return (
             <Card key={`${subscription.name}-${index}`} className="mb-6 relative">
-              {normalizedStatus !== 'cancelled' && (
+              {normalizedStatus !== 'cancelled' && !isFreePlan && (
                 <div className="absolute right-4 top-4">
                   <DropdownMenu>
                     <DropdownMenuTrigger>
@@ -291,18 +293,22 @@ const PaymentMethodTab = () => {
                         {subscription?.status}
                       </Typography>
                     </div>
-                    <div className="flex gap-2 items-center">
-                      <CalendarIcon className="h-4 w-4 text-gray-500" />
-                      <Typography variant="table" className="text-muted-foreground">
-                        Expires on {subscription?.expiresOn}
-                      </Typography>
-                    </div>
-                    <div className="flex gap-2 items-center">
-                      <CreditCard className="h-4 w-4 text-gray-500" />
-                      <Typography variant="table" className="text-muted-foreground">
-                        {`${formatCurrency(subscription.amount)} / ${subscription.interval === 'year' ? 'year' : 'month'}`}
-                      </Typography>
-                    </div>
+                    {!isFreePlan && (
+                      <>
+                        <div className="flex gap-2 items-center">
+                          <CalendarIcon className="h-4 w-4 text-gray-500" />
+                          <Typography variant="table" className="text-muted-foreground">
+                            Expires on {subscription?.expiresOn}
+                          </Typography>
+                        </div>
+                        <div className="flex gap-2 items-center">
+                          <CreditCard className="h-4 w-4 text-gray-500" />
+                          <Typography variant="table" className="text-muted-foreground">
+                            {`${formatCurrency(subscription.amount)} / ${subscription.interval === 'year' ? 'year' : 'month'}`}
+                          </Typography>
+                        </div>
+                      </>
+                    )}
                     {subscription.users && (
                       <div className="flex gap-2 items-center">
                         <UserIcon className="h-4 w-4 text-gray-500" />

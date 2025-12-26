@@ -55,11 +55,7 @@ const BuyPlan = () => {
       toast.error('Missing plan selection. Please go back and choose a plan again.');
       return;
     }
-
-    console.log(user)
-
     if (!user?.organization?.id) return;
-    console.log('hit')
     setIsPurchasing(true);
     try {
       const response = await create<PlanPurchaseRequest, ISubscription>('subscriptions/purchase', {
@@ -69,10 +65,10 @@ const BuyPlan = () => {
       });
       const subscriptionId = response.razorpaySubscriptionId;
 
-      if (plan?.isFree) {
-        window.location.href = Paths.LOGIN;
-        return;
-      }
+      // if (plan?.isFree) {
+      //   window.location.href = Paths.LOGIN;
+      //   return;
+      // }
 
       const options = {
         key: Constants.RAZORPAY_KEY_ID,

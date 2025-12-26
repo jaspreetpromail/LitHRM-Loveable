@@ -84,16 +84,16 @@ const SignUp = () => {
       <SEO title="Sign up" description="Sign up page for clients" name="" type="webapp" />
 
       <div className="w-full max-w-md relative">
-        <Button
+        {/* <Button
           variant="ghost"
           size="icon"
           type="button"
-          onClick={() => window.location.href = '/home-page/index.html'}
           className="absolute -left-20 top-0 text-gray-700 hover:text-primary"
+          onClick={() => window.location.assign('https://intelhrm.com/')}
         >
           <ArrowLeft className="h-8 w-8" />
-          <span className="sr-only">Back to home</span>
-        </Button>
+          <span className="sr-only">Back to Intel HRM</span>
+        </Button> */}
         <Typography variant="h2" className="font-semibold text-gray-900">
           Create an account
         </Typography>
