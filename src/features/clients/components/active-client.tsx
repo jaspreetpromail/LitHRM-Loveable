@@ -24,7 +24,7 @@ const ActiveClient: React.FC<ActiveClientProps> = ({ dialogKey, fetch }) => {
         fetch();
       }
     } catch (error) {
-      toast.error('Failed to update status');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

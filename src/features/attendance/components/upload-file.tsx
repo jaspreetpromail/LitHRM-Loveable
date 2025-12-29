@@ -65,7 +65,7 @@ const UploadFile: React.FC<UploadFileProps> = ({ dialogKey, refetch }) => {
         refetch();
       }
     } catch (error) {
-      toast.error('Unable to upload documents');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

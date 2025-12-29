@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { remove, removeBulk } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 
 interface DeleteSalaryProps {
   dialogKey: string;
@@ -22,19 +23,14 @@ const BulkDeleteSalary: React.FC<DeleteSalaryProps> = ({ dialogKey, fetchAgain ,
       if (response) {
         onDialogChange(dialogKey, false);
         clear()
-        if (fetchAgain) fetchAgain();
-      
+        if (fetchAgain) fetchAgain();  
       }
     } catch (error) {
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
   };
-
-
-
-  
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>

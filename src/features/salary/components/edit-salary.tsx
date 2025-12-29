@@ -78,7 +78,7 @@ const EditSalary = () => {
         navigate(Paths.SALARY);
       }
     } catch (error) {
-      console.error('Submission error:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
     }
   };

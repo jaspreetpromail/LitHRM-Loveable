@@ -72,7 +72,7 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
         }
       }
     } catch (error) {
-      toast.error('Unable to save Organization');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -95,7 +95,7 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
         setplans(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

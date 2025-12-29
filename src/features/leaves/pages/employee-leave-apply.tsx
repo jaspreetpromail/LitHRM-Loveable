@@ -99,15 +99,6 @@ const EmployeeLeaves = () => {
     }
   };
 
-  // const isPastLeave = (leave: ILeave) => {
-  //   if (!leave?.toDate) return false;
-  //   const leaveEnd = new Date(leave.toDate);
-  //   const today = new Date();
-  //   leaveEnd.setHours(0, 0, 0, 0);
-  //   today.setHours(0, 0, 0, 0);
-  //   return leaveEnd < today;
-  // };
-
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
     if (filters[key] !== value) {
       setFilters({ ...filters, [key]: value });

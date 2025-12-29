@@ -126,8 +126,7 @@ const [holidays, setHolidays] = useState<any[]>([]);
         if (refetch) refetch();
       }
     } catch (error) {
-      toast.error('Failed to submit leave request');
-      console.error('Submit Error:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -150,7 +149,7 @@ const [holidays, setHolidays] = useState<any[]>([]);
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -246,7 +245,7 @@ const [holidays, setHolidays] = useState<any[]>([]);
         setEmployeeEntities(response);
       }
     } catch (error) {
-      toast.error('Error fetching employees');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setEmployeesLoading(false);
     }
@@ -300,7 +299,7 @@ const [holidays, setHolidays] = useState<any[]>([]);
         setHolidays(response.items);
       }
     } catch (error) {
-      console.error('Failed to fetch holidays:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -318,7 +317,7 @@ const [holidays, setHolidays] = useState<any[]>([]);
       setWorkShifts(response.items);
     }
   } catch (error) {
-    console.error('Failed to fetch work shifts:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
   }
 };
 
@@ -414,7 +413,7 @@ useEffect(() => {
       setLeaveBalance(null);
     }
   } catch (error) {
-    console.error('Failed to fetch leave balance:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     setLeaveBalance(null);
   } finally {
     setLoadingBalance(false);

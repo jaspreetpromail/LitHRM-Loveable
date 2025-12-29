@@ -35,7 +35,7 @@ const EmployeeAttendance = () => {
         setEmployeeId(response.id);
       }
     } catch (error) {
-      toast.error('Error getting Employees');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

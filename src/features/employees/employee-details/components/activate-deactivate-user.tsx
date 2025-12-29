@@ -34,7 +34,7 @@ const DeleteActivateDeactivate: React.FC<DeleteEmployeeProps> = ({ dialogKey, fe
       onDialogChange(dialogKey, false);
       fetch?.();
     } catch (error) {
-      toast.error(`Failed to ${action} user`);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

@@ -45,6 +45,7 @@ const BuyPlan = () => {
       setPlan(response);
     } catch (error) {
       setPlan(null);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -221,7 +222,7 @@ const BuyPlan = () => {
                       Customer Support
                     </Typography>
                     <Typography variant="small" className="text-gray-600">
-                       {'--'}
+                      {'--'}
                     </Typography>
                   </div>
                 </div>

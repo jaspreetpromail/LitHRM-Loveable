@@ -83,7 +83,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
       if (refetch) refetch();
       onDialogChange(dialogKey, false, {});
     } catch (error) {
-      toast.error('Error while add leave balance');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -96,7 +96,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
       setLoading(false);
       if (response) setEntities(response);
     } catch (error) {
-      toast.error('Error getting Employees ');
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 

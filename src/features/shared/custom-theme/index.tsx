@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useThemeStore } from '@/stores/theme';
 import { get } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
+import toast from 'react-hot-toast';
 
 interface BrandingConfig {
   favicon: string;
@@ -151,26 +152,10 @@ export function SetCustomTheme({ organization }: { organization: string }) {
     updateTheme(effectiveConfig);
     updateGlobalStyles(effectiveConfig);
   } catch (error) {
-    console.error('Failed to load theme customization:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     updateFavicon('/favicon.ico');
   }
 };
-
-  // useEffect(() => {
-  //   if (user?.role?.code !== 'SUPER_ADMIN' && user?.organization?.id) {
-  //     fetchThemeCustomization();
-  //   } else {
-  //     updateFavicon(defaults.favicon);
-  //     updateGlobalStyles(defaults as BrandingConfig);
-  //     updateTheme({
-  //       ...defaults,
-  //       sideBarLogo: defaults.sideBarLogo,
-  //       loginPageLogo: defaults.loginPageLogo || '',
-  //       favicon: defaults.favicon,
-  //     });
-  //   }
-  // }, [user]);
-
 
   useEffect(() => {
   const applyStoredTheme = () => {
@@ -188,7 +173,7 @@ export function SetCustomTheme({ organization }: { organization: string }) {
         return true;
       }
     } catch (error) {
-      console.error('Failed to load stored theme:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
     return false;
   };

@@ -8,6 +8,7 @@ import { ILeave } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface LeaveActionProps {
@@ -56,7 +57,7 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain, clearS
         fetchAgain();
       }
     } catch (error) {
-      console.error('error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -123,58 +124,3 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain, clearS
 };
 
 export default LeaveAction;
-
-{
-  /* {(data?.path === 'approve' || data?.path === 'edit') && (
-                <TextField
-                  isMandatory={true}
-                  formClass="w-full"
-                  name="deductions"
-                  type="number"
-                  control={form.control}
-                  label="Deductions"
-                  placeholder="Deductions"
-                />
-              )} */
-}
-
-{
-  /* {data?.path === 'edit' && (
-                <TextField
-                  isMandatory={true}
-                  formClass="w-full"
-                  name="deductions"
-                  type="number"
-                  control={form.control}
-                  label=" Edit Deductions"
-                  placeholder="Deductions"
-                />
-              )} */
-}
-
-// const fetchMultiselectedLeaves = async (values: any) => {
-//     try {
-//       setLoading(true);
-//       const payload = {
-//         leaveIds: values.leaveIds,
-//         approvalType: values.approvalType,
-//       };
-//       const res = await create<any, any>('leaves/multi', payload);
-//       if (res) {
-//         fetch();
-//       }
-//     } catch (error) {
-//       console.error('error', error);
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   useEffect(() => {
-//     if (data?.leaveIds?.length) {
-//       fetchMultiselectedLeaves({
-//         leaveIds: data.leaveIds,
-//         approvalType: 'auto',
-//       });
-//     }
-//   }, [data?.leaveIds]);

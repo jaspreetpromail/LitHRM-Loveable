@@ -136,7 +136,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
         if (refetch) refetch();
       }
     } catch (error) {
-    toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -159,7 +159,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
         setEntities(response);
       }
     } catch (error) {
-    toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -206,7 +206,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     }
 
     const endDate = !toDate ? fromDate : toDate;
-    const diffDays = getDatesAndCount(fromDate, endDate, );
+    const diffDays = getDatesAndCount(fromDate, endDate,);
 
     setDaysCount(diffDays.daysCount);
 
@@ -221,7 +221,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     });
 
     append(newDays);
-  }, [fromDate, toDate, append, remove, typeOfLeave, ]);
+  }, [fromDate, toDate, append, remove, typeOfLeave,]);
 
   useEffect(() => {
     fetchLeaveTypes();
@@ -268,7 +268,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
         setHolidays(response.items);
       }
     } catch (error) {
-    toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -286,7 +286,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
         setWorkShifts(response.items);
       }
     } catch (error) {
-    toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -342,44 +342,44 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     return false;
   };
 
-const fetchLeaveBalance = async (employeeId: string, leaveTypeId: string) => {
-  if (!employeeId || !leaveTypeId) {
-    setLeaveBalance(null);
-    return;
-  }
-  
-  try {
-    setLoadingBalance(true);
-    const response = await search<ILeaveBalance>('leaveBalances', {
-      pageNo: 1,
-      pageSize: 1,
-      query: {
-        employeeId: employeeId,
-        leaveTypeId: leaveTypeId,
-      },
-    });
-    
-    if (response?.items && response.items.length > 0) {
-      setLeaveBalance(response.items[0]);
+  const fetchLeaveBalance = async (employeeId: string, leaveTypeId: string) => {
+    if (!employeeId || !leaveTypeId) {
+      setLeaveBalance(null);
+      return;
+    }
+
+    try {
+      setLoadingBalance(true);
+      const response = await search<ILeaveBalance>('leaveBalances', {
+        pageNo: 1,
+        pageSize: 1,
+        query: {
+          employeeId: employeeId,
+          leaveTypeId: leaveTypeId,
+        },
+      });
+
+      if (response?.items && response.items.length > 0) {
+        setLeaveBalance(response.items[0]);
+      } else {
+        setLeaveBalance(null);
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+      setLeaveBalance(null);
+    } finally {
+      setLoadingBalance(false);
+    }
+  };
+
+  useEffect(() => {
+    const userId = store.user?.id;
+    if (userId && leaveType) {
+      fetchLeaveBalance(userId, leaveType);
     } else {
       setLeaveBalance(null);
     }
-  } catch (error) {
-    toast.error(error instanceof Error ? error.message : String(error));
-    setLeaveBalance(null);
-  } finally {
-    setLoadingBalance(false);
-  }
-};
-
-useEffect(() => {
-  const userId = store.user?.id;
-  if (userId && leaveType) {
-    fetchLeaveBalance(userId, leaveType);
-  } else {
-    setLeaveBalance(null);
-  }
-}, [leaveType, store.user?.id]);
+  }, [leaveType, store.user?.id]);
 
 
   return (

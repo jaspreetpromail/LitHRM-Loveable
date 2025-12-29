@@ -9,6 +9,7 @@ import { Role } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface AssignRoleProps {
@@ -52,7 +53,7 @@ const AssignRole: React.FC<AssignRoleProps> = ({ dialogKey, refetch }) => {
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -83,7 +84,7 @@ const AssignRole: React.FC<AssignRoleProps> = ({ dialogKey, refetch }) => {
       onDialogChange(dialogKey, false);
       form.reset();
     } catch (error) {
-      console.error('Failed to update role', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
