@@ -10,7 +10,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import Header, { HeaderPageTitle } from '../shared/header';
-import Favicon from './components/favicon';
+import Favicon, { FaviconHandle } from './components/favicon';
 import LoginPageLogo from './components/login-page-logo';
 import SidebarLogo from './components/sidebar-logo';
 
@@ -43,7 +43,7 @@ const Customization = () => {
   const [buttonTextHoverColor, setButtonTextHoverColor] = useState('#FFFFFF');
   const [loading, setLoading] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const faviconRef = useRef<any>(null);
+  const faviconRef = useRef<FaviconHandle | null>(null);
 
   const methods = useForm({
     defaultValues: {
@@ -264,7 +264,7 @@ const Customization = () => {
       sidebarFiles.forEach((file) => formData.append('sideBarLogo', file));
       loginPageFiles.forEach((file) => formData.append('loginPageLogo', file));
 
-      const response = await upload<any, CustomizationResponse>('customizations', formData);
+      const response = await upload<FormData, CustomizationResponse>('customizations', formData);
       if (response) {
         const newPrimary = response.primaryColor || primaryColor;
         const newSidebar = response.sidebarColor || sidebarColor;

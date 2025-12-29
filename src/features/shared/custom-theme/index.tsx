@@ -33,7 +33,7 @@ const defaults = {
   buttonHoverColor: '#ec8004',
   buttonTextHoverColor: '#FFFFFF',
   favicon: '/icons/Fav_icon.svg',
-  sideBarLogo: '/icons/IntelHRM.svg',
+  sideBarLogo: '/icons/Logo.png',
   loginPageLogo: '',
 };
 

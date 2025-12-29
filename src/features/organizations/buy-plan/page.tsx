@@ -5,7 +5,7 @@ import useGetQueryParams from '@/hooks/useGetQueryParams';
 import { create, get } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
 import { IOrganizationPlan } from '@/types/plans';
-import { ISubscription, PaymentResponse, PlanPurchaseRequest, VerifyPaymentRequest } from '@/types/subscription';
+import { ISubscription, IVerifyPaymentRequest, PaymentResponse, PlanPurchaseRequest } from '@/types/subscription';
 import { ArrowLeft, HardDrive, HeadphonesIcon, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -78,8 +78,7 @@ const BuyPlan = () => {
         handler: async function (response: PaymentResponse) {
 
           try {
-
-            const verificationResponse = await create<VerifyPaymentRequest, any>('/subscriptions/verify-payment', {
+            const verificationResponse = await create<IVerifyPaymentRequest, any>('/subscriptions/verify-payment', {
               razorpaySubscriptionId: response.razorpay_subscription_id,
               razorpayPaymentId: response.razorpay_payment_id,
               razorpaySignature: response.razorpay_signature,

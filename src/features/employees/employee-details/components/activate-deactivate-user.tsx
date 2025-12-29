@@ -6,6 +6,10 @@ import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 
+interface ActivateUserPayload {
+  status: 'active' | 'inactive';
+}
+
 interface DeleteEmployeeProps {
   dialogKey: string;
   fetch?: () => void;
@@ -28,8 +32,9 @@ const DeleteActivateDeactivate: React.FC<DeleteEmployeeProps> = ({ dialogKey, fe
 
     try {
       setLoading(true);
-      const newStatus = isinactive ? 'active' : 'inactive';
-      await update<any, any>('users', `${data?.id}/activateUser`, { status: newStatus });
+      await update<ActivateUserPayload, ActivateUserPayload>('users', `${data?.id}/activateUser`, {
+        status: isinactive ? 'active' : 'inactive',
+      });
       toast.success(`User ${isinactive ? 'activated' : 'inactive'} successfully`);
       onDialogChange(dialogKey, false);
       fetch?.();

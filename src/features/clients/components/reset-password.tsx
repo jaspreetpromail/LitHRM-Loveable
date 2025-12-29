@@ -48,7 +48,7 @@ const ResetPassword: React.FC<ChangePasswordProps> = ({ dialogKey }) => {
     const payload = removeKey(values, ['confirmPassword']);
     try {
       setLoading(true);
-      const response = await update<IResetPassword, any>('users/resetPassword', data?.id, payload);
+      const response = await update<IResetPassword, IResetPassword>('users/resetPassword', data?.id, payload);
       if (response) {
         onDialogChange(dialogKey, false);
       }

@@ -27,7 +27,6 @@ import Container from '../layouts/container';
 import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 
 const Expenses = () => {
-  const { expanded } = useSidebarStore();
   const { onDialogChange, dialogs } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const {

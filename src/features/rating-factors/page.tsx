@@ -96,7 +96,7 @@ const RatingFactors = () => {
     }
   };
 
-  const deleteFactor = (id: number) => {
+  const deleteFactor = (id: string) => {
     onDialogChange('deleteFactor', true, id);
   };
 

@@ -25,7 +25,6 @@ interface AddEditMaxRuleProps {
   fetchAgain: () => void;
 }
 
-// Zod Schema
 const Schema = z.object({
   name: z.string().min(1, 'Name is required'),
   leaveTypes: z.array(z.string().min(1, 'leave type is required')),

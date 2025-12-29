@@ -18,7 +18,7 @@ import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 import Header, { HeaderPageTitle } from '../../shared/header';
 import toast from 'react-hot-toast';
-import { IRole } from '@/types/permissions';
+import { IRole, IRolePayload } from '@/types/permissions';
 
 interface Permission {
   id: string;
@@ -43,7 +43,7 @@ export type RatingsDetailsInput = z.TypeOf<typeof Schema>;
 const Permission = () => {
   const { goToRoute } = useRouteNavigator();
   const [loading, setLoading] = useState<boolean>(false);
-  const [permissions, setPermissions] = useState<any>(null);
+  const [permissions, setPermissions] = useState<Permission[] | null>(null);
   const [selectedPermissions, setSelectedPermissions] = useState<Set<string>>(new Set());
   const { id } = useParams();
   const [permissionsLoading, setPermissionsLoading] = useState<boolean>(false);
@@ -83,7 +83,7 @@ const Permission = () => {
   };
 
   const onSubmit: SubmitHandler<RatingsDetailsInput> = async (values) => {
-    const payload = {
+    const payload: IRolePayload = {
       name: values.role,
       code: values.role.toUpperCase(),
       description: values.description,
@@ -94,10 +94,10 @@ const Permission = () => {
       const perId = id as string;
       setLoading(true);
       if (id) {
-        const response = await update<any, any>('roles', perId, payload);
+        const response = await update<IRolePayload, IRole>('roles', perId, payload);
         if (response) goToRoute('/permission');
       } else {
-        const response = await create('roles', payload);
+        const response = await create<IRolePayload, IRole>('roles', payload);
         if (response) goToRoute('/permission');
       }
     } catch (error) {
@@ -110,11 +110,11 @@ const Permission = () => {
   const fetchPermissions = async () => {
     try {
       setPermissionsLoading(true);
-      const response = await search('permissions', {
+      const response = await search<Permission>('permissions', {
         serverPaging: false,
         query: { type: 'both' },
       });
-      if (response) setPermissions(response.items);
+      if (response?.items) setPermissions(response.items);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     } finally {
@@ -207,7 +207,7 @@ const Permission = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3 gap-4 py-5 items-start w-full">
-              {results?.map((item: any) => (
+              {results?.map((item) => (
                 <div key={item.module} className="flex flex-col gap-3 box-shadow rounded-md px-5 py-4">
                   <div className="flex justify-between">
                     <Typography variant="body-small" className="font-medium uppercase">

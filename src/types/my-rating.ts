@@ -1,3 +1,5 @@
+import { ISalaryInformation, ITaxInformation, ILeaveDetails } from './employee';
+
 export interface IRMyRating {
   id?: string;
   month?: string;
@@ -63,9 +65,9 @@ export interface IRMyRating {
     reportingManager?: string;
     aadharNumber?: string;
     panNumber?: string;
-    taxInformation?: Record<string, any>;
-    salaryInformation?: Record<string, any>;
-    leaveDetails?: Record<string, any>;
+    taxInformation?: ITaxInformation;
+    salaryInformation?: ISalaryInformation;
+    leaveDetails?: ILeaveDetails;
     leaveBalance?: number;
     createdAt?: string;
     updatedAt?: string;
@@ -143,9 +145,9 @@ interface RatingTo {
   panNumber?: string;
   esiAccount?: string;
   pfAccount?: string;
-  taxInformation?: Record<string, any>;
-  salaryInformation?: Record<string, any>;
-  leaveDetails?: Record<string, any>;
+  taxInformation?: ITaxInformation;
+  salaryInformation?: ISalaryInformation;
+  leaveDetails?: ILeaveDetails;
   leaveBalance?: number;
   createdAt?: string;
   updatedAt?: string;

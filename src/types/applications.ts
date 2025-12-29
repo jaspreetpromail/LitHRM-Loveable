@@ -1,11 +1,18 @@
 import { strings } from './../utils/helpers';
 
+export interface IApplicationStage {
+  id?: string;
+  name?: string;
+  status?: string;
+  completedAt?: string;
+}
+
 export interface IApplicationsType {
   id?: string;
   candidateName?: string;
   email?: string;
   phone?: number;
-  stages?: any[];
+  stages?: IApplicationStage[];
   resumeUrl?: string;
   referrerName?: string;
   job?: {

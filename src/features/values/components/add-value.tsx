@@ -20,6 +20,11 @@ interface AddValueProps {
   fetchAgain: () => void;
 }
 
+type AddValueForm = {
+  ratingName?: string;
+  ratingValue: number;
+};
+
 const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange } = useDialogStore();
   const user = useAuthStore((s) => s.user);
@@ -35,20 +40,20 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
 
   const [schema, setSchema] = useState(getSchema(isEnabled));
 
-  const form = useForm({
+  const form = useForm<AddValueForm>({
     resolver: zodResolver(schema),
     defaultValues: {
       ratingName: '',
-      ratingValue: '',
+      ratingValue: 0,
     },
   });
 
   useEffect(() => {
     setSchema(getSchema(isEnabled));
-    form.reset({ ratingName: '', ratingValue: '' });
+    form.reset({ ratingName: '', ratingValue: 0 });
   }, [isEnabled, form.reset]);
 
-  const onSubmit: SubmitHandler<any> = async (values) => {
+  const onSubmit: SubmitHandler<AddValueForm> = async (values) => {
     const payload = {
       ratingName: isEnabled ? values.ratingName : undefined,
       ratingValue: values.ratingValue,

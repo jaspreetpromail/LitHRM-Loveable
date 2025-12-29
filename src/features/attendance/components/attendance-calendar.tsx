@@ -349,9 +349,9 @@ const AttendanceCalendar = () => {
                               {tooltipContent}
                             </Typography>
 
-                            {Object.entries(content || {}).map(([key, value], i) => (
+                            {Object.entries(content || {}).map(([key, value]) => (
                               <Typography key={key} variant="small" className="text-gray-700 capitalize">
-                                {key} : {value as any}
+                                {key} : {String(value ?? '')}
                               </Typography>
                             ))}
                           </TooltipContent>

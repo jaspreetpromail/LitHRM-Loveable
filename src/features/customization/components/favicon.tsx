@@ -7,21 +7,23 @@ interface FaviconProps {
   onFilesChange: (files: File[]) => void;
 }
 
-const Favicon = forwardRef<any, FaviconProps>(({ onFilesChange }, ref) => {
+export interface FaviconHandle {
+  commitFavicon: () => void;
+}
+
+const Favicon = forwardRef<FaviconHandle, FaviconProps>(({ onFilesChange }, ref) => {
   const [files, setFiles] = useState<File[]>([]);
-  const [tempFavicon, setTempFavicon] = useState<string | null>(null); // selected but not submitted
-  const [committedFavicon, setCommittedFavicon] = useState<string | null>(null); // last submitted
+  const [tempFavicon, setTempFavicon] = useState<string | null>(null); 
+  const [committedFavicon, setCommittedFavicon] = useState<string | null>(null); 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const { favicon: storeFavicon, updateTheme } = useThemeStore();
 
-  // Initialize committed favicon from the store
   useEffect(() => {
     if (storeFavicon) {
       setCommittedFavicon(storeFavicon);
     }
   }, []);
 
-  // Clean up any created temp object URLs
   useEffect(() => {
     return () => {
       if (tempFavicon && tempFavicon.startsWith('blob:')) {
@@ -61,12 +63,10 @@ const Favicon = forwardRef<any, FaviconProps>(({ onFilesChange }, ref) => {
 
     const objectURL = URL.createObjectURL(file);
 
-    // Set temp preview
     setTempFavicon(objectURL);
     setFiles([file]);
     onFilesChange([file]);
 
-    // Immediately update the page favicon
     document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
     const link = document.createElement('link');
     link.rel = 'icon';
@@ -78,7 +78,6 @@ const Favicon = forwardRef<any, FaviconProps>(({ onFilesChange }, ref) => {
 
   const removeMedia = () => {
     if (tempFavicon) {
-      // Revoke temp favicon
       if (tempFavicon.startsWith('blob:')) {
         try {
           URL.revokeObjectURL(tempFavicon);
@@ -88,7 +87,6 @@ const Favicon = forwardRef<any, FaviconProps>(({ onFilesChange }, ref) => {
       setFiles([]);
       onFilesChange([]);
 
-      // Revert to last submitted favicon
       if (committedFavicon) {
         document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
         const link = document.createElement('link');
@@ -98,7 +96,6 @@ const Favicon = forwardRef<any, FaviconProps>(({ onFilesChange }, ref) => {
         updateTheme({ favicon: committedFavicon });
       }
     } else if (committedFavicon) {
-      // Remove committed favicon entirely
       if (committedFavicon.startsWith('blob:')) {
         try {
           URL.revokeObjectURL(committedFavicon);
@@ -121,7 +118,6 @@ const Favicon = forwardRef<any, FaviconProps>(({ onFilesChange }, ref) => {
       const toCommit = tempFavicon ?? committedFavicon;
       if (!toCommit) return;
 
-      // Commit temp favicon
       updateTheme({ favicon: toCommit });
       setCommittedFavicon(toCommit);
 
@@ -131,7 +127,6 @@ const Favicon = forwardRef<any, FaviconProps>(({ onFilesChange }, ref) => {
       link.href = toCommit;
       document.head.appendChild(link);
 
-      // Clear temp
       if (tempFavicon) setTempFavicon(null);
     },
   }));

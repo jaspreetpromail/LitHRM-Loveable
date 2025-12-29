@@ -5,7 +5,7 @@ import { Form } from '@/components/ui/form';
 import { search, update } from '@/http/generic-api';
 import { useDialogStore, usePermissionsStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { Role } from '@/types/employee';
+import { IAssignRole, IUpdateRole, Role } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -15,10 +15,6 @@ import { z } from 'zod';
 interface AssignRoleProps {
   dialogKey: string;
   refetch: () => void;
-}
-
-interface AssignRole {
-  roleId: string;
 }
 
 const Schema = z.object({
@@ -79,7 +75,7 @@ const AssignRole: React.FC<AssignRoleProps> = ({ dialogKey, refetch }) => {
         return;
       }
       setLoading(true);
-      await update<AssignRole, any>('users', `${id}/updateRole`, payload);
+      await update<IAssignRole, IUpdateRole>('users', `${id}/updateRole`, payload);
       refetch();
       onDialogChange(dialogKey, false);
       form.reset();

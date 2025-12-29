@@ -70,9 +70,9 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
   const store = useAuthStore();
-  const [leaveBalance, setLeaveBalance] = useState<any>(null);
-  const [workShifts, setWorkShifts] = useState<any[]>([]);
-  const [holidays, setHolidays] = useState<any[]>([]);
+  const [leaveBalance, setLeaveBalance] = useState<ILeaveBalance | null>(null);
+  const [workShifts, setWorkShifts] = useState<IWorkShift[]>([]);
+  const [holidays, setHolidays] = useState<IHoliday[]>([]);
   const [loadingBalance, setLoadingBalance] = useState(false);
   const [selectedProfileId, setSelectedProfileId] = useState<string>('');
 
@@ -234,7 +234,6 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
       toDate: data?.toDate || '',
       leaveType: data?.leaveType?.id,
       description: data?.description || '',
-      // includeWeekendDays: data?.includeWeekendDays || false,
       dates:
         data?.dates?.map((d: any) => ({
           date: d.date || '',
@@ -521,16 +520,6 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                 placeholder="Description"
               />
             </div>
-            {/* <div className="flex items-center space-x-2">
-              <Checkbox
-                id="includeWeekendDays"
-                checked={form.watch('includeWeekendDays')}
-                onCheckedChange={(checked) => form.setValue('includeWeekendDays', !!checked)}
-              />
-              <label htmlFor="includeWeekendDays" className="text-sm font-medium text-gray-700">
-                Include weekends
-              </label>
-            </div> */}
           </div>
           <div className="flex justify-center">
             <LoadingButton className="w-28" isLoading={isLoading}>

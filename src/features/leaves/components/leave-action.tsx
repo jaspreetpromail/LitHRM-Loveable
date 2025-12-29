@@ -4,25 +4,34 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Form } from '@/components/ui/form';
 import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
-import { ILeave } from '@/types/leaves';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
+
+type LeaveApprovalType = 'auto' | 'manual';
+
+interface ILeaveAction {
+  leaveIds: string[];
+  approvalType: LeaveApprovalType;
+}
+
+interface ILeaveActionResponse {
+  message?: string;
+}
 
 interface LeaveActionProps {
   dialogKey: string;
   fetchAgain: () => void;
    clearSelection?: () => void;
 }
-interface ILeaveStatus {
-  leaveId: string;
-}
 
 const schema = z.object({
   deductions: z.number().or(z.string()).optional(),
-  approvalType: z.string().min(1, 'Approval Type is required'),
+  approvalType: z.union([z.literal('auto'), z.literal('manual')], {
+    message: 'Approval Type is required',
+  }),
 });
 
 export type LeaveActionInput = z.TypeOf<typeof schema>;
@@ -31,7 +40,7 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain, clearS
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
 
-  const form = useForm({
+  const form = useForm<LeaveActionInput>({
     resolver: zodResolver(schema),
     defaultValues: {
       deductions: 0,
@@ -45,12 +54,12 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain, clearS
       const leaveIds: string[] = data?.leaveIds?.length ? data.leaveIds : data?.leaveId ? [data.leaveId] : [];
       if (leaveIds.length === 0) {
         return;
-      }
-      const payload = {
+      } 
+      const payload: ILeaveAction = {
         leaveIds,
         approvalType: values.approvalType,
       };
-      const res = await create<any, any>('leaves', payload, data?.path);
+      const res = await create<ILeaveAction, ILeaveActionResponse>('leaves', payload, data?.path);
       if (res) {
         onDialogChange(dialogKey, false);
         clearSelection?.();
