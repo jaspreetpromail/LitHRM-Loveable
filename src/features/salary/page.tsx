@@ -116,7 +116,6 @@ const Salary = () => {
       setLoading(true);
       await exportFile(`salaries/${salaryId}/downloadSlip`, undefined, `salary-slip-${salaryId}.pdf`);
     } catch (error) {
-      console.error(error);
       toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);

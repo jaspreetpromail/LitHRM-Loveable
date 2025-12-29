@@ -27,8 +27,7 @@ const ViewChanger = () => {
         setPermissions(response.items);
       }
     } catch (error) {
-      toast.error('Falied to change view');
-      console.log('error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

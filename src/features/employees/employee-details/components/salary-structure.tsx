@@ -69,7 +69,6 @@ const SalaryStructure: React.FC<SalaryStructureProps> = ({ dialogKey, refetch })
   };
 
   const submitHandler: SubmitHandler<SalaryStructureDetailsInput> = async (value) => {
-    console.log(value);
     try {
        if (!hasPermission('salaryStructureTypes', 'search')) {
         return;

@@ -15,6 +15,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import JoditEditor from 'jodit-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 
@@ -117,7 +118,7 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
         }
       }
     } catch (error) {
-      console.log(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

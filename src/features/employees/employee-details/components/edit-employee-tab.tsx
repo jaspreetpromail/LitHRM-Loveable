@@ -10,7 +10,7 @@ import EditTaxInformation from './edit-tax-information';
 import EditSalaryDetails from './edit-salary-details';
 
 const Schema = z.object({
-  firstName: z.string().min(1, 'First name is required'),
+  fullName: z.string().min(1, 'First name is required'),
   lastName: z.string().min(1, 'Last name is required'),
   email: z.string().email('Invalid email'),
   phoneNumber: z.string().min(1, 'Phone number is required'),

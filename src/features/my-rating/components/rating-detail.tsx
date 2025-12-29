@@ -5,6 +5,7 @@ import { getById } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { IRAssignRating } from '@/types/my-rating';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { useParams } from 'react-router-dom';
 
 interface RatingDetailProps {
@@ -27,7 +28,7 @@ const RatingDetail: React.FC<RatingDetailProps> = ({ dialogKey }) => {
         setItem(data);
       }
     } catch (error) {
-      console.error('Error fetching rating details:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

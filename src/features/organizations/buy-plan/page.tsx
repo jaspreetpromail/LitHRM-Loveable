@@ -5,7 +5,7 @@ import useGetQueryParams from '@/hooks/useGetQueryParams';
 import { create, get } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
 import { IOrganizationPlan } from '@/types/plans';
-import { ISubscription, PaymentResponse, PlanPurchaseRequest, VerifyPaymentRequest } from '@/types/subscription';
+import { ISubscription, IVerifyPaymentRequest, PaymentResponse, PlanPurchaseRequest } from '@/types/subscription';
 import { ArrowLeft, HardDrive, HeadphonesIcon, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -27,7 +27,6 @@ const BuyPlan = () => {
   const query = useGetQueryParams();
   const isYearly = query.validity === 'yearly';
   const { user } = useAuthStore();
-
   const [plan, setPlan] = useState<IOrganizationPlan | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [isPurchasing, setIsPurchasing] = useState<boolean>(false);
@@ -46,6 +45,7 @@ const BuyPlan = () => {
       setPlan(response);
     } catch (error) {
       setPlan(null);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -55,11 +55,9 @@ const BuyPlan = () => {
     fetchPlan();
   }, [planId]);
 
-  const pricingBreakdown = isYearly ? plan?.pricingBreakdown?.yearly : plan?.pricingBreakdown?.monthly;
 
   const handlePurchase = async () => {
     if (!planId) {
-      toast.error('Missing plan selection. Please go back and choose a plan again.');
       return;
     }
     if (!user?.organization?.id) return;
@@ -80,8 +78,7 @@ const BuyPlan = () => {
         handler: async function (response: PaymentResponse) {
 
           try {
-
-            const verificationResponse = await create<VerifyPaymentRequest, any>('/subscriptions/verify-payment', {
+            const verificationResponse = await create<IVerifyPaymentRequest, any>('/subscriptions/verify-payment', {
               razorpaySubscriptionId: response.razorpay_subscription_id,
               razorpayPaymentId: response.razorpay_payment_id,
               razorpaySignature: response.razorpay_signature,
@@ -224,7 +221,7 @@ const BuyPlan = () => {
                       Customer Support
                     </Typography>
                     <Typography variant="small" className="text-gray-600">
-                       {'--'}
+                      {'--'}
                     </Typography>
                   </div>
                 </div>

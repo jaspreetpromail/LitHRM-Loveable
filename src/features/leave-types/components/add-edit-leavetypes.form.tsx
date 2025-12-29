@@ -84,13 +84,11 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
         }
       }
     } catch (error) {
-      toast.error('Error while add leave');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setRequestLoading(false);
     }
   };
-
-  console.log(form.formState.errors);
 
   useEffect(() => {
     if (isEditTrue) {

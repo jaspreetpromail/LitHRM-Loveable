@@ -2,6 +2,7 @@ import { search } from '@/http/generic-api';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IPermission } from '@/types/permissions';
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 
 export const useRefetchPermissions = () => {
   const { setPermissions } = useUserPermissionsStore();
@@ -23,7 +24,7 @@ export const useRefetchPermissions = () => {
         window.location.href = redirectRoute;
       }
     } catch (error) {
-      console.error('Failed to refetch permissions:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

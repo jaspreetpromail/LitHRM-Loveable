@@ -9,6 +9,7 @@ import { ISalary } from '@/types/salary';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 
 interface salaryDetailsProps {
   dialogKey: string;
@@ -31,7 +32,7 @@ const SalaryDetail: React.FC<salaryDetailsProps> = ({ dialogKey }) => {
       const response = await get<ISalary>('salaries', { id: salariesId });
       if (response) setSalaryData(response);
     } catch (error) {
-      console.log(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

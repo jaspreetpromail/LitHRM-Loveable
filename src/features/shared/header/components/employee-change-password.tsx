@@ -55,7 +55,7 @@ const EmployeeChangePassword: React.FC<ChangePasswordProps> = ({ dialogKey }) =>
         onDialogChange(dialogKey, false);
       }
     } catch (error) {
-      toast.error('Unable to change password');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

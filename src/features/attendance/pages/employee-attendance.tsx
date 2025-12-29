@@ -35,7 +35,7 @@ const EmployeeAttendance = () => {
         setEmployeeId(response.id);
       }
     } catch (error) {
-      toast.error('Error getting Employees');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -52,8 +52,7 @@ const EmployeeAttendance = () => {
       );
       if (response) setEmployeeAttendance(response as IWeeklyData);
     } catch (error) {
-      console.log(error);
-      toast.error('Unable to get employee Attendance');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

@@ -29,7 +29,7 @@ const DocumentsDetails: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch }
       const response = await getById('documents', data?.id);
       if (response) setData(response);
     } catch (error) {
-      toast.error('Unable to get documents');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

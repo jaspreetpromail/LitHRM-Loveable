@@ -70,9 +70,9 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
   const store = useAuthStore();
-  const [leaveBalance, setLeaveBalance] = useState<any>(null);
-  const [workShifts, setWorkShifts] = useState<any[]>([]);
-  const [holidays, setHolidays] = useState<any[]>([]);
+  const [leaveBalance, setLeaveBalance] = useState<ILeaveBalance | null>(null);
+  const [workShifts, setWorkShifts] = useState<IWorkShift[]>([]);
+  const [holidays, setHolidays] = useState<IHoliday[]>([]);
   const [loadingBalance, setLoadingBalance] = useState(false);
   const [selectedProfileId, setSelectedProfileId] = useState<string>('');
 
@@ -136,7 +136,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
         if (refetch) refetch();
       }
     } catch (error) {
-    toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -159,7 +159,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
         setEntities(response);
       }
     } catch (error) {
-    toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -206,7 +206,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     }
 
     const endDate = !toDate ? fromDate : toDate;
-    const diffDays = getDatesAndCount(fromDate, endDate, );
+    const diffDays = getDatesAndCount(fromDate, endDate,);
 
     setDaysCount(diffDays.daysCount);
 
@@ -221,7 +221,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     });
 
     append(newDays);
-  }, [fromDate, toDate, append, remove, typeOfLeave, ]);
+  }, [fromDate, toDate, append, remove, typeOfLeave,]);
 
   useEffect(() => {
     fetchLeaveTypes();
@@ -234,7 +234,6 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
       toDate: data?.toDate || '',
       leaveType: data?.leaveType?.id,
       description: data?.description || '',
-      // includeWeekendDays: data?.includeWeekendDays || false,
       dates:
         data?.dates?.map((d: any) => ({
           date: d.date || '',
@@ -268,7 +267,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
         setHolidays(response.items);
       }
     } catch (error) {
-    toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -286,7 +285,7 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
         setWorkShifts(response.items);
       }
     } catch (error) {
-    toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -342,44 +341,44 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
     return false;
   };
 
-const fetchLeaveBalance = async (employeeId: string, leaveTypeId: string) => {
-  if (!employeeId || !leaveTypeId) {
-    setLeaveBalance(null);
-    return;
-  }
-  
-  try {
-    setLoadingBalance(true);
-    const response = await search<ILeaveBalance>('leaveBalances', {
-      pageNo: 1,
-      pageSize: 1,
-      query: {
-        employeeId: employeeId,
-        leaveTypeId: leaveTypeId,
-      },
-    });
-    
-    if (response?.items && response.items.length > 0) {
-      setLeaveBalance(response.items[0]);
+  const fetchLeaveBalance = async (employeeId: string, leaveTypeId: string) => {
+    if (!employeeId || !leaveTypeId) {
+      setLeaveBalance(null);
+      return;
+    }
+
+    try {
+      setLoadingBalance(true);
+      const response = await search<ILeaveBalance>('leaveBalances', {
+        pageNo: 1,
+        pageSize: 1,
+        query: {
+          employeeId: employeeId,
+          leaveTypeId: leaveTypeId,
+        },
+      });
+
+      if (response?.items && response.items.length > 0) {
+        setLeaveBalance(response.items[0]);
+      } else {
+        setLeaveBalance(null);
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+      setLeaveBalance(null);
+    } finally {
+      setLoadingBalance(false);
+    }
+  };
+
+  useEffect(() => {
+    const userId = store.user?.id;
+    if (userId && leaveType) {
+      fetchLeaveBalance(userId, leaveType);
     } else {
       setLeaveBalance(null);
     }
-  } catch (error) {
-    toast.error(error instanceof Error ? error.message : String(error));
-    setLeaveBalance(null);
-  } finally {
-    setLoadingBalance(false);
-  }
-};
-
-useEffect(() => {
-  const userId = store.user?.id;
-  if (userId && leaveType) {
-    fetchLeaveBalance(userId, leaveType);
-  } else {
-    setLeaveBalance(null);
-  }
-}, [leaveType, store.user?.id]);
+  }, [leaveType, store.user?.id]);
 
 
   return (
@@ -521,16 +520,6 @@ useEffect(() => {
                 placeholder="Description"
               />
             </div>
-            {/* <div className="flex items-center space-x-2">
-              <Checkbox
-                id="includeWeekendDays"
-                checked={form.watch('includeWeekendDays')}
-                onCheckedChange={(checked) => form.setValue('includeWeekendDays', !!checked)}
-              />
-              <label htmlFor="includeWeekendDays" className="text-sm font-medium text-gray-700">
-                Include weekends
-              </label>
-            </div> */}
           </div>
           <div className="flex justify-center">
             <LoadingButton className="w-28" isLoading={isLoading}>
