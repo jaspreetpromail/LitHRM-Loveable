@@ -76,6 +76,7 @@ const SetPassword = () => {
           highestEducation: personalInfo?.highestEducation,
           maritalStatus: personalInfo?.maritalStatus,
           permanentAddress: personalInfo?.permanentAddress,
+          customFields: taxInfo?.customFields,
         }),
         ...(Object.keys(removeEmptyKeysValues(officialInfo as IOfficialInfo)).length > 0 && {
           ...removeEmptyKeysValues(officialInfo as IOfficialInfo),

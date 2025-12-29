@@ -17,7 +17,7 @@ import { Paths } from '@/constants';
 import { SALARY_STATUS } from '@/constants/select-options';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { exportFile, search } from '@/http/generic-api';
-import { useDialogStore, useSalaryStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useSalaryStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ISalary } from '@/types/salary';
 import cn from '@/utils/cn';
@@ -192,15 +192,15 @@ const Salary = () => {
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('salaries', 'bulkDelete') && (
                   <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
-
                     <MultiSelectCheckbox
                       checked={multiSelect.isAllSelected}
                       onCheckedChange={multiSelect.toggleAll}
                     />
                   </TableHeader>
-
                 )}
-                <TableHeader className="min-w-20">Employee</TableHeader>
+                <TableHeader 
+                className={cn('min-w-20', !hasPermission('salaries', 'bulkDelete') && 'pl-8')}
+                >Employee</TableHeader>
                 <TableHeader className="min-w-32">Duration</TableHeader>
                 <TableHeader className="min-w-32">Deduction Amount</TableHeader>
                 <TableHeader className="min-w-32">Net Amount</TableHeader>
@@ -231,7 +231,9 @@ const Salary = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('salaries', 'bulkDelete') && 'pl-8')}
+                      >
                         <div className="flex gap-3 items-center">
                           <AppAvatar src={salary?.employee?.imgUrl} name={salary?.employee?.fullName} />
                           <div className="flex flex-col">

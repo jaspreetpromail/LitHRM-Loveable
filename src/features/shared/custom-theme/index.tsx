@@ -31,8 +31,8 @@ const defaults = {
   tabsTextHoverColor: '#222431',
   buttonHoverColor: '#ec8004',
   buttonTextHoverColor: '#FFFFFF',
-  favicon: '/icons/favicon-32x32.svg',
-  sideBarLogo: '/images/logo/logo.svg',
+  favicon: '/icons/Fav_icon.svg',
+  sideBarLogo: '/icons/IntelHRM.svg',
   loginPageLogo: '',
 };
 

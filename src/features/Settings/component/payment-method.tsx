@@ -228,7 +228,7 @@ const PaymentMethodTab = () => {
             navigate(Paths.ORGANIZATION_PLANS);
           }}
         >
-          Add Subscription
+          upgrade plan
         </LoadingButton>
       </div>
       {/* Subscription Cards */}

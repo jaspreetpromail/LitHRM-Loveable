@@ -165,7 +165,9 @@ const AdminCalendar = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-20">On Date</TableHeader>
+                <TableHeader 
+                 className={cn('min-w-20', !hasPermission('projectTasks', 'bulkDelete') && 'pl-8')}
+                 >On Date</TableHeader>
                 <TableHeader className="min-w-32">Day</TableHeader>
                 <TableHeader className="min-w-32">Reason</TableHeader>
                 <TableHeader className="min-w-32">Type</TableHeader>

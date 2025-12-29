@@ -341,7 +341,6 @@ const Customization = () => {
         toast.error('No response from server. Changes may not have saved.');
       }
     } catch (error: any) {
-      console.error('Submit Error:', error);
       toast.error(error.message || 'Failed to save customizations. Please try again.');
     } finally {
       setLoading(false);
