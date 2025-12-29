@@ -104,6 +104,11 @@ const CURRENCY_OPTIONS = [
   { label: 'USD', value: 'USD' },
 ];
 
+const PLAN_TYPE_OPTIONS = [
+  { label: 'Monthly', value: 'monthly' },
+  { label: 'Yearly', value: 'yearly' },
+];
+
 const POLICIES = [
   { label: 'Asset', value: 'asset' },
   { label: 'Leave', value: 'leave' },
@@ -368,6 +373,7 @@ const ROUND_STATUS = [
 ];
 
 export {
+  PLAN_TYPE_OPTIONS,
   CURRENCY_OPTIONS,
   VALUE_OPTIONS,
   EXPENSES_OPTIONS,
