@@ -20,6 +20,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { current } from 'immer';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import { z } from 'zod';
@@ -88,7 +89,7 @@ const EditSalary = () => {
       const response = await get<ISalary>('salaries', { id });
       if (response) setData(response);
     } catch (error) {
-      console.log(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

@@ -114,7 +114,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
         setLeaveType(response);
       }
     } catch (error) {
-      console.log('error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 

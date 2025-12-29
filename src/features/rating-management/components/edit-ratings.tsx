@@ -86,7 +86,7 @@ const EditRatings: React.FC<EditRatingsProps> = ({ dialogKey, fetchAgain }) => {
   useEffect(() => {
     fetchValues();
   }, []);
-  console.log(data);
+  
   useEffect(() => {
     if (data?.ratingFactor) {
       form.setValue(

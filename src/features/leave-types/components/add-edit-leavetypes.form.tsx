@@ -90,8 +90,6 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
     }
   };
 
-  console.log(form.formState.errors);
-
   useEffect(() => {
     if (isEditTrue) {
       const {

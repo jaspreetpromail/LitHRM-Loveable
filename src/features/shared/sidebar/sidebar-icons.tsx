@@ -1,5 +1,4 @@
 export const menuIcon = (color: string) => {
-  console.log(color);
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="22" height="22">
       <path

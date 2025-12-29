@@ -27,7 +27,6 @@ const BuyPlan = () => {
   const query = useGetQueryParams();
   const isYearly = query.validity === 'yearly';
   const { user } = useAuthStore();
-
   const [plan, setPlan] = useState<IOrganizationPlan | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [isPurchasing, setIsPurchasing] = useState<boolean>(false);
@@ -55,11 +54,9 @@ const BuyPlan = () => {
     fetchPlan();
   }, [planId]);
 
-  const pricingBreakdown = isYearly ? plan?.pricingBreakdown?.yearly : plan?.pricingBreakdown?.monthly;
 
   const handlePurchase = async () => {
     if (!planId) {
-      toast.error('Missing plan selection. Please go back and choose a plan again.');
       return;
     }
     if (!user?.organization?.id) return;

@@ -338,8 +338,6 @@ const AttendanceCalendar = () => {
                                   leave?.status !== 'leave'
                                 ) {
                                   attendanceDetails(attendance);
-                                } else if (leave) {
-                                  console.log(leave);
                                 }
                               }}
                             >

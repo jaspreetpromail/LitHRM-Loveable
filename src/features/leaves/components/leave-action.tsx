@@ -43,7 +43,6 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain, clearS
       setLoading(true);
       const leaveIds: string[] = data?.leaveIds?.length ? data.leaveIds : data?.leaveId ? [data.leaveId] : [];
       if (leaveIds.length === 0) {
-        console.log('No leaveIds provided to LeaveAction dialog');
         return;
       }
       const payload = {

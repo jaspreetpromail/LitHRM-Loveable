@@ -72,7 +72,6 @@ const Customization = () => {
     buttonHover: string,
     buttonTextHover: string,
   ) => {
-    console.log('Applying tabsTextColor:', tabsText);
     document.documentElement.style.setProperty('--primary-color', primary);
     document.documentElement.style.setProperty('--sidebar-color', sidebar);
     document.documentElement.style.setProperty('--tabs-color', tabs);
@@ -99,7 +98,6 @@ const Customization = () => {
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const newColor = event.target.value;
-    console.log(`Color change for ${colorType}:`, newColor);
 
     setValue(colorType, newColor);
 
@@ -266,8 +264,6 @@ const Customization = () => {
       sidebarFiles.forEach((file) => formData.append('sideBarLogo', file));
       loginPageFiles.forEach((file) => formData.append('loginPageLogo', file));
 
-      console.log('Submitting FormData:', { tabsTextColor });
-
       const response = await upload<any, CustomizationResponse>('customizations', formData);
       if (response) {
         const newPrimary = response.primaryColor || primaryColor;
@@ -394,7 +390,6 @@ const Customization = () => {
     setValue('buttonHoverColor', newButtonHover);
     setValue('buttonTextHoverColor', newButtonTextHover);
 
-    console.log('Setting form value for tabsTextColor:', newTabsText);
     applyColors(
       newPrimary,
       newSidebar,
