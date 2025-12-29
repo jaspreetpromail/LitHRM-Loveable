@@ -22,10 +22,10 @@ const Plans = () => {
   const [plans, setPlans] = useState<IOrganizationPlan[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [activePlanId, setActivePlanId] = useState<string | null>(null);
-  const isYearly = validity === 'yearly';
   const store = useAuthStore();
   const { reset } = useUserPermissionsStore();
   const [isPurchasing, setIsPurchasing] = useState<boolean>(false);
+  const filteredPlans = plans.filter((plan) => (plan?.type ?? '').toLowerCase() === validity);
 
 
   const fetchPlans = async () => {
@@ -138,67 +138,73 @@ const Plans = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {plans.map((plan) => (
-              <div
-                key={plan.id}
-                className="relative rounded-2xl border-2 transition-all hover:shadow-2xl border-gray-100 bg-white shadow-lg"
-              >
-                <div className="p-6 flex h-full flex-col">
-                  <div className="mb-6">
-                    <Typography variant="h4" className="font-bold text-gray-900">
-                      {plan.name}
-                    </Typography>
-
-                    <div className="mt-2 space-y-2">
-                      <Typography variant="h2" className="text-3xl font-bold text-gray-900">
-                        {plan.currencyDetail?.currencySymbol}{(isYearly
-                          ? plan.pricingBreakdown?.yearly?.basePrice
-                          : plan.pricingBreakdown?.monthly?.basePrice) ?? '--'}
-                      </Typography>
-                      {!plan.isFree && (
-                        <Typography variant="body-small" className="text-sm text-gray-500">
-                          {isYearly ? 'Billed yearly' : 'Billed monthly'}
-                        </Typography>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Features */}
-                  <div className="space-y-3 flex-1">
-                    {(plan.features ?? []).map((feature: string, index: number) => (
-                      <div key={index} className="flex items-start">
-                        <Check className="h-5 w-5 flex-shrink-0 text-green-500 mr-2 mt-0.5" />
-                        <Typography variant="body-small" className="text-gray-700">
-                          {feature}
-                        </Typography>
-                      </div>
-                    ))}
-                  </div>
-
-                  <LoadingButton
-                    isLoading={!activePlanId && loading}
-                    disabled={activePlanId === plan.id}
-                    className={`mt-4 w-full rounded-lg px-4 py-4 text-center text-sm font-medium ${activePlanId === plan.id
-                      ? 'bg-green-500 text-white cursor-not-allowed'
-                      : 'bg-gray-100 text-gray-700 hover:bg-primary hover:text-white'
-                      }`}
-                    onClick={async () => {
-                      if (activePlanId === plan.id) {
-                        return;
-                      }
-                      if (plan.isFree) {
-                        await fetchSubscriptions(plan);
-                        return;
-                      }
-                      const route = Paths.BUY_PLAN.replace(':id', plan.id);
-                      goToRouteWithQueryParams(route, { validity });
-                    }}
-                  >
-                    {activePlanId === plan.id ? 'Active Plan' : 'Choose Plan'}
-                  </LoadingButton>
-                </div>
+            {filteredPlans.length === 0 ? (
+              <div className="col-span-full flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-200 p-8 text-center text-gray-500">
+                <Typography variant="body">No {validity} plans available.</Typography>
               </div>
-            ))}
+            ) : (
+              filteredPlans.map((plan) => (
+                <div
+                  key={plan.id}
+                  className="relative rounded-2xl border-2 transition-all hover:shadow-2xl border-gray-100 bg-white shadow-lg"
+                >
+                  <div className="p-6 flex h-full flex-col">
+                    <div className="mb-6">
+                      <Typography variant="h4" className="font-bold text-gray-900">
+                        {plan.name}
+                      </Typography>
+
+                      <div className="mt-2 space-y-2">
+                        <Typography variant="h2" className="text-3xl font-bold text-gray-900">
+                          {plan?.currencyDetail?.currencySymbol}
+                          {plan?.price || '--'}
+                        </Typography>
+                        {!plan.isFree && (
+                          <Typography variant="body-small" className="text-sm text-gray-500">
+                            {plan?.type || '--'}
+                          </Typography>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Features */}
+                    <div className="space-y-3 flex-1">
+                      {(plan.features ?? []).map((feature: string, index: number) => (
+                        <div key={index} className="flex items-start">
+                          <Check className="h-5 w-5 flex-shrink-0 text-green-500 mr-2 mt-0.5" />
+                          <Typography variant="body-small" className="text-gray-700">
+                            {feature}
+                          </Typography>
+                        </div>
+                      ))}
+                    </div>
+
+                    <LoadingButton
+                      isLoading={!activePlanId && loading}
+                      disabled={activePlanId === plan.id}
+                      className={`mt-4 w-full rounded-lg px-4 py-4 text-center text-sm font-medium ${
+                        activePlanId === plan.id
+                          ? 'bg-green-500 text-white cursor-not-allowed'
+                          : 'bg-gray-100 text-gray-700 hover:bg-primary hover:text-white'
+                      }`}
+                      onClick={async () => {
+                        if (activePlanId === plan.id) {
+                          return;
+                        }
+                        if (plan.isFree) {
+                          await fetchSubscriptions(plan);
+                          return;
+                        }
+                        const route = Paths.BUY_PLAN.replace(':id', plan.id);
+                        goToRouteWithQueryParams(route, { validity });
+                      }}
+                    >
+                      {activePlanId === plan.id ? 'Active Plan' : 'Choose Plan'}
+                    </LoadingButton>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         )}
       </div>
