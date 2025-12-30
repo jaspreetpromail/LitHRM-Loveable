@@ -41,8 +41,9 @@ const EditValue: React.FC<EditValueProps> = ({ dialogKey, fetchAgain }) => {
 
   const onSubmit: SubmitHandler<ValueDetailsInput> = async (values) => {
     const payload = {
+      id: data?.id as number,
       ...values,
-      ratingValue: parseInt(values?.ratingValue as string),
+      ratingValue: parseInt(values?.ratingValue as string, 10),
     };
 
     const id = data?.id;
