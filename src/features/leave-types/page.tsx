@@ -227,7 +227,7 @@ const LeaveTypes = () => {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                onClick={(e) => {
+                                onClick={(e) => { 
                                   e.stopPropagation();
                                   leaveTypesEdit(item);
                                 }}

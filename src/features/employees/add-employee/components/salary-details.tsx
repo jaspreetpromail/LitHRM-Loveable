@@ -8,7 +8,7 @@ import { Paths } from '@/constants';
 import { create, search } from '@/http/generic-api';
 import { useAuthStore, useSalaryStructureStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IEmployee, IUpdate } from '@/types/employee';
+import { IEmployee, IUpdate, ISalaryInformation } from '@/types/employee';
 import { ISalaryComponent, ISalaryStructure } from '@/types/salary-structure';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -21,7 +21,7 @@ import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form
 
 const schema = z.object({
   grossSalary: z.union([z.string(), z.number()]),
-  salaryStructure: z.string(),
+  salaryStructure: z.string().min(1, 'Salary structure is required'),
   components: z.array(
     z.object({
       isMandatory: z.boolean(),
@@ -53,7 +53,10 @@ const SalaryDetails = () => {
     resolver: zodResolver(schema),
     defaultValues: {
       grossSalary: salary?.grossSalary || '',
-      salaryStructure: salary?.salaryStructure || '',
+      salaryStructure:
+        typeof salary?.salaryStructure === 'string'
+          ? (salary?.salaryStructure as string)
+          : (salary?.salaryStructure as ISalaryStructure | undefined)?.id || '',
       components: salary?.components || [],
     },
   });
@@ -69,16 +72,27 @@ const SalaryDetails = () => {
   });
 
   const onSubmit: SubmitHandler<SalaryDetailsInput> = async (values) => {
-    
-    const salaryInformation = {
-      ...salary,
-      ...values,
-      components: [
-        ...additionComponent,
-        ...deductionComponent!
-      ],
+    const { salaryStructure: selectedStructureId, grossSalary } = values;
+    const structureEntity = entities.find((item) => item.id === selectedStructureId);
+
+    const salaryInformation: ISalaryInformation = {
+      ...(salary ?? {}),
+      grossSalary,
+      salaryStructure:
+        structureEntity || (typeof salary?.salaryStructure === 'object' ? salary?.salaryStructure : undefined),
+      components: [...additionComponent, ...deductionComponent!],
     };
-    
+
+    const salaryStructureIdForPayload =
+      selectedStructureId ||
+      (typeof salaryInformation.salaryStructure === 'object'
+        ? salaryInformation.salaryStructure?.id
+        : (salaryInformation.salaryStructure as string | undefined));
+
+    if (!salaryStructureIdForPayload) {
+      return;
+    }
+
     setFormData({
       salary: {
         ...salaryInformation,
@@ -96,6 +110,7 @@ const SalaryDetails = () => {
       emergencyContactNumber: String(personalInfo?.emergencyContactNumber),
       salaryInformation: {
         ...salaryInformation,
+        salaryStructure: salaryStructureIdForPayload,
       },
       organization: user?.organization?.id as string,
     };
@@ -152,7 +167,6 @@ const SalaryDetails = () => {
     const filteredComponents = selectedStructure?.components
       ?.filter((item) => item.componentType === 'addition')
       .map((item) => ({
-        // _id: item._id || '',
         componentName: item.componentName,
         componentType: item.componentType,
         value: item.value,
@@ -174,7 +188,6 @@ const SalaryDetails = () => {
     const filteredComponents = selectedStructure?.components
       ?.filter((item) => item.componentType === 'subtraction')
       .map((item) => ({
-        // _id: item._id || '',
         componentName: item.componentName,
         componentType: item.componentType,
         value: item.value,

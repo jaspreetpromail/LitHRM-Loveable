@@ -160,7 +160,9 @@ const Values = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-32">Name</TableHeader>
+                <TableHeader 
+                className={cn('min-w-32', !hasPermission('ratingValues', 'bulkDelete') && 'pl-8')}
+                >Name</TableHeader>
                 <TableHeader className="min-w-32">Value</TableHeader>
                 {showActionColumn && <TableHeader className="min-w-32 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>}
               </TableRow>
@@ -177,8 +179,6 @@ const Values = () => {
                 </TableRow>
               ) : (
                 items?.map((item) => {
-                  const monthly = item?.pricingBreakdown?.monthly;
-                  const yearly = item?.pricingBreakdown?.yearly;
                   return (
                     <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
                         {hasPermission('ratingValues', 'bulkDelete') && (
@@ -189,7 +189,9 @@ const Values = () => {
                           />
                       </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('ratingValues', 'bulkDelete') && 'pl-8')}
+                      >
                         {item.ratingName}
                       </TableData>
                       <TableData className="text-[#4A4949] text-xs">

@@ -186,7 +186,7 @@ const Clients = () => {
                           )}
                         >
                           Access
-                          {loadingId === client?.client?.id && (
+                          {loadingId === client?.id && (
                             <span className="ml-2 w-4 h-4 border-2 border-t-transparent rounded-full animate-spin border-green-900" />
                           )}
                         </Button>

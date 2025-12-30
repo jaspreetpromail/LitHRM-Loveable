@@ -166,7 +166,7 @@ const AdminCalendar = () => {
                   </TableHeader>
                 )}
                 <TableHeader 
-                 className={cn('min-w-20', !hasPermission('projectTasks', 'bulkDelete') && 'pl-8')}
+                 className={cn('min-w-20', !hasPermission('holidays', 'bulkDelete') && 'pl-8')}
                  >On Date</TableHeader>
                 <TableHeader className="min-w-32">Day</TableHeader>
                 <TableHeader className="min-w-32">Reason</TableHeader>

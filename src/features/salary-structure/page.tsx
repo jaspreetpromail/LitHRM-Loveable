@@ -161,7 +161,9 @@ const SalaryStructure = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-32">Name</TableHeader>
+                <TableHeader 
+                className={cn('min-w-32', !hasPermission('salaryStructureTypes', 'bulkDelete') && 'pl-8')}
+                >Name</TableHeader>
                 <TableHeader className="min-w-32">Payment Cycle</TableHeader>
                 {showActionColumn && <TableHeader className="min-w-32 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>}
               </TableRow>
@@ -186,7 +188,7 @@ const SalaryStructure = () => {
                           : undefined
                       }
                       className="hover:bg-[#F2F2F2] group">
-                      {hasPermission('departmentRatingFactors', 'bulkDelete') && (
+                      {hasPermission('salaryStructureTypes', 'bulkDelete') && (
                         <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
                           <MultiSelectCheckbox
                             checked={multiSelect.isSelected(item)}
@@ -194,7 +196,9 @@ const SalaryStructure = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('salaryStructureTypes', 'bulkDelete') && 'pl-8')}
+                      >
                         {item.name}
                       </TableData>
                       <TableData className="text-[#4A4949] text-xs">

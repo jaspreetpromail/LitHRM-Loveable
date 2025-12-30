@@ -181,7 +181,9 @@ const Expenses = () => {
                   <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                 </TableHeader>
                 {/* )} */}
-                <TableHeader className="min-w-32">Amount</TableHeader>
+                <TableHeader 
+                className={cn('min-w-32', !hasPermission('expenses', 'bulkDelete') && 'pl-8')}
+                >Amount</TableHeader>
                 <TableHeader className="min-w-32">Paid By</TableHeader>
                 <TableHeader className="min-w-32">Purpose</TableHeader>
                 <TableHeader className="min-w-32">Date</TableHeader>
@@ -214,7 +216,9 @@ const Expenses = () => {
                         />
                       </TableData>
                       {/* )}  */}
-                      <TableData className="text-[#4A4949] text-xs">{item?.ammount || '--'}</TableData>
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('expenses', 'bulkDelete') && 'pl-8')}
+                      >{item?.ammount || '--'}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.paidBy?.fullName || '--'}</TableData>
 
                       <TableData className="text-[#4A4949] text-xs">{item?.purpose || '--'}</TableData>
