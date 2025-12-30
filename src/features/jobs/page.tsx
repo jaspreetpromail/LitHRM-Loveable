@@ -168,7 +168,9 @@ const Jobs = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-20">Title</TableHeader>
+                <TableHeader 
+                className={cn('min-w-20', !hasPermission('jobs', 'bulkDelete') && 'pl-8')}
+                >Title</TableHeader>
                 <TableHeader className="min-w-32">Qualification</TableHeader>
                 <TableHeader className="min-w-32">Skills</TableHeader>
                 <TableHeader className="min-w-32">Description</TableHeader>
@@ -198,7 +200,9 @@ const Jobs = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">{item?.title || '--'}</TableData>
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('jobs', 'bulkDelete') && 'pl-8')}
+                      >{item?.title || '--'}</TableData>
 
                       <TableData className="text-[#4A4949] text-xs">{item?.qualification || '--'}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.skills || '--'}</TableData>

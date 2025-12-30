@@ -54,7 +54,10 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   const { hasPermission } = useUserPermissionsStore();
 
   const factorsOptions = factors.map((item) => ({ value: item?.id, label: item?.name }));
-  const valuesOptions = values.map((item) => ({ value: item?.id, label: item?.ratingName }));
+  const valuesOptions = values.map((item) => ({
+    value: item?.id?.toString() ?? '',
+    label: item?.ratingName ?? 'Unnamed Rating Value',
+  }));
   const depOptions = department?.map((item) => ({ value: item?.id, label: item?.name }));
   const desOption = designation?.map((item) => ({ value: item.id, label: item?.name }));
 

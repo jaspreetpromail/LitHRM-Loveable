@@ -18,6 +18,7 @@ export interface IRolePermission {
   weight: number;
   description: string;
   viewAsAdmin: boolean;
+  isDefault?: boolean;
   permissions?: IPermission[];
 }
 

@@ -131,8 +131,8 @@ const RatingManagement = () => {
     onDialogChange('addRatings', true);
   };
 
-  const deleteRatings = (item: IRatings) => {
-    onDialogChange('deleteRatings', true, item);
+  const deleteRatings = (id: string) => {
+    onDialogChange('deleteRatings', true, id);
   };
 
   const editRatings = (item: IRatings) => {
@@ -257,7 +257,9 @@ const RatingManagement = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-32">Factors</TableHeader>
+                <TableHeader 
+                className={cn('min-w-32', !hasPermission('departmentRatingFactors', 'bulkDelete') && 'pl-8')}
+                >Factors</TableHeader>
                 <TableHeader className="min-w-32">Values</TableHeader>
                 <TableHeader className="min-w-32">Department</TableHeader>
                 <TableHeader className="min-w-32">Designation</TableHeader>
@@ -286,7 +288,9 @@ const RatingManagement = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('departmentRatingFactors', 'bulkDelete') && 'pl-8')}
+                      >
                         {item?.ratingFactor?.factor?.name || 'N/A'}
                       </TableData>
                       <TableData className="text-[#4A4949] text-xs">

@@ -22,14 +22,17 @@ export interface ILeave {
 export interface ILeaveType {
   id: string;
   name: string;
+  type?: string;
   isWFH: boolean;
+  isShort: boolean;
   isWithoutPay: boolean;
   isAllowedOnNoLeaveDate: boolean;
   isAllowedOnPastDate: boolean;
   multiplyingFactorForLeaveAllowance: number;
   salaryDeductionMultiplier: number;
-  createdAt: string; 
-  updatedAt: string; 
+  createdAt: string;
+  updatedAt: string;
+  organization: string;
   options: string[];
 }
 

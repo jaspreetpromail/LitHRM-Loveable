@@ -2,6 +2,7 @@ import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
@@ -9,7 +10,7 @@ import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useApplicationsStore, useDialogStore, useSidebarStore } from '@/stores';
+import { useApplicationsStore, useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IApplicationsType } from '@/types/applications';
 import cn from '@/utils/cn';
@@ -18,11 +19,10 @@ import { Edit, Paperclip, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
+import Container from '../layouts/container';
 import EntitiesNotFound from '../shared/entities-not-found';
 import AddEditApplications from './components/add-edit-applications';
 import DeleteApplications from './components/delete-applications';
-import Container from '../layouts/container';
-import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 
 const Applications = () => {
   const { onDialogChange, dialogs } = useDialogStore();
@@ -162,7 +162,9 @@ const Applications = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-32">Name</TableHeader>
+                <TableHeader 
+                className={cn('min-w-32', !hasPermission('applications', 'bulkDelete') && 'pl-8')}
+                >Name</TableHeader>
                 <TableHeader className="min-w-40">Email</TableHeader>
                 <TableHeader className="min-w-40">Job Name</TableHeader>
                 <TableHeader className="min-w-40">Applied Date</TableHeader>
@@ -193,7 +195,9 @@ const Applications = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">{item?.candidateName || '--'}</TableData>
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('applications', 'bulkDelete') && 'pl-8')}
+                      >{item?.candidateName || '--'}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.email || '--'}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.job?.title || '--'}</TableData>
                       <TableData className="text-[#4A4949] text-xs flex items-center gap-2">

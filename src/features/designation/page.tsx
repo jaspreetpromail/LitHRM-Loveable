@@ -204,7 +204,9 @@ const Designation = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-32">
+                <TableHeader 
+                className={cn('min-w-32', !hasPermission('designations', 'bulkDelete') && 'pl-8')}
+                >
                   Designation
                 </TableHeader>
                 <TableHeader className="min-w-32">
@@ -237,7 +239,9 @@ const Designation = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">{item?.name}</TableData>
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('designations', 'bulkDelete') && 'pl-8')}
+                      >{item?.name}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.department?.name}</TableData>
 
                       {/* Actions */}
