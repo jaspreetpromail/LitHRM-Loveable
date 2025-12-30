@@ -2,7 +2,7 @@ import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
 import SelectCustomField from '@/components/form/custom-select';
-import DateField from '@/components/form/date-field'; 
+import DateField from '@/components/form/date-field';
 import TextAreaField from '@/components/form/form-text-area';
 import SelectField from '@/components/form/select-field';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -73,10 +73,10 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
   const { entities, setEntities } = useLeaveTypeStore();
   const { hasPermission } = useUserPermissionsStore();
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
-  const [leaveBalance, setLeaveBalance] = useState<any>(null);
-const [loadingBalance, setLoadingBalance] = useState(false);
-const [holidays, setHolidays] = useState<any[]>([]);
-  const [workShifts, setWorkShifts] = useState<any[]>([]);
+  const [leaveBalance, setLeaveBalance] = useState<ILeaveBalance | null>(null);
+  const [loadingBalance, setLoadingBalance] = useState(false);
+  const [holidays, setHolidays] = useState<IHoliday[]>([]);
+  const [workShifts, setWorkShifts] = useState<IWorkShift[]>([]);
   const [selectedProfileId, setSelectedProfileId] = useState<string>('');
 
   const form = useForm<AddLeaveInput>({
@@ -126,8 +126,7 @@ const [holidays, setHolidays] = useState<any[]>([]);
         if (refetch) refetch();
       }
     } catch (error) {
-      toast.error('Failed to submit leave request');
-      console.error('Submit Error:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -150,7 +149,7 @@ const [holidays, setHolidays] = useState<any[]>([]);
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -215,18 +214,6 @@ const [holidays, setHolidays] = useState<any[]>([]);
     append(newDays);
   }, [fromDate, toDate, append, remove, typeOfLeave, form.watch('includeWeekendDays')]);
 
-  // useEffect(() => {
-  //   if (fromDate && toDate) {
-  //     const fromDateObj = new Date(fromDate);
-  //     const toDateObj = new Date(toDate);
-  //     fromDateObj.setHours(0, 0, 0, 0);
-  //     toDateObj.setHours(0, 0, 0, 0);
-  //     if (toDateObj < fromDateObj) {
-  //       form.setValue('toDate', '');
-  //     }
-  //   }
-  // }, [fromDate]);
-
   const empOptions = employeeEntities.map((user) => ({
     value: user.id,
     label: user.fullName!,
@@ -246,7 +233,7 @@ const [holidays, setHolidays] = useState<any[]>([]);
         setEmployeeEntities(response);
       }
     } catch (error) {
-      toast.error('Error fetching employees');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setEmployeesLoading(false);
     }
@@ -300,39 +287,39 @@ const [holidays, setHolidays] = useState<any[]>([]);
         setHolidays(response.items);
       }
     } catch (error) {
-      console.error('Failed to fetch holidays:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
   const fetchWorkShifts = async () => {
-  try {
-    if (!hasPermission('workWeekAndShifts', 'search')) {
-      return;
+    try {
+      if (!hasPermission('workWeekAndShifts', 'search')) {
+        return;
+      }
+      const response = await search<IWorkShift>('workWeekAndShifts', {
+        pageNo: 1,
+        pageSize: 1000,
+        query: {},
+      });
+      if (response?.items) {
+        setWorkShifts(response.items);
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
     }
-    const response = await search<IWorkShift>('workWeekAndShifts', {
-      pageNo: 1,
-      pageSize: 1000,
-      query: {},
-    });
-    if (response?.items) {
-      setWorkShifts(response.items);
+  };
+
+  useEffect(() => {
+    if (dialogs[dialogKey]) {
+      fetchHolidays();
+      fetchWorkShifts();
     }
-  } catch (error) {
-    console.error('Failed to fetch work shifts:', error);
-  }
-};
+  }, [dialogs[dialogKey]]);
 
-useEffect(() => {
-  if (dialogs[dialogKey]) {
-    fetchHolidays();
-    fetchWorkShifts();
-  }
-}, [dialogs[dialogKey]]);
-
- useEffect(() => {
-  const profileId = form.watch('profileId');
-  setSelectedProfileId(profileId || '');
-}, [form.watch('profileId')]);
+  useEffect(() => {
+    const profileId = form.watch('profileId');
+    setSelectedProfileId(profileId || '');
+  }, [form.watch('profileId')]);
 
 
   const isDateDisabled = (date: Date) => {
@@ -392,42 +379,42 @@ useEffect(() => {
   };
 
   const fetchLeaveBalance = async (employeeId: string, leaveTypeId: string) => {
-  if (!employeeId || !leaveTypeId) {
-    setLeaveBalance(null);
-    return;
-  }
-  
-  try {
-    setLoadingBalance(true);
-    const response = await search<ILeaveBalance>('leaveBalances', {
-      pageNo: 1,
-      pageSize: 1,
-      query: {
-        employeeId: employeeId,
-        leaveTypeId: leaveTypeId,
-      },
-    });
-    
-    if (response?.items && response.items.length > 0) {
-      setLeaveBalance(response.items[0]);
+    if (!employeeId || !leaveTypeId) {
+      setLeaveBalance(null);
+      return;
+    }
+
+    try {
+      setLoadingBalance(true);
+      const response = await search<ILeaveBalance>('leaveBalances', {
+        pageNo: 1,
+        pageSize: 1,
+        query: {
+          employeeId: employeeId,
+          leaveTypeId: leaveTypeId,
+        },
+      });
+
+      if (response?.items && response.items.length > 0) {
+        setLeaveBalance(response.items[0]);
+      } else {
+        setLeaveBalance(null);
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+      setLeaveBalance(null);
+    } finally {
+      setLoadingBalance(false);
+    }
+  };
+
+  useEffect(() => {
+    if (profileId && leaveType) {
+      fetchLeaveBalance(profileId, leaveType);
     } else {
       setLeaveBalance(null);
     }
-  } catch (error) {
-    console.error('Failed to fetch leave balance:', error);
-    setLeaveBalance(null);
-  } finally {
-    setLoadingBalance(false);
-  }
-};
-
-useEffect(() => {
-  if (profileId && leaveType) {
-    fetchLeaveBalance(profileId, leaveType);
-  } else {
-    setLeaveBalance(null);
-  }
-}, [profileId, leaveType]);
+  }, [profileId, leaveType]);
 
   return (
     <CustomDialog
@@ -459,22 +446,22 @@ useEffect(() => {
               />
             </div>
             {leaveBalance && (
-                <div className="w-full py-1 px-4 box-shadow shadow-lg rounded-md flex justify-between items-center">
-                  <Typography variant="small" className="text-gray-700">
-                    Leave Balance:
-                  </Typography>
-                  <div className="flex gap-4">
-                    <div className="text-right">
-                      <Typography variant="small" className="text-gray-500">Total</Typography>
-                      <Typography variant="body" className="font-semibold">{leaveBalance.total}</Typography>
-                    </div>
-                    <div className="text-right">
-                      <Typography variant="small" className="text-gray-500">Remaining</Typography>
-                      <Typography variant="body" className="font-semibold text-green-600">
-                        {leaveBalance.remaining}
-                      </Typography>
-                    </div>
+              <div className="w-full py-1 px-4 box-shadow shadow-lg rounded-md flex justify-between items-center">
+                <Typography variant="small" className="text-gray-700">
+                  Leave Balance:
+                </Typography>
+                <div className="flex gap-4">
+                  <div className="text-right">
+                    <Typography variant="small" className="text-gray-500">Total</Typography>
+                    <Typography variant="body" className="font-semibold">{leaveBalance.total}</Typography>
                   </div>
+                  <div className="text-right">
+                    <Typography variant="small" className="text-gray-500">Remaining</Typography>
+                    <Typography variant="body" className="font-semibold text-green-600">
+                      {leaveBalance.remaining}
+                    </Typography>
+                  </div>
+                </div>
               </div>
             )}
 
@@ -484,35 +471,35 @@ useEffect(() => {
               </div>
             )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-                <DateField
-                  isMandatory={true}
-                  formClass="w-full"
-                  name="fromDate"
-                  control={form.control}
-                  label="From"
-                  disabledDates={(date) => isDateDisabled(date)}
-                />
-                <DateField
-                  isMandatory={true}
-                  disabled={typeOfLeave?.name == 'Short leave' ? true : false}
-                  formClass="w-full"
-                  name="toDate"
-                  control={form.control}
-                  label="To"
-                  disabledDates={(date) => {
-                    if (fromDate) {
-                      const fromDateObj = new Date(fromDate);
-                      fromDateObj.setHours(0, 0, 0, 0);
-                      const dateToCheck = new Date(date);
-                      dateToCheck.setHours(0, 0, 0, 0);
-                      if (dateToCheck < fromDateObj) return true;
-                    }
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
+              <DateField
+                isMandatory={true}
+                formClass="w-full"
+                name="fromDate"
+                control={form.control}
+                label="From"
+                disabledDates={(date) => isDateDisabled(date)}
+              />
+              <DateField
+                isMandatory={true}
+                disabled={typeOfLeave?.name == 'Short leave' ? true : false}
+                formClass="w-full"
+                name="toDate"
+                control={form.control}
+                label="To"
+                disabledDates={(date) => {
+                  if (fromDate) {
+                    const fromDateObj = new Date(fromDate);
+                    fromDateObj.setHours(0, 0, 0, 0);
+                    const dateToCheck = new Date(date);
+                    dateToCheck.setHours(0, 0, 0, 0);
+                    if (dateToCheck < fromDateObj) return true;
+                  }
 
-                    return isDateDisabled(date);
-                  }}
-                />
-              </div>
+                  return isDateDisabled(date);
+                }}
+              />
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
               {daysCount > 0 &&
                 fields.map((field, index) => (

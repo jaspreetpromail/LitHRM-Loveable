@@ -206,7 +206,9 @@ const LeaveNoticeRule = () => {
                       />
                     </TableHeader>
                   )}
-                  <TableHeader className="min-w-32">Name</TableHeader>
+                  <TableHeader 
+                  className={cn('min-w-32', !hasPermission('leaveRules', 'bulkDelete') && 'pl-8')}
+                  >Name</TableHeader>
                   <TableHeader className="min-w-32">Leave Types</TableHeader>
                   <TableHeader className="min-w-32">Min Leave Count</TableHeader>
                   <TableHeader className="min-w-32">Max Leave Count</TableHeader>
@@ -238,7 +240,9 @@ const LeaveNoticeRule = () => {
                             />
                           </TableData>
                         )}
-                        <TableData className="text-[#4A4949] text-xs">
+                        <TableData 
+                        className={cn('text-[#4A4949] text-xs', !hasPermission('leaveRules', 'bulkDelete') && 'pl-8')}
+                        >
                           <Typography variant="table">{item?.name}</Typography>
                         </TableData>
 
@@ -322,7 +326,9 @@ const LeaveNoticeRule = () => {
                       />
                     </TableHeader>
                   )}
-                  <TableHeader className="min-w-20">Name</TableHeader>
+                  <TableHeader 
+                  className={cn('min-w-20', !hasPermission('leaveRules', 'bulkDelete') && 'pl-8')}
+                  >Name</TableHeader>
                   <TableHeader className="min-w-32">Leave Types</TableHeader>
                   <TableHeader className="min-w-32">Min Leave Count</TableHeader>
                   <TableHeader className="min-w-32">Max Leave Count</TableHeader>
@@ -356,7 +362,9 @@ const LeaveNoticeRule = () => {
                             />
                           </TableData>
                         )}
-                        <TableData className="text-[#4A4949] text-xs">{item?.name}</TableData>
+                        <TableData 
+                        className={cn('text-[#4A4949] text-xs', !hasPermission('leaveRules', 'bulkDelete') && 'pl-8')}
+                        >{item?.name}</TableData>
 
                         <TableData className="text-[#4A4949] text-xs">
                           <div className="grid grid-cols-1 gap-1">

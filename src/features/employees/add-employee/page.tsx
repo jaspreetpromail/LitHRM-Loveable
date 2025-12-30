@@ -116,6 +116,14 @@ const AddEmployee = () => {
     setLoading(true);
     const response = await get<IEmployee>('profiles', { id });
     if (response) {
+      const normalizedCustomFields = Array.isArray(response?.customFields)
+        ? response?.customFields
+        : response?.customFields
+          ? Object.entries(response.customFields).map(([label, description]) => ({
+              label,
+              description,
+            }))
+          : [];
       completeStep(EmployeeFormSteps.PersonalInfo);
       delayedSwitchCase(EmployeeFormSteps.PersonalInfo);
       setFormData({
@@ -147,10 +155,11 @@ const AddEmployee = () => {
           panNumber: response?.panNumber,
           esiNumber: response?.esiAccount,
           pfNo: response?.pfAccount,
+          customFields: normalizedCustomFields,
         },
         salary: {
           grossSalary: response?.salaryInformation?.grossSalary,
-          salaryStructure: response?.salaryInformation?.salaryStructure?.id,
+          salaryStructure: response?.salaryInformation?.salaryStructure,
           components: response?.salaryInformation?.components,
         },
       });

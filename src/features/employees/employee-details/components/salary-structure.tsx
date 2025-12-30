@@ -29,7 +29,7 @@ const SalaryStructure: React.FC<SalaryStructureProps> = ({ dialogKey, refetch })
   const { entities, filters, setEntities } = useSalaryStructureStore();
   const { onDialogChange } = useDialogStore();
   const { id } = useParams();
-    const { hasPermission, setPermissions } = useUserPermissionsStore();
+    const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm<SalaryStructureDetailsInput>({
     resolver: zodResolver(Schema),
@@ -69,7 +69,6 @@ const SalaryStructure: React.FC<SalaryStructureProps> = ({ dialogKey, refetch })
   };
 
   const submitHandler: SubmitHandler<SalaryStructureDetailsInput> = async (value) => {
-    console.log(value);
     try {
        if (!hasPermission('salaryStructureTypes', 'search')) {
         return;

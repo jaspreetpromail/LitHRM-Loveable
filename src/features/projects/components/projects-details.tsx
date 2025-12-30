@@ -16,9 +16,9 @@ import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { getById, search } from '@/http/generic-api';
-import { useCardsStore, useDialogStore, useSidebarStore, useTaskStore } from '@/stores';
+import { useCardsStore, useDialogStore, useTaskStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { ICardList, IProject } from '@/types/project';
+import { ICardList, IProject, ITask } from '@/types/project';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { Fragment, useEffect, useState } from 'react';
@@ -54,10 +54,6 @@ const ProjectsDetails = () => {
   const { hasPermission } = useUserPermissionsStore();
 
   const multiSelect = useMultiSelect(projectTasks);
-
-  // const deleteSelectedItems = () => {
-  //   if (!multiSelect.selectedCount) return;
-  // };
 
   const actionToggle = (value: string) => {
     setAction(value);
@@ -107,7 +103,7 @@ const ProjectsDetails = () => {
         return;
       }
       setLoading(loading ?? true);
-      const response = await search('projectTasks', {
+      const response = await search<ITask>('projectTasks', {
         pageNo,
         pageSize,
         query: { projectId, ...filters },
@@ -326,7 +322,9 @@ const ProjectsDetails = () => {
                         />
                       </TableHeader>
                     )}
-                    <TableHeader className="min-w-20"> Task Name</TableHeader>
+                    <TableHeader 
+                    className={cn('min-w-20', !hasPermission('projectTasks', 'bulkDelete') && 'pl-8')}
+                    > Task Name</TableHeader>
                     <TableHeader className="min-w-32">Priority</TableHeader>
                     <TableHeader className="min-w-32">Status</TableHeader>
                     <TableHeader className="min-w-32">Category</TableHeader>
@@ -358,7 +356,10 @@ const ProjectsDetails = () => {
                               />
                             </TableData>
                           )}
-                          <TableData className="text-[#4A4949] text-xs">{task?.name || '--'}</TableData>
+                          <TableData 
+                          className={cn('text-[#4A4949] text-xs', !hasPermission('projectTasks', 'bulkDelete') && 'pl-8')}
+                          >
+                            {task?.name || '--'}</TableData>
                           <TableData className="text-[#4A4949] text-xs">{task?.priority || '--'}</TableData>
                           <TableData className="text-[#4A4949] text-xs">{task?.status || '--'}</TableData>
                           <TableData className="text-[#4A4949] text-xs">{task?.category || '--'}</TableData>
@@ -375,14 +376,17 @@ const ProjectsDetails = () => {
                           <TableData className="text-[#4A4949] text-xs">
                             <div
                               className={`py-1 rounded-lg ${
-                                isPastDate(task?.dueDate) ? 'bg-red-200' : 'border-transparent'
+                                task?.dueDate && isPastDate(task.dueDate) ? 'bg-red-200' : 'border-transparent'
                               }`}
                             >
-                              <div className="flex gap-2">
+                              <div className="flex gap-2 items-center justify-center">
                                 {task?.dueDate && (
                                   <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                                 )}
-                                <Typography variant="table" className={isPastDate(task?.dueDate) ? 'text-red-600' : ''}>
+                                <Typography
+                                  variant="table"
+                                  className={task?.dueDate && isPastDate(task.dueDate) ? 'text-red-600' : ''}
+                                >
                                   {task?.dueDate ? dateUtil(task.dueDate).format('dd-MM-yyyy') : '--'}
                                 </Typography>
                               </div>

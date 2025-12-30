@@ -137,7 +137,9 @@ const WorkShift = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-20">Department</TableHeader>
+                <TableHeader 
+                className={cn('min-w-20', !hasPermission('workWeekAndShifts', 'bulkDelete') && 'pl-8')}
+                >Department</TableHeader>
                 <TableHeader className="min-w-32">Start Time</TableHeader>
                 <TableHeader className="min-w-32">End Time</TableHeader>
                 <TableHeader className="min-w-20">Mon</TableHeader>
@@ -172,7 +174,9 @@ const WorkShift = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('workWeekAndShifts', 'bulkDelete') && 'pl-8')}
+                      >
                         {item.isDefault ? 'All' : item.department?.name}
                       </TableData>
                       <TableData className="text-[#4A4949] text-xs">{item.startTime}</TableData>

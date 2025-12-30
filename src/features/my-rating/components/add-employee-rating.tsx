@@ -109,7 +109,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
       if (refetch) refetch();
       onDialogChange(dialogKey, false);
     } catch (error) {
-      toast.error('Error while assigning rating');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setRequestLoading(false);
     }
@@ -138,7 +138,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
         setEmployeeEntities(response);
       }
     } catch (error) {
-      toast.error('Error fetching employees');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setEmployeesLoading(false);
     }
@@ -157,7 +157,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
         setEntities(response);
       }
     } catch (error) {
-      toast.error('Unable to find Factors');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setFactorLoading(false);
     }

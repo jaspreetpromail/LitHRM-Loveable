@@ -20,7 +20,7 @@ export interface ISubscription {
   expireBy?: Date;
   hasScheduledChanges?: boolean;
   chargeAt?: Date;
-  notes?: Record<string, any>;
+  notes?: Record<string, string>;
   pausedAt?: Date;
   resumedAt?: Date;
   canceledAt?: Date;
@@ -37,7 +37,7 @@ export interface PlanPurchaseRequest {
   billingPeriod: string;
 }
 
-export interface VerifyPaymentRequest {
+export interface IVerifyPaymentRequest {
   razorpaySubscriptionId: string;
   razorpayPaymentId: string;
   razorpaySignature: string;

@@ -190,7 +190,9 @@ const AdminMyRating = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-20">Employee</TableHeader>
+                <TableHeader 
+                className={cn('min-w-20', !hasPermission('assignedRatings', 'bulkDelete') && 'pl-8')}
+                >Employee</TableHeader>
                 <TableHeader className="min-w-32">Designation</TableHeader>
                 <TableHeader className="min-w-32">Current Rating</TableHeader>
                 <TableHeader className="min-w-32">Comments</TableHeader>
@@ -223,7 +225,9 @@ const AdminMyRating = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('assignedRatings', 'bulkDelete') && 'pl-8')}
+                      >
                         <div className="flex gap-3 items-center">
                           <AppAvatar src={item?.ratingTo?.imgUrl} name={item?.ratingTo?.fullName} />
                           <div className="flex flex-col w-max">

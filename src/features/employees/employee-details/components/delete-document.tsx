@@ -24,7 +24,7 @@ const DeleteDocument: React.FC<DeleteDocumentProps> = ({ dialogKey, refetch }) =
         if (refetch) refetch();
       }
     } catch (error) {
-      toast.error('Unable to delete leave rules');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

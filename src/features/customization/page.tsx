@@ -10,7 +10,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import Header, { HeaderPageTitle } from '../shared/header';
-import Favicon from './components/favicon';
+import Favicon, { FaviconHandle } from './components/favicon';
 import LoginPageLogo from './components/login-page-logo';
 import SidebarLogo from './components/sidebar-logo';
 
@@ -43,7 +43,7 @@ const Customization = () => {
   const [buttonTextHoverColor, setButtonTextHoverColor] = useState('#FFFFFF');
   const [loading, setLoading] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const faviconRef = useRef<any>(null);
+  const faviconRef = useRef<FaviconHandle | null>(null);
 
   const methods = useForm({
     defaultValues: {
@@ -72,7 +72,6 @@ const Customization = () => {
     buttonHover: string,
     buttonTextHover: string,
   ) => {
-    console.log('Applying tabsTextColor:', tabsText);
     document.documentElement.style.setProperty('--primary-color', primary);
     document.documentElement.style.setProperty('--sidebar-color', sidebar);
     document.documentElement.style.setProperty('--tabs-color', tabs);
@@ -99,7 +98,6 @@ const Customization = () => {
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const newColor = event.target.value;
-    console.log(`Color change for ${colorType}:`, newColor);
 
     setValue(colorType, newColor);
 
@@ -266,9 +264,7 @@ const Customization = () => {
       sidebarFiles.forEach((file) => formData.append('sideBarLogo', file));
       loginPageFiles.forEach((file) => formData.append('loginPageLogo', file));
 
-      console.log('Submitting FormData:', { tabsTextColor });
-
-      const response = await upload<any, CustomizationResponse>('customizations', formData);
+      const response = await upload<FormData, CustomizationResponse>('customizations', formData);
       if (response) {
         const newPrimary = response.primaryColor || primaryColor;
         const newSidebar = response.sidebarColor || sidebarColor;
@@ -341,7 +337,6 @@ const Customization = () => {
         toast.error('No response from server. Changes may not have saved.');
       }
     } catch (error: any) {
-      console.error('Submit Error:', error);
       toast.error(error.message || 'Failed to save customizations. Please try again.');
     } finally {
       setLoading(false);
@@ -395,7 +390,6 @@ const Customization = () => {
     setValue('buttonHoverColor', newButtonHover);
     setValue('buttonTextHoverColor', newButtonTextHover);
 
-    console.log('Setting form value for tabsTextColor:', newTabsText);
     applyColors(
       newPrimary,
       newSidebar,

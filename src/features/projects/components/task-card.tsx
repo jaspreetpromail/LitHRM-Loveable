@@ -90,19 +90,23 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
     if (!task) {
       return;
     }
+    const fromCardId = task?.cardList?.id;
+    if (!fromCardId) {
+      return;
+    }
     try {
       await create<DragAndDrop, any>(
         'projectTasks',
-        { projectTaskId: taskId, fromCardId: task?.cardList?.id, toCardId: card.id },
+        { projectTaskId: taskId, fromCardId, toCardId: card.id },
         'dragAndDrop',
       );
-      updateEntity(taskId, { cardList: card });
+      updateEntity(taskId, { ...task, cardList: { id: card.id } });
       toast.success('Task updated successfully.');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     }
   };
-
+   
   const form = useForm<TaskDetailsInput>({
     resolver: zodResolver(Schema),
     defaultValues: {

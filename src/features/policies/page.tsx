@@ -1,6 +1,7 @@
 import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
@@ -9,7 +10,7 @@ import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useAuthStore, useDialogStore, usePoliciesStore, useSidebarStore } from '@/stores';
+import { useDialogStore, usePoliciesStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IPolicy } from '@/types/policies';
 import cn from '@/utils/cn';
@@ -19,14 +20,10 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
-import DeletePolicy from './components/delete-policy';
 import Container from '../layouts/container';
-import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
+import DeletePolicy from './components/delete-policy';
 
 const AdminPolicies: React.FC = () => {
-  const { expanded } = useSidebarStore();
-  const user = useAuthStore((store) => store.user);
-  const role = user?.role?.code;
   const { onDialogChange, dialogs } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
@@ -135,7 +132,9 @@ const AdminPolicies: React.FC = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-40">Name</TableHeader>
+                <TableHeader 
+                className={cn('min-w-40', !hasPermission('policies', 'bulkDelete') && 'pl-8')}
+                >Name</TableHeader>
                 <TableHeader className="min-w-40">Created At</TableHeader>
                 <TableHeader className="min-w-40">Updated At</TableHeader>
                 {showActionColumn && <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">
@@ -165,7 +164,9 @@ const AdminPolicies: React.FC = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('policies', 'bulkDelete') && 'pl-8')}
+                      >
                         {item.name}
                       </TableData>
 

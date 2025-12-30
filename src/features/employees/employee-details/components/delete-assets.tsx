@@ -26,7 +26,7 @@ const UnassignedAssets: React.FC<UnassignedAssetsProps> = ({ dialogKey, refetch 
         toast.success('Asset removed successfully');
       }
     } catch (error) {
-      toast.error('Unable to remove asset');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

@@ -155,7 +155,9 @@ const ReferenceCode = () => {
                   <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                 </TableHeader>
                 {/* )} */}
-                <TableHeader className="min-w-32">RefNo</TableHeader>
+                <TableHeader 
+                className={cn('min-w-32', !hasPermission('referenceCodes', 'bulkDelete') && 'pl-8')}
+                >RefNo</TableHeader>
                 <TableHeader className="min-w-32">Purpose</TableHeader>
                 <TableHeader className="min-w-32">Is Used</TableHeader>
                 <TableHeader className="min-w-32">Created At</TableHeader>
@@ -186,7 +188,9 @@ const ReferenceCode = () => {
                         />
                       </TableData>
                       {/* )}  */}
-                      <TableData className="text-[#4A4949] text-xs">{item?.refNo}</TableData>
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('referenceCodes', 'bulkDelete') && 'pl-8')}
+                      >{item?.refNo}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.purpose}</TableData>
 
                       {/* Monthly */}

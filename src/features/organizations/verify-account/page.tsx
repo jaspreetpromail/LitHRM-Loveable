@@ -66,8 +66,8 @@ const VerifyAccount = () => {
       setCountdown(30);
       setCanResend(false);
       setValue('otp', '');
-    } catch (error: any) {
-      console.error('Failed to resend OTP:', error);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 

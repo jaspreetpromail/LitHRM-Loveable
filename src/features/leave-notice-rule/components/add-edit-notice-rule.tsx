@@ -69,7 +69,7 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
         setEntities(response);
       }
     } catch (error) {
-      toast.error('Unable to get leave types');
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -106,7 +106,7 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
         }
       }
     } catch (error) {
-      toast.error('Unable to save notice rule');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

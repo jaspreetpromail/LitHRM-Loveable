@@ -8,6 +8,7 @@ import { create, search } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useEmployeeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IEmployee } from '@/types/employee';
+import { ISalary } from '@/types/salary';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -84,13 +85,13 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
 
     try {
       setLoading(true);
-      const response = await create<IAddSalary, any>('salaries/generate/multiple', payload);
+      const response = await create<IAddSalary, ISalary>('salaries/generate/multiple', payload);
       if (response) {
         refetch();
         onDialogChange(dialogKey, false);
       }
     } catch (error) {
-      console.log(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

@@ -53,6 +53,16 @@ const SetPassword = () => {
       password: values,
     });
 
+    const normalizedSalary = salary
+      ? {
+          ...salary,
+          salaryStructure:
+            typeof salary.salaryStructure === 'object'
+              ? salary.salaryStructure?.id
+              : salary.salaryStructure,
+        }
+      : undefined;
+
     const payload = {
       user: {
         fullName: personalInfo?.fullName,
@@ -76,12 +86,13 @@ const SetPassword = () => {
           highestEducation: personalInfo?.highestEducation,
           maritalStatus: personalInfo?.maritalStatus,
           permanentAddress: personalInfo?.permanentAddress,
+          customFields: taxInfo?.customFields,
         }),
         ...(Object.keys(removeEmptyKeysValues(officialInfo as IOfficialInfo)).length > 0 && {
           ...removeEmptyKeysValues(officialInfo as IOfficialInfo),
         }),
         salaryInformation: {
-          ...removeEmptyKeysValues(salary as ISalaryInformation),
+          ...removeEmptyKeysValues(normalizedSalary as ISalaryInformation),
         },
         organization: user?.organization?.id,
       },

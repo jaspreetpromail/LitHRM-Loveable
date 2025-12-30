@@ -47,49 +47,49 @@ const LeaveDetails = () => {
   });
 
   const onSubmit: SubmitHandler<LeaveDetailsInput> = async (values) => {
-  try {
-    setFormData({ leaveDetails: values });
-    completeStep(EmployeeFormSteps.LeaveDetails);
+    try {
+      setFormData({ leaveDetails: values });
+      completeStep(EmployeeFormSteps.LeaveDetails);
 
-    const payload = {
-      user: {
-        fullName: personalInfo?.fullName,
-        phone: personalInfo?.phone,
-        email: personalInfo?.email,
-        authMethod: 'email',
-        password: password?.password,
-      },
-      profile: {
-        ...removeEmptyKeysValues({
-          imgUrl: personalInfo?.imgUrl,
-          dob: personalInfo?.dob,
-          address: personalInfo?.address,
-          bloodGroup: personalInfo?.bloodGroup,
-          panNumber: taxInfo?.panNumber,
-          aadharNumber: taxInfo?.aadharNumber,
-          esiAccount: taxInfo?.esiNumber,
-          pfAccount: taxInfo?.pfNo,
-        }),
-        ...officialInfo,
+      const payload = {
+        user: {
+          fullName: personalInfo?.fullName,
+          phone: personalInfo?.phone,
+          email: personalInfo?.email,
+          authMethod: 'email',
+          password: password?.password,
+        },
+        profile: {
+          ...removeEmptyKeysValues({
+            imgUrl: personalInfo?.imgUrl,
+            dob: personalInfo?.dob,
+            address: personalInfo?.address,
+            bloodGroup: personalInfo?.bloodGroup,
+            panNumber: taxInfo?.panNumber,
+            aadharNumber: taxInfo?.aadharNumber,
+            esiAccount: taxInfo?.esiNumber,
+            pfAccount: taxInfo?.pfNo,
+          }),
+          ...officialInfo,
 
-        ...(Object.keys(removeEmptyKeysValues(salary as ISalaryInformation)).length > 0 && {
-          salaryInformation: removeEmptyKeysValues(salary as ISalaryInformation),
-        }),
+          ...(Object.keys(removeEmptyKeysValues(salary as ISalaryInformation)).length > 0 && {
+            salaryInformation: removeEmptyKeysValues(salary as ISalaryInformation),
+          }),
 
-        ...(Object.keys(removeEmptyKeysValues(values as ILeaveDetails)).length > 0 && {
-          leaveDetails: removeEmptyKeysValues(values as ILeaveDetails),
-        }),
-      },
-    };
+          ...(Object.keys(removeEmptyKeysValues(values as ILeaveDetails)).length > 0 && {
+            leaveDetails: removeEmptyKeysValues(values as ILeaveDetails),
+          }),
+        },
+      };
 
-    await create<IAddEmployee, IEmployee>('users', payload);
-  } catch (error) {
+      await create<IAddEmployee, IEmployee>('users', payload);
+    } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
-  } finally {
-    reset();
-    navigate(Paths.EMPLOYEES);
-  }
-};
+    } finally {
+      reset();
+      navigate(Paths.EMPLOYEES);
+    }
+  };
 
   return (
     <Form {...form}>

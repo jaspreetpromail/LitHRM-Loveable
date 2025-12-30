@@ -25,7 +25,6 @@ interface AddEditMaxRuleProps {
   fetchAgain: () => void;
 }
 
-// Zod Schema
 const Schema = z.object({
   name: z.string().min(1, 'Name is required'),
   leaveTypes: z.array(z.string().min(1, 'leave type is required')),
@@ -77,7 +76,7 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
         setEntities(response);
       }
     } catch (error) {
-      toast.error('Unable to get leave types');
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -116,7 +115,7 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
         }
       }
     } catch (error) {
-      toast.error('Unable to save notice rule');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

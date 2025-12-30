@@ -69,11 +69,18 @@ export interface IEmployee {
   highestEducation?: string;
   permanentAddress?: string;
   organization?: string;
-  salaryStructure?: any;
+  salaryStructure?: ISalaryStructure;
   email?: string;
   esiNumber?: string;
   img?: string;
   relievingDate?: string;
+  customFields?:
+    | {
+        label: string;
+        description?: string;
+        value?: string;
+      }[]
+    | Record<string, string>;
 }
 export interface IUpdate {
   userId?: string;
@@ -201,11 +208,12 @@ export interface ITaxInformation {
   pfNo?: string | null;
   aadharNumber?: string | null;
   panNumber?: string;
-  customFields?: {
-    label: string;
-    description?: string;
-    value?: string;
-  }[];
+  customFields?:
+    | {
+        label: string;
+        description?: string;
+      }[]
+    | Record<string, string>;
 }
 
 export interface ISetPassword {
@@ -218,9 +226,10 @@ export interface ISSalaryInformation {
   components?: ISalaryComponent[];
   salaryStructure?: ISalaryStructure;
 }
+
 export interface ISalaryInformation {
   grossSalary?: string | number;
-  salaryStructure?: string;
+  salaryStructure?: ISalaryStructure;
   components?: ISalaryComponent[];
 }
 
@@ -335,6 +344,14 @@ export interface Role {
   description: string;
   viewAsAdmin: boolean;
   permissions?: [];
+}
+
+export interface IAssignRole {
+  roleId: string;
+}
+
+export interface IUpdateRole {
+  message?: string;
 }
 
 export interface User {

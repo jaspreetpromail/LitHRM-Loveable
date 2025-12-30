@@ -164,7 +164,9 @@ const Department = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-32">
+                <TableHeader 
+                className={cn('min-w-32', !hasPermission('departments', 'bulkDelete') && 'pl-8')}
+                >
                   Department Name
                 </TableHeader>
                 {showActionColumn && <TableHeader className="min-w-32 sticky right-0 text-end pr-8 bg-white">
@@ -194,7 +196,9 @@ const Department = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">{item?.name}</TableData>
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('departments', 'bulkDelete') && 'pl-8')}
+                      >{item?.name}</TableData>
 
                       {/* Actions */}
                          { showActionColumn && (

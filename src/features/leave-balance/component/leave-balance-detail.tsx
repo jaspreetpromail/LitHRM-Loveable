@@ -5,6 +5,7 @@ import { get } from '@/http/generic-api';
 import { useDialogStore, useLeaveBalanceStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 
 interface LeaveBalanceDetailsProps {
   dialogKey?: string;
@@ -52,7 +53,7 @@ const LeaveBalanceDetail: React.FC<LeaveBalanceDetailsProps> = ({ dialogKey = 'l
         setLeaveLogs(response.items);
       }
     } catch (error) {
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

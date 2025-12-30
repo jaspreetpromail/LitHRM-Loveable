@@ -13,7 +13,7 @@ import { useEffect, useState } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
-import { CURRENCY_OPTIONS } from '@/constants/select-options';
+import { CURRENCY_OPTIONS, PLAN_TYPE_OPTIONS } from '@/constants/select-options';
 import { Typography } from '@/components/common/typography';
 
 interface AddEditPlanProps {
@@ -24,12 +24,9 @@ interface AddEditPlanProps {
 const Schema = z.object({
   id: z.string().optional(),
   name: z.string().min(1, 'Plan is required'),
-  monthlyPrice: z.number().min(0, 'Monthly price cannot be negative'),
+  price: z.number().min(0, 'price cannot be negative'),
   currency: z.enum(['USD', 'INR'], { message: 'Currency is required' }),
-  yearlyDiscountPercent: z
-    .number()
-    .min(0, 'Yearly discount must be at least 0')
-    .max(100, 'Yearly discount cannot exceed 100'),
+  type: z.enum(['monthly', 'yearly'], { message: 'Plan type is required' }),
   employeeCount: z.number().min(0, 'Employee count must be at least 0'),
   gstPercent: z.number().min(0, 'gst Percent must be at least 0').max(100, 'gstPercent cannot exceed 100'),
   storageCapacityGB: z.number().min(0, 'Storage capacity must be at least 0'),
@@ -51,9 +48,9 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
     resolver: zodResolver(Schema),
     defaultValues: {
       name: '',
-      monthlyPrice: 0,
+      price: 0,
       currency: 'INR',
-      yearlyDiscountPercent: 0,
+      type: 'monthly',
       employeeCount: 0,
       gstPercent: 0,
       storageCapacityGB: 0,
@@ -67,9 +64,9 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
   const onSubmit: SubmitHandler<PlansDetailsInput> = async (values) => {
     const payload = {
       name: values.name,
-      monthlyPrice: values.monthlyPrice,
+      price: values.price,
       currency: values.currency,
-      yearlyDiscountPercent: values.yearlyDiscountPercent || 0,
+      type: values.type,
       employeeCount: values.employeeCount,
       gstPercent: values.gstPercent || 0,
       // platformFee: values.platformFee || 0,
@@ -105,8 +102,8 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
   const fillForm = (data: any) => {
     form.reset({
       name: data.name ?? '',
-      monthlyPrice: data.monthlyPrice ?? 0,
-      yearlyDiscountPercent: data.yearlyDiscountPercent ?? 0,
+      price: data.price ?? 0,
+      type: data.type ?? 'monthly',
       employeeCount: data.employeeCount ?? 0,
       gstPercent: data.priceBreakdown?.gstPercent ?? data.gstPercent ?? 0,
       storageCapacityGB: data.storageCapacityGB ?? 0,
@@ -133,8 +130,7 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
 
   useEffect(() => {
     if (isFreePlan) {
-      form.setValue('monthlyPrice', 0);
-      form.setValue('yearlyDiscountPercent', 0);
+      form.setValue('price', 0);
       form.setValue('gstPercent', 0);
       // form.setValue('platformFee', 0);
     }
@@ -164,6 +160,26 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
             )}
           />
           <SelectField
+                name="type"
+                label="Plan Type"
+                placeholder="Select Plan Type"
+                isMandatory
+                control={form.control}
+                options={PLAN_TYPE_OPTIONS}
+              />
+
+               <TextField
+                name="price"
+                label="Price"
+                placeholder="Enter price"
+                isMandatory
+                control={form.control}
+                type="number"
+                min={0}
+                step="0.01"
+              />
+
+          <SelectField
                 name="currency"
                 label="Currency"
                 placeholder="Select currency"
@@ -171,33 +187,6 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
                 control={form.control}
                 options={CURRENCY_OPTIONS}
               />
-
-          {!isFreePlan && (
-            <>
-              <TextField
-                name="monthlyPrice"
-                label="Monthly Price"
-                placeholder="Enter Monthly price"
-                isMandatory
-                control={form.control}
-                type="number"
-                min={0}
-                step="0.01"
-              />
-
-              <TextField
-                name="yearlyDiscountPercent"
-                label="Yearly Discount (%)"
-                placeholder="Enter yearly discount"
-                isMandatory
-                control={form.control}
-                type="number"
-                min={0}
-                max={100}
-                step="0.01"
-              />
-            </>
-          )}
           <TextField
             name="employeeCount"
             label="Employee Count"

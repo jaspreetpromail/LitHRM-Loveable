@@ -63,7 +63,6 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
       if (!hasPermission('attendances', 'create')) {
         return;
       }
-      console.log(values.startTime);
       if (!values.date) throw new Error('Invalid date');
 
       const formattedDate = dateUtil(values.date).format('yyyy-MM-dd');

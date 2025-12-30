@@ -43,7 +43,7 @@ const Assets = ({ id }: { id: string }) => {
       });
       if (response) setEntities(response);
     } catch (error) {
-      toast.error('Unable get Employee');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
