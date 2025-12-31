@@ -22,6 +22,7 @@ export interface IOrganizationPlan {
   createdAt?: string;
   updatedAt?: string;
   isFree?: boolean;
+  isActive?: boolean;
 }
 
 interface PricingBreakdown {

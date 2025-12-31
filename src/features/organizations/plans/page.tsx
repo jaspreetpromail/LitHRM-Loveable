@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Paths } from '@/constants';
 import { useRouteNavigator } from '@/hooks';
-import { create, get, search } from '@/http/generic-api';
+import { create, search } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { User } from '@/types/employee';
@@ -21,7 +21,6 @@ const Plans = () => {
   const [validity, setValidity] = useState<'monthly' | 'yearly'>('monthly');
   const [plans, setPlans] = useState<IOrganizationPlan[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
-  const [activePlanId, setActivePlanId] = useState<string | null>(null);
   const store = useAuthStore();
   const { reset } = useUserPermissionsStore();
   const [isPurchasing, setIsPurchasing] = useState<boolean>(false);
@@ -41,18 +40,6 @@ const Plans = () => {
       toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
-    }
-  };
-
-  const fetchActivePlan = async () => {
-    if (!user?.organization?.id) return;
-    try {
-      const response = await get<IOrganizationPlan | IOrganizationPlan[]>(`/plans/get/activePlans/${user.organization.id}`);
-      const activePlan = Array.isArray(response) ? response[0] : response;
-      setActivePlanId(activePlan?.id ?? null);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
-      setActivePlanId(null);
     }
   };
 
@@ -91,7 +78,6 @@ const Plans = () => {
 
   useEffect(() => {
     fetchPlans();
-    fetchActivePlan();
   }, [user?.organization?.id]);
 
   return (
@@ -157,7 +143,7 @@ const Plans = () => {
                       <div className="mt-2 space-y-2">
                         <Typography variant="h2" className="text-3xl font-bold text-gray-900">
                           {plan?.currencyDetail?.currencySymbol}
-                          {plan?.price || '--'}
+                          {plan?.price || '0'}
                         </Typography>
                         {!plan.isFree && (
                           <Typography variant="body-small" className="text-sm text-gray-500">
@@ -180,26 +166,21 @@ const Plans = () => {
                     </div>
 
                     <LoadingButton
-                      isLoading={!activePlanId && loading}
-                      disabled={activePlanId === plan.id}
+                      isLoading={!plan.isActive && isPurchasing}
+                      disabled={plan.isActive || isPurchasing}
                       className={`mt-4 w-full rounded-lg px-4 py-4 text-center text-sm font-medium ${
-                        activePlanId === plan.id
+                        plan.isActive
                           ? 'bg-green-500 text-white cursor-not-allowed'
-                          : 'bg-gray-100 text-gray-700 hover:bg-primary hover:text-white'
+                          : 'bg-gray-100 text-gray-700 hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500'
                       }`}
-                      onClick={async () => {
-                        if (activePlanId === plan.id) {
-                          return;
-                        }
-                        if (plan.isFree) {
-                          await fetchSubscriptions(plan);
+                      onClick={async () => { if (plan.isFree) { await fetchSubscriptions(plan);
                           return;
                         }
                         const route = Paths.BUY_PLAN.replace(':id', plan.id);
                         goToRouteWithQueryParams(route, { validity });
                       }}
                     >
-                      {activePlanId === plan.id ? 'Active Plan' : 'Choose Plan'}
+                      {plan.isActive ? 'Active Plan' : 'Choose Plan'}
                     </LoadingButton>
                   </div>
                 </div>
