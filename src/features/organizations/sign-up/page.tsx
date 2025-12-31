@@ -76,6 +76,33 @@ const SignUp = () => {
       toast.error(error instanceof Error ? error.message : String(error));
     }
   };
+  
+  
+  const API_URL = import.meta.env.VITE_API_URL;
+
+  const getHostNameFromApiUrl = () => {
+  try {
+    const url = new URL(API_URL);
+    const hostParts = url.hostname.split('.'); 
+
+    if (hostParts[0] === 'app') {
+      hostParts.shift();
+    }
+
+    return hostParts[0]; 
+  } catch {
+    return '';
+  }
+};
+
+useEffect(() => {
+  const hostFromUrl = getHostNameFromApiUrl();
+
+  if (hostFromUrl) {
+    form.setValue('hostName', hostFromUrl);
+  }
+}, [form]);
+
 
   return (
     <Fragment>

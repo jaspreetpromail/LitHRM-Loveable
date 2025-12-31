@@ -88,7 +88,7 @@ const Plans = () => {
             <LogOut className="mr-2 h-4 w-4" />
             {loading ? 'Logging out...' : 'Logout'}
           </Button>
-        </div>
+        </div> 
 
         <div className="text-center mb-12 flex flex-col items-center">
           <Typography variant="h2" className="font-semibold text-gray-900">
@@ -103,13 +103,13 @@ const Plans = () => {
               <TabsList className="flex rounded-full bg-gray-100 p-1 shadow-sm">
                 <TabsTrigger
                   value="monthly"
-                  className="rounded-full px-6 py-2 text-sm text-gray-600 data-[state=active]:bg-white data-[state=active]:text-primary"
+                  className="rounded-full px-6 py-2 text-sm text-gray-600 data-[state=active]:bg-white data-[state=active]:text-[var(--primary-color)]"
                 >
                   Monthly Plans
                 </TabsTrigger>
                 <TabsTrigger
                   value="yearly"
-                  className="rounded-full px-6 py-2 text-sm text-gray-600 data-[state=active]:bg-white data-[state=active]:text-primary"
+                  className="rounded-full px-6 py-2 text-sm text-gray-600 data-[state=active]:bg-white data-[state=active]:text-[var(--primary-color)]"
                 >
                   Yearly Plans
                 </TabsTrigger>
@@ -171,7 +171,7 @@ const Plans = () => {
                       className={`mt-4 w-full rounded-lg px-4 py-4 text-center text-sm font-medium ${
                         plan.isActive
                           ? 'bg-green-500 text-white cursor-not-allowed'
-                          : 'bg-gray-100 text-gray-700 hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500'
+                          : 'bg-gray-100 text-gray-700 hover:bg-[var(--button-hover-color)] hover:text-[var(--button-text-hover-color)] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500'
                       }`}
                       onClick={async () => { if (plan.isFree) { await fetchSubscriptions(plan);
                           return;
