@@ -310,7 +310,7 @@ const AdminLeaves = () => {
                     />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">Action</TableHeader>
+                <TableHeader className="min-w-32 text-end pr-8 ">Action</TableHeader>
               </TableRow>
             </TableHead>
 
@@ -431,7 +431,7 @@ const AdminLeaves = () => {
                       )}
 
                       {action === 'pending' && (
-                        <TableData className="text-[#4A4949] text-xs flex items-end justify-end pr-10 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                        <TableData className="text-[#4A4949] text-xs flex items-end justify-end pr-10">
                           <DropdownMenu>
                             <DropdownMenuTrigger className="focus:outline-none">
                               <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
@@ -491,7 +491,7 @@ const AdminLeaves = () => {
                         </TableData>
                       )}
                       {action === 'actioned' && (
-                        <TableData className="text-[#4A4949] text-xs flex items-end justify-end pr-10 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                        <TableData className="text-[#4A4949] text-xs flex items-end justify-end pr-10">
                           <DropdownMenu>
                             <DropdownMenuTrigger className="focus:outline-none">
                               <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
