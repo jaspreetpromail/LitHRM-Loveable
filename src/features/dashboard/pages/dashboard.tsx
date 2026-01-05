@@ -70,8 +70,8 @@ const Dashboard = () => {
   };
 
   useEffect(() => {
-      fetchPending();
-      fetch();
+    fetchPending();
+    fetch();
   }, []);
 
   const checkInOut = () => {
@@ -144,7 +144,10 @@ const Dashboard = () => {
             <Typography variant="body" className="font-semibold mb-2">
               Upcoming Leaves
             </Typography>
-            <div className="no-scrollbar border rounded-t-xl h-full w-full overflow-auto rounded-b-xl">
+            <div className={cn(
+              "border rounded-xl overflow-hidden",
+              !loadingLeaves && leaves?.length === 0 ? "h-32" : "h-auto"
+            )}>
               <Table className={cn('w-full hxl:w-full', loadingLeaves && 'w-full', leaves?.length <= 0 && 'w-full')}>
                 <TableHead>
                   <TableRow className="text-xs border-b h-12">
@@ -158,7 +161,7 @@ const Dashboard = () => {
                   {loadingLeaves ? (
                     <TableRow>
                       <TableData colSpan={3}>
-                        <div className="h-96 flex justify-center items-center">
+                        <div className="h-32 flex justify-center items-center">
                           <Loader />
                         </div>
                       </TableData>
@@ -211,8 +214,10 @@ const Dashboard = () => {
                     ))
                   ) : (
                     <TableRow>
-                      <TableData colSpan={3}>
-                        <EntitiesNotFound name="Leaves" />
+                      <TableData colSpan={3} className="h-full">
+                        <div className="h-full flex items-center justify-center">
+                          <EntitiesNotFound name="Leaves" />
+                        </div>
                       </TableData>
                     </TableRow>
                   )}
@@ -225,8 +230,11 @@ const Dashboard = () => {
             <Typography variant="body" className="font-semibold mb-2">
               Requested Leaves
             </Typography>
-            <div className="no-scrollbar border rounded-t-xl h-full w-full overflow-auto rounded-b-xl">
-              <Table className={cn('w-full hxl:w-full', loadingLeaves && 'w-full', entities?.length <= 0 && 'w-full')}>
+            <div className={cn(
+              "border rounded-xl overflow-hidden",
+              !loadingLeaves && leaves?.length === 0 ? "h-32" : "h-auto"
+            )}>
+              <Table className="w-full">
                 <TableHead>
                   <TableRow className="text-xs border-b h-12">
                     <TableHeader className="pl-8 min-w-40">Detail</TableHeader>
@@ -330,8 +338,10 @@ const Dashboard = () => {
                     ))
                   ) : (
                     <TableRow>
-                      <TableData colSpan={3}>
-                        <EntitiesNotFound name="Leaves" />
+                      <TableData colSpan={3} className="h-full">
+                        <div className="h-full flex items- justify-center">
+                          <EntitiesNotFound name="Leaves" />
+                        </div>
                       </TableData>
                     </TableRow>
                   )}

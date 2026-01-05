@@ -28,7 +28,7 @@ interface SignUpResponse {
 export type SignUpInput = z.infer<typeof Schema>;
 
 const SignUp = () => {
-  const { goToRouteWithQueryParams, goToRoute } = useRouteNavigator();
+  const { goToRouteWithQueryParams } = useRouteNavigator();
 
   const form = useForm<SignUpInput>({
     resolver: zodResolver(Schema),

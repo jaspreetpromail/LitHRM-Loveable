@@ -67,7 +67,7 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
     () => ({
       placeholder: placeholder,
       readonly: false,
-      statusbar: false,
+      statusbar: false, 
       addNewLine: false,
       toolbarAdaptive: false,
       buttons: ['undo', 'redo', 'bold', 'ul', 'ol', 'paragraph', 'hr'],
