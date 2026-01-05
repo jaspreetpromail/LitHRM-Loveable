@@ -28,6 +28,7 @@ export interface ILeaveType {
   isWithoutPay: boolean;
   isAllowedOnNoLeaveDate: boolean;
   isAllowedOnPastDate: boolean;
+  isOncePerMonth: boolean;
   multiplyingFactorForLeaveAllowance: number;
   salaryDeductionMultiplier: number;
   createdAt: string;

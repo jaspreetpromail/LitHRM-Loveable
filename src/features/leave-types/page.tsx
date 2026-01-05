@@ -174,6 +174,7 @@ const LeaveTypes = () => {
                 <TableHeader className="min-w-20">Short Leave</TableHeader>
                 <TableHeader className="min-w-20">No Leave Date</TableHeader>
                 <TableHeader className="min-w-20">Allowed On Past Date</TableHeader>
+                <TableHeader className="min-w-20">Once per Month</TableHeader>
                 {hasAnyActionPermission && <TableHeader className="min-w-20 text-end pr-8 sticky right-0 bg-white">Actions</TableHeader>}
               </TableRow>
             </TableHead>
@@ -219,6 +220,9 @@ const LeaveTypes = () => {
                       </TableData>
                       <TableData className="text-[#4A4949] text-xs">
                         {item?.isAllowedOnPastDate ? 'YES' : 'NO'}
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {item?.isOncePerMonth ? 'YES' : 'NO'}
                       </TableData>
                       {hasAnyActionPermission && (
                         <TableData className="pr-8 p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
