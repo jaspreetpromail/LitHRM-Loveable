@@ -20,6 +20,8 @@ const VerifySchema = z.object({
 
 type VerifyInput = z.infer<typeof VerifySchema>;
 
+const shouldRedirectToSubdomain = import.meta.env.VITE_ENABLE_SUBDOMAIN_REDIRECT === 'true';
+
 const VerifyAccount = () => {
   const query = useGetQueryParams();
   const authTokenId = query.authTokenId;
@@ -52,7 +54,7 @@ const VerifyAccount = () => {
       });
       login(response);
 
-      if (import.meta.env.PROD) {
+      if (import.meta.env.PROD && shouldRedirectToSubdomain) {
         const subHostName = sessionStorage.getItem('hostName') || '';
 
         if (!location.hostname.startsWith(subHostName) && location.hostname !== 'localhost') {
