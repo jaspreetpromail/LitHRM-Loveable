@@ -70,12 +70,42 @@ const SignUp = () => {
       const response = await create<SignUpInput, SignUpResponse>('/organizations/signUp', payload);
 
       if (response && response.authTokenId) {
+        if (location.hostname !== 'localhost') {
+          sessionStorage.setItem('hostName', payload.hostName);
+        }
         goToRouteWithQueryParams(Paths.VERIFY_ACCOUNT, { authTokenId: response.authTokenId }, true);
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     }
   };
+  
+  
+  const API_URL = import.meta.env.VITE_API_URL;
+
+  const getHostNameFromApiUrl = () => {
+  try {
+    const url = new URL(API_URL);
+    const hostParts = url.hostname.split('.'); 
+
+    if (hostParts[0] === 'app') {
+      hostParts.shift();
+    }
+
+    return hostParts[0]; 
+  } catch {
+    return '';
+  }
+};
+
+useEffect(() => {
+  const hostFromUrl = getHostNameFromApiUrl();
+
+  if (hostFromUrl) {
+    form.setValue('hostName', hostFromUrl);
+  }
+}, [form]);
+
 
   return (
     <Fragment>

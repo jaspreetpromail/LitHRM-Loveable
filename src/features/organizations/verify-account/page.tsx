@@ -20,6 +20,8 @@ const VerifySchema = z.object({
 
 type VerifyInput = z.infer<typeof VerifySchema>;
 
+const shouldRedirectToSubdomain = import.meta.env.VITE_ENABLE_SUBDOMAIN_REDIRECT === 'true';
+
 const VerifyAccount = () => {
   const query = useGetQueryParams();
   const authTokenId = query.authTokenId;
@@ -27,7 +29,7 @@ const VerifyAccount = () => {
   const { goToRoute } = useRouteNavigator();
   const [countdown, setCountdown] = useState(30);
   const [canResend, setCanResend] = useState(false);
-
+  
   const {
     setValue,
     watch,
@@ -52,7 +54,21 @@ const VerifyAccount = () => {
       });
       login(response);
 
+      if (import.meta.env.PROD && shouldRedirectToSubdomain) {
+        const subHostName = sessionStorage.getItem('hostName') || '';
+
+        if (!location.hostname.startsWith(subHostName) && location.hostname !== 'localhost') {
+          const url = new URL(location.href);
+          const hostParts = url.hostname.split('.');
+          hostParts[0] = subHostName;
+          url.hostname = hostParts.join('.');
+          location.href = `${url.origin}${Paths.ORGANIZATION_PLANS}`;
+          return;
+        }
+      }
+      
       goToRoute(Paths.ORGANIZATION_PLANS ,true);
+
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     }

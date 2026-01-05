@@ -23,14 +23,14 @@ interface BrandingConfig {
 }
 
 const defaults = {
-  primaryColor: '#f28e1c',
+  primaryColor: '#8054f2',
   sidebarColor: '#222431',
   tabsColor: '#393a46',
   tabsTextColor: '#ffffff',
   buttonTextColor: '#FFFFFF',
   tabsHoverColor: '#ffffff',
   tabsTextHoverColor: '#222431',
-  buttonHoverColor: '#ec8004',
+  buttonHoverColor: '#7c4bc7',
   buttonTextHoverColor: '#FFFFFF',
   favicon: '/icons/Fav_icon.svg',
   sideBarLogo: '/icons/Logo.png',

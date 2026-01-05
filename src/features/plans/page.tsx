@@ -72,6 +72,7 @@ const plans = () => {
       setLoading(false);
     }
   };
+  
   useEffect(() => {
     fetch();
   }, [filters]);
