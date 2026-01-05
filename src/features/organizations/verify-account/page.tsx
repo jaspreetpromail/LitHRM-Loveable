@@ -52,19 +52,20 @@ const VerifyAccount = () => {
       });
       login(response);
 
-      const subHostName = sessionStorage.getItem('hostName') || '';
+      if (import.meta.env.PROD) {
+        const subHostName = sessionStorage.getItem('hostName') || '';
 
-      if (!location.hostname.startsWith(subHostName) && location.hostname !== 'localhost') {
-        const url = new URL(location.href);
-        const hostParts = url.hostname.split('.');
-        hostParts[0] = subHostName;
-        url.hostname = hostParts.join('.');
-        location.href = `${url.origin}${Paths.ORGANIZATION_PLANS}`;
-        return;
+        if (!location.hostname.startsWith(subHostName) && location.hostname !== 'localhost') {
+          const url = new URL(location.href);
+          const hostParts = url.hostname.split('.');
+          hostParts[0] = subHostName;
+          url.hostname = hostParts.join('.');
+          location.href = `${url.origin}${Paths.ORGANIZATION_PLANS}`;
+          return;
+        }
       }
       
       goToRoute(Paths.ORGANIZATION_PLANS ,true);
-
 
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
