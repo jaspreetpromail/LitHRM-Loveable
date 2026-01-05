@@ -80,7 +80,6 @@ const SignUp = () => {
     }
   };
   
-  
   const API_URL = import.meta.env.VITE_API_URL;
 
   const getHostNameFromApiUrl = () => {
@@ -104,7 +103,7 @@ useEffect(() => {
   if (hostFromUrl) {
     form.setValue('hostName', hostFromUrl);
   }
-}, [form]);
+}, [form]); 
 
 
   return (

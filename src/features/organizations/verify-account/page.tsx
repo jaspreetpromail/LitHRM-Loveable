@@ -66,7 +66,7 @@ const VerifyAccount = () => {
           return;
         }
       }
-      
+     
       goToRoute(Paths.ORGANIZATION_PLANS ,true);
 
     } catch (error) {

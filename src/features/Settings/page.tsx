@@ -1,6 +1,6 @@
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
-import { useSidebarStore, useAuthStore } from '@/stores';
+import { useAuthStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import cn from '@/utils/cn';
 import { Fragment, useState } from 'react';

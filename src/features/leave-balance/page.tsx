@@ -13,6 +13,7 @@ import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
 import { useDialogStore, useLeaveBalanceStore, useLeaveTypeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { ILeaveBalance } from '@/types/leave-balance';
 import { ILeaveType } from '@/types/leave-management';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
@@ -24,7 +25,6 @@ import EntitiesNotFound from '../shared/entities-not-found';
 import AddEditLeaveBalanceForm from './component/add-edit-leavebalance-form';
 import DeleteLeaveBalance from './component/delete-leave-balance';
 import LeaveBalanceDetail from './component/leave-balance-detail';
-import { ILeaveBalance } from '@/types/leave-balance';
 
 const AdminLeaveBalance = () => {
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
