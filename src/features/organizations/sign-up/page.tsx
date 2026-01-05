@@ -70,6 +70,9 @@ const SignUp = () => {
       const response = await create<SignUpInput, SignUpResponse>('/organizations/signUp', payload);
 
       if (response && response.authTokenId) {
+        if (location.hostname !== 'localhost') {
+          sessionStorage.setItem('hostName', payload.hostName);
+        }
         goToRouteWithQueryParams(Paths.VERIFY_ACCOUNT, { authTokenId: response.authTokenId }, true);
       }
     } catch (error) {
