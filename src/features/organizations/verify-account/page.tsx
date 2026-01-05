@@ -29,7 +29,7 @@ const VerifyAccount = () => {
   const { goToRoute } = useRouteNavigator();
   const [countdown, setCountdown] = useState(30);
   const [canResend, setCanResend] = useState(false);
-
+  
   const {
     setValue,
     watch,
