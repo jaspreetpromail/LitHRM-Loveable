@@ -104,7 +104,7 @@ const VerifyAccount = () => {
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between w-full">
             <div className="flex items-center justify-center flex-1">
-              <Typography variant="h2" className="font-semibold">
+              <Typography variant="h2" className="font-semibold text-gray-900">
                 Verify
                 <Typography as="span" variant="h2" className="font-semibold text-primary pl-2">
                   Email
@@ -112,8 +112,9 @@ const VerifyAccount = () => {
               </Typography>
             </div>
           </div>
-
-          <Typography variant="small">Enter the OTP sent to your registration email address.</Typography>
+          <div className='flex justify-center items-center text-center mt-1'>
+          <Typography variant="small" className='text-gray-500'>Enter the OTP sent to your registration email address.</Typography>
+          </div>
         </div>
 
         {/* OTP Input */}
@@ -129,9 +130,8 @@ const VerifyAccount = () => {
             type="button"
             onClick={handleResendOTP}
             disabled={!canResend}
-            className={`text-sm font-medium ${
-              canResend ? 'text-primary hover:underline cursor-pointer' : 'text-gray-400 cursor-not-allowed'
-            }`}
+            className={`text-sm font-medium ${canResend ? 'text-primary hover:underline cursor-pointer' : 'text-gray-400 cursor-not-allowed'
+              }`}
           >
             {canResend ? 'Resend OTP' : `Resend OTP in ${countdown}s`}
           </button>
