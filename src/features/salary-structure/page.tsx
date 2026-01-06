@@ -9,6 +9,7 @@ import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
 import { useDialogStore, useSalaryStructureStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { ISalaryStructure } from '@/types/salary-structure';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -21,7 +22,6 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEditSalaryStructure from './components/add-edit-salary-structure';
 import DeleteSalaryStructure from './components/delete-salary-structure';
-import { ISalaryStructure } from '@/types/salary-structure';
 
 const SalaryStructure = () => {
   const { onDialogChange, dialogs } = useDialogStore();

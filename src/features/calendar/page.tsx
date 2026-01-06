@@ -1,15 +1,17 @@
+import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
+import YearsPickerCustom from '@/components/common/year-picker-custom/years';
 import { Button } from '@/components/ui/button';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useDialogStore, useHolidaysStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useHolidaysStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IHoliday } from '@/types/calender';
 import cn from '@/utils/cn';
@@ -21,11 +23,8 @@ import { Fragment } from 'react/jsx-runtime';
 import Container from '../layouts/container';
 import AddEditEvent from './components/add-edit-event';
 import DeleteEvent from './components/delete-event';
-import DebouncedSearchInput from '@/components/common/debounced-input';
-import YearsPickerCustom from '@/components/common/year-picker-custom/years';
 
 const AdminCalendar = () => {
-  const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { onDialogChange, dialogs } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();

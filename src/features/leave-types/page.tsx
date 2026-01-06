@@ -3,7 +3,6 @@ import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
-import { Typography } from '@/components/common/typography';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import useMultiSelect from '@/hooks/useMultiSelect';
