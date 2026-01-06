@@ -28,7 +28,7 @@ interface SignUpResponse {
 export type SignUpInput = z.infer<typeof Schema>;
 
 const SignUp = () => {
-  const { goToRouteWithQueryParams, goToRoute } = useRouteNavigator();
+  const { goToRouteWithQueryParams } = useRouteNavigator();
 
   const form = useForm<SignUpInput>({
     resolver: zodResolver(Schema),
@@ -80,7 +80,6 @@ const SignUp = () => {
     }
   };
   
-  
   const API_URL = import.meta.env.VITE_API_URL;
 
   const getHostNameFromApiUrl = () => {
@@ -104,7 +103,7 @@ useEffect(() => {
   if (hostFromUrl) {
     form.setValue('hostName', hostFromUrl);
   }
-}, [form]);
+}, [form]); 
 
 
   return (

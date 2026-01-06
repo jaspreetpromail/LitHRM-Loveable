@@ -15,6 +15,7 @@ import { Paths } from '@/constants';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import { get, search, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, usePaymentStore } from '@/stores';
+import { IOrganizations } from '@/types/organization';
 import {
   IBillingDetail,
   IReactivateSubscription,
@@ -29,18 +30,15 @@ import {
   CheckCircle2,
   CreditCard,
   FileText,
-  HomeIcon,
   MailIcon,
   PhoneIcon,
-  UserIcon,
+  UserIcon
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import CancelSubscription from './cancel-subscription';
 import PauseSubscription from './pause-subscription';
-import { IOrganizations } from '@/types/organization';
-import { IOrganizationPlan } from '@/types/plans';
 
 const PaymentMethodTab = () => {
   const [loading, setLoading] = useState<boolean>(false);

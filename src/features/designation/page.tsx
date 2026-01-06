@@ -10,6 +10,7 @@ import { removeBulk, search } from '@/http/generic-api';
 import { useDepartmentsStore, useDesignationStore, useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IDepartment } from '@/types/department';
+import { IDesignation } from '@/types/designation';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -22,7 +23,6 @@ import Pagination from '../shared/pagination';
 import AddDesignation from './components/add-designation';
 import DeleteDesignation from './components/delete-designation';
 import EditDesignation from './components/edit-designation';
-import { IDesignation } from '@/types/designation';
 
 const Designation = () => {
   const { onDialogChange, dialogs } = useDialogStore();
