@@ -33,6 +33,7 @@ const AddPolicy = () => {
   const config = useMemo(
     () => ({
       placeholder: 'Create Resource template.....',
+      spellcheck: false,
       readonly: false,
       statusbar: false,
       toolbarAdaptive: false,
