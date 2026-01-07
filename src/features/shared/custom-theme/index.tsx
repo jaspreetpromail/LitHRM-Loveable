@@ -99,6 +99,7 @@ export function SetCustomTheme({ organization }: { organization: string }) {
         .to-primary {
           --tw-gradient-to: var(--primary-color);
         }
+        
         .bg-sidebar-color {
           background-color: var(--sidebar-color);
           menu-button {
