@@ -14,9 +14,9 @@ import {
 import { Paths } from '@/constants';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import { get, search, update } from '@/http/generic-api';
-import { useAuthStore, useDialogStore, usePaymentStore } from '@/stores';
-import { IOrganizations } from '@/types/organization';
+import { useDialogStore, usePaymentStore } from '@/stores';
 import {
+  IBilling,
   IBillingDetail,
   IReactivateSubscription,
   IReactivateSubscriptionPayload,
@@ -31,6 +31,7 @@ import {
   CreditCard,
   FileText,
   MailIcon,
+  MapPin,
   PhoneIcon,
   UserIcon
 } from 'lucide-react';
@@ -39,6 +40,35 @@ import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import CancelSubscription from './cancel-subscription';
 import PauseSubscription from './pause-subscription';
+import z from 'zod';
+import { Controller, SubmitHandler, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { MapPinIcon } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Pencil } from 'lucide-react';
+import { IBillingInformation, IEmployee } from '@/types/employee';
+
+type BillingFormValues = {
+  companyName: string;
+  email: string;
+  fullName: string;
+  phoneNumber: string;
+  address: string;
+  city: string;
+  state: string;
+};
+
+const Schema = z.object({
+  email: z.string().email('Invalid email address'),
+  companyName: z.string().min(1, 'Company name is required'),
+  phoneNumber: z.string().min(10, 'Phone number must be at least 10 digits'),
+  address: z.string().min(1, 'Address is required'),
+  fullName: z.string().min(1, 'Full name is required'),
+  city: z.string().min(1, 'City is required'),
+  state: z.string().min(1, 'State is required'),
+});
+
+export type BillingSchemaFrom = z.TypeOf<typeof Schema>;
 
 const PaymentMethodTab = () => {
   const [loading, setLoading] = useState<boolean>(false);
@@ -47,10 +77,24 @@ const PaymentMethodTab = () => {
   const [reactivateId, setReactivateId] = useState<string | null>(null);
   const { filters, setEntities, entities, pageNo, pageSize } = usePaymentStore();
   const navigate = useNavigate();
-  const { user } = useAuthStore();
-  const organizationId = user?.organization?.id;
-  const [organization, setOrganization] = useState<IOrganizations | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [myProfile, setMyProfile] = useState<IEmployee | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const billing = myProfile?.billingInformation;
 
+
+  const form = useForm<BillingFormValues>({
+    resolver: zodResolver(Schema),
+    defaultValues: {
+      email: '',
+      companyName: '',
+      phoneNumber: '',
+      address: '',
+      fullName: '',
+      city: '',
+      state: '',
+    }
+  });
 
   const fetch = async () => {
     try {
@@ -69,23 +113,6 @@ const PaymentMethodTab = () => {
       setLoading(true);
       const response = await get<IBillingDetail>('subscriptions/get/details');
       setBillingDetails(response);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchOrganization = async () => {
-    try {
-      setLoading(true);
-      if (!organizationId) {
-        return;
-      }
-      const response = await get<IOrganizations>(`organizations/${organizationId}`);
-      if (response) {
-        setOrganization(response);
-      }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     } finally {
@@ -117,17 +144,53 @@ const PaymentMethodTab = () => {
     }
   };
 
+
+  const fetchProfile = async () => {
+    try {
+      const response = await get<IEmployee>('profiles/me');
+      setMyProfile(response);
+      if (response?.billingInformation) {
+        form.reset(response.billingInformation);
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to fetch profile');
+    }
+  };
+
   useEffect(() => {
-    fetchOrganization();
-  }, [organizationId]);
+    fetchProfile();
+    fetchSubscriptions();
+  }, []);
 
   useEffect(() => {
     fetch();
   }, [pageNo, pageSize]);
 
-  useEffect(() => {
-    fetchSubscriptions();
-  }, []);
+  const onSubmit: SubmitHandler<BillingSchemaFrom> = async (values) => {
+    try {
+      setIsSubmitting(true);
+
+      const payload = {
+        ...values,
+      };
+
+      await update<IBillingInformation, IEmployee>('profiles/billing', myProfile!.id!, payload);
+      setMyProfile((prv) => ({
+        ...prv,
+        billingInformation: {
+          ...prv?.billingInformation,
+          ...payload
+        }
+      }) as IEmployee);
+      toast.success('Billing information updated successfully');
+      setIsEditing(false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to update billing information');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
 
   const formatCurrency = (amount?: number | null) =>
     typeof amount === 'number' ? `₹${amount.toLocaleString('en-IN')}` : '--';
@@ -179,6 +242,52 @@ const PaymentMethodTab = () => {
     }
   };
 
+  const billingFields = [
+    {
+      name: 'companyName' as const,
+      label: 'Company Name',
+      icon: Building2,
+      type: 'text' as const
+    },
+    {
+      name: 'email' as const,
+      label: 'Billing Email',
+      icon: MailIcon,
+      type: 'email' as const
+    },
+    {
+      name: 'fullName' as const,
+      label: 'Full Name',
+      icon: UserIcon,
+      type: 'text' as const
+    },
+    {
+      name: 'phoneNumber' as const,
+      label: 'Phone no.',
+      icon: PhoneIcon,
+      type: 'tel' as const
+    },
+    {
+      name: 'address' as const,
+      label: 'Address',
+      icon: MapPinIcon,
+      type: 'text' as const
+    },
+    {
+      name: 'city' as const,
+      label: 'City',
+      icon: MapPin,
+      type: 'text' as const
+    },
+    {
+      name: 'state' as const,
+      label: 'State',
+      icon: MapPin,
+      type: 'text' as const
+    },
+  ];
+
+
   return (
     <div>
       <div className="mb-6">
@@ -215,7 +324,7 @@ const PaymentMethodTab = () => {
           );
         })}
       </div>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-cols md:flex-row items-center justify-between">
         <Typography variant="body" className="font-semibold mb-3">
           Subscriptions for your team: Personal
         </Typography>
@@ -333,7 +442,7 @@ const PaymentMethodTab = () => {
       )}
 
       {/* Payment Methods */}
-      <div className="grid gap-6 md:grid-cols-2 mb-6">
+      <div className="grid gap-6 md:grid-cols-1 xl:grid-cols-2 mb-6">
         <Card>
           <div className="flex justify-between items-center">
             <Typography variant="body" className="font-semibold p-4 pt-4">
@@ -396,55 +505,96 @@ const PaymentMethodTab = () => {
         </Card>
 
         {/* Billing Details */}
+
         <Card>
           <div className="flex justify-between items-center m-1">
             <Typography variant="body" className="font-semibold p-4">
               Billing details
             </Typography>
-            <LoadingButton className="text-black bg-gray-100 border mx-6 mt-2">Edit details</LoadingButton>
-          </div>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex gap-3">
-                <Building2 className="text-gray-500 h-5 w-5" />
-                <div className="grid">
-                  <Typography variant="body-small" className="">
-                    Company Name
-                  </Typography>
-                  <Typography variant="table" className="">
-                    {organization?.companyName || '--'}
-                  </Typography>
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <MailIcon className="text-gray-500 h-5 w-5" />
-                <div>
-                  <Typography variant="body-small">Billing Email</Typography>
-                  <Typography variant="table">{organization?.email || '--'}</Typography>
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <UserIcon className="text-gray-500 h-5 w-5" />
-                <div>
-                  <Typography variant="body-small">Full Name</Typography>
-                  <Typography variant="table">{organization?.fullName ||'--'}</Typography>
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <PhoneIcon className="text-gray-500 h-5 w-5" />
-                <div>
-                  <Typography variant="body-small" className="">
-                    Phone no.
-                  </Typography>
-                  <Typography variant="table" className="">
-                    {organization?.phoneNo || '--'}
-                  </Typography>
-                </div>
-              </div>
+            <div className="flex items-center gap-2">
+              {!isEditing ? (
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(true)}
+                  className="flex items-center justify-center gap-2 px-3 py-2 bg-gray-200 text-gray-700 text-sm rounded-md hover:bg-gray-300 transition-colors"
+                >
+                  <Pencil className="w-4 h-4" />
+                  Edit details
+                </button>
+              ) : (
+                <form
+                  onSubmit={form.handleSubmit(onSubmit)}
+                  className="flex gap-2 bg-white p-2 rounded-xl"
+                >
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="bg-primary text-white px-3 py-1 rounded hover:bg-primary/90 disabled:opacity-50"
+                  >
+                    {isSubmitting ? (
+                      <span className="flex items-center gap-2">
+                        <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                        </svg>
+                        Saving...
+                      </span>
+                    ) : (
+                      'Save'
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={() => {
+                      form.reset();
+                      setIsEditing(false);
+                    }}
+                    className="bg-gray-200 text-gray-700 hover:bg-gray-300 px-3 py-1 rounded"
+                  >
+                    Cancel
+                  </button>
+                </form>
+              )}
             </div>
+          </div>
+
+          <CardContent className="space-y-4">
+            {billingFields.map(({ name, label, icon: Icon, type = 'text' }) => (
+              <div key={name} className="flex gap-3">
+                {Icon ? (
+                  <Icon className="text-gray-500 h-5 w-5 mt-1 flex-shrink-0" />
+                ) : (
+                  <div className="w-5" />
+                )}
+                <div className="grid w-full">
+                  <Typography variant="body-small" className="text-gray-500">
+                    {label}
+                  </Typography>
+                  {isEditing ? (
+                    <Controller
+                      name={name}
+                      control={form.control}
+                      render={({ field }) => (
+                        <Input
+                          {...field}
+                          type={type}
+                          className="border rounded-md px-2 py-1 h-8 text-sm w-full"
+                        />
+                      )}
+                    />
+                  ) : (
+                    <Typography variant="table" className="text-gray-900">
+                      {billing?.[name] || '--'}
+                    </Typography>
+                  )}
+                </div>
+              </div>
+            ))}
           </CardContent>
         </Card>
       </div>
+
 
       {/* Recent Payment History */}
 

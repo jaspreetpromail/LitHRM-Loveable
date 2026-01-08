@@ -83,3 +83,13 @@ export interface Subscription {
   planDetail?: IOrganizationPlan | null;
 }
 
+export interface IBilling {
+  email: string;
+  companyName: string;
+  phoneNumber: string;
+  address: string;
+  fullName: string;
+  city: string;
+  state: string;
+}
+
