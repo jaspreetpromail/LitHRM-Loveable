@@ -1,22 +1,21 @@
-import { Typography } from '@/components/common/typography';
+import SelectField from '@/components/form/select-field';
+import TextField from '@/components/form/text-field';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/cards';
-import { Fragment, useRef } from 'react';
-import TextField from '@/components/form/text-field';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import z from 'zod';
 import { Form } from '@/components/ui/form';
-import EmailEditor from './email-editor';
-import SelectField from '@/components/form/select-field';
-import { ArrowLeft } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
 import { TEMPLATE_TYPES } from '@/constants/select-options';
-import { ITemplate } from '@/types/template';
-import { create, update, getById } from '@/http/generic-api';
-import toast from 'react-hot-toast';
-import { useState, useEffect } from 'react';
+import { create, getById, update } from '@/http/generic-api';
 import { useTemplatesStore } from '@/stores';
+import { ITemplate } from '@/types/template';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { unescape } from 'lodash';
+import { ArrowLeft } from 'lucide-react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
+import { useNavigate, useParams } from 'react-router-dom';
+import z from 'zod';
+import EmailEditor from './email-editor';
 
 const Schema = z.object({
   name: z.string().min(1, { message: 'Name is required' }),
@@ -56,16 +55,17 @@ const AddEditTemplate = () => {
         code: response.code,
         subject: response.subject,
       });
-      
-      const designMatch = response.body?.match(/<!--design-data:(.*?)-->/);
+
+      const body = unescape(response.body || '');
+      const designMatch = body.match(/<!--design-data:([\s\S]*?)-->/);
       if (designMatch) {
-          try {
-              const design = JSON.parse(designMatch[1]);
-              setInitialDesign(design);
-              editorRef.current?.loadDesign(design);
-          } catch (error) {
-            toast.error(error instanceof Error ? error.message : String(error));
-          }
+        try {
+          const design = JSON.parse(designMatch[1]);
+          setInitialDesign(design);
+          editorRef.current?.loadDesign(design);
+        } catch (error) {
+          toast.error(error instanceof Error ? error.message : String(error));
+        }
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
@@ -78,9 +78,9 @@ const AddEditTemplate = () => {
     try {
       setLoading(true);
       const { html, design } = await editorRef.current.exportHtml();
-      
+
       const body = design ? `<!--design-data:${JSON.stringify(design)}-->${html}` : html;
-      
+
       const payload = {
         ...data,
         body,
@@ -89,21 +89,22 @@ const AddEditTemplate = () => {
       if (id) {
         const response = await update<ITemplate, ITemplate>('templates', id, payload);
         if (response) {
-            updateEntity(id, { ...payload, id });
-            setInitialDesign(design);
-            toast.success('Template updated successfully');
-            if (shouldNavigate) {
-                setTimeout(() => navigate(-1), 1000);
-            }
+          updateEntity(id, { ...payload, id });
+          setInitialDesign(design);
+          toast.success('Template updated successfully');
+          if (shouldNavigate) {
+            setTimeout(() => navigate(-1), 1000);
+          }
         }
       } else {
         const response = await create<ITemplate, ITemplate>('templates', payload);
         if (response) {
-            addEntity(response);
-            toast.success('Template created successfully');
-            if (shouldNavigate) {
-                setTimeout(() => navigate(-1), 1000);
-            }
+          addEntity(response);
+          setInitialDesign(design);
+          toast.success('Template created successfully');
+          if (shouldNavigate) {
+            setTimeout(() => navigate(-1), 1000);
+          }
         }
       }
       return { html, design };
@@ -125,12 +126,12 @@ const AddEditTemplate = () => {
       toast.error('Please fill required fields before exporting');
       return;
     }
-    
+
     if (!editorRef.current) return;
     try {
       const data = form.getValues();
       const { html } = await handleSave(data, false);
-      
+
       const blob = new Blob([html], { type: 'text/html' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
