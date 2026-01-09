@@ -202,7 +202,7 @@ const Department = () => {
 
                       {/* Actions */}
                          { showActionColumn && (
-                      <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                      <TableData className="p-2 sticky right-0 pr-6 bg-white group-hover:bg-[#F2F2F2]">
                           <div className="flex justify-end gap-2">
                             {hasPermission('departments', 'update') && (
                               <Button

@@ -32,6 +32,7 @@ import { salaryRoutes } from '@/features/salary/salary.routing';
 import { settingsRoutes } from '@/features/Settings/setting.routing';
 import { SetCustomTheme } from '@/features/shared/custom-theme';
 import PermissionsVerification from '@/features/shared/permission';
+import { templatesRoutes } from '@/features/templates/templates-routing';
 import { timelineRoutes } from '@/features/timelines/timelines.routing';
 import { valuesRoutes } from '@/features/values/values.routing';
 import { workShiftRoutes } from '@/features/work-shift/work-shift.routing';
@@ -125,6 +126,8 @@ const App = () => {
         {renderRoutes(assetsRoutes, user!, isAuthenticated)}
         {renderRoutes(referenceCodeRoutes, user!, isAuthenticated)}
         {renderRoutes(expensesRoutes, user!, isAuthenticated)}
+        {renderRoutes(templatesRoutes, user!, isAuthenticated)}
+
 
         <Route path="*" element={<PageNotFound />} />
       </Routes>
@@ -134,3 +137,4 @@ const App = () => {
 };
 
 export default App;
+ 

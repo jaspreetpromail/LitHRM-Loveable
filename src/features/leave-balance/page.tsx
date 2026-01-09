@@ -296,8 +296,8 @@ const AdminLeaveBalance = () => {
                           </Typography>
                         </div></TableData>
                       {hasAnyActionPermission && (
-                        <TableData className="pr-8 p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
-                          <div className="flex gap-2 justify-end pr-3">
+                        <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                          <div className="flex gap-2 justify-end pr-5">
                             {hasPermission('leaveBalances', 'update') && (
                               <Button
                                 size={'sm'}
