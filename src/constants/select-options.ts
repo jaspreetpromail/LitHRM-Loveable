@@ -372,7 +372,15 @@ const ROUND_STATUS = [
   { label: 'Skipped', value: 'skipped' },
 ];
 
+const TEMPLATE_TYPES = [
+  { label: 'Send Credentials', value: 'SEND_CREDENTIALS' },
+  { label: 'Leave Apply', value: 'LEAVE_APPLY' },
+  { label: 'Leave Approve', value: 'LEAVE_APPROVE' },
+  { label: 'Leave Reject', value: 'LEAVE_REJECT' },
+];
+
 export {
+  TEMPLATE_TYPES,
   PLAN_TYPE_OPTIONS,
   CURRENCY_OPTIONS,
   VALUE_OPTIONS,

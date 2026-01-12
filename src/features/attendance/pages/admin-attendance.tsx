@@ -301,8 +301,8 @@ const AdminAttendance = () => {
                         <Typography variant="table">{item.status}</Typography>
                       </TableData>
 
-                      <TableData className="text-[#4A4949] text-xs pr-6 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
-                        <div className="flex justify-end gap-4">
+                      <TableData className="text-[#4A4949] text-xs sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                        <div className="flex justify-end gap-4 pr-5">
                           {hasPermission('attendances', 'update') && (
                             <Button
                               size={'sm'}

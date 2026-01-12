@@ -186,7 +186,7 @@ const AdminPolicies: React.FC = () => {
                   
                         {showActionColumn && (
                       <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#f2f2f2]">
-                          <div className="flex justify-end items-center pr-6 gap-2">
+                          <div className="flex justify-end items-center pr-5 gap-2">
                             {hasPermission('policies', 'get') && (
                               <Button onClick={() => navigate(Paths.POLICIES + '/' + item?.id)} size={'sm'}>
                                 View

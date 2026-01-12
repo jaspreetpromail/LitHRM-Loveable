@@ -1,0 +1,119 @@
+/* ========== Base Text ========== */
+.rsw-ce {
+  font-family: system-ui, sans-serif;
+  font-size: 1rem; /* 16px */
+  line-height: 1.2; /* good readability */
+  color: #111827;
+  /* Tailwind gray-900 */
+}
+
+/* Paragraphs */
+.rsw-ce p {
+  margin: 0.75em 0;
+}
+
+/* Inline styles */
+.rsw-ce b,
+.rsw-ce strong {
+  font-weight: 700;
+}
+.rsw-ce i,
+.rsw-ce em {
+  font-style: italic;
+}
+.rsw-ce u {
+  text-decoration: underline;
+}
+.rsw-ce s,
+.rsw-ce del,
+.rsw-ce strike {
+  text-decoration: line-through;
+}
+
+/* Blockquote */
+.rsw-ce blockquote {
+  border-left: 4px solid #d1d5db; /* gray-300 */
+  padding-left: 1em;
+  margin: 1em 0;
+  color: #374151; /* gray-700 */
+  font-style: italic;
+  background: #f9fafb; /* gray-50 */
+}
+
+/* Code inline */
+.rsw-ce code {
+  background: #f3f4f6; /* gray-100 */
+  padding: 0.15rem 0.35rem;
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.875rem;
+}
+
+/* Code block */
+.rsw-ce pre {
+  background: #111827; /* gray-900 */
+  color: #f3f4f6; /* gray-100 */
+  padding: 1rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.875rem;
+  margin: 1em 0;
+}
+
+/* Links */
+.rsw-ce a {
+  color: #2563eb; /* blue-600 */
+  text-decoration: underline;
+}
+.rsw-ce a:hover {
+  color: #1d4ed8; /* blue-700 */
+}
+
+/* Lists (your rules + spacing fix) */
+.rsw-ce ul {
+  list-style: disc;
+  margin: 0.75em 0;
+  padding-left: 2em;
+}
+.rsw-ce ol {
+  list-style: decimal;
+  margin: 0.75em 0;
+  padding-left: 2em;
+}
+.rsw-ce li {
+  margin: 0.25em 0;
+}
+
+/* Headings (hierarchy) */
+.rsw-ce h1 {
+  font-size: 2em; /* ~32px */
+  font-weight: 700;
+  margin: 0.67em 0;
+}
+.rsw-ce h2 {
+  font-size: 1.5em; /* ~24px */
+  font-weight: 600;
+  margin: 0.75em 0;
+}
+.rsw-ce h3 {
+  font-size: 1.17em; /* ~18.7px */
+  font-weight: 600;
+  margin: 0.83em 0;
+}
+.rsw-ce h4 {
+  font-size: 1em;
+  font-weight: 600;
+  margin: 1em 0;
+}
+.rsw-ce h5 {
+  font-size: 0.83em;
+  font-weight: 500;
+  margin: 1.33em 0;
+}
+.rsw-ce h6 {
+  font-size: 0.67em;
+  font-weight: 500;
+  margin: 1.67em 0;
+  text-transform: uppercase;
+}

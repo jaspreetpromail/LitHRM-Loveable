@@ -34,6 +34,7 @@ import { useDialogStore } from './dialog';
 import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
 import { useSignupStore } from './signup';
+import { ITemplate } from '@/types/template';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');
@@ -80,6 +81,7 @@ const useReferenceCodeStore = createEntityStore<IReferenceCode>('reference-code'
 const useExpensesStore = createEntityStore<IExpenses>('expenses');
 const useSecurityStore = createEntityStore<IUserSession>('security');
 const usePaymentStore = createEntityStore<ITransaction>('transactions');
+const useTemplatesStore = createEntityStore<ITemplate>('templates');
 
 const resetStore = () => {
   useWeeklyAttendanceChartStore.getState().reset?.();
@@ -132,6 +134,7 @@ const resetStore = () => {
   useExpensesStore.getState().reset?.();
   useSecurityStore.getState().reset?.();
   usePaymentStore.getState().reset?.();
+  useTemplatesStore.getState().reset?.();
 };
 
 const resetStoreWithoutAuth = () => {
@@ -178,6 +181,7 @@ const resetStoreWithoutAuth = () => {
   useExpensesStore.getState().reset?.();
   useSecurityStore.getState().reset?.();
   usePaymentStore.getState().reset?.();
+  useTemplatesStore.getState().reset?.();
 };
 
 export {
@@ -235,4 +239,5 @@ export {
   useValuesStore,
   useWeeklyAttendanceChartStore,
   useWorkShiftStore,
+  useTemplatesStore,
 };

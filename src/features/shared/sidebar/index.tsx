@@ -44,9 +44,10 @@ import {
   salaryIcon,
   salaryStructureIcon,
   settingsIcon,
+  templateIcon,
   timelinesIcon,
   valuesIcon,
-  workShiftIcon,
+  workShiftIcon
 } from './sidebar-icons';
 
 const SIDEBAR_ITEMS = [
@@ -258,6 +259,15 @@ const SIDEBAR_ITEMS = [
     name: 'settings',
     default: true,
     icon: settingsIcon,
+  },
+   {
+    path: Paths.TEMPLATES,
+    title: 'Templates',
+    extras: false,
+    options: [],
+    name: 'templates',
+    default: true,
+    icon: templateIcon,
   },
   {
     path: Paths.ADMINISTRATOR,
