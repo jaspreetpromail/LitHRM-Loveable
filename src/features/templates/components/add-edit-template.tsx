@@ -57,14 +57,36 @@ const AddEditTemplate = () => {
       });
 
       const body = unescape(response.body || '');
-      const designMatch = body.match(/<!--design-data:([\s\S]*?)-->/);
-      if (designMatch) {
+      if (response.htmlDesign) {
         try {
-          const design = JSON.parse(designMatch[1]);
+          const design = typeof response.htmlDesign === 'string'
+            ? JSON.parse(response.htmlDesign)
+            : response.htmlDesign;
           setInitialDesign(design);
           editorRef.current?.loadDesign(design);
         } catch (error) {
           toast.error(error instanceof Error ? error.message : String(error));
+          const designMatch = body.match(/<!--design-data:([\s\S]*?)-->/);
+          if (designMatch) {
+            try {
+              const design = JSON.parse(designMatch[1]);
+              setInitialDesign(design);
+              editorRef.current?.loadDesign(design);
+            } catch (error) {
+              toast.error(error instanceof Error ? error.message : String(error));
+            }
+          }
+        }
+      } else {
+        const designMatch = body.match(/<!--design-data:([\s\S]*?)-->/);
+        if (designMatch) {
+          try {
+            const design = JSON.parse(designMatch[1]);
+            setInitialDesign(design);
+            editorRef.current?.loadDesign(design);
+          } catch (error) {
+            toast.error(error instanceof Error ? error.message : String(error));
+          }
         }
       }
     } catch (error) {
@@ -79,18 +101,26 @@ const AddEditTemplate = () => {
       setLoading(true);
       const { html, design } = await editorRef.current.exportHtml();
 
-      const body = design ? `<!--design-data:${JSON.stringify(design)}-->${html}` : html;
-
       const payload = {
         ...data,
-        body,
+        body: html,
+        htmlDesign: design ? JSON.stringify(design) : '',
       };
 
       if (id) {
         const response = await update<ITemplate, ITemplate>('templates', id, payload);
         if (response) {
-          updateEntity(id, { ...payload, id });
-          setInitialDesign(design);
+          updateEntity(id, response);
+          if (response.htmlDesign) {
+            try {
+              const parsedDesign = typeof response.htmlDesign === 'string' ? JSON.parse(response.htmlDesign) : response.htmlDesign;
+              setInitialDesign(parsedDesign);
+            } catch (e) {
+              setInitialDesign(design);
+            }
+          } else {
+            setInitialDesign(design);
+          }
           toast.success('Template updated successfully');
           if (shouldNavigate) {
             setTimeout(() => navigate(-1), 1000);
@@ -100,7 +130,16 @@ const AddEditTemplate = () => {
         const response = await create<ITemplate, ITemplate>('templates', payload);
         if (response) {
           addEntity(response);
-          setInitialDesign(design);
+          if (response.htmlDesign) {
+            try {
+              const parsedDesign = typeof response.htmlDesign === 'string' ? JSON.parse(response.htmlDesign) : response.htmlDesign;
+              setInitialDesign(parsedDesign);
+            } catch (e) {
+              setInitialDesign(design);
+            }
+          } else {
+            setInitialDesign(design);
+          }
           toast.success('Template created successfully');
           if (shouldNavigate) {
             setTimeout(() => navigate(-1), 1000);
@@ -130,7 +169,15 @@ const AddEditTemplate = () => {
     if (!editorRef.current) return;
     try {
       const data = form.getValues();
-      const { html } = await handleSave(data, false);
+      let html;
+
+      if (id) {
+        const result = await handleSave(data, false);
+        html = result.html;
+      } else {
+        const result = await editorRef.current.exportHtml();
+        html = result.html;
+      }
 
       const blob = new Blob([html], { type: 'text/html' });
       const url = URL.createObjectURL(blob);

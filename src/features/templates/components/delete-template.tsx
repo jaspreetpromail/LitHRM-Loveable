@@ -28,7 +28,7 @@ const DeleteTemplate: React.FC<DeleteTemplateProps> = ({ dialogKey, fetchAgain }
 
   return (
     <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="md:max-w-[495px] max-w-[350px] rounded-md">
+      <DialogContent className="md:max-w-[470px] max-w-[350px] rounded-md">
         <DialogHeader>
           <DialogTitle>Delete Template</DialogTitle>
         </DialogHeader>

@@ -4,4 +4,5 @@ export interface ITemplate {
   code: string;
   subject: string;
   body: string;
+  htmlDesign?: string;
 }
