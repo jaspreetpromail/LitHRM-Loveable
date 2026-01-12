@@ -150,15 +150,15 @@ const SIDEBAR_ITEMS = [
     icon: salaryIcon,
   },
 
-  {
-    path: Paths.NOTICE_BOARD,
-    title: 'Notice Board',
-    extras: false,
-    options: [],
-    name: 'noticeBoard',
-    default: true,
-    icon: noticeBoardIcon,
-  },
+  // {
+  //   path: Paths.NOTICE_BOARD,
+  //   title: 'Notice Board',
+  //   extras: false,
+  //   options: [],
+  //   name: 'noticeBoard',
+  //   default: true,
+  //   icon: noticeBoardIcon,
+  // },
   {
     path: Paths.POLICIES,
     title: 'Policies',

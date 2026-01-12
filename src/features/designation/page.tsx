@@ -200,12 +200,12 @@ const Designation = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('designations', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-32 sticky left-0 bg-white">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
                 <TableHeader 
-                className={cn('min-w-32', !hasPermission('designations', 'bulkDelete') && 'pl-8')}
+                className={cn('min-w-32 pr-20', !hasPermission('designations', 'bulkDelete') && 'pl-8')}
                 >
                   Designation
                 </TableHeader>
