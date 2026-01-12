@@ -38,7 +38,7 @@ const AddEditTemplate = () => {
       code: '',
       subject: '',
     },
-  });
+  }); 
 
   useEffect(() => {
     if (id) {

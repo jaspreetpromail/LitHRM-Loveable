@@ -61,7 +61,7 @@ const DateField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
         };
 
         const handleClearDate = () => {
-          field.onChange('');
+          field.onChange(undefined);
           setOpen(false);
         };
         return (

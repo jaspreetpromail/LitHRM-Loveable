@@ -80,12 +80,12 @@ const SIDEBAR_ITEMS = [
   },
 
   {
-    path: Paths.TIMELINES,
-    title: 'Timelines',
+    path: Paths.PROJECT_TASK,
+    title: 'Project Task',
     extras: false,
     default: true,
     options: [],
-    name: 'timeLines',
+    name: 'projectTask',
     icon: timelinesIcon,
   },
   {

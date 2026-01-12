@@ -375,7 +375,7 @@ const ProjectsDetails = () => {
                           </TableData>
                           <TableData className="text-[#4A4949] text-xs">
                             <div
-                              className={`py-1 rounded-lg ${
+                              className={`py-1 w-28 rounded-lg ${
                                 task?.dueDate && isPastDate(task.dueDate) ? 'bg-red-200' : 'border-transparent'
                               }`}
                             >
