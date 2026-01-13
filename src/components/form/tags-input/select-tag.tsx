@@ -53,7 +53,7 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
 
   const handleUnselect = useCallback((value: string, field: ControllerRenderProps<TFieldValues, TFieldName>) => {
     const newValues = field.value?.filter((val: string) => val !== value) || [];
-    field.onChange(newValues);  
+    field.onChange(newValues);
   }, []);
 
   return (
@@ -126,7 +126,6 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
             <PopoverContent className="p-0 box-shadow" style={{ width: getPopoverWidth() }}>
               {items.length > 0 ? (
                 <Command>
-                  {/* <CommandInput placeholder="Search..." className="h-9 text-xs" /> */}
                   <CommandEmpty>No {name} found.</CommandEmpty>
                   <CommandGroup
                     className="max-h-60 flex flex-col overflow-x-auto overflow-y-scroll no-scrollbar"

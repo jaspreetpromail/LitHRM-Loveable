@@ -157,7 +157,7 @@ const SalaryStructure = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('salaryStructureTypes', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-32 sticky left-0 bg-white">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}

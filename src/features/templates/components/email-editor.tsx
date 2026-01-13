@@ -53,17 +53,17 @@ const EmailEditor = forwardRef<EmailEditorRef, EmailEditorProps>(
     };
 
     return (
-      <div style={{ 
-        display: 'flex', 
-        flexDirection: 'column', 
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
         height: 'calc(100vh - 200px)',
         minHeight: '500px',
         width: '100%'
       }}>
-        <ReactEmailEditor 
-          ref={emailEditorRef} 
-          onReady={handleReady} 
-          style={{ 
+        <ReactEmailEditor
+          ref={emailEditorRef}
+          onReady={handleReady}
+          style={{
             flex: 1,
             minHeight: '100%',
             width: '100%',
@@ -79,6 +79,43 @@ const EmailEditor = forwardRef<EmailEditorRef, EmailEditorProps>(
                 },
               },
             },
+            mergeTags: {
+              first_name: {
+                name: "First Name",
+                value: "{{first_name}}",
+                sample: "John"
+              },
+              last_name: {
+                name: "Last Name",
+                value: "{{last_name}}",
+                sample: "Doe"
+              },
+              email: {
+                name: "Email",
+                value: "{{email}}",
+                sample: "john@example.com"
+              },
+              company_name: {
+                name: "Company Name",
+                value: "{{company_name}}",
+                sample: "My Company"
+              },
+              current_date: {
+                name: "Current Date",
+                value: "{{current_date}}",
+                sample: "2024-01-01"
+              },
+              verification_url: {
+                name: "Verification Url",
+                value: "{{verification_url}}",
+                sample: "https://example.com/verify"
+              },
+              reset_password_url: {
+                name: "Reset Password Url",
+                value: "{{reset_password_url}}",
+                sample: "https://example.com/reset"
+              },
+            }
           }}
         />
       </div>

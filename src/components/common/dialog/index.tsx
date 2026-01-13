@@ -12,7 +12,7 @@ interface CustomDialogProps {
 const CustomDialog: React.FC<CustomDialogProps> = ({ children, dialogKey, title, className }) => {
   const { dialogs, onDialogChange } = useDialogStore();
   return (
-    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)} modal>
+    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)} modal={false}>
       <DialogContent className={className} onInteractOutside={(event) => event.preventDefault()}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

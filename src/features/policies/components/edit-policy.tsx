@@ -2,6 +2,7 @@ import Loader from '@/components/common/loaders/loader';
 import LoadingButton from '@/components/common/loading-button';
 import EditorField from '@/components/form/editor-field';
 import TextField from '@/components/form/text-field';
+import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
@@ -9,6 +10,7 @@ import { getById, update } from '@/http/generic-api';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IEditPolicy, IPolicies } from '@/types/policies';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { ArrowLeft } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
@@ -134,10 +136,14 @@ const EditPolicy = () => {
 
   return (
     <Fragment>
-      <Header>
-        <HeaderPageTitle>Edit Policy</HeaderPageTitle>
-      </Header>
-
+      <div className="flex items-center justify-center">
+        <Button variant="ghost" className="text-black hover:text-[var(--primary-color)]" size="sm" onClick={() => navigate(-1)}>
+          <ArrowLeft />
+        </Button>
+        <Header>
+          <HeaderPageTitle>Edit Policy</HeaderPageTitle>
+        </Header>
+      </div>
       {loading ? (
         <div className="h-96 flex justify-center items-center">
           <Loader />
@@ -162,10 +168,10 @@ const EditPolicy = () => {
                 </LoadingButton>
               </div>
               <div className="flex gap-3 flex-col lg:flex-row">
-              <div className="bg-white box-shadow rounded-xl w-full">
-                <EditorField control={form.control} name="html" isRequired={true} className='h-full min-h-[500px]'/>
+                <div className="bg-white box-shadow rounded-xl w-full">
+                  <EditorField control={form.control} name="html" isRequired={true} className='h-full min-h-[500px]' />
+                </div>
               </div>
-            </div>
             </form>
           </Form>
 

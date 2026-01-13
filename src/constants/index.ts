@@ -18,6 +18,7 @@ export const Paths = {
   EMPLOYEES: '/employees',
   ATTENDANCE: '/attendance',
   TIMELINES: '/timelines',
+  PROJECT_TASK: '/project-task',
   LEAVES: '/leaves',
   LEAVES_LIST: '/leaves/leaves-list',
   LEAVE_TYPES: '/leaves/leave-types',
