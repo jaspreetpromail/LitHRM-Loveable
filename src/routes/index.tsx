@@ -13,6 +13,7 @@ import { employeeRoutes } from '@/features/employees/employee.routing';
 import NoInternetConnection from '@/features/errors/no-internet-connection';
 import { expensesRoutes } from '@/features/expenses/expenses.routing';
 import { jobsRoutes } from '@/features/jobs/jobs.routing';
+import { leaveBalanceLogsRoutes } from '@/features/leave-balance-logs/leave-balance-logs.routing';
 import { leaveBalenceRoutes } from '@/features/leave-balance/leave-balance.routing';
 import { leaveNoticeRuleRoutes } from '@/features/leave-notice-rule/leave-notice-rule.routing';
 import { leaveTypesRoutes } from '@/features/leave-types/leave-types.routing';
@@ -127,6 +128,7 @@ const App = () => {
         {renderRoutes(expensesRoutes, user!, isAuthenticated)}
         {renderRoutes(templatesRoutes, user!, isAuthenticated)}
         {renderRoutes(projectTaskRoutes, user!, isAuthenticated)}
+        {renderRoutes(leaveBalanceLogsRoutes, user!, isAuthenticated)}
 
 
         <Route path="*" element={<PageNotFound />} />

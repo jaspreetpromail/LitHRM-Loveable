@@ -79,6 +79,19 @@ const EmailEditor = forwardRef<EmailEditorRef, EmailEditorProps>(
                 },
               },
             },
+            // tools: {
+            //   heading: {
+            //     properties: {
+            //       backgroundColor: {
+            //         editor: {
+            //           name: 'color_picker',
+            //         },
+            //         label: 'Background Color',
+            //         defaultValue: 'transparent',
+            //       },
+            //     },
+            //   },
+            // },
             mergeTags: {
               first_name: {
                 name: "First Name",
@@ -97,7 +110,7 @@ const EmailEditor = forwardRef<EmailEditorRef, EmailEditorProps>(
               },
               company_name: {
                 name: "Company Name",
-                value: "{{company_name}}",
+                value: "{{ company_name }}",
                 sample: "My Company"
               },
               current_date: {

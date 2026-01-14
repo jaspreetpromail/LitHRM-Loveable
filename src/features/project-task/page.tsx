@@ -100,10 +100,10 @@ const ProjectTask = () => {
 
       {/* Filters and View Toggle */}
       {multiSelect.selectedCount === 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 2xl:grid-cols-5 justify-items-center gap-3 md:gap-2 xl:gap-0 rounded-t-md px-4 p-3 bg-[#E3E5E7]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
           <FilterSelect
             title="Priority"
-            className="w-[90%]"
+            className="w-full"
             placeholder="Filter By Priority"
             options={PRIORITY}
             onChange={(value) => handleFilterChange('priority', value)}
@@ -111,7 +111,7 @@ const ProjectTask = () => {
 
           <FilterSelect
             title="Status"
-            className="w-[90%]"
+            className="w-full"
             placeholder="Filter By Status"
             options={PROJECT_STATUS}
             onChange={(value) => handleFilterChange('status', value)}

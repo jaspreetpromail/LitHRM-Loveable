@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/cards'
 import { Form } from '@/components/ui/form';
 import { TEMPLATE_TYPES } from '@/constants/select-options';
 import { create, getById, update } from '@/http/generic-api';
-import { useTemplatesStore } from '@/stores';
+import { useAuthStore, useTemplatesStore } from '@/stores';
 import { ITemplate } from '@/types/template';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { unescape } from 'lodash';
@@ -30,6 +30,7 @@ const AddEditTemplate = () => {
   const [loading, setLoading] = useState(false);
   const [initialDesign, setInitialDesign] = useState<any>(null);
   const { updateEntity, addEntity } = useTemplatesStore();
+  const { user } = useAuthStore();
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -38,7 +39,7 @@ const AddEditTemplate = () => {
       code: '',
       subject: '',
     },
-  }); 
+  });
 
   useEffect(() => {
     if (id) {
@@ -105,6 +106,7 @@ const AddEditTemplate = () => {
         ...data,
         body: html,
         htmlDesign: design ? JSON.stringify(design) : '',
+        isDefault: user?.role?.code === 'SUPER_ADMIN' ? true : false,
       };
 
       if (id) {
