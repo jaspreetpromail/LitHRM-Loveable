@@ -1,3 +1,4 @@
+import { values } from 'lodash';
 import { Label } from 'recharts';
 
 const DEPARTMENT = [
@@ -373,6 +374,7 @@ const ROUND_STATUS = [
 ];
 
 const TEMPLATE_TYPES = [
+    { label: 'OTP', value: 'OTP' },
   { label: 'Send Credentials', value: 'SEND_CREDENTIALS' },
   { label: 'Leave Apply', value: 'LEAVE_APPLY' },
   { label: 'Leave Approve', value: 'LEAVE_APPROVE' },

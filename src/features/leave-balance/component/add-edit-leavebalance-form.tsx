@@ -1,14 +1,17 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
+import { Typography } from '@/components/common/typography';
 import DateField from '@/components/form/date-field';
+import MultiSelect from '@/components/form/multi-select';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
+import { Switch } from '@/components/ui/switch';
 import { create, search, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useEmployeeStore, useLeaveTypeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IEmployee } from '@/types/employee';
-import { ILeaveType, IRLeaveBalanceFrom } from '@/types/leave-management';
+import { ILeaveType, IRLeaveBalanceFrom, LeaveBalance } from '@/types/leave-management';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -26,10 +29,13 @@ const Schema = z.object({
   leaveTypeId: z.string().min(1, 'Leave Type is required'),
   total: z.number().min(1, 'Total Leave is required'),
   remaining: z.number().min(0, 'Remaining Leave is required'),
-  employeeId: z.string().min(1, 'Employee is required'),
+  employeeIds: z.array(z.string()).min(1, 'Employee is required'),
   organization: z.string().optional(),
+  isCarryForward: z.boolean().optional(),
+  carryForwardCount: z.number().optional(),
 });
 export type ValidSchemaFrom = z.TypeOf<typeof Schema>;
+
 
 const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetch, disableEmployeeFetch }) => {
   const form = useForm({
@@ -40,8 +46,10 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
       leaveTypeId: '',
       total: 0,
       remaining: 0,
-      employeeId: '',
+      employeeIds: [],
       organization: '',
+      isCarryForward: false,
+      carryForwardCount: 0,
     },
   });
   const user = useAuthStore((store) => store.user);
@@ -62,23 +70,34 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
   });
 
   const onSubmit: SubmitHandler<ValidSchemaFrom> = async (value) => {
-    const payload = {
+    const basePayload = {
       validFrom: value.validFrom,
       validTo: value.validTo,
       leaveTypeId: value?.leaveTypeId,
       total: value?.total,
       remaining: value?.remaining,
-      employeeId: value.employeeId,
       organization: user?.organization?.id as string,
+      isCarryForward: value.isCarryForward,
+      carryForwardCount: value.carryForwardCount,
     };
 
     try {
       setLoading(true);
       if (isEditTrue) {
-        await update<ValidSchemaFrom, IRLeaveBalanceFrom>('leaveBalances', data?.id, payload);
+        await update<LeaveBalance, IRLeaveBalanceFrom>('leaveBalances', data?.id, {
+          ...basePayload,
+          employeeIds: value.employeeIds,
+        });
         onDialogChange(dialogKey, false);
       } else {
-        await create<ValidSchemaFrom, IRLeaveBalanceFrom>('leaveBalances', payload);
+        await Promise.all(
+          value.employeeIds.map((id) =>
+            create<LeaveBalance, IRLeaveBalanceFrom>('leaveBalances', {
+              ...basePayload,
+              employeeIds: [id],
+            }),
+          ),
+        );
       }
       if (refetch) refetch();
       onDialogChange(dialogKey, false, {});
@@ -127,14 +146,16 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
 
   useEffect(() => {
     if (isEditTrue) {
-      const { total, remaining, employee, leaveType, validFrom, validTo } = data;
+      const { total, remaining, employee, leaveType, validFrom, validTo, isCarryForward, carryForwardCount } = data;
       form.reset({
         validFrom: validFrom ?? '',
         validTo: validTo ?? '',
         leaveTypeId: leaveType?.id ?? '',
         total: total ?? 0,
         remaining: remaining ?? 0,
-        employeeId: employee?.id ?? '',
+        employeeIds: employee?.id ? [employee.id] : [],
+        isCarryForward: isCarryForward ?? false,
+        carryForwardCount: carryForwardCount ?? 0,
       });
     }
     return () => {
@@ -144,7 +165,9 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
         leaveTypeId: '',
         total: 0,
         remaining: 0,
-        employeeId: '',
+        employeeIds: [],
+        isCarryForward: false,
+        carryForwardCount: 0,
       });
     };
   }, [dialogs[dialogKey]]);
@@ -186,12 +209,11 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
           {/* employeID */}
           {!disableEmployeeFetch && (
             <div>
-              <SelectField
+              <MultiSelect
                 disabled={isEditTrue}
-                isMandatory={true}
-                name="employeeId"
+                name="employeeIds"
                 control={form.control}
-                options={empOptions}
+                items={empOptions}
                 label="Select Employee"
                 placeholder="eg.Jhone"
               />
@@ -226,6 +248,37 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
               <DateField isMandatory={true} formClass="w-full" name="validTo" control={form.control} label="Valid To" />
             </div>
           </div>
+
+
+          {!isEditTrue && (
+            <>
+              <div className="flex items-center gap-2 mt-2">
+                <Typography variant="table" className="text-black font-medium">
+                  Carry Forward
+                </Typography>
+
+                <Switch
+                  checked={form.watch('isCarryForward')}
+                  onCheckedChange={(checked) => {
+                    form.setValue('isCarryForward', checked);
+                  }}
+                  className="h-5 w-10 rounded-full"
+                />
+              </div>
+
+              {form.watch('isCarryForward') && (
+                <TextField
+                  isMandatory={true}
+                  formClass="w-full mt-2"
+                  name="carryForwardCount"
+                  type="number"
+                  control={form.control}
+                  label="Carry Forward Count"
+                  placeholder="eg. 5"
+                />
+              )}
+            </>
+          )}
 
           <div className="flex items-center justify-center mt-8">
             <LoadingButton

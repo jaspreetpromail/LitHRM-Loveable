@@ -23,6 +23,7 @@ export const Paths = {
   LEAVES_LIST: '/leaves/leaves-list',
   LEAVE_TYPES: '/leaves/leave-types',
   LEAVE_BALANCE: '/leaves/leave-balance',
+  LEAVE_BALANCE_LOGS: '/leaves/leave-balance-logs',
   LEAVE_BALANCE_DETAIL: '/leaves/leave-balance/:id',
   JOBS: '/jobs',
   APPLICATIONS: '/applications',

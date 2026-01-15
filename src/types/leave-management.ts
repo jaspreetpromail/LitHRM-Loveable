@@ -47,4 +47,18 @@ export interface IRLeaveBalanceFrom {
     id: string;
   };
   organization: string;
+  isCarryForward?: boolean;
+  carryForwardCount?: number;
+}
+
+export interface LeaveBalance {
+  validFrom: string | Date;
+  validTo: string | Date;
+  leaveTypeId: string;
+  total: number;
+  remaining: number;
+  organization: string;
+  isCarryForward?: boolean;
+  carryForwardCount?: number;
+  employeeIds: string[];
 }

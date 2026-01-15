@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Paths } from '@/constants';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useDialogStore, useTemplatesStore } from '@/stores';
+import { useAuthStore, useDialogStore, useTemplatesStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ITemplate } from '@/types/template';
 import cn from '@/utils/cn';
@@ -24,10 +24,11 @@ import DeleteTemplate from './components/delete-template';
 
 
 const Templates = () => {
-  const { onDialogChange, dialogs } = useDialogStore();
+  const { onDialogChange } = useDialogStore();
   const navigate = useNavigate();
   const [loading, setLoading] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
+  const { user } = useAuthStore();
 
   const {
     entities: items,
@@ -82,10 +83,18 @@ const Templates = () => {
         return;
       }
       setLoading(true);
+
+      const queryParams: any = { ...filters };
+      if (user?.role?.code === 'SUPER_ADMIN') {
+        queryParams.isDefault = true;
+      } else {
+        queryParams.isDefault = 'false';
+      }
+
       const response = await search<ITemplate>('templates', {
         pageNo,
         pageSize,
-        query: { ...filters },
+        query: queryParams,
       });
       if (response) {
         setEntities(response);
@@ -96,7 +105,7 @@ const Templates = () => {
       setLoading(false);
     }
   };
-  
+
 
   useEffect(() => {
     fetch();
@@ -135,10 +144,10 @@ const Templates = () => {
         )}
         {multiSelect.selectedCount > 0 && hasPermission('templates', 'bulkDelete') && (
           <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
-            <Button variant="destructive" className="w-max text-sm" 
+            <Button variant="destructive" className="w-max text-sm"
             // onClick={deleteSelectedItems}
             >
-              Delete Selected Values ({multiSelect.selectedCount})
+              Delete Selected Templates ({multiSelect.selectedCount})
             </Button>
           </div>
         )}
@@ -152,8 +161,8 @@ const Templates = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader 
-                className={cn('min-w-32', !hasPermission('templates', 'bulkDelete') && 'pl-8')}
+                <TableHeader
+                  className={cn('min-w-32', !hasPermission('templates', 'bulkDelete') && 'pl-8')}
                 >Name</TableHeader>
                 <TableHeader className="min-w-32">Type</TableHeader>
                 <TableHeader className="min-w-32">Subject</TableHeader>
@@ -164,7 +173,7 @@ const Templates = () => {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableData colSpan={4}>
+                  <TableData colSpan={5}>
                     <div className="h-96 flex justify-center items-center">
                       <Loader />
                     </div>
@@ -174,16 +183,16 @@ const Templates = () => {
                 items?.map((item) => {
                   return (
                     <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
-                        {hasPermission('templates', 'bulkDelete') && (
-                      <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
+                      {hasPermission('templates', 'bulkDelete') && (
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
                           <MultiSelectCheckbox
                             checked={multiSelect.isSelected(item)}
                             onCheckedChange={() => multiSelect.toggleItem(item)}
                           />
-                      </TableData>
+                        </TableData>
                       )}
-                      <TableData 
-                      className={cn('text-[#4A4949] text-xs', !hasPermission('templates', 'bulkDelete') && 'pl-8')}
+                      <TableData
+                        className={cn('text-[#4A4949] text-xs', !hasPermission('templates', 'bulkDelete') && 'pl-8')}
                       >
                         {item.name}
                       </TableData>
@@ -195,8 +204,8 @@ const Templates = () => {
                       </TableData>
 
                       {/* Actions */}
-                         {showActionColumn && (
-                      <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                      {showActionColumn && (
+                        <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
                           <div className="flex gap-2 pr-5 justify-end">
                             {hasPermission('templates', 'update') && (
                               <Button
@@ -219,7 +228,7 @@ const Templates = () => {
                               </Button>
                             )}
                           </div>
-                      </TableData>
+                        </TableData>
                       )}
                     </TableRow>
                   );
@@ -228,7 +237,7 @@ const Templates = () => {
 
               {items.length === 0 && !loading && (
                 <TableRow>
-                  <TableData colSpan={4}>
+                  <TableData colSpan={5}>
                     <EntitiesNotFound name="Templates" />
                   </TableData>
                 </TableRow>

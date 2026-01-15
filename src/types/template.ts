@@ -5,4 +5,5 @@ export interface ITemplate {
   subject: string;
   body: string;
   htmlDesign?: string;
+  isDefault?: boolean;
 }

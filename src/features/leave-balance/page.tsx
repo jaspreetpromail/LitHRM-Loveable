@@ -294,7 +294,8 @@ const AdminLeaveBalance = () => {
                               </Typography>
                             </Typography>
                           </Typography>
-                        </div></TableData>
+                        </div>
+                      </TableData>
                       {hasAnyActionPermission && (
                         <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
                           <div className="flex gap-2 justify-end pr-5">

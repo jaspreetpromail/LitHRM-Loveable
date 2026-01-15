@@ -27,6 +27,7 @@ import {
   expensesIcon,
   jobsIcon,
   leaveBalanceIcon,
+  leaveBalanceLogsIcon,
   leaveListIcon,
   leaveRulesIcon,
   leavesIcon,
@@ -128,6 +129,14 @@ const SIDEBAR_ITEMS = [
         name: 'leaveRules',
         defalut: false,
         icon: leaveRulesIcon,
+      },
+      {
+        path: Paths.LEAVE_BALANCE_LOGS,
+        title: 'Leave Balance Logs',
+        extras: true,
+        name: 'leaveBalanceLogs',
+        defalut: false,
+        icon: leaveBalanceLogsIcon,
       },
     ],
   },
@@ -242,7 +251,7 @@ const SIDEBAR_ITEMS = [
     default: false,
     icon: referenceCodeIcon,
   },
-   {
+  {
     path: Paths.EXPENSES,
     title: 'Expenses',
     extras: false,
@@ -260,7 +269,7 @@ const SIDEBAR_ITEMS = [
     default: true,
     icon: settingsIcon,
   },
-   {
+  {
     path: Paths.TEMPLATES,
     title: 'Templates',
     extras: false,
@@ -367,6 +376,15 @@ const SUPER_ADMIN_TABS = [
     icon: plansIcon,
   },
   {
+    path: Paths.TEMPLATES,
+    title: 'Templates',
+    extras: false,
+    options: [],
+    name: 'templates',
+    default: true,
+    icon: templateIcon,
+  },
+  {
     path: Paths.SETTINGS,
     title: 'Settings',
     extras: false,
@@ -394,9 +412,13 @@ const Sidebar = (): JSX.Element => {
   };
 
   const tabs = SIDEBAR_ITEMS.filter((tab) => {
-    // if (tab.name === 'settings' && role_type === 'ORGANIZATION') {
+    // if (tab.name === 'settings' && role_type === 'ORGANIZATION') { 
     //   return false;
     // }
+
+    if (tab.name === 'templates' && role_type !== 'ORGANIZATION') {
+      return false;
+    }
 
     if (tab.extras) return true;
     if (tab.default) return true;
