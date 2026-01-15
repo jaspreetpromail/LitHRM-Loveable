@@ -61,4 +61,5 @@ export interface LeaveBalance {
   isCarryForward?: boolean;
   carryForwardCount?: number;
   employeeIds: string[];
+  employeeId?: string;
 }

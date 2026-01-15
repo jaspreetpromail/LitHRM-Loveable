@@ -24,7 +24,6 @@ import DeleteTemplate from './components/delete-template';
 
 
 const Templates = () => {
-  const { onDialogChange } = useDialogStore();
   const navigate = useNavigate();
   const [loading, setLoading] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
@@ -217,7 +216,7 @@ const Templates = () => {
                                 <Edit size={16} />
                               </Button>
                             )}
-                            {hasPermission('templates', 'delete') && (
+                            {/* {hasPermission('templates', 'delete') && (
                               <Button
                                 size={'sm'}
                                 variant={'outline'}
@@ -226,7 +225,7 @@ const Templates = () => {
                               >
                                 <Trash size={16} />
                               </Button>
-                            )}
+                            )} */}
                           </div>
                         </TableData>
                       )}

@@ -29,7 +29,8 @@ const Schema = z.object({
   leaveTypeId: z.string().min(1, 'Leave Type is required'),
   total: z.number().min(1, 'Total Leave is required'),
   remaining: z.number().min(0, 'Remaining Leave is required'),
-  employeeIds: z.array(z.string()).min(1, 'Employee is required'),
+  employeeIds: z.array(z.string()).optional(),
+  employeeId: z.string().optional(),
   organization: z.string().optional(),
   isCarryForward: z.boolean().optional(),
   carryForwardCount: z.number().optional(),
@@ -47,6 +48,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
       total: 0,
       remaining: 0,
       employeeIds: [],
+      employeeId: '',
       organization: '',
       isCarryForward: false,
       carryForwardCount: 0,
@@ -58,7 +60,6 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
   const [isLoading, setLoading] = useState(false);
   const { entities, setEntities } = useEmployeeStore();
   const { entities: leaveType, setEntities: setLeaveType } = useLeaveTypeStore();
-  const validDates = form.watch('validFrom') || new Date();
   const { hasPermission } = useUserPermissionsStore();
 
   const leaveTypeOpt = [...(leaveType.map((item) => ({ label: item.name, value: item?.id })) || [])];
@@ -86,12 +87,16 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
       if (isEditTrue) {
         await update<LeaveBalance, IRLeaveBalanceFrom>('leaveBalances', data?.id, {
           ...basePayload,
-          employeeIds: value.employeeIds,
-        });
+        } as any);
         onDialogChange(dialogKey, false);
       } else {
+        if (!value.employeeIds || value.employeeIds.length === 0) {
+          toast.error('Employee is required');
+          setLoading(false);
+          return;
+        }
         await Promise.all(
-          value.employeeIds.map((id) =>
+          (value.employeeIds || []).map((id) =>
             create<LeaveBalance, IRLeaveBalanceFrom>('leaveBalances', {
               ...basePayload,
               employeeIds: [id],
@@ -146,16 +151,15 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
 
   useEffect(() => {
     if (isEditTrue) {
-      const { total, remaining, employee, leaveType, validFrom, validTo, isCarryForward, carryForwardCount } = data;
+      const { total, remaining, employee, leaveType, validFrom, validTo } = data;
       form.reset({
         validFrom: validFrom ?? '',
         validTo: validTo ?? '',
         leaveTypeId: leaveType?.id ?? '',
         total: total ?? 0,
         remaining: remaining ?? 0,
+        employeeId: employee?.id ?? '',
         employeeIds: employee?.id ? [employee.id] : [],
-        isCarryForward: isCarryForward ?? false,
-        carryForwardCount: carryForwardCount ?? 0,
       });
     }
     return () => {
@@ -180,7 +184,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
+          <div className={`grid grid-cols-1 ${isEditTrue ? 'md:grid-cols-2' : ''} gap-1 md:gap-4`}>
             {/* total */}
             <div>
               <TextField
@@ -194,16 +198,18 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
               />
             </div>
             {/* remaning */}
-            <div>
-              <TextField
-                formClass="w-full"
-                type="number"
-                name="remaining"
-                control={form.control}
-                label="Remaining Leave"
-                placeholder="eg.5"
-              />
-            </div>
+            {isEditTrue && (
+              <div>
+                <TextField
+                  formClass="w-full"
+                  type="number"
+                  name="remaining"
+                  control={form.control}
+                  label="Remaining Leave"
+                  placeholder="eg.5"
+                />
+              </div>
+            )}
           </div>
 
           {/* employeID */}
