@@ -9,7 +9,7 @@ import { create } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
 import { AuthModel } from '@/types/auth';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { Link, useNavigate } from 'react-router-dom';
@@ -36,20 +36,18 @@ const Login = () => {
     defaultValues: { email: '', password: '', deviceType: 'web' },
   });
 
+  useEffect(() => {
+    form.reset();
+    document.body.style.pointerEvents = 'auto';
+    document.body.style.overflow = 'auto';
+  }, []);
+
   const onSubmit: SubmitHandler<LoginInput> = async (values) => {
     try {
       setIsLoading(true);
       const response = await create<LoginInput, AuthModel>('auths/login', values);
       if (!response) return;
-      
-      // if (response.isSubscriptionExpired) {
-      //   navigate(Paths.ORGANIZATION_PLANS, { replace: true });
-      //   return;
-      // }
-
       login(response);
-
-      // refetchPermissions();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     } finally {
