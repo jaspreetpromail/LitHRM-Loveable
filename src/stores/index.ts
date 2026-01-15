@@ -82,7 +82,6 @@ const useExpensesStore = createEntityStore<IExpenses>('expenses');
 const useSecurityStore = createEntityStore<IUserSession>('security');
 const usePaymentStore = createEntityStore<ITransaction>('transactions');
 const useTemplatesStore = createEntityStore<ITemplate>('templates');
-const useLeaveBalanceLogsStore = createEntityStore<any>('leave-balance-logs');
 
 const resetStore = () => {
   useWeeklyAttendanceChartStore.getState().reset?.();
@@ -136,7 +135,6 @@ const resetStore = () => {
   useSecurityStore.getState().reset?.();
   usePaymentStore.getState().reset?.();
   useTemplatesStore.getState().reset?.();
-  useLeaveBalanceLogsStore.getState().reset?.();
 };
 
 const resetStoreWithoutAuth = () => {
@@ -184,7 +182,6 @@ const resetStoreWithoutAuth = () => {
   useSecurityStore.getState().reset?.();
   usePaymentStore.getState().reset?.();
   useTemplatesStore.getState().reset?.();
-  useLeaveBalanceLogsStore.getState().reset?.();
 };
 
 export {
@@ -240,6 +237,5 @@ export {
   useWeeklyAttendanceChartStore,
   useWorkShiftStore,
   useTemplatesStore,
-  useLeaveBalanceLogsStore
 };
 

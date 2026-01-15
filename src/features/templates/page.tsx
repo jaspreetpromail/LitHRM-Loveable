@@ -11,7 +11,7 @@ import { useAuthStore, useDialogStore, useTemplatesStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ITemplate } from '@/types/template';
 import cn from '@/utils/cn';
-import { Edit, Trash } from 'lucide-react';
+import { Edit } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
@@ -21,6 +21,7 @@ import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import DeleteTemplate from './components/delete-template';
+import TemplateDetail from './components/template-detail';
 
 
 const Templates = () => {
@@ -28,6 +29,7 @@ const Templates = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
   const { user } = useAuthStore();
+  const { dialogs, onDialogChange } = useDialogStore();
 
   const {
     entities: items,
@@ -161,9 +163,9 @@ const Templates = () => {
                   </TableHeader>
                 )}
                 <TableHeader
-                  className={cn('min-w-32', !hasPermission('templates', 'bulkDelete') && 'pl-8')}
+                  className={cn('min-w-40', !hasPermission('templates', 'bulkDelete') && 'pl-8')}
                 >Name</TableHeader>
-                <TableHeader className="min-w-32">Type</TableHeader>
+                <TableHeader className="min-w-40">Type</TableHeader>
                 <TableHeader className="min-w-32">Subject</TableHeader>
                 {showActionColumn && <TableHeader className="min-w-32 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>}
               </TableRow>
@@ -181,7 +183,11 @@ const Templates = () => {
               ) : (
                 items?.map((item) => {
                   return (
-                    <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
+                    <TableRow
+                      key={item.id}
+                      className="hover:bg-[#F2F2F2] group cursor-pointer"
+                      onClick={() => onDialogChange('templateDetail', true, item)}
+                    >
                       {hasPermission('templates', 'bulkDelete') && (
                         <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
                           <MultiSelectCheckbox
@@ -256,6 +262,7 @@ const Templates = () => {
         setPageSize={setPageSize}
       />
       <DeleteTemplate dialogKey="deleteTemplate" fetchAgain={fetch} />
+      <TemplateDetail />
     </Fragment>
   );
 };
