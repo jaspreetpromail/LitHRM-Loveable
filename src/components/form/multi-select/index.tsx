@@ -103,7 +103,7 @@ const MultiSelect = <TFieldValues extends FieldValues, TFieldName extends FieldP
                   <Command>
                     <CommandInput placeholder="Search..." className="h-9 text-xs" />
                     <CommandEmpty>No {name} found.</CommandEmpty>
-                    <CommandGroup className="max-h-60 w-full flex flex-wrap overflow-y-scroll no-scrollbar">
+                    <CommandGroup className="max-h-60 w-full overflow-y-scroll no-scrollbar">
                       {items.map((option) => (
                         <CommandItem
                           key={option.value}
