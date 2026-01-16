@@ -24,11 +24,10 @@ interface AddLeaveTypesProps {
   disableEmployeeFetch?: boolean;
 }
 const Schema = z.object({
-  validFrom: z.union([z.string().min(1, 'Valid From is required'), z.date()]),
-  validTo: z.union([z.string().min(1, 'Valid To is required'), z.date()]),
+  year: z.string().min(1, 'Year is required'),
   leaveTypeId: z.string().min(1, 'Leave Type is required'),
-  total: z.number().min(1, 'Total Leave is required'),
-  remaining: z.number().min(0, 'Remaining Leave is required'),
+  openingBalance: z.number().min(1, 'Opening Balance is required'),
+  currentBalance: z.number().min(0, 'Current Balance is required'),
   employeeIds: z.array(z.string()).optional(),
   employeeId: z.string().optional(),
   organization: z.string().optional(),
@@ -42,11 +41,10 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
   const form = useForm({
     resolver: zodResolver(Schema),
     defaultValues: {
-      validFrom: '',
-      validTo: '',
       leaveTypeId: '',
-      total: 0,
-      remaining: 0,
+      openingBalance: 0,
+      currentBalance: 0,
+      year: '',
       employeeIds: [],
       employeeId: '',
       organization: '',
@@ -70,13 +68,13 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
     };
   });
 
+
   const onSubmit: SubmitHandler<ValidSchemaFrom> = async (value) => {
     const basePayload = {
-      validFrom: value.validFrom,
-      validTo: value.validTo,
+      currentBalance: isEditTrue ? value?.currentBalance : value?.openingBalance,
+      year: Number(value?.year),
       leaveTypeId: value?.leaveTypeId,
-      total: value?.total,
-      remaining: value?.remaining,
+      openingBalance: value?.openingBalance,
       organization: user?.organization?.id as string,
       isCarryForward: value.isCarryForward,
       carryForwardCount: value.carryForwardCount,
@@ -95,14 +93,10 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
           setLoading(false);
           return;
         }
-        await Promise.all(
-          (value.employeeIds || []).map((id) =>
-            create<LeaveBalance, IRLeaveBalanceFrom>('leaveBalances', {
-              ...basePayload,
-              employeeIds: [id],
-            }),
-          ),
-        );
+        await create<LeaveBalance, IRLeaveBalanceFrom>('leaveBalances', {
+          ...basePayload,
+          employeeIds: value.employeeIds,
+        });
       }
       if (refetch) refetch();
       onDialogChange(dialogKey, false, {});
@@ -112,7 +106,6 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
       setLoading(false);
     }
   };
-
   const fetchEmployee = async () => {
     try {
       setLoading(true);
@@ -151,27 +144,25 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
 
   useEffect(() => {
     if (isEditTrue) {
-      const { total, remaining, employee, leaveType, validFrom, validTo } = data;
+      const { openingBalance, employee, leaveType, currentBalance, year } = data;
       form.reset({
-        validFrom: validFrom ?? '',
-        validTo: validTo ?? '',
         leaveTypeId: leaveType?.id ?? '',
-        total: total ?? 0,
-        remaining: remaining ?? 0,
+        openingBalance: openingBalance ?? 0,
         employeeId: employee?.id ?? '',
         employeeIds: employee?.id ? [employee.id] : [],
+        currentBalance: currentBalance ?? 0,
+        year: year ? String(year) : '',
       });
     }
     return () => {
       form.reset({
-        validFrom: '',
-        validTo: '',
         leaveTypeId: '',
-        total: 0,
-        remaining: 0,
+        openingBalance: 0,
         employeeIds: [],
         isCarryForward: false,
         carryForwardCount: 0,
+        currentBalance: 0,
+        year: '',
       });
     };
   }, [dialogs[dialogKey]]);
@@ -191,9 +182,9 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
                 isMandatory={true}
                 formClass="w-full"
                 type="number"
-                name="total"
+                name="openingBalance"
                 control={form.control}
-                label="Total Leave"
+                label="Opening Balance"
                 placeholder="eg.15"
               />
             </div>
@@ -203,9 +194,9 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
                 <TextField
                   formClass="w-full"
                   type="number"
-                  name="remaining"
+                  name="currentBalance"
                   control={form.control}
-                  label="Remaining Leave"
+                  label="Current Balance"
                   placeholder="eg.5"
                 />
               </div>
@@ -237,24 +228,18 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
               placeholder="eg.Casual"
             />
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-            {/* valid from  */}
-            <div>
-              <DateField
-                isMandatory={true}
-                formClass="w-full"
-                name="validFrom"
-                control={form.control}
-                label="Valid From"
-              />
-            </div>
 
-            {/* valid to  */}
-            <div>
-              <DateField isMandatory={true} formClass="w-full" name="validTo" control={form.control} label="Valid To" />
-            </div>
-          </div>
-
+          <SelectField
+            isMandatory={true}
+            name="year"
+            control={form.control}
+            options={Array.from({ length: 11 }, (_, i) => {
+              const year = new Date().getFullYear() - 2 + i;
+              return { value: String(year), label: String(year) };
+            })}
+            label="Select Year"
+            placeholder="Select Year"
+          />
 
           {!isEditTrue && (
             <>
