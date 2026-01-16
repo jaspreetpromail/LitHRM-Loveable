@@ -173,21 +173,9 @@ const AddEditEmailTemplate = () => {
 
   return (
     <Fragment>
-      <div className="container mx-auto space-y-6 p-6">
-        <div className="flex items-center justify-between">
-          {/* <Button
-            variant="outline"
-            className="text-primary border-primary hover-primary hover:text-white"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              navigate(-1);
-            }}
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back
-          </Button> */}
-          <Button variant="ghost" className="text-black hover:text-[var(--primary-color)]" size="sm" onClick={() => navigate(-1)}>
+      <div className="w-full h-screen flex flex-col p-4 bg-background">
+        <div className="flex items-center justify-between mb-4 shrink-0">
+          <Button variant="ghost" className="p-0 text-black hover:text-[var(--primary-color)]" size="sm" onClick={() => navigate(-1)}>
             <ArrowLeft />
           </Button>
           <div className="flex space-x-2">
@@ -201,14 +189,10 @@ const AddEditEmailTemplate = () => {
         </div>
 
         <Form {...form}>
-          <form id="email-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" noValidate>
-            <Card>
-              <CardContent className="space-y-1 pt-6">
-                <div className="border rounded-lg overflow-hidden h-[calc(100vh-140px)]">
-                  <EmailEditor ref={editorRef} className="h-full" initialDesign={initialDesign} />
-                </div>
-              </CardContent>
-            </Card>
+          <form id="email-form" onSubmit={form.handleSubmit(onSubmit)} className="flex-1 min-h-0" noValidate>
+            <div className="border rounded-lg overflow-hidden h-full">
+              <EmailEditor ref={editorRef} className="h-full" initialDesign={initialDesign} />
+            </div>
           </form>
         </Form>
       </div>

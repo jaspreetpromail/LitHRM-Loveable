@@ -59,8 +59,7 @@ const EmailEditor = forwardRef<EmailEditorRef, EmailEditorProps>(
         style={{
           display: 'flex',
           flexDirection: 'column',
-          height: 'calc(100vh - 200px)',
-          minHeight: '500px',
+          height: '100%',
           width: '100%'
         }}>
         <ReactEmailEditor
