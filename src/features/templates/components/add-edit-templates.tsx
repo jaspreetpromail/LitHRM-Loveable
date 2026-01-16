@@ -1,9 +1,7 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
-import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import { TEMPLATE_TYPES } from '@/constants/select-options';
 import { create, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore } from '@/stores';
 import { ITemplate } from '@/types/template';
@@ -54,12 +52,12 @@ const AddEditTemplate: React.FC<AddEditTemplateProps> = ({ dialogKey, fetchAgain
         try {
             setLoading(true);
             if (data?.id) {
-                const response = await update<TemplateDetailsInput & { isDefault: boolean }, ITemplate>('templates', data.id, payload);
+                const response = await update<TemplateDetailsInput, ITemplate>('templates', data.id, payload);
                 if (response) {
                     toast.success('Template updated successfully');
                 }
             } else {
-                const response = await create<TemplateDetailsInput & { isDefault: boolean }, ITemplate>('templates', payload);
+                const response = await create<TemplateDetailsInput, ITemplate>('templates', payload);
                 if (response && response.id) {
                     toast.success('Template created successfully');
                     navigate(Paths.ADD_EDIT_TEMPLATE.replace(':id?', response.id));
@@ -113,12 +111,12 @@ const AddEditTemplate: React.FC<AddEditTemplateProps> = ({ dialogKey, fetchAgain
                     />
                     {(user?.role?.code === 'SUPER_ADMIN' || !data) && (
                         <div>
-                            <SelectField
+                            <TextField
                                 isMandatory={true}
                                 name="code"
                                 control={form.control}
-                                options={TEMPLATE_TYPES}
-                                placeholder="Select code"
+                                type="text"
+                                placeholder="Enter code"
                                 label="Code"
                             />
                             {user?.role?.code === 'SUPER_ADMIN' && data && form.watch('code') !== data.code && (

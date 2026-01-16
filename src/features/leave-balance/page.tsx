@@ -25,6 +25,7 @@ import EntitiesNotFound from '../shared/entities-not-found';
 import AddEditLeaveBalanceForm from './component/add-edit-leavebalance-form';
 import DeleteLeaveBalance from './component/delete-leave-balance';
 import LeaveBalanceDetail from './component/leave-balance-detail';
+import YearsPickerCustom from '@/components/common/year-picker-custom/years';
 
 const AdminLeaveBalance = () => {
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
@@ -99,6 +100,9 @@ const AdminLeaveBalance = () => {
       }
     }
   };
+  const onYearChange = (value?: number) => {
+    handleFilterChange('year', value);
+  };
 
   const fetchLeaveType = async () => {
     try {
@@ -169,7 +173,7 @@ const AdminLeaveBalance = () => {
       <SEO title="Leave Balance | Bteam" description="Leave Balance page for Bteam" name="Bteam" type="webapp" />
       <Container pagination={true}>
         {multiSelect.selectedCount === 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-5 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
             <DebouncedSearchInput
               className="w-full"
               onSearch={(value) => handleFilterChange('employeeName', value)}
@@ -181,6 +185,12 @@ const AdminLeaveBalance = () => {
               placeholder="Filter"
               options={leaveTypeOptions}
               onChange={(value) => handleFilterChange('leaveTypeId', value)}
+            />
+            <YearsPickerCustom
+              className="w-full justify-between"
+              initialState={filters?.year ?? new Date().getFullYear()}
+              resetTrigger={() => onYearChange(undefined)}
+              callback={(data) => onYearChange(data)}
             />
             <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
               {hasPermission('leaveBalances', 'create') && (
@@ -212,15 +222,15 @@ const AdminLeaveBalance = () => {
                     />
                   </TableHeader>
                 )}
-                <TableHeader 
-                className={cn('min-w-40', !hasPermission('leaveBalances', 'bulkDelete') && 'pl-8')}
+                <TableHeader
+                  className={cn('min-w-40', !hasPermission('leaveBalances', 'bulkDelete') && 'pl-8')}
                 >Name</TableHeader>
                 <TableHeader className="min-w-32">Year</TableHeader>
                 <TableHeader className="min-w-32">Leave Type</TableHeader>
                 <TableHeader className="min-w-20">Opening Balance</TableHeader>
                 <TableHeader className="min-w-20">Current Balance</TableHeader>
                 <TableHeader className="min-w-20">Previous Year</TableHeader>
-                <TableHeader className="min-w-20">Carry Forwarded</TableHeader>
+                <TableHeader className="min-w-20">Carry Forward</TableHeader>
                 <TableHeader className="min-w-20">Encashment</TableHeader>
                 {hasAnyActionPermission && (
                   <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">
@@ -252,8 +262,8 @@ const AdminLeaveBalance = () => {
                           />
                         </TableData>
                       )}
-                      <TableData 
-                      className={cn('text-[#4A4949] text-xs', !hasPermission('leaveBalances', 'bulkDelete') && 'pl-8')}
+                      <TableData
+                        className={cn('text-[#4A4949] text-xs', !hasPermission('leaveBalances', 'bulkDelete') && 'pl-8')}
                       >
                         <div className="flex gap-3 items-center">
                           <AppAvatar src={item?.employee?.imgUrl} name={item?.employee?.fullName} />
