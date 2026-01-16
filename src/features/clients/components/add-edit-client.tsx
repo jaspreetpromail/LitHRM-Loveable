@@ -3,13 +3,14 @@ import LoadingButton from '@/components/common/loading-button';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import { create, get, update } from '@/http/generic-api';
+import { create, search, update } from '@/http/generic-api';
 import { useDialogStore, usePlansStore } from '@/stores';
+import { IOrganizationPlan } from '@/types/plans';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
-import { optional, z } from 'zod';
+import { z } from 'zod';
 
 interface AddEditClientProps {
   dialogKey: string;
@@ -26,6 +27,10 @@ const Schema = z.object({
 });
 
 export type ClientDetailsInput = z.infer<typeof Schema>;
+
+interface Organization extends ClientDetailsInput {
+  authMethod: 'email';
+}
 
 const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
@@ -47,7 +52,7 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
   });
 
   const onSubmit: SubmitHandler<ClientDetailsInput> = async (values) => {
-    const payload = {
+    const payload: Organization = {
       authMethod: 'email',
       ...values,
     };
@@ -55,7 +60,7 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
       setLoading(true);
 
       if (isEditTrue) {
-        const response = await update<any, any>('organizations', data?.id, payload);
+        const response = await update<Organization, IOrganizationPlan>('organizations', data?.id, payload);
         if (response) {
           toast.success('Organization updated successfully');
           onDialogChange(dialogKey, false);
@@ -63,7 +68,7 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
           fetchAgain();
         }
       } else {
-        const response = await create<any, any>('organizations', payload);
+        const response = await create<Organization, IOrganizationPlan>('organizations', payload);
         if (response) {
           toast.success('Organization created successfully');
           onDialogChange(dialogKey, false);
@@ -72,13 +77,13 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
         }
       }
     } catch (error) {
-      toast.error('Unable to save Organization');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
   };
 
-  const plansOptions = plans.map((plan: any) => ({
+  const plansOptions = plans.map((plan) => ({
     label: plan.name,
     value: plan.id,
   }));
@@ -86,16 +91,16 @@ const AddEditClient: React.FC<AddEditClientProps> = ({ dialogKey, fetchAgain }) 
   const fetch = async () => {
     try {
       setLoading(true);
-      const response = await get<any>('plans', {
-        serverPageInput: {
-          query: {},
-        },
+      const response = await search<IOrganizationPlan>('plans', {
+        pageNo: 1,
+        pageSize: 100,
+        query: {},
       });
       if (response) {
         setplans(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

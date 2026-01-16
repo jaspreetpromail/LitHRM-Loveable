@@ -35,7 +35,7 @@ const Profile = () => {
       const response = await get<IEmployee>('profiles', { id });
       if (response) setEmployee(response);
     } catch (error) {
-      toast.error('Unable get Employee');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -52,8 +52,6 @@ const Profile = () => {
   useEffect(() => {
     fetch();
   }, [id]);
-
-//   const hasViewPermission = hasPermission('profiles', 'get');
 
   return (
     <Fragment>

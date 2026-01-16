@@ -36,6 +36,19 @@ export interface EmployeeDetailsValues {
   img?: string;
 }
 
+<<<<<<< HEAD
+=======
+export interface IBillingInformation {
+  fullName: string;
+  email: string;
+  companyName: string;
+  phoneNumber: string;
+  address: string;
+  city: string;
+  state: string;
+}
+
+>>>>>>> tweak
 export interface IEmployee {
   userId: string;
   id: string;
@@ -69,11 +82,19 @@ export interface IEmployee {
   highestEducation?: string;
   permanentAddress?: string;
   organization?: string;
-  salaryStructure?: any;
+  salaryStructure?: ISalaryStructure;
   email?: string;
   esiNumber?: string;
   img?: string;
   relievingDate?: string;
+  billingInformation?: IBillingInformation;
+  customFields?:
+    | {
+        label: string;
+        description?: string;
+        value?: string;
+      }[]
+    | Record<string, string>;
 }
 export interface IUpdate {
   userId?: string;
@@ -93,6 +114,7 @@ export interface IUpdate {
   pfAccount?: string;
   panNumber?: string;
   reportingManager?: string;
+  relievingDate?: string;
   emergencyContactName?: string;
   emergencyContactNumber?: string;
   maritalStatus?: string;
@@ -132,16 +154,6 @@ export interface IDesignation {
   name: string;
   description: string;
   departmentId: string;
-  organization: string;
-}
-export interface ILeave {
-  fromDate: string;
-  toDate: string;
-  reason: string;
-  subject: string;
-  leaveType: string;
-  duration: string;
-  includeWeekendDays: boolean;
   organization: string;
 }
 
@@ -211,11 +223,12 @@ export interface ITaxInformation {
   pfNo?: string | null;
   aadharNumber?: string | null;
   panNumber?: string;
-  customFields?: {
-    label: string;
-    description?: string;
-    value?: string;
-  }[];
+  customFields?:
+    | {
+        label: string;
+        description?: string;
+      }[]
+    | Record<string, string>;
 }
 
 export interface ISetPassword {
@@ -228,9 +241,10 @@ export interface ISSalaryInformation {
   components?: ISalaryComponent[];
   salaryStructure?: ISalaryStructure;
 }
+
 export interface ISalaryInformation {
   grossSalary?: string | number;
-  salaryStructure?: string;
+  salaryStructure?: ISalaryStructure;
   components?: ISalaryComponent[];
 }
 
@@ -266,16 +280,6 @@ export interface IDepartmentDetails {
 export interface IAddEmployee {
   user: IEUser;
   profile: IProfile;
-}
-
-export interface IAddAttendance {
-  startTime: string;
-  endTime: string;
-  date: string;
-  status: string;
-  employeeId: string;
-  totalHours: string;
-  organization: string;
 }
 
 export interface IAddRules {
@@ -314,17 +318,6 @@ export interface IAddEmployeeRating {
   ratingValueId: string;
   departmentRatingFactorId: string;
   ratingToId: string;
-}
-
-export interface ICreateLeave {
-  fromDate?: string | Date;
-  toDate?: string | Date;
-  reason?: string;
-  subject?: string;
-  leaveType?: string;
-  duration?: string;
-  organization?: string;
-  includeWeekendDays?: boolean;
 }
 
 export interface IEditCategories {
@@ -366,6 +359,14 @@ export interface Role {
   description: string;
   viewAsAdmin: boolean;
   permissions?: [];
+}
+
+export interface IAssignRole {
+  roleId: string;
+}
+
+export interface IUpdateRole {
+  message?: string;
 }
 
 export interface User {

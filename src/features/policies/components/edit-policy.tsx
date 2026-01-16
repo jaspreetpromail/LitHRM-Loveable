@@ -1,6 +1,8 @@
 import Loader from '@/components/common/loaders/loader';
 import LoadingButton from '@/components/common/loading-button';
+import EditorField from '@/components/form/editor-field';
 import TextField from '@/components/form/text-field';
+import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
@@ -8,8 +10,8 @@ import { getById, update } from '@/http/generic-api';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IEditPolicy, IPolicies } from '@/types/policies';
 import { zodResolver } from '@hookform/resolvers/zod';
-import JoditEditor from 'jodit-react';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -27,51 +29,51 @@ const EditPolicy = () => {
   const { id } = useParams();
   const [loading, setLoading] = useState(false);
   const [policyLoading, setPolicyLoading] = useState(false);
-  const [content, setContent] = useState('');
+  // const [content, setContent] = useState('');
   const navigate = useNavigate();
   const policyId = id!;
   const { hasPermission } = useUserPermissionsStore();
 
-  const config = useMemo(
-    () => ({
-      placeholder: 'Create Resource template.....',
-      readonly: false,
-      statusbar: false,
-      toolbarAdaptive: false,
-      buttons: [
-        'undo',
-        'redo',
-        'bold',
-        'italic',
-        'underline',
-        'ul',
-        'ol',
-        'paragraph',
+  // const config = useMemo(
+  //   () => ({
+  //     placeholder: 'Create Resource template.....',
+  //     readonly: false,
+  //     statusbar: false,
+  //     toolbarAdaptive: false,
+  //     buttons: [
+  //       'undo',
+  //       'redo',
+  //       'bold',
+  //       'italic',
+  //       'underline',
+  //       'ul',
+  //       'ol',
+  //       'paragraph',
 
-        'link',
-        'hr',
-        'fullsize',
-        'left',
-        'right',
-        'justify',
-        'center',
-      ],
-      controls: {
-        paragraph: {
-          list: {
-            p: 'Paragraph', 
-            h1: 'Heading Large', 
-            h2: 'Heading Medium', 
-            h3: 'Heading Normal', 
-            h4: 'Heading Small', 
-            small: 'Small Text', 
-          },
-          command: 'formatBlock',
-        },
-      },
-    }),
-    [],
-  );
+  //       'link',
+  //       'hr',
+  //       'fullsize',
+  //       'left',
+  //       'right',
+  //       'justify',
+  //       'center',
+  //     ],
+  //     controls: {
+  //       paragraph: {
+  //         list: {
+  //           p: 'Paragraph', 
+  //           h1: 'Heading Large', 
+  //           h2: 'Heading Medium', 
+  //           h3: 'Heading Normal', 
+  //           h4: 'Heading Small', 
+  //           small: 'Small Text', 
+  //         },
+  //         command: 'formatBlock',
+  //       },
+  //     },
+  //   }),
+  //   [],
+  // );
 
   const form = useForm<PolicyDetailsInput>({
     resolver: zodResolver(Schema),
@@ -89,8 +91,9 @@ const EditPolicy = () => {
       setLoading(true);
       const response = await getById<IPolicies>('policies', policyId);
       if (response) {
-        setContent(response?.html || '');
+        // setContent(response?.html || '');
         form.setValue('name', response.name);
+        form.setValue('html', response.html);
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
@@ -102,7 +105,6 @@ const EditPolicy = () => {
   const onSubmit: SubmitHandler<PolicyDetailsInput> = async (values) => {
     const payload = {
       ...values,
-      html: content,
     };
 
     try {
@@ -127,16 +129,21 @@ const EditPolicy = () => {
 
   useEffect(() => {
     return () => {
-      form.reset(), setContent('');
+      form.reset()
+      // setContent('');
     };
   }, []);
 
   return (
     <Fragment>
-      <Header>
-        <HeaderPageTitle>Edit Policy</HeaderPageTitle>
-      </Header>
-
+      <div className="flex items-center justify-center">
+        <Button variant="ghost" className="text-black hover:text-[var(--primary-color)]" size="sm" onClick={() => navigate(-1)}>
+          <ArrowLeft />
+        </Button>
+        <Header>
+          <HeaderPageTitle>Edit Policy</HeaderPageTitle>
+        </Header>
+      </div>
       {loading ? (
         <div className="h-96 flex justify-center items-center">
           <Loader />
@@ -160,10 +167,15 @@ const EditPolicy = () => {
                   Save
                 </LoadingButton>
               </div>
+              <div className="flex gap-3 flex-col lg:flex-row">
+                <div className="bg-white box-shadow rounded-xl w-full">
+                  <EditorField control={form.control} name="html" isRequired={true} className='h-full min-h-[500px]' />
+                </div>
+              </div>
             </form>
           </Form>
 
-          <div className="flex gap-3 flex-col lg:flex-row">
+          {/* <div className="flex gap-3 flex-col lg:flex-row">
             <div className="bg-white box-shadow rounded-xl w-full">
               <JoditEditor
                 ref={editor}
@@ -175,7 +187,7 @@ const EditPolicy = () => {
                 }}
               />
             </div>
-          </div>
+          </div> */}
         </>
       )}
     </Fragment>

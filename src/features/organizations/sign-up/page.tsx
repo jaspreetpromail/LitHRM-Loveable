@@ -1,7 +1,3 @@
-import { Fragment, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
-import { z } from 'zod';
 import LoadingButton from '@/components/common/loading-button';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
@@ -11,6 +7,10 @@ import TextFields from '@/features/auth/components/text-fileds';
 import { useRouteNavigator } from '@/hooks';
 import { create } from '@/http/generic-api';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Fragment, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
+import { z } from 'zod';
 
 const Schema = z.object({
   fullName: z.string().min(1, 'Full name is required'),
@@ -65,23 +65,52 @@ const SignUp = () => {
   }, [companyNameValue, hostNameValue, form.setValue]);
 
   const onSubmit = async (payload: SignUpInput) => {
-    
+
     try {
       const response = await create<SignUpInput, SignUpResponse>('/organizations/signUp', payload);
 
       if (response && response.authTokenId) {
-        goToRouteWithQueryParams(Paths.VERIFY_ACCOUNT, { authTokenId: response.authTokenId });
+        if (location.hostname !== 'localhost') {
+          sessionStorage.setItem('hostName', payload.hostName);
+        }
+        goToRouteWithQueryParams(Paths.VERIFY_ACCOUNT, { authTokenId: response.authTokenId }, true);
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     }
   };
+  
+  const API_URL = import.meta.env.VITE_API_URL;
+
+  const getHostNameFromApiUrl = () => {
+  try {
+    const url = new URL(API_URL);
+    const hostParts = url.hostname.split('.'); 
+
+    if (hostParts[0] === 'app') {
+      hostParts.shift();
+    }
+
+    return hostParts[0]; 
+  } catch {
+    return '';
+  }
+};
+
+useEffect(() => {
+  const hostFromUrl = getHostNameFromApiUrl();
+
+  if (hostFromUrl) {
+    form.setValue('hostName', hostFromUrl);
+  }
+}, [form]); 
+
 
   return (
     <Fragment>
       <SEO title="Sign up" description="Sign up page for clients" name="" type="webapp" />
 
-      <div className="w-full max-w-md">
+      <div className="w-full max-w-md relative">
         <Typography variant="h2" className="font-semibold text-gray-900">
           Create an account
         </Typography>

@@ -18,6 +18,7 @@ export const Paths = {
   EMPLOYEES: '/employees',
   ATTENDANCE: '/attendance',
   TIMELINES: '/timelines',
+  PROJECT_TASK: '/project-task',
   LEAVES: '/leaves',
   LEAVES_LIST: '/leaves/leaves-list',
   LEAVE_TYPES: '/leaves/leave-types',
@@ -67,6 +68,9 @@ export const Paths = {
   VERIFY_ACCOUNT: '/organization/verify-account',
   ORGANIZATION_PLANS: '/organization/plans',
   BUY_PLAN: '/organizations/plans/:id',
+  EMAIL_BUILDER: '/email-builder',
+  TEMPLATES: '/templates',
+  ADD_EDIT_TEMPLATE: '/templates/add-edit-template/:id?',
 
   //employe rotes
 

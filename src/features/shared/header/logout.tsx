@@ -7,6 +7,7 @@ import { User } from '@/types/employee';
 import { useState } from 'react';
 import LoadingButton from '@/components/common/loading-button';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import toast from 'react-hot-toast';
 
 interface LogoutProps {
   dialogKey: string;
@@ -20,13 +21,13 @@ const Logout: React.FC<LogoutProps> = ({ dialogKey }) => {
 
   const logout = async () => {
     try {
-      setLoading(true);
+      setLoading(true); 
       await create<any, User>('auths/logout', {});
       store.logout();
       reset();
       onDialogChange(dialogKey, false);
     } catch (error) {
-      console.log(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

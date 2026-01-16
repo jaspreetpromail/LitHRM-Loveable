@@ -2,11 +2,12 @@ import DebouncedSearchInput from '@/components/common/debounced-input';
 import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useDialogStore, useReferenceCodeStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useReferenceCodeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IReferenceCode } from '@/types/referencec-code';
 import cn from '@/utils/cn';
@@ -15,16 +16,14 @@ import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
+import Container from '../layouts/container';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEditReferenceCode from './components/add-edit-reference-code';
 import DeleteReferenceCode from './components/delete-reference-code';
-import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
-import Container from '../layouts/container';
 
 const ReferenceCode = () => {
-  const { expanded } = useSidebarStore();
   const { onDialogChange, dialogs } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const {
@@ -155,7 +154,9 @@ const ReferenceCode = () => {
                   <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                 </TableHeader>
                 {/* )} */}
-                <TableHeader className="min-w-32">RefNo</TableHeader>
+                <TableHeader 
+                className={cn('min-w-32', !hasPermission('referenceCodes', 'bulkDelete') && 'pl-8')}
+                >RefNo</TableHeader>
                 <TableHeader className="min-w-32">Purpose</TableHeader>
                 <TableHeader className="min-w-32">Is Used</TableHeader>
                 <TableHeader className="min-w-32">Created At</TableHeader>
@@ -186,7 +187,9 @@ const ReferenceCode = () => {
                         />
                       </TableData>
                       {/* )}  */}
-                      <TableData className="text-[#4A4949] text-xs">{item?.refNo}</TableData>
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('referenceCodes', 'bulkDelete') && 'pl-8')}
+                      >{item?.refNo}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.purpose}</TableData>
 
                       {/* Monthly */}

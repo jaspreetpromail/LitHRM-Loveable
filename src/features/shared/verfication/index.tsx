@@ -2,6 +2,7 @@ import LoadingOverlay from '@/components/common/loaders/verfiying-loader';
 import DomainNotFound from '@/features/errors/domain-not-found';
 import { get } from '@/http/generic-api';
 import React, { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 
 interface DomainVerificationProps {
   children: React.ReactNode;
@@ -16,7 +17,7 @@ const DomainVerification: React.FC<DomainVerificationProps> = ({ children }) => 
       const response = await get<{ isVerified: boolean }>('domains', {});
       setIsVerified(response.isVerified);
     } catch (error) {
-      console.error('Failed to verify domain:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
       setIsVerified(false);
     } finally {
       setIsLoading(false);

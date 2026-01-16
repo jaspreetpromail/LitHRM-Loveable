@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useThemeStore } from '@/stores/theme';
 import { get } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
+import toast from 'react-hot-toast';
 
 interface BrandingConfig {
   favicon: string;
@@ -22,17 +23,17 @@ interface BrandingConfig {
 }
 
 const defaults = {
-  primaryColor: '#f28e1c',
+  primaryColor: '#8054f2',
   sidebarColor: '#222431',
   tabsColor: '#393a46',
   tabsTextColor: '#ffffff',
   buttonTextColor: '#FFFFFF',
   tabsHoverColor: '#ffffff',
   tabsTextHoverColor: '#222431',
-  buttonHoverColor: '#ec8004',
+  buttonHoverColor: '#7c4bc7',
   buttonTextHoverColor: '#FFFFFF',
-  favicon: '/icons/favicon-32x32.svg',
-  sideBarLogo: '/images/logo/logo.svg',
+  favicon: '/icons/Fav_icon.svg',
+  sideBarLogo: '/icons/Logo.png',
   loginPageLogo: '',
 };
 
@@ -98,6 +99,7 @@ export function SetCustomTheme({ organization }: { organization: string }) {
         .to-primary {
           --tw-gradient-to: var(--primary-color);
         }
+        
         .bg-sidebar-color {
           background-color: var(--sidebar-color);
           menu-button {
@@ -113,7 +115,41 @@ export function SetCustomTheme({ organization }: { organization: string }) {
           }
           &.active, &:hover {
             background-color: var(--tabs-hover-color);
-            color: var(--tabs-text-hover-color);
+            color: var(--tabs-text-hover-color);  .bg-primary {
+           background-color: var(--primary-color);
+           color: var(--button-text-color);
+           &:hover {
+             background-color: var(--button-hover-color);
+             color: var(--button-text-hover-color);
+           }
+        }
+        .hover-primary:hover {
+          background-color: var(--primary-color);
+        }
+        .text-primary {
+          color: var(--primary-color);
+        }
+        .border-primary {
+          border-color: var(--primary-color);
+        }
+        .fill-primary {
+          fill: var(--primary-color);
+        }
+        .from-primary-light {
+          --tw-gradient-from: color-mix(in srgb, var(--primary-color) 60%, white);
+          --tw-gradient-to: rgb(255 255 255 / 0);
+          --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+        }
+        .to-primary {
+          --tw-gradient-to: var(--primary-color);
+        }
+        
+        .bg-sidebar-color {
+          background-color: var(--sidebar-color);
+          menu-button {
+            background-color: var(--sidebar-color);
+          }
+        }
             svg {
               color: var(--tabs-text-hover-color);
               fill: var(--tabs-text-hover-color); 
@@ -151,26 +187,10 @@ export function SetCustomTheme({ organization }: { organization: string }) {
     updateTheme(effectiveConfig);
     updateGlobalStyles(effectiveConfig);
   } catch (error) {
-    console.error('Failed to load theme customization:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     updateFavicon('/favicon.ico');
   }
 };
-
-  // useEffect(() => {
-  //   if (user?.role?.code !== 'SUPER_ADMIN' && user?.organization?.id) {
-  //     fetchThemeCustomization();
-  //   } else {
-  //     updateFavicon(defaults.favicon);
-  //     updateGlobalStyles(defaults as BrandingConfig);
-  //     updateTheme({
-  //       ...defaults,
-  //       sideBarLogo: defaults.sideBarLogo,
-  //       loginPageLogo: defaults.loginPageLogo || '',
-  //       favicon: defaults.favicon,
-  //     });
-  //   }
-  // }, [user]);
-
 
   useEffect(() => {
   const applyStoredTheme = () => {
@@ -188,7 +208,7 @@ export function SetCustomTheme({ organization }: { organization: string }) {
         return true;
       }
     } catch (error) {
-      console.error('Failed to load stored theme:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     }
     return false;
   };

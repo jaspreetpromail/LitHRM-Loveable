@@ -192,6 +192,7 @@ const Employees = () => {
   }, []);
 
   const hasAnyActionPermission = hasPermission('auths', 'accessEmployee');
+  // const canDeleteEmployee = hasPermission('users', 'activateUser');
 
   useEffect(() => {
     return () => {
@@ -260,13 +261,17 @@ const Employees = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader> 
                 )}
-                <TableHeader className="min-w-40">Details</TableHeader>
+                <TableHeader 
+                className={cn('min-w-40', !hasPermission('profiles', 'bulkDelete') && 'pl-8')}
+                >Details</TableHeader>
                 <TableHeader className="min-w-40">Designation</TableHeader>
                 <TableHeader className="min-w-40">Contact Details</TableHeader>
                 <TableHeader className="min-w-40">Joined on</TableHeader>
                 <TableHeader className="min-w-32">Status</TableHeader>
                 {hasAnyActionPermission && <TableHeader className="min-w-32">Access</TableHeader>}
-                <TableHeader className="min-w-20 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>
+                {hasAnyActionPermission && (
+                  <TableHeader className="min-w-20 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>
+                )}
               </TableRow>
             </TableHead>
 
@@ -300,7 +305,9 @@ const Employees = () => {
                         </TableData>
                       )}
 
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('profiles', 'bulkDelete') && 'pl-8')}
+                      >
                         <div className="flex gap-3 items-center">
                           <AppAvatar src={user?.imgUrl} name={user?.user?.fullName} />
                           <div className="flex flex-col">
@@ -367,23 +374,25 @@ const Employees = () => {
                       </TableData>
 
                       {/* Actions */}
-                      <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
-                        <div className="flex gap-2 justify-end pr-6">
-                          {hasPermission('users', 'activateUser') && user?.user?.status !== 'inactive' && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="border-red-500 text-red-500"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                deleteEmployee(user.user!.id!);
-                              }}
-                            >
-                              <Trash size={16} />
-                            </Button>
-                          )}
-                        </div>
-                      </TableData>
+                      {hasAnyActionPermission && (
+                        <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                          <div className="flex gap-2 justify-end pr-6">
+                            {/* {hasAnyActionPermission && user?.user?.status !== 'inactive' && ( */}
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="border-red-500 text-red-500"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  deleteEmployee(user.user!.id!);
+                                }}
+                              >
+                                <Trash size={16} />
+                              </Button>
+                            {/* )} */}
+                          </div>
+                        </TableData>
+                      )}
                     </TableRow>
                   );
                 })

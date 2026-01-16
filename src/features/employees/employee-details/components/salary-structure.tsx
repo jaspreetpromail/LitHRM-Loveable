@@ -5,7 +5,7 @@ import { Form } from '@/components/ui/form';
 import { create, search } from '@/http/generic-api';
 import { useDialogStore, useSalaryStructureStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { ISalaryStructure } from '@/types/leaves';
+import { IAssignSalaryStructure, IAssignSalaryStructures, ISalaryStructure } from '@/types/salary-structure';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -29,12 +29,12 @@ const SalaryStructure: React.FC<SalaryStructureProps> = ({ dialogKey, refetch })
   const { entities, filters, setEntities } = useSalaryStructureStore();
   const { onDialogChange } = useDialogStore();
   const { id } = useParams();
-    const { hasPermission, setPermissions } = useUserPermissionsStore();
+    const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm<SalaryStructureDetailsInput>({
     resolver: zodResolver(Schema),
     defaultValues: {
-      salary: '',
+      salary: '', 
     },
   });
 
@@ -69,13 +69,19 @@ const SalaryStructure: React.FC<SalaryStructureProps> = ({ dialogKey, refetch })
   };
 
   const submitHandler: SubmitHandler<SalaryStructureDetailsInput> = async (value) => {
-    console.log(value);
     try {
        if (!hasPermission('salaryStructureTypes', 'search')) {
         return;
       }
       setLoading(true);
-      const response = await create<any, any>(`salaryStructureTypes/assign/Structure/${value.salary}/${id}`, {});
+      const payload: IAssignSalaryStructure = {
+        salaryStructureId: value.salary,
+        employeeId: id ?? '',
+      };
+      const response = await create<IAssignSalaryStructure, IAssignSalaryStructures>(
+        `salaryStructureTypes/assign/Structure/${value.salary}/${id}`,
+        payload,
+      );
       if (response) {
         onDialogChange(dialogKey, false);
         refetch();

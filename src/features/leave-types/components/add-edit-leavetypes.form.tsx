@@ -27,6 +27,7 @@ const Schema = z.object({
   isWithoutPay: z.boolean().default(false),
   isAllowedOnNoLeaveDate: z.boolean().default(false),
   isAllowedOnPastDate: z.boolean().default(false),
+  isOncePerMonth: z.boolean().default(false),
   leaveAllowance: z.number().min(0, 'Leave allowance must be 0 or greater'),
   salaryDeduction: z.number().min(0, 'Salary deduction must be 0 or greater'),
   options: z.array(z.string()).optional(),
@@ -48,6 +49,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
       isWithoutPay: false,
       isAllowedOnNoLeaveDate: false,
       isAllowedOnPastDate: false,
+      isOncePerMonth: false,
       leaveAllowance: 0,
       salaryDeduction: 0,
       options: [],
@@ -62,6 +64,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
       isWithoutPay: value?.isWithoutPay,
       isAllowedOnNoLeaveDate: value?.isAllowedOnNoLeaveDate,
       isAllowedOnPastDate: value?.isAllowedOnPastDate,
+      isOncePerMonth: value?.isOncePerMonth,
       multiplyingFactorForLeaveAllowance: value?.leaveAllowance,
       salaryDeductionMultiplier: value?.salaryDeduction,
       organization: user?.organization?.id as string,
@@ -84,18 +87,17 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
         }
       }
     } catch (error) {
-      toast.error('Error while add leave');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setRequestLoading(false);
     }
   };
 
-  console.log(form.formState.errors);
-
   useEffect(() => {
     if (isEditTrue) {
       const {
         isAllowedOnPastDate,
+        isOncePerMonth,
         isAllowedOnNoLeaveDate,
         isWFH,
         isWithoutPay,
@@ -110,6 +112,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
         isWithoutPay: isWithoutPay || false,
         isAllowedOnNoLeaveDate: isAllowedOnNoLeaveDate || false,
         isAllowedOnPastDate: isAllowedOnPastDate || false,
+        isOncePerMonth: isOncePerMonth || false,
         leaveAllowance: multiplyingFactorForLeaveAllowance || 0,
         salaryDeduction: salaryDeductionMultiplier || 0,
         options: options || [],
@@ -123,6 +126,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
         isWithoutPay: false,
         isAllowedOnNoLeaveDate: false,
         isAllowedOnPastDate: false,
+        isOncePerMonth: false,
         leaveAllowance: 0,
         salaryDeduction: 0,
       });
@@ -176,9 +180,9 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
           <div className="grid md:grid-cols-2 grid-cols-1 gap-4  my-3">
             <CheckboxField name="isWFH" label="Is Work From Home" control={form.control} />
             <CheckboxField name="isWithoutPay" label="Is Without Pay" control={form.control} />
-
             <CheckboxField name="isAllowedOnNoLeaveDate" label="Is Allowed On No Leave Date" control={form.control} />
             <CheckboxField name="isAllowedOnPastDate" label="Is Allowed On Past Date" control={form.control} />
+            <CheckboxField name="isOncePerMonth" label=" Is Once per Month" control={form.control} />
           </div>
 
           <Typography variant="small" className="font-medium">

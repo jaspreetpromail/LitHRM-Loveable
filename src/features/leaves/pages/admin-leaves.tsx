@@ -293,7 +293,9 @@ const AdminLeaves = () => {
                     />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-40">Employee details</TableHeader>
+                <TableHeader 
+                className={cn('min-w-40', !hasPermission('leaves', 'bulkDelete') && 'pl-8')}
+                >Employee details</TableHeader>
                 <TableHeader className="min-w-32">Duration</TableHeader>
                 <TableHeader className="min-w-32">Type</TableHeader>
                 <TableHeader className="min-w-32 pl-7">Description</TableHeader>
@@ -308,7 +310,7 @@ const AdminLeaves = () => {
                     />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">Action</TableHeader>
+                <TableHeader className="min-w-32 text-end pr-8 ">Action</TableHeader>
               </TableRow>
             </TableHead>
 
@@ -333,7 +335,9 @@ const AdminLeaves = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('leaves', 'bulkDelete') && 'pl-8')}
+                      >
                         <div className="flex gap-3 items-center">
                           <AppAvatar src={leave?.profile?.imgUrl || leave?.imgUrl} name={leave?.profile?.fullName || leave?.fullName} />
                           <div className="flex flex-col">
@@ -427,7 +431,7 @@ const AdminLeaves = () => {
                       )}
 
                       {action === 'pending' && (
-                        <TableData className="text-[#4A4949] text-xs flex items-end justify-end pr-10 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                        <TableData className="text-[#4A4949] text-xs flex items-end justify-end pr-10">
                           <DropdownMenu>
                             <DropdownMenuTrigger className="focus:outline-none">
                               <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
@@ -487,7 +491,7 @@ const AdminLeaves = () => {
                         </TableData>
                       )}
                       {action === 'actioned' && (
-                        <TableData className="text-[#4A4949] text-xs flex items-end justify-end pr-10 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                        <TableData className="text-[#4A4949] text-xs flex items-end justify-end pr-10">
                           <DropdownMenu>
                             <DropdownMenuTrigger className="focus:outline-none">
                               <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />

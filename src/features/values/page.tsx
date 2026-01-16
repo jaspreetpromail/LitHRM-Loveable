@@ -1,30 +1,29 @@
-import { Fragment } from 'react/jsx-runtime';
-import Header, { HeaderPageTitle } from '../shared/header';
 import DebouncedSearchInput from '@/components/common/debounced-input';
-import { Button } from '@/components/ui/button';
-import Pagination from '../shared/pagination';
-import { useDialogStore, useSidebarStore, useValuesStore } from '@/stores';
-import { removeBulk, search } from '@/http/generic-api';
-import { useEffect, useState } from 'react';
-import cn from '@/utils/cn';
-import AddValue from './components/add-value';
-import EditValue from './components/edit-value';
-import DeleteValue from './components/delete-value';
-import EntitiesNotFound from '../shared/entities-not-found';
-import { Edit, Trash } from 'lucide-react';
-import SEO from '@/components/common/seo';
 import Loader from '@/components/common/loaders/loader';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
-import useMultiSelect from '@/hooks/useMultiSelect';
-import toast from 'react-hot-toast';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
-import { IValue } from '@/types/value';
-import Container from '../layouts/container';
+import SEO from '@/components/common/seo';
 import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
+import { Button } from '@/components/ui/button';
+import useMultiSelect from '@/hooks/useMultiSelect';
+import { removeBulk, search } from '@/http/generic-api';
+import { useDialogStore, useValuesStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IValue } from '@/types/value';
+import cn from '@/utils/cn';
+import { Edit, Trash } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import { Fragment } from 'react/jsx-runtime';
+import Container from '../layouts/container';
+import EntitiesNotFound from '../shared/entities-not-found';
+import Header, { HeaderPageTitle } from '../shared/header';
+import Pagination from '../shared/pagination';
+import AddValue from './components/add-value';
+import DeleteValue from './components/delete-value';
+import EditValue from './components/edit-value';
 
 const Values = () => {
   const { onDialogChange, dialogs } = useDialogStore();
-  const { expanded } = useSidebarStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
 
@@ -156,11 +155,13 @@ const Values = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('ratingValues', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-32 sticky left-0 bg-white">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-32">Name</TableHeader>
+                <TableHeader 
+                className={cn('min-w-32', !hasPermission('ratingValues', 'bulkDelete') && 'pl-8')}
+                >Name</TableHeader>
                 <TableHeader className="min-w-32">Value</TableHeader>
                 {showActionColumn && <TableHeader className="min-w-32 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>}
               </TableRow>
@@ -177,8 +178,6 @@ const Values = () => {
                 </TableRow>
               ) : (
                 items?.map((item) => {
-                  const monthly = item?.pricingBreakdown?.monthly;
-                  const yearly = item?.pricingBreakdown?.yearly;
                   return (
                     <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
                         {hasPermission('ratingValues', 'bulkDelete') && (
@@ -189,7 +188,9 @@ const Values = () => {
                           />
                       </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('ratingValues', 'bulkDelete') && 'pl-8')}
+                      >
                         {item.ratingName}
                       </TableData>
                       <TableData className="text-[#4A4949] text-xs">

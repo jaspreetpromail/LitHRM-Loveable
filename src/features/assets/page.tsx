@@ -1,29 +1,29 @@
+import DebouncedSearchInput from '@/components/common/debounced-input';
+import FilterSelect from '@/components/common/filter-select';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { DESCRIPTION_TYPE, REPAIR_OPTIONS } from '@/constants/select-options';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useAssetsStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
+import { useAssetsStore, useDialogStore, useEmployeeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IRAssets } from '@/types/assets-access';
+import { IEmployee } from '@/types/employee';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
 import { Edit, Loader, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import Container from '../layouts/container';
 import Header, { HeaderPageTitle } from '../shared/header';
+import Pagination from '../shared/pagination';
 import AddEditAssets from './components/add-edit-assets';
 import DeleteAssets from './components/delete-assets';
-import Pagination from '../shared/pagination';
-import DebouncedSearchInput from '@/components/common/debounced-input';
-import { IEmployee } from '@/types/employee';
-import FilterSelect from '@/components/common/filter-select';
-import { DESCRIPTION_TYPE, REPAIR_OPTIONS } from '@/constants/select-options';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
-import Container from '../layouts/container';
-import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 
 export interface IAssets {
   id: string;
@@ -217,7 +217,9 @@ const Assets = () => {
                   <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                 </TableHeader>
                 {/* )} */}
-                <TableHeader className="min-w-20">Title</TableHeader>
+                <TableHeader 
+                className={cn('min-w-20', !hasPermission('assetDetails', 'bulkDelete') && 'pl-8')}
+                >Title</TableHeader>
                 <TableHeader className="min-w-32">Type</TableHeader>
                 <TableHeader className="min-w-32">Description</TableHeader>
                 <TableHeader className="min-w-32">Is Assigned</TableHeader>
@@ -249,7 +251,9 @@ const Assets = () => {
                       </TableData>
                       {/* )}  */}
 
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('assetDetails', 'bulkDelete') && 'pl-8')}
+                      >
                         <TooltipProvider>
                           <Tooltip>
                             <TooltipTrigger asChild>

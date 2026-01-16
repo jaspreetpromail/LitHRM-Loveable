@@ -1,3 +1,4 @@
+import { values } from 'lodash';
 import { Label } from 'recharts';
 
 const DEPARTMENT = [
@@ -102,6 +103,11 @@ const LEAVETYPEOPTIONS = [
 const CURRENCY_OPTIONS = [
   { label: 'INR', value: 'INR' },
   { label: 'USD', value: 'USD' },
+];
+
+const PLAN_TYPE_OPTIONS = [
+  { label: 'Monthly', value: 'monthly' },
+  { label: 'Yearly', value: 'yearly' },
 ];
 
 const POLICIES = [
@@ -367,7 +373,17 @@ const ROUND_STATUS = [
   { label: 'Skipped', value: 'skipped' },
 ];
 
+const TEMPLATE_TYPES = [
+    { label: 'OTP', value: 'OTP' },
+  { label: 'Send Credentials', value: 'SEND_CREDENTIALS' },
+  { label: 'Leave Apply', value: 'LEAVE_APPLY' },
+  { label: 'Leave Approve', value: 'LEAVE_APPROVE' },
+  { label: 'Leave Reject', value: 'LEAVE_REJECT' },
+];
+
 export {
+  TEMPLATE_TYPES,
+  PLAN_TYPE_OPTIONS,
   CURRENCY_OPTIONS,
   VALUE_OPTIONS,
   EXPENSES_OPTIONS,

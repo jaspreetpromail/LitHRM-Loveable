@@ -107,11 +107,6 @@ const PersonalInformation = () => {
     }
   }, []);
 
-  const handleNumericChange = (e: React.ChangeEvent<HTMLInputElement>, onChange: (value: string) => void) => {
-    const numericValue = e.target.value.replace(/[^0-9]/g, '');
-    onChange(numericValue.slice(0, 10));
-  };
-
   useEffect(() => {
     if (id) {
       completeStep(EmployeeFormSteps.OfficialInfo);
@@ -132,7 +127,7 @@ const PersonalInformation = () => {
               {form.formState.errors.imgUrl && (
                 <span className="text-red-500 text-xs">{form.formState.errors.imgUrl.message}</span>
               )}
-              <ImgVidUploader openUpload={open} setOpenUpload={setOpen} setImgUrl={patchUrl} accept="image" />
+              <ImgVidUploader openUpload={open} setOpenUpload={setOpen} setImgUrl={patchUrl} accept="image"/>
             </div>
           </div>
           <div className="flex flex-col md:flex-row gap-4 w-full">

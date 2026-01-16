@@ -43,13 +43,10 @@ const TimePickerField = <TFieldValues extends FieldValues, TFieldName extends Fi
       render={({ field, fieldState }) => {
         const errorState = fieldState as any;
 
-        // Parse existing value (e.g., "10:00 AM") into parts
-
         const [selectedHour, setSelectedHour] = useState<string>('');
         const [selectedMinute, setSelectedMinute] = useState<string>('');
         const [selectedPeriod, setSelectedPeriod] = useState<'AM' | 'PM'>('AM');
 
-        // Sync internal state with field.value
         useEffect(() => {
           if (field.value) {
             const value = field.value ? field.value : '';

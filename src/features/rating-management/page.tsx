@@ -1,37 +1,35 @@
 import DebouncedSearchInput from '@/components/common/debounced-input';
 import FilterSelect from '@/components/common/filter-select';
-import { Typography } from '@/components/common/typography';
+import Loader from '@/components/common/loaders/loader';
+import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
+import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Button } from '@/components/ui/button';
+import useMultiSelect from '@/hooks/useMultiSelect';
+import { ServerPageModel } from '@/http/contracts';
 import { get, removeBulk, search } from '@/http/generic-api';
 import {
   useDepartmentsStore,
   useDesignationOptionsStore,
   useDialogStore,
-  useRatingManagementStore,
-  useSidebarStore,
+  useRatingManagementStore
 } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IDepartment } from '@/types/department';
+import { IDesignation } from '@/types/designation';
+import { IRatings } from '@/types/rating-management';
 import cn from '@/utils/cn';
+import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
+import Container from '../layouts/container';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddRatings, { LoadingSkeleton } from './components/add-ratings';
 import DeleteRatings from './components/delete-ratings';
 import EditRatings from './components/edit-ratings';
-import { Edit, Trash } from 'lucide-react';
-import SEO from '@/components/common/seo';
-import Loader from '@/components/common/loaders/loader';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
-import useMultiSelect from '@/hooks/useMultiSelect';
-import toast from 'react-hot-toast';
-import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
-import { IDepartment } from '@/types/department';
-import { IDesignation } from '@/types/designation';
-import { ServerPageModel } from '@/http/contracts';
-import { IRatings } from '@/types/rating-management';
-import Container from '../layouts/container';
-import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 
 const RatingManagement = () => {
   const { onDialogChange, dialogs } = useDialogStore();
@@ -131,8 +129,8 @@ const RatingManagement = () => {
     onDialogChange('addRatings', true);
   };
 
-  const deleteRatings = (item: IRatings) => {
-    onDialogChange('deleteRatings', true, item);
+  const deleteRatings = (id: string) => {
+    onDialogChange('deleteRatings', true, id);
   };
 
   const editRatings = (item: IRatings) => {
@@ -257,7 +255,9 @@ const RatingManagement = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-32">Factors</TableHeader>
+                <TableHeader 
+                className={cn('min-w-32', !hasPermission('departmentRatingFactors', 'bulkDelete') && 'pl-8')}
+                >Factors</TableHeader>
                 <TableHeader className="min-w-32">Values</TableHeader>
                 <TableHeader className="min-w-32">Department</TableHeader>
                 <TableHeader className="min-w-32">Designation</TableHeader>
@@ -286,7 +286,9 @@ const RatingManagement = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('departmentRatingFactors', 'bulkDelete') && 'pl-8')}
+                      >
                         {item?.ratingFactor?.factor?.name || 'N/A'}
                       </TableData>
                       <TableData className="text-[#4A4949] text-xs">

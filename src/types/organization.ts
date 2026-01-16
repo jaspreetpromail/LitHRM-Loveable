@@ -1,4 +1,5 @@
 import { IRole } from "./permissions";
+import { IOrganizationPlan } from "./plans";
 
 export interface IOrganization {
   id: string;
@@ -10,6 +11,7 @@ export interface IOrganization {
   updatedAt: string;
   user: IUser;
   role: IRole
+  plan?: Partial<IOrganizationPlan>;
 }
 
 interface IUser {

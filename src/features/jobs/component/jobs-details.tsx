@@ -28,7 +28,6 @@ const JobsDetails = () => {
       const jobsId = id as string;
       const response = await getById<IJobs>('jobs', jobsId);
       if (response) setJobs(response);
-      console.log(response);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     } finally {

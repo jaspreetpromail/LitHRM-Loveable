@@ -10,6 +10,7 @@ import { removeBulk, search } from '@/http/generic-api';
 import { useDepartmentsStore, useDesignationStore, useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IDepartment } from '@/types/department';
+import { IDesignation } from '@/types/designation';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -22,7 +23,6 @@ import Pagination from '../shared/pagination';
 import AddDesignation from './components/add-designation';
 import DeleteDesignation from './components/delete-designation';
 import EditDesignation from './components/edit-designation';
-import { IDesignation } from '@/types/designation';
 
 const Designation = () => {
   const { onDialogChange, dialogs } = useDialogStore();
@@ -200,11 +200,13 @@ const Designation = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('designations', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-32 sticky left-0 bg-white">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-32">
+                <TableHeader 
+                className={cn('min-w-32 pr-20', !hasPermission('designations', 'bulkDelete') && 'pl-8')}
+                >
                   Designation
                 </TableHeader>
                 <TableHeader className="min-w-32">
@@ -237,7 +239,9 @@ const Designation = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">{item?.name}</TableData>
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('designations', 'bulkDelete') && 'pl-8')}
+                      >{item?.name}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.department?.name}</TableData>
 
                       {/* Actions */}

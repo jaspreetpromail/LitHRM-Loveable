@@ -141,7 +141,6 @@ const AddEditApplications: React.FC<AddEditApplicationsProps> = ({ dialogKey, re
   }, [pageNo, pageSize, filters]);
 
   useEffect(() => {
-    console.log('Dialog data:', data);
 
     if (isEditTrue && data) {
       form.reset({

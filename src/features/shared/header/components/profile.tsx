@@ -7,6 +7,7 @@ import { IOrganizations } from '@/types/organization';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 
 interface ProfileProps {
@@ -45,8 +46,7 @@ const Profile: React.FC<ProfileProps> = ({ dialogKey }) => {
         // toast.error('No organization data found');
       }
     } catch (error) {
-      // toast.error('Error fetching profile data');
-      console.error(error);
+      // toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }

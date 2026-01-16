@@ -22,36 +22,6 @@ const Rounds = ({ id }: { id: string }) => {
   const { entities: items, setEntities, pageNo, pageSize } = useRoundStore();
   const { hasPermission } = useUserPermissionsStore();
 
-  // const [requestLoading, setRequestLoading] = useState<boolean>(false);
-  // const multiSelect = useMultiSelect(items);
-
-  // const deleteSelectedItems = async () => {
-  //   if (!multiSelect.selectedCount) {
-  //     toast.error('No applications selected');
-  //     return;
-  //   }
-  //   const Ids = multiSelect.getSelectedKeys() as string[];
-
-  //   try {
-  //     if (!hasPermission('applications', 'bulkDelete')) {
-  //       return;
-  //     }
-  //     setLoading(true);
-  //     const response = await removeBulk('applications/bulk/delete', { ids: Ids });
-
-  //     if (response) {
-  //       toast.success('Selected applications deleted successfully');
-  //       multiSelect.clearSelection();
-  //       fetch();
-  //     }
-  //   } catch (error) {
-  //     toast.error('Failed to delete applications');
-  //     console.error(error);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
   const fetch = async () => {
     try {
       if (!hasPermission('applications', 'roundsList')) {

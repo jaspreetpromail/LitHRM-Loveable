@@ -42,8 +42,10 @@ const handleResponse = (response: AxiosResponse<any>): any => {
   return response.data?.items ? response.data.data || response.data : response.data?.data || response.data;
 };
 
-const handleError = (error: any): Promise<any> => {
-  toast.error(error?.response?.data?.message || error?.response?.statusText || 'An unknown error occurred');
+const handleError = (error: any,isToast:boolean=true): Promise<any> => {
+  if(isToast){
+    toast.error(error?.response?.data?.message || error?.response?.statusText || 'An unknown error occurred');
+  }
   return Promise.reject<string>(error.response?.data);
 };
 
@@ -122,6 +124,7 @@ export const get = async <RModel>(
   key: string,
   input?: IGetParams,
   axiosInstance: AxiosInstance = instance,
+  isToast: boolean = true
 ): Promise<RModel> => {
   try {
     const url = buildUrl(key, input);
@@ -130,7 +133,9 @@ export const get = async <RModel>(
     });
     return handleResponse(response);
   } catch (error) {
-    return handleError(error);
+     
+      return handleError(error,isToast);
+     
   }
 };
 
@@ -190,7 +195,7 @@ export const removeBulk = async <RModel>(
   try {
     const url = buildUrl(key,);
     const response: AxiosResponse<ServerDataModel<RModel>> = await axiosInstance.delete(url, {
-      data: body, 
+      data: body,
     });
     return handleResponse(response);
   } catch (error) {
@@ -201,13 +206,13 @@ export const removeBulk = async <RModel>(
 // selectAll update function
 export const updateBulk = async <RModel>(
   key: string,
-  body: Record<string,any>,
+  body: Record<string, any>,
   axiosInstance: AxiosInstance = instance,
 ): Promise<RModel> => {
   try {
     const url = buildUrl(key,);
     const response: AxiosResponse<ServerDataModel<RModel>> = await axiosInstance.put(url, {
-     ...body,
+      ...body,
     });
     return handleResponse(response);
   } catch (error) {
@@ -259,7 +264,7 @@ export const exportFile = async (
     const url = buildUrl(key, { path });
     const response = await axiosInstance.get(url, {
       responseType: 'blob', // Expecting file response
-       headers: {
+      headers: {
         'Content-Type': 'application/json',
       },
     });

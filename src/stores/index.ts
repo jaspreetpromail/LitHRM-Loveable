@@ -1,15 +1,30 @@
+import { IApplicationsType, IInterviewRounds } from '@/types/applications';
 import { IRAssets } from '@/types/assets-access';
 import { IWeeklyData } from '@/types/attandance';
-import { ICategories, IDocuments, IEmployee, IRatingFactor } from '@/types/employee';
+import { ICategories, IDocuments, IEmployee, IProfile, IRatingFactor } from '@/types/employee';
+import { IAttendance } from '@/types/attendance';
+import { IHoliday } from '@/types/calender';
+import { IDepartment } from '@/types/department';
+import { IDesignation } from '@/types/designation';
 import { IExpenses } from '@/types/expenses';
-import { ILeaveBalance } from '@/types/leave-management';
-import { ILeave, ILeaveType, ISalaryStructure } from '@/types/leaves';
-import { IRMyRating } from '@/types/my-rating';
+import { IIncentive } from '@/types/incentive';
+import { IJobs } from '@/types/jobs';
+import { ILeaveBalance } from '@/types/leave-balance';
+import { ILeave, ILeaveType } from '@/types/leaves';
+import { IRMyRating } from '@/types/my-rating'; 
+import { IOrganization } from '@/types/organization';
+import { IRole, IRolePermission } from '@/types/permissions';
 import { IOrganizationPlan } from '@/types/plans';
+import { IPolicy } from '@/types/policies';
+import { ICardList, IProject, ITask } from '@/types/project';
+import { IDepartmentRatingFactor, IRatings } from '@/types/rating-management';
 import { IReferenceCode } from '@/types/referencec-code';
 import { INoticeRule } from '@/types/rules';
 import { ISalary } from '@/types/salary';
+import { ISalaryStructure } from '@/types/salary-structure';
 import { IUserSession } from '@/types/security';
+import { ITransaction } from '@/types/transaction';
+import { IValue } from '@/types/value';
 import { IWorkShift } from '@/types/work-shift';
 import { useAlertStore } from './alert';
 import { useAuthStore } from './auth';
@@ -19,16 +34,7 @@ import { useDialogStore } from './dialog';
 import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
 import { useSignupStore } from './signup';
-import { IAttendance } from '@/types/attendance';
-import { IDepartment } from '@/types/department';
-import { IPolicy } from '@/types/policies';
-import { IProject } from '@/types/project';
-import { IHoliday } from '@/types/calender';
-import { IJobs } from '@/types/jobs';
-import { IApplicationsType, IInterviewRounds } from '@/types/applications';
-import { IRole } from '@/types/permissions';
-import { IDesignation } from '@/types/designation';
-import { IDepartmentRatingFactor, IRatings } from '@/types/rating-management';
+import { ITemplate } from '@/types/template';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');
@@ -39,21 +45,21 @@ const useLeaveTypeStore = createEntityStore<ILeaveType>('leaveTypes');
 const useHolidaysStore = createEntityStore<IHoliday>('holidays');
 const useDepartmentsStore = createEntityStore<IDepartment>('department');
 const useRatingStore = createEntityStore<IRatings>('rating');
-const useValuesStore = createEntityStore<any>('values');
-const useDesignationStore = createEntityStore<any>('designation');
+const useValuesStore = createEntityStore<IValue>('values');
+const useDesignationStore = createEntityStore<IDesignation>('designation');
 const useProjectsStore = createEntityStore<IProject>('projects');
-const useTaskStore = createEntityStore<any>('task');
+const useTaskStore = createEntityStore<ITask>('task');
 const usePoliciesStore = createEntityStore<IPolicy>('policies');
-const usePoliciesCategoryStore = createEntityStore<any>('policiesCategory');
+const usePoliciesCategoryStore = createEntityStore<ICategories>('policiesCategory');
 const useCategoriesStore = createEntityStore<ICategories>('categories');
-const useRatingManagementStore = createEntityStore<any>('ratingManagement');
+const useRatingManagementStore = createEntityStore<IRatings>('ratingManagement');
 const useRatingFactorsStore = createEntityStore<IRatingFactor>('ratingFactore');
 const useDesignationOptionsStore = createEntityStore<IDesignation>('designationOptions');
 const useDepartmentRatingFactorStore = createEntityStore<IDepartmentRatingFactor>('designationOptions');
 const useMyRatingStore = createEntityStore<IRMyRating>('myRating');
 const useTimelinesStore = createEntityStore<any>('timelines');
-const useFactorStore = createEntityStore<any>('factor');
-const useManageLeaveTypeStore = createEntityStore<any>('manageLeaveTypes');
+const useFactorStore = createEntityStore<IRatingFactor>('factor');
+const useManageLeaveTypeStore = createEntityStore<ILeaveType>('manageLeaveTypes');
 const useLeaveBalanceStore = createEntityStore<ILeaveBalance>('leave-balance');
 const useDocumentsStore = createEntityStore<IDocuments>('documents');
 const useLeaveRulesStore = createEntityStore<INoticeRule>('leave-rules');
@@ -61,20 +67,21 @@ const useWorkShiftStore = createEntityStore<IWorkShift>('work-shift');
 const useSalaryStructureStore = createEntityStore<ISalaryStructure>('salary-structure');
 const useSalaryStore = createEntityStore<ISalary>('salary');
 const useAssetsStore = createEntityStore<IRAssets>('assets');
-const useIncentivesStore = createEntityStore<any>('incentives');
+const useIncentivesStore = createEntityStore<IIncentive>('incentives');
 const useWeeklyAttendanceChartStore = createEntityStore<IWeeklyData>('weekly-attendance-chart');
-const useClientsStore = createEntityStore<any>('clients');
-const usePermissionsStore = createEntityStore<any>('permissions');
+const useClientsStore = createEntityStore<IOrganization>('clients');
+const usePermissionsStore = createEntityStore<IRolePermission>('permissions');
 const usePlansStore = createEntityStore<IOrganizationPlan>('plans');
-const useCardsStore = createEntityStore<any>('cards');
-const useProfileStore = createEntityStore<any>('profile');
+const useCardsStore = createEntityStore<ICardList>('cards');
+const useProfileStore = createEntityStore<IProfile>('profile');
 const useJobsStore = createEntityStore<IJobs>('jobs');
 const useApplicationsStore = createEntityStore<IApplicationsType>('applications');
 const useRoundStore = createEntityStore<IInterviewRounds>('applications-rounds');
 const useReferenceCodeStore = createEntityStore<IReferenceCode>('reference-code');
 const useExpensesStore = createEntityStore<IExpenses>('expenses');
 const useSecurityStore = createEntityStore<IUserSession>('security');
-const usePaymentStore = createEntityStore<any>('transactions');
+const usePaymentStore = createEntityStore<ITransaction>('transactions');
+const useTemplatesStore = createEntityStore<ITemplate>('templates');
 
 const resetStore = () => {
   useWeeklyAttendanceChartStore.getState().reset?.();
@@ -127,6 +134,7 @@ const resetStore = () => {
   useExpensesStore.getState().reset?.();
   useSecurityStore.getState().reset?.();
   usePaymentStore.getState().reset?.();
+  useTemplatesStore.getState().reset?.();
 };
 
 const resetStoreWithoutAuth = () => {
@@ -173,6 +181,7 @@ const resetStoreWithoutAuth = () => {
   useExpensesStore.getState().reset?.();
   useSecurityStore.getState().reset?.();
   usePaymentStore.getState().reset?.();
+  useTemplatesStore.getState().reset?.();
 };
 
 export {
@@ -230,4 +239,5 @@ export {
   useValuesStore,
   useWeeklyAttendanceChartStore,
   useWorkShiftStore,
+  useTemplatesStore,
 };

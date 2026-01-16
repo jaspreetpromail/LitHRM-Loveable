@@ -50,7 +50,7 @@ const AttendanceCalendar = () => {
         fetchHolidays();
       }
     } catch (error) {
-      toast.error('Error getting Employees');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -70,7 +70,7 @@ const AttendanceCalendar = () => {
         setEntities(response);
       }
     } catch (error) {
-      console.error('Error fetching attendance:', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -94,7 +94,7 @@ const AttendanceCalendar = () => {
       });
       if (response) setLeaves(response);
     } catch (error) {
-      toast.error('Error getting Leaves');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -113,7 +113,7 @@ const AttendanceCalendar = () => {
         setHolidays(response);
       }
     } catch (error) {
-      console.error('Error', error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -338,8 +338,6 @@ const AttendanceCalendar = () => {
                                   leave?.status !== 'leave'
                                 ) {
                                   attendanceDetails(attendance);
-                                } else if (leave) {
-                                  console.log(leave);
                                 }
                               }}
                             >
@@ -351,9 +349,9 @@ const AttendanceCalendar = () => {
                               {tooltipContent}
                             </Typography>
 
-                            {Object.entries(content || {}).map(([key, value], i) => (
+                            {Object.entries(content || {}).map(([key, value]) => (
                               <Typography key={key} variant="small" className="text-gray-700 capitalize">
-                                {key} : {value as any}
+                                {key} : {String(value ?? '')}
                               </Typography>
                             ))}
                           </TooltipContent>

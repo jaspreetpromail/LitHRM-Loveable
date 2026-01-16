@@ -9,6 +9,7 @@ import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
 import { useDialogStore, useSalaryStructureStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { ISalaryStructure } from '@/types/salary-structure';
 import cn from '@/utils/cn';
 import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -21,7 +22,6 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEditSalaryStructure from './components/add-edit-salary-structure';
 import DeleteSalaryStructure from './components/delete-salary-structure';
-import { ISalaryStructure } from '@/types/salary-structure';
 
 const SalaryStructure = () => {
   const { onDialogChange, dialogs } = useDialogStore();
@@ -157,11 +157,13 @@ const SalaryStructure = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('salaryStructureTypes', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-32 sticky left-0 bg-white">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-32">Name</TableHeader>
+                <TableHeader 
+                className={cn('min-w-32', !hasPermission('salaryStructureTypes', 'bulkDelete') && 'pl-8')}
+                >Name</TableHeader>
                 <TableHeader className="min-w-32">Payment Cycle</TableHeader>
                 {showActionColumn && <TableHeader className="min-w-32 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>}
               </TableRow>
@@ -186,7 +188,7 @@ const SalaryStructure = () => {
                           : undefined
                       }
                       className="hover:bg-[#F2F2F2] group">
-                      {hasPermission('departmentRatingFactors', 'bulkDelete') && (
+                      {hasPermission('salaryStructureTypes', 'bulkDelete') && (
                         <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
                           <MultiSelectCheckbox
                             checked={multiSelect.isSelected(item)}
@@ -194,7 +196,9 @@ const SalaryStructure = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('salaryStructureTypes', 'bulkDelete') && 'pl-8')}
+                      >
                         {item.name}
                       </TableData>
                       <TableData className="text-[#4A4949] text-xs">
@@ -202,7 +206,7 @@ const SalaryStructure = () => {
                       </TableData>
 
                       {showActionColumn && (
-                        <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                        <TableData className="p-2 sticky right-0 pr-6 bg-white group-hover:bg-[#F2F2F2]">
                           <div className="flex gap-2 justify-end">
                             {hasPermission('salaryStructureTypes', 'update') && (
                               <Button

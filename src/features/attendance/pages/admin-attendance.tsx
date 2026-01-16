@@ -3,15 +3,19 @@ import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { STATUS_ATTENDANCE } from '@/constants/select-options';
+import Container from '@/features/layouts/container';
+import EntitiesNotFound from '@/features/shared/entities-not-found';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useAttendanceStore, useDialogStore, useEmployeeStore, useSidebarStore } from '@/stores';
+import { useAttendanceStore, useDialogStore, useEmployeeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IAttendance } from '@/types/attendance';
 import { IEmployee } from '@/types/employee';
 import cn from '@/utils/cn';
 import { dateUtil, get12hoursFormat } from '@/utils/date';
@@ -23,10 +27,6 @@ import AddAttendance from '../components/add-attendance';
 import DeleteAttendance from '../components/delete-attendance';
 import EditAttendance from '../components/edit-attendance';
 import UploadFile from '../components/upload-file';
-import EntitiesNotFound from '@/features/shared/entities-not-found';
-import { IAttendance } from '@/types/attendance';
-import Container from '@/features/layouts/container';
-import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 
 const AdminAttendance = () => {
   const {
@@ -231,7 +231,9 @@ const AdminAttendance = () => {
                     />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-40">Details</TableHeader>
+                <TableHeader 
+                className={cn('min-w-40', !hasPermission('attendances', 'bulkDelete') && 'pl-8')}
+                >Details</TableHeader>
                 <TableHeader className="min-w-40">Date</TableHeader>
                 <TableHeader className="min-w-32">Check-In</TableHeader>
                 <TableHeader className="min-w-32">Check-out</TableHeader>
@@ -262,7 +264,9 @@ const AdminAttendance = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('attendances', 'bulkDelete') && 'pl-8')}
+                      >
                         <div className="flex gap-3 items-center">
                           <AppAvatar src={item?.employee?.imgUrl || item?.imgUrl} name={item?.employee?.fullName} />
                           <div className="flex flex-col">
@@ -297,8 +301,8 @@ const AdminAttendance = () => {
                         <Typography variant="table">{item.status}</Typography>
                       </TableData>
 
-                      <TableData className="text-[#4A4949] text-xs pr-6 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
-                        <div className="flex justify-end gap-4">
+                      <TableData className="text-[#4A4949] text-xs sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                        <div className="flex justify-end gap-4 pr-5">
                           {hasPermission('attendances', 'update') && (
                             <Button
                               size={'sm'}

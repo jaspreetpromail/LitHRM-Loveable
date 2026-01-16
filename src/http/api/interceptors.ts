@@ -26,7 +26,10 @@ const onRequest = (request: InternalAxiosRequestConfig): InternalAxiosRequestCon
   return request;
 };
 
+<<<<<<< HEAD
 // console.log(import.meta.env.MODE);
+=======
+>>>>>>> tweak
 
 // // if (import.meta.env.MODE !== 'development') {
 //   const isFormData = typeof FormData !== 'undefined' && request.data instanceof FormData;

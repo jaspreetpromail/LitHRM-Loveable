@@ -5,7 +5,7 @@ import { Form } from '@/components/ui/form';
 import { search, update } from '@/http/generic-api';
 import { useDialogStore, useRatingFactorsStore, useValuesStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IValue } from '@/types/employee';
+import { IValue } from '@/types/value';
 import { IEditRating, IRatings } from '@/types/rating-management';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
@@ -19,16 +19,19 @@ interface EditRatingsProps {
 }
 
 const Schema = z.object({
-  ratingValues: z.array(z.string()), 
+  ratingValues: z.array(z.string()),
 });
 
 export type RatingsDetailsInput = z.TypeOf<typeof Schema>;
 
 const EditRatings: React.FC<EditRatingsProps> = ({ dialogKey, fetchAgain }) => {
-  const { dialogs, onDialogChange, data } = useDialogStore();
+  const { onDialogChange, data } = useDialogStore();
   const { filters } = useRatingFactorsStore();
   const { entities: values, setEntities: setValues } = useValuesStore();
-  const valuesOptions = values?.map((item) => ({ value: item?.id, label: item?.ratingName })) || [];
+  const valuesOptions = values.map((item) => ({
+    value: item?.id?.toString() ?? '',
+    label: item?.ratingName ?? 'Unnamed Rating Value',
+  }));
   const [isLoading, setLoading] = useState(false);
   const { hasPermission } = useUserPermissionsStore();
 
@@ -41,7 +44,7 @@ const EditRatings: React.FC<EditRatingsProps> = ({ dialogKey, fetchAgain }) => {
 
   const fetchValues = async () => {
     try {
-       if (!hasPermission('ratingValues', 'search')) {
+      if (!hasPermission('ratingValues', 'search')) {
         return;
       }
       setLoading(true)
@@ -58,35 +61,35 @@ const EditRatings: React.FC<EditRatingsProps> = ({ dialogKey, fetchAgain }) => {
   };
 
   const onSubmit: SubmitHandler<RatingsDetailsInput> = async (values) => {
-  const payload = {
-    ratingFactor: {
-      ratingFactorId: data?.ratingFactor?.factor?.id,
-      ratingValueIds: values.ratingValues,
-    },
-  };
+    const payload = {
+      ratingFactor: {
+        ratingFactorId: data?.ratingFactor?.factor?.id,
+        ratingValueIds: values.ratingValues,
+      },
+    };
 
-  const id = data?.id;
+    const id = data?.id;
 
-  try {
-     if (!hasPermission('departmentRatingFactors', 'update')) {
+    try {
+      if (!hasPermission('departmentRatingFactors', 'update')) {
         return;
       }
-    setLoading(true);
-    await update<IEditRating, IRatings>('departmentRatingFactors', id, payload);
-    onDialogChange(dialogKey, false);
-    if (fetchAgain) fetchAgain();
-    form.reset();
-  } catch (error) {
-    toast.error(error instanceof Error ? error.message : String(error));
-  } finally {
-    setLoading(false);
-  }
-};
+      setLoading(true);
+      await update<IEditRating, IRatings>('departmentRatingFactors', id, payload);
+      onDialogChange(dialogKey, false);
+      if (fetchAgain) fetchAgain();
+      form.reset();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     fetchValues();
   }, []);
-  console.log(data);
+
   useEffect(() => {
     if (data?.ratingFactor) {
       form.setValue(

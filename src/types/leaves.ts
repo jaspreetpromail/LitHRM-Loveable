@@ -22,14 +22,18 @@ export interface ILeave {
 export interface ILeaveType {
   id: string;
   name: string;
+  type?: string;
   isWFH: boolean;
+  isShort: boolean;
   isWithoutPay: boolean;
   isAllowedOnNoLeaveDate: boolean;
   isAllowedOnPastDate: boolean;
+  isOncePerMonth: boolean;
   multiplyingFactorForLeaveAllowance: number;
   salaryDeductionMultiplier: number;
-  createdAt: string; 
-  updatedAt: string; 
+  createdAt: string;
+  updatedAt: string;
+  organization: string;
   options: string[];
 }
 
@@ -120,4 +124,15 @@ export interface ILeavesResponse {
   total: number;
   pageSize: number;
   pageNo: number;
+}
+
+export interface ICreateLeave {
+  fromDate?: string | Date;
+  toDate?: string | Date;
+  reason?: string;
+  subject?: string;
+  leaveType?: string;
+  duration?: string;
+  organization?: string;
+  includeWeekendDays?: boolean;
 }

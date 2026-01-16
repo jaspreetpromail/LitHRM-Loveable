@@ -3,12 +3,13 @@ import FilterSelect from '@/components/common/filter-select';
 import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { EXPENSES_STATUS } from '@/constants/select-options';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
-import { useDialogStore, useExpensesStore, useSidebarStore } from '@/stores';
+import { useDialogStore, useExpensesStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IExpenses } from '@/types/expenses';
 import cn from '@/utils/cn';
@@ -17,17 +18,15 @@ import { Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Fragment } from 'react/jsx-runtime';
+import Container from '../layouts/container';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import AddEditExpenses from './components/add-edit-expenses';
 import DeleteExpenses from './components/delete-expenses';
 import BulkUpdateExpenses from './components/expenses-bulk-edit';
-import Container from '../layouts/container';
-import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 
 const Expenses = () => {
-  const { expanded } = useSidebarStore();
   const { onDialogChange, dialogs } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const {
@@ -182,7 +181,9 @@ const Expenses = () => {
                   <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                 </TableHeader>
                 {/* )} */}
-                <TableHeader className="min-w-32">Amount</TableHeader>
+                <TableHeader 
+                className={cn('min-w-32', !hasPermission('expenses', 'bulkDelete') && 'pl-8')}
+                >Amount</TableHeader>
                 <TableHeader className="min-w-32">Paid By</TableHeader>
                 <TableHeader className="min-w-32">Purpose</TableHeader>
                 <TableHeader className="min-w-32">Date</TableHeader>
@@ -215,7 +216,9 @@ const Expenses = () => {
                         />
                       </TableData>
                       {/* )}  */}
-                      <TableData className="text-[#4A4949] text-xs">{item?.ammount || '--'}</TableData>
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('expenses', 'bulkDelete') && 'pl-8')}
+                      >{item?.ammount || '--'}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.paidBy?.fullName || '--'}</TableData>
 
                       <TableData className="text-[#4A4949] text-xs">{item?.purpose || '--'}</TableData>

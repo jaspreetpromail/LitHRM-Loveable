@@ -23,6 +23,7 @@ import { organizationRoutes } from '@/features/organizations/organization.routin
 import { permissionRoutes } from '@/features/permission/permission.routing';
 import { plansRoutes } from '@/features/plans/plans.routing';
 import { policiesRoutes } from '@/features/policies/policies.routing';
+import { projectTaskRoutes } from '@/features/project-task/timelines.routing';
 import { projectsRoutes } from '@/features/projects/projects.routing';
 import { ratingRoutes } from '@/features/rating-factors/rating.routing';
 import { ratingManagementRoutes } from '@/features/rating-management/rating-management.routing';
@@ -32,7 +33,7 @@ import { salaryRoutes } from '@/features/salary/salary.routing';
 import { settingsRoutes } from '@/features/Settings/setting.routing';
 import { SetCustomTheme } from '@/features/shared/custom-theme';
 import PermissionsVerification from '@/features/shared/permission';
-import { timelineRoutes } from '@/features/timelines/timelines.routing';
+import { templatesRoutes } from '@/features/templates/templates-routing';
 import { valuesRoutes } from '@/features/values/values.routing';
 import { workShiftRoutes } from '@/features/work-shift/work-shift.routing';
 import useNetwork from '@/hooks/useNetwork';
@@ -96,7 +97,6 @@ const App = () => {
         {renderRoutes(dashboardRoutes, user!, isAuthenticated)}
         {renderRoutes(employeeRoutes, user!, isAuthenticated)}
         {renderRoutes(attendanceRoutes, user!, isAuthenticated)}
-        {renderRoutes(timelineRoutes, user!, isAuthenticated)}
         {renderRoutes(calendarRoutes, user!, isAuthenticated)}
         {renderRoutes(leavesRoutes, user!, isAuthenticated)}
         {renderRoutes(policiesRoutes, user!, isAuthenticated)}
@@ -125,6 +125,9 @@ const App = () => {
         {renderRoutes(assetsRoutes, user!, isAuthenticated)}
         {renderRoutes(referenceCodeRoutes, user!, isAuthenticated)}
         {renderRoutes(expensesRoutes, user!, isAuthenticated)}
+        {renderRoutes(templatesRoutes, user!, isAuthenticated)}
+        {renderRoutes(projectTaskRoutes, user!, isAuthenticated)}
+
 
         <Route path="*" element={<PageNotFound />} />
       </Routes>
@@ -134,3 +137,4 @@ const App = () => {
 };
 
 export default App;
+

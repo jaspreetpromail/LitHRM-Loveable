@@ -124,7 +124,6 @@ const AddEditRounds: React.FC<AddEditRoundsProps> = ({ dialogKey, refetch }) => 
   }, []);
 
   useEffect(() => {
-    console.log('Dialog data:', data);
 
     if (isEditTrue && data) {
       form.reset({

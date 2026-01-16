@@ -5,18 +5,28 @@ import useGetQueryParams from '@/hooks/useGetQueryParams';
 import { create, get } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
 import { IOrganizationPlan } from '@/types/plans';
-import { ISubscription, PaymentResponse, PlanPurchaseRequest, VerifyPaymentRequest } from '@/types/subscription';
+import { ISubscription, IVerifyPaymentRequest, PaymentResponse, PlanPurchaseRequest } from '@/types/subscription';
 import { ArrowLeft, HardDrive, HeadphonesIcon, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate, useParams } from 'react-router-dom';
+
+const getCurrencySymbol = (plan?: IOrganizationPlan | null) => {
+  if (!plan) return '₹';
+  if (plan.currencyDetail?.currencySymbol) {
+    return plan.currencyDetail.currencySymbol;
+  }
+  if (typeof plan.currency === 'string') {
+    return plan.currency.toUpperCase() === 'USD' ? '$' : '₹';
+  }
+  return '₹';
+};
 
 const BuyPlan = () => {
   const { id: planId } = useParams();
   const query = useGetQueryParams();
   const isYearly = query.validity === 'yearly';
   const { user } = useAuthStore();
-
   const [plan, setPlan] = useState<IOrganizationPlan | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [isPurchasing, setIsPurchasing] = useState<boolean>(false);
@@ -35,6 +45,7 @@ const BuyPlan = () => {
       setPlan(response);
     } catch (error) {
       setPlan(null);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -44,22 +55,12 @@ const BuyPlan = () => {
     fetchPlan();
   }, [planId]);
 
-  const validityLabel = isYearly ? 'per year' : 'per month';
-  const pricingBreakdown = isYearly ? plan?.pricingBreakdown?.yearly : plan?.pricingBreakdown?.monthly;
-
-  const maxUsers = plan?.employeeCount;
-  const userAccessDisplay = maxUsers ? `Up to ${maxUsers} users` : '-';
 
   const handlePurchase = async () => {
     if (!planId) {
-      toast.error('Missing plan selection. Please go back and choose a plan again.');
       return;
     }
-
-    console.log(user)
-
     if (!user?.organization?.id) return;
-    console.log('hit')
     setIsPurchasing(true);
     try {
       const response = await create<PlanPurchaseRequest, ISubscription>('subscriptions/purchase', {
@@ -69,22 +70,15 @@ const BuyPlan = () => {
       });
       const subscriptionId = response.razorpaySubscriptionId;
 
-      if (plan?.isFree) {
-        window.location.href = Paths.LOGIN;
-        return;
-      }
-
       const options = {
         key: Constants.RAZORPAY_KEY_ID,
         subscription_id: subscriptionId,
         name: 'LITCODE',
         description: `${isYearly ? 'Yearly' : 'Monthly'} Subscription`,
         handler: async function (response: PaymentResponse) {
-          console.log('Razorpay handler response', response);
-          
+
           try {
-          
-            const verificationResponse = await create<VerifyPaymentRequest, any>('/subscriptions/verify-payment', {
+            const verificationResponse = await create<IVerifyPaymentRequest, any>('/subscriptions/verify-payment', {
               razorpaySubscriptionId: response.razorpay_subscription_id,
               razorpayPaymentId: response.razorpay_payment_id,
               razorpaySignature: response.razorpay_signature,
@@ -110,10 +104,9 @@ const BuyPlan = () => {
       };
 
       const rzp = new window.Razorpay(options);
-      console.log('Opening Razorpay checkout for subscription', subscriptionId);
       rzp.open();
-    } catch (error: any) {
-      console.error('Failed to initiate plan purchase:', error);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setIsPurchasing(false);
     }
@@ -160,7 +153,7 @@ const BuyPlan = () => {
     );
   }
 
-  const currencySymbol = plan.currencyDetail?.currencySymbol ?? '';
+  const currencySymbol = getCurrencySymbol(plan);
 
   return (
     <div className="min-h-screen p-8">
@@ -188,19 +181,12 @@ const BuyPlan = () => {
                 <Typography variant="h3">Pricing</Typography>
                 <div className="flex flex-wrap items-baseline gap-3">
                   <Typography variant="h1" className="mt-2">
-                    {pricingBreakdown?.finalPrice !== undefined && pricingBreakdown?.finalPrice !== null
-                      ? `${currencySymbol}${pricingBreakdown.finalPrice}`
-                      : '-'}
+                    {plan?.price !== undefined && plan?.price !== null ? `${currencySymbol}${plan.price}` : '-'}
                   </Typography>
                   {!plan?.isFree && (
-                  <Typography variant="body" className="text-gray-500">
-                    {validityLabel}
-                  </Typography>
-                  )}
-                  {isYearly && (plan?.yearlyDiscountPercent ?? 0) > 0 && (
-                    <div className="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-600">
-                      Save {plan?.yearlyDiscountPercent}%
-                    </div>
+                    <Typography variant="body" className="text-gray-500">
+                      {plan?.type}
+                    </Typography>
                   )}
                 </div>
               </div>
@@ -213,7 +199,7 @@ const BuyPlan = () => {
                       User Access
                     </Typography>
                     <Typography variant="small" className="text-gray-600">
-                      {userAccessDisplay}
+                      Up to {plan.employeeCount} users
                     </Typography>
                   </div>
                 </div>
@@ -235,7 +221,7 @@ const BuyPlan = () => {
                       Customer Support
                     </Typography>
                     <Typography variant="small" className="text-gray-600">
-                      {'-'}
+                      {'--'}
                     </Typography>
                   </div>
                 </div>
@@ -249,41 +235,19 @@ const BuyPlan = () => {
                   <li className="flex justify-between border-b pb-3 text-gray-600">
                     <Typography variant="body">Subtotal</Typography>
                     <Typography variant="body">
-                      {pricingBreakdown?.basePrice !== undefined && pricingBreakdown?.basePrice !== null
-                        ? `${currencySymbol}${pricingBreakdown.basePrice}`
-                        : '-'}
+                      {plan?.price !== undefined && plan?.price !== null ? `${currencySymbol}${plan.price}` : '-'}
                     </Typography>
                   </li>
                   <li className="flex justify-between border-b pb-3 text-gray-600">
                     <Typography variant="body">GST ({plan?.gstPercent ?? 0}% )</Typography>
                     <Typography variant="body">
-                      {plan?.gstPercent && pricingBreakdown?.gstAmount !== undefined && pricingBreakdown?.gstAmount !== null
-                        ? `${currencySymbol}${pricingBreakdown.gstAmount}`
-                        : '-'}
+                      {plan?.gstAmount !== undefined && plan?.gstAmount !== null ? `${currencySymbol}${plan.gstAmount}` : '-'}
                     </Typography>
                   </li>
-                  {/* <li className="flex justify-between border-b pb-3 text-gray-600">
-                    <Typography variant="body">Tax</Typography>
-                    <Typography variant="body">
-                      {plan?.gstPercent !== undefined && plan?.gstPercent !== null
-                        ? `${currencySymbol}${plan.gstPercent}`
-                        : '-'}
-                    </Typography>
-                  </li> */}
-                  {/* <li className="flex justify-between border-b pb-3 text-gray-600">
-                    <Typography variant="body">Platform Fee</Typography>
-                    <Typography variant="body">
-                      {pricingBreakdown?.platformFee !== undefined && pricingBreakdown?.platformFee !== null
-                        ? `${currencySymbol}${pricingBreakdown.platformFee}`
-                        : '-'}
-                    </Typography>
-                  </li> */}
                   <li className="flex items-center justify-between text-md font-semibold">
                     <Typography variant="body-small">Total Amount</Typography>
                     <Typography variant="h3" className="text-primary">
-                      {pricingBreakdown?.finalPrice !== undefined && pricingBreakdown?.finalPrice !== null
-                        ? `${currencySymbol}${pricingBreakdown.finalPrice}`
-                        : '-'}
+                      {plan?.finalPrice !== undefined && plan?.finalPrice !== null ? `${currencySymbol}${plan.finalPrice}` : '-'}
                     </Typography>
                   </li>
                 </ul>

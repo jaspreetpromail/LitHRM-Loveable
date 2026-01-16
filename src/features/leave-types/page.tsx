@@ -3,7 +3,6 @@ import Loader from '@/components/common/loaders/loader';
 import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
-import { Typography } from '@/components/common/typography';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import useMultiSelect from '@/hooks/useMultiSelect';
@@ -163,7 +162,9 @@ const LeaveTypes = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-20">Name</TableHeader>
+                <TableHeader 
+                className={cn('min-w-20', !hasPermission('leaveTypes', 'bulkDelete') && 'pl-8')}
+                >Name</TableHeader>
                 <TableHeader className="min-w-20">Options</TableHeader>
                 <TableHeader className="min-w-20">Salry Deduction</TableHeader>
                 <TableHeader className="min-w-20">Leave Allowance</TableHeader>
@@ -172,6 +173,7 @@ const LeaveTypes = () => {
                 <TableHeader className="min-w-20">Short Leave</TableHeader>
                 <TableHeader className="min-w-20">No Leave Date</TableHeader>
                 <TableHeader className="min-w-20">Allowed On Past Date</TableHeader>
+                <TableHeader className="min-w-20">Once per Month</TableHeader>
                 {hasAnyActionPermission && <TableHeader className="min-w-20 text-end pr-8 sticky right-0 bg-white">Actions</TableHeader>}
               </TableRow>
             </TableHead>
@@ -197,8 +199,10 @@ const LeaveTypes = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">
-                        <Typography variant="table">{item?.name || 'N/a'}</Typography>
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('leaveTypes', 'bulkDelete') && 'pl-8')}
+                      >
+                       {item?.name || 'N/a'}
                       </TableData>
                       <TableData className="text-[#4A4949] text-xs flex gap-2">
                         {item?.options?.map((item: string, i: number) => <Badge key={i}>{item}</Badge>)}
@@ -216,14 +220,17 @@ const LeaveTypes = () => {
                       <TableData className="text-[#4A4949] text-xs">
                         {item?.isAllowedOnPastDate ? 'YES' : 'NO'}
                       </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {item?.isOncePerMonth ? 'YES' : 'NO'}
+                      </TableData>
                       {hasAnyActionPermission && (
-                        <TableData className="pr-8 p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
-                          <div className="flex gap-2 justify-end pr-3">
+                        <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                          <div className="flex gap-2 justify-end pr-5">
                             {hasPermission('leaveTypes', 'update') && (
                               <Button
                                 size="sm"
                                 variant="outline"
-                                onClick={(e) => {
+                                onClick={(e) => { 
                                   e.stopPropagation();
                                   leaveTypesEdit(item);
                                 }}

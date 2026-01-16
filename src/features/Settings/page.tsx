@@ -1,6 +1,6 @@
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
-import { useSidebarStore } from '@/stores';
+import { useAuthStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import cn from '@/utils/cn';
 import { Fragment, useState } from 'react';
@@ -13,6 +13,7 @@ import SecurityTab from './component/security';
 const SettingsPage = () => {
   const { expanded } = useSidebarStore();
   const { hasPermission } = useUserPermissionsStore();
+  const { user } = useAuthStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('My Profile');
 
@@ -35,12 +36,12 @@ const SettingsPage = () => {
       lightIcon: '/images/security-light-icon.svg',
       permission: null,
     },
-    {
+    ...(user?.role?.code === 'ORGANIZATION' ? [{
       label: 'Payment Method',
       darkIcon: '/images/payment-icon.svg',
       lightIcon: '/images/payment-light-icon.svg',
       permission: null,
-    },
+    }] : []),
   ];
 
   return (

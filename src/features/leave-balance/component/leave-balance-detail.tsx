@@ -4,25 +4,12 @@ import { Typography } from '@/components/common/typography';
 import { get } from '@/http/generic-api';
 import { useDialogStore, useLeaveBalanceStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { ILeaveBalanceLog } from '@/types/leave-management';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 
 interface LeaveBalanceDetailsProps {
   dialogKey?: string;
-}
-
-export interface ILeaveBalanceLog {
-  id: string;
-  leave: {
-    date: string;
-    dayType: string;
-    timeOfDay?: string | null;
-    _id: string;
-  }[];
-  leaveType: string;
-  action: 'approved' | 'rejected' | 'cancelled' | string;
-  balanceChanged: number;
-  previousBalance: number;
-  newBalance: number;
 }
 
 interface ServerPageModel<T> {
@@ -34,10 +21,7 @@ interface ServerPageModel<T> {
 
 const LeaveBalanceDetail: React.FC<LeaveBalanceDetailsProps> = ({ dialogKey = 'leave-balance-detail' }) => {
   const { dialogs, data } = useDialogStore();
-  const { hasPermission } = useUserPermissionsStore();
-  const { pageNo, pageSize, setEntities, setPageNumber, setPageSize, isNextDisabled, isPrevDisabled } =
-    useLeaveBalanceStore();
-
+  const { pageNo, pageSize } = useLeaveBalanceStore();
   const [loading, setLoading] = useState<boolean>(false);
   const [leaveLogs, setLeaveLogs] = useState<ILeaveBalanceLog[]>([]);
 
@@ -52,7 +36,7 @@ const LeaveBalanceDetail: React.FC<LeaveBalanceDetailsProps> = ({ dialogKey = 'l
         setLeaveLogs(response.items);
       }
     } catch (error) {
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -86,15 +70,14 @@ const LeaveBalanceDetail: React.FC<LeaveBalanceDetailsProps> = ({ dialogKey = 'l
               <div className="flex items-center justify-between mb-2 px-6">
                 <Typography
                   variant="body"
-                  className={`font-medium px-4 py-1 rounded-full ${
-                    log.action === 'approved'
+                  className={`font-medium px-4 py-1 rounded-full ${log.action === 'approved' || log.action === 'credited'
                       ? 'bg-green-100 text-green-500'
-                      : log.action === 'rejected'
+                      : log.action === 'rejected' || log.action === 'debited'
                         ? 'bg-red-100 text-red-500'
                         : log.action === 'cancelled'
                           ? 'bg-yellow-100 text-yellow-600'
-                          : 'bg-gray-100 text-gray-500'
-                  }`}
+                          : 'bg-gray-100 text-gray-600'
+                    }`}
                 >
                   {log.action}
                 </Typography>
@@ -115,6 +98,13 @@ const LeaveBalanceDetail: React.FC<LeaveBalanceDetailsProps> = ({ dialogKey = 'l
                   New Balance
                 </Typography>
                 <Typography variant="table">{log.newBalance}</Typography>
+              </div>
+
+              <div className="flex items-center justify-between px-6">
+                <Typography variant="body-small" className="font-medium">
+                  Type
+                </Typography>
+                <Typography variant="table">{log.type}</Typography>
               </div>
 
               {/* Leave Type */}

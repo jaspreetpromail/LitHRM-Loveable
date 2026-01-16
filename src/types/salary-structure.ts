@@ -1,6 +1,6 @@
 export interface ISalaryComponent {
   amount: number | string;
-  _id: string;
+  _id?: string;
   componentName: string;
   componentType: string;
   isMandatory: boolean;
@@ -32,4 +32,13 @@ export interface IComponent {
   value: number;
   valueType: string;
   isMandatory: boolean;
+}
+
+export interface IAssignSalaryStructure {
+  salaryStructureId: string;
+  employeeId: string;
+}
+
+export interface IAssignSalaryStructures {
+  message: string;
 }

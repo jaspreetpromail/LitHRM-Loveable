@@ -13,7 +13,7 @@ import { useAttendanceCalendarStore } from './attendance-store';
 
 const WeeklyWorkChart = () => {
   const [isLoading, setLoading] = useState<boolean>(false);
-  const [employeeAttendance, setEmployeeAttendance] = useState<any | null>(null);
+  const [employeeAttendance, setEmployeeAttendance] = useState<IWeeklyData | null>(null);
   const [employeeId, setEmployeeId] = useState<string | null>(null);
   const { setCurrentMonthDate } = useAttendanceCalendarStore();
   const [endDate, setDate] = useState<Date | undefined>(new Date());
@@ -31,7 +31,7 @@ const WeeklyWorkChart = () => {
         setEmployeeId(response.id);
       }
     } catch (error) {
-      toast.error('Error getting Employees');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -44,10 +44,11 @@ const WeeklyWorkChart = () => {
       }
       setLoading(true);
       const response = await search<IWeeklyData>('attendances/employee', { query: { date: endDate } }, id);
-      if (response) setEmployeeAttendance(response);
+      if (response?.items) {
+        setEmployeeAttendance(response.items[0] ?? null);
+      }
     } catch (error) {
-      console.log(error);
-      toast.error('Unable to get employee Attendance');
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
@@ -67,11 +68,11 @@ const WeeklyWorkChart = () => {
     setDate(prevDate);
   };
 
-  const chartData =
-    employeeAttendance?.weeklyRecords?.map((record: any) => ({
-      name: dateUtil(record.date).format('LLL dd'),
-      hours: record.totalHours,
-    })) || [];
+  type WeeklyRecord = NonNullable<IWeeklyData['weeklyRecords']>[number];
+  const chartData = (employeeAttendance?.weeklyRecords ?? []).map((record: WeeklyRecord) => ({
+    name: record?.date ? dateUtil(record.date).format('LLL dd') : '',
+    hours: record?.totalHours ?? 0,
+  }));
 
   useEffect(() => {
     fetchEmployee();

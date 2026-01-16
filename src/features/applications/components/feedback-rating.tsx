@@ -1,14 +1,19 @@
-import { Controller, Control } from 'react-hook-form';
+import { Controller, Control, FieldValues, Path } from 'react-hook-form';
 import { Star } from 'lucide-react';
 
-interface FeedbackRatingProps {
-  control?: Control<any>; 
-  name?: string;           
+interface FeedbackRatingProps<TFieldValues extends FieldValues = FieldValues> {
+  control?: Control<TFieldValues>;
+  name?: Path<TFieldValues>;
   value?: number;           
   readOnly?: boolean; 
 }
 
-const FeedbackRating: React.FC<FeedbackRatingProps> = ({ control, name, value, readOnly }) => {
+const FeedbackRating = <TFieldValues extends FieldValues = FieldValues>({
+  control,
+  name,
+  value,
+  readOnly,
+}: FeedbackRatingProps<TFieldValues>) => {
   if (readOnly || !control || !name) {
     return (
       <div className="flex gap-1">

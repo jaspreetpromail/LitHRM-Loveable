@@ -33,18 +33,6 @@ const EditSalaryDetails = () => {
     },
   });
 
-  //   useEffect(() => {
-  //     if (employee) {
-  //       form.reset({
-  //         firstName: employee.firstName || '',
-  //         lastName: employee.lastName || '',
-  //         email: employee.user?.email || '',
-  //         phoneNumber: employee.user?.phone || '',
-  //         position: employee.designation?.name || '',
-  //         department: employee.department?.name || '',
-  //       });
-  //     }
-  //   }, [employee]);
 
   const employeeFields = [
     { label: 'Salary Structure', name: '--' },

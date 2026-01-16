@@ -80,7 +80,6 @@ const VerifyEmail = () => {
           <Typography variant="h2" className="font-semibold">
             Verify
             <Typography as="span" variant="h2" className="font-semibold text-primary">
-              {' '}
               email
             </Typography>
           </Typography>
