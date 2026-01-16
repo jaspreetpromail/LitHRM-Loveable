@@ -215,12 +215,13 @@ const AdminLeaveBalance = () => {
                 <TableHeader 
                 className={cn('min-w-40', !hasPermission('leaveBalances', 'bulkDelete') && 'pl-8')}
                 >Name</TableHeader>
-                <TableHeader className="min-w-32">Employee Type</TableHeader>
+                <TableHeader className="min-w-32">Year</TableHeader>
                 <TableHeader className="min-w-32">Leave Type</TableHeader>
-                <TableHeader className="min-w-20">Total Leave</TableHeader>
-                <TableHeader className="min-w-20">Remaning Leave</TableHeader>
-                <TableHeader className="min-w-32">Valid From</TableHeader>
-                <TableHeader className="min-w-32">Valid To</TableHeader>
+                <TableHeader className="min-w-20">Opening Balance</TableHeader>
+                <TableHeader className="min-w-20">Current Balance</TableHeader>
+                <TableHeader className="min-w-20">Previous Year</TableHeader>
+                <TableHeader className="min-w-20">Carry Forwarded</TableHeader>
+                <TableHeader className="min-w-20">Encashment</TableHeader>
                 {hasAnyActionPermission && (
                   <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">
                     Actions
@@ -265,22 +266,32 @@ const AdminLeaveBalance = () => {
                         </div>
                       </TableData>
                       <TableData className="text-[#4A4949] text-xs">
-                        {item?.employee?.employeeType || 'N/a'}
+                        {item?.year || 'N/a'}
                       </TableData>
                       <TableData className="text-[#4A4949] text-xs">
                         {item?.leaveType?.name || 'N/a'}
                       </TableData>
                       <TableData className="text-[#4A4949] text-xs">
-                        {item?.total}
+                        {item?.openingBalance}
                       </TableData>
                       <TableData className="text-[#4A4949] text-xs">
-                        {item?.remaining}
+                        {item?.currentBalance}
                       </TableData>
                       <TableData className="text-[#4A4949] text-xs">
+                        {item?.balanceFromPreviousYear}
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {item?.carryForwarded}
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs">
+                        {item?.encashment}
+                      </TableData>
+                      {/* <TableData className="text-[#4A4949] text-xs">
                         <div className='flex gap-2'>
                         <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                         <Typography variant="table" className="w-max">
-                          {dateUtil(dateUtil(item.validFrom).utcDate(item.validFrom)).format('dd-MM-yyyy') || 'N/a'}
+                          {item.validTo ? dateUtil(item.validFrom).format('dd-MM-yyyy') : 'N/a'}
+
                         </Typography>
                         </div>
                       </TableData>
@@ -288,14 +299,10 @@ const AdminLeaveBalance = () => {
                         <div className="flex gap-2">
                           <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                           <Typography variant="table" className="w-max">
-                            <Typography variant="table" className="w-max">
-                              <Typography variant="table" className="w-max">
-                                {dateUtil(item.validTo).format('dd-MM-yyyy') || 'N/a'}
-                              </Typography>
-                            </Typography>
+                            {item.validTo ? dateUtil(item.validTo).format('dd-MM-yyyy') : 'N/a'}
                           </Typography>
                         </div>
-                      </TableData>
+                      </TableData>  */}
                       {hasAnyActionPermission && (
                         <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
                           <div className="flex gap-2 justify-end pr-5">
