@@ -1,7 +1,7 @@
+import { IProfile, IDocuments, IEmployee } from '@/types/employee';
 import { IApplicationsType, IInterviewRounds } from '@/types/applications';
 import { IRAssets } from '@/types/assets-access';
 import { IWeeklyData } from '@/types/attandance';
-import { ICategories, IDocuments, IEmployee, IProfile, IRatingFactor } from '@/types/employee';
 import { IAttendance } from '@/types/attendance';
 import { IHoliday } from '@/types/calender';
 import { IDepartment } from '@/types/department';
@@ -10,7 +10,7 @@ import { IExpenses } from '@/types/expenses';
 import { IIncentive } from '@/types/incentive';
 import { IJobs } from '@/types/jobs';
 import { ILeaveBalance } from '@/types/leave-balance';
-import { ILeave, ILeaveType } from '@/types/leaves';
+import { ICategories, ILeave, ILeaveType } from '@/types/leaves';
 import { IRMyRating } from '@/types/my-rating'; 
 import { IOrganization } from '@/types/organization';
 import { IRole, IRolePermission } from '@/types/permissions';
@@ -35,6 +35,7 @@ import { useLoadingStore } from './loading';
 import { useSidebarStore } from './sidebar';
 import { useSignupStore } from './signup';
 import { ITemplate } from '@/types/template';
+import { IRatingFactor } from '@/types/rating-factor';
 
 const useEmployeeStore = createEntityStore<IEmployee>('employees');
 const useAttendanceStore = createEntityStore<IAttendance>('attendance');

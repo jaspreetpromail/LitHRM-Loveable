@@ -35,9 +35,6 @@ export interface EmployeeDetailsValues {
   pfAccount?: string;
   img?: string;
 }
-
-<<<<<<< HEAD
-=======
 export interface IBillingInformation {
   fullName: string;
   email: string;
@@ -48,7 +45,6 @@ export interface IBillingInformation {
   state: string;
 }
 
->>>>>>> tweak
 export interface IEmployee {
   userId: string;
   id: string;
