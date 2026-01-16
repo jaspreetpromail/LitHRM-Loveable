@@ -1,9 +1,6 @@
-import SelectField from '@/components/form/select-field';
-import TextField from '@/components/form/text-field';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/cards';
+import { Card, CardContent } from '@/components/ui/cards';
 import { Form } from '@/components/ui/form';
-import { TEMPLATE_TYPES } from '@/constants/select-options';
 import { create, getById, update } from '@/http/generic-api';
 import { useAuthStore, useTemplatesStore } from '@/stores';
 import { ITemplate } from '@/types/template';
@@ -60,9 +57,8 @@ const AddEditTemplate = () => {
       const body = unescape(response.body || '');
       if (response.htmlDesign) {
         try {
-          const design = typeof response.htmlDesign === 'string'
-            ? JSON.parse(response.htmlDesign)
-            : response.htmlDesign;
+          const design =
+            typeof response.htmlDesign === 'string' ? JSON.parse(response.htmlDesign) : response.htmlDesign;
           setInitialDesign(design);
           editorRef.current?.loadDesign(design);
         } catch (error) {
@@ -115,7 +111,8 @@ const AddEditTemplate = () => {
           updateEntity(id, response);
           if (response.htmlDesign) {
             try {
-              const parsedDesign = typeof response.htmlDesign === 'string' ? JSON.parse(response.htmlDesign) : response.htmlDesign;
+              const parsedDesign =
+                typeof response.htmlDesign === 'string' ? JSON.parse(response.htmlDesign) : response.htmlDesign;
               setInitialDesign(parsedDesign);
             } catch (e) {
               setInitialDesign(design);
@@ -124,25 +121,6 @@ const AddEditTemplate = () => {
             setInitialDesign(design);
           }
           toast.success('Template updated successfully');
-          if (shouldNavigate) {
-            setTimeout(() => navigate(-1), 1000);
-          }
-        }
-      } else {
-        const response = await create<ITemplate, ITemplate>('templates', payload);
-        if (response) {
-          addEntity(response);
-          if (response.htmlDesign) {
-            try {
-              const parsedDesign = typeof response.htmlDesign === 'string' ? JSON.parse(response.htmlDesign) : response.htmlDesign;
-              setInitialDesign(parsedDesign);
-            } catch (e) {
-              setInitialDesign(design);
-            }
-          } else {
-            setInitialDesign(design);
-          }
-          toast.success('Template created successfully');
           if (shouldNavigate) {
             setTimeout(() => navigate(-1), 1000);
           }
@@ -197,7 +175,15 @@ const AddEditTemplate = () => {
     <Fragment>
       <div className="container mx-auto space-y-6 p-6">
         <div className="flex items-center justify-between">
-          <Button variant="outline" className="text-primary border-primary hover-primary hover:text-white" size="sm" onClick={() => navigate(-1)}>
+          <Button
+            variant="outline"
+            className="text-primary border-primary hover-primary hover:text-white"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(-1);
+            }}
+          >
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back
           </Button>
@@ -214,11 +200,8 @@ const AddEditTemplate = () => {
         <Form {...form}>
           <form id="email-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" noValidate>
             <Card>
-              <CardHeader>
-                <CardTitle>{id ? `Edit Template: ${form.watch('name')}` : 'Compose Email'}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-1">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <CardContent className="space-y-1 pt-6">
+                {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <TextField
                     name="name"
                     control={form.control}
@@ -244,12 +227,10 @@ const AddEditTemplate = () => {
                     placeholder="Enter subject"
                     className="w-full"
                   />
-                </div>
+                </div> */}
 
-                <div className="border rounded-lg overflow-hidden">
-                  <div style={{ minHeight: '500px' }}>
-                    <EmailEditor ref={editorRef} initialDesign={initialDesign} />
-                  </div>
+                <div className="border rounded-lg overflow-hidden h-[calc(100vh-140px)]">
+                  <EmailEditor ref={editorRef} className="h-full" initialDesign={initialDesign} />
                 </div>
               </CardContent>
             </Card>

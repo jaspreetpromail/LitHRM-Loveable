@@ -9,10 +9,11 @@ export interface EmailEditorRef {
 interface EmailEditorProps {
   onReady?: () => void;
   initialDesign?: any;
+  className?: string;
 }
 
 const EmailEditor = forwardRef<EmailEditorRef, EmailEditorProps>(
-  ({ onReady, initialDesign }, ref) => {
+  ({ onReady, initialDesign, className }, ref) => {
     const emailEditorRef = useRef<EditorRef>(null);
 
     const exportHtml = (): Promise<{ html: string; design: any }> => {
@@ -53,13 +54,15 @@ const EmailEditor = forwardRef<EmailEditorRef, EmailEditorProps>(
     };
 
     return (
-      <div style={{
-        display: 'flex',
-        flexDirection: 'column',
-        height: 'calc(100vh - 200px)',
-        minHeight: '500px',
-        width: '100%'
-      }}>
+      <div
+        className={className}
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          height: 'calc(100vh - 200px)',
+          minHeight: '500px',
+          width: '100%'
+        }}>
         <ReactEmailEditor
           ref={emailEditorRef}
           onReady={handleReady}
