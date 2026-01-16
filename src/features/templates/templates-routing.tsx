@@ -13,7 +13,7 @@ const TemplatesPage = lazyLoad(
 );
 
 const AddTemplatePage = lazyLoad(
-  () => import('@/features/templates/components/add-edit-template'),
+  () => import('@/features/templates/components/add-edit-email-template'),
   (module) => module.default,
   {
     fallback: <ModuleLoader />,

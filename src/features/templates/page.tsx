@@ -25,6 +25,7 @@ import DeleteTemplate from './components/delete-template';
 import TemplateDetail from './components/template-detail';
 
 
+
 const Templates = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState<boolean>(false);
@@ -138,7 +139,6 @@ const Templates = () => {
             <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-3 items-center ">
               {hasPermission('templates', 'create') && (
                 <Button variant="primary" className="w-max"
-                  // onClick={() => navigate(Paths.ADD_EDIT_TEMPLATE.replace('/:id?', ''))}
                   onClick={() => onDialogChange('add-edit-templates', true)}
                 >
                   + Add Template
@@ -242,7 +242,7 @@ const Templates = () => {
                                 <Edit size={16} />
                               </Button>
                             )}
-                            {hasPermission('templates', 'delete') && (
+                            {/* {hasPermission('templates', 'delete') && (
                               <Button
                                 size={'sm'}
                                 variant={'outline'}
@@ -254,7 +254,7 @@ const Templates = () => {
                               >
                                 <Trash size={16} />
                               </Button>
-                            )}
+                            )} */}
                           </div>
                         </TableData>
                       )}

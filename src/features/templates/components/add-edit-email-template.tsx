@@ -20,7 +20,7 @@ const Schema = z.object({
   subject: z.string().min(1, { message: 'Email subject is required' }),
 });
 
-const AddEditTemplate = () => {
+const AddEditEmailTemplate = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const editorRef = useRef<any>(null);
@@ -175,7 +175,7 @@ const AddEditTemplate = () => {
     <Fragment>
       <div className="container mx-auto space-y-6 p-6">
         <div className="flex items-center justify-between">
-          <Button
+          {/* <Button
             variant="outline"
             className="text-primary border-primary hover-primary hover:text-white"
             size="sm"
@@ -186,6 +186,9 @@ const AddEditTemplate = () => {
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back
+          </Button> */}
+          <Button variant="ghost" className="text-black hover:text-[var(--primary-color)]" size="sm" onClick={() => navigate(-1)}>
+            <ArrowLeft />
           </Button>
           <div className="flex space-x-2">
             <Button variant="outline" type="button" onClick={handleExport}>
@@ -201,34 +204,6 @@ const AddEditTemplate = () => {
           <form id="email-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" noValidate>
             <Card>
               <CardContent className="space-y-1 pt-6">
-                {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <TextField
-                    name="name"
-                    control={form.control}
-                    type="text"
-                    placeholder="Enter name"
-                    label="Name"
-                    className="w-full"
-                  />
-                  <SelectField
-                    name="code"
-                    control={form.control}
-                    options={TEMPLATE_TYPES}
-                    placeholder="Select type"
-                    label="Type"
-                  />
-                </div>
-                <div className="pb-2">
-                  <TextField
-                    name="subject"
-                    control={form.control}
-                    type="text"
-                    label="Subject"
-                    placeholder="Enter subject"
-                    className="w-full"
-                  />
-                </div> */}
-
                 <div className="border rounded-lg overflow-hidden h-[calc(100vh-140px)]">
                   <EmailEditor ref={editorRef} className="h-full" initialDesign={initialDesign} />
                 </div>
@@ -241,4 +216,4 @@ const AddEditTemplate = () => {
   );
 };
 
-export default AddEditTemplate;
+export default AddEditEmailTemplate;
