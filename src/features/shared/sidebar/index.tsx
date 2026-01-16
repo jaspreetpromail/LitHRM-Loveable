@@ -130,14 +130,6 @@ const SIDEBAR_ITEMS = [
         defalut: false,
         icon: leaveRulesIcon,
       },
-      {
-        path: Paths.LEAVE_BALANCE_LOGS,
-        title: 'Leave Balance Logs',
-        extras: true,
-        name: 'leaveBalanceLogs',
-        defalut: false,
-        icon: leaveBalanceLogsIcon,
-      },
     ],
   },
 

@@ -20,7 +20,9 @@ import Container from '../layouts/container';
 import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
+import AddEditTemplate from './components/add-edit-templates';
 import DeleteTemplate from './components/delete-template';
+import TemplateDetail from './components/template-detail';
 
 
 const Templates = () => {
@@ -28,6 +30,7 @@ const Templates = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
   const { user } = useAuthStore();
+  const { dialogs, onDialogChange } = useDialogStore();
 
   const {
     entities: items,
@@ -134,7 +137,10 @@ const Templates = () => {
             />
             <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-3 items-center ">
               {hasPermission('templates', 'create') && (
-                <Button variant="primary" className="w-max" onClick={() => navigate(Paths.ADD_EDIT_TEMPLATE.replace('/:id?', ''))}>
+                <Button variant="primary" className="w-max"
+                  // onClick={() => navigate(Paths.ADD_EDIT_TEMPLATE.replace('/:id?', ''))}
+                  onClick={() => onDialogChange('add-edit-templates', true)}
+                >
                   + Add Template
                 </Button>
               )}
@@ -161,9 +167,9 @@ const Templates = () => {
                   </TableHeader>
                 )}
                 <TableHeader
-                  className={cn('min-w-32', !hasPermission('templates', 'bulkDelete') && 'pl-8')}
+                  className={cn('min-w-40', !hasPermission('templates', 'bulkDelete') && 'pl-8')}
                 >Name</TableHeader>
-                <TableHeader className="min-w-32">Type</TableHeader>
+                <TableHeader className="min-w-40">Type</TableHeader>
                 <TableHeader className="min-w-32">Subject</TableHeader>
                 {showActionColumn && <TableHeader className="min-w-32 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>}
               </TableRow>
@@ -181,7 +187,14 @@ const Templates = () => {
               ) : (
                 items?.map((item) => {
                   return (
-                    <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
+                    <TableRow
+                      key={item.id}
+                      className="hover:bg-[#F2F2F2] group cursor-pointer"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDialogChange('templateDetail', true, item)
+                      }}
+                    >
                       {hasPermission('templates', 'bulkDelete') && (
                         <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
                           <MultiSelectCheckbox
@@ -205,27 +218,43 @@ const Templates = () => {
                       {/* Actions */}
                       {showActionColumn && (
                         <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
-                          <div className="flex gap-2 pr-5 justify-end">
+                          <div className="flex items-center gap-2 pr-5 justify-end">
+                            <Button
+                              size={'sm'}
+                              className="border-primary py-3.5"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                navigate(Paths.ADD_EDIT_TEMPLATE.replace(':id?', String(item.id)));
+                              }}
+                            >
+                              Edit Template
+                            </Button>
                             {hasPermission('templates', 'update') && (
                               <Button
                                 size={'sm'}
                                 variant={'outline'}
                                 className="border-primary"
-                                onClick={() => navigate(Paths.ADD_EDIT_TEMPLATE.replace(':id?', String(item.id)))}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onDialogChange('add-edit-templates', true, item);
+                                }}
                               >
                                 <Edit size={16} />
                               </Button>
                             )}
-                            {/* {hasPermission('templates', 'delete') && (
+                            {hasPermission('templates', 'delete') && (
                               <Button
                                 size={'sm'}
                                 variant={'outline'}
                                 className="border-red-500 text-red-500"
-                                onClick={() => onDialogChange('deleteTemplate', true, item)}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onDialogChange('deleteTemplate', true, item);
+                                }}
                               >
                                 <Trash size={16} />
                               </Button>
-                            )} */}
+                            )}
                           </div>
                         </TableData>
                       )}
@@ -256,6 +285,8 @@ const Templates = () => {
         setPageSize={setPageSize}
       />
       <DeleteTemplate dialogKey="deleteTemplate" fetchAgain={fetch} />
+      <AddEditTemplate dialogKey="add-edit-templates" fetchAgain={fetch} />
+      <TemplateDetail />
     </Fragment>
   );
 };
