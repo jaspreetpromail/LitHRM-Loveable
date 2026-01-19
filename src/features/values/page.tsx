@@ -199,8 +199,8 @@ const Values = () => {
 
                       {/* Actions */}
                          {showActionColumn && (
-                      <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
-                          <div className="flex gap-2 pr-5 justify-end">
+                      <TableData className="p-2 sticky pr-7 right-0 bg-white group-hover:bg-[#F2F2F2]">
+                          <div className="flex gap-2 justify-end">
                             {hasPermission('ratingValues', 'update') && (
                               <Button
                                 size={'sm'}

@@ -284,7 +284,7 @@ const Dashboard = () => {
                               {leave?.status || 'N/A'}
                             </Typography>
                             {user?.role?.code !== 'EMPLOYEE' && (
-                              <DropdownMenu>
+                          <DropdownMenu modal={false}>
                                 <DropdownMenuTrigger className="focus:outline-none">
                                   <img src="/images/options.svg" className="w-5 h-5" alt="" />
                                 </DropdownMenuTrigger>

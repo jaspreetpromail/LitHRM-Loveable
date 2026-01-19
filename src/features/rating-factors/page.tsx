@@ -196,7 +196,7 @@ const RatingFactors = () => {
 
                       {/* Actions */}
                       {showActionColumn && (
-                        <TableData className="p-2 sticky right-0 pr-6 bg-white group-hover:bg-[#F2F2F2]">
+                        <TableData className="p-2 sticky right-0 pr-7 bg-white group-hover:bg-[#F2F2F2]">
                           <div className="flex gap-2 justify-end">
                             {hasPermission('ratingFactors', 'update') && (
                               <Button

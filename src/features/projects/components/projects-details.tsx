@@ -401,7 +401,7 @@ const ProjectsDetails = () => {
 
                         {showActionColumn && (
                           <TableData className="p-2 pr-8 text-end">
-                            <DropdownMenu>
+                          <DropdownMenu modal={false}>
                               <DropdownMenuTrigger className="focus:outline-none">
                                 <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
                               </DropdownMenuTrigger>

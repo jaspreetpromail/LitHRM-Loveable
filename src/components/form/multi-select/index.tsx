@@ -77,7 +77,7 @@ const MultiSelect = <TFieldValues extends FieldValues, TFieldName extends FieldP
                     )}
                   >
                     {field.value.length > 0 ? (
-                      <div className="text-current py-2 w-full break-words whitespace-normal overflow-y-scroll flex-wrap text-start h-10 no-scrollbar">
+                      <div className="text-current py-2 w-full break-words whitespace-normal overflow-y-scroll flex-wrap text-start h-10 no-scrollbar flex items-center">
                         {items
                           .filter((option) => field.value.includes(option.value))
                           .map((option) => option.label)
@@ -107,7 +107,7 @@ const MultiSelect = <TFieldValues extends FieldValues, TFieldName extends FieldP
                       {items.map((option) => (
                         <CommandItem
                           key={option.value}
-                          value={option.value}
+                          value={option.label}
                           onSelect={() => handleSelectOption(option.value, field.value, field)}
                           className="text-xs"
                         >
