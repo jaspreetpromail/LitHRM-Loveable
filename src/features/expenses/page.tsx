@@ -138,7 +138,6 @@ const Expenses = () => {
               value={filters?.search}
               placeholder="Search..."
             />
-            {/* <div></div> */}
             <FilterSelect
               className="w-full"
               placeholder="Filter"
@@ -159,7 +158,7 @@ const Expenses = () => {
           </div>
         )}
         {multiSelect.selectedCount > 0 && (
-          // hasPermission('expenses', 'bulkDelete') &&
+          hasPermission('expenses', 'bulkDelete') &&
           <div className="flex gap-5 items-center justify-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
             {hasPermission('expenses', 'updateStatus') && (
               <Button variant="primary" className="w-max text-sm" onClick={updateSelectedItems}>
@@ -176,21 +175,21 @@ const Expenses = () => {
           <Table className={cn('w-full hxl:w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
             <TableHead>
               <TableRow className="text-xs border-b h-12">
-                {/* {hasPermission('expenses', 'bulkDelete') && ( */}
+                {hasPermission('expenses', 'bulkDelete') && (
                 <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                   <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                 </TableHeader>
-                {/* )} */}
+                 )} 
                 <TableHeader 
                 className={cn('min-w-32', !hasPermission('expenses', 'bulkDelete') && 'pl-8')}
                 >Amount</TableHeader>
                 <TableHeader className="min-w-32">Paid By</TableHeader>
-                <TableHeader className="min-w-32">Purpose</TableHeader>
-                <TableHeader className="min-w-32">Date</TableHeader>
+                <TableHeader className="min-w-40">Purpose</TableHeader>
+                <TableHeader className="min-w-40">Date</TableHeader>
                 <TableHeader className="min-w-32">Comment</TableHeader>
                 <TableHeader className="min-w-32">Status</TableHeader>
                 {hasAnyActionPermission && (
-                  <TableHeader className="min-w-32 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>
+                  <TableHeader className="min-w-20 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>
                 )}
               </TableRow>
             </TableHead>
@@ -198,7 +197,7 @@ const Expenses = () => {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableData colSpan={15}>
+                  <TableData colSpan={7}>
                     <div className="h-96 flex justify-center items-center">
                       <Loader />
                     </div>
@@ -208,19 +207,18 @@ const Expenses = () => {
                 entities?.map((item) => {
                   return (
                     <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
-                      {/* {hasPermission('expenses', 'bulkDelete') && ( */}
+                      {hasPermission('expenses', 'bulkDelete') && (
                       <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
                         <MultiSelectCheckbox
                           checked={multiSelect.isSelected(item)}
                           onCheckedChange={() => multiSelect.toggleItem(item)}
                         />
                       </TableData>
-                      {/* )}  */}
+                       )}
                       <TableData 
                       className={cn('text-[#4A4949] text-xs', !hasPermission('expenses', 'bulkDelete') && 'pl-8')}
                       >{item?.ammount || '--'}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.paidBy?.fullName || '--'}</TableData>
-
                       <TableData className="text-[#4A4949] text-xs">{item?.purpose || '--'}</TableData>
                       <TableData className="text-[#4A4949] text-xs">
                         <div className="flex gap-2 justify-start items-center">
@@ -246,7 +244,7 @@ const Expenses = () => {
 
                       {/* Actions */}
                       {hasAnyActionPermission && (
-                        <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                        <TableData className="p-2 pr-7 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
                           <div className="flex justify-end gap-2">
                             {hasPermission('expenses', 'update') && (
                               <Button
@@ -278,8 +276,8 @@ const Expenses = () => {
 
               {entities.length === 0 && !loading && (
                 <TableRow>
-                  <TableData colSpan={17}>
-                    <EntitiesNotFound name="Plans" />
+                  <TableData colSpan={7}>
+                    <EntitiesNotFound name="Expenses" />
                   </TableData>
                 </TableRow>
               )}

@@ -169,7 +169,7 @@ const ReferenceCode = () => {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableData colSpan={15}>
+                  <TableData colSpan={6}>
                     <div className="h-96 flex justify-center items-center">
                       <Loader />
                     </div>
@@ -179,14 +179,14 @@ const ReferenceCode = () => {
                 entities?.map((item) => {
                   return (
                     <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
-                      {/* {hasPermission('referenceCodes', 'bulkDelete') && ( */}
+                      {hasPermission('referenceCodes', 'bulkDelete') && (
                       <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#f2f2f2]">
                         <MultiSelectCheckbox
                           checked={multiSelect.isSelected(item)}
                           onCheckedChange={() => multiSelect.toggleItem(item)}
                         />
                       </TableData>
-                      {/* )}  */}
+                       )}
                       <TableData 
                       className={cn('text-[#4A4949] text-xs', !hasPermission('referenceCodes', 'bulkDelete') && 'pl-8')}
                       >{item?.refNo}</TableData>
@@ -214,7 +214,7 @@ const ReferenceCode = () => {
 
                       {/* Actions */}
                       {hasAnyActionPermission && (
-                        <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                        <TableData className="p-2 pr-7 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
                           <div className="flex justify-end gap-2">
                             {hasPermission('referenceCodes', 'update') && (
                               <Button
@@ -246,8 +246,8 @@ const ReferenceCode = () => {
 
               {entities.length === 0 && !loading && (
                 <TableRow>
-                  <TableData colSpan={17}>
-                    <EntitiesNotFound name="Plans" />
+                  <TableData colSpan={6}>
+                    <EntitiesNotFound name="Reference Code" />
                   </TableData>
                 </TableRow>
               )}
