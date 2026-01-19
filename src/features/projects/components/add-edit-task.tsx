@@ -25,16 +25,23 @@ interface AddTaskProps {
 }
 
 const Schema = z.object({
- name: z.preprocess(
+  name: z.preprocess(
     (val) => (typeof val === 'number' ? String(val) : val),
     z.string().min(1, 'Task name is required').max(150, 'Task name must be at most 150 characters')
   ),
   priority: z.string().optional(),
   status: z.string().optional(),
   cardList: z.string().optional(),
-  dueDate: z.union([z.date(), z.string()]).optional(),
+  projectId: z.string().optional(),
+  dueDate: z.date({
+    required_error: 'Due date is required',
+    invalid_type_error: 'Due date must be a valid date',
+  }),
   category: z.string().optional(),
-  createdOn: z.union([z.date(), z.string()]).optional(),
+  createdOn: z.date({
+    required_error: 'Created on is required',
+    invalid_type_error: 'Created on must be a valid date',
+  }),
   description: z.string().optional(),
   members: z.array(z.string()).optional(),
 });
@@ -47,8 +54,9 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
   const isEditTrue = Object.keys(data || {}).length > 0 ? true : false;
   const isEdit = !!data?.id;
   const [project, setProject] = useState<IProject | null>(null);
+  const [projectsList, setProjectsList] = useState<IProject[]>([]);
   const { id } = useParams();
-  const { entities, setEntities, pageNo, pageSize, filters, setFilters } = useCardsStore();
+  const { entities, setEntities, pageNo, pageSize, filters, setFilters, reset } = useCardsStore();
   const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm<TaskDetailsInput>({
@@ -58,22 +66,31 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       priority: '',
       status: '',
       cardList: '',
-      dueDate: '',
+      projectId: '',
+      dueDate: undefined,
       members: [],
       category: '',
-      createdOn: '',
+      createdOn: undefined,
       description: '',
     },
   });
+
+  const watchProjectId = form.watch('projectId');
+  const activeProjectId = id || watchProjectId;
 
   type ProjectTaskPayload = TaskDetailsInput & { projectId?: string };
 
   const onSubmit: SubmitHandler<TaskDetailsInput> = async (values) => {
     const payload: ProjectTaskPayload = {
       ...values,
-      projectId: id,
+      projectId: activeProjectId,
       members: values.members,
     };
+
+    if (!payload.projectId) {
+      toast.error('Project is required');
+      return;
+    }
 
     try {
       setLoading(true);
@@ -103,19 +120,27 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       label: user.fullName,
     })) || [];
 
-  const fetchProjects = async () => {
+  const fetchProjectDetails = async (projectId: string) => {
     try {
       if (!hasPermission('projects', 'get')) {
         return;
       }
       setLoading(true);
-      const projectId = id as string;
       const response = await getById<IProject>('projects', projectId);
       if (response) setProject(response);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchProjectsList = async () => {
+    try {
+      const response = await search<IProject>('projects', { pageNo: 1, pageSize: 100, query: {} });
+      if (response) setProjectsList(response.items);
+    } catch (error) {
+      // toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -127,29 +152,47 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
     }));
 
   const fetchCards = async () => {
-    if (entities.length > 0) return;
+    if (!activeProjectId) return;
+    // if (entities.length > 0) return; // Force refresh might be better if project changes, but keeping basic check
     try {
       if (!hasPermission('cardLists', 'search')) {
         return;
       }
-      setLoading(true);
-      const projectId = id as string;
-      const response = await search<ICardList>('cardLists', { query: { projectId } });
+      // setLoading(true); // Avoid spinner flicker on multi-fetches
+      const response = await search<ICardList>('cardLists', { query: { projectId: activeProjectId } });
       if (response) setEntities(response);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
+      // toast.error(error instanceof Error ? error.message : String(error));
     } finally {
-      setLoading(false);
+      // setLoading(false);
     }
   };
 
   useEffect(() => {
     fetchCards();
-  }, [pageNo, pageSize, filters]);
+  }, [activeProjectId]);
+
+  useEffect(() => {
+    if (activeProjectId) {
+      fetchProjectDetails(activeProjectId);
+    } else {
+      setProject(null);
+    }
+  }, [activeProjectId]);
+
+  useEffect(() => {
+    if (!id) {
+      fetchProjectsList();
+    }
+  }, [id]);
+
 
   const fillForm = (task: Partial<ITask> & { id?: string }) => {
     form.reset({
       ...task,
+      projectId: task.projectId || (id ?? ''),
+      dueDate: task.dueDate ? new Date(task.dueDate) : undefined,
+      createdOn: task.createdOn ? new Date(task.createdOn) : undefined,
       members:
         task?.members?.map((member: Employee | string) => (typeof member === 'string' ? member : member?.id ?? '')) ?? [],
       status: typeof task?.status === 'object' ? task.status : task?.status ?? '',
@@ -160,18 +203,26 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
   useEffect(() => {
     if (data) {
       fillForm(data);
+    } else {
+      // Reset if no data (add mode)
+      if (id) {
+        form.setValue('projectId', id);
+      }
     }
-  }, [data]);
-
-  useEffect(() => {
-    fetchProjects();
-  }, [id]);
+  }, [data, id]);
 
   useEffect(() => {
     return () => {
-      form.reset(), fillForm({});
+      form.reset();
+      setProject(null);
+      reset();
     };
   }, [dialogs[dialogKey]]);
+
+  const projectOptions = projectsList.map(p => ({
+    label: p.name,
+    value: p.id
+  }));
 
   return (
     <CustomDialog
@@ -182,6 +233,19 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="space-y-1">
+            {!id && (
+              <div className="w-full mt-4">
+                <SelectField
+                  isMandatory={true}
+                  name="projectId"
+                  control={form.control}
+                  options={projectOptions}
+                  label="Project"
+                  placeholder="Select Project"
+                />
+              </div>
+            )}
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
               <TextField
                 name="name"
@@ -189,7 +253,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                 type="text"
                 placeholder="Task name"
                 label="Task Name"
-                className="w-full mt-4"
+                className={!id ? "w-full" : "w-full mt-4"}
                 maxLength={150}
               />
               <SelectField

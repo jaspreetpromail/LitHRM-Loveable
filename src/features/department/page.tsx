@@ -160,12 +160,12 @@ const Department = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('departments', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-32 sticky left-0 bg-white">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader 
-                className={cn('min-w-32', !hasPermission('departments', 'bulkDelete') && 'pl-8')}
+                <TableHeader
+                  className={cn('min-w-32 pr-40', !hasPermission('departments', 'bulkDelete') && 'pl-8')}
                 >
                   Department Name
                 </TableHeader>
@@ -196,13 +196,13 @@ const Department = () => {
                           />
                         </TableData>
                       )}
-                      <TableData 
-                      className={cn('text-[#4A4949] text-xs', !hasPermission('departments', 'bulkDelete') && 'pl-8')}
+                      <TableData
+                        className={cn('text-[#4A4949] text-xs', !hasPermission('departments', 'bulkDelete') && 'pl-8')}
                       >{item?.name}</TableData>
 
                       {/* Actions */}
-                         { showActionColumn && (
-                      <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                      {showActionColumn && (
+                        <TableData className="p-2 sticky right-0 pr-6 bg-white group-hover:bg-[#F2F2F2]">
                           <div className="flex justify-end gap-2">
                             {hasPermission('departments', 'update') && (
                               <Button
@@ -225,7 +225,7 @@ const Department = () => {
                               </Button>
                             )}
                           </div>
-                      </TableData>
+                        </TableData>
                       )}
                     </TableRow>
                   );
@@ -242,21 +242,19 @@ const Department = () => {
             </TableBody>
           </Table>
         </div>
-
-
       </Container >
-  <Pagination
-    pageNo={pageNo}
-    pageSize={pageSize}
-    totalRecords={totalRecords}
-    isNextDisabled={isNextDisabled}
-    isPrevDisabled={isPrevDisabled}
-    setPageNumber={setPageNumber}
-    setPageSize={setPageSize}
-  />
-{ dialogs['editDepartment'] && <EditDepartment fetchAgain={fetchAgain} dialogKey="editDepartment" /> }
-{ dialogs['deleteDepartment'] && <DeleteDepartment fetchAgain={fetchAgain} dialogKey="deleteDepartment" /> }
-{ dialogs['addDepartment'] && <AddDepartment fetchAgain={fetchAgain} dialogKey="addDepartment" /> }
+      <Pagination
+        pageNo={pageNo}
+        pageSize={pageSize}
+        totalRecords={totalRecords}
+        isNextDisabled={isNextDisabled}
+        isPrevDisabled={isPrevDisabled}
+        setPageNumber={setPageNumber}
+        setPageSize={setPageSize}
+      />
+      {dialogs['editDepartment'] && <EditDepartment fetchAgain={fetchAgain} dialogKey="editDepartment" />}
+      {dialogs['deleteDepartment'] && <DeleteDepartment fetchAgain={fetchAgain} dialogKey="deleteDepartment" />}
+      {dialogs['addDepartment'] && <AddDepartment fetchAgain={fetchAgain} dialogKey="addDepartment" />}
     </Fragment >
   );
 };

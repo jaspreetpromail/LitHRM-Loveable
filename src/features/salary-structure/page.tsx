@@ -157,7 +157,7 @@ const SalaryStructure = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('salaryStructureTypes', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-32 sticky left-0 bg-white">
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
@@ -206,7 +206,7 @@ const SalaryStructure = () => {
                       </TableData>
 
                       {showActionColumn && (
-                        <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                        <TableData className="p-2 sticky right-0 pr-6 bg-white group-hover:bg-[#F2F2F2]">
                           <div className="flex gap-2 justify-end">
                             {hasPermission('salaryStructureTypes', 'update') && (
                               <Button

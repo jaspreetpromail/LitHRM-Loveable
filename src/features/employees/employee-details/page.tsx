@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button';
+import { ArrowLeft } from 'lucide-react';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
@@ -5,7 +7,7 @@ import { useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import cn from '@/utils/cn';
 import { Fragment, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import Assets from './components/assests-list';
 import EditEmployee from './components/edit-employee-tab';
 import Incentives from './components/incentives';
@@ -14,6 +16,7 @@ import DocumentList from './document-list';
 
 const EmployeeDetails = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { expanded } = useSidebarStore();
   const { hasPermission } = useUserPermissionsStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -63,7 +66,13 @@ const EmployeeDetails = () => {
   return (
     <Fragment>
       <Header>
-        <HeaderPageTitle>Employee Profile</HeaderPageTitle>
+        <div className="flex items-center justify-center">
+          <Button variant="ghost" className="text-black hover:text-[var(--primary-color)]" size="sm" onClick={() => navigate(-1)}>
+            <ArrowLeft/>
+          </Button>
+          <HeaderPageTitle>Employee Profile</HeaderPageTitle>
+        </div>
+
         <img src="/images/ic_notify.svg" className="h-4 w-4" alt="Notifications" />
       </Header>
 
@@ -92,7 +101,7 @@ const EmployeeDetails = () => {
             sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
           )}
         >
-          <div className="p-4 md:p-6 space-y-4 h-full overflow-y-auto no-scrollbar">
+          <div className="px-4 py-2 space-y-4 h-full overflow-y-auto no-scrollbar">
             <div className="space-y-2">
               {sidebarItems
                 .filter((item) =>

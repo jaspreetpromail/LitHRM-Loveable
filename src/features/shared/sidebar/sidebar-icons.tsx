@@ -960,38 +960,32 @@ export const optionsIcon = (
 );
 
 export const assetsIcon = (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    height="22px"
-    viewBox="0 -960 960 960"
-    width="22px"
-    fill="#000000"
-  >
+  <svg xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 -960 960 960" width="22px" fill="#000000">
     <path d="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-400H160v400Z" />
   </svg>
 );
 
 export const referenceCodeIcon = (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    height="22px"
-    viewBox="0 -960 960 960"
-    width="22px"
-    fill="#000000"
-  >
+  <svg xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 -960 960 960" width="22px" fill="#000000">
     <path d="M660-200q42 0 71-29t29-71q0-42-29-71t-71-29q-42 0-71 29t-29 71q0 42 29 71t71 29ZM864-40 756-147q-21 13-45.5 20t-50.5 7q-75 0-127.5-52.5T480-300q0-75 52.5-127.5T660-480q75 0 127.5 52.5T840-300q0 27-7.5 51.5T812-203L920-96l-56 56ZM200-80q-33 0-56.5-23.5T120-160v-640q0-33 23.5-56.5T200-880h320l240 240v100q-24-10-49-15t-51-5q-56 0-104.5 21T472-480H280v80h140q-8 19-12.5 39t-6.5 41H280v80h127q11 50 40 91.5T521-80H200Zm280-520h200L480-800l200 200-200-200v200Z" />
   </svg>
 );
 
 export const expensesIcon = (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    height="22px"
-    viewBox="0 -960 960 960"
-    width="22px"
-    fill="#000000"
-  >
+  <svg xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 -960 960 960" width="22px" fill="#000000">
     <path d="M240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm200-120h80v-40h40q17 0 28.5-11.5T600-280v-120q0-17-11.5-28.5T560-440H440v-40h160v-80h-80v-40h-80v40h-40q-17 0-28.5 11.5T360-520v120q0 17 11.5 28.5T400-360h120v40H360v80h80v40Zm87-440h160L527-800v160Z" />
+  </svg>
+);
+
+export const templateIcon = (
+  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#000000">
+    <path d="M80-120v-720h400v160h400v560H80Zm80-80h240v-80H160v80Zm0-160h240v-80H160v80Zm0-160h240v-80H160v80Zm0-160h240v-80H160v80Zm320 480h320v-400H480v400Zm80-240v-80h160v80H560Zm0 160v-80h160v80H560Z" />
+  </svg>
+);
+
+export const leaveBalanceLogsIcon = (
+  <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 -960 960 960" fill="#000000">
+    <path d="M320-440h320v-80H320v80Zm0 120h320v-80H320v80Zm0 120h200v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520ZM240-800v200-200 640-640Z" />
   </svg>
 );
 

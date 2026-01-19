@@ -35,6 +35,15 @@ export interface EmployeeDetailsValues {
   pfAccount?: string;
   img?: string;
 }
+export interface IBillingInformation {
+  fullName: string;
+  email: string;
+  companyName: string;
+  phoneNumber: string;
+  address: string;
+  city: string;
+  state: string;
+}
 
 export interface IEmployee {
   userId: string;
@@ -74,6 +83,7 @@ export interface IEmployee {
   esiNumber?: string;
   img?: string;
   relievingDate?: string;
+  billingInformation?: IBillingInformation;
   customFields?:
     | {
         label: string;
@@ -100,6 +110,7 @@ export interface IUpdate {
   pfAccount?: string;
   panNumber?: string;
   reportingManager?: string;
+  relievingDate?: string;
   emergencyContactName?: string;
   emergencyContactNumber?: string;
   maritalStatus?: string;

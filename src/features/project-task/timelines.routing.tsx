@@ -4,18 +4,18 @@ import ModuleLoader from '@/components/common/loaders/module-loader';
 import { UserModel } from '@/types/auth';
 import MainLayout from '@/features/layouts/main-layout';
 
-const TimelinesPage = lazyLoad(
-  () => import('@/features/timelines/page'),
+const ProjectTaskPage = lazyLoad(
+  () => import('@/features/project-task/page'),
   (module) => module.default,
   {
     fallback: <ModuleLoader />,
   },
 );
 
-export const timelineRoutes = [
+export const projectTaskRoutes = [
   {
-    path: Paths.TIMELINES, 
-    element: <TimelinesPage />,
+    path: Paths.PROJECT_TASK,
+    element: <ProjectTaskPage />,
     layout: MainLayout,
     guard: (user: UserModel, isAuthenticated: boolean) =>
       isAuthenticated,

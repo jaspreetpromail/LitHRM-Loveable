@@ -38,7 +38,6 @@ const schema = z.object({
 export type SalaryDetailsInput = z.TypeOf<typeof schema>;
 
 const SalaryDetails = () => {
-  const { id } = useParams();
   const { salary, setFormData, completeStep, personalInfo, officialInfo, taxInfo, reset } = useAddEmployeeFormStore();
   const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(false);
@@ -48,6 +47,7 @@ const SalaryDetails = () => {
   const [deductionComponent, setComponentDeductions] = useState<ISalaryComponent[]>([]);
   const user = useAuthStore((store) => store.user);
   const { hasPermission } = useUserPermissionsStore();
+  const { id } = useParams();
 
   const form = useForm<SalaryDetailsInput>({
     resolver: zodResolver(schema),

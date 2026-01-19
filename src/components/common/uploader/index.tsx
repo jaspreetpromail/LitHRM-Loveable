@@ -6,21 +6,24 @@ import 'cropperjs/dist/cropper.css';
 import { useRef, useState } from 'react';
 import Cropper from 'react-cropper';
 import toast from 'react-hot-toast';
+import { useSearchParams } from 'react-router-dom';
 
 interface UploaderProps {
   openUpload: boolean;
   setOpenUpload: React.Dispatch<React.SetStateAction<boolean>>;
   setImgUrl: (url: string) => void;
   accept?: 'image' | 'video';
+  userId?: string | null;
 }
 
-const ImgVidUploader = ({ openUpload, setOpenUpload, setImgUrl, accept }: UploaderProps) => {
+const ImgVidUploader = ({ openUpload, setOpenUpload, setImgUrl, accept, userId }: UploaderProps) => {
   const [file, setFile] = useState<File | null>(null);
   const [cropper, setCropper] = useState<any>(null);
   const [uploadProgress, setUploadProgress] = useState<any>(0);
   const [uploading, setUploading] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const media = useRef<File | null>(null);
+  const [searchParams] = useSearchParams();
 
   const closeUploadModal = (value: boolean) => {
     setOpenUpload(value);
@@ -50,8 +53,16 @@ const ImgVidUploader = ({ openUpload, setOpenUpload, setImgUrl, accept }: Upload
         });
       if (croppedFile) {
         media.current = croppedFile;
+
         const formData = new FormData();
         formData.append('media', croppedFile);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const userId = urlParams.get('userId');
+        if (userId) {
+          formData.append('userId', userId);
+        }
+
         try {
           const data = (await uploadImages('images/upload', formData, setUploadProgress)) as any;
           if (data?.isSuccess) {
@@ -82,6 +93,9 @@ const ImgVidUploader = ({ openUpload, setOpenUpload, setImgUrl, accept }: Upload
       media.current = file;
       const formData = new FormData();
       formData.append('media', file);
+      if (userId) {
+        formData.append('userId', userId);
+      }
       setFile(null);
       try {
         const data = (await uploadImages('images/upload', formData, setUploadProgress)) as any;

@@ -56,7 +56,7 @@ export const createEntityStore = <T>(entityName: string) =>
 
         updateEntity: (id: string, entity) => set(state => {
           state.entities = state.entities.map((e:any) => {
-            if (e["id"] === id) {
+            if (String(e["id"]) === String(id)) {
               return { ...e, ...entity }
             }
             return e;

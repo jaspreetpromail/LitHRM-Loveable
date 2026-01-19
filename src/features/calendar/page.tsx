@@ -70,7 +70,7 @@ const AdminCalendar = () => {
     }
   };
 
-   const onYearChange = (value?: number) => {
+  const onYearChange = (value?: number) => {
     handleFilterChange('year', value);
   };
 
@@ -123,28 +123,27 @@ const AdminCalendar = () => {
       <SEO title="Calendar | Bteam" description="Calendar page for Bteam" name="Bteam" type="webapp" />
       <Container pagination={true}>
         {multiSelect.selectedCount === 0 && (
-          
-          <div className="flex justify-end items-center gap-4 rounded-t-md px-4 h-16 bg-[#E3E5E7]">
-             <DebouncedSearchInput
-                className="w-full md:max-w-96"
-                onSearch={(value) => handleFilterChange('search', value)}
-                value={filters?.search}
-                placeholder="Search..."
-              />
-              <div className="flex gap-4 w-full flex-col sm:flex-row">
-                
-                <YearsPickerCustom
-                  className="lg:w-max w-full justify-between"
-                  initialState={filters?.year ?? new Date().getFullYear()}
-                  resetTrigger={() => onYearChange(undefined)}
-                  callback={(data) => onYearChange(data)}
-                />
-              </div>
-            {hasPermission('holidays', 'create') && (
-              <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-event', true)}>
-                + Add Event
-              </Button>
-            )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+            <DebouncedSearchInput
+              className="w-full md:max-w-96"
+              onSearch={(value) => handleFilterChange('search', value)}
+              value={filters?.search}
+              placeholder="Search..."
+            />
+            <YearsPickerCustom
+              className=" w-full justify-between"
+              initialState={filters?.year ?? new Date().getFullYear()}
+              resetTrigger={() => onYearChange(undefined)}
+              callback={(data) => onYearChange(data)}
+            />
+            <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
+              {hasPermission('holidays', 'create') && (
+                <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-event', true)}>
+                  + Add Event
+                </Button>
+              )}
+            </div>
           </div>
         )}
         {multiSelect.selectedCount > 0 && hasPermission('holidays', 'bulkDelete') && (
@@ -164,9 +163,9 @@ const AdminCalendar = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader 
-                 className={cn('min-w-20', !hasPermission('holidays', 'bulkDelete') && 'pl-8')}
-                 >On Date</TableHeader>
+                <TableHeader
+                  className={cn('min-w-20', !hasPermission('holidays', 'bulkDelete') && 'pl-8')}
+                >On Date</TableHeader>
                 <TableHeader className="min-w-32">Day</TableHeader>
                 <TableHeader className="min-w-32">Reason</TableHeader>
                 <TableHeader className="min-w-32">Type</TableHeader>
@@ -189,25 +188,25 @@ const AdminCalendar = () => {
                 items?.map((item) => {
                   return (
                     <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
-                        {hasPermission('holidays', 'bulkDelete') && (
-                      <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#f2f2f2]">
+                      {hasPermission('holidays', 'bulkDelete') && (
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#f2f2f2]">
                           <MultiSelectCheckbox
                             checked={multiSelect.isSelected(item)}
                             onCheckedChange={() => multiSelect.toggleItem(item)}
                           />
-                      </TableData>
+                        </TableData>
                       )}
                       <TableData className="text-[#4A4949] text-xs">
                         <div className='flex gap-2'>
                           <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                           <Typography variant="table"> {dateUtil(item?.date).format('MMM-dd-yyyy')}</Typography>
-                          </div>
+                        </div>
                       </TableData>
                       <TableData className="text-[#4A4949] text-xs">
-                          {dateUtil(item.date).format('EEEE')}
+                        {dateUtil(item.date).format('EEEE')}
                       </TableData>
                       <TableData className="text-[#4A4949] text-xs">{item.reason}</TableData>
-                       
+
                       <TableData className="text-[#4A4949] text-xs">
                         <div
                           className={cn('p-2 text-xs w-max px-4 py-2 rounded-3xl', {
@@ -220,8 +219,8 @@ const AdminCalendar = () => {
                         </div>
                       </TableData>
                       {/* Actions */}
-                         {showActionColumn && (
-                      <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#f2f2f2]">
+                      {showActionColumn && (
+                        <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#f2f2f2]">
                           <div className="flex justify-end pr-5 gap-2">
                             {hasPermission('holidays', 'update') && (
                               <Button
@@ -244,7 +243,7 @@ const AdminCalendar = () => {
                               </Button>
                             )}
                           </div>
-                      </TableData>
+                        </TableData>
                       )}
                     </TableRow>
                   );

@@ -27,6 +27,7 @@ import {
   expensesIcon,
   jobsIcon,
   leaveBalanceIcon,
+  leaveBalanceLogsIcon,
   leaveListIcon,
   leaveRulesIcon,
   leavesIcon,
@@ -44,9 +45,10 @@ import {
   salaryIcon,
   salaryStructureIcon,
   settingsIcon,
+  templateIcon,
   timelinesIcon,
   valuesIcon,
-  workShiftIcon,
+  workShiftIcon
 } from './sidebar-icons';
 
 const SIDEBAR_ITEMS = [
@@ -79,12 +81,12 @@ const SIDEBAR_ITEMS = [
   },
 
   {
-    path: Paths.TIMELINES,
-    title: 'Timelines',
+    path: Paths.PROJECT_TASK,
+    title: 'Project Task',
     extras: false,
     default: true,
     options: [],
-    name: 'timeLines',
+    name: 'projectTask',
     icon: timelinesIcon,
   },
   {
@@ -149,15 +151,15 @@ const SIDEBAR_ITEMS = [
     icon: salaryIcon,
   },
 
-  {
-    path: Paths.NOTICE_BOARD,
-    title: 'Notice Board',
-    extras: false,
-    options: [],
-    name: 'noticeBoard',
-    default: true,
-    icon: noticeBoardIcon,
-  },
+  // {
+  //   path: Paths.NOTICE_BOARD,
+  //   title: 'Notice Board',
+  //   extras: false,
+  //   options: [],
+  //   name: 'noticeBoard',
+  //   default: true,
+  //   icon: noticeBoardIcon,
+  // },
   {
     path: Paths.POLICIES,
     title: 'Policies',
@@ -241,7 +243,7 @@ const SIDEBAR_ITEMS = [
     default: false,
     icon: referenceCodeIcon,
   },
-   {
+  {
     path: Paths.EXPENSES,
     title: 'Expenses',
     extras: false,
@@ -258,6 +260,15 @@ const SIDEBAR_ITEMS = [
     name: 'settings',
     default: true,
     icon: settingsIcon,
+  },
+  {
+    path: Paths.TEMPLATES,
+    title: 'Templates',
+    extras: false,
+    options: [],
+    name: 'templates',
+    default: true,
+    icon: templateIcon,
   },
   {
     path: Paths.ADMINISTRATOR,
@@ -357,6 +368,15 @@ const SUPER_ADMIN_TABS = [
     icon: plansIcon,
   },
   {
+    path: Paths.TEMPLATES,
+    title: 'Templates',
+    extras: false,
+    options: [],
+    name: 'templates',
+    default: true,
+    icon: templateIcon,
+  },
+  {
     path: Paths.SETTINGS,
     title: 'Settings',
     extras: false,
@@ -384,9 +404,13 @@ const Sidebar = (): JSX.Element => {
   };
 
   const tabs = SIDEBAR_ITEMS.filter((tab) => {
-    // if (tab.name === 'settings' && role_type === 'ORGANIZATION') {
+    // if (tab.name === 'settings' && role_type === 'ORGANIZATION') { 
     //   return false;
     // }
+
+    if (tab.name === 'templates' && role_type !== 'ORGANIZATION') {
+      return false;
+    }
 
     if (tab.extras) return true;
     if (tab.default) return true;

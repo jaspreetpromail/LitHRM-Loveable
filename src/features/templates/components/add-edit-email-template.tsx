@@ -1,0 +1,203 @@
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/cards';
+import { Form } from '@/components/ui/form';
+import { create, getById, update } from '@/http/generic-api';
+import { useAuthStore, useTemplatesStore } from '@/stores';
+import { ITemplate } from '@/types/template';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { unescape } from 'lodash';
+import { ArrowLeft } from 'lucide-react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
+import { useNavigate, useParams } from 'react-router-dom';
+import z from 'zod';
+import EmailEditor from './email-editor';
+
+const Schema = z.object({
+  name: z.string().min(1, { message: 'Name is required' }),
+  code: z.string().min(1, { message: 'Type is required' }),
+  subject: z.string().min(1, { message: 'Email subject is required' }),
+});
+
+const AddEditEmailTemplate = () => {
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const editorRef = useRef<any>(null);
+  const [loading, setLoading] = useState(false);
+  const [initialDesign, setInitialDesign] = useState<any>(null);
+  const { updateEntity, addEntity } = useTemplatesStore();
+  const { user } = useAuthStore();
+
+  const form = useForm({
+    resolver: zodResolver(Schema),
+    defaultValues: {
+      name: '',
+      code: '',
+      subject: '',
+    },
+  });
+
+  useEffect(() => {
+    if (id) {
+      fetchTemplate();
+    }
+  }, [id]);
+
+  const fetchTemplate = async () => {
+    try {
+      setLoading(true);
+      const response = await getById<ITemplate>('templates', id!);
+      form.reset({
+        name: response.name,
+        code: response.code,
+        subject: response.subject,
+      });
+
+      const body = unescape(response.body || '');
+      if (response.htmlDesign) {
+        try {
+          const design =
+            typeof response.htmlDesign === 'string' ? JSON.parse(response.htmlDesign) : response.htmlDesign;
+          setInitialDesign(design);
+          editorRef.current?.loadDesign(design);
+        } catch (error) {
+          toast.error(error instanceof Error ? error.message : String(error));
+          const designMatch = body.match(/<!--design-data:([\s\S]*?)-->/);
+          if (designMatch) {
+            try {
+              const design = JSON.parse(designMatch[1]);
+              setInitialDesign(design);
+              editorRef.current?.loadDesign(design);
+            } catch (error) {
+              toast.error(error instanceof Error ? error.message : String(error));
+            }
+          }
+        }
+      } else {
+        const designMatch = body.match(/<!--design-data:([\s\S]*?)-->/);
+        if (designMatch) {
+          try {
+            const design = JSON.parse(designMatch[1]);
+            setInitialDesign(design);
+            editorRef.current?.loadDesign(design);
+          } catch (error) {
+            toast.error(error instanceof Error ? error.message : String(error));
+          }
+        }
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSave = async (data: any, shouldNavigate = true) => {
+    try {
+      setLoading(true);
+      const { html, design } = await editorRef.current.exportHtml();
+
+      const payload = {
+        ...data,
+        body: html,
+        htmlDesign: design ? JSON.stringify(design) : '',
+        isDefault: user?.role?.code === 'SUPER_ADMIN' ? true : false,
+      };
+
+      if (id) {
+        const response = await update<ITemplate, ITemplate>('templates', id, payload);
+        if (response) {
+          updateEntity(id, response);
+          if (response.htmlDesign) {
+            try {
+              const parsedDesign =
+                typeof response.htmlDesign === 'string' ? JSON.parse(response.htmlDesign) : response.htmlDesign;
+              setInitialDesign(parsedDesign);
+            } catch (e) {
+              setInitialDesign(design);
+            }
+          } else {
+            setInitialDesign(design);
+          }
+          toast.success('Template updated successfully');
+          if (shouldNavigate) {
+            setTimeout(() => navigate(-1), 1000);
+          }
+        }
+      }
+      return { html, design };
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+      throw error;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onSubmit = async (data: any) => {
+    await handleSave(data, true);
+  };
+
+  const handleExport = async () => {
+    const isValid = await form.trigger();
+    if (!isValid) {
+      toast.error('Please fill required fields before exporting');
+      return;
+    }
+
+    if (!editorRef.current) return;
+    try {
+      const data = form.getValues();
+      let html;
+
+      if (id) {
+        const result = await handleSave(data, false);
+        html = result.html;
+      } else {
+        const result = await editorRef.current.exportHtml();
+        html = result.html;
+      }
+
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${data.name || 'template'}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    }
+  };
+
+  return (
+    <Fragment>
+      <div className="w-full h-screen flex flex-col p-4 bg-background">
+        <div className="flex items-center justify-between mb-4 shrink-0">
+          <Button variant="ghost" className="p-0 text-black hover:text-[var(--primary-color)]" size="sm" onClick={() => navigate(-1)}>
+            <ArrowLeft />
+          </Button>
+          <div className="flex space-x-2">
+            <Button variant="outline" type="button" onClick={handleExport}>
+              Export HTML
+            </Button>
+            <Button type="submit" form="email-form" disabled={loading}>
+              {loading ? 'Saving...' : 'Save'}
+            </Button>
+          </div>
+        </div>
+
+        <Form {...form}>
+          <form id="email-form" onSubmit={form.handleSubmit(onSubmit)} className="flex-1 min-h-0" noValidate>
+            <div className="border rounded-lg overflow-hidden h-full">
+              <EmailEditor ref={editorRef} className="h-full" initialDesign={initialDesign} />
+            </div>
+          </form>
+        </Form>
+      </div>
+    </Fragment>
+  );
+};
+
+export default AddEditEmailTemplate;

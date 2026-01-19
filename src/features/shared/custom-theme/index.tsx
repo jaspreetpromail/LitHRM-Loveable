@@ -99,6 +99,7 @@ export function SetCustomTheme({ organization }: { organization: string }) {
         .to-primary {
           --tw-gradient-to: var(--primary-color);
         }
+        
         .bg-sidebar-color {
           background-color: var(--sidebar-color);
           menu-button {
@@ -114,7 +115,41 @@ export function SetCustomTheme({ organization }: { organization: string }) {
           }
           &.active, &:hover {
             background-color: var(--tabs-hover-color);
-            color: var(--tabs-text-hover-color);
+            color: var(--tabs-text-hover-color);  .bg-primary {
+           background-color: var(--primary-color);
+           color: var(--button-text-color);
+           &:hover {
+             background-color: var(--button-hover-color);
+             color: var(--button-text-hover-color);
+           }
+        }
+        .hover-primary:hover {
+          background-color: var(--primary-color);
+        }
+        .text-primary {
+          color: var(--primary-color);
+        }
+        .border-primary {
+          border-color: var(--primary-color);
+        }
+        .fill-primary {
+          fill: var(--primary-color);
+        }
+        .from-primary-light {
+          --tw-gradient-from: color-mix(in srgb, var(--primary-color) 60%, white);
+          --tw-gradient-to: rgb(255 255 255 / 0);
+          --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+        }
+        .to-primary {
+          --tw-gradient-to: var(--primary-color);
+        }
+        
+        .bg-sidebar-color {
+          background-color: var(--sidebar-color);
+          menu-button {
+            background-color: var(--sidebar-color);
+          }
+        }
             svg {
               color: var(--tabs-text-hover-color);
               fill: var(--tabs-text-hover-color); 

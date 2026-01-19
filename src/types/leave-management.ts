@@ -35,10 +35,7 @@ export interface ILeaveTypeForm {
 
 export interface IRLeaveBalanceFrom {
   id: string;
-  validFrom: string;
-  validTo: string;
-  total: number;
-  remaining: number;
+  openingBalance: number;
   employee: {
     id: string;
     imgUrl?: string;
@@ -47,4 +44,36 @@ export interface IRLeaveBalanceFrom {
     id: string;
   };
   organization: string;
+  isCarryForward?: boolean;
+  carryForwardCount?: number;
+  currentBalance?: number;
+  year?: number;
+}
+
+export interface LeaveBalance {
+  leaveTypeId: string;
+  openingBalance: number;
+  currentBalance: number;
+  year: number;
+  organization: string;
+  isCarryForward?: boolean;
+  carryForwardCount?: number;
+  employeeIds: string[];
+  employeeId?: string;
+}
+
+export interface ILeaveBalanceLog {
+  id: string;
+  leave: {
+    date: string;
+    dayType: string;
+    timeOfDay?: string | null;
+    _id: string;
+  }[];
+  leaveType: string;
+  action: 'approved' | 'rejected' | 'cancelled' | string;
+  balanceChanged: number;
+  previousBalance: number;
+  newBalance: number;
+  type: string;
 }

@@ -5,9 +5,9 @@ import Header, { HeaderPageTitle } from '@/features/shared/header';
 import { getById } from '@/http/generic-api';
 import { useDialogStore, useSidebarStore } from '@/stores';
 import cn from '@/utils/cn';
-import { Edit, Trash } from 'lucide-react';
+import { ArrowLeft, Edit, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import AddEditComponents from './add-Edit-components';
 import DeleteComponents from './delete-components';
@@ -24,6 +24,7 @@ const SalaryStructureDetail = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [salaryStructureTypes, setSalaryStructureTypes] = useState<ISalaryStructure | null>(null);
   const { hasPermission } = useUserPermissionsStore();
+  const navigate = useNavigate();
 
   const fetch = async () => {
     try {
@@ -48,7 +49,12 @@ const SalaryStructureDetail = () => {
   return (
     <Fragment>
       <Header>
-        <HeaderPageTitle>Detail</HeaderPageTitle>
+        <div className="flex items-center justify-center">
+          <Button variant="ghost" className="text-black hover:text-[var(--primary-color)]" size="sm" onClick={() => navigate(-1)}>
+            <ArrowLeft />
+          </Button>
+          <HeaderPageTitle>Detail</HeaderPageTitle>
+        </div>
       </Header>
       {loading ? (
         <div className="h-96 flex justify-center items-center">

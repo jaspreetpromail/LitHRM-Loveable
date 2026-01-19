@@ -395,8 +395,8 @@ const LeaveNoticeRule = () => {
                         </TableData>
 
                         {hasAnyActionPermission && (
-                          <TableData className="pr-8 p-2 sticky right-0 bg-white group-hover:bg-[#f2f2f2]">
-                            <div className="flex w-full justify-end gap-2 md:flex-col lg:flex-row">
+                          <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#f2f2f2]">
+                            <div className="flex w-full justify-end gap-2 pr-5 md:flex-col lg:flex-row">
                               {hasPermission('leaveRules', 'update') && (
                                 <Button
                                   size="sm"

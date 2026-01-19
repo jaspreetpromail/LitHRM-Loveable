@@ -407,12 +407,12 @@ const EmployeeCreateLeave: React.FC<CreateLeaveProps> = ({ dialogKey, refetch })
                 <div className="flex gap-4">
                   <div className="text-right">
                     <Typography variant="small" className="text-gray-500">Total</Typography>
-                    <Typography variant="body" className="font-semibold">{leaveBalance.total}</Typography>
+                    <Typography variant="body" className="font-semibold">{leaveBalance.openingBalance}</Typography>
                   </div>
                   <div className="text-right">
                     <Typography variant="small" className="text-gray-500">Remaining</Typography>
                     <Typography variant="body" className="font-semibold text-green-600">
-                      {leaveBalance.remaining}
+                      {leaveBalance.currentBalance}
                     </Typography>
                   </div>
                 </div>
