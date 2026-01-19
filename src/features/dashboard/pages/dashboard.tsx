@@ -34,14 +34,14 @@ const Dashboard = () => {
   const { hasPermission } = useUserPermissionsStore();
 
   const fetch = async () => {
-    if (!hasPermission('leaves', 'dashboardSearch')) {
-      return;
-    }
-    const response = await search<ILeave>('leaves/dashboard/search', {
-      query: { status: 'approved', currentDate: new Date().toISOString() },
-      serverPaging: false,
-    });
-    if (response) setEntities(response);
+      if (!hasPermission('leaves', 'dashboardSearch')) {
+        return;
+      }
+      const response = await search<ILeave>('leaves/dashboard/search', {
+        query: { status: 'approved', currentDate: new Date().toISOString() },
+        serverPaging: false,
+      });
+      if (response) setEntities(response);
   };
 
   const fetchPending = async () => {
@@ -145,8 +145,8 @@ const Dashboard = () => {
               Upcoming Leaves
             </Typography>
             <div className={cn(
-              "border rounded-xl overflow-hidden",
-              !loadingLeaves && leaves?.length === 0 ? "h-32" : "h-auto"
+              "border rounded-xl overflow-auto no-scrollbar",
+              !loadingLeaves && leaves?.length === 0 ? "h-60" : "h-auto"
             )}>
               <Table className={cn('w-full hxl:w-full', loadingLeaves && 'w-full', leaves?.length <= 0 && 'w-full')}>
                 <TableHead>
@@ -231,8 +231,8 @@ const Dashboard = () => {
               Requested Leaves
             </Typography>
             <div className={cn(
-              "border rounded-xl overflow-hidden",
-              !loadingLeaves && leaves?.length === 0 ? "h-32" : "h-auto"
+              "border rounded-xl overflow-auto no-scrollbar",
+              !loadingLeaves && leaves?.length === 0 ? "h-60" : "h-auto"
             )}>
               <Table className="w-full">
                 <TableHead>
