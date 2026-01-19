@@ -1,9 +1,13 @@
 import React, { HTMLProps } from 'react';
 import cn from '../../../utils/cn';
 
-export const Table: React.FC<HTMLProps<HTMLTableElement>> = ({ children, className, ...props }) => {
+interface TableProps extends HTMLProps<HTMLTableElement> {
+  isEmpty?: boolean;
+}
+
+export const Table: React.FC<TableProps> = ({ children, className, isEmpty, ...props }) => {
   return (
-    <table className={cn('w-full bg-white', className)} {...props}>
+    <table className={cn('w-full bg-white', isEmpty ? 'h-32' : 'h-auto', className)} {...props}>
       {children}
     </table>
   );
