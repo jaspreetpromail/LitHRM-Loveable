@@ -5,9 +5,11 @@ import { Typography } from '@/components/common/typography';
 import { Paths } from '@/constants';
 import { useRouteNavigator } from '@/hooks';
 import useGetQueryParams from '@/hooks/useGetQueryParams';
-import { create } from '@/http/generic-api';
+import { create, search } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
 import { AuthModel } from '@/types/auth';
+import { IOrganizationPlan } from '@/types/plans';
+import { ISubscription, PlanPurchaseRequest } from '@/types/subscription';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -29,7 +31,11 @@ const VerifyAccount = () => {
   const { goToRoute } = useRouteNavigator();
   const [countdown, setCountdown] = useState(30);
   const [canResend, setCanResend] = useState(false);
-  
+  const [isPurchasing, setIsPurchasing] = useState<boolean>(false);
+  const [validity, setValidity] = useState<'monthly' | 'yearly'>('monthly');
+  const { user } = useAuthStore();
+
+
   const {
     setValue,
     watch,
@@ -54,6 +60,23 @@ const VerifyAccount = () => {
       });
       login(response);
 
+      if (response?.organization?.id) {
+        try {
+          const plansResponse = await search<IOrganizationPlan[]>('/plans', {
+            query: { organization: response.organization.id },
+          });
+          const plans = plansResponse?.items as unknown as IOrganizationPlan[];
+          const freePlan = plans?.find((p) => p.isFree);
+
+          if (freePlan) {
+            await fetchSubscriptions(freePlan, response.organization.id);
+            return;
+          }
+        } catch (error) {
+          toast.error(error instanceof Error ? error.message : String(error));
+        }
+      }
+
       if (import.meta.env.PROD && shouldRedirectToSubdomain) {
         const subHostName = sessionStorage.getItem('hostName') || '';
 
@@ -66,11 +89,31 @@ const VerifyAccount = () => {
           return;
         }
       }
-     
-      goToRoute(Paths.ORGANIZATION_PLANS ,true);
+
+      goToRoute(Paths.ORGANIZATION_PLANS, true);
 
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
+    }
+  };
+
+  const fetchSubscriptions = async (selectedPlan: IOrganizationPlan, orgId?: string) => {
+    const organizationId = orgId || user?.organization?.id;
+    if (!organizationId) {
+      return;
+    }
+    setIsPurchasing(true);
+    try {
+      await create<PlanPurchaseRequest, ISubscription>('subscriptions/purchase', {
+        organizationId,
+        planId: selectedPlan.id,
+        billingPeriod: validity,
+      });
+      goToRoute(Paths.LOGIN, true);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    } finally {
+      setIsPurchasing(false);
     }
   };
 
@@ -113,7 +156,7 @@ const VerifyAccount = () => {
             </div>
           </div>
           <div className='flex justify-center items-center text-center mt-1'>
-          <Typography variant="small" className='text-gray-500'>Enter the OTP sent to your registration email address.</Typography>
+            <Typography variant="small" className='text-gray-500'>Enter the OTP sent to your registration email address.</Typography>
           </div>
         </div>
 

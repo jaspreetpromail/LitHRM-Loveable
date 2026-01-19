@@ -136,7 +136,7 @@ const AdminPolicies: React.FC = () => {
                 className={cn('min-w-40', !hasPermission('policies', 'bulkDelete') && 'pl-8')}
                 >Name</TableHeader>
                 <TableHeader className="min-w-40">Created At</TableHeader>
-                <TableHeader className="min-w-40">Updated At</TableHeader>
+                <TableHeader className="min-w-40 pl-10">Updated At</TableHeader>
                 {showActionColumn && <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">
                   Action
                 </TableHeader>}
@@ -177,7 +177,7 @@ const AdminPolicies: React.FC = () => {
                         </div>
                       </TableData>
 
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData className="text-[#4A4949] text-xs pl-10">
                         <div className="flex gap-2">
                           <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                           <Typography variant="table">{dateUtil(item?.updatedAt).format('dd-MM-yyyy')}</Typography>

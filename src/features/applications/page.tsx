@@ -158,12 +158,12 @@ const Applications = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('applications', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
+                  <TableHeader className="pl-8 min-w-24 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
                 <TableHeader 
-                className={cn('min-w-32', !hasPermission('applications', 'bulkDelete') && 'pl-8')}
+                className={cn('min-w-20', !hasPermission('applications', 'bulkDelete') && 'pl-8')}
                 >Name</TableHeader>
                 <TableHeader className="min-w-40">Email</TableHeader>
                 <TableHeader className="min-w-40">Job Name</TableHeader>

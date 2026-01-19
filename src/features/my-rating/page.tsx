@@ -186,12 +186,12 @@ const AdminMyRating = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('assignedRatings', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
+                  <TableHeader className="pl-8 min-w-14 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
                 <TableHeader 
-                className={cn('min-w-20', !hasPermission('assignedRatings', 'bulkDelete') && 'pl-8')}
+                className={cn('min-w-32', !hasPermission('assignedRatings', 'bulkDelete') && 'pl-8')}
                 >Employee</TableHeader>
                 <TableHeader className="min-w-32">Designation</TableHeader>
                 <TableHeader className="min-w-32">Current Rating</TableHeader>

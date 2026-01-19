@@ -238,8 +238,8 @@ const AdminAttendance = () => {
                 <TableHeader className="min-w-32">Check-In</TableHeader>
                 <TableHeader className="min-w-32">Check-out</TableHeader>
                 <TableHeader className="min-w-32">Total Hours</TableHeader>
-                <TableHeader className="min-w-32">Status</TableHeader>
-                <TableHeader className="min-w-32 flex justify-end pr-8 sticky right-0 bg-white">Actions</TableHeader>
+                <TableHeader className="min-w-20">Status</TableHeader>
+                <TableHeader className="min-w-20 flex justify-end pr-8 sticky right-0 bg-white">Actions</TableHeader>
               </TableRow>
             </TableHead>
 

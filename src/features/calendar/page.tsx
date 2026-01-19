@@ -24,7 +24,7 @@ import Container from '../layouts/container';
 import AddEditEvent from './components/add-edit-event';
 import DeleteEvent from './components/delete-event';
 
-const AdminCalendar = () => {
+const Calendar = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const { onDialogChange, dialogs } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();
@@ -164,12 +164,12 @@ const AdminCalendar = () => {
                   </TableHeader>
                 )}
                 <TableHeader
-                  className={cn('min-w-20', !hasPermission('holidays', 'bulkDelete') && 'pl-8')}
+                  className={cn('min-w-40', !hasPermission('holidays', 'bulkDelete') && 'pl-8')}
                 >On Date</TableHeader>
-                <TableHeader className="min-w-32">Day</TableHeader>
-                <TableHeader className="min-w-32">Reason</TableHeader>
-                <TableHeader className="min-w-32">Type</TableHeader>
-                {showActionColumn && <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">
+                <TableHeader className="min-w-40 pl-8">Day</TableHeader>
+                <TableHeader className="min-w-40 pl-10">Reason</TableHeader>
+                <TableHeader className="min-w-40 pl-16">Type</TableHeader>
+                {showActionColumn && <TableHeader className="min-w-20 text-end pr-8 sticky right-0 bg-white">
                   Action
                 </TableHeader>}
               </TableRow>
@@ -202,12 +202,12 @@ const AdminCalendar = () => {
                           <Typography variant="table"> {dateUtil(item?.date).format('MMM-dd-yyyy')}</Typography>
                         </div>
                       </TableData>
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData className="text-[#4A4949] text-xs pl-8">
                         {dateUtil(item.date).format('EEEE')}
                       </TableData>
-                      <TableData className="text-[#4A4949] text-xs">{item.reason}</TableData>
+                      <TableData className="text-[#4A4949] text-xs pl-10">{item.reason}</TableData>
 
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData className="text-[#4A4949] text-xs pl-16">
                         <div
                           className={cn('p-2 text-xs w-max px-4 py-2 rounded-3xl', {
                             'text-[#F35162] bg-[#fedde0]': item.type === 'holiday',
@@ -276,4 +276,4 @@ const AdminCalendar = () => {
   );
 };
 
-export default AdminCalendar;
+export default Calendar;
