@@ -42,6 +42,7 @@ const Plans = () => {
       setLoading(false);
     }
   };
+  
 
  const fetchSubscriptions = async (selectedPlan: IOrganizationPlan) => {
   if (!user?.organization?.id) {

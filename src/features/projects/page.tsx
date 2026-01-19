@@ -159,9 +159,9 @@ const Projects = () => {
                 className={cn('min-w-40', !hasPermission('projects', 'bulkDelete') && 'pl-8')}
                 >Project Code</TableHeader>
                 <TableHeader className="min-w-40">Project Name</TableHeader>
-                <TableHeader className="min-w-40">Status</TableHeader>
-                <TableHeader className="min-w-40">Created At</TableHeader>
-                {showActionColumn && <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">Action</TableHeader>}
+                <TableHeader className="min-w-40 pl-10">Status</TableHeader>
+                <TableHeader className="min-w-40 pl-16">Created At</TableHeader>
+                {showActionColumn && <TableHeader className="min-w-20 text-end pr-8 sticky right-0 bg-white">Action</TableHeader>}
               </TableRow>
             </TableHead>
 
@@ -190,7 +190,7 @@ const Projects = () => {
                       className={cn('text-[#4A4949] text-xs', !hasPermission('projects', 'bulkDelete') && 'pl-8')}
                       >{item?.code}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.name}</TableData>
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData className="text-[#4A4949] text-xs pl-9">
                         <div
                           className={`py-1 px-4 w-max  text-xs rounded-2xl font-medium ${
                             item.status === 'Active'
@@ -203,7 +203,7 @@ const Projects = () => {
                           {item.status}
                         </div>
                       </TableData>
-                      <TableData className="pr-8 p-2">
+                      <TableData className="p-2 pl-16">
                         <div className="flex gap-2">
                           <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                           <Typography variant="table">

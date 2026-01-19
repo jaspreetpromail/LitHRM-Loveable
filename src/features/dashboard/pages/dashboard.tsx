@@ -145,8 +145,8 @@ const Dashboard = () => {
               Upcoming Leaves
             </Typography>
             <div className={cn(
-              "border rounded-xl overflow-hidden",
-              !loadingLeaves && leaves?.length === 0 ? "h-32" : "h-auto"
+              "border rounded-xl overflow-auto no-scrollbar",
+              !loadingLeaves && leaves?.length < 0 ? "h-40" : "h-44"
             )}>
               <Table className={cn('w-full hxl:w-full', loadingLeaves && 'w-full', leaves?.length <= 0 && 'w-full')}>
                 <TableHead>
@@ -161,7 +161,7 @@ const Dashboard = () => {
                   {loadingLeaves ? (
                     <TableRow>
                       <TableData colSpan={3}>
-                        <div className="h-32 flex justify-center items-center">
+                        <div className="h-10 flex justify-center items-center">
                           <Loader />
                         </div>
                       </TableData>
@@ -231,10 +231,10 @@ const Dashboard = () => {
               Requested Leaves
             </Typography>
             <div className={cn(
-              "border rounded-xl overflow-hidden",
-              !loadingLeaves && leaves?.length === 0 ? "h-32" : "h-auto"
+              "border rounded-xl overflow-auto no-scrollbar",
+              !loadingLeaves && leaves?.length < 0 ? "h-40" : "h-44"
             )}>
-              <Table className="w-full">
+              <Table className={cn('w-full hxl:w-full', loadingLeaves && 'w-full', leaves?.length <= 0 && 'w-full')}>
                 <TableHead>
                   <TableRow className="text-xs border-b h-12">
                     <TableHeader className="pl-8 min-w-40">Detail</TableHeader>

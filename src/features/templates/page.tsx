@@ -11,7 +11,7 @@ import { useAuthStore, useDialogStore, useTemplatesStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ITemplate } from '@/types/template';
 import cn from '@/utils/cn';
-import { Edit, Trash } from 'lucide-react';
+import { Edit } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
@@ -23,6 +23,7 @@ import Pagination from '../shared/pagination';
 import AddEditTemplate from './components/add-edit-templates';
 import DeleteTemplate from './components/delete-template';
 import TemplateDetail from './components/template-detail';
+import { Trash } from 'lucide-react';
 
 
 
@@ -150,7 +151,7 @@ const Templates = () => {
         {multiSelect.selectedCount > 0 && hasPermission('templates', 'bulkDelete') && (
           <div className="grid grid-cols-1 justify-items-end rounded-t-md h-16 px-4 py-3 bg-[#E3E5E7]">
             <Button variant="destructive" className="w-max text-sm"
-            // onClick={deleteSelectedItems}
+            onClick={deleteSelectedItems}
             >
               Delete Selected Templates ({multiSelect.selectedCount})
             </Button>
