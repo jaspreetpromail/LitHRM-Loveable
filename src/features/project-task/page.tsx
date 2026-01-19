@@ -154,14 +154,14 @@ const ProjectTask = () => {
                   </TableHeader>
                 )}
                 <TableHeader
-                  className={cn('min-w-20', !hasPermission('projectTasks', 'bulkDelete') && 'pl-8')}
+                  className={cn('min-w-32', !hasPermission('projectTasks', 'bulkDelete') && 'pl-8')}
                 > Task Name</TableHeader>
                 <TableHeader className="min-w-32">Priority</TableHeader>
                 <TableHeader className="min-w-32">Status</TableHeader>
                 <TableHeader className="min-w-32">Category</TableHeader>
                 <TableHeader className="min-w-32">Created On</TableHeader>
                 <TableHeader className="min-w-32">Due Date</TableHeader>
-                {showActionColumn && <TableHeader className="min-w-32 text-end pr-8">Action</TableHeader>}
+                {showActionColumn && <TableHeader className="min-w-10 text-end pr-8">Action</TableHeader>}
               </TableRow>
             </TableHead>
 

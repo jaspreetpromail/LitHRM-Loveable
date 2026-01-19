@@ -164,18 +164,18 @@ const Jobs = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('jobs', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
+                  <TableHeader className="pl-8 min-w-24 sticky left-0 bg-white">
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
                 <TableHeader 
-                className={cn('min-w-20', !hasPermission('jobs', 'bulkDelete') && 'pl-8')}
+                className={cn('min-w-24', !hasPermission('jobs', 'bulkDelete') && 'pl-8')}
                 >Title</TableHeader>
                 <TableHeader className="min-w-32">Qualification</TableHeader>
                 <TableHeader className="min-w-32">Skills</TableHeader>
                 <TableHeader className="min-w-32">Description</TableHeader>
-                <TableHeader className="min-w-32">Status</TableHeader>
-                {hasAnyActionPermission && <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">Actions</TableHeader>}
+                <TableHeader className="min-w-32 pl-8">Status</TableHeader>
+                {hasAnyActionPermission && <TableHeader className="min-w-20 text-end pr-8 sticky right-0 bg-white">Actions</TableHeader>}
               </TableRow>
             </TableHead>
 
@@ -207,7 +207,7 @@ const Jobs = () => {
                       <TableData className="text-[#4A4949] text-xs">{item?.qualification || '--'}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.skills || '--'}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.description || '--'}</TableData>
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData className="text-[#4A4949] text-xs pl-8">
                         <Typography
                           variant="table"
                           className={`py-1 rounded-full px-3 text-center ${

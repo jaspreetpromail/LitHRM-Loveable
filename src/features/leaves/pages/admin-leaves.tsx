@@ -296,7 +296,7 @@ const AdminLeaves = () => {
                 <TableHeader 
                 className={cn('min-w-40', !hasPermission('leaves', 'bulkDelete') && 'pl-8')}
                 >Employee details</TableHeader>
-                <TableHeader className="min-w-32">Duration</TableHeader>
+                <TableHeader className="min-w-40">Duration</TableHeader>
                 <TableHeader className="min-w-32">Type</TableHeader>
                 <TableHeader className="min-w-32 pl-7">Description</TableHeader>
                 <TableHeader className="min-w-32">Applied Date</TableHeader>
@@ -310,7 +310,7 @@ const AdminLeaves = () => {
                     />
                   </TableHeader>
                 )}
-                <TableHeader className="min-w-32 text-end pr-8 ">Action</TableHeader>
+                <TableHeader className="min-w-20 text-end pr-8 ">Action</TableHeader>
               </TableRow>
             </TableHead>
 

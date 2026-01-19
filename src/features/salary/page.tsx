@@ -190,7 +190,7 @@ const Salary = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('salaries', 'bulkDelete') && (
-                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
+                  <TableHeader className="pl-8 min-w-24 sticky left-0 bg-white">
                     <MultiSelectCheckbox
                       checked={multiSelect.isAllSelected}
                       onCheckedChange={multiSelect.toggleAll}
@@ -198,13 +198,13 @@ const Salary = () => {
                   </TableHeader>
                 )}
                 <TableHeader 
-                className={cn('min-w-20', !hasPermission('salaries', 'bulkDelete') && 'pl-8')}
+                className={cn('min-w-44', !hasPermission('salaries', 'bulkDelete') && 'pl-8')}
                 >Employee</TableHeader>
-                <TableHeader className="min-w-32">Duration</TableHeader>
-                <TableHeader className="min-w-32">Deduction Amount</TableHeader>
-                <TableHeader className="min-w-32">Net Amount</TableHeader>
-                <TableHeader className="min-w-32">Status</TableHeader>
-                {hasAnyActionPermission && <TableHeader className="min-w-32 text-end pr-8 sticky right-0 bg-white">Actions</TableHeader>}
+                <TableHeader className="min-w-44">Duration</TableHeader>
+                <TableHeader className="min-w-44">Deduction Amount</TableHeader>
+                <TableHeader className="min-w-44 pl-8">Net Amount</TableHeader>
+                <TableHeader className="min-w-44 pl-10">Status</TableHeader>
+                {hasAnyActionPermission && <TableHeader className="min-w-20 text-end pr-8 sticky right-0 bg-white">Actions</TableHeader>}
 
               </TableRow>
             </TableHead>
@@ -271,10 +271,10 @@ const Salary = () => {
                         {salary?.deductionAmount}
 
                       </TableData>
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData className="text-[#4A4949] text-xs pl-8">
                         {salary?.netAmount}
                       </TableData>
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData className="text-[#4A4949] text-xs pl-10">
                         <div
                           className={cn(
                             'capitalize w-max px-3 py-1 rounded-xl text-xs',
