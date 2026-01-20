@@ -148,10 +148,7 @@ useEffect(() => {
               />
             </div>
 
-            <LoadingButton
-              isLoading={form.formState.isSubmitting}
-              className="bg-primary py-3 px-20 text-white hover:bg-primary w-full rounded-xl text-xs font-semibold shadow-md"
-            >
+            <LoadingButton isLoading={form.formState.isSubmitting} className="py-2 px-8 text-white font-bold">
               Sign up
             </LoadingButton>
           </form>

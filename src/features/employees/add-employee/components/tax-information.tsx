@@ -221,10 +221,7 @@ const TaxInformation = () => {
             </div>
           </div>
         <div className="flex items-center gap-4 justify-center">
-          <LoadingButton
-            isLoading={loading}
-            className="bg-primary py-3 px-20 text-white font-bold rounded hover:bg-primary"
-          >
+          <LoadingButton isLoading={loading} className="py-3 px-20 font-bold">
             Continue
           </LoadingButton>
         </div>

@@ -275,7 +275,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
                 <LoadingButton
                   disabled={departmentFactors?.length === 0}
                   isLoading={requestLoading}
-                  className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
+                  className="py-2 px-8 text-white font-bold"
                 >
                   Add Rating
                 </LoadingButton>

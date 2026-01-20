@@ -160,10 +160,7 @@ const EditPolicy = () => {
                   label="Policy Name"
                   placeholder="policy name type..."
                 />
-                <LoadingButton
-                  isLoading={policyLoading}
-                  className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
-                >
+                <LoadingButton isLoading={policyLoading} className="py-2 px-8 text-white font-bold">
                   Save
                 </LoadingButton>
               </div>

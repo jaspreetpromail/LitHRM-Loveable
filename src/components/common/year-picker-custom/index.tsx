@@ -28,10 +28,10 @@ const YearPickerCustom: React.FC<YearPickerProps> = ({
   defaultToCurrentYear = false,
 }) => {
   const getCurrentYear = () => new Date().getFullYear();
-  
+
   const [year, setYear] = useState<number | undefined>(initialState);
-const [open, setOpen] = useState<boolean>(false);
-const highlightYear = year || getCurrentYear();
+  const [open, setOpen] = useState<boolean>(false);
+  const highlightYear = year || getCurrentYear();
 
   const handleYearChange = (year?: number) => {
     setYear(year);
@@ -50,14 +50,14 @@ const highlightYear = year || getCurrentYear();
         <Button
           variant="white"
           className={cn(
-            'h-10 flex gap-x-2 w-auto text-current bg-white px-4 text-left font-normal rounded-lg border-input-border',
+            'h-10 flex gap-x-2 w-auto text-current bg-white px-4 text-left font-normal rounded-xl border-input-border',
             className,
           )}
         >
           {year ? (
             <Typography variant="body-small">{year}</Typography>
           ) : (
-            <Typography variant="small" className="text-input-placeholder">
+            <Typography variant="small" className="text-xs text-gray-400">
               {placeholder ? placeholder : 'Pick a year'}
             </Typography>
           )}
@@ -69,7 +69,7 @@ const highlightYear = year || getCurrentYear();
               className="size-4 text-current cursor-pointer"
             />
           ) : (
-            <CalendarDays className="size-4 text-current" />
+            <CalendarDays className="size-4 text-current text-gray-400" />
           )}
         </Button>
       </PopoverTrigger>

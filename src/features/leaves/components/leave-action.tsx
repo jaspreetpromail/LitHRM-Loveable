@@ -93,10 +93,7 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain, clearS
                   <DialogDescription className="mb-4">
                     Are you sure you really wanna {data?.path} Leave?
                   </DialogDescription>
-                  <LoadingButton
-                    isLoading={loading}
-                    className="bg-primary py-2 px-6 text-white rounded hover:bg-primary"
-                  >
+                  <LoadingButton isLoading={loading} className="py-2 px-6 text-white font-bold">
                     Yes
                   </LoadingButton>
                 </>
@@ -118,10 +115,7 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain, clearS
                 </div>
 
                 <div className="flex justify-center ml-1 gap-3">
-                  <LoadingButton
-                    isLoading={loading}
-                    className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
-                  >
+                  <LoadingButton isLoading={loading} className="py-2 px-8 text-white font-bold">
                     Save
                   </LoadingButton>
                 </div>

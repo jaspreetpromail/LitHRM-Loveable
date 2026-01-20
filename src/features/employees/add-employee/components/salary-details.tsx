@@ -298,14 +298,11 @@ const SalaryDetails = () => {
         </div>
         <div className="flex items-center gap-4 justify-center">
           {id ? (
-            <LoadingButton
-              isLoading={loading}
-              className="bg-primary py-3 px-20 text-white font-bold rounded hover:bg-primary"
-            >
+            <LoadingButton isLoading={loading} className="py-3 px-20 font-bold">
               Continue
             </LoadingButton>
           ) : (
-            <Button className="bg-primary py-3 px-20 text-white font-bold rounded hover:bg-primary">Continue</Button>
+            <Button className="bg-primary py-3 px-20 text-white font-bold rounded hover-primary">Continue</Button>
           )}
         </div>
       </form>

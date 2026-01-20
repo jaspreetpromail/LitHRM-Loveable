@@ -197,11 +197,8 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
           </div>
 
           <div className="flex items-center justify-center">
-            <LoadingButton
-              isLoading={requestLoading}
-              className="bg-primary  py-3 px-20 text-white font-bold rounded hover:bg-primary"
-            >
-              {isEditTrue ? 'Update' : ' Submit'}
+            <LoadingButton isLoading={requestLoading} className="py-2 px-8 mt-5 text-white font-bold">
+              {isEditTrue ? 'Update' : 'Submit'}
             </LoadingButton>
           </div>
         </form>

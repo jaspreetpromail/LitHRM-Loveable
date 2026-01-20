@@ -24,8 +24,9 @@ import Container from '../layouts/container';
 import AddEmployeeRating from './components/add-employee-rating';
 import DeleteRating from './components/delete-rating';
 import RatingDetail from './components/rating-detail';
+import YearsPickerCustom from '@/components/common/year-picker-custom/years';
 
-const AdminMyRating = () => {
+const Rating = () => {
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
   const { onDialogChange, dialogs } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();
@@ -78,7 +79,7 @@ const AdminMyRating = () => {
   };
 
   const onYearChange = (value?: number) => {
-    handleFilterChange('year', value);
+    setFilters({ ...filters, 'year': value === undefined ? '' : value });
   };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
@@ -95,6 +96,13 @@ const AdminMyRating = () => {
     onDialogChange('addEmployeeRating', true);
   };
 
+  const getMonthName = (monthIndex: number): string => {
+    const date = new Date();
+    date.setDate(1);
+    date.setMonth(monthIndex);
+    return date.toLocaleString('en-US', { month: 'long' }).toLowerCase();
+  };
+
   const fetch = async () => {
     try {
       if (!hasPermission('assignedRatings', 'search')) {
@@ -104,7 +112,11 @@ const AdminMyRating = () => {
       const response = await search<IRMyRating>('assignedRatings', {
         pageNo,
         pageSize,
-        query: { ...filters },
+        query: {
+          ...filters,
+          month: filters?.month ?? getMonthName(new Date().getMonth() - 1),
+          year: filters?.year ?? new Date().getFullYear() - 1,
+        },
       });
       if (response) {
         setEntities(response);
@@ -141,32 +153,29 @@ const AdminMyRating = () => {
       <SEO title="Rating | Bteam" description="Rating page for Bteam" name="Bteam" type="webapp" />
       <Container pagination={true}>
         {multiSelect.selectedCount === 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
-            <div className="flex justify-between items-center gap-4 col-span-1 md:col-span-2 lg:col-span-2 xl:col-span-2 flex-col md:flex-row">
-              <DebouncedSearchInput
-                className="w-full md:max-w-96"
-                onSearch={(value) => handleFilterChange('search', value)}
-                value={filters?.search}
-                placeholder="Search..."
-              />
-              <div className="flex gap-4 w-full flex-col sm:flex-row">
-                <MonthPicker
-                  className="lg:w-max w-full"
-                  full
-                  resetFields={() => onSelectChange('')}
-                  onSelect={(data) => onSelectChange(data)}
-                />
-                <YearPickerCustom
-                  className="lg:w-max w-full justify-between"
-                  resetTrigger={() => onYearChange(undefined)}
-                  callback={(data) => onYearChange(data)}
-                />
-              </div>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-5 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+            <DebouncedSearchInput
+              className="w-full"
+              onSearch={(value) => handleFilterChange('search', value)}
+              value={filters?.search}
+              placeholder="Search..."
+            />
+            <MonthPicker
+              className="w-full justify-between"
+              initialState={filters?.month ?? new Date().getMonth() - 1}
+              resetTrigger={() => onSelectChange('')}
+              onSelect={(data) => onSelectChange(data)}
+            />
+            <YearPickerCustom
+              className="w-full justify-between"
+              initialState={filters?.year ?? new Date().getFullYear() - 1}
+              resetTrigger={() => onYearChange(undefined)}
+              callback={(data) => onYearChange(data)}
+            />
 
-            <div className="flex justify-end items-center col-span-1 md:col-span-2 lg:col-span-1 ">
+            <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
               {hasPermission('assignedRatings', 'create') && (
-                <Button variant="primary" className="w-max" onClick={addEmployeeRating}>
+                <Button variant="primary" className="w-max gap-2" onClick={addEmployeeRating}>
                   + Rate Employee
                 </Button>
               )}
@@ -190,8 +199,8 @@ const AdminMyRating = () => {
                     <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                   </TableHeader>
                 )}
-                <TableHeader 
-                className={cn('min-w-32', !hasPermission('assignedRatings', 'bulkDelete') && 'pl-8')}
+                <TableHeader
+                  className={cn('min-w-32', !hasPermission('assignedRatings', 'bulkDelete') && 'pl-8')}
                 >Employee</TableHeader>
                 <TableHeader className="min-w-32">Designation</TableHeader>
                 <TableHeader className="min-w-32">Current Rating</TableHeader>
@@ -225,8 +234,8 @@ const AdminMyRating = () => {
                           />
                         </TableData>
                       )}
-                      <TableData 
-                      className={cn('text-[#4A4949] text-xs', !hasPermission('assignedRatings', 'bulkDelete') && 'pl-8')}
+                      <TableData
+                        className={cn('text-[#4A4949] text-xs', !hasPermission('assignedRatings', 'bulkDelete') && 'pl-8')}
                       >
                         <div className="flex gap-3 items-center">
                           <AppAvatar src={item?.ratingTo?.imgUrl} name={item?.ratingTo?.fullName} />
@@ -245,7 +254,7 @@ const AdminMyRating = () => {
                         <div className="flex gap-3">
                           <img src="/images/ic_star.svg" alt="star" className="pt-2" />
                           <Typography variant="small" className="font-semibold pt-3">
-                            {item?.averageRating ? item.averageRating.toFixed(1) : 'N/A'}
+                            {item?.averageRating ? item.averageRating.toFixed(1) : '--'}
                           </Typography>
                         </div>
                         <div className="flex gap-4">
@@ -257,7 +266,7 @@ const AdminMyRating = () => {
                       </TableData>
 
                       <TableData className="text-[#4A4949] text-xs max-w-60 break-words">
-                        {item?.comment ? item.comment : 'N/A'}
+                        {item?.comment ? item.comment : '--'}
                       </TableData>
 
                       {hasAnyActionPermission && (
@@ -314,4 +323,4 @@ const AdminMyRating = () => {
   );
 };
 
-export default AdminMyRating;
+export default Rating;
