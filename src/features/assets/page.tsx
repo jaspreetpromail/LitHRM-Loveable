@@ -218,9 +218,9 @@ const Assets = () => {
                 </TableHeader>
                 {/* )} */}
                 <TableHeader 
-                className={cn('min-w-20', !hasPermission('assetDetails', 'bulkDelete') && 'pl-8')}
+                className={cn('min-w-28', !hasPermission('assetDetails', 'bulkDelete') && 'pl-8')}
                 >Title</TableHeader>
-                <TableHeader className="min-w-32">Type</TableHeader>
+                <TableHeader className="min-w-32 pl-6">Type</TableHeader>
                 <TableHeader className="min-w-32">Description</TableHeader>
                 <TableHeader className="min-w-32">Is Assigned</TableHeader>
                 <TableHeader className="min-w-32">Created At</TableHeader>
@@ -297,7 +297,7 @@ const Assets = () => {
                         <TooltipProvider>
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <div className="truncate max-w-[280px] max-h-[200px] cursor-pointer text-xs text-gray-700">
+                              <div className="truncate max-w-[180px] max-h-[200px] cursor-pointer text-xs text-gray-700">
                                 {item?.description ? (
                                   <span dangerouslySetInnerHTML={{ __html: item.description }} />
                                 ) : (

@@ -163,10 +163,10 @@ const Applications = () => {
                   </TableHeader>
                 )}
                 <TableHeader 
-                className={cn('min-w-20', !hasPermission('applications', 'bulkDelete') && 'pl-8')}
+                className={cn('min-w-28', !hasPermission('applications', 'bulkDelete') && 'pl-8')}
                 >Name</TableHeader>
-                <TableHeader className="min-w-40">Email</TableHeader>
-                <TableHeader className="min-w-40">Job Name</TableHeader>
+                <TableHeader className="min-w-44">Email</TableHeader>
+                <TableHeader className="min-w-32">Job Name</TableHeader>
                 <TableHeader className="min-w-40">Applied Date</TableHeader>
                 <TableHeader className="min-w-40">Resume</TableHeader>
                 <TableHeader className="min-w-40">Status</TableHeader>

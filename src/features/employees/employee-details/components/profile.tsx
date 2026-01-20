@@ -96,7 +96,7 @@ const Profile = () => {
             </div>
 
             <div>
-              <DropdownMenu>
+              <DropdownMenu modal={false}>
                 <DropdownMenuTrigger className="focus:outline-none">
                   <img src="/images/options.svg" className="w-6 h-6  mt-5" alt="" />
                 </DropdownMenuTrigger>

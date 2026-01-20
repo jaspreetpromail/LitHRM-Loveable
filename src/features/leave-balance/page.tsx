@@ -23,9 +23,9 @@ import toast from 'react-hot-toast';
 import Container from '../layouts/container';
 import EntitiesNotFound from '../shared/entities-not-found';
 import AddEditLeaveBalanceForm from './component/add-edit-leavebalance-form';
-import DeleteLeaveBalance from './component/delete-leave-balance';
 import LeaveBalanceDetail from './component/leave-balance-detail';
 import YearsPickerCustom from '@/components/common/year-picker-custom/years';
+import DeleteLeaveBalance from './component/delete-leave-balance';
 
 const AdminLeaveBalance = () => {
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
@@ -132,7 +132,7 @@ const AdminLeaveBalance = () => {
       const response = await search<ILeaveBalance>('leaveBalances', {
         pageNo,
         pageSize,
-        query: { ...filters },
+        query: { ...filters, year: filters.year ?? new Date().getFullYear() },
       });
       if (response) {
         setEntities(response);
@@ -296,23 +296,6 @@ const AdminLeaveBalance = () => {
                       <TableData className="text-[#4A4949] text-xs">
                         {item?.encashment}
                       </TableData>
-                      {/* <TableData className="text-[#4A4949] text-xs">
-                        <div className='flex gap-2'>
-                        <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                        <Typography variant="table" className="w-max">
-                          {item.validTo ? dateUtil(item.validFrom).format('dd-MM-yyyy') : 'N/a'}
-
-                        </Typography>
-                        </div>
-                      </TableData>
-                      <TableData className="text-[#4A4949] text-xs">
-                        <div className="flex gap-2">
-                          <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                          <Typography variant="table" className="w-max">
-                            {item.validTo ? dateUtil(item.validTo).format('dd-MM-yyyy') : 'N/a'}
-                          </Typography>
-                        </div>
-                      </TableData>  */}
                       {hasAnyActionPermission && (
                         <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
                           <div className="flex gap-2 justify-end pr-5">

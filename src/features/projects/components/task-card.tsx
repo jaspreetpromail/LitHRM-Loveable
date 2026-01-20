@@ -106,7 +106,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
       toast.error(error instanceof Error ? error.message : String(error));
     }
   };
-   
+
   const form = useForm<TaskDetailsInput>({
     resolver: zodResolver(Schema),
     defaultValues: {
@@ -178,7 +178,8 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
         ) : (
           <div
             className="flex justify-between border-b pb-3"
-            onClick={() => {
+            onClick={(e) => {
+              e.stopPropagation();
               if (hasPermission('cardLists', 'update')) {
                 setIsEditing(true);
               }
@@ -188,15 +189,18 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
               {title}
             </Typography>
             {hasPermission('cardLists', 'delete') && (
-              <DropdownMenu>
-                <DropdownMenuTrigger className="focus:outline-none">
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger
+                  className="focus:outline-none"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <img src="/images/options.svg" className="w-6 h-6 pt-1 pb-1" alt="" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="mr-4 bg-white shadow-lg p-1 rounded-md">
                   <DropdownMenuItem
                     onClick={(e) => {
-                      onDialogChange('delete-card', true, { id: card.id });
                       e.stopPropagation();
+                      onDialogChange('delete-card', true, { id: card.id });
                     }}
                   >
                     <Typography variant="small">Delete</Typography>
@@ -221,15 +225,18 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
                   </Typography>
 
                   {hasPermission('projectTasks', 'delete') && (
-                    <DropdownMenu>
-                      <DropdownMenuTrigger className={`focus:outline-none border rounded-md ${color.border}`}>
+                    <DropdownMenu modal={false}>
+                      <DropdownMenuTrigger
+                        className={`focus:outline-none border rounded-md ${color.border}`}
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <img src="/images/options.svg" className="w-6 h-6 pt-1 pb-1" alt="" />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent className="mr-4 bg-white shadow-lg p-1 rounded-md">
                         <DropdownMenuItem
                           onClick={(e) => {
-                            onDialogChange('delete-task', true, task);
                             e.stopPropagation();
+                            onDialogChange('delete-task', true, task);
                           }}
                         >
                           <Typography variant="small">Delete</Typography>
@@ -242,9 +249,9 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
                 <div
                   className="flex items-center justify-between space-y-4 gap-2"
                   onClick={
-                     hasPermission('projectTasks', 'get')
-                    ? () => onDialogChange('add-edit-task', true, task)
-                    : undefined
+                    hasPermission('projectTasks', 'get')
+                      ? () => onDialogChange('add-edit-task', true, task)
+                      : undefined
                   }
                 >
                   <Typography variant="body-small" className={`font-medium ${color.text}`}>

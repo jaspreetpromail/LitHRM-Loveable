@@ -79,9 +79,9 @@ const LeaveBalanceDetail: React.FC<LeaveBalanceDetailsProps> = ({ dialogKey = 'l
                           : 'bg-gray-100 text-gray-600'
                     }`}
                 >
-                  {log.action}
+                  {log.action || '--'}
                 </Typography>
-                <Typography variant="table">Balance: {log.balanceChanged}</Typography>
+                <Typography variant="table">Balance: {log.balanceChanged || '--'}</Typography>
               </div>
 
               {/* Previous Balance */}
@@ -89,7 +89,7 @@ const LeaveBalanceDetail: React.FC<LeaveBalanceDetailsProps> = ({ dialogKey = 'l
                 <Typography variant="body-small" className="font-medium">
                   Previous Balance
                 </Typography>
-                <Typography variant="table">{log.previousBalance}</Typography>
+                <Typography variant="table">{log.previousBalance || '--'}</Typography>
               </div>
 
               {/* New Balance */}
@@ -97,14 +97,14 @@ const LeaveBalanceDetail: React.FC<LeaveBalanceDetailsProps> = ({ dialogKey = 'l
                 <Typography variant="body-small" className="font-medium">
                   New Balance
                 </Typography>
-                <Typography variant="table">{log.newBalance}</Typography>
+                <Typography variant="table">{log.newBalance || '--'}</Typography>
               </div>
 
               <div className="flex items-center justify-between px-6">
                 <Typography variant="body-small" className="font-medium">
                   Type
                 </Typography>
-                <Typography variant="table">{log.type}</Typography>
+                <Typography variant="table">{log.type || '--'}</Typography>
               </div>
 
               {/* Leave Type */}
@@ -112,7 +112,7 @@ const LeaveBalanceDetail: React.FC<LeaveBalanceDetailsProps> = ({ dialogKey = 'l
                 <Typography variant="body-small" className="font-medium">
                   Leave Type
                 </Typography>
-                <Typography variant="table">{log.leaveType}</Typography>
+                <Typography variant="table">{log.leaveType || '--'}</Typography>
               </div>
 
               {/* Leave Dates */}
@@ -122,7 +122,7 @@ const LeaveBalanceDetail: React.FC<LeaveBalanceDetailsProps> = ({ dialogKey = 'l
                     <Typography variant="body-small" className="font-medium">
                       Day {index + 1} — {l.date}
                     </Typography>
-                    <Typography variant="table">{l.dayType}</Typography>
+                    <Typography variant="table">{l.dayType || '--'}</Typography>
                   </div>
                 ))}
               </div>

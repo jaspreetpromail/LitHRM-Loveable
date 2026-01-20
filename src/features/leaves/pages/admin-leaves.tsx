@@ -7,7 +7,12 @@ import SEO from '@/components/common/seo';
 import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
-import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { STATUS_LEAVES } from '@/constants/select-options';
 import Container from '@/features/layouts/container';
@@ -21,7 +26,6 @@ import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ILeave } from '@/types/leaves';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
-import { DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
 import { Check, Info, X } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -35,7 +39,6 @@ import { useActionStore } from '../components/toggle-store';
 const AdminLeaves = () => {
   const user = useAuthStore((store) => store.user);
   const { action, setAction } = useActionStore();
-  const [loadingLeaves, setLoadingLeaves] = useState<boolean>(false);
   const { onDialogChange, dialogs } = useDialogStore();
   const { hasPermission } = useUserPermissionsStore();
   const [loading, setLoading] = useState<boolean>(false);
@@ -85,7 +88,7 @@ const AdminLeaves = () => {
       if (!hasPermission('leaves', 'search')) {
         return;
       }
-      setLoadingLeaves(true);
+      setLoading(true);
       const response = await search<ILeave>('leaves', {
         pageNo,
         pageSize,
@@ -95,7 +98,7 @@ const AdminLeaves = () => {
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     } finally {
-      setLoadingLeaves(false);
+      setLoading(false);
     }
   };
 
@@ -133,14 +136,6 @@ const AdminLeaves = () => {
       default:
         return [];
     }
-  };
-
-  const deleteLeave = (id: string) => {
-    onDialogChange('deleteLeave', true, id);
-  };
-
-  const openLeave = (item: ILeave) => {
-    onDialogChange('detailLeaves', true, item);
   };
 
   useEffect(() => {
@@ -263,7 +258,7 @@ const AdminLeaves = () => {
                         )}
                         variant={action.key === 'cancel' ? 'primary' : undefined}
                         onClick={() =>
-                          onDialogChange('leaveAction', true, { path: action.path, leaveIds: leaveIdPayload })
+                          onDialogChange('leave-action', true, { path: action.path, leaveIds: leaveIdPayload })
                         }
                       >
                         {action.label} ({multiSelect.selectedCount})
@@ -293,8 +288,8 @@ const AdminLeaves = () => {
                     />
                   </TableHeader>
                 )}
-                <TableHeader 
-                className={cn('min-w-40', !hasPermission('leaves', 'bulkDelete') && 'pl-8')}
+                <TableHeader
+                  className={cn('min-w-40', !hasPermission('leaves', 'bulkDelete') && 'pl-8')}
                 >Employee details</TableHeader>
                 <TableHeader className="min-w-40">Duration</TableHeader>
                 <TableHeader className="min-w-32">Type</TableHeader>
@@ -326,7 +321,7 @@ const AdminLeaves = () => {
               ) : (
                 entities?.map((leave) => {
                   return (
-                    <TableRow key={leave.id} onClick={() => openLeave(leave)} className="hover:bg-[#F2F2F2] group">
+                    <TableRow key={leave.id} onClick={(e) => { e.stopPropagation(); onDialogChange('detail-leaves', true, leave) }} className="hover:bg-[#F2F2F2] group">
                       {hasPermission('leaves', 'bulkDelete') && (
                         <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
                           <MultiSelectCheckbox
@@ -336,7 +331,7 @@ const AdminLeaves = () => {
                         </TableData>
                       )}
                       <TableData
-                      className={cn('text-[#4A4949] text-xs', !hasPermission('leaves', 'bulkDelete') && 'pl-8')}
+                        className={cn('text-[#4A4949] text-xs', !hasPermission('leaves', 'bulkDelete') && 'pl-8')}
                       >
                         <div className="flex gap-3 items-center">
                           <AppAvatar src={leave?.profile?.imgUrl || leave?.imgUrl} name={leave?.profile?.fullName || leave?.fullName} />
@@ -377,7 +372,7 @@ const AdminLeaves = () => {
                       </TableData>
 
                       <TableData className="text-[#4A4949] text-xs">
-                     {leave?.leaveType?.name ?? 'N/A'}
+                        {leave?.leaveType?.name ?? 'N/A'}
                       </TableData>
 
                       <TableData className="text-[#4A4949] text-xs">
@@ -432,15 +427,18 @@ const AdminLeaves = () => {
 
                       {action === 'pending' && (
                         <TableData className="text-[#4A4949] text-xs flex items-end justify-end pr-10">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger className="focus:outline-none">
+                          <DropdownMenu modal={false}>
+                            <DropdownMenuTrigger
+                              onClick={(e) => e.stopPropagation()}
+                              className="focus:outline-none"
+                            >
                               <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
                               {hasPermission('leaves', 'rejectLeave') && (
                                 <DropdownMenuItem
                                   onClick={(e) => {
-                                    onDialogChange('leaveAction', true, { path: 'reject', leaveId: leave?.id }),
+                                    onDialogChange('leave-action', true, { path: 'reject', leaveId: leave?.id }),
                                       e.stopPropagation();
                                   }}
                                 >
@@ -450,7 +448,7 @@ const AdminLeaves = () => {
                               {hasPermission('leaves', 'approveLeave') && (
                                 <DropdownMenuItem
                                   onClick={(e) => {
-                                    onDialogChange('leaveAction', true, { path: 'approve', leaveId: leave?.id }),
+                                    onDialogChange('leave-action', true, { path: 'approve', leaveId: leave?.id }),
                                       e.stopPropagation();
                                   }}
                                 >
@@ -460,7 +458,7 @@ const AdminLeaves = () => {
                               {hasPermission('leaves', 'cancelLeave') && (
                                 <DropdownMenuItem
                                   onClick={(e) => {
-                                    onDialogChange('leaveAction', true, { path: 'cancel', leaveId: leave?.id }),
+                                    onDialogChange('leave-action', true, { path: 'cancel', leaveId: leave?.id }),
                                       e.stopPropagation();
                                   }}
                                 >
@@ -480,7 +478,7 @@ const AdminLeaves = () => {
                               {hasPermission('leaves', 'delete') && (
                                 <DropdownMenuItem
                                   onClick={(e) => {
-                                    deleteLeave(leave?.id), e.stopPropagation();
+                                    onDialogChange('delete-leave', true, leave?.id), e.stopPropagation();
                                   }}
                                 >
                                   <Typography variant="small">Delete</Typography>
@@ -492,8 +490,11 @@ const AdminLeaves = () => {
                       )}
                       {action === 'actioned' && (
                         <TableData className="text-[#4A4949] text-xs flex items-end justify-end pr-10">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger className="focus:outline-none">
+                          <DropdownMenu modal={false}>
+                            <DropdownMenuTrigger
+                              onClick={(e) => e.stopPropagation()}
+                              className="focus:outline-none"
+                            >
                               <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent className="mr-4 bg-white shadow-lg p-2 rounded-md">
@@ -502,8 +503,8 @@ const AdminLeaves = () => {
                                   key={option.action}
                                   onClick={(e) => {
                                     option.action === 'delete'
-                                      ? deleteLeave(leave?.id)
-                                      : onDialogChange('leaveAction', true, { path: option.action, leaveId: leave?.id }),
+                                      ? onDialogChange('delete-leave', true, leave?.id)
+                                      : onDialogChange('leave-action', true, { path: option.action, leaveId: leave?.id }),
                                       e.stopPropagation();
                                   }}
                                 >
@@ -530,22 +531,22 @@ const AdminLeaves = () => {
           </Table>
         </div>
 
-       <Pagination
-        pageNo={pageNo}
-        pageSize={pageSize}
-        totalRecords={totalRecords}
-        isNextDisabled={isNextDisabled}
-        isPrevDisabled={isPrevDisabled}
-        setPageNumber={setPageNumber}
-        setPageSize={setPageSize}
-      />
+        <Pagination
+          pageNo={pageNo}
+          pageSize={pageSize}
+          totalRecords={totalRecords}
+          isNextDisabled={isNextDisabled}
+          isPrevDisabled={isPrevDisabled}
+          setPageNumber={setPageNumber}
+          setPageSize={setPageSize}
+        />
 
       </Container>
-      {dialogs['detailLeaves'] && <EmployeeLeaveDetails dialogKey="detailLeaves" />}
+      {dialogs['detail-leaves'] && <EmployeeLeaveDetails dialogKey="detail-leaves" />}
       {dialogs['add-leave'] && <AddLeave refetch={fetch} dialogKey="add-leave" />}
-      {dialogs['deleteLeave'] && <DeleteLeave fetchAgain={fetch} dialogKey="deleteLeave" />}
-      {dialogs['leaveAction'] && (
-        <LeaveAction fetchAgain={fetch} dialogKey="leaveAction" clearSelection={multiSelect.clearSelection} />)}
+      {dialogs['delete-leave'] && <DeleteLeave fetchAgain={fetch} dialogKey="delete-leave" />}
+      {dialogs['leave-action'] && (
+        <LeaveAction fetchAgain={fetch} dialogKey="leave-action" clearSelection={multiSelect.clearSelection} />)}
       {dialogs['leave-logs'] && <LeaveLogs dialogKey="leave-logs" />}
     </Fragment>
   );

@@ -24,7 +24,7 @@ interface ILeaveActionResponse {
 interface LeaveActionProps {
   dialogKey: string;
   fetchAgain: () => void;
-   clearSelection?: () => void;
+  clearSelection?: () => void;
 }
 
 const schema = z.object({
@@ -36,7 +36,7 @@ const schema = z.object({
 
 export type LeaveActionInput = z.TypeOf<typeof schema>;
 
-const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain, clearSelection}) => {
+const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain, clearSelection }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -53,8 +53,9 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain, clearS
       setLoading(true);
       const leaveIds: string[] = data?.leaveIds?.length ? data.leaveIds : data?.leaveId ? [data.leaveId] : [];
       if (leaveIds.length === 0) {
+        setLoading(false);
         return;
-      } 
+      }
       const payload: ILeaveAction = {
         leaveIds,
         approvalType: values.approvalType,
@@ -64,10 +65,11 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain, clearS
         onDialogChange(dialogKey, false);
         clearSelection?.();
         fetchAgain();
+      } else {
+        setLoading(false);
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
-    } finally {
       setLoading(false);
     }
   };

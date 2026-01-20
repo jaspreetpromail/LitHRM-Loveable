@@ -93,7 +93,7 @@ const Calendar = () => {
       const response = await search<IHoliday>('holidays', {
         pageNo,
         pageSize,
-        query: { ...filters },
+        query: { ...filters, year: filters.year ?? new Date().getFullYear() },
       });
       if (response) {
         setEntities(response);
