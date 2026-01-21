@@ -10,12 +10,19 @@ export interface IOrganizationPlan {
   currencyDetail?: {
     currencySymbol?: string;
     currency?: string;
+    timezone?: string;
+    countryCode?: string;
+    countryName?: string;
+    callingCode?: string;
   };
-  employeeCount?: number;
   gstPercent?: number;
-  // platformFee?: number;
   pricingBreakdown?: PricingBreakdown;
-  storageCapacityGB?: number;
+  platformFee?: number;
+  limits?: {
+    employees?: number;
+    storage?: number;
+  };
+  timezone?: string;
   razorpayPlanId?: string;
   features?: string[];
   isDeleted?: boolean;
@@ -38,4 +45,18 @@ interface IPricingBreakdown {
   finalPrice: number;
   discountAmount: number;
   priceAfterDiscount: number;
+}
+export interface IPlanPayload {
+  name: string;
+  price: number;
+  currency: 'USD' | 'INR';
+  type: 'monthly' | 'yearly';
+  limits: {
+    employees: number;
+    storage: number;
+  };
+  gstPercent: number;
+  razorpayPlanId: string | null;
+  features: string[];
+  isFree: boolean;
 }

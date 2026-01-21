@@ -185,7 +185,7 @@ const TaxInformation = () => {
                 <button
                   type="button"
                   onClick={toggleAddFieldForm}
-                  className="flex items-center gap-2 text-sm font-semibold text-gray-700 hover:text-primary"
+                  className="flex items-center gap-2 text-sm font-semibold text-gray-700 hover-text-primary"
                 >
                   <Plus size={14} />
                   Add Field

@@ -36,7 +36,7 @@ const plans = () => {
   const { onDialogChange, dialogs } = useDialogStore();
 
   const onSearch = (value: string) => {
-    if (value === 'All') { 
+    if (value === 'All') {
       setFilters({});
     } else {
       setFilters({ name: value });

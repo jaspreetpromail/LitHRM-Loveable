@@ -7,7 +7,7 @@ import { Form } from '@/components/ui/form';
 import { Switch } from '@/components/ui/switch';
 import { create, update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
-import { IOrganizationPlan } from '@/types/plans';
+import { IOrganizationPlan, IPlanPayload } from '@/types/plans';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
@@ -27,9 +27,9 @@ const Schema = z.object({
   price: z.number().min(0, 'price cannot be negative'),
   currency: z.enum(['USD', 'INR'], { message: 'Currency is required' }),
   type: z.enum(['monthly', 'yearly'], { message: 'Plan type is required' }),
-  employeeCount: z.number().min(0, 'Employee count must be at least 0'),
+  employees: z.number().min(0, 'Employee count must be at least 0'),
   gstPercent: z.number().min(0, 'gst Percent must be at least 0').max(100, 'gstPercent cannot exceed 100'),
-  storageCapacityGB: z.number().min(0, 'Storage capacity must be at least 0'),
+  storage: z.number().min(0, 'Storage capacity must be at least 0'),
   // platformFee: z.number().min(0, 'Platform fee must be at least 0'),
   razorpayPlanId: z.string().optional().nullable(),
   features: z.array(z.string().min(1, 'Feature cannot be empty')).min(1, 'At least one feature is required'),
@@ -51,9 +51,9 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
       price: 0,
       currency: 'INR',
       type: 'monthly',
-      employeeCount: 0,
+      employees: 0,
       gstPercent: 0,
-      storageCapacityGB: 0,
+      storage: 0,
       // platformFee: 0,
       razorpayPlanId: null,
       features: [],
@@ -62,15 +62,16 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
   });
 
   const onSubmit: SubmitHandler<PlansDetailsInput> = async (values) => {
-    const payload = {
+    const payload: IPlanPayload = {
       name: values.name,
       price: values.price,
       currency: values.currency,
       type: values.type,
-      employeeCount: values.employeeCount,
+      limits: {
+        employees: values.employees,
+        storage: values.storage,
+      },
       gstPercent: values.gstPercent || 0,
-      // platformFee: values.platformFee || 0,
-      storageCapacityGB: values.storageCapacityGB,
       razorpayPlanId: values.razorpayPlanId || null,
       features: values.features ? values.features.map((feature) => feature.trim()).filter(Boolean) : [],
       isFree: values.isFree ?? false,
@@ -79,12 +80,12 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
     try {
       setLoading(true);
       if (data?.id) {
-        const response = await update<PlansDetailsInput, IOrganizationPlan>('plans', data.id, payload);
+        const response = await update<IPlanPayload, IOrganizationPlan>('plans', data.id, payload);
         if (response) {
           toast.success('Plan updated successfully');
         }
       } else {
-        const response = await create<PlansDetailsInput, IOrganizationPlan>('plans', payload);
+        const response = await create<IPlanPayload, IOrganizationPlan>('plans', payload);
         if (response) {
           toast.success('Plan created successfully');
         }
@@ -104,10 +105,9 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
       name: data.name ?? '',
       price: data.price ?? 0,
       type: data.type ?? 'monthly',
-      employeeCount: data.employeeCount ?? 0,
+      employees: data.limits?.employees ?? data.employees ?? 0,
       gstPercent: data.priceBreakdown?.gstPercent ?? data.gstPercent ?? 0,
-      storageCapacityGB: data.storageCapacityGB ?? 0,
-      // platformFee: data.platformFee ?? 0,
+      storage: data.limits?.storage ?? data.storage ?? 0,
       razorpayPlanId: data.razorpayPlanId ?? null,
       currency: data.currency ?? 'INR',
       features: data.features ?? [],
@@ -138,7 +138,7 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
 
   return (
     <CustomDialog
-      className="max-h-[470px] md:max-h-[100%] max-w-[500px] rounded-lg overflow-auto no-scrollbar"
+      className="max-h-[470px] md:max-h-[90%] max-w-[500px] rounded-lg overflow-auto no-scrollbar"
       dialogKey={dialogKey}
       title={title}
     >
@@ -160,35 +160,35 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
             )}
           />
           <SelectField
-                name="type"
-                label="Plan Type"
-                placeholder="Select Plan Type"
-                isMandatory
-                control={form.control}
-                options={PLAN_TYPE_OPTIONS}
-              />
+            name="type"
+            label="Plan Type"
+            placeholder="Select Plan Type"
+            isMandatory
+            control={form.control}
+            options={PLAN_TYPE_OPTIONS}
+          />
 
-               <TextField
-                name="price"
-                label="Price"
-                placeholder="Enter price"
-                isMandatory
-                control={form.control}
-                type="number"
-                min={0}
-                step="0.01"
-              />
+          <TextField
+            name="price"
+            label="Price"
+            placeholder="Enter price"
+            isMandatory
+            control={form.control}
+            type="number"
+            min={0}
+            step="0.01"
+          />
 
           <SelectField
-                name="currency"
-                label="Currency"
-                placeholder="Select currency"
-                isMandatory
-                control={form.control}
-                options={CURRENCY_OPTIONS}
-              />
+            name="currency"
+            label="Currency"
+            placeholder="Select currency"
+            isMandatory
+            control={form.control}
+            options={CURRENCY_OPTIONS}
+          />
           <TextField
-            name="employeeCount"
+            name="employees"
             label="Employee Count"
             placeholder="Enter employee count"
             isMandatory
@@ -213,9 +213,9 @@ const AddEditPlan: React.FC<AddEditPlanProps> = ({ dialogKey, fetchAgain }) => {
           )}
 
           <TextField
-            name="storageCapacityGB"
-            label="Storage Capacity (GB)"
-            placeholder="Enter storage capacity"
+            name="storage"
+            label="Storage"
+            placeholder="Enter storage"
             isMandatory
             control={form.control}
             type="number"
