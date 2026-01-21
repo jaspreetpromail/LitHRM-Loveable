@@ -42,7 +42,7 @@ const Profile: React.FC<ProfileProps> = ({ dialogKey }) => {
       const response = await get<IOrganizations>(`organizations/${organizationId}`);
       if (response) {
         setOrganization(response);
-      } else {
+      } else { 
         // toast.error('No organization data found');
       }
     } catch (error) {

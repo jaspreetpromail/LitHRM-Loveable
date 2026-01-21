@@ -302,7 +302,7 @@ const TaskCard = ({ card, isPastDate, fetch }: Props) => {
             <button
               type="button"
               onClick={() => setShowInputBox(true)}
-              className="flex items-center gap-2 text-sm text-gray-00 hover:text-primary mt-4"
+              className="flex items-center gap-2 text-sm text-gray-00 hover-text-primary mt-4"
             >
               <FilePlus2 size={14} />
               Add a Task

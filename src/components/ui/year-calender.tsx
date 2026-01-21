@@ -77,7 +77,7 @@ export function YearCalender({
               {
                 'bg-primary text-white': selectedYear === year,
                 'text-muted-foreground': year > maxYear || year < minYear,
-                'hover:bg-primary hover:text-white': year <= maxYear && year >= minYear,
+                'hover-primary hover:text-white': year <= maxYear && year >= minYear,
               },
             )}
           >

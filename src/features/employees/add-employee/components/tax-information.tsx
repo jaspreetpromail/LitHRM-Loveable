@@ -185,7 +185,7 @@ const TaxInformation = () => {
                 <button
                   type="button"
                   onClick={toggleAddFieldForm}
-                  className="flex items-center gap-2 text-sm font-semibold text-gray-700 hover:text-primary"
+                  className="flex items-center gap-2 text-sm font-semibold text-gray-700 hover-text-primary"
                 >
                   <Plus size={14} />
                   Add Field
@@ -221,10 +221,7 @@ const TaxInformation = () => {
             </div>
           </div>
         <div className="flex items-center gap-4 justify-center">
-          <LoadingButton
-            isLoading={loading}
-            className="bg-primary py-3 px-20 text-white font-bold rounded hover:bg-primary"
-          >
+          <LoadingButton isLoading={loading} className="py-3 px-20 font-bold">
             Continue
           </LoadingButton>
         </div>

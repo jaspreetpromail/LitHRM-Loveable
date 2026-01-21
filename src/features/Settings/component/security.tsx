@@ -66,7 +66,7 @@ const SecurityTab = () => {
   return (
     <main className="px-4 sm:px-0">
       {/* Password Section */}
-      <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6 mb-6">
+      <div className="bg-white rounded-xl shadow-lg px-4 pb-4 mb-6">
         <Typography variant="h5" className="font-medium mb-6 sm:mb-8">
           Password Details
         </Typography>

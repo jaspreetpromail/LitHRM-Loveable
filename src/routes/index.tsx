@@ -17,7 +17,7 @@ import { leaveBalenceRoutes } from '@/features/leave-balance/leave-balance.routi
 import { leaveNoticeRuleRoutes } from '@/features/leave-notice-rule/leave-notice-rule.routing';
 import { leaveTypesRoutes } from '@/features/leave-types/leave-types.routing';
 import { leavesRoutes } from '@/features/leaves/leaves.routing';
-import { myRatingRoutes } from '@/features/my-rating/my-rating.routing';
+import { myRatingRoutes } from '@/features/rating/my-rating.routing';
 import { noticeBoardRoutes } from '@/features/notice-board/notice-board.routing';
 import { organizationRoutes } from '@/features/organizations/organization.routing';
 import { permissionRoutes } from '@/features/permission/permission.routing';

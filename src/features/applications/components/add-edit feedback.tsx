@@ -147,7 +147,7 @@ const AddEditFeedback: React.FC<AddEditFeedbackProps> = ({ dialogKey, refetch })
             {!isMarkedDone && (
               <LoadingButton
                 isLoading={isLoading}
-                className="bg-primary py-3 px-12 text-white font-bold rounded hover:bg-primary"
+                className="bg-primary py-3 px-12 text-white font-bold rounded"
               >
                 Save
               </LoadingButton>

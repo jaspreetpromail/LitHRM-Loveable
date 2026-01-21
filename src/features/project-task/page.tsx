@@ -100,7 +100,7 @@ const ProjectTask = () => {
 
       {/* Filters and View Toggle */}
       {multiSelect.selectedCount === 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 justify-items-center  gap-4 rounded-t-md px-4 py-3 bg-[#E3E5E7]">
           <FilterSelect
             title="Priority"
             className="w-full"
@@ -211,7 +211,20 @@ const ProjectTask = () => {
                         >
                           <div className="flex gap-2 items-center justify-center">
                             {task?.dueDate && (
-                              <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                              <div
+                                className={cn(
+                                  'w-4 h-4',
+                                  task?.dueDate && isPastDate(task.dueDate) ? 'bg-[#F75636]' : 'bg-[#B3B8BD]'
+                                )}
+                                style={{
+                                  maskImage: 'url("/images/sidebar-inactive/Calendar.svg")',
+                                  WebkitMaskImage: 'url("/images/sidebar-inactive/Calendar.svg")',
+                                  maskSize: 'contain',
+                                  WebkitMaskSize: 'contain',
+                                  maskRepeat: 'no-repeat',
+                                  WebkitMaskRepeat: 'no-repeat',
+                                }}
+                              />
                             )}
                             <Typography
                               variant="table"

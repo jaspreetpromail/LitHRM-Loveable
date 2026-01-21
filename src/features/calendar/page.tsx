@@ -71,7 +71,7 @@ const Calendar = () => {
   };
 
   const onYearChange = (value?: number) => {
-    handleFilterChange('year', value);
+    setFilters({ ...filters, 'year': value === undefined ? '' : value });
   };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {
@@ -196,7 +196,10 @@ const Calendar = () => {
                           />
                         </TableData>
                       )}
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData 
+                      className={cn('text-[#4A4949] text-xs', !hasPermission('holidays', 'bulkDelete') && 'pl-8')}
+
+                      >
                         <div className='flex gap-2'>
                           <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                           <Typography variant="table"> {dateUtil(item?.date).format('MMM-dd-yyyy')}</Typography>

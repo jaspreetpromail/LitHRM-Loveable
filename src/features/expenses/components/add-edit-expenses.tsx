@@ -203,11 +203,7 @@ const AddEditExpenses: React.FC<AddExpensesProps> = ({ dialogKey, refetch }) => 
           </div>
 
           <div className="flex justify-center gap-3">
-            <LoadingButton
-              disabled={loading}
-              isLoading={loading}
-              className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
-            >
+            <LoadingButton disabled={loading} isLoading={loading} className="py-2 px-8 font-bold rounded">
               Save
             </LoadingButton>
           </div>

@@ -58,7 +58,7 @@ export function SetCustomTheme({ organization }: { organization: string }) {
       styleSheet.id = 'dynamic-colors-style';
       document.head.appendChild(styleSheet);
     }
-       styleSheet.innerText = `
+    styleSheet.innerText = `
         :root {
           --primary-color: ${primaryColor};
           --sidebar-color: ${sidebarColor};
@@ -83,6 +83,9 @@ export function SetCustomTheme({ organization }: { organization: string }) {
           background-color: var(--primary-color);
         }
         .text-primary {
+          color: var(--primary-color);
+        }
+        .hover-text-primary:hover {
           color: var(--primary-color);
         }
         .border-primary {
@@ -167,72 +170,72 @@ export function SetCustomTheme({ organization }: { organization: string }) {
     document.head.appendChild(link);
   };
 
- const fetchThemeCustomization = async () => {
-  try {
-    const response = await get<BrandingConfig>('customizations/update/theme', {
-      serverPageInput: {
-        query: { organization: user?.organization?.id },
-      },
-    });
-    const effectiveConfig = {
-      ...defaults,
-      ...response,
-    };
-    
-    localStorage.setItem('appTheme', JSON.stringify(effectiveConfig));
-    
-    if (response?.favicon) {
-      updateFavicon(response.favicon);
-    }
-    updateTheme(effectiveConfig);
-    updateGlobalStyles(effectiveConfig);
-  } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
-    updateFavicon('/favicon.ico');
-  }
-};
-
-  useEffect(() => {
-  const applyStoredTheme = () => {
+  const fetchThemeCustomization = async () => {
     try {
-      const storedTheme = localStorage.getItem('appTheme');
-      if (storedTheme) {
-        const parsedTheme = JSON.parse(storedTheme);
-        const effectiveConfig = { ...defaults, ...parsedTheme };
-        
-        if (parsedTheme.favicon) {
-          updateFavicon(parsedTheme.favicon);
-        }
-        updateTheme(effectiveConfig);
-        updateGlobalStyles(effectiveConfig);
-        return true;
+      const response = await get<BrandingConfig>('customizations/update/theme', {
+        serverPageInput: {
+          query: { organization: user?.organization?.id },
+        },
+      });
+      const effectiveConfig = {
+        ...defaults,
+        ...response,
+      };
+
+      localStorage.setItem('appTheme', JSON.stringify(effectiveConfig));
+
+      if (response?.favicon) {
+        updateFavicon(response.favicon);
       }
+      updateTheme(effectiveConfig);
+      updateGlobalStyles(effectiveConfig);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
+      updateFavicon('/favicon.ico');
     }
-    return false;
   };
 
-  if (user?.role?.code === 'SUPER_ADMIN') {
-    updateFavicon(defaults.favicon);
-    updateGlobalStyles(defaults as BrandingConfig);
-    updateTheme({
-      ...defaults,
-      sideBarLogo: defaults.sideBarLogo,
-      loginPageLogo: defaults.loginPageLogo || '',
-      favicon: defaults.favicon,
-    });
-  } else if (user?.organization?.id) {
-    fetchThemeCustomization();
-  } else {
-    const hasStoredTheme = applyStoredTheme();
-    if (!hasStoredTheme) {
+  useEffect(() => {
+    const applyStoredTheme = () => {
+      try {
+        const storedTheme = localStorage.getItem('appTheme');
+        if (storedTheme) {
+          const parsedTheme = JSON.parse(storedTheme);
+          const effectiveConfig = { ...defaults, ...parsedTheme };
+
+          if (parsedTheme.favicon) {
+            updateFavicon(parsedTheme.favicon);
+          }
+          updateTheme(effectiveConfig);
+          updateGlobalStyles(effectiveConfig);
+          return true;
+        }
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : String(error));
+      }
+      return false;
+    };
+
+    if (user?.role?.code === 'SUPER_ADMIN') {
       updateFavicon(defaults.favicon);
       updateGlobalStyles(defaults as BrandingConfig);
-      updateTheme(defaults);
+      updateTheme({
+        ...defaults,
+        sideBarLogo: defaults.sideBarLogo,
+        loginPageLogo: defaults.loginPageLogo || '',
+        favicon: defaults.favicon,
+      });
+    } else if (user?.organization?.id) {
+      fetchThemeCustomization();
+    } else {
+      const hasStoredTheme = applyStoredTheme();
+      if (!hasStoredTheme) {
+        updateFavicon(defaults.favicon);
+        updateGlobalStyles(defaults as BrandingConfig);
+        updateTheme(defaults);
+      }
     }
-  }
-}, [user]);
+  }, [user]);
 
   return null;
 }

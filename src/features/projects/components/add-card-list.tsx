@@ -76,7 +76,7 @@ const AddTaskList: React.FC<Props> = ({ fetch }) => {
         <div className="w-32 h-4 flex items-center justify-center">
           <button
             onClick={() => setShowInputBox((s) => !s)}
-            className="flex items-center gap-2 text-sm font-semibold text-gray-700 hover:text-primary"
+            className="flex items-center gap-2 text-sm font-semibold text-gray-700 hover-text-primary"
           >
             <FilePlus2 size={14} />
             Add List

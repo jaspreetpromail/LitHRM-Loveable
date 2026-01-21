@@ -159,11 +159,11 @@ const BuyPlan = () => {
     <div className="min-h-screen p-8">
       <div className="mx-auto max-w-5xl space-y-6 animate-fade-in">
         <Button
-          className="mb-4 w-fit bg-white hover:bg-gray-50 text-black"
+          className="mb-4 w-fit bg-white hover:bg-gray-50 text-black hover-text-primary"
           onClick={() => navigate('/organization/plans')}
         >
-          <Typography variant="body-small" className="inline-flex hover:text-primary items-center">
-            <ArrowLeft className="mr-2 h-4 w-4 hover:text-primary" />
+          <Typography variant="body-small" className="inline-flex items-center hover-text-primary">
+            <ArrowLeft className="mr-2 h-4 w-4 hover-text-primary" />
             Back to Plans
           </Typography>
         </Button>
@@ -199,7 +199,7 @@ const BuyPlan = () => {
                       User Access
                     </Typography>
                     <Typography variant="small" className="text-gray-600">
-                      Up to {plan.employeeCount} users
+                      Up to {plan?.limits?.employees} users
                     </Typography>
                   </div>
                 </div>
@@ -210,7 +210,7 @@ const BuyPlan = () => {
                       Storage Capacity
                     </Typography>
                     <Typography variant="small" className="text-gray-600">
-                      {plan.storageCapacityGB !== undefined ? `${plan.storageCapacityGB} GB total storage` : '-'}
+                      {plan?.limits?.storage !== undefined ? `${plan?.limits?.storage} GB total storage` : '-'}
                     </Typography>
                   </div>
                 </div>

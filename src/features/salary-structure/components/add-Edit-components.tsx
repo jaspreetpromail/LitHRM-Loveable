@@ -176,10 +176,7 @@ const AddEditComponents: React.FC<AddEditComponentsProps> = ({ dialogKey, refetc
           </div>
 
           <div className="flex justify-center ml-1 gap-3">
-            <LoadingButton
-              isLoading={isLoading}
-              className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
-            >
+            <LoadingButton isLoading={isLoading} className="py-2 px-8 text-white font-bold">
               Save
             </LoadingButton>
           </div>

@@ -79,7 +79,7 @@ const EditDepartment: React.FC<EditDepartmentProps> = ({ dialogKey, fetchAgain }
             <div className=" flex justify-center ml-1 gap-3 mt-4">
               <LoadingButton
                 isLoading={isLoading}
-                className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
+                className="py-2 px-8 font-bold"
               >
                 Save
               </LoadingButton>

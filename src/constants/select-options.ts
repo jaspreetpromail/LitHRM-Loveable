@@ -269,6 +269,7 @@ const HOLIDAYS = [
 const REPAIR_OPTIONS = [
   { label: 'True', value: 'true' },
   { label: 'False', value: 'false' },
+  { label: 'All', value: 'all' },
 ];
 
 const PURPOSE_OPTIONS = [

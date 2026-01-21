@@ -6,6 +6,7 @@ import SEO from '@/components/common/seo';
 import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { EXPENSES_STATUS } from '@/constants/select-options';
 import useMultiSelect from '@/hooks/useMultiSelect';
 import { removeBulk, search } from '@/http/generic-api';
@@ -176,18 +177,18 @@ const Expenses = () => {
             <TableHead>
               <TableRow className="text-xs border-b h-12">
                 {hasPermission('expenses', 'bulkDelete') && (
-                <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
-                  <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
-                </TableHeader>
-                 )} 
-                <TableHeader 
-                className={cn('min-w-32', !hasPermission('expenses', 'bulkDelete') && 'pl-8')}
+                  <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
+                    <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
+                  </TableHeader>
+                )}
+                <TableHeader
+                  className={cn('min-w-32', !hasPermission('expenses', 'bulkDelete') && 'pl-8')}
                 >Amount</TableHeader>
                 <TableHeader className="min-w-32">Paid By</TableHeader>
                 <TableHeader className="min-w-40">Purpose</TableHeader>
                 <TableHeader className="min-w-40">Date</TableHeader>
-                <TableHeader className="min-w-32">Comment</TableHeader>
-                <TableHeader className="min-w-32">Status</TableHeader>
+                <TableHeader className="min-w-40">Comment</TableHeader>
+                <TableHeader className="min-w-32 pl-8">Status</TableHeader>
                 {hasAnyActionPermission && (
                   <TableHeader className="min-w-20 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>
                 )}
@@ -208,15 +209,15 @@ const Expenses = () => {
                   return (
                     <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
                       {hasPermission('expenses', 'bulkDelete') && (
-                      <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
-                        <MultiSelectCheckbox
-                          checked={multiSelect.isSelected(item)}
-                          onCheckedChange={() => multiSelect.toggleItem(item)}
-                        />
-                      </TableData>
-                       )}
-                      <TableData 
-                      className={cn('text-[#4A4949] text-xs', !hasPermission('expenses', 'bulkDelete') && 'pl-8')}
+                        <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#F2F2F2]">
+                          <MultiSelectCheckbox
+                            checked={multiSelect.isSelected(item)}
+                            onCheckedChange={() => multiSelect.toggleItem(item)}
+                          />
+                        </TableData>
+                      )}
+                      <TableData
+                        className={cn('text-[#4A4949] text-xs', !hasPermission('expenses', 'bulkDelete') && 'pl-8')}
                       >{item?.ammount || '--'}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.paidBy?.fullName || '--'}</TableData>
                       <TableData className="text-[#4A4949] text-xs">{item?.purpose || '--'}</TableData>
@@ -228,8 +229,23 @@ const Expenses = () => {
                           </div>
                         </div>
                       </TableData>
-                      <TableData className="text-[#4A4949] text-xs">{item?.comment || '--'}</TableData>
-                      <TableData className="text-[#4A4949] text-xs">
+                      <TableData className="text-[#4A4949] max-w-[100px] text-xs">
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <div className="truncate cursor-pointer">
+                                {item?.comment || '--'}
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent className="bg-gray-100 shadow-md max-w-xs break-words">
+                              <Typography variant="small" className="text-gray-700">
+                                {item?.comment || '--'}
+                              </Typography>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </TableData>
+                      <TableData className="text-[#4A4949] text-xs pl-8">
                         <div
                           className={cn(
                             'capitalize w-max px-3 py-1 rounded-xl text-xs',

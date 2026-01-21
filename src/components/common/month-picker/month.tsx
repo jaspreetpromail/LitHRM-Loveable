@@ -32,7 +32,7 @@ export function Month({ selectedMonth, onSelect, className }: MonthProps) {
             onClick={() => onSelect(month)}
             className={cn(
               buttonVariants({ variant: 'ghost' }),
-              'w-10 h-8 px-2 py-3 hover:bg-primary hover:text-white flex items-center justify-center rounded-lg capitalize',
+              'w-10 h-8 px-2 py-3 hover-primary hover:text-white flex items-center justify-center rounded-lg capitalize',
               {
                 'bg-primary text-white': selectedMonth === month,
               },
