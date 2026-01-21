@@ -5,7 +5,7 @@ import { UserModel } from '@/types/auth';
 import MainLayout from '@/features/layouts/main-layout';
 
 const MyRatingPage = lazyLoad(
-  () => import('@/features/my-rating/page'),
+  () => import('@/features/rating/page'),
   (module) => module.default,
   {
     fallback: <ModuleLoader />,

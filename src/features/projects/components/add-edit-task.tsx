@@ -344,10 +344,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
             </div>
           </div>
           <div className=" flex justify-center ml-1 gap-3 mt-4">
-            <LoadingButton
-              isLoading={loading}
-              className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
-            >
+            <LoadingButton isLoading={loading} className="py-2 px-8 text-white font-bold">
               Save
             </LoadingButton>
           </div>

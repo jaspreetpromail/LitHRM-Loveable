@@ -69,7 +69,7 @@ const InviteClient: React.FC<InviteClientProps> = ({ dialogKey }) => {
           <div className="flex justify-center mt-4">
             <LoadingButton
               isLoading={form.formState.isSubmitting}
-              className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
+              className="py-2 px-8 font-bold"
             >
               Invite
             </LoadingButton>

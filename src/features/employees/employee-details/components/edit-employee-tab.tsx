@@ -91,7 +91,7 @@ const EditEmployee = () => {
                 type="button"
                 // onClick={form.handleSubmit(onSubmit)}
                 disabled={isLoading}
-                className="flex items-center justify-center gap-2 px-3 py-2 bg-primary text-white text-sm rounded-md hover:bg-primary/90 transition-colors"
+                className="flex items-center justify-center gap-2 px-3 py-2 bg-primary text-white text-sm rounded-md hover-primary/90 transition-colors"
               >
                 {isLoading ? 'Saving...' : 'Save'}
               </button>

@@ -244,7 +244,7 @@ const Profile = () => {
   return (
     <Fragment>
       {/* Avatar Section */}
-      <div className="bg-white p-4 sm:p-4 rounded-xl shadow space-y-4">
+      <div className="bg-white px-4 pb-4 rounded-xl shadow space-y-4">
         <Typography variant="h5" className="font-medium">
           Profile Avatar
         </Typography>

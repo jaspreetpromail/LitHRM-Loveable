@@ -199,7 +199,7 @@ const OfficialInformation = () => {
         </div>
 
         <div className="flex items-center justify-center mt-8">
-          <LoadingButton className="bg-primary py-3 px-20 text-white font-bold rounded hover:bg-primary">
+          <LoadingButton className="py-3 px-20 font-bold">
             Continue
           </LoadingButton>
         </div>

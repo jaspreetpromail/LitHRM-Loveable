@@ -93,7 +93,7 @@ const Login = () => {
             <div className="flex items-center justify-center">
               <LoadingButton
                 isLoading={isLoading}
-                className="bg-primary py-3 px-20 text-white font-bold rounded hover:bg-primary"
+                className="py-3 px-20 font-bold"
               >
                 Log in
               </LoadingButton>

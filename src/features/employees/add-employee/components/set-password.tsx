@@ -141,10 +141,7 @@ const SetPassword = () => {
           </div>
         </div>
         <div className="flex items-center justify-center">
-          <LoadingButton
-            isLoading={submitLoading}
-            className="bg-primary py-3 px-20 text-white font-bold rounded hover:bg-primary"
-          >
+          <LoadingButton isLoading={submitLoading} className="py-3 px-20 font-bold">
             Continue
           </LoadingButton>
         </div>

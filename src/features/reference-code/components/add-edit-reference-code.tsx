@@ -155,7 +155,7 @@ const AddEditReferenceCode: React.FC<AddReferenceCodeProps> = ({ dialogKey, refe
             <LoadingButton
               disabled={loading}
               isLoading={loading}
-              className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-primary"
+              className="py-2 px-8 text-white font-bold"
             >
               Save
             </LoadingButton>

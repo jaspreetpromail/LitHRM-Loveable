@@ -35,6 +35,7 @@ export interface IOrganizations {
   id: string;
   companyName?: string;
   fullName: string;
+  hostName: string;
   email: string;
   status: string;
   image?: string;

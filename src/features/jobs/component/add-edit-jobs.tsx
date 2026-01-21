@@ -240,7 +240,7 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
           <div className="flex items-center justify-center mt-8">
             <LoadingButton
               isLoading={isLoading}
-              className="bg-primary py-3 px-12 text-white font-bold rounded hover:bg-primary"
+              className="py-2 px-8 mt-5 text-white font-bold"
             >
               {isEditTrue ? 'Update' : 'Submit'}
             </LoadingButton>

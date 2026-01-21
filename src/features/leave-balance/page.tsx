@@ -6,6 +6,7 @@ import MultiSelectCheckbox from '@/components/common/multi-select-checkbox';
 import SEO from '@/components/common/seo';
 import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
+import YearsPickerCustom from '@/components/common/year-picker-custom/years';
 import { Button } from '@/components/ui/button';
 import Header, { HeaderPageTitle } from '@/features/shared/header';
 import Pagination from '@/features/shared/pagination';
@@ -16,16 +17,14 @@ import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { ILeaveBalance } from '@/types/leave-balance';
 import { ILeaveType } from '@/types/leave-management';
 import cn from '@/utils/cn';
-import { dateUtil } from '@/utils/date';
 import { Edit, Trash } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import Container from '../layouts/container';
 import EntitiesNotFound from '../shared/entities-not-found';
 import AddEditLeaveBalanceForm from './component/add-edit-leavebalance-form';
-import LeaveBalanceDetail from './component/leave-balance-detail';
-import YearsPickerCustom from '@/components/common/year-picker-custom/years';
 import DeleteLeaveBalance from './component/delete-leave-balance';
+import LeaveBalanceDetail from './component/leave-balance-detail';
 
 const AdminLeaveBalance = () => {
   const [requestLoading, setRequestLoading] = useState<boolean>(false);
@@ -38,7 +37,7 @@ const AdminLeaveBalance = () => {
     entities: items,
     pageNo,
     pageSize,
-    filters,
+    filters, 
     setFilters,
     setEntities,
     totalRecords,
@@ -101,7 +100,7 @@ const AdminLeaveBalance = () => {
     }
   };
   const onYearChange = (value?: number) => {
-    handleFilterChange('year', value);
+    setFilters({ ...filters, 'year': value === undefined ? '' : value });
   };
 
   const fetchLeaveType = async () => {
@@ -181,14 +180,14 @@ const AdminLeaveBalance = () => {
               placeholder="Search..."
             />
             <FilterSelect
-              className="w-full"
+              className="w-full justify-between"
               placeholder="Filter"
               options={leaveTypeOptions}
               onChange={(value) => handleFilterChange('leaveTypeId', value)}
             />
             <YearsPickerCustom
               className="w-full justify-between"
-              initialState={filters?.year ?? new Date().getFullYear()}
+              initialState={filters?.year || new Date().getFullYear()}
               resetTrigger={() => onYearChange(undefined)}
               callback={(data) => onYearChange(data)}
             />

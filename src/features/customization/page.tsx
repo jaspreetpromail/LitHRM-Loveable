@@ -714,7 +714,7 @@ const Customization = () => {
               </div>
 
               <div className="flex h-full items-end justify-center">
-                <LoadingButton isLoading={loading} className="py-2 px-14 mt-20 font-bold hover:bg-primary">
+                <LoadingButton isLoading={loading} className="py-2 px-14 mt-20 font-bold">
                   Submit
                 </LoadingButton>
               </div>

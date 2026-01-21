@@ -39,13 +39,16 @@ const WeeklyWorkChart = () => {
 
   const fetch = async (id: string) => {
     try {
-       if (!hasPermission('attendances', 'employeeAttendance')) {
+      if (!hasPermission('attendances', 'employeeAttendance')) {
         return;
       }
       setLoading(true);
-      const response = await search<IWeeklyData>('attendances/employee', { query: { date: endDate } }, id);
-      if (response?.items) {
-        setEmployeeAttendance(response.items[0] ?? null);
+      const response = await get<IWeeklyData>('attendances/employee', {
+        serverPageInput: { query: { date: endDate } },
+        id: id,
+      });
+      if (response) {
+        setEmployeeAttendance(response);
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
