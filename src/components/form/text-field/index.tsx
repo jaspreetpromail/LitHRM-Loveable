@@ -40,12 +40,15 @@ type TextFieldProps<TFieldValues extends FieldValues, TFieldName extends FieldPa
   formClass?: string;
   isMandatory?: boolean;
   lettersOnly?: boolean;
+  alphaNumericOnly?: boolean;
   /**
    * Maximum length for number inputs.
    */
   maxLength?: number;
   max?: number;
   icon?: ReactElement;
+  prefix?: React.ReactNode;
+  suffix?: React.ReactNode;
 } & InputHTMLAttributes<HTMLInputElement>;
 
 /**
@@ -67,7 +70,10 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
   formClass,
   max,
   lettersOnly = false,
+  alphaNumericOnly = false,
   icon,
+  prefix,
+  suffix,
   ...rest
 }: TextFieldProps<TFieldValues, TFieldName>): JSX.Element => {
   /**
@@ -97,19 +103,25 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
     }
 
     if (lettersOnly && type === 'text') {
-    if (!/^[A-Za-z\s]*$/.test(newValue)) {
-      return;
+      if (!/^[A-Za-z\s]*$/.test(newValue)) {
+        return;
+      }
     }
-  }
 
-  if (type === 'text' && maxLength) {
-    if (newValue.length > maxLength) {
-      newValue = newValue.slice(0, maxLength);
+    if (alphaNumericOnly && type === 'text') {
+      if (!/^[a-zA-Z0-9]*$/.test(newValue)) {
+        return;
+      }
     }
-  }
 
-  fieldChange(type === 'number' ? (newValue ? parseFloat(newValue) : '') : newValue);
-};
+    if (type === 'text' && maxLength) {
+      if (newValue.length > maxLength) {
+        newValue = newValue.slice(0, maxLength);
+      }
+    }
+
+    fieldChange(type === 'number' ? (newValue ? parseFloat(newValue) : '') : newValue);
+  };
 
   return (
     <FormField
@@ -136,7 +148,12 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
               </div>
             )}
             {icon ? <>{icon}</> : ''}
-            <FormControl className="w-full">
+            {prefix && (
+              <div className="pr-2 text-muted-foreground text-xs whitespace-nowrap select-none">
+                {prefix}
+              </div>
+            )}
+            <FormControl className="flex-1">
               <Input
                 {...field}
                 type={type}
@@ -147,6 +164,11 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
                 {...rest}
               />
             </FormControl>
+            {suffix && (
+              <div className="pl-2 text-muted-foreground text-xs whitespace-nowrap select-none">
+                {suffix}
+              </div>
+            )}
           </div>
           <FormMessage />
         </FormItem>

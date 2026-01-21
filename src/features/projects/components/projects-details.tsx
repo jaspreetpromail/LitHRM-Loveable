@@ -387,7 +387,20 @@ const ProjectsDetails = () => {
                           >
                             <div className="flex gap-2 items-center justify-center">
                               {task?.dueDate && (
-                                <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                                <div
+                                  className={cn(
+                                    'w-4 h-4',
+                                    task?.dueDate && isPastDate(task.dueDate) ? 'bg-[#F75636]' : 'bg-[#B3B8BD]'
+                                  )}
+                                  style={{
+                                    maskImage: 'url("/images/sidebar-inactive/Calendar.svg")',
+                                    WebkitMaskImage: 'url("/images/sidebar-inactive/Calendar.svg")',
+                                    maskSize: 'contain',
+                                    WebkitMaskSize: 'contain',
+                                    maskRepeat: 'no-repeat',
+                                    WebkitMaskRepeat: 'no-repeat',
+                                  }}
+                                />
                               )}
                               <Typography
                                 variant="table"
@@ -398,10 +411,9 @@ const ProjectsDetails = () => {
                             </div>
                           </div>
                         </TableData>
-
                         {showActionColumn && (
                           <TableData className="p-2 pr-8 text-end">
-                          <DropdownMenu modal={false}>
+                            <DropdownMenu modal={false}>
                               <DropdownMenuTrigger className="focus:outline-none">
                                 <img src="/images/options.svg" className="w-5 h-5 pt-1" alt="" />
                               </DropdownMenuTrigger>
@@ -533,10 +545,10 @@ const ProjectsDetails = () => {
                 </Typography>
                 <div
                   className={`py-1 px-4 w-max  text-xs rounded-2xl font-medium ${project.status === 'Active'
-                      ? 'bg-green-100 text-green-500'
-                      : project.status === 'Inactive'
-                        ? 'bg-gray-200 text-gray-500'
-                        : 'bg-yellow-100 text-yellow-500'
+                    ? 'bg-green-100 text-green-500'
+                    : project.status === 'Inactive'
+                      ? 'bg-gray-200 text-gray-500'
+                      : 'bg-yellow-100 text-yellow-500'
                     }`}
                 >
                   {project.status}

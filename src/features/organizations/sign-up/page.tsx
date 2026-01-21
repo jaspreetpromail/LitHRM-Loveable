@@ -79,31 +79,31 @@ const SignUp = () => {
       toast.error(error instanceof Error ? error.message : String(error));
     }
   };
-  
+
   const API_URL = import.meta.env.VITE_API_URL;
 
   const getHostNameFromApiUrl = () => {
-  try {
-    const url = new URL(API_URL);
-    const hostParts = url.hostname.split('.'); 
+    try {
+      const url = new URL(API_URL);
+      const hostParts = url.hostname.split('.');
 
-    if (hostParts[0] === 'app') {
-      hostParts.shift();
+      if (hostParts[0] === 'app') {
+        hostParts.shift();
+      }
+
+      return hostParts[0];
+    } catch {
+      return '';
     }
+  };
 
-    return hostParts[0]; 
-  } catch {
-    return '';
-  }
-};
+  useEffect(() => {
+    const hostFromUrl = getHostNameFromApiUrl();
 
-useEffect(() => {
-  const hostFromUrl = getHostNameFromApiUrl();
-
-  if (hostFromUrl) {
-    form.setValue('hostName', hostFromUrl);
-  }
-}, [form]); 
+    if (hostFromUrl) {
+      form.setValue('hostName', hostFromUrl);
+    }
+  }, [form]);
 
 
   return (
@@ -119,7 +119,7 @@ useEffect(() => {
         </Typography>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="mt-10 bg-white space-y-4 rounded-lg ">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="mt-10 bg-white space-y-4 rounded-lg">
             <TextFields name="fullName" control={form.control} type="text" label="Full Name" placeholder="Full Name" />
             <TextFields
               name="companyName"
@@ -147,10 +147,12 @@ useEffect(() => {
                 placeholder="Enter Password"
               />
             </div>
+            <div className='flex items-center justify-center'>
+              <LoadingButton isLoading={form.formState.isSubmitting} className="py-2 px-8 text-white font-bold">
+                Sign up
+              </LoadingButton>
+            </div>
 
-            <LoadingButton isLoading={form.formState.isSubmitting} className="py-2 px-8 text-white font-bold">
-              Sign up
-            </LoadingButton>
           </form>
         </Form>
       </div>

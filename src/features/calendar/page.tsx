@@ -71,7 +71,7 @@ const Calendar = () => {
   };
 
   const onYearChange = (value?: number) => {
-    handleFilterChange('year', value);
+    setFilters({ ...filters, 'year': value === undefined ? '' : value });
   };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {

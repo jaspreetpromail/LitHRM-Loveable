@@ -291,7 +291,7 @@ const PaymentMethodTab = () => {
   return (
     <div>
       <div className="mb-6">
-        <Typography variant="h5" className="mt-4 font-medium">
+        <Typography variant="h5" className="font-medium">
           Payment Method
         </Typography>
         <Typography variant="body-small" className="text-muted-foreground">

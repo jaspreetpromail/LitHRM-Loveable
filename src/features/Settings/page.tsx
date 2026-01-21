@@ -9,6 +9,7 @@ import NotificationSettingTab from './component/notification-setting';
 import PaymentMethodTab from './component/payment-method';
 import Profile from './component/profile';
 import SecurityTab from './component/security';
+import CustomDomains from './component/custom-domains';
 
 const SettingsPage = () => {
   const { expanded } = useSidebarStore();
@@ -40,6 +41,12 @@ const SettingsPage = () => {
       label: 'Payment Method',
       darkIcon: '/images/payment-icon.svg',
       lightIcon: '/images/payment-light-icon.svg',
+      permission: null,
+    }] : []),
+    ...(user?.role?.code === 'ORGANIZATION' ? [{
+      label: 'Custom Domains',
+      darkIcon: '/images/ic_domain_dark.svg',
+      lightIcon: '/images/ic_domain_light.svg',
       permission: null,
     }] : []),
   ];
@@ -115,6 +122,7 @@ const SettingsPage = () => {
             {activeTab === 'Notifications' && <NotificationSettingTab />}
             {activeTab === 'Security' && <SecurityTab />}
             {activeTab === 'Payment Method' && <PaymentMethodTab />}
+            {activeTab === 'Custom Domains' && <CustomDomains />}
           </div>
         </div>
       </div>
