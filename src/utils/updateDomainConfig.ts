@@ -3,13 +3,12 @@ import path from 'path';
 
 export const updateDomainConfig = (hostName: string) => {
   try {
-    const envPath = path.resolve(process.cwd(), '.env.production');
+    const envPath = path.resolve(process.cwd(), '.env.staging');
     let envContent = fs.readFileSync(envPath, 'utf8');
     
-    // Update VITE_API_URL with new hostname
-    envContent = envContent.replace(
+   envContent = envContent.replace(
       /VITE_API_URL\s*=\s*https?:\/\/app\..+/,
-      `VITE_API_URL = https://${hostName}.intelhrm.com/`
+      `VITE_API_URL = https://${hostName}.bcoder.online/`
     );
     
     fs.writeFileSync(envPath, envContent);

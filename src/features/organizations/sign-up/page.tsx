@@ -65,13 +65,14 @@ const SignUp = () => {
   }, [companyNameValue, hostNameValue, form.setValue]);
 
   const onSubmit = async (payload: SignUpInput) => {
+
     try {
       const response = await create<SignUpInput, SignUpResponse>('/organizations/signUp', payload);
 
       if (response && response.authTokenId) {
         if (location.hostname !== 'localhost') {
           sessionStorage.setItem('hostName', payload.hostName);
-          if (import.meta.env.PROD) {
+           if (import.meta.env.SSR) {
             try {
               const { updateDomainConfig } = await import('@/utils/updateDomainConfig');
               updateDomainConfig(payload.hostName);
@@ -97,7 +98,6 @@ const SignUp = () => {
       if (hostParts[0] === 'app') {
         hostParts.shift();
       }
-
       return hostParts[0];
     } catch {
       return '';
