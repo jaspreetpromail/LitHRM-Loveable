@@ -71,8 +71,11 @@ const VerifyAccount = () => {
 
           if (freePlan) {
             await fetchSubscriptions(freePlan, response.organization.id);
-                updateBrowserHost(response?.organization?.hostName || '','dashboard')
-              
+            if (import.meta.env.PROD) {
+              updateBrowserHost(response?.organization?.hostName || '', 'login');
+            } else {
+              goToRoute(Paths.LOGIN, true)
+            }
             return;
           }
         } catch (error) {
@@ -112,6 +115,7 @@ const VerifyAccount = () => {
         planId: selectedPlan.id,
         billingPeriod: validity,
       });
+      goToRoute(Paths.LOGIN, true);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     } finally {
