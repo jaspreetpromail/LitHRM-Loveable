@@ -71,11 +71,8 @@ const VerifyAccount = () => {
 
           if (freePlan) {
             await fetchSubscriptions(freePlan, response.organization.id);
-              if (import.meta.env.PROD){
                 updateBrowserHost(response?.organization?.hostName || '','dashboard')
-              }else{
-                goToRoute(Paths.DASHBOARD,true)
-              }
+              
             return;
           }
         } catch (error) {
