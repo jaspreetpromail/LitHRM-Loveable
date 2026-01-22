@@ -10,6 +10,7 @@ import { useAuthStore } from '@/stores';
 import { AuthModel } from '@/types/auth';
 import { IOrganizationPlan } from '@/types/plans';
 import { ISubscription, PlanPurchaseRequest } from '@/types/subscription';
+import { updateBrowserHost } from '@/utils/updateDomainConfig';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -70,6 +71,11 @@ const VerifyAccount = () => {
 
           if (freePlan) {
             await fetchSubscriptions(freePlan, response.organization.id);
+              if (import.meta.env.PROD){
+                updateBrowserHost(response?.organization?.hostName || '','dashboard')
+              }else{
+                goToRoute(Paths.DASHBOARD,true)
+              }
             return;
           }
         } catch (error) {
@@ -109,7 +115,6 @@ const VerifyAccount = () => {
         planId: selectedPlan.id,
         billingPeriod: validity,
       });
-      goToRoute(Paths.LOGIN, true);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     } finally {

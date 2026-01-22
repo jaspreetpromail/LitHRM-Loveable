@@ -17,6 +17,7 @@ export interface Organization {
   employees?: number;
   fullName?: string;
   id?: string;
+  hostName?:string
 }
 
 export interface AuthModel {
