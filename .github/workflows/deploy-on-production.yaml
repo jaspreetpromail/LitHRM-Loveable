@@ -1,4 +1,4 @@
-name: Deploy React.js to Production Server
+name: Deploy ReactApp to Production Server
 
 on:
   push:
@@ -11,13 +11,13 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [v20.11.0]
+        node-version: [20.11.0]
 
     steps:
-      - name: Checkout Code
+      - name: 📥 Checkout Code
         uses: actions/checkout@v3
 
-      - name: Use Node.js ${{ matrix.node-version }}
+      - name: 🟢 Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v3
         with:
           node-version: ${{ matrix.node-version }}
@@ -28,6 +28,7 @@ jobs:
         env:
           cache-name: cache-node-modules
         with:
+          # caching node_modules
           path: node_modules
           key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ hashFiles('**/package-lock.json') }}
           restore-keys: |
@@ -37,33 +38,34 @@ jobs:
 
       - name: Install Dependencies
         if: steps.cache-nodemodules.outputs.cache-hit != 'true'
+        working-directory: ./
         run: |
           npm ci --legacy-peer-deps
 
       - name: Build
+        working-directory: ./
         run: |
           npm run build:production
-
-      - name: Set up SSH
-        run: |
-          echo "${{ secrets.AWS_LIVE_KEY }}" | base64 --decode > server_key.pem
-          chmod 400 server_key.pem
+      
+      - name: Install sshpass
+        run: sudo apt-get update && sudo apt-get install -y sshpass
 
       - name: Copy build on server
         env:
-          EC2_HOST: ${{ secrets.AWS_LIVE_HOST }}
-          EC2_USER: ${{ secrets.AWS_LIVE_USER }}
+          EC2_HOST: ${{ secrets.DEV_HOST }}
+          EC2_USER: ${{ secrets.DEV_USER }}
+          EC2_PASS: ${{ secrets.DEV_PASS }} 
         run: |
           # Upload build to a temporary directory on the server
-          rsync -avz --delete -e "ssh -i server_key.pem -o StrictHostKeyChecking=no" \
-            ./dist/ $EC2_USER@$EC2_HOST:/tmp/temp-bteam-react/
+          sshpass -p "$EC2_PASS" rsync -avz --delete -e "ssh -o StrictHostKeyChecking=no" \
+            ./dist/ $EC2_USER@$EC2_HOST:/tmp/temp-prod-lithrm/
 
           # Move files into the final deployment directory
-          ssh -i server_key.pem -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << 'EOF'
-            sudo mkdir -p /var/www/html/bteam/
-            sudo rm -rf /var/www/html/bteam/*
-            sudo rsync -av --delete /tmp/temp-bteam-react/ /var/www/html/bteam/
-            sudo chown -R www-data:www-data /var/www/html/bteam/
-            sudo chmod -R 755 /var/www/html/bteam/
-            rm -rf /tmp/temp-bteam-react/
+          sshpass -p "$EC2_PASS" ssh -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << 'EOF'
+            sudo mkdir -p /var/www/html/prod/lithrm-react/
+            sudo rm -rf /var/www/html/prod/lithrm-react/*
+            sudo rsync -av --delete /tmp/temp-prod-lithrm/ /var/www/html/prod/lithrm-react/
+            sudo chown -R www-data:www-data /var/www/html/prod/lithrm-react/
+            sudo chmod -R 755 /var/www/html/prod/lithrm-react/
+            rm -rf /tmp/temp-prod-lithrm/
           EOF
