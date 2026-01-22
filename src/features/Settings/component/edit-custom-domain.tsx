@@ -52,6 +52,16 @@ const EditCustomDomain: React.FC<EditCustomDomainProps> = ({ dialogKey, fetchAga
             }
             setLoading(true);
             await update<IUpdateDomain, IOrganizations>('organizations/update/domain', id, payload);
+            
+            if (import.meta.env.PROD) {
+                try {
+                    const { updateDomainConfig } = await import('@/utils/updateDomainConfig');
+                    updateDomainConfig(values.hostName);
+                } catch (error) {
+                    toast.error(error instanceof Error ? error.message : String(error));
+                }
+            }
+            
             onDialogChange(dialogKey, false);
             fetchAgain();
         } catch (error) {
@@ -62,13 +72,7 @@ const EditCustomDomain: React.FC<EditCustomDomainProps> = ({ dialogKey, fetchAga
     };
 
     const isProduction = import.meta.env.MODE === 'production';
-    let domainSuffix = 'bcoder.online';
-    
-    if (isProduction) {
-        const hostname = window.location.hostname;
-        const parts = hostname.split('.');
-        domainSuffix = parts.length > 2 ? parts.slice(1).join('.') : hostname;
-    }
+    const domainSuffix = isProduction ? 'IntelHRM.com' : 'bcoder.online';
 
     useEffect(() => {
         if (data) {
@@ -95,7 +99,7 @@ const EditCustomDomain: React.FC<EditCustomDomainProps> = ({ dialogKey, fetchAga
                                     prefix="https://"
                                     suffix={domainSuffix}
                                     alphaNumericOnly
-                                />
+                                /> 
                             </div>
                         </div>
                         <div className=" flex justify-center ml-1 gap-3 mt-4">
