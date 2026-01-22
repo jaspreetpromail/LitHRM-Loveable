@@ -53,7 +53,7 @@ const EditCustomDomain: React.FC<EditCustomDomainProps> = ({ dialogKey, fetchAga
             setLoading(true);
             await update<IUpdateDomain, IOrganizations>('organizations/update/domain', id, payload);
             
-            if (import.meta.env.PROD) {
+            if (import.meta.env.SSR) {
                 try {
                     const { updateDomainConfig } = await import('@/utils/updateDomainConfig');
                     updateDomainConfig(values.hostName);
