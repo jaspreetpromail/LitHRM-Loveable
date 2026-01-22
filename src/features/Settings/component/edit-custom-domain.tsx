@@ -62,7 +62,13 @@ const EditCustomDomain: React.FC<EditCustomDomainProps> = ({ dialogKey, fetchAga
     };
 
     const isProduction = import.meta.env.MODE === 'production';
-    const domainSuffix = isProduction ? 'IntelHRM.com' : 'bcoder.online';
+    let domainSuffix = 'bcoder.online';
+    
+    if (isProduction) {
+        const hostname = window.location.hostname;
+        const parts = hostname.split('.');
+        domainSuffix = parts.length > 2 ? parts.slice(1).join('.') : hostname;
+    }
 
     useEffect(() => {
         if (data) {
