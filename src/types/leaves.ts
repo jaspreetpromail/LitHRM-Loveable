@@ -2,6 +2,7 @@ export interface ILeave {
   id: string;
   fromDate: string; 
   toDate: string;
+  dayType: string;
   leaveDaysCount: number;
     imgUrl: string;
      fullName: string;
