@@ -70,17 +70,6 @@ const SignUp = () => {
       const response = await create<SignUpInput, SignUpResponse>('/organizations/signUp', payload);
 
       if (response && response.authTokenId) {
-        if (location.hostname !== 'localhost') {
-          sessionStorage.setItem('hostName', payload.hostName);
-           if (import.meta.env.SSR) {
-            try {
-              const { updateDomainConfig } = await import('@/utils/updateDomainConfig');
-              updateDomainConfig(payload.hostName);
-            } catch (error) {
-              toast.error(error instanceof Error ? error.message : String(error));
-            }
-          }
-        }
         goToRouteWithQueryParams(Paths.VERIFY_ACCOUNT, { authTokenId: response.authTokenId }, true);
       }
     } catch (error) {

@@ -6,6 +6,7 @@ import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IOrganizations } from '@/types/organization';
+import { updateBrowserHost } from '@/utils/updateDomainConfig';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { DialogTitle } from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
@@ -53,10 +54,9 @@ const EditCustomDomain: React.FC<EditCustomDomainProps> = ({ dialogKey, fetchAga
             setLoading(true);
             await update<IUpdateDomain, IOrganizations>('organizations/update/domain', id, payload);
             
-            if (import.meta.env.SSR) {
+            if (import.meta.env.PROD) {
                 try {
-                    const { updateDomainConfig } = await import('@/utils/updateDomainConfig');
-                    updateDomainConfig(values.hostName);
+                    updateBrowserHost(values.hostName,'settings');
                 } catch (error) {
                     toast.error(error instanceof Error ? error.message : String(error));
                 }
@@ -99,7 +99,7 @@ const EditCustomDomain: React.FC<EditCustomDomainProps> = ({ dialogKey, fetchAga
                                     prefix="https://"
                                     suffix={domainSuffix}
                                     alphaNumericOnly
-                                /> 
+                                />
                             </div>
                         </div>
                         <div className=" flex justify-center ml-1 gap-3 mt-4">
