@@ -58,7 +58,7 @@ const CustomDomains = () => {
           <Table className={cn('w-full hxl:w-full', loading && 'w-full', organization === null && 'w-full')}>
             <TableHead>
               <TableRow className="text-xs border-b h-12">
-                <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">Domain Name</TableHeader>
+                <TableHeader className="pl-8 min-w-32 sticky left-0 bg-white">Domain Name</TableHeader>
                 <TableHeader className="min-w-32">Status</TableHeader>
                 <TableHeader className="min-w-32 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>
               </TableRow>

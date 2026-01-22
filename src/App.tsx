@@ -9,7 +9,7 @@ function App() {
   return (
     <ReactErrorBoundry fallbackRender={fallbackRender}>
       <HelmetProvider>
-         {/* <DomainVerification>  */}
+         <DomainVerification> 
           <Routing />
           <Toaster
             toastOptions={{
@@ -18,7 +18,7 @@ function App() {
               style: { fontSize: '13px', fontWeight: 'normal' },
             }}
           />
-         {/* </DomainVerification>  */}
+         </DomainVerification> 
       </HelmetProvider>
     </ReactErrorBoundry>
   );

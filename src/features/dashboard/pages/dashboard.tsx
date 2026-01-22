@@ -181,10 +181,10 @@ const Dashboard = () => {
                           </div>
                         </TableData>
                         <TableData className="text-[#4A4949] text-xs">
-                          <div className="flex gap-2">
+                          <div className="flex gap-1">
                             <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
                             <Typography variant="table" className="text-xs text-[#4a4949] w-max">
-                              {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
+                              {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')} ({leave?.dates?.[0]?.dayType || '--'})
                             </Typography>
                           </div>
                         </TableData>
@@ -267,12 +267,12 @@ const Dashboard = () => {
                           </div>
                         </TableData>
                         <TableData className="text-[#4A4949] text-xs">
-                          <div className="flex gap-2">
-                            <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                            <Typography variant="table" className="text-xs text-[#4a4949] w-max">
-                              {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')}
-                            </Typography>
-                          </div>
+                            <div className='flex gap-1'>
+                              <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                              <Typography variant="table" className="text-xs text-[#4a4949] w-max">
+                                {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')} ({leave?.dates?.[0]?.dayType || '--'})
+                              </Typography>
+                            </div>
                         </TableData>
                         <TableData className="text-[#4A4949] text-xs">
                           <div className="flex gap-3">
@@ -281,10 +281,10 @@ const Dashboard = () => {
                               className="text-xs px-2 text-white rounded-md flex gap-1 items-center capitalize w-max py-1 bg-primary"
                             >
                               <Info size={14} />
-                              {leave?.status || 'N/A'}
+                              {leave?.status || '--'}
                             </Typography>
                             {user?.role?.code !== 'EMPLOYEE' && (
-                          <DropdownMenu modal={false}>
+                              <DropdownMenu modal={false}>
                                 <DropdownMenuTrigger className="focus:outline-none">
                                   <img src="/images/options.svg" className="w-5 h-5" alt="" />
                                 </DropdownMenuTrigger>
