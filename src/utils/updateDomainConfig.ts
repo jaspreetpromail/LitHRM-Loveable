@@ -1,21 +1,14 @@
-import fs from 'fs';
-import path from 'path';
+export const updateBrowserHost = (newSubdomain: string, pathname: string) => {
+  if (import.meta.env.MODE !== 'production') return;
 
-export const updateDomainConfig = (hostName: string) => {
-  try {
-    const envPath = path.resolve(process.cwd(), '.env.production');
-    let envContent = fs.readFileSync(envPath, 'utf8');
-    
-    // Update VITE_API_URL with new hostname
-    envContent = envContent.replace(
-      /VITE_API_URL\s*=\s*https?:\/\/app\..+/,
-      `VITE_API_URL = https://${hostName}.intelhrm.com/`
-    );
-    
-    fs.writeFileSync(envPath, envContent);
-    return true;
-  } catch (error) {
-    console.error('Error updating domain config:', error);
-    return false;
-  }
+  const { protocol, hostname } = window.location;
+
+  const hostParts = hostname.split('.');
+
+  hostParts[0] = newSubdomain;
+
+  const newHost = hostParts.join('.');
+
+  window.location.replace(`${protocol}//${newHost}/${pathname}`);
 };
+

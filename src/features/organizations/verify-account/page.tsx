@@ -10,6 +10,7 @@ import { useAuthStore } from '@/stores';
 import { AuthModel } from '@/types/auth';
 import { IOrganizationPlan } from '@/types/plans';
 import { ISubscription, PlanPurchaseRequest } from '@/types/subscription';
+import { updateBrowserHost } from '@/utils/updateDomainConfig';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -66,10 +67,15 @@ const VerifyAccount = () => {
             query: { organization: response.organization.id },
           });
           const plans = plansResponse?.items as unknown as IOrganizationPlan[];
-          const freePlan = plans?.find((p) => p.isFree);
+          const freePlan = plans?.find((p) => p.isFree); 
 
           if (freePlan) {
             await fetchSubscriptions(freePlan, response.organization.id);
+            if (import.meta.env.MODE === 'production' && response?.organization?.hostName) {
+              updateBrowserHost(response.organization.hostName, 'login');
+            } else {
+              goToRoute(Paths.LOGIN, true);
+            }
             return;
           }
         } catch (error) {

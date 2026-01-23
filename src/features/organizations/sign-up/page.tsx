@@ -65,21 +65,11 @@ const SignUp = () => {
   }, [companyNameValue, hostNameValue, form.setValue]);
 
   const onSubmit = async (payload: SignUpInput) => {
+
     try {
       const response = await create<SignUpInput, SignUpResponse>('/organizations/signUp', payload);
 
       if (response && response.authTokenId) {
-        if (location.hostname !== 'localhost') {
-          sessionStorage.setItem('hostName', payload.hostName);
-          if (import.meta.env.PROD) {
-            try {
-              const { updateDomainConfig } = await import('@/utils/updateDomainConfig');
-              updateDomainConfig(payload.hostName);
-            } catch (error) {
-              toast.error(error instanceof Error ? error.message : String(error));
-            }
-          }
-        }
         goToRouteWithQueryParams(Paths.VERIFY_ACCOUNT, { authTokenId: response.authTokenId }, true);
       }
     } catch (error) {
@@ -97,7 +87,6 @@ const SignUp = () => {
       if (hostParts[0] === 'app') {
         hostParts.shift();
       }
-
       return hostParts[0];
     } catch {
       return '';
