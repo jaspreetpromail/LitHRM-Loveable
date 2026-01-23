@@ -1,0 +1,1 @@
+import{j as e,ab as s}from"./index-cb04c44c.js";const r=()=>e.jsx("div",{className:"flex items-center justify-center h-full w-full",children:e.jsx(s,{className:"animate-spin text-primary",size:50})});export{r as L};

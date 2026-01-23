@@ -1,0 +1,1 @@
+import{j as e,i as r}from"./index-cb04c44c.js";const s=84,n=({children:t,className:a,pagination:l=!1})=>{const o=l?s+40:s;return e.jsx("div",{className:"no-scrollbar w-full overflow-auto",style:{height:`calc(100dvh - ${o}px)`},children:e.jsx("div",{className:r("relative mb-10 h-max w-full rounded-xl border   bg-white",a),children:t})})};export{n as C};
