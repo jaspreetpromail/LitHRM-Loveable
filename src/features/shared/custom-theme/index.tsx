@@ -228,7 +228,11 @@ export function SetCustomTheme({ organization }: { organization: string }) {
         loginPageLogo: defaults.loginPageLogo || '',
         favicon: defaults.favicon,
       });
-    } else if (user?.organization?.id && location.pathname !== Paths.ORGANIZATION_SIGNUP) {
+    } else if (
+      user?.organization?.id &&
+      location.pathname !== Paths.ORGANIZATION_SIGNUP &&
+      location.pathname !== Paths.VERIFY_ACCOUNT
+    ) {
       fetchThemeCustomization();
     } else {
       const hasStoredTheme = applyStoredTheme();
