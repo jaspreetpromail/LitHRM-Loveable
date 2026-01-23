@@ -1,16 +1,20 @@
 import { Typography } from '@/components/common/typography';
+import { Paths } from '@/constants';
 import { search } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IPermission } from '@/types/permissions';
 import { Loader2, ShieldCheck } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useLocation } from 'react-router-dom';
 
 const PermissionsVerification = () => {
   const { setPermissions } = useUserPermissionsStore();
   const { isAuthenticated } = useAuthStore();
   const [loading, setLoading] = useState(false);
+  const location = useLocation();
+  const fetchedRef = useRef(false);
 
   const fetchPermissions = async (redirectRoute?: string) => {
     try {
@@ -35,14 +39,20 @@ const PermissionsVerification = () => {
   };
 
   useEffect(() => {
-    if (isAuthenticated) {
-      fetchPermissions();
+    if (!isAuthenticated) {
+      fetchedRef.current = false;
+      return;
     }
-  }, [isAuthenticated]);
+
+    if (isAuthenticated && location.pathname !== Paths.ORGANIZATION_SIGNUP && !fetchedRef.current) {
+      fetchPermissions();
+      fetchedRef.current = true;
+    }
+  }, [isAuthenticated, location.pathname]);
 
   if (loading) return <CheckingPermissions />;
 
-   
+  return null;
 };
 
 const CheckingPermissions = () => {
