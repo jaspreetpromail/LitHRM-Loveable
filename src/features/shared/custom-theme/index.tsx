@@ -1,7 +1,9 @@
 import React, { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useThemeStore } from '@/stores/theme';
 import { get } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
+import { Paths } from '@/constants';
 import toast from 'react-hot-toast';
 
 interface BrandingConfig {
@@ -40,6 +42,7 @@ const defaults = {
 export function SetCustomTheme({ organization }: { organization: string }) {
   const { updateTheme } = useThemeStore();
   const { user } = useAuthStore();
+  const location = useLocation();
   const updateGlobalStyles = (settings: BrandingConfig) => {
     const {
       primaryColor,
@@ -225,7 +228,7 @@ export function SetCustomTheme({ organization }: { organization: string }) {
         loginPageLogo: defaults.loginPageLogo || '',
         favicon: defaults.favicon,
       });
-    } else if (user?.organization?.id) {
+    } else if (user?.organization?.id && location.pathname !== Paths.ORGANIZATION_SIGNUP) {
       fetchThemeCustomization();
     } else {
       const hasStoredTheme = applyStoredTheme();
@@ -235,7 +238,7 @@ export function SetCustomTheme({ organization }: { organization: string }) {
         updateTheme(defaults);
       }
     }
-  }, [user]);
+  }, [user, location.pathname]);
 
   return null;
 }
