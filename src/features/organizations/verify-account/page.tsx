@@ -67,7 +67,7 @@ const VerifyAccount = () => {
             query: { organization: response.organization.id },
           });
           const plans = plansResponse?.items as unknown as IOrganizationPlan[];
-          const freePlan = plans?.find((p) => p.isFree);
+          const freePlan = plans?.find((p) => p.isFree); 
 
           if (freePlan) {
             await fetchSubscriptions(freePlan, response.organization.id);
