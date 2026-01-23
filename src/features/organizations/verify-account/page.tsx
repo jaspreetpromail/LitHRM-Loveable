@@ -76,6 +76,7 @@ const VerifyAccount = () => {
             } else {
               goToRoute(Paths.DASHBOARD, true);
             }
+            login(response);
             return;
           }
         } catch (error) {
