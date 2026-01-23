@@ -74,7 +74,7 @@ const VerifyAccount = () => {
             if (import.meta.env.MODE === 'production' && response?.organization?.hostName) {
               updateBrowserHost(response.organization.hostName, 'dashboard');
             } else {
-              goToRoute(Paths.LOGIN, true);
+              goToRoute(Paths.DASHBOARD, true);
             }
             return;
           }
