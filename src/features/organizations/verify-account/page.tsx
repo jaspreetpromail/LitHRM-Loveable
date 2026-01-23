@@ -71,10 +71,11 @@ const VerifyAccount = () => {
 
           if (freePlan) {
             await fetchSubscriptions(freePlan, response.organization.id);
+            goToRoute(Paths.DASHBOARD, true);
             if (import.meta.env.MODE === 'production' && response?.organization?.hostName) {
               updateBrowserHost(response.organization.hostName, 'dashboard');
             } else {
-              goToRoute(Paths.DASHBOARD, true); 
+              goToRoute(Paths.DASHBOARD, true);
             }
             return;
           }
@@ -115,7 +116,6 @@ const VerifyAccount = () => {
         planId: selectedPlan.id,
         billingPeriod: validity,
       });
-      // goToRoute(Paths.LOGIN, true);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     } finally {
