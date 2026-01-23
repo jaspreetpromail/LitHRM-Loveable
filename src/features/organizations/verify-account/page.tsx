@@ -60,7 +60,7 @@ const VerifyAccount = () => {
         activationCode: values.otp,
       });
       login(response);
-
+ 
       if (response?.organization?.id) {
         try {
           const plansResponse = await search<IOrganizationPlan[]>('/plans', {
