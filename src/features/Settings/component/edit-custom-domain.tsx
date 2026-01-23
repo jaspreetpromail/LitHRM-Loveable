@@ -53,15 +53,15 @@ const EditCustomDomain: React.FC<EditCustomDomainProps> = ({ dialogKey, fetchAga
             }
             setLoading(true);
             await update<IUpdateDomain, IOrganizations>('organizations/update/domain', id, payload);
-            
-            if (import.meta.env.PROD) {
+
+            if (import.meta.env.MODE === 'production') {
                 try {
-                    updateBrowserHost(values.hostName,'settings');
+                    updateBrowserHost(values.hostName, 'settings');
                 } catch (error) {
                     toast.error(error instanceof Error ? error.message : String(error));
                 }
             }
-            
+
             onDialogChange(dialogKey, false);
             fetchAgain();
         } catch (error) {

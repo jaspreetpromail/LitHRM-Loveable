@@ -60,7 +60,7 @@ const VerifyAccount = () => {
         activationCode: values.otp,
       });
       login(response);
- 
+
       if (response?.organization?.id) {
         try {
           const plansResponse = await search<IOrganizationPlan[]>('/plans', {
@@ -71,7 +71,7 @@ const VerifyAccount = () => {
 
           if (freePlan) {
             await fetchSubscriptions(freePlan, response.organization.id);
-            if (import.meta.env.PROD && response?.organization?.hostName) {
+            if (import.meta.env.MODE === 'production' && response?.organization?.hostName) {
               updateBrowserHost(response.organization.hostName, 'login');
             } else {
               goToRoute(Paths.LOGIN, true);
