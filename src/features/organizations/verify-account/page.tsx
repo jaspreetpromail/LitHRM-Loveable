@@ -36,7 +36,6 @@ const VerifyAccount = () => {
   const [validity, setValidity] = useState<'monthly' | 'yearly'>('monthly');
   const { user } = useAuthStore();
 
-
   const {
     setValue,
     watch,
@@ -71,12 +70,12 @@ const VerifyAccount = () => {
 
           if (freePlan) {
             await fetchSubscriptions(freePlan, response.organization.id);
-            if (import.meta.env.MODE === 'production' && response?.organization?.hostName) {
+            login(response);
+            if (import.meta.env.MODE === 'production' && response?.organization?.hostName && shouldRedirectToSubdomain) {
               updateBrowserHost(response.organization.hostName, 'dashboard');
             } else {
               goToRoute(Paths.DASHBOARD, true);
             }
-            login(response);
             return;
           }
         } catch (error) {
