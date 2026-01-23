@@ -1,0 +1,265 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IntelHRM - Modern HR Management Solution</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://unpkg.com/lucide@latest/font/lucide.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen font-['Inter',sans-serif] text-slate-900">
+  <header class="relative overflow-hidden px-4 py-6 sm:px-8">
+    <div class="mx-auto rounded w-full max-w-[1600px]">
+      <div class="relative mb-12 flex items-center justify-center">
+        <div class="flex w-full flex-col gap-4 rounded-lg sm:rounded-sm md:rounded-full bg-white/90 p-2 pl-6 border shadow-lg backdrop-blur-sm lg:flex-row lg:items-center lg:justify-between">
+          <div class="text-center text-lg py-4 font-semibold text-slate-900 lg:text-left">IntelHRM</div>
+          <nav class="flex flex-col items-center justify-center gap-4 text-sm text-slate-500 sm:flex-row sm:gap-8 lg:flex-row lg:items-center lg:justify-between">
+            <a href="#home" class="rounded-full px-4 py-4 font-mediul m text-slate-900 shadow-sm ring-1 ring-slate-100">Home</a>
+            <a href="#hiring" class="rounded-full px-4 py-4 transition hover:text-slate-900">Hiring</a>
+            <a href="#people" class="rounded-full px-4 py-4 transition hover:text-slate-900">People</a>
+            <a href="#salary" class="rounded-full px-4 py-4 transition hover:text-slate-900">Salary</a>
+            <a href="#calendar" class="rounded-full px-4 py-4 transition hover:text-slate-900">Calendar</a>
+          </nav>
+          <a href="/organization/signup" class="mx-auto inline-flex items-center justify-center rounded-full bg-orange-500 px-8 py-4 text-sm font-semibold text-white shadow-md transition hover:bg-orange-600 lg:mx-0">Sign Up</a>
+        </div>
+      </div>
+    </div>
+    
+     <div class="grid items-center justify-center gap-10 text-center pt-20">
+        <div class="mx-auto flex max-w-[1600px] flex-col items-center justify-center gap-6 text-center space-y-4">
+          <h1 class="w-full text-4xl leading-tight text-slate-900 sm:text-5xl lg:text-6xl xl:text-7xl">
+            Revolutionize HR Workflows with Intelligence Automation
+          </h1>
+          <p class="text-base max-w-4xl text-slate-500 sm:text-lg">
+            Automate repetitive HR tasks, boost productivity, enhance decision-making, and streamline processes with powerful AI tools.
+          </p>
+           <button class="rounded-full bg-orange-500 px-6 py-4 text-lg text-white shadow-md transition hover:bg-orange-600">
+            Request a Demo
+          </button>
+          <div class="w-full max-w-[1400px] max-h-[950px] rounded-3xl border border-slate-200 bg-white/80 p-3 shadow-xl">
+            <div class="overflow-hidden rounded-2xl max-h-[850px] border border-slate-100">
+              <img src="https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?auto=format&fit=crop&w=1200&q=80" alt="HR analytics dashboard mockup on a tablet" loading="lazy" class="h-full w-full object-cover" />
+            </div>
+          </div>
+        </div>
+      </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-[1500px] px-4 py-16 sm:px-6 lg:px-8 pt-24">
+    <section class="text-left">
+        <div class="text-left items-left space-y-6 flex flex-col max-w-2xl">
+      <p class="mt-4 max-w-2xl text-base text-slate-500 sm:text-lg">WHY CHOOSE US</p>
+      <h2 class="text-3xl text-slate-900 sm:text-4xl lg:text-6xl">Why Smart Companies Choose IntelHRM</h2>
+       <p class="text-base max-w-4xl text-slate-500 sm:text-lg">
+         IntelHRM simplifies HR with AI-powered tools that boost efficiency, accuracy, and employee satisfaction-effortlessly.
+          </p>
+          </div>
+      <div class="mt-10 grid w-full max-w-[1500px] gap-8 sm:grid-cols-2 xl:grid-cols-3 mx-auto">
+        <article class="rounded-2xl border border-slate-100 bg-white p-8 text-left shadow-sm">
+          <div class="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-100 text-orange-500">
+            <i data-lucide="users"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-slate-900">Employees</h3>
+          <p class="mt-2 text-sm text-slate-500">AI quickly finds top candidates based on skills and fit.</p>
+        </article>
+        <article class="rounded-2xl border border-slate-100 bg-white p-6 text-left shadow-sm">
+          <div class="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-blue-500">
+            <i data-lucide="clock"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-slate-900">Attendance</h3>
+          <p class="mt-2 text-sm text-slate-500">Streamline onboarding, payroll, and more—no manual work needed.</p>
+        </article>
+        <article class="rounded-2xl border border-slate-100 bg-white p-6 text-left shadow-sm">
+          <div class="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-500">
+            <i data-lucide="list-checks"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-slate-900">Leave List</h3>
+          <p class="mt-2 text-sm text-slate-500">Real-time analytics on productivity, satisfaction, and HR efficiency.</p>
+        </article>
+        <article class="rounded-2xl border border-slate-100 bg-white p-6 text-left shadow-sm">
+          <div class="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-100 text-violet-500">
+            <i data-lucide="layers"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-slate-900">Leave Types</h3>
+          <p class="mt-2 text-sm text-slate-500">Real-time analytics on productivity, satisfaction, and HR efficiency.</p>
+        </article>
+        <article class="rounded-2xl border border-slate-100 bg-white p-6 text-left shadow-sm">
+          <div class="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-pink-100 text-pink-500">
+            <i data-lucide="wallet"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-slate-900">Leave Balance</h3>
+          <p class="mt-2 text-sm text-slate-500">Real-time analytics on productivity, satisfaction, and HR efficiency.</p>
+        </article>
+        <article class="rounded-2xl border border-slate-100 bg-white p-6 text-left shadow-sm">
+          <div class="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-red-100 text-red-500">
+            <i data-lucide="scale"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-slate-900">Leave Rules</h3>
+          <p class="mt-2 text-sm text-slate-500">Real-time analytics on productivity, satisfaction, and HR efficiency.</p>
+        </article>
+        <article class="rounded-2xl border border-slate-100 bg-white p-6 text-left shadow-sm">
+          <div class="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-yellow-100 text-yellow-500">
+            <i data-lucide="star"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-slate-900">Rating</h3>
+          <p class="mt-2 text-sm text-slate-500">Real-time analytics on productivity, satisfaction, and HR efficiency.</p>
+        </article>
+        <article class="rounded-2xl border border-slate-100 bg-white p-6 text-left shadow-sm">
+          <div class="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-green-100 text-green-500">
+            <i data-lucide="banknote"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-slate-900">Salary</h3>
+          <p class="mt-2 text-sm text-slate-500">Real-time analytics on productivity, satisfaction, and HR efficiency.</p>
+        </article>
+        <article class="rounded-2xl border border-slate-100 bg-white p-6 text-left shadow-sm">
+          <div class="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-100 text-gray-500">
+            <i data-lucide="shield-check"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-slate-900">Policies</h3>
+          <p class="mt-2 text-sm text-slate-500">Real-time analytics on productivity, satisfaction, and HR efficiency.</p>
+        </article>
+      </div>
+   
+    </section>
+
+    <section class="mt-24 flex flex-col items-center text-center px-4 sm:px-6 space-y-6">
+            <p class="mt-4 max-w-4xl text-base text-slate-500 sm:text-lg">PRICING PLAN</p>
+            <h2 class="mt-3 text-4xl max-w-4xl text-slate-900 sm:text-4xl lg:text-6xl">Affordable Pricing Plans For Every Business Size</h2>
+            <p class="mt-4 max-w-2xl text-base text-slate-500 sm:text-lg">
+              We offer tailored plans to fit businesses of all sizes. Whether you are just starting or scaling, we have you covered.
+            </p>
+      <div class="pt-8 grid w-full max-w-[1500px] gap-10 lg:grid-cols-2">
+        <article class="rounded-[36px] w-full max-w-[650px] border border-slate-100 bg-white/90 p-10 text-left shadow-lg">
+          <span class="inline-flex items-center rounded-full bg-orange-500 hover:bg-orange-600 px-4 py-3 text-sm font-semibold text-white">Basic Plan</span>
+          <h3 class="mt-6 text-2xl font-semibold text-slate-900">Activity Scheduling Simplified</h3>
+          <p class="mt-3 text-sm text-slate-500">Streamline scheduling and time tracking with core features for small businesses or startups.</p>
+          <p class="mt-6 text-sm font-semibold text-slate-500">What’s Included:</p>
+          <ul class="mt-4 space-y-3 text-sm text-slate-600">
+            <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Simple Task Scheduling</li>
+            <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Efficient Time Tracking</li>
+            <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Instant Real-Time Notifications</li>
+            <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Easy Task Assignment</li>
+            <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Comprehensive Basic Reporting</li>
+          </ul>
+          <div class="mt-8 flex items-center justify-between">
+            <div>
+              <p class="text-3xl font-bold text-slate-900">$1.299<span class="text-base font-medium text-slate-500">/Month</span></p>
+            </div>
+            <button class="rounded-full border border-slate-200 px-6 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange-400 hover:text-orange-500">
+              Choose Plan
+            </button>
+          </div>
+        </article> 
+        <article class="rounded-[36px] max-w-[700px] border border-slate-100 bg-white/90 p-10 text-left shadow-lg">
+          <span class="inline-flex items-center rounded-full bg-orange-500 hover:bg-orange-600 px-4 py-3 text-sm font-semibold text-white">Professional Plan</span>
+          <h3 class="mt-6 text-2xl font-semibold text-slate-900">Complete HR Management Solutions</h3>
+          <p class="mt-3 text-sm text-slate-500">Unlock advanced features like custom reporting, team collaboration, seamless integrations, and automated workflows.</p>
+          <p class="mt-6 text-sm font-semibold text-slate-500">What’s Included:</p>
+          <div class="mt-4 grid gap-4 text-sm text-slate-600 lg:grid-cols-2">
+            <ul class="space-y-3">
+              <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Advanced Reporting Tools</li>
+              <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Team Collaboration Features</li>
+              <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Seamless App Integrations</li>
+              <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Custom Workflow Automation</li>
+            </ul>
+            <ul class="space-y-3">
+              <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Priority Customer Support</li>
+              <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Real-Time Analytics Dashboard</li>
+              <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Scalable Team Management</li>
+              <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Advanced Task Assignment</li>
+            </ul>
+          </div>
+          <div class="mt-8 flex flex-col gap-4 rounded-2xl bg-orange-50 p-6 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-3xl font-bold text-orange-500">$2.899<span class="text-base font-medium text-slate-500">/Month</span></p>
+            <button class="rounded-full bg-orange-500 px-6 py-2 text-sm font-semibold text-white shadow-md transition hover:bg-orange-600">
+              Choose Plan
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+        <section class="mt-24 flex flex-col items-left text-left px-4 sm:px-6 space-y-6">
+          <div class="flex flex-col lg:flex-row gap-20">
+          <div class="overflow-hidden rounded-2xl border border-slate-100">
+              <img src="https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?auto=format&fit=crop&w=1200&q=80" alt="HR analytics dashboard mockup on a tablet" loading="lazy" class="h-full w-full object-cover" />
+          </div>
+          <div>
+           <p class="mt-4 max-w-2xl text-base text-slate-500 sm:text-lg">FUTURE OF HR MANAGEMENT</p>
+           <h2 class="mt-3 text-4xl max-w-7xl text-slate-900 sm:text-4xl lg:text-6xl">Ready to simplify your HR operations with the power of AI?</h2>
+           <p class="mt-4 max-w-2xl text-base text-slate-500 sm:text-lg">Let our intelligent system help you hire faster, track performance smarter, and manage your team effortlessly.</p>
+           <button class="rounded-full bg-orange-500 mt-4 px-6 py-4 text-lg text-white shadow-md transition hover:bg-orange-600">
+              Start Your Free Trail Today
+            </button>
+           </div>
+           </div>
+        </section>
+     </main>
+
+  <footer class="mt-24 px-4 py-16 sm:px-8">
+    <div class="mx-auto flex flex-col md:flex-row w-full gap-48 text-left">
+        <div>
+      <div class="space-y-4">
+        <p class="text-5xl font-bold text-slate-900">IntelHRM</p>
+        <p class="text-sm text-slate-500 max-w-sm">
+          Simplify HR workflows, improve team performance, and make data-driven decisions with IntelHRM.
+        </p>
+      </div>
+      <div class="mx-auto mt-28 max-w-[1400px] border-t border-slate-200 pt-6 text-left text-xs text-slate-500">
+      2025 IntelHRM. All rights reserved.
+    </div>
+    </div>
+      <div class="grid w-full text-left md:grid-cols-2 lg:grid-cols-3 gap-10 ">
+      <div class="space-y-3">
+        <p class="text-sm font-semibold uppercase tracking-wide text-slate-400">Company</p>
+        <ul class="space-y-2 text-sm text-slate-600">
+          <li><a href="#" class="hover:text-slate-900">About Us</a></li>
+          <li><a href="#" class="hover:text-slate-900">Careers</a></li>
+          <li><a href="#" class="hover:text-slate-900">Blog</a></li>
+        </ul>
+      </div>
+      <div class="space-y-3">
+        <p class="text-sm font-semibold uppercase tracking-wide text-slate-400">Product</p>
+        <ul class="space-y-2 text-sm text-slate-600">
+          <li><a href="#" class="hover:text-slate-900">AI for HR</a></li>
+          <li><a href="#" class="hover:text-slate-900">Recruitment Tools</a></li>
+          <li><a href="#" class="hover:text-slate-900">Performance Management</a></li>
+        </ul>
+      </div>
+      <div class="space-y-3">
+        <p class="text-sm font-semibold uppercase tracking-wide text-slate-400">Resources</p>
+        <ul class="space-y-2 text-sm text-slate-600">
+          <li><a href="#" class="hover:text-slate-900">Documentation</a></li>
+          <li><a href="#" class="hover:text-slate-900">Case Studies</a></li>
+          <li><a href="#" class="hover:text-slate-900">Community</a></li>
+        </ul>
+      </div>
+      <div class="space-y-3">
+        <p class="text-sm font-semibold uppercase tracking-wide text-slate-400">Legal</p>
+        <ul class="space-y-2 text-sm text-slate-600">
+          <li><a href="#" class="hover:text-slate-900">Terms of Service</a></li>
+          <li><a href="#" class="hover:text-slate-900">Data Protection</a></li>
+          <li><a href="#" class="hover:text-slate-900">Cookie Policy</a></li>
+        </ul>
+      </div>
+      <div class="space-y-3">
+        <p class="text-sm font-semibold uppercase tracking-wide text-slate-400">Connect With Us</p>
+        <ul class="space-y-2 text-sm text-slate-600">
+          <li><a href="#" class="hover:text-slate-900">LinkedIn</a></li>
+          <li><a href="#" class="hover:text-slate-900">Twitter (X)</a></li>
+          <li><a href="#" class="hover:text-slate-900">Facebook</a></li>
+        </ul>
+      </div>
+      </div>
+    </div>
+    
+  </footer>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html> -->
