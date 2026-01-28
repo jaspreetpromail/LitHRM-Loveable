@@ -70,12 +70,12 @@ const VerifyAccount = () => {
 
           if (freePlan) {
             await fetchSubscriptions(freePlan, response.organization.id);
-            login(response);
-            if (import.meta.env.MODE === 'production' && response?.organization?.hostName && shouldRedirectToSubdomain) {
+            if (import.meta.env.MODE === 'production' && response?.organization?.hostName) {
               updateBrowserHost(response.organization.hostName, 'dashboard');
             } else {
               goToRoute(Paths.DASHBOARD, true);
             }
+            login(response);
             return;
           }
         } catch (error) {
