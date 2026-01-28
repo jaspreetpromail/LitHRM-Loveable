@@ -4,7 +4,7 @@ import { Typography } from '@/components/common/typography';
 import SelectField from '@/components/form/select-field';
 import { Form } from '@/components/ui/form';
 import { EMPLOYEE_TYPE } from '@/constants/select-options';
-import { get, search } from '@/http/generic-api';
+import { create, get, search } from '@/http/generic-api';
 import { ServerPageModel } from '@/http/contracts';
 import { useDepartmentsStore, useDesignationOptionsStore, useEmployeeStore } from '@/stores';
 import { IEmployee } from '@/types/employee';
@@ -16,6 +16,7 @@ import { z } from 'zod';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 import TextField from '@/components/form/text-field';
 import { IDepartment } from '@/types/department';
+import SearchSelect from '@/components/form/search-select';
 import { IDesignation } from '@/types/designation';
 import toast from 'react-hot-toast';
 
@@ -26,7 +27,7 @@ const schema = z.object({
   designationId: z.string().min(1, 'Designation is required'),
   departmentId: z.string().min(1, 'Department is required.'),
   reportingManager: z.string().optional(),
-    relievingDate: z.union([z.string(), z.date()]).optional(),
+  relievingDate: z.union([z.string(), z.date()]).optional(),
 });
 
 export type OfficialInformationInput = z.TypeOf<typeof schema>;
@@ -130,6 +131,41 @@ const OfficialInformation = () => {
     }
   });
 
+  const handleAddDepartment = async (value: string) => {
+    try {
+      
+      const response = await create<any, IDepartment>('departments', { name: value });
+      if (response) {
+        toast.success(`Department "${value}" created successfully`);
+        await fetchDepartment();
+        form.setValue('departmentId', response.id);
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    }
+  };
+
+  const handleAddDesignation = async (value: string) => {
+    const departmentId = form.watch('departmentId');
+    if (!departmentId) {
+      toast.error('Please select a department first');
+      return;
+    }
+    try {
+      const response = await create<any, IDesignation>('designations', {
+        name: value,
+        departmentId: departmentId,
+      });
+      if (response) {
+        toast.success(`Designation "${value}" created successfully`);
+        await fetchDesignation();
+        form.setValue('designationId', response.id);
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    }
+  };
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between w-full h-3/4" noValidate>
@@ -147,22 +183,22 @@ const OfficialInformation = () => {
             />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-            <SelectField
-              isMandatory={true}
+            <SearchSelect
               name="departmentId"
               control={form.control}
-              options={depOptions}
-              label="Department"
-              placeholder="Department"
+              items={depOptions || []}
+              label="Department *"
+              placeholder="Select Department"
+              onAdd={handleAddDepartment}
             />
-            <SelectField
-              isMandatory={true}
+            <SearchSelect
               name="designationId"
               disabled={!form.watch('departmentId')}
               control={form.control}
-              options={desOption}
-              label="Designation"
-              placeholder="designation"
+              items={desOption || []}
+              label="Designation *"
+              placeholder="Select Designation"
+              onAdd={handleAddDesignation}
             />
           </div>
 
@@ -185,16 +221,16 @@ const OfficialInformation = () => {
             />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-          {id && (
-            <DateYearField
-              isMandatory={false}
-              maxYear={new Date().getFullYear() + 1}
-              formClass="w-full"
-              name="relievingDate"
-              control={form.control}
-              label="Relieving Date"
-            />
-          )}
+            {id && (
+              <DateYearField
+                isMandatory={false}
+                maxYear={new Date().getFullYear() + 1}
+                formClass="w-full"
+                name="relievingDate"
+                control={form.control}
+                label="Relieving Date"
+              />
+            )}
           </div>
         </div>
 

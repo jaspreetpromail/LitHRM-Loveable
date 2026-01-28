@@ -133,7 +133,7 @@ const Assets = ({ id }: { id: string }) => {
                         >
                           {item.descriptionType
                             ? item.descriptionType.charAt(0).toUpperCase() + item.descriptionType.slice(1)
-                            : 'N/a'}
+                            : '--'}
                         </Typography>
                       </TableCell>
 
@@ -145,7 +145,7 @@ const Assets = ({ id }: { id: string }) => {
                                 {item?.description ? (
                                   <span dangerouslySetInnerHTML={{ __html: item.description }} />
                                 ) : (
-                                  'N/A'
+                                  '--'
                                 )}
                               </div>
                             </TooltipTrigger>
@@ -157,7 +157,7 @@ const Assets = ({ id }: { id: string }) => {
                                 />
                               ) : (
                                 <Typography variant="small" className="text-gray-700">
-                                  N/A
+                                  --
                                 </Typography>
                               )}
                             </TooltipContent>
@@ -166,7 +166,7 @@ const Assets = ({ id }: { id: string }) => {
                       </TableCell>
 
                       <TableCell className="text-xs py-3">
-                        {item.createdAt ? dateUtil(item.createdAt).format('dd-MM-yyyy') : 'N/a'}
+                        {item.createdAt ? dateUtil(item.createdAt).format('dd-MM-yyyy') : '--'}
                       </TableCell>
 
                       <TableCell className="text-xs py-3">

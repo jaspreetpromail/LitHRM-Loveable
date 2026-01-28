@@ -26,7 +26,7 @@ export type DepartmentDetailsInput = z.TypeOf<typeof Schema>;
 const AddDepartment: React.FC<AddDepartmentProps> = ({ dialogKey, fetchAgain }) => {
   const user = useAuthStore((store) => store.user);
   const { dialogs, onDialogChange } = useDialogStore();
-    const [isLoading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const { hasPermission } = useUserPermissionsStore();
 
   const form = useForm({

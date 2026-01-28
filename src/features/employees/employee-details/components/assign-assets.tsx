@@ -1,6 +1,7 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
-import SelectField from '@/components/form/select-field';
+import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
+import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { create, search } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
@@ -12,6 +13,10 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { useParams } from 'react-router-dom';
 import { z } from 'zod';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Typography } from '@/components/common/typography';
+import cn from '@/utils/cn';
 
 interface AssignAssetsProps {
     dialogKey: string;
@@ -19,14 +24,10 @@ interface AssignAssetsProps {
 }
 
 const Schema = z.object({
-    serialNumber: z.string().optional(),
+    search: z.string().optional(),
     title: z.string().optional(),
-    isAssigned: z.boolean().optional(),
-    descriptionType: z.string().optional(),
-    needRepair: z.object({
-        isRequired: z.boolean(),
-        comments: z.string().optional(),
-    }),
+    type: z.string().optional(),
+    description: z.string().optional(),
 });
 
 export type AssignAssetsInput = z.TypeOf<typeof Schema>;
@@ -34,57 +35,56 @@ export type AssignAssetsInput = z.TypeOf<typeof Schema>;
 const AssignAssets: React.FC<AssignAssetsProps> = ({ dialogKey, refetch }) => {
     const { id } = useParams();
     const [loading, setLoading] = useState(false);
-    const { dialogs, onDialogChange, data } = useDialogStore();
+    const { onDialogChange, data } = useDialogStore();
     const isEditTrue = Object.keys(data || {}).length > 0;
     const { hasPermission } = useUserPermissionsStore();
-    const [assetsList, setAssetsList] = useState<any[]>([]);
-
-    useEffect(() => {
-        const fetchAssets = async () => {
-            try {
-                const response = await search<IRAssets>('assetDetails', {
-                    query: { isRequired: false },
-                });
-                if (response?.items) {
-                    const formattedAssets = response.items
-                        .filter((asset: any) => !asset.isAssigned || asset.isAssigned === 'false')
-                        .map((asset: any) => ({
-                            label: asset.title,
-                            value: asset.id,
-                        }));
-                    setAssetsList(formattedAssets);
-                }
-            } catch (error) {
-                console.error("Failed to fetch assets:", error);
-            }
-        };
-        fetchAssets();
-    }, []);
+    const [assetsList, setAssetsList] = useState<IRAssets[]>([]);
+    const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
 
     const form = useForm<AssignAssetsInput>({
         resolver: zodResolver(Schema),
         defaultValues: {
-            serialNumber: '',
+            search: '',
             title: '',
-            isAssigned: false,
-            descriptionType: '',
-            needRepair: {
-                isRequired: false,
-                comments: '',
-            },
+            type: '',
+            description: '',
         },
     });
 
-    const submitHandler: SubmitHandler<AssignAssetsInput> = async (values) => {
-        if (!values.title) {
-            toast.error("Please select an asset.");
+    const searchTerm = form.watch('search');
+
+    const fetchAssets = async () => {
+        try {
+            const response = await search<IRAssets>('assetDetails', {
+                query: { isRequired: false },
+            });
+            if (response?.items) {
+                const formattedAssets = response.items.filter(
+                    (asset: any) => !asset.isAssigned || asset.isAssigned === 'false',
+                );
+                setAssetsList(formattedAssets);
+            }
+        } catch (error) {
+            console.error('Failed to fetch assets:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchAssets();
+    }, []);
+
+    const submitHandler: SubmitHandler<AssignAssetsInput> = async () => {
+        if (!selectedAssetId) {
+            toast.error('Please select an asset.');
             return;
         }
 
         const payload = {
             employee: id ? [id] : [],
-            assetId: values.title,
             isAssigned: true,
+            title: form.getValues('title'),
+            type: form.getValues('type'),
+            description: form.getValues('description'),
         };
 
         try {
@@ -106,48 +106,124 @@ const AssignAssets: React.FC<AssignAssetsProps> = ({ dialogKey, refetch }) => {
         }
     };
 
-    const fillForm = (data?: any) => {
-        form.reset({
-            serialNumber: data.serialNumber ? data.serialNumber : '',
-            title: data.title || '',
-            isAssigned: data?.isAssigned || false,
-            descriptionType: data.descriptionType || '',
-            needRepair: {
-                isRequired: data?.needRepair?.isRequired || false,
-                comments: data?.needRepair?.comments || '',
-            },
-        });
-    };
-
-    useEffect(() => {
-        if (data) {
-            fillForm(data);
-        }
-    }, [data]);
-
-    useEffect(() => {
-        return () => {
-            form.reset();
-            fillForm({});
-        };
-    }, [dialogs[dialogKey]]);
+    const filteredAssets = assetsList.filter(
+        (asset) =>
+            asset.title.toLowerCase().includes((searchTerm || '').toLowerCase()) ||
+            (asset.serialNumber && asset.serialNumber.toLowerCase().includes((searchTerm || '').toLowerCase())),
+    );
 
     return (
         <CustomDialog
             title={isEditTrue ? 'Edit Assets Allocation' : 'Assign Assets'}
-            className="w-[95vw] max-w-[500px] rounded-lg"
+            className="w-[95vw] max-w-[800px] rounded-lg"
             dialogKey={dialogKey}
         >
             <div className="max-h-[80vh] overflow-y-auto pt-2">
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(submitHandler)}>
-                        <SelectField
-                            label="Select Asset"
-                            options={assetsList}
-                            name="title"
+                        <TextField
+                            label="Search Asset"
+                            name="search"
                             control={form.control}
-                            placeholder="Select an asset"
+                            placeholder="Search by title or serial number..."
                         />
+                        <div className="mt-4 border rounded-md overflow-hidden">
+                            <Table>
+                                <TableHead>
+                                    <TableRow className="text-xs border-b h-12 bg-gray-50">
+                                        <TableHeader className="w-12 pl-4">Select</TableHeader>
+                                        <TableHeader className="min-w-28 pl-4">Title</TableHeader>
+                                        <TableHeader className="min-w-32 pl-4">Type</TableHeader>
+                                        <TableHeader className="min-w-32 pl-4">Description</TableHeader>
+                                    </TableRow>
+                                </TableHead>
+                                <TableBody>
+                                    {filteredAssets.length > 0 ? (
+                                        filteredAssets.map((item) => (
+                                            <TableRow key={item.id} className="hover:bg-gray-50">
+                                                <TableData className="pl-4">
+                                                    <Checkbox
+                                                        checked={selectedAssetId === item.id}
+                                                        onCheckedChange={() => setSelectedAssetId(item.id === selectedAssetId ? null : item.id)}
+                                                    />
+                                                </TableData>
+                                                <TableData className="pl-4">
+                                                    <TooltipProvider>
+                                                        <Tooltip>
+                                                            <TooltipTrigger asChild>
+                                                                <div className="truncate max-w-[200px] cursor-pointer flex items-center gap-1">
+                                                                    <Typography variant="table" className="font-semibold">
+                                                                        {item.title || '--'}
+                                                                    </Typography>
+                                                                    <Typography variant="table">/</Typography>
+                                                                    <Typography variant="table">
+                                                                        {item.serialNumber ? item.serialNumber : '--'}
+                                                                    </Typography>
+                                                                </div>
+                                                            </TooltipTrigger>
+                                                            <TooltipContent className="bg-gray-100 shadow-md max-w-xs break-words">
+                                                                <Typography variant="small" className="text-gray-700">
+                                                                    {item.title || '--'} / {item.serialNumber ? item.serialNumber : '--'}
+                                                                </Typography>
+                                                            </TooltipContent>
+                                                        </Tooltip>
+                                                    </TooltipProvider>
+                                                </TableData>
+                                                <TableData className="pl-4">
+                                                    <Typography
+                                                        variant="table"
+                                                        className={cn(
+                                                            'px-3 py-1 text-xs items-center justify-center rounded-2xl capitalize transition-colors w-max',
+                                                            {
+                                                                'bg-gray-200 text-gray-500': item?.descriptionType === 'assets',
+                                                                'bg-blue-100 text-blue-400': item?.descriptionType === 'access',
+                                                            },
+                                                        )}
+                                                    >
+                                                        {item.descriptionType
+                                                            ? item.descriptionType.charAt(0).toUpperCase() + item.descriptionType.slice(1)
+                                                            : '--'}
+                                                    </Typography>
+                                                </TableData>
+                                                <TableData className="pl-4">
+                                                    <TooltipProvider>
+                                                        <Tooltip>
+                                                            <TooltipTrigger asChild>
+                                                                <div className="truncate max-w-[200px] cursor-pointer text-xs text-gray-700">
+                                                                    {item?.description ? (
+                                                                        <span dangerouslySetInnerHTML={{ __html: item.description }} />
+                                                                    ) : (
+                                                                        '--'
+                                                                    )}
+                                                                </div>
+                                                            </TooltipTrigger>
+                                                            <TooltipContent className="bg-gray-100 shadow-md max-w-xs break-words">
+                                                                {item?.description ? (
+                                                                    <div
+                                                                        className="text-gray-700 text-sm"
+                                                                        dangerouslySetInnerHTML={{ __html: item.description }}
+                                                                    />
+                                                                ) : (
+                                                                    <Typography variant="small" className="text-gray-700">
+                                                                        '--'
+                                                                    </Typography>
+                                                                )}
+                                                            </TooltipContent>
+                                                        </Tooltip>
+                                                    </TooltipProvider>
+                                                </TableData>
+                                            </TableRow>
+                                        ))
+                                    ) : (
+                                        <TableRow>
+                                            <TableData colSpan={4} className="h-24 text-center">
+                                                <Typography variant="small">No unassigned assets found.</Typography>
+                                            </TableData>
+                                        </TableRow>
+                                    )}
+                                </TableBody>
+                            </Table>
+                        </div>
 
                         <div className="flex justify-center ml-1 gap-3 mt-4">
                             <LoadingButton isLoading={loading} className="py-2 px-8 font-bold">

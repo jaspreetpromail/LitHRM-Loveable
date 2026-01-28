@@ -212,11 +212,11 @@ const Assets = () => {
           <Table className={cn('w-full hxl:w-full', loading && 'w-full', entities?.length <= 0 && 'w-full')}>
             <TableHead>
               <TableRow className="text-xs border-b h-12">
-                {/* {hasPermission('assetDetails', 'bulkDelete') && ( */}
+                {hasPermission('assetDetails', 'bulkDelete') && (
                 <TableHeader className="pl-8 min-w-20 sticky left-0 bg-white">
                   <MultiSelectCheckbox checked={multiSelect.isAllSelected} onCheckedChange={multiSelect.toggleAll} />
                 </TableHeader>
-                {/* )} */}
+                )}
                 <TableHeader 
                 className={cn('min-w-28', !hasPermission('assetDetails', 'bulkDelete') && 'pl-8')}
                 >Title</TableHeader>
@@ -242,14 +242,14 @@ const Assets = () => {
                 entities?.map((item) => {
                   return (
                     <TableRow key={item.id} className="hover:bg-[#F2F2F2] group">
-                      {/* {hasPermission('assetDetails', 'bulkDelete') && ( */}
+                      {hasPermission('assetDetails', 'bulkDelete') && (
                       <TableData className="pl-8 text-[#4A4949] text-xs capitalize sticky left-0 bg-white group-hover:bg-[#f2f2f2]">
                         <MultiSelectCheckbox
                           checked={multiSelect.isSelected(item)}
                           onCheckedChange={() => multiSelect.toggleItem(item)}
                         />
                       </TableData>
-                      {/* )}  */}
+                       )}
 
                       <TableData 
                       className={cn('text-[#4A4949] text-xs', !hasPermission('assetDetails', 'bulkDelete') && 'pl-8')}
