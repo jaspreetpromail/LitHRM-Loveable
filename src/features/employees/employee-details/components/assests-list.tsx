@@ -15,6 +15,7 @@ import AddEditAssetAllocation from './add-edit-assests';
 import DeleteAssets from './delete-assets';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import UnassignedAssets from './delete-assets';
+import AssignAssets from './assign-assets';
 
 export interface IAssets {
   id: string;
@@ -68,8 +69,8 @@ const Assets = ({ id }: { id: string }) => {
           </Typography>
         </div>
         {hasPermission('assetDetails', 'create') && (
-          <Button className="rounded-md mb-2" onClick={() => onDialogChange('add-assets', true)}>
-            Add Assets
+          <Button className="rounded-lg mb-2" onClick={() => onDialogChange('assign-assets', true)}>
+            Assign Asset
           </Button>
         )}
       </div>
@@ -85,11 +86,10 @@ const Assets = ({ id }: { id: string }) => {
             <TableHeader>
               <TableRow>
                 <TableHead>Title</TableHead>
-                <TableHead className="pl-6">Type</TableHead>
-                <TableHead className="items-center justify-center">Description</TableHead>
-                <TableHead>Assigned At</TableHead>
-                <TableHead className="pl-6"></TableHead>
-                <TableHead></TableHead>
+                <TableHead className="min-w-32">Type</TableHead>
+                <TableHead className="min-w-32">Description</TableHead>
+                <TableHead className="min-w-32">Assigned At</TableHead>
+                <TableHead className="min-w-32 text-end pr-6">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -97,13 +97,13 @@ const Assets = ({ id }: { id: string }) => {
                 entities.map((item) => (
                   <>
                     <TableRow key={item?.id}>
-                      <TableCell className="ttruncate max-w-[160px] cursor-pointer flex items-center gap-1">
+                      <TableCell className="gap-1">
                         <TooltipProvider>
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <div className="truncate max-w-[160px] cursor-pointer flex items-center gap-1">
                                 <Typography variant="table" className="font-semibold">
-                                  {item.title || 'N/A'}
+                                  {item.title || '--'}
                                 </Typography>
                                 <Typography variant="table">/</Typography>
                                 <Typography variant="table">{item.serialNumber ? item.serialNumber : '--'}</Typography>
@@ -111,7 +111,7 @@ const Assets = ({ id }: { id: string }) => {
                             </TooltipTrigger>
                             <TooltipContent className="bg-gray-100 shadow-md max-w-xs break-words">
                               <Typography variant="small" className="text-gray-700">
-                                {item.title || 'N/A'} / {item.serialNumber ? item.serialNumber : '--'}
+                                {item.title || '--'} / {item.serialNumber ? item.serialNumber : '--'}
                               </Typography>
                             </TooltipContent>
                           </Tooltip>
@@ -173,19 +173,19 @@ const Assets = ({ id }: { id: string }) => {
                         {hasPermission('assetDetails', 'removeEmployeeFromAsset') && (
                           <div
                             onClick={() => onDialogChange('delete-assets', true, { id: item.id, employeeId: id })}
-                            className="flex items-center justify-center"
+                            className="flex items-end justify-end"
                           >
                             <Typography
                               variant="table"
                               className="bg-red-100 text-red-500 py-2 px-3 box-shadow rounded-full items-center justify-center"
                             >
-                              Unassigned
+                              Remove
                             </Typography>
                           </div>
                         )}
                       </TableCell>
 
-                      <TableCell className="text-right py-3 flex justify-end gap-2 items-center">
+                      {/* <TableCell className="text-right py-3 flex justify-end gap-2 items-center">
                         {hasPermission('assetDetails', 'update') && (
                           <Button
                             size={'sm'}
@@ -195,7 +195,7 @@ const Assets = ({ id }: { id: string }) => {
                             <Edit size={16} />
                           </Button>
                         )}
-                        {/* {hasPermission('assetDetails', 'removeEmployeeFromAsset') && (
+                        {hasPermission('assetDetails', 'removeEmployeeFromAsset') && (
                           <Button
                             size={'sm'}
                             variant={'outline'}
@@ -204,8 +204,8 @@ const Assets = ({ id }: { id: string }) => {
                           >
                             <Trash size={16} />
                           </Button>
-                        )} */}
-                      </TableCell>
+                        )}
+                      </TableCell> */}
                     </TableRow>
                   </>
                 ))}
@@ -218,7 +218,7 @@ const Assets = ({ id }: { id: string }) => {
         )}
       </div>
       {dialogs['delete-assets'] && <UnassignedAssets refetch={fetch} dialogKey="delete-assets" />}
-      {dialogs['add-assets'] && <AddEditAssetAllocation dialogKey="add-assets" refetch={fetch} />}
+      {dialogs['assign-assets'] && <AssignAssets dialogKey="assign-assets" refetch={fetch} />}
     </Fragment>
   );
 };
