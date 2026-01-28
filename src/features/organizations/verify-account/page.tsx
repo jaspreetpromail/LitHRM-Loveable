@@ -66,16 +66,16 @@ const VerifyAccount = () => {
             query: { organization: response.organization.id },
           });
           const plans = plansResponse?.items as unknown as IOrganizationPlan[];
-          const freePlan = plans?.find((p) => p.isFree);
+          const freePlan = plans?.find((p) => p.isFree); 
 
           if (freePlan) {
             await fetchSubscriptions(freePlan, response.organization.id);
-            login(response);
-            if (import.meta.env.MODE === 'production' && response?.organization?.hostName && shouldRedirectToSubdomain) {
+            if (import.meta.env.MODE === 'production' && response?.organization?.hostName) {
               updateBrowserHost(response.organization.hostName, 'dashboard');
             } else {
               goToRoute(Paths.DASHBOARD, true);
             }
+            login(response);
             return;
           }
         } catch (error) {
