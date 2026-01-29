@@ -41,6 +41,7 @@ type TextFieldProps<TFieldValues extends FieldValues, TFieldName extends FieldPa
   isMandatory?: boolean;
   lettersOnly?: boolean;
   alphaNumericOnly?: boolean;
+  numericOnly?: boolean;
   /**
    * Maximum length for number inputs.
    */
@@ -71,6 +72,7 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
   max,
   lettersOnly = false,
   alphaNumericOnly = false,
+  numericOnly = false,
   icon,
   prefix,
   suffix,
@@ -110,6 +112,12 @@ const TextField = <TFieldValues extends FieldValues, TFieldName extends FieldPat
 
     if (alphaNumericOnly && type === 'text') {
       if (!/^[a-zA-Z0-9]*$/.test(newValue)) {
+        return;
+      }
+    }
+
+    if (numericOnly && type === 'text') {
+      if (!/^\d*$/.test(newValue)) {
         return;
       }
     }

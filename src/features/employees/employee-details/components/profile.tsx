@@ -17,6 +17,12 @@ import AssignRole from './assign-role';
 import { useEmployeeStore } from './employee-store';
 import ChangePassword from './reset-password';
 import SalaryStructure from './salary-structure';
+import EditPersonalInformation from './edit-personal-information';
+import EditOfficialDetails from './edit-official-details';
+import { Button } from '@/components/ui/button';
+import { Edit } from 'lucide-react';
+import PersonalInformationDetail from './personal-information-detail';
+import EmployeeOfficialDetail from './employee-official-detail';
 
 const Profile = () => {
   const { id } = useParams();
@@ -113,13 +119,13 @@ const Profile = () => {
                         deleteActivateDeactivate(
                           employee?.status === 'inactive'
                             ? {
-                                id: employee?.user?.id,
-                                status: employee?.user?.status,
-                              }
+                              id: employee?.user?.id,
+                              status: employee?.user?.status,
+                            }
                             : {
-                                id: employee?.user?.id,
-                                status: employee?.status,
-                              },
+                              id: employee?.user?.id,
+                              status: employee?.status,
+                            },
                         );
                       }}
                     >
@@ -152,77 +158,18 @@ const Profile = () => {
             </div>
           </div>
 
-          <div className="flex px-5 items-center mb-6">
-            <div className="flex items-center">
-              <div className="bg-primary h-2 w-2 rounded-full" />
-              <div className="bg-primary h-[1px] w-3" />
-            </div>
-            <Typography variant="body" className="font-medium">
-              Other Details
-            </Typography>
-          </div>
+          <PersonalInformationDetail />
+          <EmployeeOfficialDetail />
 
-          <div className="py-2 space-y-2 gap-x-4 px-10 ">
-            <div className="flex justify-center item-right space-y-2 lg:justify-between lg:gap-10 2xl:w-2/3">
-              <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                Employee Type
-              </Typography>
-              <Typography variant="small"> {employee?.employeeType || '--'}</Typography>
-            </div>
-            <div className="flex justify-center item-right space-y-2 lg:justify-between lg:gap-10 2xl:w-2/3">
-              <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                Employee Code
-              </Typography>
-              <Typography variant="small"> {employee?.employeeId || '--'}</Typography>
-            </div>
-            <div className="flex justify-center item-right space-y-2 lg:justify-between lg:gap-10 2xl:w-2/3">
-              <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                Designation
-              </Typography>
-              <Typography variant="small"> {employee?.designation?.name || '--'}</Typography>
-            </div>
-            <div className="flex justify-center item-right space-y-2 lg:justify-between lg:gap-10 2xl:w-2/3">
-              <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                Department
-              </Typography>
-              <Typography variant="small"> {employee?.department?.name || '--'}</Typography>
-            </div>
-            <div className="flex justify-center item-right space-y-2 lg:justify-between lg:gap-10 2xl:w-2/3">
-              <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                Date of Joining
-              </Typography>
-              <Typography variant="small">
-                {dateUtil(employee?.dateOfJoining).format('dd MMM yyyy') || '--'}
-              </Typography>
-            </div>
-            <div className="flex justify-center item-right space-y-2 lg:justify-between lg:gap-10 2xl:w-2/3">
-              <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                ESI Number
-              </Typography>
-              <Typography variant="small"> {employee?.esiAccount || '--'}</Typography>
-            </div>
-            <div className="flex justify-center item-right space-y-2 lg:justify-between lg:gap-10 2xl:w-2/3">
-              <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                PF No
-              </Typography>
-              <Typography variant="small"> {employee?.pfAccount || '--'}</Typography>
-            </div>
-            <div className="flex justify-center item-right space-y-2 lg:justify-between lg:gap-10 2xl:w-2/3">
-              <Typography variant="body-small" className="text-[#8a8a8b] mb-2">
-                Role
-              </Typography>
-              <Typography variant="small"> {employee?.user?.role?.name || '--'}</Typography>
-            </div>
-          </div>
 
-          {/* <Separator className="my-4" /> */}
-          {/* <EmployeeManagementTabs id={id || ''} /> */}
         </div>
       )}
       {dialogs['salary-structure'] && <SalaryStructure refetch={fetch} dialogKey="salary-structure" />}
       {dialogs['changePassword'] && <ChangePassword dialogKey="changePassword" />}
       {dialogs['assign-role'] && <AssignRole refetch={fetch} dialogKey="assign-role" />}
       {dialogs['deleteEmployee'] && <DeleteActivateDeactivate dialogKey="deleteEmployee" fetch={fetch} />}
+      {dialogs['edit-personal-information'] && <EditPersonalInformation refetch={fetch} dialogKey="edit-personal-information" />}
+      {dialogs['edit-official-details'] && <EditOfficialDetails refetch={fetch} dialogKey="edit-official-details" />}
     </Fragment>
   );
 };

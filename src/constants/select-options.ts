@@ -210,12 +210,6 @@ const POLICY_TYPE = [
   { label: 'HR Policy', value: 'hrPolicy' },
 ];
 
-const REPORTING_MANAGER_OPTIONS = [
-  { label: 'Gurnoor', value: 'Gurnoor' },
-  { label: 'Navaan', value: 'navaan' },
-  { label: 'Aishnoor', value: 'aishnoor' },
-];
-
 const MARITAL_STATUS = [
   { label: 'Unmarried', value: 'unmarried' },
   { label: 'Married', value: 'married' },
@@ -420,7 +414,6 @@ export {
   BLOOD_GROUP,
   STATUS_LEAVES,
   DESIGNATION_OFFICIAL,
-  REPORTING_MANAGER_OPTIONS,
   ADMINISTRATOR,
   ATTENDANCE_STATUS,
   PRESENT_TYPES,
