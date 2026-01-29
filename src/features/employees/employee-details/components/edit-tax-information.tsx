@@ -1,139 +1,106 @@
-import { Typography } from '@/components/common/typography';
-import { Input } from '@/components/ui/input';
+import CustomDialog from '@/components/common/dialog';
+import LoadingButton from '@/components/common/loading-button';
+import TextField from '@/components/form/text-field';
+import { Form } from '@/components/ui/form';
+import { useDialogStore } from '@/stores';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Pencil } from 'lucide-react';
-import { Fragment, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import React, { useEffect, useState } from 'react';
+import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { useEmployeeStore } from './employee-store';
+
+interface EditTaxInformationProps {
+  dialogKey: string;
+  refetch: () => void;
+}
 
 const Schema = z.object({
-  aadhaarNo: z.string().min(1, 'Aadhaar number is required'),
-  panCard: z.string().min(1, 'PAN card is required'),
-  esiNumber: z.string().min(1, 'ESI number is required'),
-  pfNo: z.string().min(1, 'PF number is required'),
+  aadharNumber: z.string().optional(),
+  panNumber: z.string().optional(),
+  esiNumber: z.string().optional(),
+  pfNumber: z.string().optional(),
 });
 
-type TaxInformationFormData = z.infer<typeof Schema>;
+type EditTaxInformationInput = z.infer<typeof Schema>;
 
-const EditTaxInformation = () => {
-  const [isEditing, setIsEditing] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+const EditTaxInformation: React.FC<EditTaxInformationProps> = ({ dialogKey }) => {
+  const { onDialogChange } = useDialogStore();
+  const { employee } = useEmployeeStore();
+  const [loading, setLoading] = useState(false);
 
-  const form = useForm<TaxInformationFormData>({
+  const form = useForm<EditTaxInformationInput>({
     resolver: zodResolver(Schema),
     defaultValues: {
-      aadhaarNo: '',
-      panCard: '',
+      aadharNumber: '',
+      panNumber: '',
       esiNumber: '',
-      pfNo: '',
+      pfNumber: '',
     },
   });
 
-  //   useEffect(() => {
-  //     if (employee) {
-  //       form.reset({
-  //         firstName: employee.firstName || '',
-  //         lastName: employee.lastName || '',
-  //         email: employee.user?.email || '',
-  //         phoneNumber: employee.user?.phone || '',
-  //         position: employee.designation?.name || '',
-  //         department: employee.department?.name || '',
-  //       });
-  //     }
-  //   }, [employee]);
+  useEffect(() => {
+    if (employee) {
+      form.reset({
+        aadharNumber: employee.aadharNumber || '',
+        panNumber: employee.panNumber || '',
+        esiNumber: employee.esiNumber || '',
+        pfNumber: employee.pfNumber || '',
+      });
+    }
+  }, [employee, form]);
 
-  const employeeFields: { label: string; name: keyof TaxInformationFormData }[] = [
-    { label: 'Aadhaar Number', name: 'aadhaarNo' },
-    { label: 'PAN Card', name: 'panCard' },
-    { label: 'ESI Number', name: 'esiNumber' },
-    { label: 'PF Number', name: 'pfNo' },
-  ];
+  const onSubmit: SubmitHandler<EditTaxInformationInput> = (values) => {
+    console.log(values);
+    onDialogChange(dialogKey, false);
+  };
 
   return (
-    <Fragment>
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 sm:mb-6 gap-2">
-        <div className="flex items-center">
-          <div className="flex items-center">
-            <div className="bg-primary h-2 w-2 rounded-full" />
-            <div className="bg-primary h-[1px] w-3" />
-          </div>
-          <Typography variant="body" className="font-medium">
-            Tax Information
-          </Typography>
-        </div>
-        <div className="flex items-center gap-2">
-          {!isEditing ? (
-            <button
-              type="button"
-              onClick={() => setIsEditing(true)}
-              className="flex items-center justify-center gap-2 px-3 py-2 bg-gray-200 text-gray-700 text-sm rounded-md hover:bg-gray-300 transition-colors"
-            >
-              <Pencil className="w-4 h-4" />
-              Edit
-            </button>
-          ) : (
-            <div className="flex gap-4">
-              <button
-                type="button"
-                // onClick={form.handleSubmit(onSubmit)}
-                disabled={isLoading}
-                className="flex items-center justify-center gap-2 px-3 py-2 bg-primary text-white text-sm rounded-md hover:bg-primary/90 transition-colors"
-              >
-                {isLoading ? 'Saving...' : 'Save'}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsEditing(false);
-                  form.reset();
-                }}
-                className="flex items-center justify-center gap-2 px-3 py-2 bg-gray-200 text-gray-700 text-sm rounded-md hover:bg-gray-300 transition-colors"
-              >
-                Cancel
-              </button>
+    <CustomDialog
+      title="Edit Tax Information"
+      className="max-h-[520px] md:max-h-[90%] max-w-[500px] overflow-auto no-scrollbar"
+      dialogKey={dialogKey}
+    >
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
+          <div className="space-y-4">
+            <div className=" w-full mt-4 space-y-1">
+              <TextField
+                label="Aadhar Number"
+                name="aadharNumber"
+                control={form.control}
+                placeholder="Enter aadhar number"
+              />
+              <TextField
+                label="PAN Number"
+                name="panNumber"
+                control={form.control}
+                placeholder="Enter pan number"
+              />
+              <TextField
+                label="ESI Number"
+                name="esiNumber"
+                control={form.control}
+                placeholder="Enter ESI number"
+              />
+              <TextField
+                label="PF Number"
+                name="pfNumber"
+                control={form.control}
+                placeholder="Enter PF number"
+              />
             </div>
-          )}
-        </div>
-      </div>
-
-      {/* Employee Fields */}
-      {isLoading ? (
-        <div className="flex justify-center items-center py-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-1 gap-4 text-sm">
-          {employeeFields.map((field) => {
-            const value = form.watch(field.name);
-            return (
-              <div key={field.name} className="space-y-2 lg:flex lg:justify-between lg:gap-20 2xl:w-4/3">
-                <Typography variant="body-small" className="text-gray-500 font-medium">
-                  {field.label}
-                </Typography>
-                {isEditing ? (
-                  <Controller
-                    name={field.name}
-                    control={form.control}
-                    render={({ field: controllerField }) => (
-                      <Input
-                        {...controllerField}
-                        className="border rounded-md px-2 py-1 h-8 sm:h-4 md:h-8 text-sm w-full lg:w-2/3"
-                      />
-                    )}
-                  />
-                ) : (
-                  <Typography variant="body" className="text-gray-700 font-normal lg:w-2/3">
-                    {value || '--'}
-                  </Typography>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-      
-    </Fragment>
+            <div className="flex justify-center">
+              <LoadingButton
+                isLoading={loading}
+                className="py-2 px-8 font-bold"
+              >
+                Save
+              </LoadingButton>
+            </div>
+          </div>
+        </form>
+      </Form>
+    </CustomDialog>
   );
 };
-
 export default EditTaxInformation;

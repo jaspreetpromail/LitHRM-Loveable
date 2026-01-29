@@ -23,6 +23,8 @@ import { Button } from '@/components/ui/button';
 import { Edit } from 'lucide-react';
 import PersonalInformationDetail from './personal-information-detail';
 import EmployeeOfficialDetail from './employee-official-detail';
+import TaxInformationDetail from './tax-information-detail';
+import EditTaxInformation from './edit-tax-information';
 
 const Profile = () => {
   const { id } = useParams();
@@ -160,6 +162,7 @@ const Profile = () => {
 
           <PersonalInformationDetail />
           <EmployeeOfficialDetail />
+          <TaxInformationDetail />
 
 
         </div>
@@ -170,6 +173,7 @@ const Profile = () => {
       {dialogs['deleteEmployee'] && <DeleteActivateDeactivate dialogKey="deleteEmployee" fetch={fetch} />}
       {dialogs['edit-personal-information'] && <EditPersonalInformation refetch={fetch} dialogKey="edit-personal-information" />}
       {dialogs['edit-official-details'] && <EditOfficialDetails refetch={fetch} dialogKey="edit-official-details" />}
+      {dialogs['edit-tax-information'] && <EditTaxInformation refetch={fetch} dialogKey="edit-tax-information" />}
     </Fragment>
   );
 };
