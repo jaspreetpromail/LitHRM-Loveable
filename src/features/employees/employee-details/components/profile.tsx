@@ -6,7 +6,6 @@ import { get } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IEmployee } from '@/types/employee';
-import { dateUtil } from '@/utils/date';
 import { DropdownMenu, DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -16,6 +15,7 @@ import DeleteActivateDeactivate from './activate-deactivate-user';
 import AssignRole from './assign-role';
 import EditOfficialDetails from './edit-official-details';
 import EditPersonalInformation from './edit-personal-information';
+import EditSalaryDetail from './edit-salary-detail';
 import EditTaxInformation from './edit-tax-information';
 import EmployeeOfficialDetail from './employee-official-detail';
 import { useEmployeeStore } from './employee-store';
@@ -24,7 +24,7 @@ import ChangePassword from './reset-password';
 import SalaryDetail from './salary-detail';
 import SalaryStructure from './salary-structure';
 import TaxInformationDetail from './tax-information-detail';
-import EditSalaryDetail from './edit-salary-detail';
+
 
 const Profile = () => {
   const { id } = useParams();
