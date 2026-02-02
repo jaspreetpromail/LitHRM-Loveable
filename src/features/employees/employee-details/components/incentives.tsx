@@ -48,15 +48,9 @@ const Incentives = ({ id }: { id: string }) => {
   return (
     <Fragment>
       <div className="flex flex-col md:flex-row gap-4 px-5 justify-between items-center">
-        <div className="flex items-center">
-          <div className="flex items-center">
-            <div className="bg-primary h-2 w-2 rounded-full" />
-            <div className="bg-primary h-[1px] w-3" />
-          </div>
-          <Typography variant="body" className="font-medium">
+        <Typography variant="body" className="font-medium">
             Incentives
           </Typography>
-        </div>
         {hasPermission('incentives', 'create') && (
           <Button className="rounded-md" onClick={() => onDialogChange('add-edit-incentive', true, { id: id })}>
             Add Incentives

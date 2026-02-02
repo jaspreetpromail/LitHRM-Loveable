@@ -59,15 +59,9 @@ const Assets = ({ id }: { id: string }) => {
   return (
     <Fragment>
       <div className="flex flex-col md:flex-row gap-4 px-5 justify-between items-center">
-        <div className="flex items-center">
-          <div className="flex items-center">
-            <div className="bg-primary h-2 w-2 rounded-full" />
-            <div className="bg-primary h-[1px] w-3" />
-          </div>
-          <Typography variant="body" className="font-medium">
-            Assets
-          </Typography>
-        </div>
+        <Typography variant="body" className="font-medium">
+          Assets
+        </Typography>
         {hasPermission('assetDetails', 'create') && (
           <Button className="rounded-lg mb-2" onClick={() => onDialogChange('assign-assets', true)}>
             Assign Asset

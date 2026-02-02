@@ -18,8 +18,8 @@ const UploadDocumentsSchema = z.object({
 
 export type UploadDocumentsInput = z.TypeOf<typeof UploadDocumentsSchema>;
 
-const DocumentsDetails: React.FC<UploadDocumentsProps> = ({ dialogKey, refetch }) => {
-  const { dialogs, onDialogChange, data } = useDialogStore();
+const DocumentsDetails: React.FC<UploadDocumentsProps> = ({ dialogKey }) => {
+  const { data } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
   const [docData, setData] = useState<IDocuments>();
 

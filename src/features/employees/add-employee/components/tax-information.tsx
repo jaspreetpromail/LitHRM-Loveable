@@ -175,7 +175,7 @@ const TaxInformation = () => {
                     <Trash2 className="size-4" />
                   </Button>
                 </div>
-              ))}
+              ))} 
             </div>
 
             {/* Add Field Button */}

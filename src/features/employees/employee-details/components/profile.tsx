@@ -14,17 +14,17 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import DeleteActivateDeactivate from './activate-deactivate-user';
 import AssignRole from './assign-role';
-import { useEmployeeStore } from './employee-store';
-import ChangePassword from './reset-password';
-import SalaryStructure from './salary-structure';
-import EditPersonalInformation from './edit-personal-information';
 import EditOfficialDetails from './edit-official-details';
-import { Button } from '@/components/ui/button';
-import { Edit } from 'lucide-react';
-import PersonalInformationDetail from './personal-information-detail';
-import EmployeeOfficialDetail from './employee-official-detail';
-import TaxInformationDetail from './tax-information-detail';
+import EditPersonalInformation from './edit-personal-information';
 import EditTaxInformation from './edit-tax-information';
+import EmployeeOfficialDetail from './employee-official-detail';
+import { useEmployeeStore } from './employee-store';
+import PersonalInformationDetail from './personal-information-detail';
+import ChangePassword from './reset-password';
+import SalaryDetail from './salary-detail';
+import SalaryStructure from './salary-structure';
+import TaxInformationDetail from './tax-information-detail';
+import EditSalaryDetail from './edit-salary-detail';
 
 const Profile = () => {
   const { id } = useParams();
@@ -70,15 +70,18 @@ const Profile = () => {
       ) : (
         <div>
           <div className="flex justify-between gap-4 p-5 box-shadow rounded-xl mb-8">
-            <div className="flex md:flex-row flex-col gap-8">
-              <div className="w-24 h-24 rounded-full">
-                <AppAvatar className="w-24 h-24 text-4xl" src={employee?.imgUrl} name={employee?.user?.fullName} />
+            <div className="flex md:flex-row flex-col gap-5">
+              <div className="w-20 h-20 rounded-full">
+                <AppAvatar className="w-20 h-20 text-4xl" src={employee?.imgUrl} name={employee?.user?.fullName} />
               </div>
-              <div className="flex flex-col gap-3 w-full">
-                <Typography variant="body-small" className="font-medium pl-5">
+              <div className="flex flex-col mt-2 gap-2">
+                <Typography variant="body-small" className="font-medium">
                   {employee?.fullName || '--'}
                 </Typography>
-                <div className="grid xl:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-3">
+                <Typography variant="small">{employee?.designation?.name || '--'}</Typography>
+                <Typography variant="small" className="text-gray-500">{employee?.address || '--'}</Typography>
+              </div>
+              {/* <div className="grid xl:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-3">
                   <div className="flex gap-2 items-center">
                     <img src="/images/phone.svg" />
                     <Typography variant="small">{employee?.user?.phone || '--'}</Typography>
@@ -99,14 +102,13 @@ const Profile = () => {
                     <img src="/images/blood group.svg" className="h-5 w-5" />
                     <Typography variant="small">{employee?.bloodGroup || '--'}</Typography>
                   </div>
-                </div>
-              </div>
+                </div> */}
             </div>
 
-            <div>
+            <div className='border border-primary rounded-full flex items-center justify-center h-max px-4'>
               <DropdownMenu modal={false}>
-                <DropdownMenuTrigger className="focus:outline-none">
-                  <img src="/images/options.svg" className="w-6 h-6  mt-5" alt="" />
+                <DropdownMenuTrigger className="focus:outline-none flex items-center justify-center py-1">
+                  <span className="primary-icon" style={{ maskImage: 'url(/images/options.svg)', WebkitMaskImage: 'url(/images/options.svg)' }} />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="mr-2 bg-white shadow-lg p-1 rounded-md">
                   {hasPermission('profiles', 'createAndUpdate') && (
@@ -163,6 +165,7 @@ const Profile = () => {
           <PersonalInformationDetail />
           <EmployeeOfficialDetail />
           <TaxInformationDetail />
+          <SalaryDetail />
 
 
         </div>
@@ -174,6 +177,7 @@ const Profile = () => {
       {dialogs['edit-personal-information'] && <EditPersonalInformation refetch={fetch} dialogKey="edit-personal-information" />}
       {dialogs['edit-official-details'] && <EditOfficialDetails refetch={fetch} dialogKey="edit-official-details" />}
       {dialogs['edit-tax-information'] && <EditTaxInformation refetch={fetch} dialogKey="edit-tax-information" />}
+      {dialogs['edit-salary-detail'] && <EditSalaryDetail refetch={fetch} dialogKey="edit-salary-detail" />}
     </Fragment>
   );
 };

@@ -11,16 +11,10 @@ const PersonalInformationDetail = () => {
 
     return (
         <div className='flex flex-col gap-4 justify-between p-5 box-shadow rounded-xl mb-8'>
-            <div className='flex justify-between items-center mb-2'>
-                <div className='flex'>
-                    <div className="flex items-center">
-                        <div className="bg-primary h-2 w-2 rounded-full" />
-                        <div className="bg-primary h-[1px] w-3" />
-                    </div>
+            <div className='flex justify-between items-center mb-2 pl-2'>                   
                     <Typography variant="body" className="font-medium">
                         Personal Information
                     </Typography>
-                </div>
                 <Button
                     size={'sm'}
                     variant={'outline'}
@@ -28,10 +22,10 @@ const PersonalInformationDetail = () => {
                     onClick={() => onDialogChange('edit-personal-information', true)}
                 >
                     <Edit size={16} />
-                    Edit
+                    
                 </Button>
             </div>
-            <div className="grid sm:grid-cols-1 lg:grid-cols-2 gap-4 pl-6">
+            <div className="grid sm:grid-cols-1 lg:grid-cols-2 gap-4 pl-2">
                 <div className="flex flex-col gap-1">
                     <Typography variant="body-small" className='text-gray-500'>
                         Full Name
@@ -45,7 +39,7 @@ const PersonalInformationDetail = () => {
                         Contact Number
                     </Typography>
                     <Typography variant="small" className="font-medium">
-                        {employee?.phone || '--'}
+                        {employee?.user?.phone || '--'}
                     </Typography>
                 </div>
                 <div className="flex flex-col gap-1">
