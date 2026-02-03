@@ -1,7 +1,8 @@
 import LoadingButton from '@/components/common/loading-button';
+import OtpInput from '@/components/common/otp-input';
 import SEO from '@/components/common/seo';
-import SignupOtpInput from '@/components/common/signup-otp-input';
 import { Typography } from '@/components/common/typography';
+import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
 import { useRouteNavigator } from '@/hooks';
 import useGetQueryParams from '@/hooks/useGetQueryParams';
@@ -36,17 +37,17 @@ const VerifyAccount = () => {
   const [validity, setValidity] = useState<'monthly' | 'yearly'>('monthly');
   const { user } = useAuthStore();
 
-  const {
-    setValue,
-    watch,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<VerifyInput>({
+  const form = useForm<VerifyInput>({
     resolver: zodResolver(VerifySchema),
     defaultValues: {
       otp: '',
     },
   });
+
+  const {
+    setValue,
+    watch,
+  } = form;
 
   const submitVerify = async (values: VerifyInput) => {
     if (!authTokenId) {
@@ -66,7 +67,7 @@ const VerifyAccount = () => {
             query: { organization: response.organization.id },
           });
           const plans = plansResponse?.items as unknown as IOrganizationPlan[];
-          const freePlan = plans?.find((p) => p.isFree); 
+          const freePlan = plans?.find((p) => p.isFree);
 
           if (freePlan) {
             await fetchSubscriptions(freePlan, response.organization.id);
@@ -147,48 +148,44 @@ const VerifyAccount = () => {
   return (
     <Fragment>
       <SEO title="Verify email" description="Verify email page" name="" type="article" />
-
-      <form onSubmit={handleSubmit(submitVerify)} className="w-[300px] space-y-2 box-shadow rounded-lg p-8">
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between w-full">
-            <div className="flex items-center justify-center flex-1">
-              <Typography variant="h2" className="font-semibold text-gray-900">
-                Verify
-                <Typography as="span" variant="h2" className="font-semibold text-primary pl-2">
-                  Email
-                </Typography>
-              </Typography>
-            </div>
-          </div>
-          <div className='flex justify-center items-center text-center mt-1'>
-            <Typography variant="small" className='text-gray-500'>Enter the OTP sent to your registration email address.</Typography>
-          </div>
+      <div className="flex flex-col justify-left items-left">
+        <div className="mb-12 flex flex-col gap-4 items-left justify-left">
+          <img src="/icons/login-page-logo.svg" className="h-12 w-28" alt="" />
+          <Typography variant="h3">
+            Verify your account
+          </Typography>
+          <Typography variant="small" className="text-[#5F5F6E]">
+            Enter the verification code sent to your registered email address
+          </Typography>
         </div>
 
-        {/* OTP Input */}
-        <SignupOtpInput
-          value={watch('otp')}
-          valueLength={4}
-          onChange={(value) => setValue('otp', value, { shouldValidate: true })}
-        />
-        {errors.otp && <span className="text-xs font-medium text-destructive">{errors.otp.message}</span>}
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(submitVerify)} className="space-y-6 w-full">
+            {/* OTP Input */}
+            <OtpInput
+              value={watch('otp')}
+              valueLength={4}
+              onChange={(value) => setValue('otp', value, { shouldValidate: true })}
+              className="w-12 h-12 border-primary focus:ring-primary focus:ring-2 focus:outline-none"
+            />
 
-        <div className="flex items-center justify-center pt-2">
           <button
             type="button"
             onClick={handleResendOTP}
             disabled={!canResend}
-            className={`text-sm font-medium ${canResend ? 'text-primary hover:underline cursor-pointer' : 'text-gray-400 cursor-not-allowed'
+            className={`text-sm font-medium ${canResend ? 'text-primary hover:underline cursor-pointer'
+              : 'text-gray-400 cursor-not-allowed'
               }`}
           >
             {canResend ? 'Resend OTP' : `Resend OTP in ${countdown}s`}
           </button>
-        </div>
 
-        <div className="flex items-center justify-center pt-4">
-          <LoadingButton isLoading={isSubmitting}>Verify</LoadingButton>
-        </div>
-      </form>
+            <div className="flex items-center justify-center">
+              <LoadingButton isLoading={form.formState.isSubmitting} className="w-full font-bold">Verify</LoadingButton>
+            </div>
+          </form>
+        </Form>
+      </div>
     </Fragment>
   );
 };
