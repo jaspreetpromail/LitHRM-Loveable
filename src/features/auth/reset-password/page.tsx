@@ -10,6 +10,8 @@ import { Paths } from '@/constants';
 import { Typography } from '@/components/common/typography';
 import TextField from '@/components/form/text-field';
 import { create } from '@/http/generic-api';
+import TextFields from '../components/text-fileds';
+import { Lock } from 'lucide-react';
 interface LocationState {
   OTPverified: boolean;
   authToken: string;
@@ -66,8 +68,8 @@ const ResetPassword = () => {
         name="Bcoder."
         type="article"
       />
-      <div className="w-[300px] space-y-6">
-        <div className="flex flex-col gap-2">
+      <div className="flex flex-col justify-left items-left">
+        {/* <div className="flex flex-col gap-2">
           <Typography variant="h2" className="font-semibold">
             Reset
             <Typography as="span" variant="h2" className="font-semibold text-primary">
@@ -75,26 +77,40 @@ const ResetPassword = () => {
             </Typography>
           </Typography>
           <Typography variant="small">Enter your new password below.</Typography>
+        </div> */}
+
+        <div className="mb-10 flex flex-col gap-4 items-left justify-left">
+          <img src="/icons/login-page-logo.svg" className="h-12 w-28" alt="" />
+          <div className="flex gap-2">
+            <Typography variant="h3">Reset</Typography>
+            <Typography variant="h3" className="text-primary">
+              Password
+            </Typography>
+          </div>
+          <Typography variant="small" className="text-[#5F5F6E]">
+            Enter your new password below.
+          </Typography>
         </div>
+
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
-            <TextField
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 w-full" noValidate>
+            <TextFields
+              icon={<Lock className="size-5 text-gray-400" />}
               type="password"
               name="password"
               control={form.control}
-              label="Password"
               placeholder="Enter new password"
             />
-            <TextField
+            <TextFields
+              icon={<Lock className="size-5 text-gray-400" />}
               type="password"
               name="confirmPassword"
               control={form.control}
-              label="Confirm Password"
               placeholder="Confirm new password"
             />
 
-            <div className="flex items-center justify-center">
-              <LoadingButton>Reset password</LoadingButton>
+            <div className="flex items-center justify-center pt-6">
+              <LoadingButton className="w-full font-bold">Reset password</LoadingButton>
             </div>
           </form>
         </Form>
