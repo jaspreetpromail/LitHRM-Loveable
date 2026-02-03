@@ -115,6 +115,18 @@ input[type='number'] {
 .text-xxs {
   font-size: 11px;
 }
+
+.primary-icon {
+  display: inline-block;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  background-color: var(--primary-color);
+  width: 16px;
+  height: 16px;
+}
+
 ol,
 menu {
   list-style: auto;
