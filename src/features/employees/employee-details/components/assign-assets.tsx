@@ -122,7 +122,7 @@ const AssignAssets: React.FC<AssignAssetsProps> = ({ dialogKey, refetch }) => {
                                 placeholder="Search by title or serial number..."
                             />
                             <div className="flex items-center gap-2">
-                                <Typography variant="table">Show All Assets</Typography>
+                                <Typography variant="table" className='font-medium text-black'>Show All Assets</Typography>
                                 <Switch checked={showAssigned} onCheckedChange={setShowAssigned} />
                             </div>
                         </div>

@@ -60,7 +60,7 @@ const Login = () => {
         <div className="mb-10 flex flex-col gap-4 items-left justify-left">
           <img src="/icons/login-page-logo.svg" className="h-12 w-28" alt="" />
           <Typography variant="h3">Log in to your account</Typography>
-          <Typography variant="small" className="text-gray-500">
+          <Typography variant="small" className="text-[#5F5F6E]">
             Enter you email address and password to login
           </Typography>
         </div>

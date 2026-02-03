@@ -154,7 +154,7 @@ const VerifyAccount = () => {
           <Typography variant="h3">
             Verify your account
           </Typography>
-          <Typography variant="small" className="text-gray-500">
+          <Typography variant="small" className="text-[#5F5F6E]">
             Enter the verification code sent to your registered email address
           </Typography>
         </div>
