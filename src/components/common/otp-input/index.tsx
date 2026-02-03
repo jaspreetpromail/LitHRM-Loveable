@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import cn from '@/utils/cn';
 
 const RE_DIGIT = new RegExp(/^\d+$/);
 
@@ -6,9 +7,10 @@ export type Props = {
   value: string;
   valueLength: number;
   onChange: (value: string) => void;
+  className?: string;
 };
 
-export default function OtpInput({ value, valueLength, onChange }: Props) {
+export default function OtpInput({ value, valueLength, onChange, className }: Props) {
   const valueItems = useMemo(() => {
     const valueArray = value.split('');
     const items: Array<string> = [];
@@ -121,7 +123,10 @@ export default function OtpInput({ value, valueLength, onChange }: Props) {
           autoComplete="one-time-code"
           pattern="\d{1}"
           maxLength={valueLength}
-          className="w-full h-14 border border-gray-300 rounded-md p-0 text-center text-2xl font-bold leading-6 outline-slate-500"
+          className={cn(
+            "w-full h-14 border border-gray-300 rounded-md p-0 text-center text-2xl font-bold leading-6 outline-slate-500",
+            className
+          )}
           value={digit}
           onChange={(e) => inputOnChange(e, idx)}
           onKeyDown={inputOnKeyDown}

@@ -18,6 +18,7 @@ type AuthTextFieldProps<TFieldValues extends FieldValues, TFieldName extends Fie
   type?: InputHTMLAttributes<HTMLInputElement>['type'];
   disabled?: boolean;
   iconPath?: string;
+  icon?: React.ReactNode;
   iconRight?: string;
   isMandatory?: boolean;
 };
@@ -33,6 +34,7 @@ const TextFields = <TFieldValues extends FieldValues, TFieldName extends FieldPa
   type = 'text',
   disabled,
   iconPath,
+  icon,
   iconRight,
   isMandatory,
 }: AuthTextFieldProps<TFieldValues, TFieldName>): JSX.Element => {
@@ -61,13 +63,18 @@ const TextFields = <TFieldValues extends FieldValues, TFieldName extends FieldPa
                 <img src={iconPath} alt={`${label} icon`} className="size-6" />
               </div>
             )}
+            {icon && (
+              <div className="pr-2 flex items-center">
+                {icon}
+              </div>
+            )}
             <FormControl className="w-full">
               <Input
                 {...field}
                 type={isPasswordField ? (isVisible ? 'text' : 'password') : type}
                 placeholder={placeholder}
                 disabled={disabled}
-               className="placeholder:text-gray-400"
+                className="placeholder:text-gray-400"
               />
             </FormControl>
             {isPasswordField && (

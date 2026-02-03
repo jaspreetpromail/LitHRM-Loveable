@@ -15,6 +15,9 @@ import { Link } from 'react-router-dom';
 import * as z from 'zod';
 import AuthTextField from '../components/auth-text-field';
 import TextField from '@/components/form/text-field';
+import TextFields from '../components/text-fileds';
+import emailIcon from '@/assets/images/ic_email.svg';
+import passwordIcon from '@/assets/images/ic_password.svg';
 
 const schema = z.object({
   email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
@@ -58,7 +61,7 @@ const Login = () => {
     <Fragment>
       <SEO title="Login | Bteam" description="Login page for Bteam" name="Bteam" type="webapp" />
       <div className="flex flex-col justify-left items-left">
-        <div className="mb-8 flex flex-col gap-5 items-left justify-left">
+        <div className="mb-10 flex flex-col gap-4 items-left justify-left">
           <img src="/icons/login-page-logo.svg" className="h-12 w-28" alt="" />
           <Typography variant="h3">Log in to your account</Typography>
           <Typography variant="small" className="text-gray-500">
@@ -68,28 +71,21 @@ const Login = () => {
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 w-full" noValidate>
-            <TextField
-              icon={<Mail className="size-5 text-gray-500 mr-2" />}
+            <TextFields
+              icon={<Mail className="size-5 text-gray-400" />}
               name="email"
               control={form.control}
               // label="Email"
               placeholder="Enter email"
-              className='w-full'
             />
 
-            <TextField
-              icon={<Lock className="size-5 text-gray-500 mr-2" />}
+            <TextFields
+              icon={<Lock className="size-5 text-gray-400" />}
               type={showPassword ? "text" : "password"}
               name="password"
               control={form.control}
               // label="Password"
               placeholder="Enter password"
-              className='w-full'
-              suffix={
-                <button type="button" onClick={() => setShowPassword(!showPassword)} className="focus:outline-none flex">
-                  {showPassword ? <EyeOff className="size-5 text-gray-500 cursor-pointer" /> : <Eye className="size-5 text-gray-500 cursor-pointer" />}
-                </button>
-              }
             />
             <span className="text-xs font-medium w-max ml-auto block text-primary">
               <Link className="text-primary" to={Paths.FORGOT_PASSWORD}>
