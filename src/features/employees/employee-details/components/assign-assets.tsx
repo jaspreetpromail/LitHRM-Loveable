@@ -40,7 +40,7 @@ const AssignAssets: React.FC<AssignAssetsProps> = ({ dialogKey, refetch }) => {
     const isEditTrue = Object.keys(data || {}).length > 0;
     const { hasPermission } = useUserPermissionsStore();
     const [assetsList, setAssetsList] = useState<IRAssets[]>([]);
-    const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
+    const [selectedAssetIds, setSelectedAssetIds] = useState<string[]>([]);
     const [showAssigned, setShowAssigned] = useState<boolean>(false);
 
     const form = useForm<AssignAssetsInput>({
@@ -73,7 +73,10 @@ const AssignAssets: React.FC<AssignAssetsProps> = ({ dialogKey, refetch }) => {
     }, [showAssigned]);
 
     const onSubmit: SubmitHandler<AssignAssetsInput> = async () => {
-        if (!selectedAssetId) return;
+        if (selectedAssetIds.length === 0) {
+            toast.error('Please select at least one asset.');
+            return;
+        }
 
         if (!id) return;
 
@@ -83,15 +86,18 @@ const AssignAssets: React.FC<AssignAssetsProps> = ({ dialogKey, refetch }) => {
                 return;
             }
             setLoading(true);
-            const response = await update('assetDetails', `${selectedAssetId}/assign/to/employee`, { employeeId: id });
 
-            if (response) {
-                toast.success('Asset assigned successfully!');
-                onDialogChange(dialogKey, false);
-                form.reset();
-                setSelectedAssetId(null);
-                refetch();
-            }
+            const promises = selectedAssetIds.map(assetId =>
+                update('assetDetails', `${assetId}/assign/to/employee`, { employeeId: id })
+            );
+
+            await Promise.all(promises);
+
+            toast.success(`${selectedAssetIds.length} asset(s) assigned successfully!`);
+            onDialogChange(dialogKey, false);
+            form.reset();
+            setSelectedAssetIds([]);
+            refetch();
         } catch (error) {
             toast.error(error instanceof Error ? error.message : String(error));
         } finally {
@@ -104,6 +110,17 @@ const AssignAssets: React.FC<AssignAssetsProps> = ({ dialogKey, refetch }) => {
             asset.title.toLowerCase().includes((searchTerm || '').toLowerCase()) ||
             (asset.serialNumber && asset.serialNumber.toLowerCase().includes((searchTerm || '').toLowerCase())),
     );
+
+    const handleSelectAll = (checked: boolean) => {
+        if (checked) {
+            const allIds = filteredAssets.map(asset => asset.id);
+            setSelectedAssetIds(allIds);
+        } else {
+            setSelectedAssetIds([]);
+        }
+    };
+
+    const isAllSelected = filteredAssets.length > 0 && selectedAssetIds.length === filteredAssets.length;
 
     return (
         <CustomDialog
@@ -121,9 +138,9 @@ const AssignAssets: React.FC<AssignAssetsProps> = ({ dialogKey, refetch }) => {
                                 control={form.control}
                                 placeholder="Search by title or serial number..."
                             />
-                            <div className="flex items-center gap-2">
-                                <Typography variant="table" className='font-medium text-black'>Show All Assets</Typography>
-                                <Switch checked={showAssigned} onCheckedChange={setShowAssigned} />
+                                <div className="flex items-center gap-2">
+                                    <Typography variant="table" className='font-medium text-black'>Show All Assets</Typography>
+                                    <Switch checked={showAssigned} onCheckedChange={setShowAssigned} />
                             </div>
                         </div>
                         <div className="mt-4 border rounded-md overflow-hidden">
@@ -142,8 +159,14 @@ const AssignAssets: React.FC<AssignAssetsProps> = ({ dialogKey, refetch }) => {
                                             <TableRow key={item.id} className="hover:bg-gray-50">
                                                 <TableData className="pl-4">
                                                     <Checkbox
-                                                        checked={selectedAssetId === item.id}
-                                                        onCheckedChange={() => setSelectedAssetId(item.id === selectedAssetId ? null : item.id)}
+                                                        checked={selectedAssetIds.includes(item.id)}
+                                                        onCheckedChange={(checked) => {
+                                                            if (checked) {
+                                                                setSelectedAssetIds([...selectedAssetIds, item.id]);
+                                                            } else {
+                                                                setSelectedAssetIds(selectedAssetIds.filter(id => id !== item.id));
+                                                            }
+                                                        }}
                                                     />
                                                 </TableData>
                                                 <TableData className="pl-4">
