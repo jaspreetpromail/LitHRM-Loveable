@@ -3,7 +3,7 @@ import LoadingButton from '@/components/common/loading-button';
 import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import { create, search } from '@/http/generic-api';
+import { create, search, update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IRAssets } from '@/types/assets-access';
@@ -17,6 +17,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Typography } from '@/components/common/typography';
 import cn from '@/utils/cn';
+import { Switch } from '@/components/ui/switch';
 
 interface AssignAssetsProps {
     dialogKey: string;
@@ -40,6 +41,7 @@ const AssignAssets: React.FC<AssignAssetsProps> = ({ dialogKey, refetch }) => {
     const { hasPermission } = useUserPermissionsStore();
     const [assetsList, setAssetsList] = useState<IRAssets[]>([]);
     const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
+    const [showAssigned, setShowAssigned] = useState<boolean>(false);
 
     const form = useForm<AssignAssetsInput>({
         resolver: zodResolver(Schema),
@@ -53,50 +55,41 @@ const AssignAssets: React.FC<AssignAssetsProps> = ({ dialogKey, refetch }) => {
 
     const searchTerm = form.watch('search');
 
-    const fetchAssets = async () => {
+    const fetchAssets = async (includeAssigned: boolean = false) => {
         try {
-            const response = await search<IRAssets>('assetDetails', {
-                query: { isRequired: false },
-            });
+            const query = includeAssigned ? { type: 'assets' } : { type: 'assets', isAssigned: 'false' };
+
+            const response = await search<IRAssets>('assetDetails', { query });
             if (response?.items) {
-                const formattedAssets = response.items.filter(
-                    (asset: any) => !asset.isAssigned || asset.isAssigned === 'false',
-                );
-                setAssetsList(formattedAssets);
+                setAssetsList(response.items);
             }
         } catch (error) {
-            console.error('Failed to fetch assets:', error);
+            toast.error(error instanceof Error ? error.message : String(error));
         }
     };
 
     useEffect(() => {
-        fetchAssets();
-    }, []);
+        fetchAssets(showAssigned);
+    }, [showAssigned]);
 
-    const submitHandler: SubmitHandler<AssignAssetsInput> = async () => {
-        if (!selectedAssetId) {
-            toast.error('Please select an asset.');
-            return;
-        }
+    const onSubmit: SubmitHandler<AssignAssetsInput> = async () => {
+        if (!selectedAssetId) return;
 
-        const payload = {
-            employee: id ? [id] : [],
-            isAssigned: true,
-            title: form.getValues('title'),
-            type: form.getValues('type'),
-            description: form.getValues('description'),
-        };
+        if (!id) return;
 
         try {
-            if (!hasPermission('assetDetails', 'create')) {
+            if (!hasPermission('assetDetails', 'update')) {
+                toast.error('You do not have permission to assign assets.');
                 return;
             }
             setLoading(true);
-            const response = await create<any, IRAssets>('assetDetails', payload);
+            const response = await update('assetDetails', `${selectedAssetId}/assign/to/employee`, { employeeId: id });
 
             if (response) {
+                toast.success('Asset assigned successfully!');
                 onDialogChange(dialogKey, false);
                 form.reset();
+                setSelectedAssetId(null);
                 refetch();
             }
         } catch (error) {
@@ -120,13 +113,19 @@ const AssignAssets: React.FC<AssignAssetsProps> = ({ dialogKey, refetch }) => {
         >
             <div className="max-h-[80vh] overflow-y-auto pt-2">
                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(submitHandler)}>
-                        <TextField
-                            label="Search Asset"
-                            name="search"
-                            control={form.control}
-                            placeholder="Search by title or serial number..."
-                        />
+                    <form onSubmit={form.handleSubmit(onSubmit)}>
+                        <div className="space-y-4">
+                            <TextField
+                                label="Search Asset"
+                                name="search"
+                                control={form.control}
+                                placeholder="Search by title or serial number..."
+                            />
+                            <div className="flex items-center gap-2">
+                                <Typography variant="table">Show All Assets</Typography>
+                                <Switch checked={showAssigned} onCheckedChange={setShowAssigned} />
+                            </div>
+                        </div>
                         <div className="mt-4 border rounded-md overflow-hidden">
                             <Table>
                                 <TableHead>
