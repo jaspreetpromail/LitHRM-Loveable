@@ -7,8 +7,7 @@ import TextFields from '@/features/auth/components/text-fileds';
 import { useRouteNavigator } from '@/hooks';
 import { create } from '@/http/generic-api';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Building2 } from 'lucide-react';
-import { Mail, Lock, User, Building, Globe } from 'lucide-react';
+import { Building2, Globe, Lock, Mail, User } from 'lucide-react';
 import { Fragment, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
@@ -127,7 +126,6 @@ const SignUp = () => {
               name="fullName"
               control={form.control}
               type="text"
-              //  label="Full Name" 
               placeholder="Full Name" />
 
             <TextFields
@@ -135,7 +133,6 @@ const SignUp = () => {
               name="companyName"
               control={form.control}
               type="text"
-              // label="Company Name"
               placeholder="Enter Company Name"
             />
 
@@ -144,7 +141,6 @@ const SignUp = () => {
               name="hostName"
               control={form.control}
               type="text"
-              // label="Host Name"
               placeholder="Enter Host Name"
             />
 
@@ -153,7 +149,6 @@ const SignUp = () => {
               name="email"
               control={form.control}
               type="email"
-              //  label="Email" 
               placeholder="Enter Email" />
 
             <div className="pb-4">
@@ -162,7 +157,6 @@ const SignUp = () => {
                 name="password"
                 control={form.control}
                 type="password"
-                // label="Password"
                 placeholder="Enter Password"
               />
             </div>

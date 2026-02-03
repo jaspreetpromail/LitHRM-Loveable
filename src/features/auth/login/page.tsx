@@ -1,23 +1,19 @@
 import LoadingButton from '@/components/common/loading-button';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
-import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
 import { create } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
 import { AuthModel } from '@/types/auth';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Lock, Mail } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
 import * as z from 'zod';
-import AuthTextField from '../components/auth-text-field';
-import TextField from '@/components/form/text-field';
 import TextFields from '../components/text-fileds';
-import emailIcon from '@/assets/images/ic_email.svg';
-import passwordIcon from '@/assets/images/ic_password.svg';
 
 const schema = z.object({
   email: z.string().min(1, 'Email is required.').email('Email is invalid.'),
@@ -75,7 +71,6 @@ const Login = () => {
               icon={<Mail className="size-5 text-gray-400" />}
               name="email"
               control={form.control}
-              // label="Email"
               placeholder="Enter email"
             />
 
@@ -84,7 +79,6 @@ const Login = () => {
               type={showPassword ? "text" : "password"}
               name="password"
               control={form.control}
-              // label="Password"
               placeholder="Enter password"
             />
             <span className="text-xs font-medium w-max ml-auto block text-primary">

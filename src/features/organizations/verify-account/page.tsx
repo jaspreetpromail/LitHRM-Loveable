@@ -2,7 +2,6 @@ import LoadingButton from '@/components/common/loading-button';
 import OtpInput from '@/components/common/otp-input';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
-import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
 import { useRouteNavigator } from '@/hooks';
