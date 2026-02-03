@@ -16,6 +16,43 @@ import React, { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useEmployeeStore } from './employee-store';
+import { create } from '@/http/generic-api';
+import { removeEmptyKeysValues } from '@/utils/helpers';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import toast from 'react-hot-toast';
+import { useAuthStore } from '@/stores';
+import DateYearField from '@/components/common/date-year-picker';
+
+interface IPersonalInformationUpdate {
+    userId?: string;
+    fullName: string;
+    phone?: string;
+    dob?: Date;
+    bloodGroup?: string;
+    emergencyContactName?: string;
+    emergencyContactNumber?: string;
+    maritalStatus?: string;
+    highestEducation?: string;
+    address?: string;
+    permanentAddress?: string;
+    email?: string;
+    organization: string;
+}
+
+interface IPersonalInformation {
+    id: string;
+    fullName: string;
+    phone?: string;
+    dob?: Date;
+    bloodGroup?: string;
+    emergencyContactName?: string;
+    emergencyContactNumber?: string;
+    maritalStatus?: string;
+    highestEducation?: string;
+    address?: string;
+    permanentAddress?: string;
+    email?: string;
+}
 
 interface EditPersonalInformationProps {
     dialogKey: string;
@@ -28,7 +65,12 @@ const Schema = z.object({
     dob: z.date().optional(),
     bloodGroup: z.string().optional(),
     emergencyContactName: z.string().optional(),
-    emergencyContactNumber: z.string().optional(),
+    emergencyContactNumber: z.union([
+        z.string().length(10, 'Emergency Contact Number must be exactly 10 digits'),
+        z.number().refine((val) => val.toString().length === 10, {
+            message: 'Emergency Contact Number must be exactly 10 digits',
+        }),
+    ]),
     maritalStatus: z.string().optional(),
     highestEducation: z.string().optional(),
     address: z.string().optional(),
@@ -38,10 +80,13 @@ const Schema = z.object({
 
 type EditPersonalInformationInput = z.infer<typeof Schema>;
 
-const EditPersonalInformation: React.FC<EditPersonalInformationProps> = ({ dialogKey }) => {
+const EditPersonalInformation: React.FC<EditPersonalInformationProps> = ({ dialogKey, refetch }) => {
     const { onDialogChange } = useDialogStore();
     const { employee } = useEmployeeStore();
     const [loading, setLoading] = useState(false);
+    const { hasPermission } = useUserPermissionsStore();
+    const user = useAuthStore((store) => store.user);
+    const calculateTeen = () => new Date().getFullYear() - 18;
 
     const form = useForm<EditPersonalInformationInput>({
         resolver: zodResolver(Schema),
@@ -64,7 +109,7 @@ const EditPersonalInformation: React.FC<EditPersonalInformationProps> = ({ dialo
         if (employee) {
             form.reset({
                 fullName: employee.fullName || '',
-                phone: employee.phoneNumber || employee.phone || '',
+                phone: employee.user?.phoneNumber || employee.user?.phone || '',
                 dob: employee.dateOfBirth ? new Date(employee.dateOfBirth) : employee.dob ? new Date(employee.dob) : undefined,
                 bloodGroup: employee.bloodGroup || '',
                 emergencyContactName: employee.emergencyContactName || '',
@@ -78,9 +123,29 @@ const EditPersonalInformation: React.FC<EditPersonalInformationProps> = ({ dialo
         }
     }, [employee, form]);
 
-    const onSubmit: SubmitHandler<EditPersonalInformationInput> = (values) => {
-        console.log(values);
-        onDialogChange(dialogKey, false);
+    const onSubmit: SubmitHandler<EditPersonalInformationInput> = async (values) => {
+        const payload = removeEmptyKeysValues({
+            userId: employee?.user?.id,
+            ...values,
+            phone: values.phone ? String(values.phone) : undefined,
+            emergencyContactNumber: values.emergencyContactNumber ? String(values.emergencyContactNumber) : undefined,
+            organization: user?.organization?.id as string,
+        }) as IPersonalInformationUpdate;
+
+        try {
+            if (!hasPermission('profiles', 'createAndUpdate')) {
+                return;
+            }
+            setLoading(true);
+            await create<IPersonalInformationUpdate, IPersonalInformation>('profiles/createAndUpdate', payload);
+            toast.success('Personal information updated successfully!');
+            onDialogChange(dialogKey, false);
+            refetch();
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : String(error));
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -115,10 +180,13 @@ const EditPersonalInformation: React.FC<EditPersonalInformationProps> = ({ dialo
                                 control={form.control}
                                 placeholder="Enter email"
                             />
-                            <DateField
-                                label="Date of Birth"
+                            <DateYearField
+                                isMandatory={true}
+                                maxYear={calculateTeen()}
+                                formClass="w-full"
                                 name="dob"
                                 control={form.control}
+                                label="Date Of Birth"
                             />
                             <SelectField
                                 label="Blood Group"
@@ -138,7 +206,8 @@ const EditPersonalInformation: React.FC<EditPersonalInformationProps> = ({ dialo
                                 name="emergencyContactNumber"
                                 control={form.control}
                                 placeholder="Enter number"
-                                type='number'
+                                type='text'
+                                numericOnly
                                 maxLength={10}
                             />
                             <SelectField

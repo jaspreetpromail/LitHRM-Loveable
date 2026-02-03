@@ -55,7 +55,7 @@ const PersonalInformationDetail = () => {
                         Date of Birth
                     </Typography>
                     <Typography variant="small" className="font-medium">
-                        {dateUtil(employee?.dateOfBirth).format('dd MMM yyyy') || '--'}
+                        {dateUtil(employee?.dob).format('dd MMM yyyy') || '--'}
                     </Typography>
                 </div>
                 <div className="flex flex-col gap-1">
