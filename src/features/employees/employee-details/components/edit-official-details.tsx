@@ -4,23 +4,19 @@ import DateField from '@/components/form/date-field';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
-import {
-  DEPARTMENT,
-  DESIGNATION_OFFICIAL,
-  EMPLOYEE_TYPE,
-} from '@/constants/select-options';
+import { EMPLOYEE_TYPE } from '@/constants/select-options';
+import { ServerPageModel } from '@/http/contracts';
+import { get, search } from '@/http/generic-api';
 import { useDepartmentsStore, useDesignationOptionsStore, useDialogStore } from '@/stores';
+import { IDepartment } from '@/types/department';
+import { IDesignation } from '@/types/designation';
+import { IEmployee } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { z } from 'zod';
 import { useEmployeeStore } from './employee-store';
-import { get, search } from '@/http/generic-api';
-import { IEmployee } from '@/types/employee';
-import toast from 'react-hot-toast';
-import { IDepartment } from '@/types/department';
-import { ServerPageModel } from '@/http/contracts';
-import { IDesignation } from '@/types/designation';
 
 interface EditOfficialDetailsProps {
   dialogKey: string;
