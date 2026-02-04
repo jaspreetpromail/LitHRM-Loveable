@@ -52,7 +52,7 @@ const EditOfficialDetails: React.FC<EditOfficialDetailsProps> = ({ dialogKey }) 
     resolver: zodResolver(Schema),
     defaultValues: {
       employeeId: '',
-      employeeType: '',
+      employeeType: '', 
       department: '',
       designation: '',
       joiningDate: undefined,

@@ -62,7 +62,7 @@ const EmployeeOfficialDetail = () => {
                         Date of Joining
                     </Typography>
                     <Typography variant="small" className="font-medium">
-                        {dateUtil(employee?.joiningDate).format('dd MMM yyyy') || '--'}
+                        {dateUtil(employee?.dateOfJoining).format('dd MMM yyyy') || '--'}
                     </Typography>
                 </div>
                 <div className="flex flex-col gap-1">
@@ -70,7 +70,7 @@ const EmployeeOfficialDetail = () => {
                         Reporting Manager
                     </Typography>
                     <Typography variant="small" className="font-medium">
-                        {employee?.reportingManager?.name || '--'}
+                        {employee?.reportingManager || '--'}
                     </Typography>
                 </div>
                 <div className="flex flex-col gap-1">

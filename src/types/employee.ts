@@ -420,3 +420,35 @@ export interface IDocuments {
   updatedAt?: string;
   employee?: Employee;
 }
+
+
+export interface IPersonalInformationUpdate {
+    userId?: string;
+    fullName: string;
+    phone?: string;
+    dob?: Date;
+    bloodGroup?: string;
+    emergencyContactName?: string;
+    emergencyContactNumber?: string;
+    maritalStatus?: string;
+    highestEducation?: string;
+    address?: string;
+    permanentAddress?: string;
+    email?: string;
+    organization: string;
+}
+
+export interface IPersonalInformation {
+    id: string;
+    fullName: string;
+    phone?: string;
+    dob?: Date;
+    bloodGroup?: string;
+    emergencyContactName?: string;
+    emergencyContactNumber?: string;
+    maritalStatus?: string;
+    highestEducation?: string;
+    address?: string;
+    permanentAddress?: string;
+    email?: string;
+}

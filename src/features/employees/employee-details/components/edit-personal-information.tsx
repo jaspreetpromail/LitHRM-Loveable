@@ -22,37 +22,8 @@ import { useUserPermissionsStore } from '@/stores/user-permissions';
 import toast from 'react-hot-toast';
 import { useAuthStore } from '@/stores';
 import DateYearField from '@/components/common/date-year-picker';
+import { IPersonalInformation, IPersonalInformationUpdate } from '@/types/employee';
 
-interface IPersonalInformationUpdate {
-    userId?: string;
-    fullName: string;
-    phone?: string;
-    dob?: Date;
-    bloodGroup?: string;
-    emergencyContactName?: string;
-    emergencyContactNumber?: string;
-    maritalStatus?: string;
-    highestEducation?: string;
-    address?: string;
-    permanentAddress?: string;
-    email?: string;
-    organization: string;
-}
-
-interface IPersonalInformation {
-    id: string;
-    fullName: string;
-    phone?: string;
-    dob?: Date;
-    bloodGroup?: string;
-    emergencyContactName?: string;
-    emergencyContactNumber?: string;
-    maritalStatus?: string;
-    highestEducation?: string;
-    address?: string;
-    permanentAddress?: string;
-    email?: string;
-}
 
 interface EditPersonalInformationProps {
     dialogKey: string;
@@ -93,7 +64,7 @@ const EditPersonalInformation: React.FC<EditPersonalInformationProps> = ({ dialo
         defaultValues: {
             fullName: '',
             phone: '',
-            dob: undefined,
+            dob: undefined, 
             bloodGroup: '',
             emergencyContactName: '',
             emergencyContactNumber: '',
