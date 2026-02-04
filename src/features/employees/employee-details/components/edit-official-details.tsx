@@ -6,17 +6,21 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { EMPLOYEE_TYPE } from '@/constants/select-options';
 import { ServerPageModel } from '@/http/contracts';
-import { get, search } from '@/http/generic-api';
-import { useDepartmentsStore, useDesignationOptionsStore, useDialogStore } from '@/stores';
+import { create, get, search } from '@/http/generic-api';
+import { useDepartmentsStore, useDesignationOptionsStore, useDialogStore, useAuthStore } from '@/stores';
 import { IDepartment } from '@/types/department';
 import { IDesignation } from '@/types/designation';
-import { IEmployee } from '@/types/employee';
+import { IEmployee, IOfficialInfoUpdate, IOfficialInformation } from '@/types/employee';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
-import { z } from 'zod';
 import { useEmployeeStore } from './employee-store';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import z from 'zod';
+import { removeEmptyKeysValues } from '@/utils/helpers';
+import DateYearField from '@/components/common/date-year-picker';
+import SearchSelect from '@/components/form/search-select';
 
 interface EditOfficialDetailsProps {
   dialogKey: string;
@@ -26,139 +30,196 @@ interface EditOfficialDetailsProps {
 const Schema = z.object({
   employeeId: z.string().min(1, 'Employee ID is required'),
   employeeType: z.string().min(1, 'Employee Type is required'),
-  department: z.string().optional(),
-  designation: z.string().optional(),
-  joiningDate: z.date().optional(),
+  departmentId: z.string().optional(),
+  designationId: z.string().optional(),
+  dateOfJoining: z.date().optional(),
   reportingManager: z.string().optional(),
   relievingDate: z.date().optional(),
 });
 
 type EditOfficialDetailsInput = z.infer<typeof Schema>;
 
-const EditOfficialDetails: React.FC<EditOfficialDetailsProps> = ({ dialogKey }) => {
+const EditOfficialDetails: React.FC<EditOfficialDetailsProps> = ({ dialogKey, refetch }) => {
   const { onDialogChange } = useDialogStore();
   const { employee } = useEmployeeStore();
   const [loading, setLoading] = useState(false);
   const [employees, setEmployees] = useState<IEmployee[]>([]);
+  const { hasPermission } = useUserPermissionsStore();
+  const user = useAuthStore((store) => store.user);
+  const { entities: designations, setEntities: setDesignaiton, filters } = useDesignationOptionsStore();
+  const { entities, setEntities } = useDepartmentsStore();
 
-  const { entities: departments, setEntities: setDepartments } = useDepartmentsStore();
-  const { entities: designations, setEntities: setDesignations } = useDesignationOptionsStore();
 
   const form = useForm<EditOfficialDetailsInput>({
     resolver: zodResolver(Schema),
     defaultValues: {
       employeeId: '',
-      employeeType: '', 
-      department: '',
-      designation: '',
-      joiningDate: undefined,
+      employeeType: '',
+      departmentId: '',
+      designationId: '',
+      dateOfJoining: undefined,
       reportingManager: '',
       relievingDate: undefined,
     },
   });
 
-  const departmentId = form.watch('department');
-
-  const fetchDepartments = async () => {
+  const fetchDepartment = async () => {
     try {
       const response = await search<IDepartment>('departments', {
         serverPaging: false,
       });
       if (response) {
-        const items = (response as any).items || (Array.isArray(response) ? response : []);
-        setDepartments({
-          items: items,
-        } as any);
+        setEntities(response);
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
-  const fetchDesignations = async () => {
-    if (!departmentId) {
-      return;
-    }
+  const fetchDesignation = async () => {
     try {
       const response = await get<ServerPageModel<IDesignation>>('designations', {
         serverPageInput: {
-          query: { departmentId: departmentId },
+          query: { departmentId: form.watch('departmentId') },
         },
       });
       if (response) {
-        const data = response as any;
-        if (data.items) {
-          setDesignations(data);
-        } else if (Array.isArray(data)) {
-          setDesignations({
-            items: data,
-          } as any);
-        }
+        setDesignaiton(response);
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
-  const fetchEmployees = async () => {
-    try {
-      const response = await search<IEmployee>('profiles', {
-        serverPaging: false,
-        query: { status: 'active' },
-      });
-      if (response) {
-        const data = (response as any).items || (Array.isArray(response) ? response : []);
-        if (Array.isArray(data)) {
-          setEmployees(data);
-        }
-      }
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
+
+  const fetchEmployee = async () => {
+    const response = await search<IEmployee>('profiles', {
+      serverPaging: false,
+      query: { status: 'active' },
+    });
+    if (response) {
+      const items = 'items' in response ? response.items : response;
+      setEmployees(Array.isArray(items) ? items : []);
     }
   };
+
+  const [dataLoaded, setDataLoaded] = useState(false);
+
+  const empOptions = employees.map((user) => ({
+    value: user.id,
+    label: user.fullName!,
+  }));
+
+
+  const depOptions = entities?.map((item) => ({
+    value: item.id,
+    label: item?.name,
+  }));
+
+  const desOption = designations?.map((item) => ({
+    value: item?.id,
+    label: item?.name,
+  }));
 
   useEffect(() => {
-    fetchDepartments();
-    fetchEmployees();
+    const loadInitialData = async () => {
+      await Promise.all([fetchDepartment(), fetchEmployee()]);
+      setDataLoaded(true);
+    };
+    loadInitialData();
   }, []);
 
   useEffect(() => {
-    fetchDesignations();
-  }, [departmentId]);
+    if (employee && dataLoaded) {
+      const deptId = employee.department?.id || employee.department?.name || '';
 
-  useEffect(() => {
-    if (employee) {
       form.reset({
         employeeId: employee.employeeId || '',
         employeeType: employee.employeeType || '',
-        department: employee.department?.id || employee.department?.name || '',
-        designation: employee.designation?.id || employee.designation?.name || '',
-        joiningDate: employee.joiningDate ? new Date(employee.joiningDate) : employee.dateOfJoining ? new Date(employee.dateOfJoining) : undefined,
-        reportingManager: employee.reportingManager?.id || employee.reportingManager?.name || '',
+        departmentId: deptId,
+        designationId: employee.designation?.id || employee.designation?.name || '',
+        dateOfJoining: employee.dateOfJoining ? new Date(employee.dateOfJoining) : undefined,
+        reportingManager: (typeof employee.reportingManager === 'string' ? employee.reportingManager : employee.reportingManager?.id) || '',
         relievingDate: employee.relievingDate ? new Date(employee.relievingDate) : undefined,
       });
-    }
-  }, [employee, form]);
 
-  const onSubmit: SubmitHandler<EditOfficialDetailsInput> = (values) => {
-    console.log(values);
-    onDialogChange(dialogKey, false);
+      if (deptId) {
+        fetchDesignation();
+      }
+    }
+  }, [employee, dataLoaded]);
+
+  const onSubmit: SubmitHandler<EditOfficialDetailsInput> = async (values) => {
+    const { departmentId, designationId, ...rest } = values;
+    const payload = removeEmptyKeysValues({
+      userId: employee?.userId || employee?.id,
+      ...rest,
+      departmentId: departmentId,
+      designationId: designationId,
+      organization: user?.organization?.id as string,
+    }) as IOfficialInfoUpdate;
+
+    try {
+      if (!hasPermission('profiles', 'createAndUpdate')) {
+        return;
+      }
+      setLoading(true);
+      await create<IOfficialInfoUpdate, IOfficialInformation>('profiles/createAndUpdate', payload);
+      toast.success('Official details updated successfully');
+      if (refetch) {
+        await refetch();
+      }
+      onDialogChange(dialogKey, false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const depOptions = (departments || []).map((item) => ({
-    value: item.id || '',
-    label: item.name || '',
-  }));
+  const handleAddDesignation = async (value: string) => {
+    const departmentId = form.watch('departmentId');
+    if (!departmentId) {
+      toast.error('Please select a department first');
+      return;
+    }
+    try {
+      const response = await create<any, IDesignation>('designations', {
+        name: value,
+        departmentId: departmentId,
+      });
+      if (response) {
+        toast.success(`Designation "${value}" created successfully`);
+        await fetchDesignation();
+        form.setValue('designationId', response.id);
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    }
+  };
 
-  const desOptions = (designations || []).map((item) => ({
-    value: item.id || '',
-    label: item.name || '',
-  }));
+  const handleAddDepartment = async (value: string) => {
+    try {
 
-  const empOptions = employees.map((user) => ({
-    value: user.id || '',
-    label: user.fullName || '',
-  }));
+      const response = await create<any, IDepartment>('departments', { name: value });
+      if (response) {
+        toast.success(`Department "${value}" created successfully`);
+        await fetchDepartment();
+        form.setValue('departmentId', response.id);
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    }
+  };
+
+  const departmentId = form.watch('departmentId');
+
+  useEffect(() => {
+    if (departmentId && dataLoaded) {
+      fetchDesignation();
+    }
+  }, [departmentId]);
+
 
   return (
     <CustomDialog
@@ -185,25 +246,33 @@ const EditOfficialDetails: React.FC<EditOfficialDetailsProps> = ({ dialogKey }) 
                 placeholder="Select employee type"
                 isMandatory
               />
-              <SelectField
-                label="Department"
-                name="department"
+              <SearchSelect
+                name="departmentId"
                 control={form.control}
-                options={depOptions}
-                placeholder="Select department"
+                items={depOptions || []}
+                label="Department *"
+                placeholder="Select Department"
+                onAdd={handleAddDepartment}
               />
-              <SelectField
-                label="Designation"
-                name="designation"
+              <SearchSelect
+                name="designationId"
+                disabled={!form.watch('departmentId')}
                 control={form.control}
-                options={desOptions}
-                placeholder="Select designation"
+                items={desOption || []}
+                label="Designation *"
+                placeholder="Select Designation"
+                onAdd={handleAddDesignation}
               />
-              <DateField
+
+              <DateYearField
+                isMandatory={true}
+                maxYear={new Date().getFullYear()}
+                formClass="w-full"
+                name="dateOfJoining"
+                control={form.control}
                 label="Date of Joining"
-                name="joiningDate"
-                control={form.control}
               />
+
               <SelectField
                 label="Reporting Manager"
                 name="reportingManager"

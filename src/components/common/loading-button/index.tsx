@@ -1,16 +1,12 @@
-import { Button } from '@/components/ui/button';
+import { Button, ButtonProps } from '@/components/ui/button';
 import { useLoadingStore } from '@/stores/loading';
 import cn from '@/utils/cn';
 
-interface LoadingButtonProps {
-  children: string;
-  className?: string;
-  disabled?: boolean;
+interface LoadingButtonProps extends ButtonProps {
   isLoading?: boolean;
-  onClick?: (event: React.FormEvent) => Promise<void>;
 }
 
-const LoadingButton = ({ children, className, disabled = false, isLoading, onClick }: LoadingButtonProps) => {
+const LoadingButton = ({ children, className, disabled = false, isLoading, onClick, ...props }: LoadingButtonProps) => {
   const loading = useLoadingStore((state) => state.requestLoading);
   return (
     <Button
@@ -18,6 +14,7 @@ const LoadingButton = ({ children, className, disabled = false, isLoading, onCli
       disabled={loading || isLoading || disabled}
       onClick={onClick}
       className={cn('rounded-lg', className)}
+      {...props}
     >
       {children}
       <span

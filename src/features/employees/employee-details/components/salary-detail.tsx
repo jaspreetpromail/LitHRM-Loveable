@@ -5,20 +5,20 @@ import { Edit } from "lucide-react";
 import { useDialogStore } from "@/stores";
 
 const SalaryDetail = () => {
-    const { employee } = useEmployeeStore();
     const { onDialogChange } = useDialogStore();
+    const { employee } = useEmployeeStore();
 
     return (
         <div className='flex flex-col gap-4 justify-between p-5 box-shadow rounded-xl mb-8'>
             <div className='flex justify-between items-center mb-2 pl-2'>
-                    <Typography variant="body" className="font-medium">
-                        Salary Detail
-                    </Typography>
+                <Typography variant="body" className="font-medium">
+                    Salary Detail
+                </Typography>
                 <Button
                     size={'sm'}
                     variant={'outline'}
                     className="box-shadow gap-2 items-center"
-                    onClick={()=>onDialogChange('edit-salary-detail',true)}
+                    onClick={() => onDialogChange('edit-salary-detail', true)}
                 >
                     <Edit size={16} />
                 </Button>
@@ -29,7 +29,7 @@ const SalaryDetail = () => {
                         Salary Structure
                     </Typography>
                     <Typography variant="small" className="font-medium">
-                        {employee?.salary?.name || '--'}
+                        {employee?.salaryInformation?.salaryStructure?.name || '--'}
                     </Typography>
                 </div>
                 <div className="flex flex-col gap-1">
@@ -37,7 +37,7 @@ const SalaryDetail = () => {
                         Total Salary
                     </Typography>
                     <Typography variant="small" className="font-medium">
-                        {employee?.salary?.netSalary() || '--'}
+                        {employee?.salaryInformation?.grossSalary || '--'}
                     </Typography>
                 </div>
             </div>

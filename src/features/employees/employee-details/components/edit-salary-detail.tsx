@@ -1,17 +1,21 @@
-import { useEffect, useState } from 'react';
-import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { Form } from '@/components/ui/form';
-import { Typography } from '@/components/common/typography';
-import TextField from '@/components/form/text-field';
-import SelectField from '@/components/form/select-field';
-import { ISalaryComponent, ISalaryStructure } from '@/types/salary-structure';
-import { useDialogStore, useSalaryStructureStore } from '@/stores';
-import { search } from '@/http/generic-api';
-import { toast } from 'react-hot-toast';
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
+import { Typography } from '@/components/common/typography';
+import SelectField from '@/components/form/select-field';
+import TextField from '@/components/form/text-field';
+import { Form } from '@/components/ui/form';
+import { create, search } from '@/http/generic-api';
+import { useAuthStore, useDialogStore, useSalaryStructureStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IEmployee, ISalaryInformation, IUpdate } from '@/types/employee';
+import { ISalaryComponent, ISalaryStructure } from '@/types/salary-structure';
+import { removeEmptyKeysValues } from '@/utils/helpers';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect, useState } from 'react';
+import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
+import { toast } from 'react-hot-toast';
+import { z } from 'zod';
+import { useEmployeeStore } from './employee-store';
 
 
 const salaryDetailSchema = z.object({
@@ -24,11 +28,12 @@ const salaryDetailSchema = z.object({
             value: z.union([z.string(), z.number()]),
             valueType: z.string(),
             isMandatory: z.boolean(),
-            order: z.number(),
+            order: z.union([z.string(), z.number()]).transform((val) => Number(val)),
             amount: z.union([z.string(), z.number()]),
         })
     ),
 });
+
 
 type SalaryDetailForm = z.infer<typeof salaryDetailSchema>;
 
@@ -43,21 +48,26 @@ interface EditSalaryDetailProps {
     isLoading?: boolean;
 }
 
-const EditSalaryDetail: React.FC<EditSalaryDetailProps> = ({ dialogKey, initialData, isLoading }) => {
+const EditSalaryDetail: React.FC<EditSalaryDetailProps> = ({ dialogKey, initialData, isLoading, refetch }) => {
     const { entities: salaryStructures, setEntities } = useSalaryStructureStore();
     const [isLoadingStructures, setIsLoadingStructures] = useState(false);
     const { onDialogChange } = useDialogStore();
     const [loading, setLoading] = useState(false);
+    const { employee } = useEmployeeStore();
+    const user = useAuthStore((store) => store.user);
+    const { hasPermission } = useUserPermissionsStore();
 
     const form = useForm<SalaryDetailForm>({
         resolver: zodResolver(salaryDetailSchema),
         defaultValues: {
-            grossSalary: initialData?.grossSalary || 0,
+            grossSalary: initialData?.grossSalary || employee?.salaryInformation?.grossSalary || 0,
             salaryStructure:
-                typeof initialData?.salaryStructure === 'string'
+                (typeof initialData?.salaryStructure === 'string'
                     ? initialData.salaryStructure
-                    : initialData?.salaryStructure?.id || '',
-            components: initialData?.components || [],
+                    : initialData?.salaryStructure?.id) ||
+                employee?.salaryInformation?.salaryStructure?.id ||
+                '',
+            components: initialData?.components || employee?.salaryInformation?.components || [],
         },
     });
 
@@ -129,7 +139,7 @@ const EditSalaryDetail: React.FC<EditSalaryDetailProps> = ({ dialogKey, initialD
                 } else {
                     amount = Number(comp.value);
                 }
-                return { ...comp, amount };
+                return { ...comp, amount, order: Number(comp.order || 0) };
             });
 
             if (JSON.stringify(updated) !== JSON.stringify(currentComponents)) {
@@ -138,9 +148,53 @@ const EditSalaryDetail: React.FC<EditSalaryDetailProps> = ({ dialogKey, initialD
         }
     }, [grossSalary, form]);
 
-    const onSubmit: SubmitHandler<SalaryDetailForm> = (values) => {
-        console.log(values);
-        onDialogChange(dialogKey, false);
+    const onSubmit: SubmitHandler<SalaryDetailForm> = async (values) => {
+        const { salaryStructure: selectedStructureId, grossSalary, components } = values;
+
+        const salaryInformation: ISalaryInformation = {
+            grossSalary,
+            salaryStructure: selectedStructure,
+            components: components,
+        };
+
+        const salaryStructureIdForPayload =
+            selectedStructureId ||
+            (typeof salaryInformation.salaryStructure === 'object'
+                ? salaryInformation.salaryStructure?.id
+                : (salaryInformation.salaryStructure as string | undefined));
+
+        if (!salaryStructureIdForPayload) {
+            toast.error("Salary structure is required");
+            return;
+        }
+
+        const updatePayload = {
+            userId: employee?.userId || employee?.id,
+            salaryInformation: {
+                ...salaryInformation,
+                salaryStructure: salaryStructureIdForPayload,
+            },
+            organization: user?.organization?.id as string,
+        };
+
+        const filteredPayload = removeEmptyKeysValues(updatePayload as IUpdate);
+
+        try {
+            if (!hasPermission('profiles', 'createAndUpdate')) {
+                return;
+            }
+            setLoading(true);
+            await create<IUpdate, IEmployee>('profiles/createAndUpdate', filteredPayload);
+            toast.success('Salary details updated successfully');
+            if (refetch) {
+                await refetch();
+            }
+            onDialogChange(dialogKey, false);
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : String(error));
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -150,7 +204,14 @@ const EditSalaryDetail: React.FC<EditSalaryDetailProps> = ({ dialogKey, initialD
             dialogKey={dialogKey}
         >
             <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" noValidate>
+                <form
+                    onSubmit={form.handleSubmit(onSubmit, (errors) => {
+                        console.log(errors);
+                        toast.error('Please check all required fields');
+                    })}
+                    className="space-y-6"
+                    noValidate
+                >
                     <div className="grid mt-4">
                         <div className="relative">
                             <SelectField
@@ -224,6 +285,7 @@ const EditSalaryDetail: React.FC<EditSalaryDetailProps> = ({ dialogKey, initialD
 
                     <div className="flex justify-center pt-4">
                         <LoadingButton
+                            type="submit"
                             isLoading={loading}
                             className="font-bold"
                         >
