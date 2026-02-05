@@ -250,7 +250,7 @@ const EditOfficialDetails: React.FC<EditOfficialDetailsProps> = ({ dialogKey, re
                 name="departmentId"
                 control={form.control}
                 items={depOptions || []}
-                label="Department *"
+                label="Department"
                 placeholder="Select Department"
                 onAdd={handleAddDepartment}
               />
@@ -259,7 +259,7 @@ const EditOfficialDetails: React.FC<EditOfficialDetailsProps> = ({ dialogKey, re
                 disabled={!form.watch('departmentId')}
                 control={form.control}
                 items={desOption || []}
-                label="Designation *"
+                label="Designation"
                 placeholder="Select Designation"
                 onAdd={handleAddDesignation}
               />
@@ -272,7 +272,6 @@ const EditOfficialDetails: React.FC<EditOfficialDetailsProps> = ({ dialogKey, re
                 control={form.control}
                 label="Date of Joining"
               />
-
               <SelectField
                 label="Reporting Manager"
                 name="reportingManager"

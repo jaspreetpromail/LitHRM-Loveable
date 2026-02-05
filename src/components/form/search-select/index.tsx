@@ -83,7 +83,7 @@ const SearchSelect = <TFieldValues extends FieldValues, TFieldName extends Field
   const renderDropdown = (field: ControllerRenderProps<TFieldValues, TFieldName>, fieldState: ControllerFieldState) => (
     <FormItem>
       {label && <FormLabel>{label}</FormLabel>}
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={setOpen} modal={true}>
         <PopoverTrigger asChild>
           <FormControl>
             <Button
