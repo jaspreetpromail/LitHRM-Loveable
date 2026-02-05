@@ -46,7 +46,7 @@ const ForgotPassword = () => {
       <SEO title="Forgot password" description="Forgot password" name="" type="webapp" />
       <div className="flex flex-col justify-left items-left">
         <div className="mb-10 flex flex-col gap-4 items-left justify-left">
-          <img src="/icons/login-page-logo.svg" className="h-12 w-28" alt="" />
+          <img src="/icons/login-page-logo.svg" className="h-16 w-40 mb-4" alt="" />
           <div className="flex gap-2">
             <Typography variant="h3">Forgot</Typography>
             <Typography variant="h3" className="text-primary">
