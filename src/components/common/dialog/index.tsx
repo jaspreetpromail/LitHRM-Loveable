@@ -28,6 +28,7 @@ const CustomDialog: React.FC<CustomDialogProps> = ({ children, dialogKey, title,
       open={isOpen}
       onOpenChange={(value) => onDialogChange(dialogKey, value)}
       key={key}
+      modal={false}
     >
       <DialogContent
         className={className}

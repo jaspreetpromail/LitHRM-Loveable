@@ -120,23 +120,13 @@ const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
                     }}
                     className="h-5 w-5 flex items-center rounded-full bg-gray-300 justify-center"
                   >
-                    {/* <img src="/images/upload-ic.svg" className="h-6 w-6" /> */}
                     <Upload size={14} className="text-gray-800" />
 
                   </div>
                 </div>
               </div>
             )}
-            I
           </div>
-          {/* {files.length === 0 && (
-            <Typography
-              variant="body-small"
-              className="absolute inset-0 flex items-center justify-center text-gray-400 pointer-events-none"
-            >
-              Select Image
-            </Typography>
-          )} */}
         </div>
         <Typography variant="small" className="text-gray-400">
           Upload file with dimensions 129x44px, in JPG or PNG formats.
