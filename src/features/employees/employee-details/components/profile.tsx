@@ -167,7 +167,6 @@ const Profile = () => {
           <TaxInformationDetail />
           <SalaryDetail />
 
-
         </div>
       )}
       {dialogs['salary-structure'] && <SalaryStructure refetch={fetch} dialogKey="salary-structure" />}

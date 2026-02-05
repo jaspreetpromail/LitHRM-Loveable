@@ -4,10 +4,33 @@ import { useDialogStore } from '@/stores';
 import { dateUtil } from '@/utils/date';
 import { Edit } from 'lucide-react';
 import { useEmployeeStore } from './employee-store';
+import { useEffect, useState } from 'react';
+import { get } from '@/http/generic-api';
+import { IEmployee } from '@/types/employee';
+import toast from 'react-hot-toast';
 
 const EmployeeOfficialDetail = () => {
-    const { onDialogChange } = useDialogStore();
+     const { onDialogChange } = useDialogStore();
     const { employee } = useEmployeeStore();
+    const [reportingManagerName, setReportingManagerName] = useState<string>('');
+
+    const fetchReportingManager = async () => {
+        if (employee?.reportingManager && typeof employee.reportingManager === 'string') {
+            try {
+                const response = await get<IEmployee>('profiles', { id: employee.reportingManager });
+                setReportingManagerName(response?.fullName || '');
+            } catch (error) {
+                toast.error(error instanceof Error ? error.message : String(error));
+                setReportingManagerName('');
+            }
+        } else {
+            setReportingManagerName('');
+        }
+    };
+
+    useEffect(() => {
+        fetchReportingManager();
+    }, [employee?.reportingManager]);
 
     return (
         <div className='flex flex-col gap-4 justify-between p-5 box-shadow rounded-xl mb-8'>
@@ -62,7 +85,7 @@ const EmployeeOfficialDetail = () => {
                         Date of Joining
                     </Typography>
                     <Typography variant="small" className="font-medium">
-                        {dateUtil(employee?.joiningDate).format('dd MMM yyyy') || '--'}
+                        {dateUtil(employee?.dateOfJoining).format('dd MMM yyyy') || '--'}
                     </Typography>
                 </div>
                 <div className="flex flex-col gap-1">
@@ -70,7 +93,7 @@ const EmployeeOfficialDetail = () => {
                         Reporting Manager
                     </Typography>
                     <Typography variant="small" className="font-medium">
-                        {employee?.reportingManager?.name || '--'}
+                        {reportingManagerName || '--'}
                     </Typography>
                 </div>
                 <div className="flex flex-col gap-1">

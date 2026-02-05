@@ -149,7 +149,7 @@ const VerifyAccount = () => {
     <Fragment>
       <SEO title="Verify email" description="Verify email page" name="" type="article" />
       <div className="flex flex-col justify-left items-left">
-        <div className="mb-12 flex flex-col gap-4 items-left justify-left">
+        <div className="mb-10 flex flex-col gap-4 items-left justify-left">
           <img src="/icons/login-page-logo.svg" className="h-12 w-28" alt="" />
           <Typography variant="h3">
             Verify your account

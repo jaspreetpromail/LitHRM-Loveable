@@ -55,11 +55,6 @@ const OfficialInformation = () => {
     completeStep(EmployeeFormSteps.OfficialInfo);
   };
 
-  const handleContinue = () => {
-    setFormData({ currentStep: EmployeeFormSteps.TaxInfo });
-    completeStep(EmployeeFormSteps.OfficialInfo);
-  };
-
   const { entities, setEntities } = useDepartmentsStore();
   const { entities: designations, setEntities: setDesignaiton, filters } = useDesignationOptionsStore();
 

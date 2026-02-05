@@ -419,3 +419,57 @@ export interface IDocuments {
   updatedAt?: string;
   employee?: Employee;
 }
+
+export interface IPersonalInformationUpdate {
+  userId?: string;
+  fullName: string;
+  phone?: string;
+  dob?: Date;
+  bloodGroup?: string;
+  emergencyContactName?: string;
+  emergencyContactNumber?: string;
+  maritalStatus?: string;
+  highestEducation?: string;
+  address?: string;
+  permanentAddress?: string;
+  email?: string;
+  organization: string;
+}
+
+export interface IPersonalInformation {
+  id: string;
+  fullName: string;
+  phone?: string;
+  dob?: Date;
+  bloodGroup?: string;
+  emergencyContactName?: string;
+  emergencyContactNumber?: string;
+  maritalStatus?: string;
+  highestEducation?: string;
+  address?: string;
+  permanentAddress?: string;
+  email?: string;
+}
+
+export interface IOfficialInfoUpdate {
+  userId?: string;
+  employeeId?: string;
+  employeeType?: string;
+  departmentId?: string;
+  designationId?: string;
+  dateOfJoining?: Date;
+  reportingManager?: string;
+  relievingDate?: Date;
+  organization: string;
+}
+
+export interface IOfficialInformation {
+  id: string;
+  employeeId?: string;
+  employeeType?: string;
+  departmentId?: string;
+  designationId?: string;
+  dateOfJoining?: Date;
+  reportingManager?: string;
+  relievingDate?: Date;
+}

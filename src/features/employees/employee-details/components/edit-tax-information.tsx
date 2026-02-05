@@ -4,13 +4,18 @@ import { Typography } from '@/components/common/typography';
 import TextField from '@/components/form/text-field';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
-import { useDialogStore } from '@/stores';
+import { useDialogStore, useAuthStore } from '@/stores';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Trash2 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { SubmitHandler, useFieldArray, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useEmployeeStore } from './employee-store';
+import { create } from '@/http/generic-api';
+import { IEmployee, IUpdate } from '@/types/employee';
+import { removeEmptyKeysValues } from '@/utils/helpers';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import toast from 'react-hot-toast';
 
 interface EditTaxInformationProps {
   dialogKey: string;
@@ -25,8 +30,8 @@ const customFieldSchema = z.object({
 const Schema = z.object({
   aadharNumber: z.string().optional(),
   panNumber: z.string().optional(),
-  esiNumber: z.string().optional(),
-  pfNumber: z.string().optional(),
+  esiAccount: z.string().optional(),
+  pfAccount: z.string().optional(),
   customFields: z.array(customFieldSchema).optional(),
 });
 
@@ -45,19 +50,21 @@ const toCustomFieldArray = (
 
 type EditTaxInformationInput = z.infer<typeof Schema>;
 
-const EditTaxInformation: React.FC<EditTaxInformationProps> = ({ dialogKey }) => {
+const EditTaxInformation: React.FC<EditTaxInformationProps> = ({ dialogKey, refetch }) => {
   const { onDialogChange } = useDialogStore();
   const { employee } = useEmployeeStore();
   const [loading, setLoading] = useState(false);
- 
+  const { hasPermission } = useUserPermissionsStore();
+  const user = useAuthStore((store) => store.user);
+
 
   const form = useForm<EditTaxInformationInput>({
     resolver: zodResolver(Schema),
     defaultValues: {
       aadharNumber: '',
       panNumber: '',
-      esiNumber: '',
-      pfNumber: '',
+      esiAccount: '',
+      pfAccount: '',
       customFields: [],
     },
   });
@@ -72,16 +79,43 @@ const EditTaxInformation: React.FC<EditTaxInformationProps> = ({ dialogKey }) =>
       form.reset({
         aadharNumber: employee.aadharNumber || '',
         panNumber: employee.panNumber || '',
-        esiNumber: employee.esiNumber || '',
-        pfNumber: employee.pfNumber || '',
+        esiAccount: employee.esiAccount || '',
+        pfAccount: employee.pfAccount || '',
         customFields: toCustomFieldArray(employee.customFields as CustomFieldsRecord | { label: string; description?: string }[]),
       });
     }
   }, [employee, form]);
 
-  const onSubmit: SubmitHandler<EditTaxInformationInput> = (values) => {
-    console.log(values);
-    onDialogChange(dialogKey, false);
+  const onSubmit: SubmitHandler<EditTaxInformationInput> = async (values) => {
+    const { customFields, ...taxInfo } = values;
+
+    const payload = {
+      userId: employee?.userId || employee?.id,
+      ...taxInfo,
+      esiAccount: taxInfo.esiAccount,
+      pfAccount: taxInfo.pfAccount,
+      customFields: customFields || [],
+      organization: user?.organization?.id as string,
+    };
+
+    const filteredPayload = removeEmptyKeysValues(payload as any);
+
+    try {
+      if (!hasPermission('profiles', 'createAndUpdate')) {
+        return;
+      }
+      setLoading(true);
+      await create<any, IEmployee>('profiles/createAndUpdate', filteredPayload);
+      toast.success('Tax information updated successfully');
+      if (refetch) {
+        await refetch();
+      }
+      onDialogChange(dialogKey, false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -108,14 +142,14 @@ const EditTaxInformation: React.FC<EditTaxInformationProps> = ({ dialogKey }) =>
               />
               <TextField
                 label="ESI Number"
-                name="esiNumber"
+                name="esiAccount"
                 control={form.control}
                 placeholder="Enter ESI number"
               />
 
               <TextField
                 label="PF Number"
-                name="pfNumber"
+                name="pfAccount"
                 control={form.control}
                 placeholder="Enter PF number"
               />
@@ -166,6 +200,7 @@ const EditTaxInformation: React.FC<EditTaxInformationProps> = ({ dialogKey }) =>
         </form>
       </Form>
     </CustomDialog>
+
   );
 };
 export default EditTaxInformation;

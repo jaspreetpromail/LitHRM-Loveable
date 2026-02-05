@@ -54,7 +54,7 @@ const TaxInformationDetail = () => {
                         ESI Number
                     </Typography>
                     <Typography variant="small" className="font-medium">
-                        {employee?.esiNumber || '--'}
+                        {employee?.esiAccount || '--'}
                     </Typography>
                 </div>
                 <div className="flex flex-col gap-1">
@@ -62,7 +62,7 @@ const TaxInformationDetail = () => {
                         PF Number
                     </Typography>
                     <Typography variant="small" className="font-medium">
-                        {employee?.pfNumber || '--'}
+                        {employee?.pfAccount || '--'}
                     </Typography>
                 </div>
 
