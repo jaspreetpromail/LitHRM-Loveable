@@ -94,7 +94,7 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
           Login Page Logo
         </Typography>
         <div
-          className="w-[228px] h-[78px] flex justify-center border-2 border-dashed rounded-lg relative cursor-pointer"
+          className="w-[160px] h-[64px] flex justify-center border-2 border-dashed rounded-lg relative cursor-pointer"
           onClick={triggerFileInput}
         >
           <input
@@ -109,9 +109,9 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
             {files.map((file, i) => {
               const objectURL = URL.createObjectURL(file);
               return (
-                <div key={i} className="relative w-[228px] h-[78px] bg-gray-100 rounded-lg border group">
+                <div key={i} className="relative w-[160px] h-[64px] bg-gray-100 rounded-lg border group">
                   {file.type.includes('image') && (
-                    <img src={objectURL} alt="" className="w-[228px] h-[78px] object-contain" />
+                    <img src={objectURL} alt="" className="w-[160px] h-[64px] object-contain" />
                   )}
                   <div className="absolute right-[-30px] top-0 flex flex-col gap-1">
                     <div
@@ -130,7 +130,6 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
                       }}
                       className="h-6 w-6 flex items-center rounded-full bg-gray-300 justify-center"
                     >
-                      {/* <img src="/images/upload-ic.svg" className="h-6 w-6" /> */}
                       <Upload size={14} className="text-gray-800" />
                     </div>
                   </div>
@@ -148,7 +147,7 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
           )}
         </div>
         <Typography variant="small" className="text-gray-400">
-          Upload file with dimensions 228x78px, in JPG or PNG formats.
+          Upload file with dimensions 160x64px, in JPG or PNG formats.
         </Typography>
       </div>
     </Fragment>
