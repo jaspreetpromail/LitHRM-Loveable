@@ -28,7 +28,10 @@ const salaryDetailSchema = z.object({
             value: z.union([z.string(), z.number()]),
             valueType: z.string(),
             isMandatory: z.boolean(),
-            order: z.union([z.string(), z.number()]).transform((val) => Number(val)),
+            order: z.any().transform((val) => {
+                const parsed = Number(val);
+                return isNaN(parsed) ? 0 : parsed;
+            }),
             amount: z.union([z.string(), z.number()]),
         })
     ),
@@ -139,7 +142,15 @@ const EditSalaryDetail: React.FC<EditSalaryDetailProps> = ({ dialogKey, initialD
                 } else {
                     amount = Number(comp.value);
                 }
-                return { ...comp, amount, order: Number(comp.order || 0) };
+                // Safe order parsing
+                let order = 0;
+                if (typeof comp.order === 'number') {
+                    order = comp.order;
+                } else if (typeof comp.order === 'string' && !isNaN(Number(comp.order))) {
+                    order = Number(comp.order);
+                }
+
+                return { ...comp, amount, order };
             });
 
             if (JSON.stringify(updated) !== JSON.stringify(currentComponents)) {
