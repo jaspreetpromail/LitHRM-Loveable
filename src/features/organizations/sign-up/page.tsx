@@ -7,6 +7,7 @@ import TextFields from '@/features/auth/components/text-fileds';
 import { useRouteNavigator } from '@/hooks';
 import { create } from '@/http/generic-api';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useThemeStore } from '@/stores/theme';
 import { Building2, Globe, Lock, Mail, User } from 'lucide-react';
 import { Fragment, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
@@ -31,6 +32,7 @@ export type SignUpInput = z.infer<typeof Schema>;
 
 const SignUp = () => {
   const { goToRouteWithQueryParams } = useRouteNavigator();
+  const { loginPageLogo } = useThemeStore();
 
   const form = useForm<SignUpInput>({
     resolver: zodResolver(Schema),
@@ -110,7 +112,7 @@ const SignUp = () => {
 
       <div className="flex flex-col justify-left items-left">
         <div className="mb-10 flex flex-col gap-4 items-left justify-left">
-          <img src="/icons/login-page-logo.svg" className="h-16 w-40 mb-4" alt="" />
+          <img src={loginPageLogo || '/icons/login-page-logo.svg'} className="h-16 w-40 mb-4 object-contain" alt="" />
           <Typography variant="h3">
             Create your account
           </Typography>

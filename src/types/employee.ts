@@ -72,7 +72,7 @@ export interface IEmployee {
   esiAccount?: string;
   pfAccount?: string;
   panNumber?: string;
-  reportingManager?: string;
+  reportingManager?: string | { user?: { id: string; fullName: string } };
   emergencyContactName?: string;
   emergencyContactNumber?: string | number;
   maritalStatus?: string;

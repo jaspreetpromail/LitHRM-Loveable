@@ -42,8 +42,8 @@ const handleResponse = (response: AxiosResponse<any>): any => {
   return response.data?.items ? response.data.data || response.data : response.data?.data || response.data;
 };
 
-const handleError = (error: any,isToast:boolean=true): Promise<any> => {
-  if(isToast){
+const handleError = (error: any, isToast: boolean = true): Promise<any> => {
+  if (isToast) {
     toast.error(error?.response?.data?.message || error?.response?.statusText || 'An unknown error occurred');
   }
   return Promise.reject<string>(error.response?.data);
@@ -124,7 +124,7 @@ export const get = async <RModel>(
   key: string,
   input?: IGetParams,
   axiosInstance: AxiosInstance = instance,
-  isToast: boolean = true
+  isToast: boolean = true,
 ): Promise<RModel> => {
   try {
     const url = buildUrl(key, input);
@@ -133,9 +133,7 @@ export const get = async <RModel>(
     });
     return handleResponse(response);
   } catch (error) {
-     
-      return handleError(error,isToast);
-     
+    return handleError(error, isToast);
   }
 };
 
@@ -193,7 +191,7 @@ export const removeBulk = async <RModel>(
   axiosInstance: AxiosInstance = instance,
 ): Promise<RModel> => {
   try {
-    const url = buildUrl(key,);
+    const url = buildUrl(key);
     const response: AxiosResponse<ServerDataModel<RModel>> = await axiosInstance.delete(url, {
       data: body,
     });
@@ -210,7 +208,7 @@ export const updateBulk = async <RModel>(
   axiosInstance: AxiosInstance = instance,
 ): Promise<RModel> => {
   try {
-    const url = buildUrl(key,);
+    const url = buildUrl(key);
     const response: AxiosResponse<ServerDataModel<RModel>> = await axiosInstance.put(url, {
       ...body,
     });
@@ -219,7 +217,6 @@ export const updateBulk = async <RModel>(
     return handleError(error);
   }
 };
-
 
 export const uploadImages = async <TModel, RModel>(
   key: string,

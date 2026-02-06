@@ -10,6 +10,7 @@ import { Paths } from '@/constants';
 import { Typography } from '@/components/common/typography';
 import TextField from '@/components/form/text-field';
 import { create } from '@/http/generic-api';
+import { useThemeStore } from '@/stores/theme';
 import TextFields from '../components/text-fileds';
 import { Lock } from 'lucide-react';
 interface LocationState {
@@ -37,6 +38,7 @@ interface ResetPasswordPayload {
 
 const ResetPassword = () => {
   const { state }: { state: LocationState } = useLocation();
+  const { loginPageLogo } = useThemeStore();
 
   const navigate = useNavigate();
 
@@ -69,18 +71,8 @@ const ResetPassword = () => {
         type="article"
       />
       <div className="flex flex-col justify-left items-left">
-        {/* <div className="flex flex-col gap-2">
-          <Typography variant="h2" className="font-semibold">
-            Reset
-            <Typography as="span" variant="h2" className="font-semibold text-primary">
-              password
-            </Typography>
-          </Typography>
-          <Typography variant="small">Enter your new password below.</Typography>
-        </div> */}
-
         <div className="mb-10 flex flex-col gap-4 items-left justify-left">
-          <img src="/icons/login-page-logo.svg" className="h-16 w-40 mb-4" alt="" />
+          <img src={loginPageLogo || '/icons/login-page-logo.svg'} className="h-16 w-40 mb-4 object-contain" alt="" />
           <div className="flex gap-2">
             <Typography variant="h3">Reset</Typography>
             <Typography variant="h3" className="text-primary">

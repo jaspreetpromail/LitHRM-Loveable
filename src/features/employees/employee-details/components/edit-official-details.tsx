@@ -106,10 +106,9 @@ const EditOfficialDetails: React.FC<EditOfficialDetailsProps> = ({ dialogKey, re
   const [dataLoaded, setDataLoaded] = useState(false);
 
   const empOptions = employees.map((user) => ({
-    value: user.id,
+    value: user.user?.id,
     label: user.fullName!,
   }));
-
 
   const depOptions = entities?.map((item) => ({
     value: item.id,
@@ -139,7 +138,7 @@ const EditOfficialDetails: React.FC<EditOfficialDetailsProps> = ({ dialogKey, re
         departmentId: deptId,
         designationId: employee.designation?.id || employee.designation?.name || '',
         dateOfJoining: employee.dateOfJoining ? new Date(employee.dateOfJoining) : undefined,
-        reportingManager: (typeof employee.reportingManager === 'string' ? employee.reportingManager : employee.reportingManager?.id) || '',
+        reportingManager: employee?.reportingManager?.userId || '',
         relievingDate: employee.relievingDate ? new Date(employee.relievingDate) : undefined,
       });
 
@@ -152,7 +151,7 @@ const EditOfficialDetails: React.FC<EditOfficialDetailsProps> = ({ dialogKey, re
   const onSubmit: SubmitHandler<EditOfficialDetailsInput> = async (values) => {
     const { departmentId, designationId, ...rest } = values;
     const payload = removeEmptyKeysValues({
-      userId: employee?.userId || employee?.id,
+      userId: employee?.user?.id,
       ...rest,
       departmentId: departmentId,
       designationId: designationId,
@@ -273,10 +272,11 @@ const EditOfficialDetails: React.FC<EditOfficialDetailsProps> = ({ dialogKey, re
                 label="Date of Joining"
               />
               <SelectField
+                isMandatory={true}
                 label="Reporting Manager"
                 name="reportingManager"
                 control={form.control}
-                options={empOptions}
+                options={empOptions as any}
                 placeholder="Select reporting manager"
               />
               <DateField

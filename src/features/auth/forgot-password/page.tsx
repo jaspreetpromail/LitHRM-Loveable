@@ -10,6 +10,7 @@ import TextField from '@/components/form/text-field';
 import { Paths } from '@/constants';
 import { Typography } from '@/components/common/typography';
 import { create } from '@/http/generic-api';
+import { useThemeStore } from '@/stores/theme';
 import { Mail } from 'lucide-react';
 import TextFields from '../components/text-fileds';
 
@@ -25,6 +26,7 @@ export type ForgotPasswordInput = z.TypeOf<typeof ForgotPasswordSchema>;
 
 const ForgotPassword = () => {
   const navigate = useNavigate();
+  const { loginPageLogo } = useThemeStore();
 
   const form = useForm<ForgotPasswordInput>({
     resolver: zodResolver(ForgotPasswordSchema),
@@ -46,7 +48,7 @@ const ForgotPassword = () => {
       <SEO title="Forgot password" description="Forgot password" name="" type="webapp" />
       <div className="flex flex-col justify-left items-left">
         <div className="mb-10 flex flex-col gap-4 items-left justify-left">
-          <img src="/icons/login-page-logo.svg" className="h-16 w-40 mb-4" alt="" />
+          <img src={loginPageLogo || '/icons/login-page-logo.svg'} className="h-16 w-40 mb-4 object-contain" alt="" />
           <div className="flex gap-2">
             <Typography variant="h3">Forgot</Typography>
             <Typography variant="h3" className="text-primary">
