@@ -32,7 +32,7 @@ const Customization = () => {
   const { updateTheme, ...theme } = useThemeStore();
   const [sidebarFiles, setSidebarFiles] = useState<File[]>([]);
   const [loginPageFiles, setLoginPageFiles] = useState<File[]>([]);
-  const [primaryColor, setPrimaryColor] = useState('#FF5C23');
+  const [primaryColor, setPrimaryColor] = useState('#8054f2');
   const [sidebarColor, setSidebarColor] = useState('#222431');
   const [tabsColor, setTabsColor] = useState('#393A46');
   const [tabsTextColor, setTabsTextColor] = useState('#FFFFFF');
@@ -47,7 +47,7 @@ const Customization = () => {
 
   const methods = useForm({
     defaultValues: {
-      primaryColor: '#FF5C23',
+      primaryColor: '#8054f2',
       sidebarColor: '#222431',
       tabsColor: '#393A46',
       tabsTextColor: '#FFFFFF',
@@ -345,14 +345,14 @@ const Customization = () => {
 
   useEffect(() => {
     const defaults = {
-      primaryColor: '#f28e1c',
+      primaryColor: '#8054f2',
       sidebarColor: '#222431',
       tabsColor: '#393a46',
       tabsTextColor: '#FFFFFF',
       buttonTextColor: '#FFFFFF',
       tabsHoverColor: '#ffffff',
       tabsTextHoverColor: '#222431',
-      buttonHoverColor: '#ec8004',
+      buttonHoverColor: '#7c4bc7',
       buttonTextHoverColor: '#FFFFFF',
       favicon: '',
       sideBarLogo: '',

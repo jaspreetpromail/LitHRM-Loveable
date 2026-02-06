@@ -17,7 +17,7 @@ interface ThemeState {
 }
 
 export const useThemeStore = create<ThemeState>((set) => ({
-  primaryColor: '#f28e1c',
+  primaryColor: '#8054f2',
   sidebarColor: '#222431',
   tabsColor: '#393a46',
   tabsTextColor: null,
