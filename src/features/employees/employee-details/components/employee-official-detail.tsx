@@ -74,7 +74,7 @@ const EmployeeOfficialDetail = () => {
                         Reporting Manager
                     </Typography>
                     <Typography variant="small" className="font-medium">
-                        {(typeof employee?.reportingManager === 'string' ? employee.reportingManager : employee?.reportingManager?.user?.fullName) || '--'}
+                        {employee?.reportingManager?.fullName || '--'}
                     </Typography>
                 </div>
                 <div className="flex flex-col gap-1">
