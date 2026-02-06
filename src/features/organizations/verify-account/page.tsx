@@ -7,6 +7,7 @@ import { Paths } from '@/constants';
 import { useRouteNavigator } from '@/hooks';
 import useGetQueryParams from '@/hooks/useGetQueryParams';
 import { create, search } from '@/http/generic-api';
+import { useThemeStore } from '@/stores/theme';
 import { useAuthStore } from '@/stores';
 import { AuthModel } from '@/types/auth';
 import { IOrganizationPlan } from '@/types/plans';
@@ -30,6 +31,7 @@ const VerifyAccount = () => {
   const query = useGetQueryParams();
   const authTokenId = query.authTokenId;
   const { login } = useAuthStore();
+  const { loginPageLogo } = useThemeStore();
   const { goToRoute } = useRouteNavigator();
   const [countdown, setCountdown] = useState(30);
   const [canResend, setCanResend] = useState(false);
@@ -150,7 +152,7 @@ const VerifyAccount = () => {
       <SEO title="Verify email" description="Verify email page" name="" type="article" />
       <div className="flex flex-col justify-left items-left">
         <div className="mb-10 flex flex-col gap-4 items-left justify-left">
-          <img src="/icons/login-page-logo.svg" className="h-16 w-40 mb-4" alt="" />
+          <img src={loginPageLogo || '/icons/login-page-logo.svg'} className="h-16 w-40 mb-4 object-contain" alt="" />
           <Typography variant="h3">
             Verify your account
           </Typography>
@@ -169,16 +171,16 @@ const VerifyAccount = () => {
               className="w-12 h-12 border-primary focus:ring-primary focus:ring-2 focus:outline-none"
             />
 
-          <button
-            type="button"
-            onClick={handleResendOTP}
-            disabled={!canResend}
-            className={`text-sm font-medium ${canResend ? 'text-primary hover:underline cursor-pointer'
-              : 'text-gray-400 cursor-not-allowed'
-              }`}
-          >
-            {canResend ? 'Resend OTP' : `Resend OTP in ${countdown}s`}
-          </button>
+            <button
+              type="button"
+              onClick={handleResendOTP}
+              disabled={!canResend}
+              className={`text-sm font-medium ${canResend ? 'text-primary hover:underline cursor-pointer'
+                : 'text-gray-400 cursor-not-allowed'
+                }`}
+            >
+              {canResend ? 'Resend OTP' : `Resend OTP in ${countdown}s`}
+            </button>
 
             <div className="flex items-center justify-center">
               <LoadingButton isLoading={form.formState.isSubmitting} className="w-full font-bold">Verify</LoadingButton>

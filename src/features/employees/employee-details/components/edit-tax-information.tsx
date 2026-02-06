@@ -55,7 +55,7 @@ const EditTaxInformation: React.FC<EditTaxInformationProps> = ({ dialogKey, refe
   const { employee } = useEmployeeStore();
   const [loading, setLoading] = useState(false);
   const { hasPermission } = useUserPermissionsStore();
-  const user = useAuthStore((store) => store.user);
+    const user = useAuthStore((store) => store.user);
 
 
   const form = useForm<EditTaxInformationInput>({
@@ -90,7 +90,7 @@ const EditTaxInformation: React.FC<EditTaxInformationProps> = ({ dialogKey, refe
     const { customFields, ...taxInfo } = values;
 
     const payload = {
-      userId: employee?.userId || employee?.id,
+      userId: employee?.user?.id,
       ...taxInfo,
       esiAccount: taxInfo.esiAccount,
       pfAccount: taxInfo.pfAccount,

@@ -5,6 +5,7 @@ import { Typography } from '@/components/common/typography';
 import { Paths } from '@/constants';
 import { create } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
+import { useThemeStore } from '@/stores/theme';
 import { AuthModel } from '@/types/auth';
 import { Fragment, useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
@@ -22,6 +23,7 @@ interface LocationState {
 
 const VerifyEmail = () => {
   const { state }: { state: LocationState } = useLocation();
+  const { loginPageLogo } = useThemeStore();
 
   const route = useNavigate();
   const [otp, setOtp] = useState('');
@@ -77,7 +79,7 @@ const VerifyEmail = () => {
       <SEO title="Verify email" description="Verify email page" name="" type="article" />
       <div className="flex flex-col justify-left items-left">
         <div className="mb-10 flex flex-col gap-4 items-left justify-left">
-          <img src="/icons/login-page-logo.svg" className="h-16 w-40 mb-4" alt="" />
+          <img src={loginPageLogo || '/icons/login-page-logo.svg'} className="h-16 w-40 mb-4 object-contain" alt="" />
           <div className="flex gap-2">
             <Typography variant="h3">Verify</Typography>
             <Typography variant="h3" className="text-primary">

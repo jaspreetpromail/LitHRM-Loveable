@@ -12,25 +12,6 @@ import toast from 'react-hot-toast';
 const EmployeeOfficialDetail = () => {
      const { onDialogChange } = useDialogStore();
     const { employee } = useEmployeeStore();
-    const [reportingManagerName, setReportingManagerName] = useState<string>('');
-
-    const fetchReportingManager = async () => {
-        if (employee?.reportingManager && typeof employee.reportingManager === 'string') {
-            try {
-                const response = await get<IEmployee>('profiles', { id: employee.reportingManager });
-                setReportingManagerName(response?.fullName || '');
-            } catch (error) {
-                toast.error(error instanceof Error ? error.message : String(error));
-                setReportingManagerName('');
-            }
-        } else {
-            setReportingManagerName('');
-        }
-    };
-
-    useEffect(() => {
-        fetchReportingManager();
-    }, [employee?.reportingManager]);
 
     return (
         <div className='flex flex-col gap-4 justify-between p-5 box-shadow rounded-xl mb-8'>
@@ -93,7 +74,7 @@ const EmployeeOfficialDetail = () => {
                         Reporting Manager
                     </Typography>
                     <Typography variant="small" className="font-medium">
-                        {reportingManagerName || '--'}
+                        {employee?.reportingManager?.user?.fullName || '--'}
                     </Typography>
                 </div>
                 <div className="flex flex-col gap-1">

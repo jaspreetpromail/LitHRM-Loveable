@@ -36,7 +36,7 @@ const defaults = {
   buttonTextHoverColor: '#FFFFFF',
   favicon: '/icons/Fav_icon.svg',
   sideBarLogo: '/icons/Logo.png',
-  loginPageLogo: '',
+  loginPageLogo: '/icons/login-page-logo.svg',
 };
 
 export function SetCustomTheme({ organization }: { organization: string }) {

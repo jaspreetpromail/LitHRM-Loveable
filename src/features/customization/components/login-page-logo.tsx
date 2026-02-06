@@ -106,18 +106,45 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
             accept=".png, .jpeg, .jpg, .heic, .heif, .webp"
           />
           <div className="flex justify-center items-center">
-            {files.map((file, i) => {
-              const objectURL = URL.createObjectURL(file);
-              return (
-                <div key={i} className="relative w-[160px] h-[64px] bg-gray-100 rounded-lg border group">
-                  {file.type.includes('image') && (
-                    <img src={objectURL} alt="" className="w-[160px] h-[64px] object-contain" />
-                  )}
+            {files.length > 0
+              ? files.map((file, i) => {
+                const objectURL = URL.createObjectURL(file);
+                return (
+                  <div key={i} className="relative w-[160px] h-[64px] bg-gray-100 rounded-lg border group">
+                    {file.type.includes('image') && (
+                      <img src={objectURL} alt="" className="w-[160px] h-[64px] object-contain" />
+                    )}
+                    <div className="absolute right-[-30px] top-0 flex flex-col gap-1">
+                      <div
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeMedia(i);
+                        }}
+                        className="w-6 h-6 flex items-center rounded-full bg-gray-300 justify-center"
+                      >
+                        <X size={16} />
+                      </div>
+                      <div
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          triggerFileInput();
+                        }}
+                        className="h-6 w-6 flex items-center rounded-full bg-gray-300 justify-center"
+                      >
+                        <Upload size={14} className="text-gray-800" />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+              : loginPageLogo && (
+                <div className="relative w-[160px] h-[64px] bg-gray-100 rounded-lg border group">
+                  <img src={loginPageLogo} alt="" className="w-[160px] h-[64px] object-contain" />
                   <div className="absolute right-[-30px] top-0 flex flex-col gap-1">
                     <div
                       onClick={(e) => {
                         e.stopPropagation();
-                        removeMedia(i);
+                        updateTheme({ loginPageLogo: null });
                       }}
                       className="w-6 h-6 flex items-center rounded-full bg-gray-300 justify-center"
                     >
@@ -134,10 +161,9 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
                     </div>
                   </div>
                 </div>
-              );
-            })}
+              )}
           </div>
-          {files.length === 0 && (
+          {files.length === 0 && !loginPageLogo && (
             <Typography
               variant="body-small"
               className="absolute inset-0 flex items-center justify-center text-gray-400 pointer-events-none"

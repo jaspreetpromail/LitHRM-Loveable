@@ -180,7 +180,7 @@ const EditSalaryDetail: React.FC<EditSalaryDetailProps> = ({ dialogKey, initialD
         }
 
         const updatePayload = {
-            userId: employee?.userId || employee?.id,
+            userId: employee?.user?.id,
             salaryInformation: {
                 ...salaryInformation,
                 salaryStructure: salaryStructureIdForPayload,
