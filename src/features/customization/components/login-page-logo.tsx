@@ -3,7 +3,10 @@ import { useThemeStore } from '@/stores/theme';
 import { Upload, X } from 'lucide-react';
 import { useEffect, useRef, useState, Fragment } from 'react';
 import toast from 'react-hot-toast';
-import ImageCropperDialog from '@/components/common/image-cropper-dialog';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { PinturaEditor } from '@pqina/react-pintura';
+import { getEditorDefaults } from '@pqina/pintura';
+import '@pqina/pintura/pintura.css';
 
 interface LoginPageLogoProps {
   onFilesChange: (files: File[]) => void;
@@ -14,8 +17,18 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const { loginPageLogo, updateTheme } = useThemeStore();
 
-  const [isCropDialogOpen, setIsCropDialogOpen] = useState(false);
-  const [imageToCrop, setImageToCrop] = useState<string | null>(null);
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [editorSrc, setEditorSrc] = useState<string | undefined>(undefined);
+
+  const editorConfig = getEditorDefaults({
+    imageWriter: {
+      targetSize: {
+        width: 160,
+        height: 64,
+      },
+    },
+    imageCropAspectRatio: 160 / 64,
+  });
 
   const setMediaFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) {
@@ -35,26 +48,27 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      setImageToCrop(reader.result as string);
-      setIsCropDialogOpen(true);
-    };
-    reader.readAsDataURL(file);
-
+    setEditorSrc(URL.createObjectURL(file));
+    setIsEditorOpen(true);
     e.target.value = '';
   };
 
-  const handleCropComplete = (blob: Blob) => {
-    const croppedFile = new File([blob], 'login-logo-cropped.png', { type: 'image/png' });
-    const validFiles = [croppedFile];
-
+  const handleProcess = (res: any) => {
+    const file = res.dest;
+    const validFiles = [file];
     setFiles(validFiles);
     onFilesChange(validFiles);
-    const newLogoUrl = URL.createObjectURL(croppedFile);
+
+    const newLogoUrl = URL.createObjectURL(file);
     updateTheme({ loginPageLogo: newLogoUrl });
 
-    setImageToCrop(null);
+    setIsEditorOpen(false);
+    setEditorSrc(undefined);
+  };
+
+  const handleClose = () => {
+    setIsEditorOpen(false);
+    setEditorSrc(undefined);
   };
 
   const removeMedia = (index: number) => {
@@ -165,15 +179,19 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
         </Typography>
       </div>
 
-      <ImageCropperDialog
-        open={isCropDialogOpen}
-        setOpen={setIsCropDialogOpen}
-        imageSrc={imageToCrop}
-        onCropComplete={handleCropComplete}
-        aspectRatio={160 / 64}
-        width={160}
-        height={64}
-      />
+      {isEditorOpen && editorSrc && (
+        <Dialog open={isEditorOpen} onOpenChange={(open) => !open && handleClose()}>
+          <DialogContent className="max-w-3xl w-full h-[600px] p-0 overflow-hidden border-none bg-transparent shadow-none [&>button]:hidden">
+            <div className="w-full h-full bg-white rounded-lg overflow-hidden">
+              <PinturaEditor
+                {...editorConfig}
+                src={editorSrc}
+                onProcess={handleProcess}
+              />
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </Fragment>
   );
 };
