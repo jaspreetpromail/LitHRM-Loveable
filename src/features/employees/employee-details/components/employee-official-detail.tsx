@@ -10,7 +10,7 @@ import { IEmployee } from '@/types/employee';
 import toast from 'react-hot-toast';
 
 const EmployeeOfficialDetail = () => {
-     const { onDialogChange } = useDialogStore();
+    const { onDialogChange } = useDialogStore();
     const { employee } = useEmployeeStore();
 
     return (
@@ -74,7 +74,7 @@ const EmployeeOfficialDetail = () => {
                         Reporting Manager
                     </Typography>
                     <Typography variant="small" className="font-medium">
-                        {employee?.reportingManager?.user?.fullName || '--'}
+                        {(typeof employee?.reportingManager === 'string' ? employee.reportingManager : employee?.reportingManager?.user?.fullName) || '--'}
                     </Typography>
                 </div>
                 <div className="flex flex-col gap-1">
