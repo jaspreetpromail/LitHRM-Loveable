@@ -3,6 +3,7 @@ import { useThemeStore } from '@/stores/theme';
 import { Upload, X } from 'lucide-react';
 import { useEffect, useRef, useState, Fragment } from 'react';
 import toast from 'react-hot-toast';
+import ImageCropperDialog from '@/components/common/image-cropper-dialog';
 
 interface LoginPageLogoProps {
   onFilesChange: (files: File[]) => void;
@@ -12,6 +13,9 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
   const [files, setFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const { loginPageLogo, updateTheme } = useThemeStore();
+
+  const [isCropDialogOpen, setIsCropDialogOpen] = useState(false);
+  const [imageToCrop, setImageToCrop] = useState<string | null>(null);
 
   const setMediaFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) {
@@ -25,47 +29,32 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
       return;
     }
 
-    const validFiles: File[] = [];
-
-    const checkDimensions = (file: File): Promise<boolean> => {
-      return new Promise((resolve) => {
-        if (!file.type.includes('image')) {
-          toast.error(`File "${file.name}" must be an image`);
-          resolve(false);
-          return;
-        }
-
-        const img = new Image();
-        const objectURL = URL.createObjectURL(file);
-        img.onload = () => {
-          URL.revokeObjectURL(objectURL);
-
-            resolve(true);
-        };
-        img.onerror = () => {
-          URL.revokeObjectURL(objectURL);
-          toast.error(`Failed to load image "${file.name}"`);
-          resolve(false);
-        };
-        img.src = objectURL;
-      });
-    };
-
-    const results = await Promise.all(selected.map(checkDimensions));
-    selected.forEach((file, index) => {
-      if (results[index]) {
-        validFiles.push(file);
-      }
-    });
-
-    if (validFiles.length > 0) {
-      setFiles(validFiles);
-      onFilesChange(validFiles);
-      const loginPageLogo = URL.createObjectURL(validFiles[0]);
-      updateTheme({ loginPageLogo });
+    const file = selected[0];
+    if (!file.type.includes('image')) {
+      toast.error(`File "${file.name}" must be an image`);
+      return;
     }
 
+    const reader = new FileReader();
+    reader.onload = () => {
+      setImageToCrop(reader.result as string);
+      setIsCropDialogOpen(true);
+    };
+    reader.readAsDataURL(file);
+
     e.target.value = '';
+  };
+
+  const handleCropComplete = (blob: Blob) => {
+    const croppedFile = new File([blob], 'login-logo-cropped.png', { type: 'image/png' });
+    const validFiles = [croppedFile];
+
+    setFiles(validFiles);
+    onFilesChange(validFiles);
+    const newLogoUrl = URL.createObjectURL(croppedFile);
+    updateTheme({ loginPageLogo: newLogoUrl });
+
+    setImageToCrop(null);
   };
 
   const removeMedia = (index: number) => {
@@ -83,9 +72,8 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
   useEffect(() => {
     return () => {
       files.forEach((file) => URL.revokeObjectURL(URL.createObjectURL(file)));
-      if (loginPageLogo) URL.revokeObjectURL(loginPageLogo);
     };
-  }, [files, loginPageLogo]);
+  }, [files]);
 
   return (
     <Fragment>
@@ -173,9 +161,19 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
           )}
         </div>
         <Typography variant="small" className="text-gray-400">
-          Upload file with dimensions 160x64px, in JPG or PNG formats.
+          Upload file to crop to 160x64px.
         </Typography>
       </div>
+
+      <ImageCropperDialog
+        open={isCropDialogOpen}
+        setOpen={setIsCropDialogOpen}
+        imageSrc={imageToCrop}
+        onCropComplete={handleCropComplete}
+        aspectRatio={160 / 64}
+        width={160}
+        height={64}
+      />
     </Fragment>
   );
 };
