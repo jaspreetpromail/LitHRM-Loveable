@@ -40,7 +40,7 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
         img.onload = () => {
           URL.revokeObjectURL(objectURL);
 
-          resolve(true);
+            resolve(true);
         };
         img.onerror = () => {
           URL.revokeObjectURL(objectURL);

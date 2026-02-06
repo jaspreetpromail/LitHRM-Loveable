@@ -59,7 +59,7 @@ const Login = () => {
       <SEO title="Login | Bteam" description="Login page for Bteam" name="Bteam" type="webapp" />
       <div className="flex flex-col justify-left items-left">
         <div className="mb-10 flex flex-col gap-4 items-left justify-left">
-          <img src={loginPageLogo || '/icons/login-page-logo.svg'} className="h-16 w-40 mb-4 object-contain" alt="" />
+          <img src={loginPageLogo || '/icons/login-page-logo.svg'} className="h-[64px] w-[160px] mb-4 object-contain" alt="" />
           <Typography variant="h3" className='font-b'>Log in to your account</Typography>
           <Typography variant="small" className="text-[#5F5F6E]">
             Enter you email address and password to login
