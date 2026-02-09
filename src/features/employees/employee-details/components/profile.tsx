@@ -24,15 +24,18 @@ import ChangePassword from './reset-password';
 import SalaryDetail from './salary-detail';
 import SalaryStructure from './salary-structure';
 import TaxInformationDetail from './tax-information-detail';
+import ProfileUploader from '@/components/common/uploader/profile-uploader';
 
 
 const Profile = () => {
   const { id } = useParams();
-  const navigate = useNavigate();
   const { onDialogChange, dialogs } = useDialogStore();
   const { employee, setEmployee } = useEmployeeStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
+  const navigate = useNavigate();
+  const [openUploader, setOpenUploader] = useState(false);
+
 
   const fetch = async () => {
     try {
@@ -61,6 +64,8 @@ const Profile = () => {
     fetch();
   }, [id]);
 
+
+
   return (
     <Fragment>
       {loading ? (
@@ -72,7 +77,7 @@ const Profile = () => {
           <div className="flex justify-between gap-4 p-5 box-shadow rounded-xl mb-8">
             <div className="flex md:flex-row flex-col gap-5">
               <div className="w-20 h-20 rounded-full">
-                <AppAvatar className="w-20 h-20 text-4xl" src={employee?.imgUrl} name={employee?.user?.fullName} />
+                <AppAvatar className="w-20 h-20 text-4xl" src={employee?.imgUrl} />
               </div>
               <div className="flex flex-col mt-2 gap-2">
                 <Typography variant="body-small" className="font-medium">
@@ -81,28 +86,6 @@ const Profile = () => {
                 <Typography variant="small">{employee?.designation?.name || '--'}</Typography>
                 <Typography variant="small" className="text-gray-500">{employee?.address || '--'}</Typography>
               </div>
-              {/* <div className="grid xl:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-3">
-                  <div className="flex gap-2 items-center">
-                    <img src="/images/phone.svg" />
-                    <Typography variant="small">{employee?.user?.phone || '--'}</Typography>
-                  </div>
-                  <div className="flex gap-2 items-center">
-                    <img src="/images/email.svg" />
-                    <Typography variant="small">{employee?.user?.email || '--'}</Typography>
-                  </div>
-                  <div className="flex gap-2 items-center">
-                    <img src="/images/dob.svg" />
-                    <Typography variant="small">{dateUtil(employee?.dob).format('dd MMM yyyy') || '--'}</Typography>
-                  </div>
-                  <div className="flex gap-2 items-center">
-                    <img src="/images/address.svg" />
-                    <Typography variant="small">{employee?.address || '--'}</Typography>
-                  </div>
-                  <div className="flex gap-2 items-center">
-                    <img src="/images/blood group.svg" className="h-5 w-5" />
-                    <Typography variant="small">{employee?.bloodGroup || '--'}</Typography>
-                  </div>
-                </div> */}
             </div>
 
             <div className='border border-primary rounded-full flex items-center justify-center h-max px-4'>
@@ -111,11 +94,9 @@ const Profile = () => {
                   <span className="primary-icon" style={{ maskImage: 'url(/images/options.svg)', WebkitMaskImage: 'url(/images/options.svg)' }} />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="mr-2 bg-white shadow-lg p-1 rounded-md">
-                  {hasPermission('profiles', 'createAndUpdate') && (
-                    <DropdownMenuItem onClick={() => navigate('/employees/edit-employee/' + employee.id)}>
-                      <Typography variant="small">Edit Profile</Typography>
-                    </DropdownMenuItem>
-                  )}
+                  <DropdownMenuItem onClick={() => setOpenUploader(true)}>
+                    <Typography variant="small">Edit Image</Typography>
+                  </DropdownMenuItem>
                   {hasPermission('users', 'activateUser') && (
                     <DropdownMenuItem
                       onClick={(e) => {
@@ -123,12 +104,12 @@ const Profile = () => {
                         deleteActivateDeactivate(
                           employee?.status === 'inactive'
                             ? {
-                              id: employee?.user?.id,
-                              status: employee?.user?.status,
+                              id: employee?.user?.id || '',
+                              status: employee?.user?.status || '',
                             }
                             : {
-                              id: employee?.user?.id,
-                              status: employee?.status,
+                              id: employee?.user?.id || '',
+                              status: employee?.status || '',
                             },
                         );
                       }}
@@ -140,7 +121,7 @@ const Profile = () => {
                   )}
 
                   {hasPermission('users', 'resetPassword') && (
-                    <DropdownMenuItem onClick={() => changePassword(employee?.user?.id)}>
+                    <DropdownMenuItem onClick={() => changePassword(employee?.user?.id || '')}>
                       <div className="text-xs">Reset Password</div>
                     </DropdownMenuItem>
                   )}
@@ -168,6 +149,20 @@ const Profile = () => {
           <SalaryDetail />
 
         </div>
+      )}
+
+      {employee && (
+        <ProfileUploader
+          openUpload={openUploader}
+          setOpenUpload={setOpenUploader}
+          setImgUrl={(url) => {
+            fetch();
+          }}
+          accept="image"
+          targetSize={{ width: 300, height: 300 }}
+          userId={employee.user?.id || ''}
+          refetch={fetch}
+        />
       )}
       {dialogs['salary-structure'] && <SalaryStructure refetch={fetch} dialogKey="salary-structure" />}
       {dialogs['changePassword'] && <ChangePassword dialogKey="changePassword" />}

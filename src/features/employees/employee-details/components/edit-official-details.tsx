@@ -138,7 +138,7 @@ const EditOfficialDetails: React.FC<EditOfficialDetailsProps> = ({ dialogKey, re
         departmentId: deptId,
         designationId: employee.designation?.id || employee.designation?.name || '',
         dateOfJoining: employee.dateOfJoining ? new Date(employee.dateOfJoining) : undefined,
-        reportingManager: (typeof employee.reportingManager === 'string' ? employee.reportingManager : employee.reportingManager?.userId || employee.reportingManager?.user?.id || employee.reportingManager?.id) || '',
+        reportingManager: (typeof employee.reportingManager === 'string' ? employee.reportingManager : (employee.reportingManager as any)?.id) || '',
         relievingDate: employee.relievingDate ? new Date(employee.relievingDate) : undefined,
       });
 

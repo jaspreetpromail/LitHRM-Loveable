@@ -63,14 +63,17 @@ const EditSalaryDetail: React.FC<EditSalaryDetailProps> = ({ dialogKey, initialD
     const form = useForm<SalaryDetailForm>({
         resolver: zodResolver(salaryDetailSchema),
         defaultValues: {
-            grossSalary: initialData?.grossSalary || employee?.salaryInformation?.grossSalary || 0,
+            grossSalary: Number(initialData?.grossSalary || employee?.salaryInformation?.grossSalary || 0),
             salaryStructure:
                 (typeof initialData?.salaryStructure === 'string'
                     ? initialData.salaryStructure
                     : initialData?.salaryStructure?.id) ||
                 employee?.salaryInformation?.salaryStructure?.id ||
                 '',
-            components: initialData?.components || employee?.salaryInformation?.components || [],
+            components: (initialData?.components || employee?.salaryInformation?.components || []).map((c) => ({
+                ...c,
+                order: Number(c.order || 0),
+            })),
         },
     });
 
@@ -255,39 +258,39 @@ const EditSalaryDetail: React.FC<EditSalaryDetailProps> = ({ dialogKey, initialD
 
                     {selectedStructure && (
                         <div className="space-y-4">
-                            <Typography variant="h4">{selectedStructure.name} Details</Typography>
+                            <Typography variant="body" className="font-semibold">{selectedStructure.name} Details</Typography>
 
                             {components?.filter(c => c.componentType === 'addition').length > 0 && (
-                                <Typography variant="h5">Additions</Typography>
+                                <Typography variant="body-small" className="font-semibold">Additions</Typography>
                             )}
                             {components?.filter(c => c.componentType === 'addition').map((component, index) => (
                                 <div key={index + 'a'} className="flex justify-between">
-                                    <Typography variant="body">
+                                    <Typography variant="body-small">
                                         {component.componentName} {component.valueType === 'percentage' ? `(${component.value}%)` : '(fixed)'}
                                     </Typography>
-                                    <Typography variant="body">
+                                    <Typography variant="body-small">
                                         ₹ {Number(component.amount || 0).toFixed(2)}
                                     </Typography>
                                 </div>
                             ))}
 
                             {components?.filter(c => c.componentType === 'subtraction').length > 0 && (
-                                <Typography variant="h5">Deductions</Typography>
+                                <Typography variant="body-small" className='font-semibold'>Deductions</Typography>
                             )}
                             {components?.filter(c => c.componentType === 'subtraction').map((component, index) => (
                                 <div key={index + 'd'} className="flex justify-between">
-                                    <Typography variant="body">
+                                    <Typography variant="body-small">
                                         {component.componentName} {component.valueType === 'percentage' ? `(${component.value}%)` : '(fixed)'}
                                     </Typography>
-                                    <Typography variant="body">
+                                    <Typography variant="body-small">
                                         ₹ {Number(component.amount || 0).toFixed(2)}
                                     </Typography>
                                 </div>
                             ))}
 
                             <div className="flex justify-between">
-                                <Typography variant="h5">Net Amount</Typography>
-                                <Typography variant="h5">
+                                <Typography variant="body" className='font-semibold'>Net Amount</Typography>
+                                <Typography variant="body" className='font-semibold'>
                                     ₹ {(Number(grossSalary || 0) - (components?.filter(c => c.componentType === 'subtraction').reduce((sum, item) => sum + (Number(item.amount) || 0), 0) || 0)).toFixed(2)}
                                 </Typography>
                             </div>

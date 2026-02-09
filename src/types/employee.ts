@@ -177,6 +177,7 @@ export interface IUser {
   createdAt: string;
   updatedAt: string;
   phone?: string;
+  imgUrl?: string; // Added to match API response
   role?: IRole;
 }
 

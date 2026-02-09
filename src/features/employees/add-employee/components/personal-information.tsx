@@ -1,6 +1,6 @@
 import DateYearField from '@/components/common/date-year-picker';
 import LoadingButton from '@/components/common/loading-button';
-import ImgVidUploader from '@/components/common/uploader';
+import ImgVidUploader from '@/components/common/uploader/profile-uploader';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -12,6 +12,8 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 import { useParams } from 'react-router-dom';
+import Uploader from '@/components/common/uploader/uploader';
+import { Typography } from '@/components/common/typography';
 
 const schema = z
   .object({
@@ -117,19 +119,28 @@ const PersonalInformation = () => {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className=" flex flex-col justify-between w-full h-3/4" noValidate>
         <div className="space-y-4 mb-10">
-          <div className="flex justify-center">
+
+          {/* <div className="flex justify-center">
             <div className="border w-28 h-28 rounded-full relative">
               <img
-                className="object-cover w-28 h-28 rounded-full object-top"
+                className="object-cover w-28 h-28 rounded-full object-top cursor-pointer"
                 src={imgUrl ? imgUrl : '/images/sidebar-inactive/Employees.svg'}
+                onClick={() => setOpen(true)}
               />
-              <img className="top-1 right-1 absolute" src="/images/camera.svg" onClick={() => setOpen(true)} />
+              <img className="top-1 right-1 absolute cursor-pointer" src="/images/camera.svg" onClick={() => setOpen(true)} />
               {form.formState.errors.imgUrl && (
                 <span className="text-red-500 text-xs">{form.formState.errors.imgUrl.message}</span>
               )}
-              <ImgVidUploader openUpload={open} setOpenUpload={setOpen} setImgUrl={patchUrl} accept="image"/>
+              <Uploader
+                openUpload={open}
+                setOpenUpload={setOpen}
+                setImgUrl={patchUrl}
+                accept="image"
+              />
             </div>
-          </div>
+          </div> */}
+          <Typography variant="h4">Personal Information</Typography>
+
           <div className="flex flex-col md:flex-row gap-4 w-full">
             <TextField
               isMandatory={true}

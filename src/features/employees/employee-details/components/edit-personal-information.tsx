@@ -55,13 +55,13 @@ const EditPersonalInformation: React.FC<EditPersonalInformationProps> = ({ dialo
     const { hasPermission } = useUserPermissionsStore();
     const user = useAuthStore((store) => store.user);
     const calculateTeen = () => new Date().getFullYear() - 18;
- 
+
     const form = useForm<EditPersonalInformationInput>({
         resolver: zodResolver(Schema),
         defaultValues: {
             fullName: '',
             phone: '',
-            dob: undefined, 
+            dob: undefined,
             bloodGroup: '',
             emergencyContactName: '',
             emergencyContactNumber: '',
@@ -77,8 +77,8 @@ const EditPersonalInformation: React.FC<EditPersonalInformationProps> = ({ dialo
         if (employee) {
             form.reset({
                 fullName: employee.fullName || '',
-                phone: employee.user?.phoneNumber || employee.user?.phone || '',
-                dob: employee.dateOfBirth ? new Date(employee.dateOfBirth) : employee.dob ? new Date(employee.dob) : undefined,
+                phone: employee.user?.phone || '',
+                dob: employee.dob ? new Date(employee.dob) : undefined,
                 bloodGroup: employee.bloodGroup || '',
                 emergencyContactName: employee.emergencyContactName || '',
                 emergencyContactNumber: employee.emergencyContactNumber ? String(employee.emergencyContactNumber) : '',

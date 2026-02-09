@@ -1,24 +1,25 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
+import { IEmployee } from '@/types/employee';
 
 type State = {
-  employee: Record<string, any>;
-  setEmployee: (employee: Record<string, any>) => void;
+  employee: IEmployee | null;
+  setEmployee: (employee: IEmployee) => void;
   reset: () => void;
 };
 
 export const useEmployeeStore = create(
   devtools(
     immer<State>((set) => ({
-      employee: {},
+      employee: null,
       setEmployee: (employee) =>
         set((state) => {
           state.employee = employee;
         }),
       reset: () =>
         set((state) => {
-          state.employee = {};
+          state.employee = null;
         }),
     })),
     { name: 'Employee Store' },

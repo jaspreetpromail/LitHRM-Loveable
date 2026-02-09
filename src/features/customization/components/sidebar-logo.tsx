@@ -1,80 +1,25 @@
+import Uploader from '@/components/common/uploader/uploader';
 import { Typography } from '@/components/common/typography';
 import { useThemeStore } from '@/stores/theme';
 import { Upload, X } from 'lucide-react';
-import { useEffect, useRef, useState, Fragment } from 'react';
+import { Fragment, useState } from 'react';
 
 interface SidebarLogoProps {
   onFilesChange: (files: File[]) => void;
 }
 
 const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
-  const [files, setFiles] = useState<File[]>([]);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const { sideBarLogo, updateTheme } = useThemeStore();
+  const [openUploader, setOpenUploader] = useState(false);
 
-  const setMediaFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files) return;
-    const selected = Array.from(e.target.files);
-    const validFiles: File[] = [];
-
-    const checkDimensions = (file: File): Promise<boolean> => {
-      return new Promise((resolve) => {
-        if (file.type.includes('image')) {
-          const img = new Image();
-          const objectURL = URL.createObjectURL(file);
-          img.onload = () => {
-            URL.revokeObjectURL(objectURL);
-
-            resolve(true);
-          };
-          img.onerror = () => {
-            URL.revokeObjectURL(objectURL);
-            resolve(false);
-          };
-          img.src = objectURL;
-        } else {
-          resolve(true);
-        }
-      });
-    };
-
-    Promise.all(selected.map(checkDimensions)).then((results) => {
-      selected.forEach((file, index) => {
-        if (results[index]) {
-          validFiles.push(file);
-        }
-      });
-
-      setFiles(validFiles);
-      onFilesChange(validFiles);
-
-      if (validFiles[0]) {
-        const sideBarLogo = URL.createObjectURL(validFiles[0]);
-        updateTheme({ sideBarLogo });
-      }
-
-      e.target.value = '';
-    });
+  const handleSetImgUrl = (url: string) => {
+    updateTheme({ sideBarLogo: url });
   };
 
-  const removeMedia = (index: number) => {
-    const filesData = files.filter((_, i) => i !== index);
-    setFiles(filesData);
-    onFilesChange(filesData);
-
-    if (filesData.length === 0) {
-      updateTheme({ sideBarLogo: null });
-    }
+  const removeMedia = () => {
+    updateTheme({ sideBarLogo: null });
+    onFilesChange([]);
   };
-
-  const triggerFileInput = () => fileInputRef.current?.click();
-
-  useEffect(() => {
-    return () => {
-      files.forEach((file) => URL.revokeObjectURL(file as any));
-      if (sideBarLogo) URL.revokeObjectURL(sideBarLogo);
-    };
-  }, [files, sideBarLogo]);
 
   return (
     <Fragment>
@@ -84,22 +29,13 @@ const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
         </Typography>
         <div
           className="w-[128px] h-[44px] flex justify-center border-2 border-dashed rounded-lg relative cursor-pointer"
-          onClick={triggerFileInput}
+          onClick={() => setOpenUploader(true)}
         >
-          <input
-            type="file"
-            hidden={true}
-            ref={fileInputRef}
-            onClick={(e) => (e.currentTarget.value = '')}
-            onChange={setMediaFile}
-            accept=".png, .jpeg, .jpg, .heic, .heif, .webp"
-            placeholder='select image'
-          />
           <div className="flex justify-center items-center">
-            {(sideBarLogo || files.length > 0) && (
+            {sideBarLogo ? (
               <div className="relative w-[129px] h-[44px] bg-gray-100 rounded-lg border group">
                 <img
-                  src={sideBarLogo || URL.createObjectURL(files[0])}
+                  src={sideBarLogo}
                   alt="Sidebar Logo"
                   className="w-[129px] h-[44px] object-contain"
                 />
@@ -107,7 +43,7 @@ const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
                   <div
                     onClick={(e) => {
                       e.stopPropagation();
-                      removeMedia(0);
+                      removeMedia();
                     }}
                     className="w-5 h-5 flex items-center rounded-full bg-gray-300 justify-center"
                   >
@@ -116,22 +52,30 @@ const SidebarLogo = ({ onFilesChange }: SidebarLogoProps) => {
                   <div
                     onClick={(e) => {
                       e.stopPropagation();
-                      triggerFileInput();
+                      setOpenUploader(true);
                     }}
                     className="h-5 w-5 flex items-center rounded-full bg-gray-300 justify-center"
                   >
                     <Upload size={14} className="text-gray-800" />
-
                   </div>
                 </div>
               </div>
-            )}
+            ) : null}
           </div>
         </div>
         <Typography variant="small" className="text-gray-400">
           Upload file with dimensions 129x44px, in JPG or PNG formats.
         </Typography>
       </div>
+
+      <Uploader
+        openUpload={openUploader}
+        setOpenUpload={setOpenUploader}
+        setImgUrl={handleSetImgUrl}
+        accept="image"
+        targetSize={{ width: 129, height: 44 }}
+        onFileGenerate={(file) => onFilesChange([file])}
+      />
     </Fragment>
   );
 };
