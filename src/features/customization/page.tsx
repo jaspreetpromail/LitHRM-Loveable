@@ -11,7 +11,7 @@ import { FormProvider, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Favicon, { FaviconHandle } from './components/favicon';
-import LoginPageLogo from './components/login-page-logo';
+import LoginPageLogo, { LoginPageLogoHandle } from './components/login-page-logo';
 import SidebarLogo from './components/sidebar-logo';
 
 interface CustomizationResponse {
@@ -19,6 +19,8 @@ interface CustomizationResponse {
   sidebarColor: string;
   tabsColor: string;
   favicon: string;
+  sideBarLogo: string;
+  loginPageLogo: string;
   tabsTextColor: string;
   tabsHoverColor: string;
   tabsTextHoverColor: string;
@@ -32,7 +34,7 @@ const Customization = () => {
   const { updateTheme, ...theme } = useThemeStore();
   const [sidebarFiles, setSidebarFiles] = useState<File[]>([]);
   const [loginPageFiles, setLoginPageFiles] = useState<File[]>([]);
-  const [primaryColor, setPrimaryColor] = useState('#FF5C23');
+  const [primaryColor, setPrimaryColor] = useState('#8054f2');
   const [sidebarColor, setSidebarColor] = useState('#222431');
   const [tabsColor, setTabsColor] = useState('#393A46');
   const [tabsTextColor, setTabsTextColor] = useState('#FFFFFF');
@@ -44,10 +46,12 @@ const Customization = () => {
   const [loading, setLoading] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const faviconRef = useRef<FaviconHandle | null>(null);
+  const loginPageRef = useRef<LoginPageLogoHandle | null>(null);
+
 
   const methods = useForm({
     defaultValues: {
-      primaryColor: '#FF5C23',
+      primaryColor: '#8054f2',
       sidebarColor: '#222431',
       tabsColor: '#393A46',
       tabsTextColor: '#FFFFFF',
@@ -109,7 +113,7 @@ const Customization = () => {
           sidebarColor,
           tabsColor,
           tabsTextColor,
-          buttonTextColor, 
+          buttonTextColor,
           tabsHoverColor,
           tabsTextHoverColor,
           buttonHoverColor,
@@ -240,10 +244,9 @@ const Customization = () => {
 
       if (sidebarFiles.length > 0) {
         updateTheme({ sideBarLogo: URL.createObjectURL(sidebarFiles[0]) });
-        // toast.success('Sidebar logo uploaded!');
       }
       if (loginPageFiles.length > 0) {
-        // toast.success('Login page logo uploaded!');
+        updateTheme({ loginPageLogo: URL.createObjectURL(loginPageFiles[0]) });
       }
       if (selectedFiles.length > 0) {
         faviconRef.current?.commitFavicon();
@@ -298,7 +301,7 @@ const Customization = () => {
           newButtonTextHover,
         );
 
-        updateTheme({
+        const updatedThemeConfig = {
           primaryColor: newPrimary,
           sidebarColor: newSidebar,
           tabsColor: newTabs,
@@ -309,8 +312,18 @@ const Customization = () => {
           buttonTextColor: newButtonText,
           buttonTextHoverColor: newButtonTextHover,
           favicon: response.favicon,
+          sideBarLogo: response.sideBarLogo,
+          loginPageLogo: response.loginPageLogo ? `${response.loginPageLogo}?t=${new Date().getTime()}` : null,
+        };
+
+        const currentAppTheme = JSON.parse(localStorage.getItem('appTheme') || '{}');
+        localStorage.setItem('appTheme', JSON.stringify({ ...currentAppTheme, ...updatedThemeConfig }));
+
+        updateTheme({
+          ...updatedThemeConfig,
+          ...(updatedThemeConfig.loginPageLogo ? { loginPageLogo: updatedThemeConfig.loginPageLogo } : {}),
         });
-        
+
         reset({
           primaryColor: newPrimary,
           sidebarColor: newSidebar,
@@ -345,19 +358,19 @@ const Customization = () => {
 
   useEffect(() => {
     const defaults = {
-      primaryColor: '#f28e1c',
+      primaryColor: '#8054f2',
       sidebarColor: '#222431',
       tabsColor: '#393a46',
       tabsTextColor: '#FFFFFF',
       buttonTextColor: '#FFFFFF',
       tabsHoverColor: '#ffffff',
       tabsTextHoverColor: '#222431',
-      buttonHoverColor: '#ec8004',
+      buttonHoverColor: '#7c4bc7',
       buttonTextHoverColor: '#FFFFFF',
       favicon: '',
       sideBarLogo: '',
       loginPageLogo: '',
-      
+
     };
 
     const newPrimary = theme.primaryColor || defaults.primaryColor;
@@ -413,6 +426,8 @@ const Customization = () => {
       buttonHoverColor: newButtonHover,
       buttonTextHoverColor: newButtonTextHover,
       favicon: theme.favicon,
+      sideBarLogo: theme.sideBarLogo,
+      loginPageLogo: theme.loginPageLogo,
     });
   }, [
     theme.primaryColor,
@@ -448,7 +463,7 @@ const Customization = () => {
             <Favicon ref={faviconRef} onFilesChange={setSelectedFiles} />
           </div>
           <div className="flex box-shadow w-full xl:h-[200px] rounded-lg justify-center items-center">
-            <LoginPageLogo onFilesChange={setLoginPageFiles} />
+            <LoginPageLogo ref={loginPageRef} onFilesChange={setLoginPageFiles} />
           </div>
         </div>
 

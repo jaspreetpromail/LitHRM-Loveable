@@ -95,6 +95,121 @@ const Dashboard = () => {
     };
   }, []);
 
+  // const projects = [
+  //   {
+  //     id: 1,
+  //     code: 'PRJ-001',
+  //     name: 'Project Alpha',
+  //     title: 'Project Alpha',
+  //     status: 'Completed',
+  //     startDate: '2023-01-15',
+  //     endDate: '2023-03-30',
+  //     createdAt: '2023-01-01',
+  //     progress: 100,
+  //     team: ['Alice', 'Bob', 'Charlie'],
+  //     message: 'Mobile app development for client X',
+  //     date: '15 Jan - 30 Mar, 2023',
+  //   },
+  //   {
+  //     id: 2,
+  //     code: 'PRJ-002',
+  //     name: 'Project Beta',
+  //     title: 'Project Beta',
+  //     status: 'In Progress',
+  //     startDate: '2023-02-01',
+  //     endDate: '2023-05-15',
+  //     createdAt: '2023-01-20',
+  //     progress: 65,
+  //     team: ['David', 'Eve', 'Frank'],
+  //     message: 'Web portal redesign',
+  //     date: '01 Feb - 15 May, 2023',
+  //   },
+  //   {
+  //     id: 3,
+  //     code: 'PRJ-003',
+  //     name: 'Project Gamma',
+  //     title: 'Project Gamma',
+  //     status: 'Pending',
+  //     startDate: '2023-03-10',
+  //     endDate: '2023-06-20',
+  //     createdAt: '2023-02-15',
+  //     progress: 20,
+  //     team: ['Grace', 'Heidi', 'Ivan'],
+  //     message: 'Database migration project',
+  //     date: '10 Mar - 20 Jun, 2023',
+  //   },
+  //   {
+  //     id: 4,
+  //     code: 'PRJ-004',
+  //     name: 'Project Delta',
+  //     title: 'Project Delta',
+  //     status: 'On Hold',
+  //     startDate: '2023-01-20',
+  //     endDate: '2023-04-10',
+  //     createdAt: '2023-01-05',
+  //     progress: 45,
+  //     team: ['Judy', 'Kevin', 'Liam'],
+  //     message: 'Internal API integration',
+  //     date: '20 Jan - 10 Apr, 2023',
+  //   },
+  //   {
+  //     id: 5,
+  //     code: 'PRJ-005',
+  //     name: 'Project Epsilon',
+  //     title: 'Project Epsilon',
+  //     status: 'Completed',
+  //     startDate: '2023-01-15',
+  //     endDate: '2023-03-30',
+  //     createdAt: '2023-01-10',
+  //     progress: 100,
+  //     team: ['Alice', 'Bob', 'Charlie'],
+  //     message: 'Security audit and fixes',
+  //     date: '15 Jan - 30 Mar, 2023',
+  //   },
+  //   {
+  //     id: 6,
+  //     code: 'PRJ-006',
+  //     name: 'Project Zeta',
+  //     title: 'Project Zeta',
+  //     status: 'In Progress',
+  //     startDate: '2023-02-01',
+  //     endDate: '2023-05-15',
+  //     createdAt: '2023-01-25',
+  //     progress: 65,
+  //     team: ['David', 'Eve', 'Frank'],
+  //     message: 'Customer feedback system',
+  //     date: '01 Feb - 15 May, 2023',
+  //   },
+  //   {
+  //     id: 7,
+  //     code: 'PRJ-007',
+  //     name: 'Project Eta',
+  //     title: 'Project Eta',
+  //     status: 'Pending',
+  //     startDate: '2023-03-10',
+  //     endDate: '2023-06-20',
+  //     createdAt: '2023-02-10',
+  //     progress: 20,
+  //     team: ['Grace', 'Heidi', 'Ivan'],
+  //     message: 'Cloud infrastructure setup',
+  //     date: '10 Mar - 20 Jun, 2023',
+  //   },
+  //   {
+  //     id: 8,
+  //     code: 'PRJ-008',
+  //     name: 'Project Theta',
+  //     title: 'Project Theta',
+  //     status: 'On Hold',
+  //     startDate: '2023-01-20',
+  //     endDate: '2023-04-10',
+  //     createdAt: '2023-01-15',
+  //     progress: 45,
+  //     team: ['Judy', 'Kevin', 'Liam'],
+  //     message: 'Legacy system retirement',
+  //     date: '20 Jan - 10 Apr, 2023',
+  //   },
+  // ];
+
   return (
     <Fragment>
       <Header>
@@ -241,7 +356,7 @@ const Dashboard = () => {
                     <TableHeader className="min-w-20">Duration</TableHeader>
                     <TableHeader className="min-w-32">Status</TableHeader>
                   </TableRow>
-                </TableHead>
+                </TableHead> 
 
                 <TableBody>
                   {loadingLeaves ? (
@@ -267,12 +382,12 @@ const Dashboard = () => {
                           </div>
                         </TableData>
                         <TableData className="text-[#4A4949] text-xs">
-                            <div className='flex gap-1'>
-                              <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                              <Typography variant="table" className="text-xs text-[#4a4949] w-max">
-                                {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')} ({leave?.dates?.[0]?.dayType || '--'})
-                              </Typography>
-                            </div>
+                          <div className='flex gap-1'>
+                            <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
+                            <Typography variant="table" className="text-xs text-[#4a4949] w-max">
+                              {dateUtil(leave?.fromDate).format('dd MMM')} - {dateUtil(leave?.toDate).format('dd MMM')} ({leave?.dates?.[0]?.dayType || '--'})
+                            </Typography>
+                          </div>
                         </TableData>
                         <TableData className="text-[#4A4949] text-xs">
                           <div className="flex gap-3">
@@ -384,26 +499,41 @@ const Dashboard = () => {
           </div>
 
           {/* <div className="bg-white shadow-md shadow-[#0000001C] mb-6 rounded-lg ">
-            <div className="h-12 flex justify-between items-center pl-5 p-1 border-b">
-              <h2 className="text-[#1C1D1E] text-sm font-bold">Projects Timeline Overview</h2>
+            <div className="flex justify-between items-center p-4 border-b">
+            <Typography variant="body" className="font-semibold mb-2">
+                Projects Timeline Overview
+              </Typography>
             </div>
             <div className="h-[calc(100dvh-230px)] sm:h-[calc(100dvh-233px)] md:h-[calc(100dvh-294px)] lg:h-[calc(100dvh-270px)] overflow-y-scroll no-scrollbar">
               {projects?.map((project, index) => (
-                <div key={index} className="p-3 px-4 flex border-b">
-                  <div className="flex h-10 w-10 text-center bg-gradient-to-b from-[#058BF7] to-[#1AADFD] shadow-lg shadow-[#0A93F83B] text-white rounded-lg">
-                    <h4 className="text-xs pb-2">IOS APP</h4>
+                <div key={index} className="p-4 flex border-b items-center justify-center">
+                  <div className="flex h-14 min-w-[3rem] items-center justify-center text-center bg-gradient-to-b from-[#058BF7] to-[#1AADFD] shadow-lg shadow-[#0A93F83B] text-white rounded-lg px-1">
+                    <Typography variant="small" className="">
+                      {project.code || 'APP'}
+                    </Typography>
                   </div>
                   <div className="flex-1 ml-4">
                     <div className="flex justify-between mb-2">
-                      <h2 className="text-sm text-[#1C1D1E] font-bold">{project.title}</h2>
-                      <h3 className={`text-xs text-[#1C1D1E] status-dot status-${project.status}`}>{project.status}</h3>
+                            <Typography variant="table" className="font-bold">
+                        {project.title}
+                      </Typography>
+                      <Typography
+                        variant="small"
+                        className={`text-[#1C1D1E] status-dot status-${project.status.toLowerCase().replace(' ', '-')}`}
+                      >
+                        {project.status}
+                      </Typography>
                     </div>
                     <div className="mb-3 pr-12">
-                      <p className="text-xs text-[#7e7f80]">{project.message}</p>
+                      <Typography variant="small" className="text-[#7e7f80]">
+                        {project.message}
+                      </Typography>
                     </div>
                     <div className="flex items-center gap-2">
                       <img className="w-4 h-4" src="/images/sidebar-inactive/Calendar.svg" />
-                      <p className="text-xs text-[#222431]">{project.date}</p>
+                      <Typography variant="small" className="text-[#222431]">
+                        {project.date}
+                      </Typography>
                     </div>
                   </div>
                 </div>

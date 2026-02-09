@@ -263,35 +263,35 @@ const SalaryDetails = () => {
           {/* Show details only for the selected plan */}
           {salaryStructure && selectedStructure && (
             <>
-              <Typography variant="h4">{selectedStructure.name} Details</Typography>
+              <Typography variant="body" className="font-semibold">{selectedStructure.name} Details</Typography>
 
               {additionComponent && additionComponent.length > 0 && (
-                <Typography variant="h5">Additions</Typography>
+                <Typography variant="body-small" className="font-semibold">Additions</Typography>
               )}
               {additionComponent?.map((item, i) => (
                 <div key={i + 'a'} className="flex justify-between">
-                  <Typography variant="body">
+                  <Typography variant="body-small">
                     {item.componentName} {item.valueType === 'percentage' ? `(${item.value}%)` : '(fixed)'}
                   </Typography>
-                  <Typography variant="body">₹ {(Number(item.amount) || 0).toFixed(2)}</Typography>
+                  <Typography variant="body-small">₹ {(Number(item.amount) || 0).toFixed(2)}</Typography>
                 </div>
               ))}
 
               {deductionComponent && deductionComponent.length > 0 && (
-                <Typography variant="h5">Deductions</Typography>
+                <Typography variant="body-small" className="font-semibold">Deductions</Typography>
               )}
               {deductionComponent?.map((item, i) => (
                 <div key={i + 'd'} className="flex justify-between">
-                  <Typography variant="body">
+                  <Typography variant="body-small">
                     {item.componentName} {item.valueType === 'percentage' ? `(${item.value}%)` : '(fixed)'}
                   </Typography>
-                  <Typography variant="body">₹ {(Number(item.amount) || 0).toFixed(2)}</Typography>
+                  <Typography variant="body-small">₹ {(Number(item.amount) || 0).toFixed(2)}</Typography>
                 </div>
               ))}
 
               <div className="flex justify-between">
-                <Typography variant="h5">Net Amount</Typography>
-                <Typography variant="h5">₹ {netSalary()}</Typography>
+                <Typography variant="body" className='font-semibold'>Net Amount</Typography>
+                <Typography variant="body" className='font-semibold'>₹ {netSalary()}</Typography>
               </div>
             </>
           )}

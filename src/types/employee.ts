@@ -71,7 +71,7 @@ export interface IEmployee {
   esiAccount?: string;
   pfAccount?: string;
   panNumber?: string;
-  reportingManager?: string;
+  reportingManager?: string | { user?: { id: string; fullName: string } };
   emergencyContactName?: string;
   emergencyContactNumber?: string | number;
   maritalStatus?: string;
@@ -177,6 +177,7 @@ export interface IUser {
   createdAt: string;
   updatedAt: string;
   phone?: string;
+  imgUrl?: string; // Added to match API response
   role?: IRole;
 }
 
@@ -418,4 +419,58 @@ export interface IDocuments {
   createdAt?: string;
   updatedAt?: string;
   employee?: Employee;
+}
+
+export interface IPersonalInformationUpdate {
+  userId?: string;
+  fullName: string;
+  phone?: string;
+  dob?: Date;
+  bloodGroup?: string;
+  emergencyContactName?: string;
+  emergencyContactNumber?: string;
+  maritalStatus?: string;
+  highestEducation?: string;
+  address?: string;
+  permanentAddress?: string;
+  email?: string;
+  organization: string;
+}
+
+export interface IPersonalInformation {
+  id: string;
+  fullName: string;
+  phone?: string;
+  dob?: Date;
+  bloodGroup?: string;
+  emergencyContactName?: string;
+  emergencyContactNumber?: string;
+  maritalStatus?: string;
+  highestEducation?: string;
+  address?: string;
+  permanentAddress?: string;
+  email?: string;
+}
+
+export interface IOfficialInfoUpdate {
+  userId?: string;
+  employeeId?: string;
+  employeeType?: string;
+  departmentId?: string;
+  designationId?: string;
+  dateOfJoining?: Date;
+  reportingManager?: string;
+  relievingDate?: Date;
+  organization: string;
+}
+
+export interface IOfficialInformation {
+  id: string;
+  employeeId?: string;
+  employeeType?: string;
+  departmentId?: string;
+  designationId?: string;
+  dateOfJoining?: Date;
+  reportingManager?: string;
+  relievingDate?: Date;
 }

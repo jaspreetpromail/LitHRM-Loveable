@@ -1,7 +1,8 @@
 import { Typography } from '@/components/common/typography';
+import Uploader from '@/components/common/uploader/uploader';
 import { useThemeStore } from '@/stores/theme';
 import { Upload, X } from 'lucide-react';
-import React, { Fragment, forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { Fragment, forwardRef, useState } from 'react';
 
 interface FaviconProps {
   onFilesChange: (files: File[]) => void;
@@ -12,126 +13,23 @@ export interface FaviconHandle {
 }
 
 const Favicon = forwardRef<FaviconHandle, FaviconProps>(({ onFilesChange }, ref) => {
-  const [files, setFiles] = useState<File[]>([]);
-  const [tempFavicon, setTempFavicon] = useState<string | null>(null); 
-  const [committedFavicon, setCommittedFavicon] = useState<string | null>(null); 
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const { favicon: storeFavicon, updateTheme } = useThemeStore();
+  const { favicon, updateTheme } = useThemeStore();
+  const [openUploader, setOpenUploader] = useState(false);
 
-  useEffect(() => {
-    if (storeFavicon) {
-      setCommittedFavicon(storeFavicon);
-    }
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (tempFavicon && tempFavicon.startsWith('blob:')) {
-        try {
-          URL.revokeObjectURL(tempFavicon);
-        } catch {}
-      }
-    };
-  }, [tempFavicon]);
-
-  const checkDimensions = (file: File): Promise<boolean> => {
-    return new Promise((resolve) => {
-      if (!file.type.includes('image')) return resolve(false);
-      const img = new Image();
-      const url = URL.createObjectURL(file);
-      img.onload = () => {
-        URL.revokeObjectURL(url);
-        resolve(true);
-      };
-      img.onerror = () => {
-        URL.revokeObjectURL(url);
-        resolve(false);
-      };
-      img.src = url;
-    });
-  };
-
-  const setMediaFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || e.target.files.length === 0) return;
-    const file = e.target.files[0];
-
-    const ok = await checkDimensions(file);
-    if (!ok) {
-      e.currentTarget.value = '';
-      return;
-    }
-
-    const objectURL = URL.createObjectURL(file);
-
-    setTempFavicon(objectURL);
-    setFiles([file]);
-    onFilesChange([file]);
-
+  const handleSetImgUrl = (url: string) => {
+    updateTheme({ favicon: url });
     document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
     const link = document.createElement('link');
     link.rel = 'icon';
-    link.href = objectURL;
+    link.href = url;
     document.head.appendChild(link);
-
-    e.currentTarget.value = '';
   };
 
   const removeMedia = () => {
-    if (tempFavicon) {
-      if (tempFavicon.startsWith('blob:')) {
-        try {
-          URL.revokeObjectURL(tempFavicon);
-        } catch {}
-      }
-      setTempFavicon(null);
-      setFiles([]);
-      onFilesChange([]);
-
-      if (committedFavicon) {
-        document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
-        const link = document.createElement('link');
-        link.rel = 'icon';
-        link.href = committedFavicon;
-        document.head.appendChild(link);
-        updateTheme({ favicon: committedFavicon });
-      }
-    } else if (committedFavicon) {
-      if (committedFavicon.startsWith('blob:')) {
-        try {
-          URL.revokeObjectURL(committedFavicon);
-        } catch {}
-      }
-      setCommittedFavicon(null);
-      setFiles([]);
-      onFilesChange([]);
-      updateTheme({ favicon: null });
-      document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
-    }
+    updateTheme({ favicon: null });
+    onFilesChange([]);
+    document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
   };
-
-  const triggerFileInput = () => {
-    fileInputRef.current?.click();
-  };
-
-  useImperativeHandle(ref, () => ({
-    commitFavicon: () => {
-      const toCommit = tempFavicon ?? committedFavicon;
-      if (!toCommit) return;
-
-      updateTheme({ favicon: toCommit });
-      setCommittedFavicon(toCommit);
-
-      document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
-      const link = document.createElement('link');
-      link.rel = 'icon';
-      link.href = toCommit;
-      document.head.appendChild(link);
-
-      if (tempFavicon) setTempFavicon(null);
-    },
-  }));
-
-  const previewSrc = tempFavicon ?? committedFavicon ?? '';
 
   return (
     <Fragment>
@@ -140,20 +38,11 @@ const Favicon = forwardRef<FaviconHandle, FaviconProps>(({ onFilesChange }, ref)
 
         <div
           className="w-[68px] h-[68px] flex items-center justify-center border-2 border-dashed rounded-lg relative cursor-pointer"
-          onClick={triggerFileInput}
+          onClick={() => setOpenUploader(true)}
         >
-          <input
-            type="file"
-            hidden
-            ref={fileInputRef}
-            onClick={(e) => (e.currentTarget.value = '')}
-            onChange={setMediaFile}
-            accept=".png,.jpeg,.jpg,.ico,.webp"
-          />
-
-          {previewSrc ? (
+          {favicon ? (
             <div className="relative w-[68px] h-[68px] bg-gray-100 rounded-lg border">
-              <img src={previewSrc} alt="favicon" className="w-[68px] h-[68px] object-contain" />
+              <img src={favicon} alt="favicon" className="w-[68px] h-[68px] object-contain" />
               <div className="absolute right-[-36px] top-1 flex flex-col gap-2">
                 <div
                   onClick={(e) => {
@@ -168,7 +57,7 @@ const Favicon = forwardRef<FaviconHandle, FaviconProps>(({ onFilesChange }, ref)
                 <div
                   onClick={(e) => {
                     e.stopPropagation();
-                    triggerFileInput();
+                    setOpenUploader(true);
                   }}
                   className="h-6 w-6 flex items-center rounded-full bg-gray-300 justify-center"
                 >
@@ -190,8 +79,19 @@ const Favicon = forwardRef<FaviconHandle, FaviconProps>(({ onFilesChange }, ref)
           Upload 68x68px JPG or PNG
         </Typography>
       </div>
+
+      <Uploader
+        openUpload={openUploader}
+        setOpenUpload={setOpenUploader}
+        setImgUrl={handleSetImgUrl}
+        accept="image"
+        targetSize={{ width: 68, height: 68 }}
+        onFileGenerate={(file) => onFilesChange([file])}
+      />
     </Fragment>
   );
 });
+
+Favicon.displayName = 'Favicon';
 
 export default Favicon;

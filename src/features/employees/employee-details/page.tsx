@@ -9,7 +9,6 @@ import cn from '@/utils/cn';
 import { Fragment, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Assets from './components/assests-list';
-import EditEmployee from './components/edit-employee-tab';
 import Incentives from './components/incentives';
 import Profile from './components/profile';
 import DocumentList from './document-list';
@@ -55,12 +54,12 @@ const EmployeeDetails = () => {
       lightIcon: '/images/incentive-icon.svg',
       permission: null,
     },
-    {
-      label: 'Edit Employee',
-      darkIcon: '/images/edit-employees.svg',
-      lightIcon: '/images/edit-employee.svg',
-      permission: null,
-    }
+    // {
+    //   label: 'Edit Employee',
+    //   darkIcon: '/images/edit-employees.svg',
+    //   lightIcon: '/images/edit-employee.svg',
+    //   permission: null,
+    // }
   ];
 
   return (
@@ -140,7 +139,7 @@ const EmployeeDetails = () => {
             {activeTab === 'Assets' && <Assets id={id} />}
             {activeTab === 'Documents' && <DocumentList id={id} />}
             {activeTab === 'Incentives' && <Incentives id={id} />}
-            {activeTab === 'Edit Employee' && <EditEmployee />}
+            {/* {activeTab === 'Edit Employee' && <EditEmployee />} */}
           </div>
         </div>
       </div>

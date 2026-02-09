@@ -4,6 +4,7 @@ export interface IRAssets {
   description: string;
   descriptionType: string;
   title: string;
+  isAssigned: boolean;
   createdAt: string;
   updatedAt: string;
   employee?: { id: string; fullName: string }[];

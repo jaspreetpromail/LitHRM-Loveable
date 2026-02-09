@@ -47,6 +47,10 @@ type SearchSelectProps<TFieldValues extends FieldValues, TFieldName extends Fiel
    * Can use input field when no option found.
    */
   inputable?: boolean;
+  /**
+   * Callback to add a new item when not found.
+   */
+  onAdd?: (value: string) => void;
 };
 
 /**
@@ -63,8 +67,10 @@ const SearchSelect = <TFieldValues extends FieldValues, TFieldName extends Field
   disabled,
   onChange,
   inputable,
+  onAdd,
 }: SearchSelectProps<TFieldValues, TFieldName>): JSX.Element => {
   const [open, setOpen] = useState(false);
+  const [searchValue, setSearchValue] = useState('');
   const buttonRef = useRef<HTMLButtonElement | null>(null);
 
   const getPopoverWidth = () => {
@@ -77,7 +83,7 @@ const SearchSelect = <TFieldValues extends FieldValues, TFieldName extends Field
   const renderDropdown = (field: ControllerRenderProps<TFieldValues, TFieldName>, fieldState: ControllerFieldState) => (
     <FormItem>
       {label && <FormLabel>{label}</FormLabel>}
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={setOpen} modal={true}>
         <PopoverTrigger asChild>
           <FormControl>
             <Button
@@ -105,21 +111,47 @@ const SearchSelect = <TFieldValues extends FieldValues, TFieldName extends Field
         </PopoverTrigger>
         <FormMessage>{fieldState.error?.message}</FormMessage>
         <PopoverContent className="p-0 box-shadow" style={{ width: getPopoverWidth() }}>
-          {items.length > 0 ? (
+          {items.length > 0 || onAdd ? (
             <Command>
-              <CommandInput placeholder="Search..." className="h-9 text-xs" />
-              <CommandEmpty>No {name} found.</CommandEmpty>
+              <CommandInput
+                placeholder="Search..."
+                className="h-9 text-xs"
+                value={searchValue}
+                onValueChange={setSearchValue}
+              />
+              <CommandEmpty>
+                {onAdd && searchValue ? (
+                  <div className="flex flex-col items-center justify-center gap-2 p-2">
+                    <Typography variant="small">No {name} found.</Typography>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-max"
+                      onClick={() => {
+                        onAdd(searchValue);
+                        setOpen(false);
+                        setSearchValue('');
+                      }}
+                    >
+                      Add "{searchValue}"
+                    </Button>
+                  </div>
+                ) : (
+                  `No ${name} found.`
+                )}
+              </CommandEmpty>
               <CommandGroup className="max-h-60 overflow-y-scroll no-scrollbar">
                 {items.map((option) => (
                   <CommandItem
                     key={option.value}
-                    value={option.value}
-                    onSelect={(currentValue) => {
+                    value={option.label}
+                    onSelect={() => {
                       if (typeof onChange === 'function') {
-                        onChange(currentValue);
+                        onChange(option.value);
                       }
-                      field.onChange(currentValue);
+                      field.onChange(option.value);
                       setOpen(false);
+                      setSearchValue('');
                     }}
                     className="text-xs"
                   >

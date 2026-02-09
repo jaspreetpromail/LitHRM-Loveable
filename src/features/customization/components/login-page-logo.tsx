@@ -1,91 +1,29 @@
 import { Typography } from '@/components/common/typography';
+import Uploader from '@/components/common/uploader/uploader';
 import { useThemeStore } from '@/stores/theme';
 import { Upload, X } from 'lucide-react';
-import { useEffect, useRef, useState, Fragment } from 'react';
-import toast from 'react-hot-toast';
+import { Fragment, forwardRef, useState } from 'react';
 
 interface LoginPageLogoProps {
   onFilesChange: (files: File[]) => void;
 }
 
-const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
-  const [files, setFiles] = useState<File[]>([]);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+export interface LoginPageLogoHandle {
+  commit: () => void;
+}
+
+const LoginPageLogo = forwardRef<LoginPageLogoHandle, LoginPageLogoProps>(({ onFilesChange }, ref) => {
   const { loginPageLogo, updateTheme } = useThemeStore();
+  const [openUploader, setOpenUploader] = useState(false);
 
-  const setMediaFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || e.target.files.length === 0) {
-      toast.error('No files selected');
-      return;
-    }
-
-    const selected = Array.from(e.target.files);
-    if (selected.length > 1) {
-      toast.error('Please select only one image at a time');
-      return;
-    }
-
-    const validFiles: File[] = [];
-
-    const checkDimensions = (file: File): Promise<boolean> => {
-      return new Promise((resolve) => {
-        if (!file.type.includes('image')) {
-          toast.error(`File "${file.name}" must be an image`);
-          resolve(false);
-          return;
-        }
-
-        const img = new Image();
-        const objectURL = URL.createObjectURL(file);
-        img.onload = () => {
-          URL.revokeObjectURL(objectURL);
-
-          resolve(true);
-        };
-        img.onerror = () => {
-          URL.revokeObjectURL(objectURL);
-          toast.error(`Failed to load image "${file.name}"`);
-          resolve(false);
-        };
-        img.src = objectURL;
-      });
-    };
-
-    const results = await Promise.all(selected.map(checkDimensions));
-    selected.forEach((file, index) => {
-      if (results[index]) {
-        validFiles.push(file);
-      }
-    });
-
-    if (validFiles.length > 0) {
-      setFiles(validFiles);
-      onFilesChange(validFiles);
-      const loginPageLogo = URL.createObjectURL(validFiles[0]);
-      updateTheme({ loginPageLogo });
-    }
-
-    e.target.value = '';
+  const handleSetImgUrl = (url: string) => {
+    updateTheme({ loginPageLogo: url });
   };
 
-  const removeMedia = (index: number) => {
-    const filesData = files.filter((_, i) => i !== index);
-    setFiles(filesData);
-    onFilesChange(filesData);
-
-    if (filesData.length === 0) {
-      updateTheme({ loginPageLogo: null });
-    }
+  const removeMedia = () => {
+    updateTheme({ loginPageLogo: null });
+    onFilesChange([]);
   };
-
-  const triggerFileInput = () => fileInputRef.current?.click();
-
-  useEffect(() => {
-    return () => {
-      files.forEach((file) => URL.revokeObjectURL(URL.createObjectURL(file)));
-      if (loginPageLogo) URL.revokeObjectURL(loginPageLogo);
-    };
-  }, [files, loginPageLogo]);
 
   return (
     <Fragment>
@@ -94,65 +32,62 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
           Login Page Logo
         </Typography>
         <div
-          className="w-[228px] h-[78px] flex justify-center border-2 border-dashed rounded-lg relative cursor-pointer"
-          onClick={triggerFileInput}
+          className="w-[160px] h-[64px] flex justify-center border-2 border-dashed rounded-lg relative cursor-pointer"
+          onClick={() => setOpenUploader(true)}
         >
-          <input
-            type="file"
-            hidden={true}
-            ref={fileInputRef}
-            onClick={(e) => (e.currentTarget.value = '')}
-            onChange={setMediaFile}
-            accept=".png, .jpeg, .jpg, .heic, .heif, .webp"
-          />
           <div className="flex justify-center items-center">
-            {files.map((file, i) => {
-              const objectURL = URL.createObjectURL(file);
-              return (
-                <div key={i} className="relative w-[228px] h-[78px] bg-gray-100 rounded-lg border group">
-                  {file.type.includes('image') && (
-                    <img src={objectURL} alt="" className="w-[228px] h-[78px] object-contain" />
-                  )}
-                  <div className="absolute right-[-30px] top-0 flex flex-col gap-1">
-                    <div
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        removeMedia(i);
-                      }}
-                      className="w-6 h-6 flex items-center rounded-full bg-gray-300 justify-center"
-                    >
-                      <X size={16} />
-                    </div>
-                    <div
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        triggerFileInput();
-                      }}
-                      className="h-6 w-6 flex items-center rounded-full bg-gray-300 justify-center"
-                    >
-                      {/* <img src="/images/upload-ic.svg" className="h-6 w-6" /> */}
-                      <Upload size={14} className="text-gray-800" />
-                    </div>
+            {loginPageLogo ? (
+              <div className="relative w-[160px] h-[64px] bg-gray-100 rounded-lg border group">
+                <img src={loginPageLogo} alt="Login Page Logo" className="w-[160px] h-[64px] object-contain" />
+                <div className="absolute right-[-30px] top-0 flex flex-col gap-1">
+                  <div
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeMedia();
+                    }}
+                    className="w-6 h-6 flex items-center rounded-full bg-gray-300 justify-center"
+                  >
+                    <X size={16} />
+                  </div>
+                  <div
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setOpenUploader(true);
+                    }}
+                    className="h-6 w-6 flex items-center rounded-full bg-gray-300 justify-center"
+                  >
+                    <Upload size={14} className="text-gray-800" />
                   </div>
                 </div>
-              );
-            })}
+              </div>
+            ) : (
+              <Typography
+                variant="body-small"
+                className="absolute inset-0 flex items-center justify-center text-gray-400 pointer-events-none"
+              >
+                Select Image
+              </Typography>
+            )}
           </div>
-          {files.length === 0 && (
-            <Typography
-              variant="body-small"
-              className="absolute inset-0 flex items-center justify-center text-gray-400 pointer-events-none"
-            >
-              Select Image
-            </Typography>
-          )}
         </div>
         <Typography variant="small" className="text-gray-400">
-          Upload file with dimensions 228x78px, in JPG or PNG formats.
+          Upload file to crop to 160x64px.
         </Typography>
       </div>
+
+      <Uploader
+        openUpload={openUploader}
+        setOpenUpload={setOpenUploader}
+        setImgUrl={handleSetImgUrl}
+        accept="image"
+        targetSize={{ width: 160, height: 64 }}
+        onFileGenerate={(file) => onFilesChange([file])}
+      />
     </Fragment>
   );
-};
+
+});
+
+LoginPageLogo.displayName = 'LoginPageLogo';
 
 export default LoginPageLogo;

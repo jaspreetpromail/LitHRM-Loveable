@@ -1,10 +1,10 @@
-import React, { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
-import { useThemeStore } from '@/stores/theme';
+import { Paths } from '@/constants';
 import { get } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
-import { Paths } from '@/constants';
+import { useThemeStore } from '@/stores/theme';
+import { useEffect } from 'react';
 import toast from 'react-hot-toast';
+import { useLocation } from 'react-router-dom';
 
 interface BrandingConfig {
   favicon: string;
@@ -36,7 +36,7 @@ const defaults = {
   buttonTextHoverColor: '#FFFFFF',
   favicon: '/icons/Fav_icon.svg',
   sideBarLogo: '/icons/Logo.png',
-  loginPageLogo: '',
+  loginPageLogo: '/icons/login-page-logo.svg',
 };
 
 export function SetCustomTheme({ organization }: { organization: string }) {
@@ -93,6 +93,10 @@ export function SetCustomTheme({ organization }: { organization: string }) {
         }
         .border-primary {
           border-color: var(--primary-color);
+        }
+        .focus\\:ring-primary:focus { 
+          --tw-ring-color: var(--primary-color);
+          box-shadow: 0 0 0 3px var(--primary-color);
         }
         .fill-primary {
           fill: var(--primary-color);

@@ -7,9 +7,12 @@ import TextFields from '@/features/auth/components/text-fileds';
 import { useRouteNavigator } from '@/hooks';
 import { create } from '@/http/generic-api';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useThemeStore } from '@/stores/theme';
+import { Building2, Globe, Lock, Mail, User } from 'lucide-react';
 import { Fragment, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
+import { Link } from 'react-router-dom';
 import { z } from 'zod';
 
 const Schema = z.object({
@@ -29,6 +32,7 @@ export type SignUpInput = z.infer<typeof Schema>;
 
 const SignUp = () => {
   const { goToRouteWithQueryParams } = useRouteNavigator();
+  const { loginPageLogo } = useThemeStore();
 
   const form = useForm<SignUpInput>({
     resolver: zodResolver(Schema),
@@ -106,51 +110,71 @@ const SignUp = () => {
     <Fragment>
       <SEO title="Sign up" description="Sign up page for clients" name="" type="webapp" />
 
-      <div className="w-full max-w-md relative">
-        <Typography variant="h2" className="font-semibold text-gray-900">
-          Create an account
-        </Typography>
-        <Typography variant="body-small" className="mt-2 text-gray-500">
-          Start your journey with us today
-        </Typography>
+      <div className="flex flex-col justify-left items-left">
+        <div className="mb-10 flex flex-col gap-4 items-left justify-left">
+          <img src={loginPageLogo || '/icons/login-page-logo.svg'} className="h-16 w-40 mb-4 object-contain" alt="" />
+          <Typography variant="h3">
+            Create your account
+          </Typography>
+          <Typography variant="small" className="text-[#5F5F6E]">
+            Enter your information to create a new account
+          </Typography>
+        </div>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="mt-10 bg-white space-y-4 rounded-lg">
-            <TextFields name="fullName" control={form.control} type="text" label="Full Name" placeholder="Full Name" />
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 w-full">
             <TextFields
+              icon={<User className="size-5 text-gray-400" />}
+              name="fullName"
+              control={form.control}
+              type="text"
+              placeholder="Full Name" />
+
+            <TextFields
+              icon={<Building2 className="size-5 text-gray-400" />}
               name="companyName"
               control={form.control}
               type="text"
-              label="Company Name"
               placeholder="Enter Company Name"
             />
 
             <TextFields
+              icon={<Globe className="size-5 text-gray-400" />}
               name="hostName"
               control={form.control}
               type="text"
-              label="Host Name"
               placeholder="Enter Host Name"
             />
 
-            <TextFields name="email" control={form.control} type="email" label="Email" placeholder="Enter Email" />
+            <TextFields
+              icon={<Mail className="size-5 text-gray-400" />}
+              name="email"
+              control={form.control}
+              type="email"
+              placeholder="Enter Email" />
+
             <div className="pb-4">
               <TextFields
+                icon={<Lock className="size-5 text-gray-400" />}
                 name="password"
                 control={form.control}
                 type="password"
-                label="Password"
                 placeholder="Enter Password"
               />
             </div>
             <div className='flex items-center justify-center'>
-              <LoadingButton isLoading={form.formState.isSubmitting} className="py-2 px-8 text-white font-bold">
+              <LoadingButton isLoading={form.formState.isSubmitting} className="w-full font-bold">
                 Sign up
               </LoadingButton>
             </div>
 
           </form>
         </Form>
+        <div className="flex justify-center items-center mt-8">
+          <Typography variant="small" className="text-gray-500 text-center">
+            Already have an account? <Link to={Paths.LOGIN} className="text-primary">Login</Link>
+          </Typography>
+        </div>
       </div>
     </Fragment>
   );

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 interface ThemeState {
   primaryColor: string;
@@ -16,20 +17,27 @@ interface ThemeState {
   updateTheme: (data: Partial<ThemeState>) => void;
 }
 
-export const useThemeStore = create<ThemeState>((set) => ({
-  primaryColor: '#f28e1c',
-  sidebarColor: '#222431',
-  tabsColor: '#393a46',
-  tabsTextColor: null,
-  tabsHoverColor: null,
-  tabsTextHoverColor: '#222431',
-  buttonHoverColor: null,
-  buttonTextColor: null,
-  buttonTextHoverColor: null,
-  sideBarLogo: null,
-  loginPageLogo: null,
-  favicon: null,
-  updateTheme(data) {
-    set(data);
-  },
-}));
+export const useThemeStore = create<ThemeState>()(
+  persist(
+    (set) => ({
+      primaryColor: '#8054f2',
+      sidebarColor: '#222431',
+      tabsColor: '#393a46',
+      tabsTextColor: null,
+      tabsHoverColor: null,
+      tabsTextHoverColor: '#222431',
+      buttonHoverColor: null,
+      buttonTextColor: null,
+      buttonTextHoverColor: null,
+      sideBarLogo: null,
+      loginPageLogo: null,
+      favicon: null,
+      updateTheme(data) {
+        set(data);
+      },
+    }),
+    {
+      name: 'theme-storage',
+    },
+  ),
+);

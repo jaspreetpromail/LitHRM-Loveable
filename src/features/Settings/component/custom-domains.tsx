@@ -53,14 +53,14 @@ const CustomDomains = () => {
           Add your own subdomain to access your LMS
         </Typography>
       </div>
-      <Container pagination={true}>
+      {/* <Container pagination={true}> */}
         <div className="no-scrollbar h-full w-full overflow-x-auto overflow-y-hidden rounded-b-xl">
           <Table className={cn('w-full hxl:w-full', loading && 'w-full', organization === null && 'w-full')}>
             <TableHead>
               <TableRow className="text-xs border-b h-12">
-                <TableHeader className="pl-8 min-w-32 sticky left-0 bg-white">Domain Name</TableHeader>
+                <TableHeader className="min-w-32 sticky left-0 bg-white">Domain Name</TableHeader>
                 <TableHeader className="min-w-32">Status</TableHeader>
-                <TableHeader className="min-w-32 sticky right-0 text-end pr-8 bg-white">Actions</TableHeader>
+                <TableHeader className="min-w-32 sticky right-0 text-end pr-3 bg-white">Actions</TableHeader>
               </TableRow>
             </TableHead>
 
@@ -75,12 +75,12 @@ const CustomDomains = () => {
                 </TableRow>
               ) : (
                 <TableRow className="hover:bg-[#F2F2F2] group">
-                  <TableData className="pl-8 text-primary text-xs capitalize sticky left-0 bg-white group-hover:bg-[#f2f2f2]">
+                  <TableData className="text-primary text-xs capitalize sticky left-0 bg-white group-hover:bg-[#f2f2f2]">
                     {organization?.hostName}
                   </TableData>
                   <TableData className="text-[#4A4949] text-xs">{organization?.status}</TableData>
                   {/* Actions */}
-                  <TableData className="p-2 pr-7 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                  <TableData className="p-2 sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
                     <div className="flex justify-end gap-2">
                       <Button
                         size="sm"
@@ -105,7 +105,7 @@ const CustomDomains = () => {
             </TableBody>
           </Table>
         </div>
-      </Container>
+      {/* </Container> */}
       {dialogs['add-edit-custom-domain'] && (
         <EditCustomDomain dialogKey="add-edit-custom-domain" fetchAgain={fetchOrganization} />
       )}

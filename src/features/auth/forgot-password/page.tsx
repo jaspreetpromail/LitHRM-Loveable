@@ -10,6 +10,9 @@ import TextField from '@/components/form/text-field';
 import { Paths } from '@/constants';
 import { Typography } from '@/components/common/typography';
 import { create } from '@/http/generic-api';
+import { useThemeStore } from '@/stores/theme';
+import { Mail } from 'lucide-react';
+import TextFields from '../components/text-fileds';
 
 interface ForgotPasswordResponse {
   authTokenId: string;
@@ -23,6 +26,7 @@ export type ForgotPasswordInput = z.TypeOf<typeof ForgotPasswordSchema>;
 
 const ForgotPassword = () => {
   const navigate = useNavigate();
+  const { loginPageLogo } = useThemeStore();
 
   const form = useForm<ForgotPasswordInput>({
     resolver: zodResolver(ForgotPasswordSchema),
@@ -42,23 +46,30 @@ const ForgotPassword = () => {
   return (
     <Fragment>
       <SEO title="Forgot password" description="Forgot password" name="" type="webapp" />
-      <div className="w-[300px] space-y-2">
-        <div className="flex flex-col gap-2">
-          <Typography variant="h2" className="font-semibold">
-            Forgot
-            <Typography as="span" variant="h2" className="font-semibold text-primary">
+      <div className="flex flex-col justify-left items-left">
+        <div className="mb-10 flex flex-col gap-4 items-left justify-left">
+          <img src={loginPageLogo || '/icons/login-page-logo.svg'} className="h-16 w-40 mb-4 object-contain" alt="" />
+          <div className="flex gap-2">
+            <Typography variant="h3">Forgot</Typography>
+            <Typography variant="h3" className="text-primary">
               Password
             </Typography>
-          </Typography>
-          <Typography variant="small">
+          </div>
+          <Typography variant="small" className="text-[#5F5F6E]">
             Forgot your password? That&apos;s ok, it happens. Click on the button below to reset your password.
           </Typography>
         </div>
+
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
-            <TextField name="email" control={form.control} label="Email" placeholder="Enter email" />
-            <div className="flex items-center justify-center">
-              <LoadingButton>Submit</LoadingButton>
+            <TextFields
+              icon={<Mail className="size-5 text-gray-400" />}
+              name="email"
+              control={form.control}
+              placeholder="Enter email"
+            />
+            <div className="flex items-center justify-center pt-6">
+              <LoadingButton className="w-full font-bold">Submit</LoadingButton>
             </div>
           </form>
         </Form>

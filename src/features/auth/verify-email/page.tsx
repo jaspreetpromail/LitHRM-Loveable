@@ -5,6 +5,7 @@ import { Typography } from '@/components/common/typography';
 import { Paths } from '@/constants';
 import { create } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
+import { useThemeStore } from '@/stores/theme';
 import { AuthModel } from '@/types/auth';
 import { Fragment, useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
@@ -22,6 +23,7 @@ interface LocationState {
 
 const VerifyEmail = () => {
   const { state }: { state: LocationState } = useLocation();
+  const { loginPageLogo } = useThemeStore();
 
   const route = useNavigate();
   const [otp, setOtp] = useState('');
@@ -75,21 +77,30 @@ const VerifyEmail = () => {
   return (
     <Fragment>
       <SEO title="Verify email" description="Verify email page" name="" type="article" />
-      <div className="w-[300px] space-y-2">
-        <div className="flex flex-col gap-2">
-          <Typography variant="h2" className="font-semibold">
-            Verify
-            <Typography as="span" variant="h2" className="font-semibold text-primary">
-              email
+      <div className="flex flex-col justify-left items-left">
+        <div className="mb-10 flex flex-col gap-4 items-left justify-left">
+          <img src={loginPageLogo || '/icons/login-page-logo.svg'} className="h-16 w-40 mb-4 object-contain" alt="" />
+          <div className="flex gap-2">
+            <Typography variant="h3">Verify</Typography>
+            <Typography variant="h3" className="text-primary">
+              Email
             </Typography>
+          </div>
+          <Typography variant="small" className="text-[#5F5F6E]">
+            Enter the OTP sent to your registration email address.
           </Typography>
-          <Typography variant="small">Enter the OTP sent to your registration email address.</Typography>
         </div>
-        <OtpInput value={otp} valueLength={4} onChange={onChange} />
+
+        <OtpInput
+          className="w-12 h-12 border-primary focus:ring-primary focus:ring-2 focus:outline-none"
+          value={otp}
+          valueLength={4}
+          onChange={onChange}
+        />
         <span className="text-sm font-medium text-destructive">{error}</span>
 
-        <div className="flex items-center justify-center pt-4">
-          <LoadingButton onClick={onSubmit}>Verify</LoadingButton>
+        <div className="flex items-center justify-center pt-10">
+          <LoadingButton className="w-full font-bold" onClick={onSubmit}>Verify</LoadingButton>
         </div>
       </div>
     </Fragment>

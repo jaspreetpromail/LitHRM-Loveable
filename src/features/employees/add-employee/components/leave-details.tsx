@@ -69,6 +69,7 @@ const LeaveDetails = () => {
             aadharNumber: taxInfo?.aadharNumber,
             esiAccount: taxInfo?.esiNumber,
             pfAccount: taxInfo?.pfNo,
+            customFields: taxInfo?.customFields,
           }),
           ...officialInfo,
 

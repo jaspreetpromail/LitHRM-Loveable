@@ -120,9 +120,9 @@ const AddEmployee = () => {
         ? response?.customFields
         : response?.customFields
           ? Object.entries(response.customFields).map(([label, description]) => ({
-              label,
-              description,
-            }))
+            label,
+            description,
+          }))
           : [];
       completeStep(EmployeeFormSteps.PersonalInfo);
       delayedSwitchCase(EmployeeFormSteps.PersonalInfo);
@@ -147,7 +147,7 @@ const AddEmployee = () => {
           designationId: response?.designation?.id,
           employeeId: response.employeeId,
           employeeType: response.employeeType,
-          reportingManager: response.reportingManager,
+          reportingManager: typeof response.reportingManager === 'string' ? response.reportingManager : response.reportingManager?.user?.id,
           relievingDate: response.relievingDate,
         },
         taxInfo: {
