@@ -1,10 +1,10 @@
-import React, { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
-import { useThemeStore } from '@/stores/theme';
+import { Paths } from '@/constants';
 import { get } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
-import { Paths } from '@/constants';
+import { useThemeStore } from '@/stores/theme';
+import { useEffect } from 'react';
 import toast from 'react-hot-toast';
+import { useLocation } from 'react-router-dom';
 
 interface BrandingConfig {
   favicon: string;

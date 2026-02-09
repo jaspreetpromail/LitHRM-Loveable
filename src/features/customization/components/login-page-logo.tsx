@@ -1,12 +1,12 @@
 import { Typography } from '@/components/common/typography';
-import { useThemeStore } from '@/stores/theme';
-import { Upload, X } from 'lucide-react';
-import { useEffect, useRef, useState, Fragment, forwardRef, useImperativeHandle } from 'react';
-import toast from 'react-hot-toast';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { PinturaEditor } from '@pqina/react-pintura';
+import { useThemeStore } from '@/stores/theme';
 import { getEditorDefaults } from '@pqina/pintura';
 import '@pqina/pintura/pintura.css';
+import { PinturaEditor } from '@pqina/react-pintura';
+import { Upload, X } from 'lucide-react';
+import { Fragment, forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
 
 interface LoginPageLogoProps {
   onFilesChange: (files: File[]) => void;
