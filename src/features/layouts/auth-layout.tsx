@@ -1,4 +1,5 @@
 import { Typography } from "@/components/common/typography";
+import { useThemeStore } from "@/stores/theme";
 
 
 const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {

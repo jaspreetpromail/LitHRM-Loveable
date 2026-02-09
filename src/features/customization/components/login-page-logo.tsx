@@ -1,7 +1,7 @@
 import { Typography } from '@/components/common/typography';
 import { useThemeStore } from '@/stores/theme';
 import { Upload, X } from 'lucide-react';
-import { useEffect, useRef, useState, Fragment } from 'react';
+import { useEffect, useRef, useState, Fragment, forwardRef, useImperativeHandle } from 'react';
 import toast from 'react-hot-toast';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { PinturaEditor } from '@pqina/react-pintura';
@@ -12,13 +12,23 @@ interface LoginPageLogoProps {
   onFilesChange: (files: File[]) => void;
 }
 
-const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
+export interface LoginPageLogoHandle {
+  commit: () => void;
+}
+
+const LoginPageLogo = forwardRef<LoginPageLogoHandle, LoginPageLogoProps>(({ onFilesChange }, ref) => {
   const [files, setFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const { loginPageLogo, updateTheme } = useThemeStore();
 
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [editorSrc, setEditorSrc] = useState<string | undefined>(undefined);
+
+  useImperativeHandle(ref, () => ({
+    commit: () => {
+      // Logic if needed on commit
+    },
+  }));
 
   const editorConfig = getEditorDefaults({
     imageWriter: {
@@ -59,9 +69,6 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
     setFiles(validFiles);
     onFilesChange(validFiles);
 
-    const newLogoUrl = URL.createObjectURL(file);
-    updateTheme({ loginPageLogo: newLogoUrl });
-
     setIsEditorOpen(false);
     setEditorSrc(undefined);
   };
@@ -77,7 +84,7 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
     onFilesChange(filesData);
 
     if (filesData.length === 0) {
-      updateTheme({ loginPageLogo: null });
+      // updateTheme({ loginPageLogo: null });
     }
   };
 
@@ -194,6 +201,8 @@ const LoginPageLogo = ({ onFilesChange }: LoginPageLogoProps) => {
       )}
     </Fragment>
   );
-};
+});
+
+LoginPageLogo.displayName = 'LoginPageLogo';
 
 export default LoginPageLogo;
