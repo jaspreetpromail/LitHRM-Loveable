@@ -7,8 +7,6 @@ import { RotateCcw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import Cropper from 'react-cropper';
 import toast from 'react-hot-toast';
-import { useAuthStore } from '@/stores';
-import { useEmployeeStore } from '@/features/employees/employee-details/components/employee-store';
 import { IUpdate, IPersonalInformation } from '@/types/employee';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 
@@ -35,8 +33,6 @@ const ProfileUploader = ({ openUpload, setOpenUpload, setImgUrl, accept, file: i
     const [isZoomChanged, setIsZoomChanged] = useState(false);
     const [uploading, setUploading] = useState(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
-    const { employee } = useEmployeeStore();
-    const { user } = useAuthStore();
 
     useEffect(() => {
         if (initialFile) {
@@ -145,7 +141,7 @@ const ProfileUploader = ({ openUpload, setOpenUpload, setImgUrl, accept, file: i
                             setImgUrl(url);
                             closeUploadModal(false);
                             refetch();
-                        } catch (error) {   
+                        } catch (error) {
                             toast.error('Failed to update profile image link');
                             console.error(error);
                         }
