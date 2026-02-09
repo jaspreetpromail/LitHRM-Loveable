@@ -145,7 +145,7 @@ const ProfileUploader = ({ openUpload, setOpenUpload, setImgUrl, accept, file: i
                             setImgUrl(url);
                             closeUploadModal(false);
                             refetch();
-                        } catch (error) {
+                        } catch (error) {   
                             toast.error('Failed to update profile image link');
                             console.error(error);
                         }
