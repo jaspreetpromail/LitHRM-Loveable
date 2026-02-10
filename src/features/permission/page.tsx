@@ -20,6 +20,7 @@ import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import DeletePermission from './components/delete-permission';
+import AddRoles from './components/add-roles';
 
 const Roles = () => {
   const { onDialogChange, dialogs } = useDialogStore();
@@ -67,7 +68,7 @@ const Roles = () => {
   };
   const handleTogglePermissions = async (roleId: string, value: boolean) => {
     try {
-      await update<{viewAsAdmin:boolean}, IRolePermission>('roles', roleId, { viewAsAdmin: value });
+      await update<{ viewAsAdmin: boolean }, IRolePermission>('roles', roleId, { viewAsAdmin: value });
       fetch();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
@@ -98,7 +99,10 @@ const Roles = () => {
             placeholder="Search..."
           />
           <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-3 items-center ">
-            <Button variant="primary" className="w-max" onClick={() => goToRoute(Paths.PERMISSION_ADD)}>
+            {/* <Button variant="primary" className="w-max" onClick={() => goToRoute(Paths.PERMISSION_ADD)}>
+              + Add Role
+            </Button> */}
+            <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-role', true)}>
               + Add Role
             </Button>
           </div>
@@ -194,6 +198,7 @@ const Roles = () => {
         setPageSize={setPageSize}
       />
       {dialogs['delete-work-shift'] && <DeletePermission refetch={fetch} dialogKey="delete-work-shift" />}
+      {dialogs['add-role'] && <AddRoles dialogKey="add-role" fetchAgain={fetch} />}
     </Fragment>
   );
 };

@@ -1,24 +1,23 @@
 import CustomCheckbox from '@/components/common/checkbox';
+import DebouncedSearchInput from '@/components/common/debounced-input';
 import LoadingButton from '@/components/common/loading-button';
 import SEO from '@/components/common/seo';
 import { Typography } from '@/components/common/typography';
-import TextAreaField from '@/components/form/form-text-area';
-import TextField from '@/components/form/text-field';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form } from '@/components/ui/form';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRouteNavigator } from '@/hooks';
-import { create, getById, search, update } from '@/http/generic-api';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { getById, search, update } from '@/http/generic-api';
+import { usePermissionsStore } from '@/stores';
+import { IRole, IRolePayload } from '@/types/permissions';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fragment, useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { useParams } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { useLocation, useParams } from 'react-router-dom';
 import { z } from 'zod';
 import Header, { HeaderPageTitle } from '../../shared/header';
-import toast from 'react-hot-toast';
-import { IRole, IRolePayload } from '@/types/permissions';
 
 interface Permission {
   id: string;
@@ -42,11 +41,17 @@ export type RatingsDetailsInput = z.TypeOf<typeof Schema>;
 
 const Permission = () => {
   const { goToRoute } = useRouteNavigator();
+  const location = useLocation();
   const [loading, setLoading] = useState<boolean>(false);
   const [permissions, setPermissions] = useState<Permission[] | null>(null);
   const [selectedPermissions, setSelectedPermissions] = useState<Set<string>>(new Set());
   const { id } = useParams();
   const [permissionsLoading, setPermissionsLoading] = useState<boolean>(false);
+  const {
+    filters,
+    setFilters,
+  } = usePermissionsStore();
+
 
   const form = useForm({
     resolver: zodResolver(Schema),
@@ -55,6 +60,12 @@ const Permission = () => {
       description: '',
     },
   });
+
+  const handleFilterChange = (key: keyof typeof filters, value: any) => {
+    if (filters[key] !== value) {
+      setFilters({ ...filters, [key]: value });
+    }
+  };
 
   const fetch = async () => {
     try {
@@ -89,15 +100,12 @@ const Permission = () => {
       description: values.description,
       permissions: Array.from(selectedPermissions),
     };
-      
+
     try {
       const perId = id as string;
       setLoading(true);
       if (id) {
         const response = await update<IRolePayload, IRole>('roles', perId, payload);
-        if (response) goToRoute('/permission');
-      } else {
-        const response = await create<IRolePayload, IRole>('roles', payload);
         if (response) goToRoute('/permission');
       }
     } catch (error) {
@@ -157,7 +165,13 @@ const Permission = () => {
     return modules;
   };
 
-  const results = groupByModule(permissions || []);
+  const filteredPermissions = permissions?.filter(
+    (item) =>
+      item.label.toLowerCase().includes(filters?.search?.toLowerCase() || '') ||
+      item.module.toLowerCase().includes(filters?.search?.toLowerCase() || '')
+  );
+
+  const results = groupByModule(filteredPermissions || []);
 
   useEffect(() => {
     fetchPermissions();
@@ -172,7 +186,7 @@ const Permission = () => {
   return (
     <Fragment>
       <Header>
-        <HeaderPageTitle>{id ? 'Edit' : 'Add'} Role</HeaderPageTitle>
+        <HeaderPageTitle>{id && !location.state?.isNewRole ? 'Edit Role' : 'Add Role'}</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4 mr-2" alt="" />
       </Header>
       <SEO title={`${id ? 'Edit' : 'Add'} Role | Bteam`} description="Role page for Bteam" name="Bteam" type="webapp" />
@@ -182,28 +196,16 @@ const Permission = () => {
       ) : (
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col">
-            <div className="flex flex-col items-start space-y-2 box-shadow rounded-md py-4 px-5 md:w-max">
-              <div className="flex flex-col md:flex-row items-start w-[100%] md:w-max gap-4">
-                <TextField
-                  label="Role Name"
-                  isMandatory={true}
-                  name="role"
-                  control={form.control}
-                  placeholder="Role Name"
-                />
-                <div className="flex items-center justify-center w-full md:w-max">
-                  <LoadingButton isLoading={loading} className="px-16 md:mt-8 lg:mx-auto">
-                    Save
-                  </LoadingButton>
-                </div>
-              </div>
-              <TextAreaField
-                label="Role Description"
-                name="description"
-                control={form.control}
-                placeholder="Description"
-                formClass="w-full"
+            <div className="flex flex-col sm:flex-row justify-between items-center px-1 mb-4 gap-4">
+              <DebouncedSearchInput
+                className="w-full border box-shadow"
+                onSearch={(value) => handleFilterChange('search', value)}
+                value={filters?.search}
+                placeholder="Search..."
               />
+              <LoadingButton isLoading={loading} className="px-8 w-full sm:w-auto">
+                Save
+              </LoadingButton>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3 gap-4 py-5 items-start w-full">
