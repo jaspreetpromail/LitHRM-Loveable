@@ -13,21 +13,8 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Favicon, { FaviconHandle } from './components/favicon';
 import LoginPageLogo, { LoginPageLogoHandle } from './components/login-page-logo';
 import SidebarLogo from './components/sidebar-logo';
+import { ICustomization } from '@/types/customization';
 
-interface CustomizationResponse {
-  primaryColor: string;
-  sidebarColor: string;
-  tabsColor: string;
-  favicon: string;
-  sideBarLogo: string;
-  loginPageLogo: string;
-  tabsTextColor: string;
-  tabsHoverColor: string;
-  tabsTextHoverColor: string;
-  buttonHoverColor: string;
-  buttonTextColor: string;
-  buttonTextHoverColor: string;
-}
 
 const Customization = () => {
   const { expanded } = useSidebarStore();
@@ -266,7 +253,7 @@ const Customization = () => {
     return formData;
   };
 
-  const updateStateAndTheme = (response: CustomizationResponse) => {
+  const updateStateAndTheme = (response: ICustomization) => {
     const newPrimary = response.primaryColor || primaryColor;
     const newSidebar = response.sidebarColor || sidebarColor;
     const newTabs = response.tabsColor || tabsColor;
@@ -355,7 +342,7 @@ const Customization = () => {
 
       const formData = createFormData();
 
-      const response = await upload<FormData, CustomizationResponse>('customizations', formData);
+      const response = await upload<FormData, ICustomization>('customizations', formData);
       if (response) {
         updateStateAndTheme(response);
         toast.success('Customizations saved successfully!');
