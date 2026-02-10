@@ -1,6 +1,7 @@
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import { search } from '@/http/generic-api';
 import { useAssetsStore, useDialogStore } from '@/stores';
@@ -8,14 +9,11 @@ import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IRAssets } from '@/types/assets-access';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
-import { Edit, Loader, Trash } from 'lucide-react';
+import { Loader } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import AddEditAssetAllocation from './add-edit-assests';
-import DeleteAssets from './delete-assets';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import UnassignedAssets from './delete-assets';
 import AssignAssets from './assign-assets';
+import UnassignedAssets from './delete-assets';
 
 export interface IAssets {
   id: string;
