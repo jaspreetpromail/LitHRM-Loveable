@@ -74,6 +74,7 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
                   ref={buttonRef}
                   variant="outline"
                   role="combobox"
+                  type="button"
                   disabled={disabled}
                   className={cn(
                     'text-current w-full justify-between rounded-lg px-4 border border-input-border',

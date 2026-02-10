@@ -1,7 +1,7 @@
 import LoadingButton from '@/components/common/loading-button';
 import SelectField from '@/components/form/select-field';
 import MultiSelectTags from '@/components/form/tags-input/select-tag';
-import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
+import CustomDialog from '@/components/common/dialog';
 import { Form } from '@/components/ui/form';
 import { ServerPageModel } from '@/http/contracts';
 import { create, get, search } from '@/http/generic-api';
@@ -73,7 +73,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
 
   const fetchDepartment = async () => {
     try {
-       if (!hasPermission('departments', 'search')) {
+      if (!hasPermission('departments', 'search')) {
         return;
       }
       setLoading(true);
@@ -88,13 +88,13 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     } finally {
-      setLoading(false);  
+      setLoading(false);
     }
   };
 
   const fetchFactors = async () => {
     try {
-       if (!hasPermission('departmentRatingFactors', 'getFactors')) {
+      if (!hasPermission('departmentRatingFactors', 'getFactors')) {
         return;
       }
       setLoading(true);
@@ -113,7 +113,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
 
   const fetchValues = async () => {
     try {
-        if (!hasPermission('ratingValues', 'search')) {
+      if (!hasPermission('ratingValues', 'search')) {
         return;
       }
       setLoading(true)
@@ -131,7 +131,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
 
   const fetchDesignation = async () => {
     try {
-        if (!hasPermission('designations', 'get')) {
+      if (!hasPermission('designations', 'get')) {
         return;
       }
       setLoading(true);
@@ -151,32 +151,32 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
     }
   };
 
- const onSubmit: SubmitHandler<RatingsDetailsInput> = async (values) => {
-  const payload = {
-    departmentId: values.departmentId,
-    designationId: values.designationId,
-    ratingFactorIds: [...values.ratingFactorId],
-    ratingValueIds: [...values.ratingValues],
-    organization: user?.organization?.id as string,
-  };
+  const onSubmit: SubmitHandler<RatingsDetailsInput> = async (values) => {
+    const payload = {
+      departmentId: values.departmentId,
+      designationId: values.designationId,
+      ratingFactorIds: [...values.ratingFactorId],
+      ratingValueIds: [...values.ratingValues],
+      organization: user?.organization?.id as string,
+    };
 
-  try {
-    if (!hasPermission('departmentRatingFactors', 'create')) {
+    try {
+      if (!hasPermission('departmentRatingFactors', 'create')) {
         return;
       }
-    setLoading(true);
-    const r = await create<IAddRatings, IRatings>('departmentRatingFactors', payload);
-    if (r) {
-      onDialogChange(dialogKey, false);
-      form.reset();
-      fetchAgain();
-    }
-  } catch (error) {
+      setLoading(true);
+      const r = await create<IAddRatings, IRatings>('departmentRatingFactors', payload);
+      if (r) {
+        onDialogChange(dialogKey, false);
+        form.reset();
+        fetchAgain();
+      }
+    } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
-  } finally {
-    setLoading(false);
-  }
-};
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const departmentId = form.watch('departmentId');
 
@@ -204,68 +204,64 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
   }, [dialogs[dialogKey]]);
 
   return (
-    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)} modal>
-      <DialogContent
-        className="max-w-[350px] md:max-w-[500px] rounded-md"
-        onInteractOutside={(event) => event.preventDefault()}
-      >
-        <DialogHeader>
-          <h2 className="text-base font-semibold text-[#36393c] mb-8">Add Rating</h2>
-        </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-            <div className="space-y-4">
-              <div className=" w-full">
+    <CustomDialog
+      dialogKey={dialogKey}
+      title="Add Rating"
+      className="max-w-[350px] md:max-w-[500px] rounded-md"
+    >
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
+          <div className="space-y-4">
+            <div className=" w-full">
+              <SelectField
+                isMandatory={true}
+                name="departmentId"
+                control={form.control}
+                options={depOptions}
+                placeholder="Department"
+              />
+            </div>
+            <div className="w-full">
+              {loading ? (
+                <LoadingSkeleton />
+              ) : (
                 <SelectField
                   isMandatory={true}
-                  name="departmentId"
-                  control={form.control}
-                  options={depOptions}
-                  placeholder="Department"
-                />
-              </div>
-              <div className="w-full">
-                {loading ? (
-                  <LoadingSkeleton />
-                ) : (
-                  <SelectField
-                    isMandatory={true}
-                    name="designationId"
-                    disabled={!form.watch('departmentId')}
-                    control={form.control}
-                    options={desOption}
-                    placeholder="Designation"
-                  />
-                )}
-              </div>
-              <div className="w-full">
-                <MultiSelectTags
-                  disabled={!form.watch('departmentId')}
-                  name="ratingFactorId"
-                  control={form.control} 
-                  items={factorsOptions}
-                  placeholder="Rating Factor"
-                />
-              </div>
-              <div className="w-full">
-                <MultiSelectTags
-                  name="ratingValues"
+                  name="designationId"
                   disabled={!form.watch('departmentId')}
                   control={form.control}
-                  items={valuesOptions}
-                  placeholder="Rating Value"
+                  options={desOption}
+                  placeholder="Designation"
                 />
-              </div>
+              )}
             </div>
-            <div className=" flex justify-center ml-1 gap-3 mt-4">
-              <LoadingButton isLoading={isLoading} className="py-2 px-8 text-white font-bold">
-                Save
-              </LoadingButton>
+            <div className="w-full">
+              <MultiSelectTags
+                disabled={!form.watch('departmentId')}
+                name="ratingFactorId"
+                control={form.control}
+                items={factorsOptions}
+                placeholder="Rating Factor"
+              />
             </div>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+            <div className="w-full">
+              <MultiSelectTags
+                name="ratingValues"
+                disabled={!form.watch('departmentId')}
+                control={form.control}
+                items={valuesOptions}
+                placeholder="Rating Value"
+              />
+            </div>
+          </div>
+          <div className=" flex justify-center ml-1 gap-3 mt-4">
+            <LoadingButton isLoading={isLoading} className="py-2 px-8 text-white font-bold">
+              Save
+            </LoadingButton>
+          </div>
+        </form>
+      </Form>
+    </CustomDialog>
   );
 };
 
