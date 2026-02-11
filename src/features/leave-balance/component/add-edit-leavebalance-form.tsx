@@ -61,13 +61,13 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
   const { hasPermission } = useUserPermissionsStore();
 
   const leaveTypeOpt = [...(leaveType.map((item) => ({ label: item.name, value: item?.id })) || [])];
-  const empOptions = entities.map((empl: IEmployee) => {
-    return {
-      label: empl.fullName,
-      value: empl.id,
-    };
-  });
 
+  const empOptions = entities
+    .filter((user) => user.status === 'active')
+    .map((user) => ({
+      value: user.id,
+      label: user.designation?.name ? `${user.fullName} / ${user.designation.name}` : user.fullName!,
+    }));
 
   const onSubmit: SubmitHandler<ValidSchemaFrom> = async (value) => {
     const basePayload = {

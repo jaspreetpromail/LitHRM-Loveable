@@ -8,7 +8,7 @@ import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { CATEGORY, PRIORITY, PROJECT_STATUS } from '@/constants/select-options';
 import { create, getById, search, update } from '@/http/generic-api';
-import { useCardsStore, useDialogStore } from '@/stores';
+import { useCardsStore, useDialogStore, useEmployeeStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { Employee } from '@/types/employee';
 import { ICardList, IProject, ITask } from '@/types/project';
@@ -58,6 +58,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
   const { id } = useParams();
   const { entities, setEntities, pageNo, pageSize, filters, setFilters, reset } = useCardsStore();
   const { hasPermission } = useUserPermissionsStore();
+  const { entities: employeeEntities } = useEmployeeStore();
 
   const form = useForm<TaskDetailsInput>({
     resolver: zodResolver(Schema),
@@ -114,11 +115,12 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
     }
   };
 
-  const membersOptions =
-    project?.members?.map((user) => ({
+  const empOptions = employeeEntities
+    .filter((user) => user.status === 'active')
+    .map((user) => ({
       value: user.id,
-      label: user.fullName,
-    })) || [];
+      label: user.designation?.name ? `${user.fullName} / ${user.designation.name}` : user.fullName!,
+    }));
 
   const fetchProjectDetails = async (projectId: string) => {
     try {
@@ -290,7 +292,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                 <MultiSelectTags
                   name="members"
                   control={form.control}
-                  items={membersOptions}
+                  items={empOptions}
                   placeholder="Project Members"
                   label="Project Members"
                 />

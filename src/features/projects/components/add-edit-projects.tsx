@@ -96,10 +96,13 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
     }
   };
 
-  const empOptions = employeeEntities.map((user) => ({
-    value: user.id,
-    label: user.fullName!,
-  }));
+  const empOptions = employeeEntities
+    .filter((user) => user.status === 'active')
+    .map((user) => ({
+      value: user.id,
+      label: user.designation?.name ? `${user.fullName} / ${user.designation.name}` : user.fullName!,
+    }));
+
 
   const fetchEmployee = async () => {
     if (employeeEntities.length > 0) return;

@@ -214,10 +214,13 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
     append(newDays);
   }, [fromDate, toDate, append, remove, typeOfLeave, form.watch('includeWeekendDays')]);
 
-  const empOptions = employeeEntities.map((user) => ({
-    value: user.id,
-    label: user.fullName!,
-  }));
+  const empOptions = employeeEntities
+    .filter((user) => user.status === 'active')
+    .map((user) => ({
+      value: user.id,
+      label: user.designation?.name ? `${user.fullName} / ${user.designation.name}` : user.fullName!,
+    }));
+
 
   const fetchEmployee = async () => {
     try {
