@@ -140,7 +140,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
       const response = await search<IProject>('projects', { pageNo: 1, pageSize: 100, query: {} });
       if (response) setProjectsList(response.items);
     } catch (error) {
-      // toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -153,18 +153,16 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
 
   const fetchCards = async () => {
     if (!activeProjectId) return;
-    // if (entities.length > 0) return; // Force refresh might be better if project changes, but keeping basic check
     try {
       if (!hasPermission('cardLists', 'search')) {
         return;
       }
-      // setLoading(true); // Avoid spinner flicker on multi-fetches
       const response = await search<ICardList>('cardLists', { query: { projectId: activeProjectId } });
       if (response) setEntities(response);
     } catch (error) {
-      // toast.error(error instanceof Error ? error.message : String(error));
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
-      // setLoading(false);
+      setLoading(false);
     }
   };
 

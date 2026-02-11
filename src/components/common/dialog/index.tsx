@@ -4,13 +4,14 @@ import { useDialogStore } from '@/stores/dialog';
 
 interface CustomDialogProps {
   dialogKey: string;
+  headerContent?: React.ReactNode;
   title?: string;
   className?: string;
   children: React.ReactNode;
   key?: string;
 }
 
-const CustomDialog: React.FC<CustomDialogProps> = ({ children, dialogKey, title, className, key }) => {
+const CustomDialog: React.FC<CustomDialogProps> = ({ children, dialogKey, title, className, key, headerContent }) => {
   const { dialogs, onDialogChange } = useDialogStore();
   const isOpen = Boolean(dialogs[dialogKey]);
 
@@ -39,8 +40,13 @@ const CustomDialog: React.FC<CustomDialogProps> = ({ children, dialogKey, title,
         }}
       >
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription hidden>{title}</DialogDescription>
+          <div className="flex items-center gap-5">
+            <DialogTitle>{title}</DialogTitle>
+            {headerContent}
+          </div>
+          <DialogDescription hidden>
+            {typeof title === 'string' ? title : ''}
+          </DialogDescription>
         </DialogHeader>
         {children}
       </DialogContent>

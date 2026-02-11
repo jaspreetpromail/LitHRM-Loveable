@@ -1,5 +1,6 @@
 import LoadingButton from '@/components/common/loading-button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import CustomDialog from '@/components/common/dialog';
+import { DialogDescription } from '@/components/ui/dialog';
 import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
@@ -37,19 +38,18 @@ const DeleteEmployee: React.FC<DeleteEmployeeProps> = ({ dialogKey, fetch }) => 
   };
 
   return (
-    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="md:max-w-[470px] max-w-[350px] rounded-md">
-        <DialogHeader>
-          <DialogTitle>Delete Employee</DialogTitle>
-        </DialogHeader>
-        <div className="flex items-center gap-2">
-          <DialogDescription>Are you sure you really wanna Delete Employee ?</DialogDescription>
-          <LoadingButton isLoading={isLoading} onClick={DeleteEmployee}>
-            Yes
-          </LoadingButton>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <CustomDialog
+      dialogKey={dialogKey}
+      title="Delete Employee"
+      className="md:max-w-[470px] max-w-[350px] rounded-md"
+    >
+      <div className="flex items-center gap-2">
+        <DialogDescription>Are you sure you really wanna Delete Employee ?</DialogDescription>
+        <LoadingButton isLoading={isLoading} onClick={DeleteEmployee}>
+          Yes
+        </LoadingButton>
+      </div>
+    </CustomDialog>
   );
 };
 

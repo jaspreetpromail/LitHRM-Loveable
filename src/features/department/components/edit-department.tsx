@@ -1,13 +1,13 @@
 import LoadingButton from '@/components/common/loading-button';
 import TextField from '@/components/form/text-field';
-import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
+import CustomDialog from '@/components/common/dialog';
 import { Form } from '@/components/ui/form';
 import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IDepartment, IEditDepartment } from '@/types/department';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { DialogTitle } from '@radix-ui/react-dialog';
+
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
@@ -43,9 +43,9 @@ const EditDepartment: React.FC<EditDepartmentProps> = ({ dialogKey, fetchAgain }
     const id = data.id;
 
     try {
-       if (!hasPermission('departments', 'update')) {
-      return;
-    }
+      if (!hasPermission('departments', 'update')) {
+        return;
+      }
       setLoading(true);
       await update<IEditDepartment, IDepartment>('departments', id, payload);
       onDialogChange('editDepartment', false);
@@ -64,30 +64,29 @@ const EditDepartment: React.FC<EditDepartmentProps> = ({ dialogKey, fetchAgain }
   }, [data]);
 
   return (
-    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle className="text-base font-semibold text-[#36393c] mb-8">Edit Department</DialogTitle>
-        </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-            <div className="space-y-4">
-              <div className=" w-full">
-                <TextField name="name" control={form.control} type="text" placeholder="Edit department" />
-              </div>
+    <CustomDialog
+      dialogKey={dialogKey}
+      title="Edit Department"
+      className="max-w-[500px]"
+    >
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
+          <div className="space-y-4 mt-4">
+            <div className=" w-full">
+              <TextField name="name" control={form.control} type="text" placeholder="Edit department" />
             </div>
-            <div className=" flex justify-center ml-1 gap-3 mt-4">
-              <LoadingButton
-                isLoading={isLoading}
-                className="py-2 px-8 font-bold"
-              >
-                Save
-              </LoadingButton>
-            </div>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+          </div>
+          <div className=" flex justify-center ml-1 gap-3 mt-4">
+            <LoadingButton
+              isLoading={isLoading}
+              className="py-2 px-8 font-bold"
+            >
+              Save
+            </LoadingButton>
+          </div>
+        </form>
+      </Form>
+    </CustomDialog>
   );
 };
 

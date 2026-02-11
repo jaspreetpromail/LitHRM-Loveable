@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import cn from '@/utils/cn';
 import { CheckIcon, ChevronDownIcon, X } from 'lucide-react';
@@ -127,30 +127,33 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
             <PopoverContent className="p-0 box-shadow" style={{ width: getPopoverWidth() }}>
               {items.length > 0 ? (
                 <Command>
-                  <CommandEmpty>No {name} found.</CommandEmpty>
-                  <CommandGroup
-                    className="max-h-60 flex flex-col overflow-x-auto overflow-y-scroll no-scrollbar"
-                    onWheel={(e) => e.stopPropagation()}
-                  >
-                    {items.map((option) => (
-                      <CommandItem
-                        key={option.value}
-                        value={option.value}
-                        onSelect={(e) => {
-                          handleSelectOption(option.value, field.value, field);
-                        }}
-                        className="text-xs"
-                      >
-                        {option.label}
-                        <CheckIcon
-                          className={cn(
-                            'ml-auto h-4 w-4',
-                            field.value?.includes(option.value) ? 'opacity-100' : 'opacity-0',
-                          )}
-                        />
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
+                  <CommandInput placeholder="Search..." className="h-9 text-xs" />
+                  <CommandList>
+                    <CommandEmpty>No {name} found.</CommandEmpty>
+                    <CommandGroup
+                      className="max-h-60 flex flex-col overflow-x-auto overflow-y-scroll no-scrollbar"
+                      onWheel={(e) => e.stopPropagation()}
+                    >
+                      {items.map((option) => (
+                        <CommandItem
+                          key={option.value}
+                          value={option.label}
+                          onSelect={(e) => {
+                            handleSelectOption(option.value, field.value, field);
+                          }}
+                          className="text-xs"
+                        >
+                          {option.label}
+                          <CheckIcon
+                            className={cn(
+                              'ml-auto h-4 w-4',
+                              field.value?.includes(option.value) ? 'opacity-100' : 'opacity-0',
+                            )}
+                          />
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
                 </Command>
               ) : (
                 <div className="py-6 text-center text-sm">
