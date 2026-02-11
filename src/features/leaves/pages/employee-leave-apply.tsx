@@ -334,7 +334,7 @@ const EmployeeLeaves = () => {
                     )}
 
                     {hasAnyActionPermission && (
-                      <TableData className="text-[#4A4949] text-xs sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
+                      <TableData className="text-[#4A4949] pr-7 text-xs sticky right-0 bg-white group-hover:bg-[#F2F2F2]">
                         <div className="flex justify-end items-center gap-2">
                           {hasPermission('leaves', 'update') && (
                             <Button
