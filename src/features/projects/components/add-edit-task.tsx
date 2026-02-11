@@ -202,7 +202,6 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
     if (data) {
       fillForm(data);
     } else {
-      // Reset if no data (add mode)
       if (id) {
         form.setValue('projectId', id);
       }
