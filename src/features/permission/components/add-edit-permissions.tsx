@@ -196,6 +196,7 @@ const Permission = () => {
       ) : (
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col">
+
             <div className="flex flex-col sm:flex-row justify-between items-center px-1 mb-4 gap-4">
               <DebouncedSearchInput
                 className="w-full border box-shadow"

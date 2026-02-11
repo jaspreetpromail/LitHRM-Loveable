@@ -20,10 +20,10 @@ import EntitiesNotFound from '../shared/entities-not-found';
 import Header, { HeaderPageTitle } from '../shared/header';
 import Pagination from '../shared/pagination';
 import DeletePermission from './components/delete-permission';
-import AddRoles from './components/add-roles';
+import AddRoles from './components/add-edit-roles';
 
 const Roles = () => {
-  const { onDialogChange, dialogs } = useDialogStore();
+  const { onDialogChange, dialogs, data } = useDialogStore();
   const { goToRoute } = useRouteNavigator();
   const [loading, setLoading] = useState<boolean>(false);
   const [isAdminView, setIsAdminView] = useState<string[] | null>(null);
@@ -151,10 +151,13 @@ const Roles = () => {
                               }}
                             />
                           </div>
+                          <Button onClick={() => goToRoute('/permission/' + item.id)} size={'sm'}>
+                            Edit Role
+                          </Button>
                           <Button
                             size={'sm'}
                             variant={'outline'}
-                            onClick={() => goToRoute('/permission/' + item.id)}
+                            onClick={() => onDialogChange('add-role', true, item)}
                             className="border-primary"
                           >
                             <Edit size={16} />
@@ -198,7 +201,7 @@ const Roles = () => {
         setPageSize={setPageSize}
       />
       {dialogs['delete-work-shift'] && <DeletePermission refetch={fetch} dialogKey="delete-work-shift" />}
-      {dialogs['add-role'] && <AddRoles dialogKey="add-role" fetchAgain={fetch} />}
+      {dialogs['add-role'] && <AddRoles dialogKey="add-role" fetchAgain={fetch} roleId={data?.id} />}
     </Fragment>
   );
 };
