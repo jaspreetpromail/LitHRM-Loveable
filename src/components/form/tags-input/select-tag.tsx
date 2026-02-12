@@ -1,13 +1,12 @@
-import { useCallback, useRef, useState } from 'react';
+import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import cn from '@/utils/cn';
-import { CheckIcon, ChevronDownIcon, X } from 'lucide-react';
-import { FieldValues, Control, FieldPath, ControllerRenderProps } from 'react-hook-form';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Typography } from '@/components/common/typography';
-import { Badge } from '@/components/ui/badge';
+import { CheckIcon, X } from 'lucide-react';
+import { useCallback, useRef, useState } from 'react';
+import { Control, ControllerRenderProps, FieldPath, FieldValues } from 'react-hook-form';
 
 type Item = Record<'value' | 'label', string>;
 
@@ -114,12 +113,12 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
                       {placeholder}
                     </Typography>
                   )}
-                  <ChevronDownIcon
+                  {/* <ChevronDownIcon
                     className={cn(
                       'size-4 shrink-0',
                       field.value?.length > 0 ? 'text-current' : 'text-input-placeholder',
                     )}
-                  />
+                  /> */}
                 </Button>
               </FormControl>
             </PopoverTrigger>

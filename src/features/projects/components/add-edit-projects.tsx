@@ -166,13 +166,14 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
 
   return (
     <CustomDialog
-      className="max-h-[520px] md:max-h-[90%] max-w-[500px] overflow-auto no-scrollbar"
+      className="max-h-[520px] md:max-h-[90%] max-w-[650px] overflow-auto no-scrollbar"
       dialogKey={dialogKey}
       title={isEditTrue ? 'Edit Project' : 'Add Project'}
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="space-y-1">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
             <TextField
               name="name"
               control={form.control}
@@ -189,6 +190,7 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
               label="Client Name"
               className="w-full mt-4"
             />
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
               <div className="w-full">
                 <DateField
@@ -210,7 +212,7 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
+            {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4"> */}
               <div className="w-full">
                 <SelectField
                   name="incharge"
@@ -230,7 +232,7 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
                   label="Project Members"
                 />
               </div>
-            </div>
+            {/* </div> */}
 
             <TextField
               name="description"
@@ -300,7 +302,7 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
               </div>
             </div>
           </div>
-          <div className=" flex justify-center ml-1 gap-3 mt-4">
+          <div className=" flex justify-center ml-1 gap-3 mt-8">
             <LoadingButton
               isLoading={loading}
               className="py-2 px-8 text-white font-bold"

@@ -15,7 +15,7 @@ export interface IRemoveImage {
   message: string;
 }
 
-export interface EmployeeDetailsValues {
+export interface EmployeeDetails {
   fullName: string;
   email: string;
   employeeId: string;

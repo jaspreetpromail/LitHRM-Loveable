@@ -54,11 +54,11 @@ const SettingsPage = () => {
   return (
     <Fragment>
       <Header>
-        <HeaderPageTitle>Employee Profile</HeaderPageTitle>
+        <HeaderPageTitle>Profile</HeaderPageTitle>
         <img src="/images/ic_notify.svg" className="h-4 w-4" alt="Notifications" />
       </Header>
 
-      <SEO title="Employee Profile | Bteam" description="Employee Profile page for Bteam" name="Bteam" type="webapp" />
+      <SEO title="Profile | Bteam" description="Profile page for Bteam" name="Bteam" type="webapp" />
 
       <div
         className={cn(
