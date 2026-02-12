@@ -170,7 +170,7 @@ const AddEditExpenses: React.FC<AddExpensesProps> = ({ dialogKey, refetch }) => 
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="space-y-2 mb-10">
+          <div className="space-y-1 mt-2 mb-6">
             <TextField name="ammount" control={form.control} type="number" label="Amount" placeholder="Enter amount" />
             <SelectField
               name="paidBy"

@@ -225,15 +225,14 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
 
   return (
     <CustomDialog
-      className="max-h-[520px] md:max-h-[100%] max-w-[500px] overflow-auto no-scrollbar"
+      className="w-[95vw] max-w-[400px] sm:max-w-[500px] md:max-w-[600px] lg:max-w-[700px] rounded-lg"
       dialogKey={dialogKey}
       title={isEditTrue ? 'Edit Task' : 'Add Task'}
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="space-y-1">
+          <div className="space-y-1 mt-4">
             {!id && (
-              <div className="w-full mt-4">
                 <SelectField
                   isMandatory={true}
                   name="projectId"
@@ -242,10 +241,8 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                   label="Project"
                   placeholder="Select Project"
                 />
-              </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
               <TextField
                 name="name"
                 control={form.control}
@@ -255,6 +252,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                 className={!id ? "w-full" : "w-full mt-4"}
                 maxLength={150}
               />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
               <SelectField
                 isMandatory={true}
                 name="priority"
@@ -263,9 +261,6 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                 label="Priority"
                 placeholder="Priority"
               />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-              <div className="w-full">
                 <SelectField
                   isMandatory={true}
                   name="status"
@@ -274,8 +269,8 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                   label="Status"
                   placeholder="Status"
                 />
-              </div>
-              <div className="w-full">
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
                 <SelectField
                   isMandatory={true}
                   name="cardList"
@@ -284,21 +279,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                   label="CardList"
                   placeholder="CardList"
                 />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-              <div className="w-full">
-                <MultiSelectTags
-                  name="members"
-                  control={form.control}
-                  items={empOptions}
-                  placeholder="Project Members"
-                  label="Project Members"
-                />
-              </div>
-              <div className="w-full">
-                <SelectField
+              <SelectField
                   isMandatory={true}
                   name="category"
                   control={form.control}
@@ -306,11 +287,15 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                   label="Category"
                   placeholder="Category"
                 />
-              </div>
             </div>
-
+                <MultiSelectTags
+                  name="members"
+                  control={form.control}
+                  items={empOptions}
+                  placeholder="Project Members"
+                  label="Project Members"
+                />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
-              <div className="w-full">
                 <DateField
                   isMandatory={true}
                   formClass="w-full"
@@ -318,8 +303,6 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                   control={form.control}
                   label="Created On"
                 />
-              </div>
-              <div className="w-full">
                 <DateField
                   isMandatory={true}
                   disabledDates={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
@@ -328,10 +311,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                   control={form.control}
                   label="Due Date"
                 />
-              </div>
             </div>
-
-            <div className="w-full">
               <TextAreaField
                 name="description"
                 type="text"
@@ -340,7 +320,6 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                 placeholder="Description"
                 label="Description"
               />
-            </div>
           </div>
           <div className=" flex justify-center ml-1 gap-3 mt-4">
             <LoadingButton isLoading={loading} className="py-2 px-8 text-white font-bold">

@@ -166,13 +166,13 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
 
   return (
     <CustomDialog
-      className="max-h-[520px] md:max-h-[90%] max-w-[650px] overflow-auto no-scrollbar"
+      className="w-[95vw] max-w-[400px] sm:max-w-[500px] md:max-w-[600px] lg:max-w-[700px] rounded-lg"
       dialogKey={dialogKey}
       title={isEditTrue ? 'Edit Project' : 'Add Project'}
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="space-y-1">
+          <div className="space-y-2 mt-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
             <TextField
               name="name"

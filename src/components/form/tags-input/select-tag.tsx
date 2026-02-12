@@ -83,7 +83,7 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
                 >
                   {field.value?.length > 0 ? (
                     <div className="text-current py-2 w-full flex gap-1 whitespace-normal overflow-y-scroll flex-wrap text-start h-auto no-scrollbar">
-                      {field?.value?.map((selectedValue: string) => {
+                      {field?.value?.slice(0, 4).map((selectedValue: string) => {
                         const selectedItem = items.find((item) => item.value === selectedValue);
                         if (!selectedItem) return null;
                         return (
@@ -107,6 +107,11 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
                           </div>
                         );
                       })}
+                      {field.value?.length > 4 && (
+                        <div className="flex items-center border rounded-md p-1 h-min bg-gray-100">
+                          <span className="text-xs font-medium">+{field.value.length - 4} more</span>
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <Typography variant="small" className="text-input-placeholder">
