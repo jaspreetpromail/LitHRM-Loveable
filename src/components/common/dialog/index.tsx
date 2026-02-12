@@ -34,8 +34,7 @@ const CustomDialog: React.FC<CustomDialogProps> = ({ children, dialogKey, title,
       <DialogContent
         className={className}
         onInteractOutside={(event) => {
-          // Allow closing by clicking outside
-          onDialogChange(dialogKey, false);
+          // onDialogChange(dialogKey, false);
           event.preventDefault();
         }}
       >
