@@ -1,15 +1,13 @@
+import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
-import toast from 'react-hot-toast';
-import { ServerPageModel } from '@/http/contracts';
-import { get, search, update } from '@/http/generic-api';
+import { search, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useSecurityStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IUserSession } from '@/types/security';
 import { format } from 'date-fns';
-import { Pencil } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import ChangePassword from './change-password';
-import LoadingButton from '@/components/common/loading-button';
 
 const SecurityTab = () => {
   const { entities, setFilters, setEntities, reset } = useSecurityStore();
