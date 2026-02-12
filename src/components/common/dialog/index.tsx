@@ -15,7 +15,6 @@ const CustomDialog: React.FC<CustomDialogProps> = ({ children, dialogKey, title,
   const { dialogs, onDialogChange } = useDialogStore();
   const isOpen = Boolean(dialogs[dialogKey]);
 
-  // Ensure dialog is closed when unmounted
   useEffect(() => {
     return () => {
       if (isOpen) {

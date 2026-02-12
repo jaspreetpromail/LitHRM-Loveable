@@ -1,5 +1,6 @@
 import LoadingButton from '@/components/common/loading-button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import CustomDialog from '@/components/common/dialog';
+import { DialogDescription } from '@/components/ui/dialog';
 import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
 import { useState } from 'react';
@@ -31,19 +32,18 @@ const DeleteWorkShift: React.FC<DeleteWorkShiftProps> = ({ dialogKey, fetchAgain
   };
 
   return (
-    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-    <DialogContent className='md:max-w-[470px] max-w-[350px] rounded-md'>
-    <DialogHeader>
-          <DialogTitle>Delete Work Shift</DialogTitle>
-        </DialogHeader>
-        <div className="flex items-center gap-2">
-          <DialogDescription>Are you sure you really wanna Delete Work Shift ?</DialogDescription>
-          <LoadingButton onClick={() => deleteWorkShift()} isLoading={loading}>
-            Yes
-          </LoadingButton>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <CustomDialog
+      dialogKey={dialogKey}
+      title="Delete Work Shift"
+      className="md:max-w-[470px] max-w-[350px] rounded-md"
+    >
+      <div className="flex items-center gap-2">
+        <DialogDescription>Are you sure you really wanna Delete Work Shift ?</DialogDescription>
+        <LoadingButton onClick={() => deleteWorkShift()} isLoading={loading}>
+          Yes
+        </LoadingButton>
+      </div>
+    </CustomDialog>
   );
 };
 

@@ -1,6 +1,6 @@
 import CustomDialog from '@/components/common/dialog';
 import LoadingButton from '@/components/common/loading-button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { DialogDescription } from '@/components/ui/dialog';
 import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
 import { IPauseSubscription, IPauseSubscriptionPayload } from '@/types/transaction';
@@ -37,19 +37,18 @@ const PauseSubscription: React.FC<PauseSubscriptionProps> = ({ dialogKey, refetc
     };
 
     return (
-           <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-            <DialogContent className="md:max-w-[440px] max-w-[350px] rounded-md">
-                <DialogHeader>
-                    <DialogTitle>Pause Subscription</DialogTitle>
-                </DialogHeader>
-                <div className="flex items-center gap-2">
-                    <DialogDescription>Are you sure you want to pause this subscription? You can resume it at any time.</DialogDescription>
-                    <LoadingButton onClick={() => handlePause()} isLoading={isLoading}>
-                        Yes
-                    </LoadingButton>
-                </div>
-            </DialogContent>
-        </Dialog>
+        <CustomDialog
+            dialogKey={dialogKey}
+            title="Pause Subscription"
+            className="md:max-w-[440px] max-w-[350px] rounded-md"
+        >
+            <div className="flex items-center gap-2">
+                <DialogDescription>Are you sure you want to pause this subscription? You can resume it at any time.</DialogDescription>
+                <LoadingButton onClick={() => handlePause()} isLoading={isLoading}>
+                    Yes
+                </LoadingButton>
+            </div>
+        </CustomDialog>
     );
 };
 

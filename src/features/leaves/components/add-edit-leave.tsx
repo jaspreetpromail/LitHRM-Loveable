@@ -6,7 +6,6 @@ import DateField from '@/components/form/date-field';
 import TextAreaField from '@/components/form/form-text-area';
 import SelectField from '@/components/form/select-field';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Form, FormLabel } from '@/components/ui/form';
 import { GroupButton } from '@/components/ui/group-button';
 import { create, search, update } from '@/http/generic-api';
@@ -426,16 +425,6 @@ const AddEditLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
       dialogKey={dialogKey}
       title={isEditTrue ? 'Edit Leave' : 'Add Leave'}
     >
-
-    {/* <Dialog
-      open={dialogs[dialogKey]}
-      onOpenChange={(value) => onDialogChange(dialogKey, value)}
-    >
-      <DialogContent className='max-h-[520px] md:max-h-[90%] max-w-[600px] overflow-auto no-scrollbar'>
-        <DialogHeader>
-          <DialogTitle>{isEditTrue ? 'Edit Leave' : 'Add Leave'}</DialogTitle>
-        </DialogHeader> */}
-
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="space-y-1 mb-10">
@@ -605,8 +594,6 @@ const AddEditLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
           </div>
         </form>
       </Form>
-      {/* </DialogContent>
-  </Dialog> */}
      </CustomDialog>
   );
 };

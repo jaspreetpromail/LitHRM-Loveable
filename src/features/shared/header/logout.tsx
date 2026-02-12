@@ -1,6 +1,7 @@
 import { useAuthStore } from '@/stores/auth';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import CustomDialog from '@/components/common/dialog';
+import { DialogDescription } from '@/components/ui/dialog';
 import { useDialogStore } from '@/stores/dialog';
 import { create } from '@/http/generic-api';
 import { User } from '@/types/employee';
@@ -21,7 +22,7 @@ const Logout: React.FC<LogoutProps> = ({ dialogKey }) => {
 
   const logout = async () => {
     try {
-      setLoading(true); 
+      setLoading(true);
       await create<any, User>('auths/logout', {});
       store.logout();
       reset();
@@ -34,19 +35,17 @@ const Logout: React.FC<LogoutProps> = ({ dialogKey }) => {
   };
 
   return (
-    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Logout</DialogTitle>
-        </DialogHeader>
-        <div className="flex items-center gap-2">
-          <DialogDescription>Are you sure you really wanna logout ?</DialogDescription>
-          <LoadingButton isLoading={loading} onClick={logout}>
-            Yes
-          </LoadingButton>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <CustomDialog
+      dialogKey={dialogKey}
+      title="Logout"
+    >
+      <div className="flex items-center gap-2">
+        <DialogDescription>Are you sure you really wanna logout ?</DialogDescription>
+        <LoadingButton isLoading={loading} onClick={logout}>
+          Yes
+        </LoadingButton>
+      </div>
+    </CustomDialog>
   );
 };
 
