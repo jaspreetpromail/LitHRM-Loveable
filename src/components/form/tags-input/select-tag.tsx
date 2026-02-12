@@ -1,13 +1,12 @@
-import { useCallback, useRef, useState } from 'react';
+import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import cn from '@/utils/cn';
-import { CheckIcon, ChevronDownIcon, X } from 'lucide-react';
-import { FieldValues, Control, FieldPath, ControllerRenderProps } from 'react-hook-form';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Typography } from '@/components/common/typography';
-import { Badge } from '@/components/ui/badge';
+import { CheckIcon, X } from 'lucide-react';
+import { useCallback, useRef, useState } from 'react';
+import { Control, ControllerRenderProps, FieldPath, FieldValues } from 'react-hook-form';
 
 type Item = Record<'value' | 'label', string>;
 
@@ -74,6 +73,7 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
                   ref={buttonRef}
                   variant="outline"
                   role="combobox"
+                  type="button"
                   disabled={disabled}
                   className={cn(
                     'text-current w-full justify-between rounded-lg px-4 border border-input-border',
@@ -83,7 +83,7 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
                 >
                   {field.value?.length > 0 ? (
                     <div className="text-current py-2 w-full flex gap-1 whitespace-normal overflow-y-scroll flex-wrap text-start h-auto no-scrollbar">
-                      {field?.value?.map((selectedValue: string) => {
+                      {field?.value?.slice(0, 4).map((selectedValue: string) => {
                         const selectedItem = items.find((item) => item.value === selectedValue);
                         if (!selectedItem) return null;
                         return (
@@ -107,18 +107,23 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
                           </div>
                         );
                       })}
+                      {field.value?.length > 4 && (
+                        <div className="flex items-center border rounded-md p-1 h-min bg-gray-100">
+                          <span className="text-xs font-medium">+{field.value.length - 4} more</span>
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <Typography variant="small" className="text-input-placeholder">
                       {placeholder}
                     </Typography>
                   )}
-                  <ChevronDownIcon
+                  {/* <ChevronDownIcon
                     className={cn(
                       'size-4 shrink-0',
                       field.value?.length > 0 ? 'text-current' : 'text-input-placeholder',
                     )}
-                  />
+                  /> */}
                 </Button>
               </FormControl>
             </PopoverTrigger>
@@ -126,30 +131,33 @@ const MultiSelectTags = <TFieldValues extends FieldValues, TFieldName extends Fi
             <PopoverContent className="p-0 box-shadow" style={{ width: getPopoverWidth() }}>
               {items.length > 0 ? (
                 <Command>
-                  <CommandEmpty>No {name} found.</CommandEmpty>
-                  <CommandGroup
-                    className="max-h-60 flex flex-col overflow-x-auto overflow-y-scroll no-scrollbar"
-                    onWheel={(e) => e.stopPropagation()}
-                  >
-                    {items.map((option) => (
-                      <CommandItem
-                        key={option.value}
-                        value={option.value}
-                        onSelect={(e) => {
-                          handleSelectOption(option.value, field.value, field);
-                        }}
-                        className="text-xs"
-                      >
-                        {option.label}
-                        <CheckIcon
-                          className={cn(
-                            'ml-auto h-4 w-4',
-                            field.value?.includes(option.value) ? 'opacity-100' : 'opacity-0',
-                          )}
-                        />
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
+                  <CommandInput placeholder="Search..." className="h-9 text-xs" />
+                  <CommandList>
+                    <CommandEmpty>No {name} found.</CommandEmpty>
+                    <CommandGroup
+                      className="max-h-60 flex flex-col overflow-x-auto overflow-y-scroll no-scrollbar"
+                      onWheel={(e) => e.stopPropagation()}
+                    >
+                      {items.map((option) => (
+                        <CommandItem
+                          key={option.value}
+                          value={option.label}
+                          onSelect={(e) => {
+                            handleSelectOption(option.value, field.value, field);
+                          }}
+                          className="text-xs"
+                        >
+                          {option.label}
+                          <CheckIcon
+                            className={cn(
+                              'ml-auto h-4 w-4',
+                              field.value?.includes(option.value) ? 'opacity-100' : 'opacity-0',
+                            )}
+                          />
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
                 </Command>
               ) : (
                 <div className="py-6 text-center text-sm">

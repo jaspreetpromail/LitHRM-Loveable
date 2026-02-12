@@ -131,10 +131,12 @@ const AddEditExpenses: React.FC<AddExpensesProps> = ({ dialogKey, refetch }) => 
     };
   }, [dialogs[dialogKey]]);
 
-  const empOptions = employeeEntities.map((user) => ({
-    value: user.id,
-    label: user.fullName!,
-  }));
+ const empOptions = employeeEntities
+    .filter((user) => user.status === 'active')
+    .map((user) => ({
+      value: user.id,
+      label: user.designation?.name ? `${user.fullName} / ${user.designation.name}` : user.fullName!,
+    }));
 
   const fetchEmployee = async () => {
     try {
@@ -168,16 +170,16 @@ const AddEditExpenses: React.FC<AddExpensesProps> = ({ dialogKey, refetch }) => 
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="space-y-2 mb-10">
+          <div className="space-y-1 mt-2 mb-6">
             <TextField name="ammount" control={form.control} type="number" label="Amount" placeholder="Enter amount" />
-            <SelectCustomField
+            <SelectField
               name="paidBy"
               control={form.control}
               options={empOptions}
               placeholder="Paid By"
               label="Paid By"
             />
-            <SelectCustomField
+            <SelectField
               name="purpose"
               control={form.control}
               options={PURPOSE_OPTIONS}

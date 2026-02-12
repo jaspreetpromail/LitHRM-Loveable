@@ -10,8 +10,8 @@ interface ImageCropperDialogProps {
     imageSrc: string | null;
     onCropComplete: (blob: Blob) => void;
     aspectRatio?: number;
-    width?: number; // Target width for output
-    height?: number; // Target height for output
+    width?: number;
+    height?: number;
 }
 
 const ImageCropperDialog = ({

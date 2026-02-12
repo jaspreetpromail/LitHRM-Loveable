@@ -1,6 +1,7 @@
 import LoadingButton from '@/components/common/loading-button';
+import CustomDialog from '@/components/common/dialog';
 import SelectField from '@/components/form/select-field';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { DialogDescription } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { create } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
@@ -80,51 +81,50 @@ const LeaveAction: React.FC<LeaveActionProps> = ({ dialogKey, fetchAgain, clearS
   ];
 
   return (
-    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="md:max-w-[460px] max-w-[340px] rounded-md">
-        <DialogHeader>
-          <DialogTitle className="capitalize">{data?.path} Leave</DialogTitle>
-        </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <div className="flex gap-2">
-              {data?.path !== 'approve' && (
-                <>
-                  <DialogDescription className="mb-4">
-                    Are you sure you really wanna {data?.path} Leave?
-                  </DialogDescription>
-                  <LoadingButton isLoading={loading} className="py-2 px-6 text-white font-bold">
-                    Yes
-                  </LoadingButton>
-                </>
-              )}
-            </div>
-
-            {data?.path === 'approve' && (
+    <CustomDialog
+      dialogKey={dialogKey}
+      title={`${data?.path ? data.path.charAt(0).toUpperCase() + data.path.slice(1) : ''} Leave`}
+      className="md:max-w-[460px] max-w-[340px] rounded-md"
+    >
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <div className="flex gap-2">
+            {data?.path !== 'approve' && (
               <>
-                <div className="space-y-2 mb-4 mt-4">
-                  <div className="grid grid-cols-1">
-                    <SelectField
-                      label="Approve Leave"
-                      options={LeaveOptions}
-                      name="approvalType"
-                      control={form.control}
-                      placeholder="Approve Leave"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex justify-center ml-1 gap-3">
-                  <LoadingButton isLoading={loading} className="py-2 px-8 text-white font-bold">
-                    Save
-                  </LoadingButton>
-                </div>
+                <DialogDescription className="mb-4">
+                  Are you sure you really wanna {data?.path} Leave?
+                </DialogDescription>
+                <LoadingButton isLoading={loading} className="py-2 px-6 text-white font-bold">
+                  Yes
+                </LoadingButton>
               </>
             )}
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+          </div>
+
+          {data?.path === 'approve' && (
+            <>
+              <div className="space-y-2 mb-4 mt-4">
+                <div className="grid grid-cols-1">
+                  <SelectField
+                    label="Approve Leave"
+                    options={LeaveOptions}
+                    name="approvalType"
+                    control={form.control}
+                    placeholder="Approve Leave"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-center ml-1 gap-3">
+                <LoadingButton isLoading={loading} className="py-2 px-8 text-white font-bold">
+                  Save
+                </LoadingButton>
+              </div>
+            </>
+          )}
+        </form>
+      </Form>
+    </CustomDialog>
   );
 };
 

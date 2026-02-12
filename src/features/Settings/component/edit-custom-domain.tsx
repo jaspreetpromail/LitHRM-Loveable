@@ -1,6 +1,6 @@
 import LoadingButton from '@/components/common/loading-button';
+import CustomDialog from '@/components/common/dialog';
 import TextField from '@/components/form/text-field';
-import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
@@ -8,7 +8,6 @@ import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IOrganizations } from '@/types/organization';
 import { updateBrowserHost } from '@/utils/updateDomainConfig';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { DialogTitle } from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
@@ -81,39 +80,38 @@ const EditCustomDomain: React.FC<EditCustomDomainProps> = ({ dialogKey, fetchAga
     }, [data]);
 
     return (
-        <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-            <DialogContent className="max-w-[500px]">
-                <DialogHeader>
-                    <DialogTitle className="text-base font-semibold text-[#36393c]">Edit Domain</DialogTitle>
-                </DialogHeader>
-                <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-                        <div className="space-y-4">
-                            <div className=" w-full">
-                                <TextField
-                                    name="hostName"
-                                    control={form.control}
-                                    type="text"
-                                    placeholder="Edit custom domain"
-                                    label="Domain Name"
-                                    prefix="https://"
-                                    suffix={domainSuffix}
-                                    alphaNumericOnly
-                                />
-                            </div>
+        <CustomDialog
+            dialogKey={dialogKey}
+            title="Edit Domain"
+            className="max-w-[500px]"
+        >
+            <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
+                    <div className="space-y-4">
+                        <div className=" w-full">
+                            <TextField
+                                name="hostName"
+                                control={form.control}
+                                type="text"
+                                placeholder="Edit custom domain"
+                                label="Domain Name"
+                                prefix="https://"
+                                suffix={domainSuffix}
+                                alphaNumericOnly
+                            />
                         </div>
-                        <div className=" flex justify-center ml-1 gap-3 mt-4">
-                            <LoadingButton
-                                isLoading={isLoading}
-                                className="py-2 px-8 font-bold"
-                            >
-                                Save
-                            </LoadingButton>
-                        </div>
-                    </form>
-                </Form>
-            </DialogContent>
-        </Dialog>
+                    </div>
+                    <div className=" flex justify-center ml-1 gap-3 mt-4">
+                        <LoadingButton
+                            isLoading={isLoading}
+                            className="py-2 px-8 font-bold"
+                        >
+                            Save
+                        </LoadingButton>
+                    </div>
+                </form>
+            </Form>
+        </CustomDialog>
     );
 };
 

@@ -1,5 +1,6 @@
 import LoadingButton from '@/components/common/loading-button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import CustomDialog from '@/components/common/dialog';
+import { DialogDescription } from '@/components/ui/dialog';
 import { remove } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
@@ -27,19 +28,14 @@ const DeleteJobs: React.FC<DeleteJobsProps> = ({ dialogKey, refetch }) => {
   };
 
   return (
-    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Delete Jobs</DialogTitle>
-        </DialogHeader>
-        <div className="flex items-center gap-2">
-          <DialogDescription>Are you sure you really wanna Delete Jobs ?</DialogDescription>
-          <LoadingButton isLoading={isLoading} onClick={DeleteJobs}>
-            Yes
-          </LoadingButton>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <CustomDialog dialogKey={dialogKey} title="Delete Jobs">
+      <div className="flex items-center gap-2">
+        <DialogDescription>Are you sure you really wanna Delete Jobs ?</DialogDescription>
+        <LoadingButton isLoading={isLoading} onClick={DeleteJobs}>
+          Yes
+        </LoadingButton>
+      </div>
+    </CustomDialog>
   );
 };
 

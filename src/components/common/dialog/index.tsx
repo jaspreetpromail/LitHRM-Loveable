@@ -4,17 +4,17 @@ import { useDialogStore } from '@/stores/dialog';
 
 interface CustomDialogProps {
   dialogKey: string;
+  headerContent?: React.ReactNode;
   title?: string;
   className?: string;
   children: React.ReactNode;
   key?: string;
 }
 
-const CustomDialog: React.FC<CustomDialogProps> = ({ children, dialogKey, title, className, key }) => {
+const CustomDialog: React.FC<CustomDialogProps> = ({ children, dialogKey, title, className, key, headerContent }) => {
   const { dialogs, onDialogChange } = useDialogStore();
   const isOpen = Boolean(dialogs[dialogKey]);
 
-  // Ensure dialog is closed when unmounted
   useEffect(() => {
     return () => {
       if (isOpen) {
@@ -33,14 +33,18 @@ const CustomDialog: React.FC<CustomDialogProps> = ({ children, dialogKey, title,
       <DialogContent
         className={className}
         onInteractOutside={(event) => {
-          // Allow closing by clicking outside
-          onDialogChange(dialogKey, false);
+          // onDialogChange(dialogKey, false);
           event.preventDefault();
         }}
       >
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription hidden>{title}</DialogDescription>
+          <div className="flex items-center gap-5">
+            <DialogTitle>{title}</DialogTitle>
+            {headerContent}
+          </div>
+          <DialogDescription hidden>
+            {typeof title === 'string' ? title : ''}
+          </DialogDescription>
         </DialogHeader>
         {children}
       </DialogContent>

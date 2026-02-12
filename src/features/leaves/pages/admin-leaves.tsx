@@ -29,7 +29,7 @@ import { dateUtil } from '@/utils/date';
 import { Check, Info, X } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import AddLeave from '../components/add-edit-leave';
+import AddEditLeave from '../components/add-edit-leave';
 import DeleteLeave from '../components/delete-leave';
 import EmployeeLeaveDetails from '../components/employee-leave-detail';
 import LeaveAction from '../components/leave-action';
@@ -203,7 +203,7 @@ const AdminLeaves = () => {
 
             <div className="flex justify-end w-full col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-1 xl:col-span-2 items-center ">
               {hasPermission('leaves', 'createLeaveByAdmin') && (
-                <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-leave', true)}>
+                <Button variant="primary" className="w-max" onClick={() => onDialogChange('add-edit-leave', true)}>
                   Add Leave
                 </Button>
               )}
@@ -469,7 +469,7 @@ const AdminLeaves = () => {
                                 <DropdownMenuItem
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    onDialogChange('add-leave', true, leave);
+                                    onDialogChange('add-edit-leave', true, leave);
                                   }}
                                 >
                                   <Typography variant="small">Edit</Typography>
@@ -543,7 +543,7 @@ const AdminLeaves = () => {
 
       </Container>
       {dialogs['detail-leaves'] && <EmployeeLeaveDetails dialogKey="detail-leaves" />}
-      {dialogs['add-leave'] && <AddLeave refetch={fetch} dialogKey="add-leave" />}
+      {dialogs['add-edit-leave'] && <AddEditLeave refetch={fetch} dialogKey="add-edit-leave" />}
       {dialogs['delete-leave'] && <DeleteLeave fetchAgain={fetch} dialogKey="delete-leave" />}
       {dialogs['leave-action'] && (
         <LeaveAction fetchAgain={fetch} dialogKey="leave-action" clearSelection={multiSelect.clearSelection} />)}

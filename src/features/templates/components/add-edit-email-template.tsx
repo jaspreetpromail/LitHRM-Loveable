@@ -26,7 +26,7 @@ const AddEditEmailTemplate = () => {
   const editorRef = useRef<any>(null);
   const [loading, setLoading] = useState(false);
   const [initialDesign, setInitialDesign] = useState<any>(null);
-  const { updateEntity, addEntity } = useTemplatesStore();
+  const { updateEntity } = useTemplatesStore();
   const { user } = useAuthStore();
 
   const form = useForm({

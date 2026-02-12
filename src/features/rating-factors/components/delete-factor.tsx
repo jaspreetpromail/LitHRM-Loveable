@@ -1,4 +1,5 @@
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import CustomDialog from '@/components/common/dialog';
+import { DialogDescription } from '@/components/ui/dialog';
 import { useDialogStore } from '@/stores/dialog';
 import { remove } from '@/http/generic-api';
 import { useState } from 'react';
@@ -27,19 +28,18 @@ const DeleteFactor: React.FC<DeleteFactorProps> = ({ dialogKey, fetchAgain }) =>
   };
 
   return (
-    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="md:max-w-[450px] max-w-[340px] rounded-md">
-        <DialogHeader>
-          <DialogTitle>Delete Factor</DialogTitle>
-        </DialogHeader>
-        <div className="flex items-center gap-2">
-          <DialogDescription>Are you sure you really wanna Delete Factor ?</DialogDescription>
-          <LoadingButton isLoading={isLoading} onClick={DeleteFactor}>
-            Yes
-          </LoadingButton>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <CustomDialog
+      dialogKey={dialogKey}
+      title="Delete Factor"
+      className="md:max-w-[450px] max-w-[340px] rounded-md"
+    >
+      <div className="flex items-center gap-2">
+        <DialogDescription>Are you sure you really wanna Delete Factor ?</DialogDescription>
+        <LoadingButton isLoading={isLoading} onClick={DeleteFactor}>
+          Yes
+        </LoadingButton>
+      </div>
+    </CustomDialog>
   );
 };
 

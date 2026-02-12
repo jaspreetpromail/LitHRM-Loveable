@@ -4,6 +4,7 @@ import { Typography } from '@/components/common/typography';
 import DateField from '@/components/form/date-field';
 import MultiSelect from '@/components/form/multi-select';
 import SelectField from '@/components/form/select-field';
+import MultiSelectTags from '@/components/form/tags-input/select-tag';
 import TextField from '@/components/form/text-field';
 import { Form } from '@/components/ui/form';
 import { Switch } from '@/components/ui/switch';
@@ -61,13 +62,13 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
   const { hasPermission } = useUserPermissionsStore();
 
   const leaveTypeOpt = [...(leaveType.map((item) => ({ label: item.name, value: item?.id })) || [])];
-  const empOptions = entities.map((empl: IEmployee) => {
-    return {
-      label: empl.fullName,
-      value: empl.id,
-    };
-  });
 
+  const empOptions = entities
+    .filter((user) => user.status === 'active')
+    .map((user) => ({
+      value: user.id,
+      label: user.designation?.name ? `${user.fullName} / ${user.designation.name}` : user.fullName!,
+    }));
 
   const onSubmit: SubmitHandler<ValidSchemaFrom> = async (value) => {
     const basePayload = {
@@ -203,10 +204,9 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
             )}
           </div>
 
-          {/* employeID */}
           {!disableEmployeeFetch && (
             <div>
-              <MultiSelect
+              <MultiSelectTags
                 disabled={isEditTrue}
                 name="employeeIds"
                 control={form.control}
@@ -217,7 +217,6 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
             </div>
           )}
 
-          {/* leave type */}
           <div>
             <SelectField
               isMandatory={true}

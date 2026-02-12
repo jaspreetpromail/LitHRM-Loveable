@@ -2,27 +2,10 @@ import { Paths } from '@/constants';
 import { get } from '@/http/generic-api';
 import { useAuthStore } from '@/stores';
 import { useThemeStore } from '@/stores/theme';
+import { IBrandingConfig } from '@/types/customization';
 import { useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { useLocation } from 'react-router-dom';
-
-interface BrandingConfig {
-  favicon: string;
-  sideBarLogo: string;
-  loginPageLogo: string;
-  primaryColor: string;
-  sidebarColor: string;
-  sidebarTabsColor: string;
-  tabsColor: string;
-  organization: string;
-
-  tabsTextColor: string;
-  tabsHoverColor: string;
-  tabsTextHoverColor: string;
-  buttonHoverColor: string;
-  buttonTextColor: string;
-  buttonTextHoverColor: string;
-}
 
 const defaults = {
   primaryColor: '#8054f2',
@@ -43,7 +26,7 @@ export function SetCustomTheme({ organization }: { organization: string }) {
   const { updateTheme } = useThemeStore();
   const { user } = useAuthStore();
   const location = useLocation();
-  const updateGlobalStyles = (settings: BrandingConfig) => {
+  const updateGlobalStyles = (settings: IBrandingConfig) => {
     const {
       primaryColor,
       sidebarColor,
@@ -179,7 +162,7 @@ export function SetCustomTheme({ organization }: { organization: string }) {
 
   const fetchThemeCustomization = async () => {
     try {
-      const response = await get<BrandingConfig>('customizations/update/theme', {
+      const response = await get<IBrandingConfig>('customizations/update/theme', {
         serverPageInput: {
           query: { organization: user?.organization?.id },
         },
@@ -225,7 +208,7 @@ export function SetCustomTheme({ organization }: { organization: string }) {
 
     if (user?.role?.code === 'SUPER_ADMIN') {
       updateFavicon(defaults.favicon);
-      updateGlobalStyles(defaults as BrandingConfig);
+      updateGlobalStyles(defaults as IBrandingConfig);
       updateTheme({
         ...defaults,
         sideBarLogo: defaults.sideBarLogo,
@@ -242,7 +225,7 @@ export function SetCustomTheme({ organization }: { organization: string }) {
       const hasStoredTheme = applyStoredTheme();
       if (!hasStoredTheme) {
         updateFavicon(defaults.favicon);
-        updateGlobalStyles(defaults as BrandingConfig);
+        updateGlobalStyles(defaults as IBrandingConfig);
         updateTheme(defaults);
       }
     }

@@ -126,7 +126,7 @@ const AddEditReferenceCode: React.FC<AddReferenceCodeProps> = ({ dialogKey, refe
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="space-y-2 mb-10">
+          <div className="space-y-1 mb-6 mt-4">
             <TextField
               name="refNo"
               control={form.control}

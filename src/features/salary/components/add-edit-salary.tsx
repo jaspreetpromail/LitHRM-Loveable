@@ -70,12 +70,13 @@ const AddEditSalary: React.FC<AddEditSalaryProps> = ({ dialogKey, refetch }) => 
     }
   };
 
-  const empOptions = entities?.map((emp: IEmployee) => {
-    return {
-      label: emp?.fullName,
-      value: emp?.id,
-    };
-  });
+ const empOptions = entities
+    .filter((user) => user.status === 'active')
+    .map((user) => ({
+      value: user.id,
+      label: user.designation?.name ? `${user.fullName} / ${user.designation.name}` : user.fullName!,
+    }));
+
 
   const submitHandler: SubmitHandler<LeaveTypes> = async (values) => {
     const payload = {

@@ -63,7 +63,7 @@ const Schema = z
 
 export type AddLeaveInput = z.TypeOf<typeof Schema>;
 
-const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
+const AddEditLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [employeesLoading, setEmployeesLoading] = useState<boolean>(false);
   const { entities: employeeEntities, setEntities: setEmployeeEntities } = useEmployeeStore();
@@ -214,10 +214,13 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
     append(newDays);
   }, [fromDate, toDate, append, remove, typeOfLeave, form.watch('includeWeekendDays')]);
 
-  const empOptions = employeeEntities.map((user) => ({
-    value: user.id,
-    label: user.fullName!,
-  }));
+  const empOptions = employeeEntities
+    .filter((user) => user.status === 'active')
+    .map((user) => ({
+      value: user.id,
+      label: user.designation?.name ? `${user.fullName} / ${user.designation.name}` : user.fullName!,
+    }));
+
 
   const fetchEmployee = async () => {
     try {
@@ -425,7 +428,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
           <div className="space-y-1 mb-10">
-            <div className="mt-4 w-full">
+            <div className=" w-full">
               <SelectField
                 isMandatory={true}
                 name="profileId"
@@ -591,8 +594,8 @@ const AddLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
           </div>
         </form>
       </Form>
-    </CustomDialog>
+     </CustomDialog>
   );
 };
 
-export default AddLeave;
+export default AddEditLeave;

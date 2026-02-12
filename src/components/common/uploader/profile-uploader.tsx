@@ -165,29 +165,30 @@ const ProfileUploader = ({ openUpload, setOpenUpload, setImgUrl, accept, file: i
 
     return (
         <Dialog open={openUpload} onOpenChange={closeUploadModal}>
-            <DialogContent>
+            <DialogContent className="max-w-[95vw] sm:max-w-[350px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>Upload File</DialogTitle>
                 </DialogHeader>
-                <div className="bg-white overflow-hidden no-scrollbar" >
+                <div className="bg-white overflow-hidden no-scrollbar p-2 sm:p-4">
                     {!file && !cropper && (
-                        <form className="flex flex-col items-center">
-                            <input type="file" hidden={true} ref={fileInputRef} onChange={setMediaFile} />
+                        <form className="flex flex-col items-center py-8 sm:py-12">
+                            <input type="file" hidden={true} ref={fileInputRef} onChange={setMediaFile} accept="image/*" />
                             <img
-                                className="w-20 h-20"
+                                className="w-16 h-16 sm:w-20 sm:h-20 cursor-pointer hover:opacity-80 transition-opacity"
                                 src="/images/upload-file.png"
                                 alt="upload file"
                                 onClick={() => fileInputRef.current?.click()}
                             />
-                            <p className="mt-5 font-medium">Browse File to upload</p>
+                            <p className="mt-4 sm:mt-5 font-medium text-sm sm:text-base text-center px-4">Browse File to upload</p>
                         </form>
                     )}
 
                     {file && file.type.startsWith('image') && previewUrl && (
-                        <div className="w-full h-full flex flex-col gap-y-4">
+                        <div className="w-full h-full flex flex-col gap-y-3 sm:gap-y-4">
                             <Cropper
                                 src={previewUrl}
-                                style={{ height: '300px', width: '150%' }}
+                                style={{ height: '250px', width: '100%' }}
+                                className="sm:!h-[300px]"
                                 aspectRatio={targetSize ? targetSize.width / targetSize.height : NaN}
                                 initialAspectRatio={targetSize ? targetSize.width / targetSize.height : NaN}
                                 minCropBoxHeight={50}
@@ -224,8 +225,8 @@ const ProfileUploader = ({ openUpload, setOpenUpload, setImgUrl, accept, file: i
                                     }
                                 }}
                             />
-                            <div className="flex items-center gap-2 flex-1 w-full my-4">
-                                <span className="text-sm font-medium">Scale</span>
+                            <div className="flex items-center gap-2 flex-1 w-full my-2 sm:my-4">
+                                <span className="text-xs sm:text-sm font-medium whitespace-nowrap">Scale</span>
                                 <input
                                     type="range"
                                     min={0.01}
@@ -235,25 +236,27 @@ const ProfileUploader = ({ openUpload, setOpenUpload, setImgUrl, accept, file: i
                                     onChange={(e) => handleZoom(parseFloat(e.target.value))}
                                     className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
                                 />
-                                <span className="text-sm w-12 text-right">{zoom.toFixed(2)}x</span>
+                                <span className="text-xs sm:text-sm w-10 sm:w-12 text-right">{zoom.toFixed(2)}x</span>
                                 {isZoomChanged && (
-                                    <Button variant="ghost" size="icon" className="h-6 w-6 ml-1" onClick={handleResetZoom} title="Reset Zoom">
-                                        <RotateCcw className="h-4 w-4" />
+                                    <Button variant="ghost" size="icon" className="h-6 w-6 sm:h-7 sm:w-7 ml-1 flex-shrink-0" onClick={handleResetZoom} title="Reset Zoom">
+                                        <RotateCcw className="h-3 w-3 sm:h-4 sm:w-4" />
                                     </Button>
                                 )}
                             </div>
-                            <div className="flex justify-center gap-x-4">
+                            <div className="flex flex-col sm:flex-row justify-center gap-2 sm:gap-4 mt-2">
                                 <Button
                                     onClick={() => {
                                         closeUploadModal(false);
                                     }}
                                     variant="outline"
+                                    className="w-full sm:w-auto order-2 sm:order-1"
                                 >
                                     Cancel
                                 </Button>
                                 <LoadingButton
                                     onClick={handleDone}
                                     isLoading={uploading}
+                                    className="w-full sm:w-auto order-1 sm:order-2"
                                 >
                                     Done
                                 </LoadingButton>
@@ -262,21 +265,22 @@ const ProfileUploader = ({ openUpload, setOpenUpload, setImgUrl, accept, file: i
                     )}
 
                     {file && file.type.startsWith('video') && previewUrl && (
-                        <div className="w-full h-full flex flex-col gap-y-4">
-                            <video controls width="100%" height="auto">
+                        <div className="w-full h-full flex flex-col gap-y-3 sm:gap-y-4">
+                            <video controls width="100%" height="auto" className="rounded-lg">
                                 <source src={previewUrl} type={file.type} />
                                 Your browser does not support the video tag.
                             </video>
-                            <div className="flex justify-center gap-x-4">
+                            <div className="flex flex-col sm:flex-row justify-center gap-2 sm:gap-4">
                                 <Button
                                     onClick={() => {
                                         closeUploadModal(false);
                                     }}
                                     variant="outline"
+                                    className="w-full sm:w-auto order-2 sm:order-1"
                                 >
                                     Cancel
                                 </Button>
-                                <Button onClick={handleDone}>Done</Button>
+                                <Button onClick={handleDone} className="w-full sm:w-auto order-1 sm:order-2">Done</Button>
                             </div>
                         </div>
                     )}

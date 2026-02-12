@@ -1,7 +1,8 @@
 import LoadingButton from '@/components/common/loading-button';
 import SelectCustomField from '@/components/form/custom-select';
+import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import CustomDialog from '@/components/common/dialog';
 import { Form } from '@/components/ui/form';
 import { search, update } from '@/http/generic-api';
 import { useDepartmentsStore, useDialogStore } from '@/stores';
@@ -97,38 +98,37 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
   }, [data]);
 
   return (
-    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="max-w-[350px] md:max-w-[500px] rounded-md">
-        <DialogHeader>
-          <DialogTitle className="text-base font-semibold text-[#36393c] mb-4">Edit Designation</DialogTitle>
-        </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-            <div className="space-y-4">
-              <div className=" w-full">
-                <SelectCustomField
-                  name="department"
-                  control={form.control}
-                  options={departmentOptions}
-                  placeholder="Department"
-                />
-              </div>
-              <div className=" w-full">
-                <TextField name="name" control={form.control} type="text" placeholder="Edit designation" />
-              </div>
+    <CustomDialog
+      dialogKey={dialogKey}
+      title="Edit Designation"
+      className="max-w-[350px] md:max-w-[500px] rounded-md"
+    >
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
+          <div className="space-y-4 mt-4">
+            <div className=" w-full">
+              <SelectField
+                name="department"
+                control={form.control}
+                options={departmentOptions}
+                placeholder="Department"
+              />
             </div>
-            <div className=" flex justify-center ml-1 gap-3 mt-4">
-              <LoadingButton
-                isLoading={isLoading}
-                className="py-2 px-8 font-bold"
-              >
-                Save
-              </LoadingButton>
+            <div className=" w-full">
+              <TextField name="name" control={form.control} type="text" placeholder="Edit designation" />
             </div>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+          </div>
+          <div className=" flex justify-center ml-1 gap-3 mt-4">
+            <LoadingButton
+              isLoading={isLoading}
+              className="py-2 px-8 font-bold"
+            >
+              Save
+            </LoadingButton>
+          </div>
+        </form>
+      </Form>
+    </CustomDialog>
   );
 };
 

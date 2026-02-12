@@ -1,7 +1,7 @@
 import LoadingButton from '@/components/common/loading-button';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
-import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
+import CustomDialog from '@/components/common/dialog';
 import { Form } from '@/components/ui/form';
 import { VALUE_OPTIONS } from '@/constants/select-options';
 import { update } from '@/http/generic-api';
@@ -41,7 +41,6 @@ const EditValue: React.FC<EditValueProps> = ({ dialogKey, fetchAgain }) => {
 
   const onSubmit: SubmitHandler<ValueDetailsInput> = async (values) => {
     const payload = {
-      id: data?.id as number,
       ...values,
       ratingValue: parseInt(values?.ratingValue as string, 10),
     };
@@ -72,37 +71,35 @@ const EditValue: React.FC<EditValueProps> = ({ dialogKey, fetchAgain }) => {
   }, [data]);
 
   return (
-    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="max-w-[350px] md:max-w-[500px] rounded-md">
-        <DialogHeader>
-          <h2 className="text-base font-semibold text-[#36393c] mb-8">Edit Value</h2>
-        </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-            <div className="flex flex-col md:flex-row gap-4 w-full">
-              <div className="w-full">
-                <TextField name="ratingName" control={form.control} type="text" placeholder="Rating name" />
-              </div>
-              <div className="w-full">
-                {/* <TextField name="ratingValue" control={form.control} type="number" placeholder="Rating value" /> */}
-                <SelectField
-                  isMandatory={true}
-                  name="ratingValue"
-                  control={form.control}
-                  options={VALUE_OPTIONS}
-                  placeholder="Value"
-                />
-              </div>
+    <CustomDialog
+      dialogKey={dialogKey}
+      title="Edit Value"
+      className="max-w-[350px] md:max-w-[500px] rounded-md"
+    >
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
+          <div className="flex flex-col md:flex-row gap-4 w-full">
+            <div className="w-full">
+              <TextField name="ratingName" control={form.control} type="text" placeholder="Rating name" />
             </div>
-            <div className=" flex justify-center ml-1 gap-3 mt-4">
-              <LoadingButton isLoading={isLoading} className="py-2 px-8 text-white font-bold">
-                Save
-              </LoadingButton>
+            <div className="w-full">
+              <SelectField
+                isMandatory={true}
+                name="ratingValue"
+                control={form.control}
+                options={VALUE_OPTIONS}
+                placeholder="Value"
+              />
             </div>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+          </div>
+          <div className=" flex justify-center ml-1 gap-3 mt-4">
+            <LoadingButton isLoading={isLoading} className="py-2 px-8 text-white font-bold">
+              Save
+            </LoadingButton>
+          </div>
+        </form>
+      </Form>
+    </CustomDialog>
   );
 };
 

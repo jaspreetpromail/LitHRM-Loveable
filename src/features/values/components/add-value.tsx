@@ -1,7 +1,7 @@
 import LoadingButton from '@/components/common/loading-button';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import CustomDialog from '@/components/common/dialog';
 import { Form } from '@/components/ui/form';
 import { Switch } from '@/components/ui/switch';
 import { VALUE_OPTIONS } from '@/constants/select-options';
@@ -83,42 +83,37 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
   }, [dialogs[dialogKey]]);
 
   return (
-    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-      <DialogContent className="max-w-[350px] md:max-w-[500px] rounded-md">
-        <DialogHeader>
-          <div className="flex gap-5">
-            <DialogTitle>Add Value</DialogTitle>
-            <Switch checked={isEnabled} onCheckedChange={setIsEnabled} />
-          </div>
-        </DialogHeader>
-
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-            <div className="space-y-4">
-              <div className="flex flex-col md:flex-row gap-4 w-full">
-                <div className="w-full">
-                {isEnabled && 
-                <TextField name="ratingName" control={form.control} type="text" placeholder="Name" />}
-                </div>
-                {/* <TextField name="ratingValue" control={form.control} type="number" placeholder="Value" /> */}
-                <SelectField
-                  isMandatory={true}
-                  name="ratingValue"
-                  control={form.control}
-                  options={VALUE_OPTIONS}
-                  placeholder="Value"
-                />
+    <CustomDialog
+      dialogKey={dialogKey}
+      title="Add Value"
+      className="max-w-[350px] md:max-w-[500px] rounded-md"
+      headerContent={<Switch checked={isEnabled} onCheckedChange={setIsEnabled} />}
+    >
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
+          <div className="space-y-4 mt-4 mb-2">
+            <div className="flex flex-col md:flex-row gap-4 w-full">
+              <div className="w-full">
+                {isEnabled &&
+                  <TextField name="ratingName" control={form.control} type="text" placeholder="Name" />}
               </div>
+              <SelectField
+                isMandatory={true}
+                name="ratingValue"
+                control={form.control}
+                options={VALUE_OPTIONS}
+                placeholder="Value"
+              />
             </div>
-            <div className="flex justify-center ml-1 gap-3 mt-4">
-              <LoadingButton isLoading={isLoading} className="py-2 px-8 text-white font-bold">
-                Save
-              </LoadingButton>
-            </div>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+          </div>
+          <div className="flex justify-center ml-1 gap-3 mt-4">
+            <LoadingButton isLoading={isLoading} className="py-2 px-8 text-white font-bold">
+              Save
+            </LoadingButton>
+          </div>
+        </form>
+      </Form>
+    </CustomDialog>
   );
 };
 

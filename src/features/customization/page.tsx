@@ -13,21 +13,8 @@ import Header, { HeaderPageTitle } from '../shared/header';
 import Favicon, { FaviconHandle } from './components/favicon';
 import LoginPageLogo, { LoginPageLogoHandle } from './components/login-page-logo';
 import SidebarLogo from './components/sidebar-logo';
+import { ICustomization } from '@/types/customization';
 
-interface CustomizationResponse {
-  primaryColor: string;
-  sidebarColor: string;
-  tabsColor: string;
-  favicon: string;
-  sideBarLogo: string;
-  loginPageLogo: string;
-  tabsTextColor: string;
-  tabsHoverColor: string;
-  tabsTextHoverColor: string;
-  buttonHoverColor: string;
-  buttonTextColor: string;
-  buttonTextHoverColor: string;
-}
 
 const Customization = () => {
   const { expanded } = useSidebarStore();
@@ -235,6 +222,115 @@ const Customization = () => {
     }
   };
 
+  const handleOptimisticUpdates = () => {
+    if (sidebarFiles.length > 0) {
+      updateTheme({ sideBarLogo: URL.createObjectURL(sidebarFiles[0]) });
+    }
+    if (loginPageFiles.length > 0) {
+      updateTheme({ loginPageLogo: URL.createObjectURL(loginPageFiles[0]) });
+    }
+    if (selectedFiles.length > 0) {
+      faviconRef.current?.commitFavicon();
+    }
+  };
+
+  const createFormData = () => {
+    const formData = new FormData();
+    formData.append('primaryColor', primaryColor);
+    formData.append('sidebarColor', sidebarColor);
+    formData.append('tabsColor', tabsColor);
+    formData.append('tabsTextColor', tabsTextColor);
+    formData.append('tabsHoverColor', tabsHoverColor);
+    formData.append('tabsTextHoverColor', tabsTextHoverColor);
+    formData.append('buttonHoverColor', buttonHoverColor);
+    formData.append('buttonTextColor', buttonTextColor);
+    formData.append('buttonTextHoverColor', buttonTextHoverColor);
+
+    selectedFiles.forEach((file) => formData.append('favicon', file));
+    sidebarFiles.forEach((file) => formData.append('sideBarLogo', file));
+    loginPageFiles.forEach((file) => formData.append('loginPageLogo', file));
+
+    return formData;
+  };
+
+  const updateStateAndTheme = (response: ICustomization) => {
+    const newPrimary = response.primaryColor || primaryColor;
+    const newSidebar = response.sidebarColor || sidebarColor;
+    const newTabs = response.tabsColor || tabsColor;
+    const newTabsText = response.tabsTextColor || tabsTextColor;
+    const newTabsHover = response.tabsHoverColor || tabsHoverColor;
+    const newTabsTextHover = response.tabsTextHoverColor || tabsTextHoverColor;
+    const newButtonHover = response.buttonHoverColor || buttonHoverColor;
+    const newButtonText = response.buttonTextColor || buttonTextColor;
+    const newButtonTextHover = response.buttonTextHoverColor || buttonTextHoverColor;
+
+    setPrimaryColor(newPrimary);
+    setSidebarColor(newSidebar);
+    setTabsColor(newTabs);
+    setTabsTextColor(newTabsText);
+    setTabsHoverColor(newTabsHover);
+    setTabsTextHoverColor(newTabsTextHover);
+    setButtonHoverColor(newButtonHover);
+    setButtonTextColor(newButtonText);
+    setButtonTextHoverColor(newButtonTextHover);
+
+    applyColors(
+      newPrimary,
+      newSidebar,
+      newTabs,
+      newTabsText,
+      newButtonText,
+      newTabsHover,
+      newTabsTextHover,
+      newButtonHover,
+      newButtonTextHover,
+    );
+
+    const updatedThemeConfig = {
+      primaryColor: newPrimary,
+      sidebarColor: newSidebar,
+      tabsColor: newTabs,
+      tabsTextColor: newTabsText,
+      tabsHoverColor: newTabsHover,
+      tabsTextHoverColor: newTabsTextHover,
+      buttonHoverColor: newButtonHover,
+      buttonTextColor: newButtonText,
+      buttonTextHoverColor: newButtonTextHover,
+      favicon: response.favicon,
+      sideBarLogo: response.sideBarLogo,
+      loginPageLogo: response.loginPageLogo ? `${response.loginPageLogo}?t=${new Date().getTime()}` : null,
+    };
+
+    const currentAppTheme = JSON.parse(localStorage.getItem('appTheme') || '{}');
+    localStorage.setItem('appTheme', JSON.stringify({ ...currentAppTheme, ...updatedThemeConfig }));
+
+    updateTheme({
+      ...updatedThemeConfig,
+      ...(updatedThemeConfig.loginPageLogo ? { loginPageLogo: updatedThemeConfig.loginPageLogo } : {}),
+    });
+
+    reset({
+      primaryColor: newPrimary,
+      sidebarColor: newSidebar,
+      tabsColor: newTabs,
+      tabsTextColor: newTabsText,
+      buttonTextColor: newButtonText,
+      tabsHoverColor: newTabsHover,
+      tabsTextHoverColor: newTabsTextHover,
+      buttonHoverColor: newButtonHover,
+      buttonTextHoverColor: newButtonTextHover,
+    });
+
+    if (response.favicon) {
+      document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
+      const link = Object.assign(document.createElement('link'), {
+        rel: 'icon',
+        href: response.favicon,
+      });
+      document.head.appendChild(link);
+    }
+  };
+
   const onSubmit = async () => {
     try {
       //  if (!hasPermission('customizations', 'upload')) {
@@ -242,109 +338,13 @@ const Customization = () => {
       // }
       setLoading(true);
 
-      if (sidebarFiles.length > 0) {
-        updateTheme({ sideBarLogo: URL.createObjectURL(sidebarFiles[0]) });
-      }
-      if (loginPageFiles.length > 0) {
-        updateTheme({ loginPageLogo: URL.createObjectURL(loginPageFiles[0]) });
-      }
-      if (selectedFiles.length > 0) {
-        faviconRef.current?.commitFavicon();
-      }
+      handleOptimisticUpdates();
 
-      const formData = new FormData();
-      formData.append('primaryColor', primaryColor);
-      formData.append('sidebarColor', sidebarColor);
-      formData.append('tabsColor', tabsColor);
-      formData.append('tabsTextColor', tabsTextColor);
-      formData.append('tabsHoverColor', tabsHoverColor);
-      formData.append('tabsTextHoverColor', tabsTextHoverColor);
-      formData.append('buttonHoverColor', buttonHoverColor);
-      formData.append('buttonTextColor', buttonTextColor);
-      formData.append('buttonTextHoverColor', buttonTextHoverColor);
+      const formData = createFormData();
 
-      selectedFiles.forEach((file) => formData.append('favicon', file));
-      sidebarFiles.forEach((file) => formData.append('sideBarLogo', file));
-      loginPageFiles.forEach((file) => formData.append('loginPageLogo', file));
-
-      const response = await upload<FormData, CustomizationResponse>('customizations', formData);
+      const response = await upload<FormData, ICustomization>('customizations', formData);
       if (response) {
-        const newPrimary = response.primaryColor || primaryColor;
-        const newSidebar = response.sidebarColor || sidebarColor;
-        const newTabs = response.tabsColor || tabsColor;
-        const newTabsText = response.tabsTextColor || tabsTextColor;
-        const newTabsHover = response.tabsHoverColor || tabsHoverColor;
-        const newTabsTextHover = response.tabsTextHoverColor || tabsTextHoverColor;
-        const newButtonHover = response.buttonHoverColor || buttonHoverColor;
-        const newButtonText = response.buttonTextColor || buttonTextColor;
-        const newButtonTextHover = response.buttonTextHoverColor || buttonTextHoverColor;
-
-        setPrimaryColor(newPrimary);
-        setSidebarColor(newSidebar);
-        setTabsColor(newTabs);
-        setTabsTextColor(newTabsText);
-        setTabsHoverColor(newTabsHover);
-        setTabsTextHoverColor(newTabsTextHover);
-        setButtonHoverColor(newButtonHover);
-        setButtonTextColor(newButtonText);
-        setButtonTextHoverColor(newButtonTextHover);
-
-        applyColors(
-          newPrimary,
-          newSidebar,
-          newTabs,
-          newTabsText,
-          newButtonText,
-          newTabsHover,
-          newTabsTextHover,
-          newButtonHover,
-          newButtonTextHover,
-        );
-
-        const updatedThemeConfig = {
-          primaryColor: newPrimary,
-          sidebarColor: newSidebar,
-          tabsColor: newTabs,
-          tabsTextColor: newTabsText,
-          tabsHoverColor: newTabsHover,
-          tabsTextHoverColor: newTabsTextHover,
-          buttonHoverColor: newButtonHover,
-          buttonTextColor: newButtonText,
-          buttonTextHoverColor: newButtonTextHover,
-          favicon: response.favicon,
-          sideBarLogo: response.sideBarLogo,
-          loginPageLogo: response.loginPageLogo ? `${response.loginPageLogo}?t=${new Date().getTime()}` : null,
-        };
-
-        const currentAppTheme = JSON.parse(localStorage.getItem('appTheme') || '{}');
-        localStorage.setItem('appTheme', JSON.stringify({ ...currentAppTheme, ...updatedThemeConfig }));
-
-        updateTheme({
-          ...updatedThemeConfig,
-          ...(updatedThemeConfig.loginPageLogo ? { loginPageLogo: updatedThemeConfig.loginPageLogo } : {}),
-        });
-
-        reset({
-          primaryColor: newPrimary,
-          sidebarColor: newSidebar,
-          tabsColor: newTabs,
-          tabsTextColor: newTabsText,
-          buttonTextColor: newButtonText,
-          tabsHoverColor: newTabsHover,
-          tabsTextHoverColor: newTabsTextHover,
-          buttonHoverColor: newButtonHover,
-          buttonTextHoverColor: newButtonTextHover,
-        });
-
-        if (response.favicon) {
-          document.querySelectorAll('link[rel="icon"]').forEach((el) => el.remove());
-          const link = Object.assign(document.createElement('link'), {
-            rel: 'icon',
-            href: response.favicon,
-          });
-          document.head.appendChild(link);
-        }
-
+        updateStateAndTheme(response);
         toast.success('Customizations saved successfully!');
       } else {
         toast.error('No response from server. Changes may not have saved.');

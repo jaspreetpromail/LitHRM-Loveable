@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { DialogDescription } from '@/components/ui/dialog';
 import { useDialogStore } from '@/stores/dialog';
 import { remove } from '@/http/generic-api';
 import CustomDialog from '@/components/common/dialog';
@@ -33,17 +33,16 @@ const DeleteEvent: React.FC<DeleteEventProps> = ({ dialogKey, fetchAgain }) => {
   };
 
   return (
-    <Dialog open={dialogs[dialogKey]} onOpenChange={(value) => onDialogChange(dialogKey, value)}>
-    <DialogContent className='md:max-w-[440px] max-w-[350px] rounded-md'>
-      <DialogHeader>
-        <DialogTitle>Delete Event</DialogTitle>
-      </DialogHeader>
+    <CustomDialog
+      dialogKey={dialogKey}
+      title="Delete Event"
+      className="md:max-w-[440px] max-w-[350px] rounded-md"
+    >
       <div className="flex items-center gap-2">
         <DialogDescription>Are you sure you really wanna Delete Event ?</DialogDescription>
         <LoadingButton isLoading={isLoading} onClick={deleteEvent}>Yes</LoadingButton>
       </div>
-    </DialogContent>
-  </Dialog>
+    </CustomDialog>
   );
 };
 

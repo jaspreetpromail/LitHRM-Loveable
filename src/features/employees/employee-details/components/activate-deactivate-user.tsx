@@ -1,5 +1,6 @@
 import LoadingButton from '@/components/common/loading-button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import CustomDialog from '@/components/common/dialog';
+import { DialogDescription } from '@/components/ui/dialog';
 import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
@@ -46,19 +47,18 @@ const DeleteActivateDeactivate: React.FC<DeleteEmployeeProps> = ({ dialogKey, fe
   };
 
   return (
-    <Dialog open={dialogs[dialogKey]} onOpenChange={(val) => onDialogChange(dialogKey, val)}>
-      <DialogContent className="md:max-w-[471px] max-w-[350px] rounded-md">
-        <DialogHeader>
-          <DialogTitle>{titleText}</DialogTitle>
-        </DialogHeader>
-        <div className="flex items-center gap-2">
-          <DialogDescription>{confirmText}</DialogDescription>
-          <LoadingButton isLoading={isLoading} onClick={handleStatusToggle}>
-            Yes
-          </LoadingButton>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <CustomDialog
+      dialogKey={dialogKey}
+      title={titleText}
+      className="md:max-w-[471px] max-w-[350px] rounded-md"
+    >
+      <div className="flex items-center gap-2">
+        <DialogDescription>{confirmText}</DialogDescription>
+        <LoadingButton isLoading={isLoading} onClick={handleStatusToggle}>
+          Yes
+        </LoadingButton>
+      </div>
+    </CustomDialog>
   );
 };
 
