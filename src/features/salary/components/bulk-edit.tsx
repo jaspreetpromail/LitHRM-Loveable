@@ -74,12 +74,12 @@ const BulkUpdateSalary: React.FC<UpdateSalaryProps> = ({ dialogKey, refetch ,cle
       <Form {...form}>
         <form onSubmit={form.handleSubmit(submitHandler)}>
           {/* name */}
-          <Typography className="mt-2 mb-5" variant="body-small">
+          <Typography className="mt-2 mb-5 text-gray-600" variant="body-small">
             Are you sure you want to update the status of the selected salaries?
           </Typography>
 
           <SelectField placeholder="Select status" name="status" options={statusOptions} control={form.control} />
-          <div className=" flex justify-center ml-1 gap-3">
+          <div className=" flex justify-center ml-1 gap-3 mt-6">
             <LoadingButton isLoading={isLoading} className="py-2 px-8 text-white font-bold">
               Update
             </LoadingButton>
