@@ -37,7 +37,7 @@ interface IResetPassword {
 const ChangePassword: React.FC<ChangePasswordProps> = ({ dialogKey }) => {
   const { dialogs, onDialogChange, data } = useDialogStore();
   const [loading, setLoading] = useState<boolean>(false);
-  const { user, admin_session, access_exit } = useAuthStore();
+  const { user, update: updateUser } = useAuthStore();
 
   const form = useForm<ChangePasswordInput>({
     resolver: zodResolver(ChangePasswordSchema),
@@ -53,6 +53,12 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ dialogKey }) => {
       setLoading(true);
       const response = await update<IResetPassword, any>('users/resetPassword', data?.id, payload);
       if (response) {
+        if (user) {
+          updateUser({
+            ...user,
+            updatedAt: new Date().toISOString(),
+          } as any);
+        }
         onDialogChange(dialogKey, false);
       }
     } catch (error) {

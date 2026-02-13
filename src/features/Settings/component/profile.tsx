@@ -1,7 +1,7 @@
 import AppAvatar from '@/components/common/app-avatar';
-import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
 import ProfileUploader from '@/components/common/uploader/profile-uploader';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { create, get, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore } from '@/stores';
@@ -9,7 +9,7 @@ import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { EmployeeDetails, IEmployee, IUpdate } from '@/types/employee';
 import { dateUtil } from '@/utils/date';
 import { removeEmptyKeysValues } from '@/utils/helpers';
-import { Pencil } from 'lucide-react';
+import { Edit, X } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
@@ -28,6 +28,7 @@ const Profile = () => {
   const updateAuthUser = useAuthStore((store) => store.update);
   const [searchParams] = useSearchParams();
   const { dialogs, onDialogChange } = useDialogStore()
+
 
   const form = useForm<EmployeeDetails>({
     defaultValues: {
@@ -171,45 +172,35 @@ const Profile = () => {
 
   return (
     <Fragment>
-      {/* Avatar Section */}
-      <div className="bg-white px-4 pb-4 rounded-xl shadow space-y-4">
-        <Typography variant="h5" className="font-medium">
-          Profile Avatar
-        </Typography>
-        <div className='flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 lg:gap-0'>
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4 w-full lg:w-auto">
+      <div className="bg-white px-4 py-4 rounded-xl box-shadow space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-6 w-full lg:w-auto">
+          <div className="relative w-fit mx-auto sm:mx-0">
             <AppAvatar
-              key={(avatar || employee?.imgUrl || employee?.img || 'empty')}
               src={avatar || employee?.imgUrl || employee?.img}
               name={employee?.fullName || employee?.user?.fullName}
-              className="w-16 h-16 sm:w-20 sm:h-20 mx-auto sm:mx-0"
+              className="w-20 h-20 text-4xl"
+              onClick={() => setOpenUploader(true)}
             />
-            <div className="flex flex-col sm:flex-row gap-2 justify-center sm:justify-start w-full sm:w-auto">
-              <button
-                onClick={() => setOpenUploader(true)}
-                disabled={isLoading}
-                className={`px-4 py-2 bg-primary text-sm text-white rounded-md cursor-pointer text-center hover:bg-primary/90 transition-colors ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
-              >
-                Change
-              </button>
-              <button
+            {(avatar || employee?.imgUrl || employee?.img) ? (
+              <div
+                className="absolute top-0 right-0 cursor-pointer w-6 h-6 bg-white rounded-md p-0.5 shadow-md flex items-center justify-center border border-primary hover-primary transition-colors"
                 onClick={handleRemoveImage}
-                disabled={isLoading}
-                className={`px-4 py-2 bg-gray-300 text-gray-800 text-sm rounded-md transition-colors ${isLoading ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-400'}`}
+                title="Remove Avatar"
               >
-                Remove
-              </button>
-            </div>
+                <X size={16} className="text-primary hover:text-white" />
+              </div>
+            ) : (
+              <img
+                className="absolute top-0 right-0 cursor-pointer w-6 h-6 bg-white rounded-md p-0.5 shadow-md"
+                src="/images/camera.svg"
+                onClick={() => setOpenUploader(true)}
+                alt="Upload Avatar"
+              />
+            )}
           </div>
-          <div className="w-full sm:w-auto">
-            <LoadingButton
-              variant="outline"
-              className='hover-primary hover:text-white px-4 py-2 font-medium w-full sm:w-auto'
-              onClick={() => onDialogChange('change-password', true, { id: user?.id })}
-            >
-              Change Password
-            </LoadingButton>
-          </div>
+          <Typography variant="h5" className="font-medium">
+            {employee?.fullName || employee?.user?.fullName}
+          </Typography>
         </div>
       </div>
 
@@ -222,24 +213,24 @@ const Profile = () => {
         <div className="flex items-center gap-2">
           {!isEditing ? (
             hasPermission('profiles', 'createAndUpdate') && (
-              <button
-                type="button"
+              <Button
+                size={'sm'}
+                variant={'outline'}
+                className="box-shadow gap-2 items-center"
                 onClick={() => setIsEditing(true)}
-                className="flex items-center justify-center gap-2 px-3 py-2 bg-gray-200 text-gray-700 text-sm rounded-md hover:bg-gray-300 transition-colors"
               >
-                <Pencil className="w-4 h-4" />
-                Edit
-              </button>
+                <Edit size={16} />
+              </Button>
             )
           ) : (
             <form onSubmit={form.handleSubmit(onSubmit)} className="flex gap-4 bg-white p-4 sm:p-6 rounded-xl">
-              <button
+              <Button
                 type="submit"
                 disabled={isLoading}
-                className="flex items-center justify-center gap-2 px-3 py-2 bg-primary text-white text-sm rounded-md hover:bg-primary/90 transition-colors"
+                className="px-6 py-2 rounded-md"
               >
                 {isLoading ? 'Saving...' : 'Save'}
-              </button>
+              </Button>
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}

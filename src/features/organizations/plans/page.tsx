@@ -11,7 +11,7 @@ import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { User } from '@/types/employee';
 import { IOrganizationPlan } from '@/types/plans';
 import { ISubscription, PlanPurchaseRequest } from '@/types/subscription';
-import { Check, LogOut } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 
@@ -42,40 +42,40 @@ const Plans = () => {
       setLoading(false);
     }
   };
-  
 
- const fetchSubscriptions = async (selectedPlan: IOrganizationPlan) => {
-  if (!user?.organization?.id) {
-    return;
-  }
-  setIsPurchasing(true);
-  try {
-    await create<PlanPurchaseRequest, ISubscription>('subscriptions/purchase', {
-      organizationId: user.organization.id,
-      planId: selectedPlan.id,
-      billingPeriod: validity,
-    });
-    goToRoute(Paths.LOGIN, true);
-  } catch (error) {
-    toast.error(error instanceof Error ? error.message : String(error));
-  } finally {
-    setIsPurchasing(false);
-  }
-};
 
-  const logout = async () => {
+  const fetchSubscriptions = async (selectedPlan: IOrganizationPlan) => {
+    if (!user?.organization?.id) {
+      return;
+    }
+    setIsPurchasing(true);
     try {
-      setLoading(true);
-      await create<any, User>('auths/logout', {});
-      store.logout();
-      reset();
-      goToRoute(Paths.LOGIN, true)
-
+      await create<PlanPurchaseRequest, ISubscription>('subscriptions/purchase', {
+        organizationId: user.organization.id,
+        planId: selectedPlan.id,
+        billingPeriod: validity,
+      });
+      goToRoute(Paths.LOGIN, true);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
-      setLoading(false);
+    } finally {
+      setIsPurchasing(false);
     }
   };
+
+  // const logout = async () => {
+  //   try {
+  //     setLoading(true);
+  //     await create<any, User>('auths/logout', {});
+  //     store.logout();
+  //     reset();
+  //     goToRoute(Paths.LOGIN, true)
+
+  //   } catch (error) {
+  //     toast.error(error instanceof Error ? error.message : String(error));
+  //     setLoading(false);
+  //   }
+  // };
 
   useEffect(() => {
     fetchPlans();
@@ -85,11 +85,14 @@ const Plans = () => {
     <div className="min-h-screen min-w-screen py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         <div className="w-full flex items-end justify-end">
-          <Button onClick={logout} disabled={loading}>
+          {/* <Button onClick={logout} disabled={loading}>
             <LogOut className="mr-2 h-4 w-4" />
             {loading ? 'Logging out...' : 'Logout'}
+          </Button> */}
+          <Button className='bg-white text-primary' onClick={() => goToRouteWithQueryParams(Paths.SETTINGS, { tab: 'Payment Method' })}>
+            <X className="hover:border hover-border-primary hover:rounded-md" />
           </Button>
-        </div> 
+        </div>
 
         <div className="text-center mb-12 flex flex-col items-center">
           <Typography variant="h2" className="font-semibold text-gray-900">
@@ -169,12 +172,13 @@ const Plans = () => {
                     <LoadingButton
                       isLoading={!plan.isActive && isPurchasing}
                       disabled={plan.isActive || isPurchasing}
-                      className={`mt-4 w-full rounded-lg px-4 py-4 text-center text-sm font-medium ${
-                        plan.isActive
-                          ? 'bg-green-500 text-white cursor-not-allowed'
-                          : 'bg-gray-100 text-gray-700 hover:bg-[var(--button-hover-color)] hover:text-[var(--button-text-hover-color)] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500'
-                      }`}
-                      onClick={async () => { if (plan.isFree) { await fetchSubscriptions(plan);
+                      className={`mt-4 w-full rounded-lg px-4 py-4 text-center text-sm font-medium ${plan.isActive
+                        ? 'bg-green-500 text-white cursor-not-allowed'
+                        : 'bg-gray-100 text-gray-700 hover:bg-[var(--button-hover-color)] hover:text-[var(--button-text-hover-color)] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500'
+                        }`}
+                      onClick={async () => {
+                        if (plan.isFree) {
+                          await fetchSubscriptions(plan);
                           return;
                         }
                         const route = Paths.BUY_PLAN.replace(':id', plan.id);

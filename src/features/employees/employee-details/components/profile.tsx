@@ -1,6 +1,7 @@
 import AppAvatar from '@/components/common/app-avatar';
 import Loader from '@/components/common/loaders/loader';
 import { Typography } from '@/components/common/typography';
+import ProfileUploader from '@/components/common/uploader/profile-uploader';
 import { DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { get } from '@/http/generic-api';
 import { useDialogStore } from '@/stores';
@@ -9,7 +10,7 @@ import { IEmployee } from '@/types/employee';
 import { DropdownMenu, DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { Fragment } from 'react/jsx-runtime';
 import DeleteActivateDeactivate from './activate-deactivate-user';
 import AssignRole from './assign-role';
@@ -24,7 +25,6 @@ import ChangePassword from './reset-password';
 import SalaryDetail from './salary-detail';
 import SalaryStructure from './salary-structure';
 import TaxInformationDetail from './tax-information-detail';
-import ProfileUploader from '@/components/common/uploader/profile-uploader';
 
 
 const Profile = () => {
@@ -33,7 +33,6 @@ const Profile = () => {
   const { employee, setEmployee } = useEmployeeStore();
   const [loading, setLoading] = useState<boolean>(false);
   const { hasPermission } = useUserPermissionsStore();
-  const navigate = useNavigate();
   const [openUploader, setOpenUploader] = useState(false);
 
 

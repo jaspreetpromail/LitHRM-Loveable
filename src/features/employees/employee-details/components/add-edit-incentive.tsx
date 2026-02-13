@@ -27,9 +27,9 @@ export type IncentiveInput = z.TypeOf<typeof Schema>;
 
 const AddEditIncentive: React.FC<AddEditIncentiveProps> = ({ dialogKey, refetch }) => {
   const [loading, setLoading] = useState(false);
-  const { dialogs, onDialogChange, data } = useDialogStore();
+  const { onDialogChange, data } = useDialogStore();
   const isEditTrue = Object.keys(data || {}).length > 0;
-      const { hasPermission } = useUserPermissionsStore();
+  const { hasPermission } = useUserPermissionsStore();
   const form = useForm<IncentiveInput>({
     resolver: zodResolver(Schema),
     defaultValues: {

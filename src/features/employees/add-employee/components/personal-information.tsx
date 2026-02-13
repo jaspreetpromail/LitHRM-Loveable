@@ -1,6 +1,6 @@
 import DateYearField from '@/components/common/date-year-picker';
 import LoadingButton from '@/components/common/loading-button';
-import ImgVidUploader from '@/components/common/uploader/profile-uploader';
+import { Typography } from '@/components/common/typography';
 import SelectField from '@/components/form/select-field';
 import TextField from '@/components/form/text-field';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -9,11 +9,10 @@ import { BLOOD_GROUP, HIGHEST_EDUCATION, MARITAL_STATUS } from '@/constants/sele
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
 import { z } from 'zod';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
-import { useParams } from 'react-router-dom';
 import Uploader from '@/components/common/uploader/uploader';
-import { Typography } from '@/components/common/typography';
 
 const schema = z
   .object({
@@ -50,7 +49,7 @@ export type PersonalInformationInput = z.TypeOf<typeof schema>;
 
 const PersonalInformation = () => {
   const { id } = useParams();
-  const [open, setOpen] = useState<boolean>(false);
+  // const [open, setOpen] = useState(false);
   const [imgUrl, setImgUrl] = useState<string>('');
   const { personalInfo, setFormData, completeStep } = useAddEmployeeFormStore();
   const [sameAsCurrent, setSameAsCurrent] = useState(false);
@@ -79,10 +78,10 @@ const PersonalInformation = () => {
     completeStep(EmployeeFormSteps.PersonalInfo);
   };
 
-  const patchUrl = (url: string) => {
-    form.setValue('imgUrl', url);
-    setImgUrl(url);
-  };
+  // const patchUrl = (url: string) => {
+  //   form.setValue('imgUrl', url);
+  //   setImgUrl(url);
+  // };
 
   const calculateTeen = () => new Date().getFullYear() - 18;
 

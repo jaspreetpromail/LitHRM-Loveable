@@ -1,7 +1,6 @@
 import SEO from '@/components/common/seo';
 import { Fragment } from 'react';
-import { AlertTriangle } from 'lucide-react'; // optional: lucide icon for warning
-
+import { AlertTriangle } from 'lucide-react'; 
 const DomainNotFound = () => {
   return (
     <Fragment>

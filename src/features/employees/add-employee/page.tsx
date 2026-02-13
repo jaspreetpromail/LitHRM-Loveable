@@ -1,17 +1,17 @@
 import Header, { HeaderPageTitle } from '@/features/shared/header';
+import { get } from '@/http/generic-api';
 import { useSidebarStore } from '@/stores';
+import { useUserPermissionsStore } from '@/stores/user-permissions';
+import { IEmployee } from '@/types/employee';
 import cn from '@/utils/cn';
 import { Fragment, useEffect, useState } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { EmployeeFormSteps, useAddEmployeeFormStore } from './add-employee-form.store';
 import OfficialInformation from './components/official-information';
 import PersonalInformation from './components/personal-information';
+import SalaryDetails from './components/salary-details';
 import SetPassword from './components/set-password';
 import TaxInformation from './components/tax-information';
-import { IEmployee } from '@/types/employee';
-import { get } from '@/http/generic-api';
-import { useParams, useSearchParams } from 'react-router-dom';
-import SalaryDetails from './components/salary-details';
-import { useUserPermissionsStore } from '@/stores/user-permissions';
 
 const AddEmployee = () => {
   const [, setSearchParams] = useSearchParams();

@@ -3,6 +3,7 @@ import { Typography } from '@/components/common/typography';
 import { Form } from '@/components/ui/form';
 import { Paths } from '@/constants';
 import { create } from '@/http/generic-api';
+import { useAuthStore } from '@/stores';
 import { IAddEmployee, IEmployee, IOfficialInfo, ISalaryInformation } from '@/types/employee';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -13,7 +14,6 @@ import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import AuthTextField from '../../../auth/components/auth-text-field';
 import { useAddEmployeeFormStore } from '../add-employee-form.store';
-import { useAuthStore } from '@/stores';
 
 const schema = z
   .object({

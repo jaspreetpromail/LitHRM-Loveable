@@ -77,6 +77,9 @@ export function SetCustomTheme({ organization }: { organization: string }) {
         .border-primary {
           border-color: var(--primary-color);
         }
+        .hover-border-primary:hover {
+          border-color: var(--primary-color);
+        }
         .focus\\:ring-primary:focus { 
           --tw-ring-color: var(--primary-color);
           box-shadow: 0 0 0 3px var(--primary-color);

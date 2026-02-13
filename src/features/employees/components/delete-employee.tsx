@@ -1,5 +1,5 @@
-import LoadingButton from '@/components/common/loading-button';
 import CustomDialog from '@/components/common/dialog';
+import LoadingButton from '@/components/common/loading-button';
 import { DialogDescription } from '@/components/ui/dialog';
 import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
@@ -14,7 +14,7 @@ interface DeleteEmployeeProps {
 
 
 const DeleteEmployee: React.FC<DeleteEmployeeProps> = ({ dialogKey, fetch }) => {
-  const { data, dialogs, onDialogChange } = useDialogStore();
+  const { data, onDialogChange } = useDialogStore();
   const [isLoading, setLoading] = useState(false);
   const { hasPermission } = useUserPermissionsStore();
 

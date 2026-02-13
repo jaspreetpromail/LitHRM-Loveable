@@ -165,7 +165,7 @@ const ProfileUploader = ({ openUpload, setOpenUpload, setImgUrl, accept, file: i
 
     return (
         <Dialog open={openUpload} onOpenChange={closeUploadModal}>
-            <DialogContent className="max-w-[95vw] sm:max-w-[350px] max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-w-[95vw] sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>Upload File</DialogTitle>
                 </DialogHeader>

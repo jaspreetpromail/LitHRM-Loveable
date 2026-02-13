@@ -34,7 +34,7 @@ const NotificationSettingTab = () => {
   };
 
   return (
-    <div className="bg-white rounded-md shadow px-4 pb-4">
+    <div className="bg-white rounded-xl box-shadow px-4 py-4">
       <div className="grid grid-cols-4 gap-4 pb-2 mb-3 font-medium">
         <Typography variant="h5" className="font-medium">
           Notifications

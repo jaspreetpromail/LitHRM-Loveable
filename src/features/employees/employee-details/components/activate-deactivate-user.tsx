@@ -1,5 +1,5 @@
-import LoadingButton from '@/components/common/loading-button';
 import CustomDialog from '@/components/common/dialog';
+import LoadingButton from '@/components/common/loading-button';
 import { DialogDescription } from '@/components/ui/dialog';
 import { update } from '@/http/generic-api';
 import { useDialogStore } from '@/stores/dialog';
@@ -17,12 +17,10 @@ interface DeleteEmployeeProps {
 }
 
 const DeleteActivateDeactivate: React.FC<DeleteEmployeeProps> = ({ dialogKey, fetch }) => {
-  const { data, dialogs, onDialogChange } = useDialogStore();
+  const { data, onDialogChange } = useDialogStore();
   const [isLoading, setLoading] = useState(false);
   const { hasPermission } = useUserPermissionsStore();
   const isinactive = data?.status === 'inactive';
-  const action = isinactive ? 'activate' : 'inactive';
-
   const titleText = isinactive ? 'Activate User' : 'Inactive User';
   const confirmText = isinactive
     ? 'Are you sure you want to activate this employee?'
