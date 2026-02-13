@@ -96,18 +96,16 @@ const Profile = () => {
     if (!user?.id) return;
 
     try {
-      setLoading(true);
-      await update('/profiles/remove/image', user.id, { userId: user.id });
-
       setEmployee((prev) => prev ? { ...prev, imgUrl: '', img: '' } : prev);
       setAvatar('');
       updateAuthUser({ ...user, imgUrl: '' });
+
+      await update('/profiles/remove/image', user.id, { userId: user.id });
       toast.success('Profile image removed');
 
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
-    } finally {
-      setLoading(false);
+      fetch();
     }
   };
 
@@ -176,7 +174,8 @@ const Profile = () => {
         <div className="flex flex-col sm:flex-row sm:items-center gap-6 w-full lg:w-auto">
           <div className="relative w-fit mx-auto sm:mx-0">
             <AppAvatar
-              src={avatar || employee?.imgUrl || employee?.img}
+              key={(avatar || employee?.imgUrl || employee?.img || 'empty')}
+              src={avatar || employee?.imgUrl || employee?.img || null}
               name={employee?.fullName || employee?.user?.fullName}
               className="w-20 h-20 text-4xl"
               onClick={() => setOpenUploader(true)}
