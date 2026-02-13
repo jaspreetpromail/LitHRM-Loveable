@@ -225,7 +225,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
 
   return (
     <CustomDialog
-      className="w-[95vw] max-w-[400px] sm:max-w-[500px] md:max-w-[600px] lg:max-w-[700px] rounded-lg"
+      className="w-[95vw] max-w-[400px] sm:max-w-[500px] md:max-w-[600px] lg:max-w-[700px] max-h-[90vh] overflow-y-auto no-scrollbar rounded-lg"
       dialogKey={dialogKey}
       title={isEditTrue ? 'Edit Task' : 'Add Task'}
     >

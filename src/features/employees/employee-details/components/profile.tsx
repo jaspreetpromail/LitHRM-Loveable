@@ -77,7 +77,7 @@ const Profile = () => {
           <div className="flex justify-between gap-4 p-5 box-shadow rounded-xl mb-8">
             <div className="flex md:flex-row flex-col gap-5">
               <div className="w-20 h-20 rounded-full">
-                <AppAvatar className="w-20 h-20 text-4xl" src={employee?.imgUrl} />
+                <AppAvatar className="w-20 h-20 text-4xl" src={employee?.imgUrl} name={employee?.fullName || employee?.user?.fullName} />
               </div>
               <div className="flex flex-col mt-2 gap-2">
                 <Typography variant="body-small" className="font-medium">
