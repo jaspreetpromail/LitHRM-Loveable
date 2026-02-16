@@ -1,15 +1,14 @@
 import { Table, TableBody, TableData, TableHead, TableHeader, TableRow } from '@/components/common/table';
 import { Typography } from '@/components/common/typography';
 import { Button } from '@/components/ui/button';
-import Container from '@/features/layouts/container';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
+import { get } from '@/http/generic-api';
 import { useAuthStore, useDialogStore } from '@/stores';
 import { IOrganizations } from '@/types/organization';
 import cn from '@/utils/cn';
-import { Edit, Loader, Trash } from 'lucide-react';
+import { Edit, Loader } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { get } from '@/http/generic-api';
 import EditCustomDomain from './edit-custom-domain';
 
 const CustomDomains = () => {

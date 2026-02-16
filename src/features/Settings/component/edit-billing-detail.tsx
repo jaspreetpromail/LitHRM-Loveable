@@ -145,7 +145,7 @@ const EditBillingDetail: React.FC<EditBillingDetailProps> = ({ dialogKey, refetc
 
                     <div className="flex justify-center items-center pt-4">
                         <LoadingButton isLoading={loading} type="submit" className="px-6 py-2 font-semibold">
-                            Save Changes
+                            Save
                         </LoadingButton>
                     </div>
                 </form>
