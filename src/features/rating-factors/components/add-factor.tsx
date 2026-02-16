@@ -77,7 +77,7 @@ const AddFactor: React.FC<AddFactorProps> = ({ dialogKey, fetchAgian }) => {
               <TextField name="name" control={form.control} type="text" placeholder="Factor" />
             </div>
           </div>
-          <div className=" flex justify-center ml-1 gap-3 mt-4">
+          <div className=" flex justify-center ml-1 gap-3 mt-6">
             <LoadingButton isLoading={isLoading} className="py-2 px-8 text-white font-bold">
               Save
             </LoadingButton>

@@ -212,7 +212,6 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
               </div>
             </div>
 
-            {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4"> */}
               <div className="w-full">
                 <SelectField
                   name="incharge"
@@ -232,7 +231,6 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
                   label="Project Members"
                 />
               </div>
-            {/* </div> */}
 
             <TextField
               name="description"
@@ -302,10 +300,10 @@ const AddEditProjects: React.FC<AddProjectsProps> = ({ dialogKey, fetchAgain }) 
               </div>
             </div>
           </div>
-          <div className=" flex justify-center ml-1 gap-3 mt-8">
+          <div className=" flex justify-center ml-1 gap-3 mt-6">
             <LoadingButton
               isLoading={loading}
-              className="py-2 px-8 text-white font-bold"
+              className="py-2 px-8 font-bold"
             >
               Save
             </LoadingButton>

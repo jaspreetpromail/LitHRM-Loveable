@@ -109,7 +109,7 @@ const AddDesignation: React.FC<AddDesignationProps> = ({ dialogKey, fetchAgain }
               <TextField name="name" control={form.control} type="text" placeholder="Designation" />
             </div>
           </div>
-          <div className=" flex justify-center ml-1 gap-3 mt-4">
+          <div className=" flex justify-center ml-1 gap-3 mt-6">
             <LoadingButton
               isLoading={loading}
               className="py-2 px-8 font-bold"

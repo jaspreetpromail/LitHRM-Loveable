@@ -189,7 +189,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
         <div className="overflow-y-auto no-scrollbar max-h-[70vh] ">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
-              <div className="flex md:flex-row flex-col gap-3 mb-2">
+              <div className="flex md:flex-row flex-col gap-3 mt-4">
                 <SelectField
                   label="Select Employee"
                   name="employeeId"
@@ -271,7 +271,7 @@ const AddEmployeeRating: React.FC<AddEmployeeRatingProps> = ({ dialogKey, refetc
                 </Typography>
               )}
 
-              <div className="w-full flex justify-center items-center">
+              <div className="w-full flex justify-center items-center mt-6">
                 <LoadingButton
                   disabled={departmentFactors?.length === 0}
                   isLoading={requestLoading}

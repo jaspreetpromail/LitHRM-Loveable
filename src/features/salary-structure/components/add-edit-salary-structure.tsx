@@ -116,7 +116,7 @@ const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogK
       <Form {...form}>
         <form onSubmit={form.handleSubmit(submitHandler)}>
           {/* name */}
-          <div className="space-y-2 mb-10 mt-4">
+          <div className="space-y-2 mt-4">
             <TextField
               name="name"
               isMandatory={true}
@@ -134,7 +134,7 @@ const AddEditSalaryStructure: React.FC<AddEditSalaryStructureProps> = ({ dialogK
             />
           </div>
 
-          <div className=" flex justify-center ml-1 gap-3">
+          <div className="flex justify-center ml-1 gap-3 mt-6">
             <LoadingButton isLoading={isLoading} className="py-2 px-8 text-white font-bold">
               Save
             </LoadingButton>

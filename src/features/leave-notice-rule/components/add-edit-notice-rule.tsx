@@ -146,13 +146,13 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
   return (
     <CustomDialog
       title={title}
-      className="max-h-[520px] md:max-h-[100%] max-w-[500px] overflow-auto no-scrollbar"
+      className="max-h-[520px] md:max-h-[100%] max-w-[600px] overflow-auto no-scrollbar"
       dialogKey={dialogKey}
     >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(submit)} className="flex flex-col justify-between" noValidate>
+        <form onSubmit={form.handleSubmit(submit)} noValidate>
           <div className="space-y-4">
-            <div className=" w-full mt-4 space-y-1">
+            <div className="w-full mt-4 space-y-1">
               <TextField
                 name="name"
                 isMandatory={true}
@@ -218,7 +218,7 @@ const AddEditNoticeRule: React.FC<AddEditNoticeRuleProps> = ({ dialogKey, fetchA
               />
             </div>
           </div>
-          <div className=" flex justify-center ml-1 gap-3 mt-4">
+          <div className=" flex justify-center ml-1 gap-3 mt-6">
             <LoadingButton isLoading={loading} className="py-2 px-8 mt-5 text-white font-bold">
               Save
             </LoadingButton>

@@ -198,7 +198,7 @@ const EditSalary = () => {
                 </div>
               </div>
 
-              <div className="py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <div className="py-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pt-4">
                 <DateField isMandatory={true} formClass="w-full" name="fromDate" control={form.control} label="From" />
                 <DateField isMandatory={true} formClass="w-full" name="toDate" control={form.control} label="To" />
 
@@ -295,7 +295,7 @@ const EditSalary = () => {
                   placeholder="Status"
                 />
               </div>
-              <div className="py-4 flex justify-center ml-1 gap-3">
+              <div className="py-4 flex justify-center ml-1 gap-3 mt-6">
                 <LoadingButton isLoading={loading} className="py-2 px-8 text-white font-bold">
                   Save
                 </LoadingButton>

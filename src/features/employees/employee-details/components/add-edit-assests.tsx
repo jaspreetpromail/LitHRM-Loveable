@@ -157,7 +157,7 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
       className="w-[95vw] max-w-[400px] sm:max-w-[500px] md:max-w-[600px] lg:max-w-[700px] xl:max-w-[800px] rounded-lg"
       dialogKey={dialogKey}
     >
-      <div className="max-h-[80vh] overflow-y-auto">
+      <div className="max-h-[80vh] overflow-y-auto mt-4">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(submitHandler)}>
             <div className="space-y-2 mb-4 mt-4">
@@ -241,7 +241,7 @@ const AddEditAssets: React.FC<AddEditAssetsProps> = ({ dialogKey, refetch }) => 
               )}
             </div>
 
-            <div className="flex justify-center ml-1 gap-3 mt-4">
+            <div className="flex justify-center ml-1 gap-3 mt-6">
               <LoadingButton isLoading={loading} className="py-2 px-8 font-bold">
                 Save
               </LoadingButton>

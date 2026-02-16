@@ -102,8 +102,8 @@ const AddEditFeedback: React.FC<AddEditFeedbackProps> = ({ dialogKey, refetch })
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
-          <div className="space-y-4">
-            <div className="space-y-1 pt-2">
+          <div className="space-y-4 mt-4">
+            <div className="space-y-1">
               <Typography variant="table" className="font-medium text-black">
                 Rating
               </Typography>
@@ -143,11 +143,11 @@ const AddEditFeedback: React.FC<AddEditFeedbackProps> = ({ dialogKey, refetch })
             />
           </div>
 
-          <div className="flex items-center justify-center mt-4">
+          <div className="flex items-center justify-center mt-6">
             {!isMarkedDone && (
               <LoadingButton
                 isLoading={isLoading}
-                className="bg-primary py-3 px-12 text-white font-bold rounded"
+                className="py-3 px-8 text-white font-bold"
               >
                 Save
               </LoadingButton>

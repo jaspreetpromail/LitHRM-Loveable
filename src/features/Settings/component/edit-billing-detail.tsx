@@ -83,8 +83,8 @@ const EditBillingDetail: React.FC<EditBillingDetailProps> = ({ dialogKey, refetc
     return (
         <CustomDialog title="Edit Billing Detail" className="max-w-[500px]" dialogKey={dialogKey}>
             <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 mt-4">
-                    <div className="space-y-1">
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                    <div className="space-y-1 mt-4">
                         <TextField
                             name="companyName"
                             control={form.control}
@@ -143,8 +143,8 @@ const EditBillingDetail: React.FC<EditBillingDetailProps> = ({ dialogKey, refetc
                         </div>
                     </div>
 
-                    <div className="flex justify-center items-center pt-4">
-                        <LoadingButton isLoading={loading} type="submit" className="px-6 py-2 font-semibold">
+                    <div className="flex justify-center items-center pt-6">
+                        <LoadingButton isLoading={loading} type="submit" className="px-8 py-2 font-semibold">
                             Save
                         </LoadingButton>
                     </div>

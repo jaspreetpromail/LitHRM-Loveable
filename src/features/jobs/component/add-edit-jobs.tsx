@@ -154,7 +154,7 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4 mt-4">
             <TextField
               isMandatory={true}
               formClass="w-full"
@@ -237,10 +237,10 @@ const AddEditJobs: React.FC<AddEditJobsProps> = ({ dialogKey, refetch }) => {
             label="Description"
             placeholder="Description"
           />
-          <div className="flex items-center justify-center mt-8">
+          <div className="flex items-center justify-center mt-6">
             <LoadingButton
               isLoading={isLoading}
-              className="py-2 px-8 mt-5 text-white font-bold"
+              className="py-2 px-8 text-white font-bold"
             >
               {isEditTrue ? 'Update' : 'Submit'}
             </LoadingButton>

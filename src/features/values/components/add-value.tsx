@@ -91,7 +91,7 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="space-y-4 mt-4 mb-2">
+          <div className="space-y-4 mt-4">
             <div className="flex flex-col md:flex-row gap-4 w-full">
               <div className="w-full">
                 {isEnabled &&
@@ -106,7 +106,7 @@ const AddValue: React.FC<AddValueProps> = ({ dialogKey, fetchAgain }) => {
               />
             </div>
           </div>
-          <div className="flex justify-center ml-1 gap-3 mt-4">
+          <div className="flex justify-center ml-1 gap-3 mt-6">
             <LoadingButton isLoading={isLoading} className="py-2 px-8 text-white font-bold">
               Save
             </LoadingButton>

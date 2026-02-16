@@ -162,7 +162,7 @@ const AddEditWorkShift: React.FC<AddEditWorkShiftProps> = ({ dialogKey, fetchAga
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="grid gap-1">
+          <div className="grid gap-1 mt-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-4">
               <TimePickerField
                 disabled={data}
