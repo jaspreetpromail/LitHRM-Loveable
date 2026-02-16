@@ -78,7 +78,7 @@ const EditValue: React.FC<EditValueProps> = ({ dialogKey, fetchAgain }) => {
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="flex flex-col md:flex-row gap-4 w-full">
+          <div className="flex flex-col md:flex-row gap-4 w-full mt-4">
             <div className="w-full">
               <TextField name="ratingName" control={form.control} type="text" placeholder="Rating name" />
             </div>
@@ -92,7 +92,7 @@ const EditValue: React.FC<EditValueProps> = ({ dialogKey, fetchAgain }) => {
               />
             </div>
           </div>
-          <div className=" flex justify-center ml-1 gap-3 mt-4">
+          <div className=" flex justify-center ml-1 gap-3 mt-6">
             <LoadingButton isLoading={isLoading} className="py-2 px-8 text-white font-bold">
               Save
             </LoadingButton>

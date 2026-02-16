@@ -104,9 +104,9 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
       className="max-w-[350px] md:max-w-[500px] rounded-md"
     >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
+        <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
           <div className="space-y-4 mt-4">
-            <div className=" w-full">
+            <div className="w-full">
               <SelectField
                 name="department"
                 control={form.control}
@@ -118,7 +118,7 @@ const EditDesignation: React.FC<EditDesignationProps> = ({ dialogKey, fetchAgain
               <TextField name="name" control={form.control} type="text" placeholder="Edit designation" />
             </div>
           </div>
-          <div className=" flex justify-center ml-1 gap-3 mt-4">
+          <div className=" flex justify-center ml-1 gap-3 mt-6">
             <LoadingButton
               isLoading={isLoading}
               className="py-2 px-8 font-bold"

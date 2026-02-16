@@ -8,10 +8,10 @@ import { IAddEmployee, IEmployee, ILeaveDetails, ISalaryInformation } from '@/ty
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { useNavigate } from 'react-router-dom';
-import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
+import { z } from 'zod';
+import { EmployeeFormSteps, useAddEmployeeFormStore } from '../add-employee-form.store';
 
 const Schema = z.object({
   casualLeaveCount: z.union([z.string(), z.number()]),

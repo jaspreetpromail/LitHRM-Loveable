@@ -3,7 +3,8 @@ import { Typography } from '@/components/common/typography';
 import { useAuthStore, useSidebarStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import cn from '@/utils/cn';
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Header, { HeaderPageTitle } from '../shared/header';
 import NotificationSettingTab from './component/notification-setting';
 import PaymentMethodTab from './component/payment-method';
@@ -15,8 +16,16 @@ const SettingsPage = () => {
   const { expanded } = useSidebarStore();
   const { hasPermission } = useUserPermissionsStore();
   const { user } = useAuthStore();
+  const [searchParams] = useSearchParams();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('My Profile');
+
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    if (tabParam) {
+      setActiveTab(tabParam);
+    }
+  }, [searchParams]);
 
   const sidebarItems = [
     {

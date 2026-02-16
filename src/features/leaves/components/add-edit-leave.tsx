@@ -421,14 +421,14 @@ const AddEditLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
 
   return (
     <CustomDialog
-      className="max-h-[520px] md:max-h-[90%] max-w-[500px] overflow-auto no-scrollbar"
+      className="max-h-[520px] md:max-h-[90%] max-w-[600px] overflow-auto no-scrollbar"
       dialogKey={dialogKey}
       title={isEditTrue ? 'Edit Leave' : 'Add Leave'}
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="space-y-1 mb-10">
-            <div className=" w-full">
+          <div className="space-y-1 mt-4">
+            <div className="w-full">
               <SelectField
                 isMandatory={true}
                 name="profileId"
@@ -587,7 +587,7 @@ const AddEditLeave: React.FC<AddLeaveProps> = ({ dialogKey, refetch }) => {
               </div>
             )}
           </div>
-          <div className=" flex justify-center ml-1 gap-3">
+          <div className=" flex justify-center ml-1 gap-3 mt-6">
             <LoadingButton disabled={loading} isLoading={loading} className="py-2 px-8 text-white font-bold">
               Save
             </LoadingButton>

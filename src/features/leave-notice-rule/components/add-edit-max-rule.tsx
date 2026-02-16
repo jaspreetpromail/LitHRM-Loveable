@@ -163,12 +163,12 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
   return (
     <CustomDialog
       title={title}
-      className="max-h-[520px] md:max-h-[100%] max-w-[500px] overflow-auto no-scrollbar"
+      className="max-h-[520px] md:max-h-[100%] max-w-[600px] overflow-auto no-scrollbar"
       dialogKey={dialogKey}
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="w-full mt-1 space-y-1">
+          <div className="w-full mt-4 space-y-1">
             {/* Name */}
             <TextField
               name="name"
@@ -262,8 +262,8 @@ const AddEditMaxRule: React.FC<AddEditMaxRuleProps> = ({ dialogKey, fetchAgain }
           </div>
 
           {/* Save Button */}
-          <div className="flex justify-center ml-1 gap-3 mt-2">
-            <LoadingButton isLoading={loading} className="py-2 px-8 mt-5 text-white font-bold">
+          <div className="flex justify-center ml-1 gap-3 mt-6">
+            <LoadingButton isLoading={loading} className="py-2 px-8 text-white font-bold">
               Save
             </LoadingButton>
           </div>

@@ -1,15 +1,14 @@
+import LoadingButton from '@/components/common/loading-button';
 import { Typography } from '@/components/common/typography';
-import toast from 'react-hot-toast';
-import { ServerPageModel } from '@/http/contracts';
-import { get, search, update } from '@/http/generic-api';
+import { search, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore, useSecurityStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
 import { IUserSession } from '@/types/security';
-import { format } from 'date-fns';
-import { Pencil } from 'lucide-react';
+import { dateUtil } from '@/utils/date';
+import { format, formatDistanceToNow } from 'date-fns';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import ChangePassword from './change-password';
-import LoadingButton from '@/components/common/loading-button';
 
 const SecurityTab = () => {
   const { entities, setFilters, setEntities, reset } = useSecurityStore();
@@ -67,7 +66,7 @@ const SecurityTab = () => {
   return (
     <main className="px-4 sm:px-0">
       {/* Password Section */}
-      <div className="bg-white rounded-xl shadow-lg px-4 pb-4 mb-6">
+      <div className="bg-white rounded-xl box-shadow px-4 py-4 mb-6">
         <Typography variant="h5" className="font-medium mb-6 sm:mb-8">
           Password Details
         </Typography>
@@ -86,14 +85,17 @@ const SecurityTab = () => {
                 Last Updated
               </Typography>
               <Typography variant="table" className="text-xs text-gray-500 mt-1">
-                14 days ago
+                {user?.updatedAt
+                  ? formatDistanceToNow(dateUtil(user.updatedAt).toDate())
+                  : '--'
+                }
               </Typography>
             </div>
           </div>
           {hasPermission('users', 'resetPassword') && (
             <LoadingButton
               variant="outline"
-              className='hover-primary hover:text-white px-2 font-medium'
+              className='hover-primary hover:text-white px-2'
               onClick={() => onDialogChange('change-password', true, { id: user?.id })}
             >
               Change Password
@@ -165,8 +167,8 @@ const SecurityTab = () => {
                     disabled={terminatingId === sid || !hasPermission('sessions', 'terminateSession')}
                     onClick={() => handleTerminateSession(sid)}
                     className={`flex items-center justify-center px-3 py-2 rounded-lg text-sm w-full sm:w-auto flex-shrink-0 ${terminatingId === sid
-                        ? 'bg-red-200 text-red-400 cursor-not-allowed'
-                        : 'text-red-600 bg-red-100 hover:bg-red-200'
+                      ? 'bg-red-200 text-red-400 cursor-not-allowed'
+                      : 'text-red-600 bg-red-100 hover:bg-red-200'
                       }`}
                   >
                     {terminatingId === sid ? 'Terminating...' : 'Terminate Session'}

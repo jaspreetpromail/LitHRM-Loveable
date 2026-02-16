@@ -103,7 +103,7 @@ const EditRatings: React.FC<EditRatingsProps> = ({ dialogKey, fetchAgain }) => {
     <CustomDialog dialogKey={dialogKey} className="max-w-[350px] md:max-w-[500px] rounded-md" title="Edit Value">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="w-full mt-8">
+          <div className="w-full mt-4">
             <MultiSelectTags
               name="ratingValues"
               control={form.control}
@@ -111,7 +111,7 @@ const EditRatings: React.FC<EditRatingsProps> = ({ dialogKey, fetchAgain }) => {
               placeholder="Rating Value"
             />
           </div>
-          <div className=" flex justify-center ml-1 gap-3 mt-4">
+          <div className=" flex justify-center ml-1 gap-3 mt-6">
             <LoadingButton className="py-2 px-8 text-white font-bold" isLoading={isLoading}>
               Save
             </LoadingButton>

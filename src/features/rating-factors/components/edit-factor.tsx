@@ -24,7 +24,7 @@ const Schema = z.object({
 export type FactorDetailsInput = z.TypeOf<typeof Schema>;
 
 const EditFactor: React.FC<EditFactorProps> = ({ dialogKey, fetchAgain }) => {
-  const { dialogs, onDialogChange, data } = useDialogStore();
+  const { onDialogChange, data } = useDialogStore();
   const [isLoading, setLoading] = useState(false);
   const { hasPermission } = useUserPermissionsStore();
   
@@ -70,7 +70,7 @@ const EditFactor: React.FC<EditFactorProps> = ({ dialogKey, fetchAgain }) => {
               <TextField name="name" control={form.control} type="text" placeholder="Edit factor" />
             </div>
           </div>
-          <div className=" flex justify-center ml-1 gap-3 mt-4">
+          <div className=" flex justify-center ml-1 gap-3 mt-6">
             <LoadingButton isLoading={isLoading} className="py-2 px-8 text-white font-bold">
               Save
             </LoadingButton>

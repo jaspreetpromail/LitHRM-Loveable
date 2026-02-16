@@ -211,8 +211,8 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="space-y-4">
-            <div className=" w-full">
+          <div className="space-y-4 mt-4">
+            <div className="w-full">
               <SelectField
                 isMandatory={true}
                 name="departmentId"
@@ -254,7 +254,7 @@ const AddRatings: React.FC<AddRatingsProps> = ({ dialogKey, fetchAgain }) => {
               />
             </div>
           </div>
-          <div className=" flex justify-center ml-1 gap-3 mt-4">
+          <div className=" flex justify-center ml-1 gap-3 mt-6">
             <LoadingButton isLoading={isLoading} className="py-2 px-8 text-white font-bold">
               Save
             </LoadingButton>

@@ -4,7 +4,6 @@ import { Typography } from '@/components/common/typography';
 import CheckboxField from '@/components/form/checkbox-field';
 import CustomOptionsCheckboxField from '@/components/form/custom-checkbox-field';
 import TextField from '@/components/form/text-field';
-
 import { Form } from '@/components/ui/form';
 import { create, update } from '@/http/generic-api';
 import { useAuthStore, useDialogStore } from '@/stores';
@@ -140,7 +139,7 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
       dialogKey={dialogKey}
     >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(submitHandler)}>
+        <form onSubmit={form.handleSubmit(submitHandler)} className="mt-4">
           {/* name */}
 
           <TextField
@@ -196,8 +195,8 @@ const AddEditLeaveTypesForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refetc
             <CustomOptionsCheckboxField value="short" name="options" control={form.control} label="Short (2hrs)" />
           </div>
 
-          <div className="flex items-center justify-center">
-            <LoadingButton isLoading={requestLoading} className="py-2 px-8 mt-5 text-white font-bold">
+          <div className="flex items-center justify-center mt-6">
+            <LoadingButton isLoading={requestLoading} className="py-2 px-8 text-white font-bold">
               {isEditTrue ? 'Update' : 'Submit'}
             </LoadingButton>
           </div>

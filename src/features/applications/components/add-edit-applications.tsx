@@ -174,7 +174,7 @@ const AddEditApplications: React.FC<AddEditApplicationsProps> = ({ dialogKey, re
       dialogKey={dialogKey}
     >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+        <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="mt-4">
           <TextField
             isMandatory={true}
             formClass="w-full"
@@ -252,10 +252,10 @@ const AddEditApplications: React.FC<AddEditApplicationsProps> = ({ dialogKey, re
 
           <SelectField name="status" control={form.control} options={AppStatus} label="Status" placeholder="Status" />
 
-          <div className="flex items-center justify-center mt-8">
+          <div className="flex items-center justify-center mt-6">
             <LoadingButton
               isLoading={isLoading}
-              className="py-3 px-12 font-bold"
+              className="py-3 px-8 font-bold"
             >
               {isEditTrue ? 'Update' : 'Submit'}
             </LoadingButton>

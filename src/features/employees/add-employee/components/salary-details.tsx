@@ -8,7 +8,7 @@ import { Paths } from '@/constants';
 import { create, search } from '@/http/generic-api';
 import { useAuthStore, useSalaryStructureStore } from '@/stores';
 import { useUserPermissionsStore } from '@/stores/user-permissions';
-import { IEmployee, IUpdate, ISalaryInformation } from '@/types/employee';
+import { IEmployee, ISalaryInformation, IUpdate } from '@/types/employee';
 import { ISalaryComponent, ISalaryStructure } from '@/types/salary-structure';
 import { removeEmptyKeysValues } from '@/utils/helpers';
 import { zodResolver } from '@hookform/resolvers/zod';

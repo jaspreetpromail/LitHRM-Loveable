@@ -105,7 +105,7 @@ const AddEditRoles: React.FC<AddEditRolesProps> = ({ dialogKey, fetchAgain, role
                         control={form.control}
                         placeholder="Description"
                     />
-                    <div className="flex justify-center items-center pt-4">
+                    <div className="flex justify-center items-center pt-6">
                         <LoadingButton isLoading={loading} className="py-2 px-8 font-semibold">
                             Save
                         </LoadingButton>

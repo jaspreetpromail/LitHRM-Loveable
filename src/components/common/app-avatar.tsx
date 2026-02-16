@@ -6,6 +6,7 @@ type AppAvatarProps = {
   name?: string | null;
   className?: string;
   alt?: string;
+  onClick?: () => void;
 };
 
 const COLORS = [
@@ -38,13 +39,13 @@ const colorIndexFromString = (s?: string | null) => {
   return Math.abs(hash) % COLORS.length;
 };
 
-const AppAvatar: React.FC<AppAvatarProps> = ({ src, name, className, alt }) => {
+const AppAvatar: React.FC<AppAvatarProps> = ({ src, name, className, alt, onClick }) => {
   const initials = getInitials(name);
   const colorClass = COLORS[colorIndexFromString(name)];
   const showFallbackImage = !src && !initials;
 
   return (
-    <Avatar className={`${showFallbackImage ? 'border border-primary' : ''} ${className || ''}`}>
+    <Avatar className={`${showFallbackImage ? 'border border-primary' : ''} ${className || ''}`} onClick={onClick}>
       {src ? (
         <AvatarImage
           className="object-cover object-top"

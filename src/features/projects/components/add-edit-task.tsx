@@ -225,7 +225,7 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
 
   return (
     <CustomDialog
-      className="w-[95vw] max-w-[400px] sm:max-w-[500px] md:max-w-[600px] lg:max-w-[700px] rounded-lg"
+      className="w-[95vw] max-w-[400px] sm:max-w-[500px] md:max-w-[600px] lg:max-w-[700px] max-h-[90vh] overflow-y-auto no-scrollbar rounded-lg"
       dialogKey={dialogKey}
       title={isEditTrue ? 'Edit Task' : 'Add Task'}
     >
@@ -321,8 +321,8 @@ const AddEditTask: React.FC<AddTaskProps> = ({ dialogKey, fetchAgain }) => {
                 label="Description"
               />
           </div>
-          <div className=" flex justify-center ml-1 gap-3 mt-4">
-            <LoadingButton isLoading={loading} className="py-2 px-8 text-white font-bold">
+          <div className=" flex justify-center ml-1 gap-3 mt-6">
+            <LoadingButton isLoading={loading} className="py-2 px-8 font-bold">
               Save
             </LoadingButton>
           </div>

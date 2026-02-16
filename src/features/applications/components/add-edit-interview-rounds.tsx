@@ -155,7 +155,7 @@ const AddEditRounds: React.FC<AddEditRoundsProps> = ({ dialogKey, refetch }) => 
       dialogKey={dialogKey}
     >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+        <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="mt-4">
           <SelectField
             isMandatory={true}
             name="interviewer"
@@ -199,10 +199,10 @@ const AddEditRounds: React.FC<AddEditRoundsProps> = ({ dialogKey, refetch }) => 
             placeholder="status"
           />
 
-          <div className="flex items-center justify-center mt-8">
+          <div className="flex items-center justify-center mt-6">
             <LoadingButton
               isLoading={isLoading}
-              className="py-3 px-12 font-bold"
+              className="py-3 px-8 font-bold"
             >
               {isEditTrue ? 'Update' : 'Submit'}
             </LoadingButton>

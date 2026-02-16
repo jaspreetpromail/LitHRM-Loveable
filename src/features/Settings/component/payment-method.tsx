@@ -15,12 +15,12 @@ import { Paths } from '@/constants';
 import EntitiesNotFound from '@/features/shared/entities-not-found';
 import { get, search, update } from '@/http/generic-api';
 import { useDialogStore, usePaymentStore } from '@/stores';
+import { IEmployee } from '@/types/employee';
 import {
-  IBilling,
   IBillingDetail,
   IReactivateSubscription,
   IReactivateSubscriptionPayload,
-  ITransaction,
+  ITransaction
 } from '@/types/transaction';
 import cn from '@/utils/cn';
 import { dateUtil } from '@/utils/date';
@@ -29,9 +29,11 @@ import {
   CalendarIcon,
   CheckCircle2,
   CreditCard,
+  Edit,
   FileText,
   MailIcon,
   MapPin,
+  MapPinIcon,
   PhoneIcon,
   UserIcon
 } from 'lucide-react';
@@ -39,36 +41,8 @@ import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import CancelSubscription from './cancel-subscription';
+import EditBillingDetail from './edit-billing-detail';
 import PauseSubscription from './pause-subscription';
-import z from 'zod';
-import { Controller, SubmitHandler, useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { MapPinIcon } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Pencil } from 'lucide-react';
-import { IBillingInformation, IEmployee } from '@/types/employee';
-
-type BillingFormValues = {
-  companyName: string;
-  email: string;
-  fullName: string;
-  phoneNumber: string;
-  address: string;
-  city: string;
-  state: string;
-};
-
-const Schema = z.object({
-  email: z.string().email('Invalid email address'),
-  companyName: z.string().min(1, 'Company name is required'),
-  phoneNumber: z.string().min(10, 'Phone number must be at least 10 digits'),
-  address: z.string().min(1, 'Address is required'),
-  fullName: z.string().min(1, 'Full name is required'),
-  city: z.string().min(1, 'City is required'),
-  state: z.string().min(1, 'State is required'),
-});
-
-export type BillingSchemaFrom = z.TypeOf<typeof Schema>;
 
 const PaymentMethodTab = () => {
   const [loading, setLoading] = useState<boolean>(false);
@@ -77,24 +51,8 @@ const PaymentMethodTab = () => {
   const [reactivateId, setReactivateId] = useState<string | null>(null);
   const { filters, setEntities, entities, pageNo, pageSize } = usePaymentStore();
   const navigate = useNavigate();
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [myProfile, setMyProfile] = useState<IEmployee | null>(null);
-  const [isEditing, setIsEditing] = useState(false);
   const billing = myProfile?.billingInformation;
-
-
-  const form = useForm<BillingFormValues>({
-    resolver: zodResolver(Schema),
-    defaultValues: {
-      email: '',
-      companyName: '',
-      phoneNumber: '',
-      address: '',
-      fullName: '',
-      city: '',
-      state: '',
-    }
-  });
 
   const fetch = async () => {
     try {
@@ -149,9 +107,6 @@ const PaymentMethodTab = () => {
     try {
       const response = await get<IEmployee>('profiles/me');
       setMyProfile(response);
-      if (response?.billingInformation) {
-        form.reset(response.billingInformation);
-      }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to fetch profile');
     }
@@ -165,31 +120,6 @@ const PaymentMethodTab = () => {
   useEffect(() => {
     fetch();
   }, [pageNo, pageSize]);
-
-  const onSubmit: SubmitHandler<BillingSchemaFrom> = async (values) => {
-    try {
-      setIsSubmitting(true);
-
-      const payload = {
-        ...values,
-      };
-
-      await update<IBillingInformation, IEmployee>('profiles/billing', myProfile!.id!, payload);
-      setMyProfile((prv) => ({
-        ...prv,
-        billingInformation: {
-          ...prv?.billingInformation,
-          ...payload
-        }
-      }) as IEmployee);
-      toast.success('Billing information updated successfully');
-      setIsEditing(false);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to update billing information');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
 
   const formatCurrency = (amount?: number | null) =>
@@ -329,13 +259,14 @@ const PaymentMethodTab = () => {
           Subscriptions for your team: Personal
         </Typography>
         <LoadingButton
+        variant="outline"
           isLoading={loading}
-          className="mb-2"
+          className="mb-2 hover-primary hover:text-white px-3"
           onClick={async () => {
             navigate(Paths.ORGANIZATION_PLANS);
           }}
         >
-          upgrade plan
+          Upgrade plan
         </LoadingButton>
       </div>
       {/* Subscription Cards */}
@@ -448,7 +379,7 @@ const PaymentMethodTab = () => {
             <Typography variant="body" className="font-semibold p-4 pt-4">
               Paymont methods for your team: personal
             </Typography>
-            <LoadingButton className="text-black bg-gray-100 border mx-6 mb-4 mt-4">+ Add Method</LoadingButton>
+            <LoadingButton variant="outline" className="mr-4 px-3 hover-primary hover:text-white">+ Add Method</LoadingButton>
           </div>
           <CardContent className="space-y-4 py-0">
             <div className="rounded-lg border p-4">
@@ -507,60 +438,22 @@ const PaymentMethodTab = () => {
         {/* Billing Details */}
 
         <Card>
-          <div className="flex justify-between items-center m-1">
+          <div className="flex justify-between items-center m-1 pr-4">
             <Typography variant="body" className="font-semibold p-4">
               Billing details
             </Typography>
-            <div className="flex items-center gap-2">
-              {!isEditing ? (
-                <button
-                  type="button"
-                  onClick={() => setIsEditing(true)}
-                  className="flex items-center justify-center gap-2 px-3 py-2 bg-gray-200 text-gray-700 text-sm rounded-md hover:bg-gray-300 transition-colors"
-                >
-                  <Pencil className="w-4 h-4" />
-                  Edit details
-                </button>
-              ) : (
-                <form
-                  onSubmit={form.handleSubmit(onSubmit)}
-                  className="flex gap-2 bg-white p-2 rounded-xl"
-                >
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="bg-primary text-white px-3 py-1 rounded hover:bg-primary/90 disabled:opacity-50"
-                  >
-                    {isSubmitting ? (
-                      <span className="flex items-center gap-2">
-                        <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-                        </svg>
-                        Saving...
-                      </span>
-                    ) : (
-                      'Save'
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isSubmitting}
-                    onClick={() => {
-                      form.reset();
-                      setIsEditing(false);
-                    }}
-                    className="bg-gray-200 text-gray-700 hover:bg-gray-300 px-3 py-1 rounded"
-                  >
-                    Cancel
-                  </button>
-                </form>
-              )}
-            </div>
+            <Button
+              size={'sm'}
+              variant={'outline'}
+              className="box-shadow gap-2 items-center"
+              onClick={() => onDialogChange('edit-billing-details', true)}
+            >
+              <Edit size={16} />
+            </Button>
           </div>
 
           <CardContent className="space-y-4">
-            {billingFields.map(({ name, label, icon: Icon, type = 'text' }) => (
+            {billingFields.map(({ name, label, icon: Icon }) => (
               <div key={name} className="flex gap-3">
                 {Icon ? (
                   <Icon className="text-gray-500 h-5 w-5 mt-1 flex-shrink-0" />
@@ -571,23 +464,9 @@ const PaymentMethodTab = () => {
                   <Typography variant="body-small" className="text-gray-500">
                     {label}
                   </Typography>
-                  {isEditing ? (
-                    <Controller
-                      name={name}
-                      control={form.control}
-                      render={({ field }) => (
-                        <Input
-                          {...field}
-                          type={type}
-                          className="border rounded-md px-2 py-1 h-8 text-sm w-full"
-                        />
-                      )}
-                    />
-                  ) : (
-                    <Typography variant="table" className="text-gray-900">
-                      {billing?.[name] || '--'}
-                    </Typography>
-                  )}
+                  <Typography variant="table" className="text-gray-900">
+                    {billing?.[name] || '--'}
+                  </Typography>
                 </div>
               </div>
             ))}
@@ -671,6 +550,9 @@ const PaymentMethodTab = () => {
       )}
       {dialogs['pause-subscription'] && (
         <PauseSubscription refetch={fetchSubscriptions} dialogKey="pause-subscription" />
+      )}
+      {dialogs['edit-billing-details'] && (
+        <EditBillingDetail refetch={fetchProfile} dialogKey="edit-billing-details" />
       )}
     </div>
   );

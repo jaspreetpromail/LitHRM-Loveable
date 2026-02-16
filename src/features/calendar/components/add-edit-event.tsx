@@ -101,7 +101,7 @@ const AddEditEvent: React.FC<AddEditEventProps> = ({ dialogKey, fetchAgain }) =>
     <CustomDialog className="max-w-[500px]" dialogKey={dialogKey} title={title}>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="mt-2">
+          <div className="mt-4">
             <DateField isMandatory={true} formClass="w-full" name="date" control={form.control} label="Date" />
             <TextField
               isMandatory={true}
@@ -121,7 +121,7 @@ const AddEditEvent: React.FC<AddEditEventProps> = ({ dialogKey, fetchAgain }) =>
               placeholder="Select Type"
             />
           </div>
-          <div className=" flex justify-center ml-1 gap-3 mt-4">
+          <div className=" flex justify-center ml-1 gap-3 mt-6">
             <LoadingButton
               isLoading={loading}
               className="py-2 px-8 font-bold"

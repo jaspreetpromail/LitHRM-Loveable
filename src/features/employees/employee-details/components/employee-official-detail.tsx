@@ -4,10 +4,6 @@ import { useDialogStore } from '@/stores';
 import { dateUtil } from '@/utils/date';
 import { Edit } from 'lucide-react';
 import { useEmployeeStore } from './employee-store';
-import { useEffect, useState } from 'react';
-import { get } from '@/http/generic-api';
-import { IEmployee } from '@/types/employee';
-import toast from 'react-hot-toast';
 
 const EmployeeOfficialDetail = () => {
     const { onDialogChange } = useDialogStore();

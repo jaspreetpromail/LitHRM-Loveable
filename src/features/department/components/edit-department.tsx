@@ -70,13 +70,13 @@ const EditDepartment: React.FC<EditDepartmentProps> = ({ dialogKey, fetchAgain }
       className="max-w-[500px]"
     >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
+        <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
           <div className="space-y-4 mt-4">
             <div className=" w-full">
               <TextField name="name" control={form.control} type="text" placeholder="Edit department" />
             </div>
           </div>
-          <div className=" flex justify-center ml-1 gap-3 mt-4">
+          <div className=" flex justify-center ml-1 gap-3 mt-6">
             <LoadingButton
               isLoading={isLoading}
               className="py-2 px-8 font-bold"

@@ -175,7 +175,7 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
       dialogKey={dialogKey}
     >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4">
           <div className={`grid grid-cols-1 ${isEditTrue ? 'md:grid-cols-2' : ''} gap-1 md:gap-4`}>
             {/* total */}
             <div>
@@ -270,8 +270,8 @@ const AddEditLeaveBalanceForm: React.FC<AddLeaveTypesProps> = ({ dialogKey, refe
             </>
           )}
 
-          <div className="flex items-center justify-center">
-            <LoadingButton isLoading={isLoading} className="py-2 px-8 mt-5 text-white font-bold">
+          <div className="flex items-center justify-center mt-6">
+            <LoadingButton isLoading={isLoading} className="py-2 px-8 text-white font-bold">
               {isEditTrue ? 'Update' : 'Submit'}
             </LoadingButton>
           </div>

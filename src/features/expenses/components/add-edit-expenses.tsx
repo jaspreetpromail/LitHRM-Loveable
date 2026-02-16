@@ -170,7 +170,7 @@ const AddEditExpenses: React.FC<AddExpensesProps> = ({ dialogKey, refetch }) => 
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="space-y-1 mt-2 mb-6">
+          <div className="space-y-1 mt-4">
             <TextField name="ammount" control={form.control} type="number" label="Amount" placeholder="Enter amount" />
             <SelectField
               name="paidBy"
@@ -204,8 +204,8 @@ const AddEditExpenses: React.FC<AddExpensesProps> = ({ dialogKey, refetch }) => 
             />
           </div>
 
-          <div className="flex justify-center gap-3">
-            <LoadingButton disabled={loading} isLoading={loading} className="py-2 px-8 font-bold rounded">
+          <div className="flex justify-center gap-3 mt-6">
+            <LoadingButton disabled={loading} isLoading={loading} className="py-2 px-8 font-bold">
               Save
             </LoadingButton>
           </div>

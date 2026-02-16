@@ -136,7 +136,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between" noValidate>
-          <div className="space-y-2 mb-10">
+          <div className="space-y-2">
             <div className="mt-4 w-full">
               <SelectField
                 isMandatory={true}
@@ -176,7 +176,7 @@ const AddAttendance: React.FC<AddAttendanceProps> = ({ dialogKey, fetchAgain }) 
               disabledDates={(date)=> date > new Date()}
             />
           </div>
-          <div className=" flex justify-center ml-1 gap-3">
+          <div className=" flex justify-center ml-1 gap-3 mt-6">
             <LoadingButton
               isLoading={loading}
               className="py-2 px-8 font-bold"

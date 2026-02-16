@@ -159,7 +159,7 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between " noValidate>
-          <div className="space-y-2 mb-10">
+          <div className="space-y-2">
             <div className="mt-4 w-full">
               <SelectField
                 isMandatory={true}
@@ -214,22 +214,12 @@ const EditAttendance: React.FC<EditAttendanceProps> = ({ dialogKey, fetchAgain }
                   placeholder="Status"
                 />
               </div>
-              {/* <div className="w-full">
-                <SelectField
-                  isMandatory={true}
-                  name="statusType"
-                  control={form.control}
-                  options={statusTypeOptions}
-                  label="Status Type"
-                  placeholder="Status type"
-                />
-              </div> */}
             </div>
           </div>
-          <div className=" flex justify-center ml-1 gap-3 mt-4">
+          <div className=" flex justify-center ml-1 gap-3 mt-6">
             <LoadingButton
               isLoading={loading}
-              className="bg-primary py-2 px-8 text-white font-bold rounded hover:bg-orange-400"
+              className="py-2 px-8 font-bold"
             >
               Save
             </LoadingButton>

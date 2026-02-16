@@ -292,9 +292,8 @@ const ProjectsDetails = () => {
         </div>
       )}
 
-      <Container pagination={true} className={viewType === 'card' ? 'w-max' : 'w-full'}>
 
-        <div className="flex gap-14 md:gap-0">
+        <div className="flex gap-14 md:gap-0 overflow-auto no-scrollbar">
           {action === 'project-task' &&
             viewType === 'card' &&
             cards?.map((card: { id: string; name: string; projectId: string }, index: number) => (
@@ -314,6 +313,7 @@ const ProjectsDetails = () => {
             <AddTaskList listId="data.id" fetch={fetchCards} />
           )}
         </div>
+      <Container pagination={true} className={viewType === 'card' ? 'w-max' : 'w-full'}>
 
         {action === 'project-task' && viewType === 'list' && (
           <div className="no-scrollbar h-full w-full overflow-auto rounded-b-xl">
